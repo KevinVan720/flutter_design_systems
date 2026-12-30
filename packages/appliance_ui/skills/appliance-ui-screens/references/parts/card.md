@@ -14,11 +14,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `AppliancePanel(…)`
 
-- `required Widget child`: What it holds.
-- `EdgeInsetsGeometry? padding`: Sets the space between the frame and its content.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `String? semanticLabel`: What a screen reader calls a pressable plate.
-- `bool clip = false`: Whether child is clipped to the plate's corners.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space round `child`; null uses 16 on all sides.
+- `VoidCallback? onTap`: Called when the panel is pressed; null for a panel that can't be pressed.
+- `String? semanticLabel`: The name for a screen reader, when the panel can be pressed.
+- `bool clip = false`: Whether `child` is cut off at the round corners, as for a picture.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -14,12 +14,12 @@ A button runs an action on the current screen.
 
 `PolariscopeButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off (annealed: no stress).
-- `required Widget child`: The label: usually a `Text`.
-- `VoidCallback? onLongPress`: Called when the key is held.
-- `Widget? icon`: A glyph before the label: usually a `PolariscopeIcon`.
-- `bool isDestructiveAction = false`: Whether the action destroys something: the danger ink.
-- `bool small = false`: The compact size, for rows and bars.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `required Widget child`: The label.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
+- `bool small = false`: Whether it is 32 high in place of 40.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; the label when null.

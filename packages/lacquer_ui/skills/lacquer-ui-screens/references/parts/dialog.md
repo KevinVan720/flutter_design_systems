@@ -14,10 +14,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `LacquerDialog(…)`
 
-- `Widget? title`: Its question or name.
-- `Widget? content`: What it says.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
-- `AlignmentGeometry alignment = Alignment.center`: Positions the dialog in the available space.
+- `Widget? title`: The title.
+- `Widget? content`: The content below the title.
+- `List<Widget> actions = const []`: The buttons, with the main one last.
+- `AlignmentGeometry alignment = Alignment.center`: Where the text is, from side to side; in the middle by default.
 
 Used with it: [`LacquerButton`](button.md).
 

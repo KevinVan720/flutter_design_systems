@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `ApplianceStat(…)`
 
-- `required String label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `required String value`: The figure, written: $12,400.
-- `List<RawStatValuePart>? valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `String? change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
+- `required String label`: The label, as "Revenue".
+- `required String value`: The number as text, as "\$12,400".
+- `List<RawStatValuePart>? valueParts`: `value` in parts, whose units are smaller, as "15", "h", "45", "m"; null shows `value`.
+- `String? change`: How much it changed, without a sign, as "12%"; null shows no change.
+- `RawStatTrend? trend`: Whether it rose, fell or stayed; needed with `change`.
+- `bool increaseIsPositive = true`: Whether it is good when the number rises; false for one that should be low, as delays.
+- `String? comparison`: What the change is compared with, as "vs last month".
+- `List<double>? history`: The last values for a small chart, the oldest first; null shows none.
+- `String? historySummary`: The chart as text for a screen reader, as "rising for 6 weeks".
 - `String? footnote`: A line below, as "Updated 5 min ago".
 - `Widget? icon`: An icon before the label.
 - `VoidCallback? onPressed`: Called when the panel is pressed; null for one that can't be pressed.

@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `GlossDataTable<R>(…)`
 
-- `required GlossTableController<R> controller`: Its rows, columns and state.
+- `required GlossTableController<R> controller`: The rows, columns and state.
 - `String Function(R, String)? cell`: A cell's text.
 - `Widget Function(BuildContext, R, String)? cellBuilder`: Builds a cell of your own, in place of its text.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: A row opened (Enter, a double press).
-- `String? emptyText`: Sets the message shown when there are no matching rows.
+- `Widget? Function(BuildContext, R)? detailBuilder`: What a row shows when it is opened, with the arrow at its start or the left and right arrow keys; null for a row that doesn't open.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `String? emptyText`: The text for a table without rows.
 
 ## Its pieces
 
@@ -34,10 +34,10 @@ A data table is a table whose rows people can sort.
 
 `GlossTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<GlossDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list

@@ -14,19 +14,19 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `StreamlineCombobox<T>(…)`
 
-- `required Iterable<T> options`: The options, filtered by what is typed.
-- `required String Function(T) displayStringForOption`: An option's words.
-- `required ValueChanged<T>? onSelected`: Called with the option chosen.
-- `T? value`: The option chosen, marked in the list.
-- `String? label`: Its name, above it.
-- `String? hintText`: What shows while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, under it.
-- `bool enabled = true`: Whether it takes input.
-- `bool requireSelection = false`: Whether the field keeps only an option's words when focus leaves.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen.
-- `TextEditingController? controller`: The field's text; the combobox keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
+- `required Iterable<T> options`: The options it suggests.
+- `required String Function(T) displayStringForOption`: The text of an option.
+- `required ValueChanged<T>? onSelected`: Called with the option the user took.
+- `T? value`: The chosen option; null when none is.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
+- `bool requireSelection = false`: Whether only an option is kept, not other text.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `StreamlineStyle? menuStyle`: The style of the list, over `StreamlineThemeData.menuStyle`.
 
 ## Find a city

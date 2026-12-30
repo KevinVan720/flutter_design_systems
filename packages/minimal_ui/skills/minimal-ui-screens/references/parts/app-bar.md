@@ -14,11 +14,11 @@ An app bar names the current page and holds its main actions.
 
 `MinimalAppBar(…)`
 
-- `String? title`: Identifies the current screen.
+- `String? title`: The title.
 - `String? subtitle`: A second text, such as a date or an id.
 - `String? parent`: The page this one was opened from, shown before the title.
 - `Widget? leading`: What stands before the title, in place of the back or close button.
-- `List<Widget> actions = const <Widget>[]`: Widgets at the action end of the bar.
+- `List<Widget> actions = const <Widget>[]`: Buttons at the end.
 - `bool? large`: Whether the title is large; when null, on a first page only.
 - `Widget? titleTrailing`: Something after a large title, such as a menu button.
 

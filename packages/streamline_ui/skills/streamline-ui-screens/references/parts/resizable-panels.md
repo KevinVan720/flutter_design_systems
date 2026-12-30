@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `StreamlineSplitView(…)`
 
-- `required Widget first`: The first pane: the start one, or the top one.
-- `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: The way the panes lie.
-- `double? fraction`: The first pane's share, when the caller holds it.
-- `double initialFraction = 0.5`: The first pane's share to begin with.
-- `ValueChanged<double>? onChanged`: Called with each new share.
-- `double minFirst = 0`: The least the first pane keeps, in logical pixels.
-- `double minSecond = 0`: The least the second pane keeps.
-- `String? semanticLabel`: What a screen reader calls the divider.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The pane at the end, or at the bottom.
+- `Axis axis = Axis.horizontal`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `double? fraction`: The part of the space the first pane has, from 0 to 1; null keeps it inside.
+- `double initialFraction = 0.5`: How much of the space the first pane has at first, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the new part as the handle moves.
+- `double minFirst = 0`: The least width of the first pane, or its least height.
+- `double minSecond = 0`: The least width of the second pane, or its least height.
+- `String? semanticLabel`: The name of the handle for a screen reader.
 
 ## Resize the panes
 

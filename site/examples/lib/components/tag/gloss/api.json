@@ -1,9 +1,9 @@
 {
   "widget": "GlossTag",
-  "parameters": {
-    "label": "Its text.",
-    "tone": "Its glaze.",
-    "icon": "An icon before the label.",
-    "style": "Its own style, over GlossThemeData.tagStyle."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "icon",
+    "style"
+  ]
 }

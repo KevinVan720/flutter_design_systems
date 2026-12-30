@@ -14,14 +14,14 @@ A button runs an action on the current screen.
 
 `LacquerButton(…)`
 
-- `required VoidCallback? onPressed`: What a press does; null, the button is off.
-- `VoidCallback? onLongPress`: What a long press does.
-- `required Widget child`: Its text (a `Text` is set in tracked capitals).
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `required Widget child`: The label.
 - `Widget? icon`: An icon before the label.
-- `bool isDestructiveAction = false`: Whether it destroys something: vermilion.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `String? semanticLabel`: The name a screen reader says, when not its text.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
 
 `LacquerButton.primary(…)`: The button for the main action of a page.
 

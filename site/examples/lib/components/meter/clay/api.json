@@ -1,15 +1,15 @@
 {
   "widget": "ClayMeter",
-  "parameters": {
-    "value": "How much.",
-    "max": "The whole.",
-    "label": "What it measures.",
-    "high": "Past this it turns to the danger red.",
-    "valueText": "The value as text; null: a percentage.",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    "value",
+    "max",
+    "label",
+    "high",
+    "valueText",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

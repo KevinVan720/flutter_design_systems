@@ -1,7 +1,7 @@
 {
   "widget": "ComicDescriptionList",
-  "parameters": {
-    "entries": "The pairs, in reading order.",
-    "besideFrom": "The width from which the term shows beside its detail."
-  }
+  "parameters": [
+    "entries",
+    "besideFrom"
+  ]
 }

@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `TermHoverCard(…)`
 
-- `required Widget child`: The link that anchors the preview.
-- `required WidgetBuilder builder`: Builds the previewed profile.
-- `Widget? title`: Heading of the card.
+- `required Widget child`: What it is about.
+- `required WidgetBuilder builder`: Builds what is in the frame.
+- `Widget? title`: The title in the frame.
 - `int cols = 36`: Its greatest width, in cells.
 - `MenuController? controller`: Opens and closes it from your code; null creates one.
 

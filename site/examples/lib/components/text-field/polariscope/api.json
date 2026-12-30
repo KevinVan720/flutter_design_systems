@@ -1,13 +1,13 @@
 {
   "widget": "PolariscopeTextField",
-  "parameters": {
-    "label": "The field's name, over its window.",
-    "hintText": "Words in an empty window.",
-    "onChanged": "Called with the text as it changes.",
-    "controller": "The text; null keeps its own.",
-    "helperText": "Help under the field.",
-    "errorText": "An error under the field; the window's rim takes a notch of stress where the label sits.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
-  },
+  "parameters": [
+    "label",
+    "hintText",
+    "onChanged",
+    "controller",
+    "helperText",
+    "errorText",
+    "suggestion"
+  ],
   "keyboardNote": "The window is cut into the plate; focus turns the window's whole rim, as an analyser turns a specimen."
 }

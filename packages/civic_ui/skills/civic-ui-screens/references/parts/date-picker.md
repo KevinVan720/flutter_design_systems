@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `CivicDateInput(…)`
 
-- `required String dayLabel`: Label on the day entry.
-- `required String monthLabel`: Label on the month entry.
-- `required String yearLabel`: Label on the year entry.
-- `String? labelText`: Names the whole date.
+- `required String dayLabel`: The label of the day, in the app's language.
+- `required String monthLabel`: The label of the month.
+- `required String yearLabel`: The label of the year.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label, such as an example.
 - `String? errorText`: The error text; null when there is no error.
 - `Widget? label`: A widget as the label, instead of `labelText`.

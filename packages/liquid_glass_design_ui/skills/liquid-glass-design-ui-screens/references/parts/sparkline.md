@@ -15,8 +15,8 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 - `required String semanticLabel`: What it shows, said by a screen reader.
 - `required List<double> values`: The values in order.
-- `Color? color`: Its colour; null: the page's accent, blue.
-- `bool showArea = false`: Whether a fade of its colour lies under it.
+- `Color? color`: Its colour; null: the page's accent (`GlassScope.accentOf`).
+- `bool showArea = false`: Whether the area under the line is filled.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).

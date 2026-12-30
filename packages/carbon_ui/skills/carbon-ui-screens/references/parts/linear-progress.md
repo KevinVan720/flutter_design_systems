@@ -14,12 +14,12 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `CarbonProgressBar(…)`
 
-- `required double value`: How far, 0 to 1.
-- `String? label`: Carbon's `label`, over the track.
-- `String? helperText`: Carbon's `helperText`, under it.
-- `bool small = false`: Carbon's `small` size: a 4-high track.
-- `String? semanticLabel`: What it measures, for a screen reader; null: `label`.
-- `Color? color`: The fill's colour; the style's `RawStyle.foregroundColor`, else `interactive`, when null.
+- `required double value`: How much is done, from 0 to 1.
+- `String? label`: The label above it.
+- `String? helperText`: The help text under it.
+- `bool small = false`: Whether it is 4 high instead of 8.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
+- `Color? color`: The colour of the filled length; null uses the style's `foregroundColor`, or the accent colour.
 
 Used with it: [`CarbonButton`](button.md).
 

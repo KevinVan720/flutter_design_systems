@@ -14,18 +14,18 @@ A button runs an action on the current screen.
 
 `ExpressiveFilledButton(…)`
 
-- `required Widget child`: Replaces the default button contents.
-- `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `bool busy = false`: Suppresses activation while the action is in progress.
-- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: Selects the button’s size class.
-- `ExpressiveButtonShape shape = ExpressiveButtonShape.round`: Selects the button shape.
-- `Widget? icon`: Adds an icon to the component.
-- `Widget? leading`: Places a widget before the label.
-- `Widget? trailingIcon`: Adds an icon after the label.
-- `bool expand = false`: Allows the control to fill the available width.
-- `String? semanticLabel`: Supplies an accessible name.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
+- `required Widget child`: The label.
+- `VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `bool busy = false`: Whether its action is going on.
+- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size.
+- `ExpressiveButtonShape shape = ExpressiveButtonShape.round`: The corners.
+- `Widget? icon`: An icon before the label.
+- `Widget? leading`: Another widget before the label, in place of `icon`.
+- `Widget? trailingIcon`: An icon after the label.
+- `bool expand = false`: Whether it fills the available width.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveFilledButton.tonal(…)`: A tonal button with `child` as its label.
 

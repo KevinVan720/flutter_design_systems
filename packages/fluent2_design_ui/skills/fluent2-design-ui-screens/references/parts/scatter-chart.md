@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `Fluent2Scatter(…)`
 
-- `required List<RawChartSeries> series`: The data, ui_core's RawChartSeries of RawChartPoint (fluent2_design_ui exports both), each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: Its name, said first ("Steps by sleep").
 - `String Function(double)? formatX`: Writes an x value as text.
 - `String Function(double)? formatY`: Writes a y value as text.
 - `RawChartValueFormat? valueFormat`: Writes a y value as text, instead of `formatY`.
 - `String? semanticSummary`: A summary of the data for a screen reader; when null, one is made from the values.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height, with the axes but without the legend.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked point, or null when none is.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Whether a tap, a drag or both pick a point.
+- `VoidCallback? onShowTable`: Called when a screen reader's user asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

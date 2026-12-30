@@ -14,6 +14,9 @@
 //
 // A member set as code in the text, such as KeycapTone.colorIn, has to exist as well.
 //
+// A design system's README and its page on the site are for somebody who has imported Flutter's widgets and that package.
+// What they name has to come with `package:keycap_ui/keycap_ui.dart`: their examples get no other import.
+//
 // Run it from the repository's root after flutter pub get. It exits 1 and lists what does not compile, each at its line.
 import 'dart:convert';
 import 'dart:io';
@@ -53,6 +56,10 @@ final _call = RegExp(
   r'`((?:const )?[A-Z]\w*[a-z]\w*(?:\.\w+)*\([^`]*\)[^`]*)`',
 );
 final _member = RegExp(r'[`[]([A-Z]\w*[a-z]\w*)\.([a-z]\w*)');
+
+/// The names in what a sentence sets as code: types, their members, and functions that show something.
+final _code = RegExp(r'`([^`]+)`');
+final _name = RegExp(r'\b(?:[A-Z]\w*(?:\.[a-z]\w*)?|show[A-Z]\w*)\b');
 
 /// The examples in [text], a Dart file's doc comments where [inComments], else a page of Markdown, and the calls and the
 /// members its prose names.
@@ -104,6 +111,22 @@ final _member = RegExp(r'[`[]([A-Z]\w*[a-z]\w*)\.([a-z]\w*)');
   return (examples: examples, calls: calls, members: members);
 }
 
+/// The names in what the sentences of [text] set as code, a page of Markdown.
+Iterable<Found> _namesIn(String file, String text) sync* {
+  var inCode = false;
+  for (final (i, line) in text.split('\n').indexed) {
+    if (line.trimLeft().startsWith('```')) {
+      inCode = !inCode;
+    } else if (!inCode) {
+      for (final code in _code.allMatches(line)) {
+        for (final m in _name.allMatches(code[1]!)) {
+          yield (file: file, line: i + 1, code: m[0]!);
+        }
+      }
+    }
+  }
+}
+
 /// The page of each design system on the documentation site, by its package.
 final _pages = {
   for (final MapEntry(key: id, value: look) in (jsonDecode(
@@ -111,6 +134,12 @@ final _pages = {
   ) as Map).entries)
     look['package']: File('site/look_pages/$id.md'),
 };
+
+/// Whether [file] is for somebody who has imported Flutter's widgets and the package [name]: a design system's README or
+/// page.
+bool _isForReaders(File file, String name) =>
+    _pages[name] != null &&
+    (file.path.endsWith('README.md') || file.path == _pages[name]!.path);
 
 /// The texts of the package in [directory]: its doc comments, its guides, its READMEs and its page on the documentation
 /// site.
@@ -270,6 +299,12 @@ class Package {
   /// Whether [word] looks like a name of its own or of ui_core's, or is one its fix data has renamed.
   bool claims(String word) => _begins.hasMatch(word) || _old.contains(word);
 
+  /// What somebody imports who has read its README.
+  late final List<String> own = [
+    "import 'package:flutter/widgets.dart';",
+    "import 'package:$name/$name.dart';",
+  ];
+
   /// What a page of an app imports, all of the package's libraries among it.
   late final List<String> imports = [
     "import 'package:flutter/services.dart';",
@@ -356,11 +391,17 @@ void main(List<String> args) {
     final package = Package(directory);
     final before = examples.length;
     final named = <String, List<Found>>{};
+    final forReaders = <String, List<Found>>{};
     for (final file in textsOf(directory)) {
       final text = file.readAsStringSync();
       final inComments = file.path.endsWith('.dart');
       final found = read(file.path, text, inComments: inComments);
-      if (!file.path.endsWith(_aboutOldNames)) {
+      final isForReaders = _isForReaders(file, package.name);
+      if (isForReaders) {
+        for (final name in _namesIn(file.path, text)) {
+          (forReaders[name.code] ??= []).add(name);
+        }
+      } else if (!file.path.endsWith(_aboutOldNames)) {
         for (final member in found.members) {
           (named[member.code] ??= []).add(member);
         }
@@ -370,7 +411,7 @@ void main(List<String> args) {
           ? "import 'package:${package.name}/${file.path.substring(directory.length + 5)}';"
           : null;
       final imports = [
-        ...package.imports,
+        ...isForReaders ? package.own : package.imports,
         if (itself != null &&
             !package.imports.contains(itself) &&
             !_isPart(text))
@@ -395,26 +436,38 @@ void main(List<String> args) {
       }
     }
     // Each member in every way one can be had: from the type, from an object, as an extension's, as a parameter.
-    final name = 'members_${package.name}.dart';
-    final lines = [...package.libraries];
-    final asked = <int, List<Found>>{};
-    for (final MapEntry(key: code, value: places) in named.entries) {
-      final [type, member] = code.split('.');
-      final at = lines.length + 1;
-      asked[at] = places;
-      lines.addAll([
-        'Object? a$at() => $code;',
-        'Object? b$at($type it) => it.$member;',
-        'Object? c$at(dynamic it) => $type(it).$member;',
-        'Object? d$at(dynamic it) => $type($member: it);',
-      ]);
+    for (final (name, imports, codes) in [
+      ('members_${package.name}.dart', package.libraries, named),
+      ('readers_${package.name}.dart', package.own, forReaders),
+    ]) {
+      final lines = [...imports];
+      final asked = <int, List<Found>>{};
+      for (final MapEntry(key: code, value: places) in codes.entries) {
+        final at = lines.length + 1;
+        asked[at] = places;
+        lines.addAll(switch (code.split('.')) {
+          [final type, final member] => [
+            'Object? a$at() => $code;',
+            'Object? b$at($type it) => it.$member;',
+            'Object? c$at(dynamic it) => $type(it).$member;',
+            'Object? d$at(dynamic it) => $type($member: it);',
+          ],
+          // A name alone: a type, a function or an extension.
+          _ => [
+            'Object? a$at() => $code;',
+            '$code? b$at() => null;',
+            'Object? c$at(dynamic it) => $code(it);',
+            'Object? d$at() => $code;',
+          ],
+        });
+      }
+      File('${work.path}/$name').writeAsStringSync(lines.join('\n'));
+      members[name] = (package: package, asked: asked);
     }
-    File('${work.path}/$name').writeAsStringSync(lines.join('\n'));
-    members[name] = (package: package, asked: asked);
     if (args.contains('--count')) {
       stdout.writeln(
         '${package.name}: ${examples.length - before} examples, '
-        '${named.length} members named',
+        '${named.length + forReaders.length} names in sentences',
       );
     }
   }
@@ -529,9 +582,10 @@ Iterable<Wrong> _inMembers(
       in members.entries) {
     for (final MapEntry(key: line, value: places) in asked.entries) {
       final code = places.first.code;
-      final [type, member] = code.split('.');
       // The build of a widget's State is said to be the widget's.
-      if (!package.claims(type) || member == 'build') continue;
+      if (!package.claims(code.split('.').first) || code.endsWith('.build')) {
+        continue;
+      }
       // A parameter is there where only the others are missing.
       final parameter = wrong[(file, line + 3)] ?? const {};
       if (wrong[(file, line)] == null ||
@@ -545,7 +599,9 @@ Iterable<Wrong> _inMembers(
           package: package.name,
           file: place.file,
           line: place.line,
-          what: 'There is no $code.',
+          what: file.startsWith('readers_')
+              ? '$code does not come with ${package.name}.dart.'
+              : 'There is no $code.',
         );
       }
     }

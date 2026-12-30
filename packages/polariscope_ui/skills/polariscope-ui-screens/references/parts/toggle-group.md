@@ -14,14 +14,14 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `PolariscopeToggleGroup<T>(…)`
 
-- `required List<PolariscopeToggleOption<T>> options`: The toggles, in reading order. Up to five show grooves between them.
+- `required List<PolariscopeToggleOption<T>> options`: The options, in order.
 - `required Set<T> selected`: The values that are on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values on after a press; null turns the group off.
-- `bool multiSelectionEnabled = true`: Whether more than one can be on.
-- `bool emptySelectionAllowed = true`: Whether all can be off.
-- `bool iconsOnly = false`: Whether the toggles show only their icons (each heard by its label).
-- `bool expanded = false`: Whether it fills the width it is given, the toggles sharing it.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `bool multiSelectionEnabled = true`: Whether several can be on; false allows one.
+- `bool emptySelectionAllowed = true`: Whether all of them can be off.
+- `bool iconsOnly = false`: Whether options with an icon show only the icon.
+- `bool expanded = false`: Whether it fills the available width; when false, every button is as wide as the longest label needs.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -15,7 +15,7 @@ A grouped list puts rows that belong together under one name.
 `LacquerListGroup(…)`
 
 - `required List<Widget> children`: The rows.
-- `bool ruled = true`: Whether hairlines show between them (and under the last).
+- `bool ruled = true`: Whether there is a line below each row.
 
 Used with it: [`LacquerListTile`](list-row.md), [`LacquerSectionHeader`](section-header.md).
 

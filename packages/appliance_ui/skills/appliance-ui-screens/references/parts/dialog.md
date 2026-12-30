@@ -15,9 +15,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 `ApplianceDialog(…)`
 
 - `Widget? icon`: An icon above the title.
-- `Widget? title`: Heading on the raised panel.
-- `Widget? content`: Widget below the heading.
-- `List<Widget> actions = const []`: Keys at the bottom, with the main action last.
+- `Widget? title`: The title: a `Text` or any widget.
+- `Widget? content`: The text or widget below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -13,13 +13,13 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `Fluent2EmptyState(…)`
 
-- `required Widget title`: What is empty, in a line.
-- `Widget? body`: Supplies the explanation beneath the heading.
-- `Widget icon = const Fluent2Icon(Fluent2Icons.documentText)`: The icon over title.
-- `Widget? actionLabel`: Sets the text of the empty state’s action.
-- `Widget? actionIcon`: Places an icon alongside the empty state’s action.
-- `VoidCallback? onAction`: Runs the empty state’s action.
-- `Key? actionKey`: The action button's key, for tests and tours.
+- `required Widget title`: What is empty, in one line.
+- `Widget? body`: What the user can do about it.
+- `Widget icon = const Fluent2Icon(Fluent2Icons.documentText)`: The icon above the title.
+- `Widget? actionLabel`: The label of the button; null shows none.
+- `Widget? actionIcon`: The icon of the button.
+- `VoidCallback? onAction`: Called when the button is pressed; null disables it.
+- `Key? actionKey`: The key of the button, as for a test.
 
 Used with it: [`Fluent2Button`](button.md).
 

@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `PolariscopeCard(…)`
 
-- `required Widget child`: The card's content.
-- `EdgeInsetsGeometry? padding`: Space inside the plate.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space between its edge and `child`; that of its style when null, or else 16.
 - `PolariscopeBands? bands`: The bands of colour in it; the theme's when null.
 - `bool focused = false`: Whether it shows the keyboard focus, for a card inside a `RawButton` of your own.
 

@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `ClayHoverCard(…)`
 
-- `required Widget child`: The widget that opens the card on hover or focus.
-- `required WidgetBuilder content`: What it holds.
-- `double width = 280`: Its width.
+- `required Widget child`: The widget that opens it.
+- `required WidgetBuilder content`: The content of the panel.
+- `double width = 280`: The width.
 - `String? semanticLabel`: The name for a screen reader.
 - `MenuController? controller`: Opens and closes the card, as with a tap on a phone; null creates one.
 

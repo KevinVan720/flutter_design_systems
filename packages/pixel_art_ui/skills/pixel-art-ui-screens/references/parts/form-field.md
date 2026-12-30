@@ -15,10 +15,10 @@ A form field puts a label, a hint and an error message around one input.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The words over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well; it marks the field in error.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: An icon before the text.
 - `Widget? trailing`: An icon, a button or a short text after the text.
@@ -41,7 +41,7 @@ A form field puts a label, a hint and an error message around one input.
 - `int? maxLength`: The most characters; null for no limit.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = PixelTextContextMenu.editable`: Builds the menu for selected text; null for none.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `FormFieldValidator<String>? validator`: Checks the text in a form; its answer shows as errorText does.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm` or a `Form` and returns the error, or null when it is good.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` checks the text; as the form does when null.
 - `bool required = false`: Whether it must be filled in.

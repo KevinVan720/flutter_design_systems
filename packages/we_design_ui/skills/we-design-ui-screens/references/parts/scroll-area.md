@@ -14,12 +14,12 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `WeScrollArea(…)`
 
-- `required ScrollController controller`: What `child` scrolls on; give it the same one.
+- `required ScrollController controller`: The controller of `child`.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `bool alwaysShown = false`: Whether the bar shows at rest too.
-- `bool focusable = true`: Whether the keyboard reaches the area itself.
-- `String? semanticLabel`: What a screen reader calls it.
+- `Axis axis = Axis.vertical`: Whether it scrolls up and down or sideways.
+- `bool alwaysShown = false`: Whether the bar is always shown, not only while it scrolls.
+- `bool focusable = true`: Whether it can get the keyboard's focus.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

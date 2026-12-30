@@ -14,12 +14,12 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `CivicImage(…)`
 
-- `required ImageProvider<Object>? image`: The picture; null shows its place with missingLabel.
-- `required String description`: Says what the picture shows, for a screen reader.
-- `Widget? caption`: Text under the picture.
-- `double aspectRatio = 3 / 2`: The frame’s width over its height.
+- `required ImageProvider<Object>? image`: The picture; null shows the text for a missing one.
+- `required String description`: What the picture shows, for a screen reader.
+- `Widget? caption`: The text below the picture.
+- `double aspectRatio = 3 / 2`: The width divided by the height.
 - `Alignment alignment = Alignment.center`: Which part of the picture stays visible when it is cut.
-- `String? missingLabel`: Said where the picture is missing.
+- `String? missingLabel`: The text for a missing picture; `CivicLocalizations.pictureMissingLabel` when null.
 
 `CivicImage.decorative(…)`: A picture without meaning, which a screen reader skips. Without `description`.
 

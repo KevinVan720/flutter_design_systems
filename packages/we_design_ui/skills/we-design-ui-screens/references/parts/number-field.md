@@ -14,23 +14,23 @@ A number field takes a number, typed or changed in steps.
 
 `WeNumberField(…)`
 
-- `required double? value`: The number; null while the field is empty.
-- `required ValueChanged<double?>? onChanged`: Called with the number as it changes; null turns the field off.
-- `double? min`: The least it can be.
-- `double? max`: The most it can be.
-- `double step = 1`: What a button and an arrow key add or take.
-- `double? pageStep`: What Page Up and Page Down add or take; ten steps when null.
-- `int? fractionDigits`: How many digits stand after the point; as many as `step` has when null.
-- `String? suffixText`: What it counts, after the number: km, hours.
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? labelText`: Its name, before what is in it.
-- `String? hintText`: Words in the empty field.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
+- `required double? value`: The number; null when the field is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The lowest value.
+- `double? max`: The highest value.
+- `double step = 1`: How much a button and an arrow key change it.
+- `double? pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `int? fractionDigits`: The number of digits after the decimal point; those of `step` when null.
+- `String? suffixText`: The unit after the number, such as "km".
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a number, such as "3 copies".
 
 ## Choose a quantity

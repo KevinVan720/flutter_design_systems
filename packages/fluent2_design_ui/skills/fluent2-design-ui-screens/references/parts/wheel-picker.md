@@ -14,9 +14,9 @@ A wheel picker turns through a list of values, one step at a time.
 
 `Fluent2WheelPicker<T>(…)`
 
-- `required List<T> items`: Days available in order.
-- `required T value`: Currently selected day.
-- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<T> items`: The options, in order.
+- `required T value`: The selected option.
+- `required ValueChanged<T>? onChanged`: Called with the option the wheel stops at; null disables it.
 - `required String semanticLabel`: The name for a screen reader.
 - `String Function(T)? itemLabel`: Returns the text of an option; its `toString` when null.
 - `int rows = 5`: How many options are visible; an odd number, 3 or more.

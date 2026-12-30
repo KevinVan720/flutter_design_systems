@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `BrutalReorderableList<T>(…)`
 
-- `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: Moves the row at `from` to `to`, an index in the list without it.
-- `required Widget Function(BuildContext, T) itemBuilder`: What a row shows, beside its handle.
-- `required String Function(T) labelOf`: What a screen reader calls a row.
-- `bool shrinkWrap = true`: Whether the list is as tall as its rows (in a page that scrolls).
+- `required List<T> items`: The items, in their order.
+- `required void Function(int, int) onReorder`: Called when a row was moved, with its old index and its new one, counted without the row itself.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a row, beside its handle.
+- `required String Function(T) labelOf`: The name of a row for a screen reader.
+- `bool shrinkWrap = true`: Whether the list is as high as its rows, as in a page that scrolls.
 
 Used with it: [`BrutalListTile`](list-row.md).
 

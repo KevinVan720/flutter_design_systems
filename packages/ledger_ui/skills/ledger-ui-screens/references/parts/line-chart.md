@@ -14,19 +14,19 @@ A line chart shows how a value rises and falls over time.
 
 `LedgerMonthLine(…)`
 
-- `required List<double> values`: Closing balance on each recorded day.
-- `required double start`: Opening balance on day zero.
-- `required int days`: Number of days in the month.
-- `required double low`: Lower bound of the vertical scale.
-- `required double high`: Upper bound of the vertical scale.
-- `required List<LedgerGridLine> grid`: Values and labels for the horizontal rules.
+- `required List<double> values`: The balance at the end of each day, up to today.
+- `required double start`: The balance at the start of the month.
+- `required int days`: How many days the month has.
+- `required double low`: The value at the bottom of the chart.
+- `required double high`: The value at the top of the chart.
+- `required List<LedgerGridLine> grid`: The dotted lines across, with their values.
 - `Widget? endLabel`: The text beside today's point.
 - `List<LedgerChartMark> marks = const []`: Marks at days, such as a payday.
 - `bool endAbove = false`: Whether the text of today is above its point.
 - `required DateTime month`: The month it shows; the day is not used.
-- `double? height`: Sets the plot height.
+- `double? height`: The height on a phone; null follows the width.
 - `double? deskHeight`: The height from 1024 wide; null follows the width.
-- `String? semanticLabel`: Spoken summary of the series.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 

@@ -14,10 +14,10 @@ A table sets the same facts of several items side by side.
 
 `FrostedTable(…)`
 
-- `required List<FrostedTableColumn> columns`: Defines the headings, column widths and alignment.
-- `required List<List<Object>> rows`: The rows in reading order.
-- `double minColumnWidth = 96`: The minimum column width before records switch to a stacked layout.
-- `String? semanticsLabel`: Names the table for a screen reader.
+- `required List<FrostedTableColumn> columns`: The columns.
+- `required List<List<Object>> rows`: The rows, each with a `String` or a `Widget` for every column.
+- `double minColumnWidth = 96`: The smallest width of a column, before the rows become blocks.
+- `String? semanticsLabel`: Its name for a screen reader.
 
 ## Its pieces
 

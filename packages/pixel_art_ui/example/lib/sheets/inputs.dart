@@ -1,6 +1,5 @@
 // The M2 inputs, live: each in its empty, filled, wrong and off forms.
 // Tab moves the focus through them (the corner brackets show where).
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawOtpController;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 /// The inputs sheet.

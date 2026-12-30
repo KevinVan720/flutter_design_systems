@@ -12,10 +12,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `FrostedCalendar(…)`
 
-- `required DateTime firstDate`: First day available.
-- `required DateTime lastDate`: Last day available.
-- `DateTime? value`: Day marked on the grid.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `DateTime? value`: The selected day.
+- `ValueChanged<DateTime>? onChanged`: Called with the selected day.
 - `DateTime? currentDate`: Today; null uses the clock.
 - `int months = 1`: How many months are side by side.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day between the first and the last can be selected.

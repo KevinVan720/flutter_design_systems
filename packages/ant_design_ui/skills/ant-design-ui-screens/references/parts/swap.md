@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `AntSwap<T>(…)`
 
-- `required T value`: What is shown; another value is a change.
-- `required RawSwapBuilder<T> builder`: Builds the piece for a value.
-- `AlignmentGeometry? alignment`: Where the pieces stand while the size moves; null: where the old one stood, in a button with room to spare as in one that hugs it.
+- `required T value`: The value.
+- `required RawSwapBuilder<T> builder`: Builds the content for a value.
+- `AlignmentGeometry? alignment`: Where the content is while its size changes; when null, where the old one was.
 
 Used with it: [`AntButton`](icon-button.md).
 

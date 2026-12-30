@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `RetroDesktopPageDots(…)`
 
-- `required int count`: Total number of pages.
-- `required int selectedIndex`: Zero-based position of the current page.
+- `required int count`: How many pages there are.
+- `required int selectedIndex`: The open page.
 - `required String semanticLabel`: The name for a screen reader.
-- `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
+- `ValueChanged<int>? onChanged`: Called with the new value; null disables it.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `PixelDivider(…)`
 
-- `int indent = 0`: Art pixels in from the start.
+- `int indent = 0`: The space before the line, in art pixels.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

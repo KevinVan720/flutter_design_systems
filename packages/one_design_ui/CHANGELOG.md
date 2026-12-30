@@ -8,6 +8,8 @@
   goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
 - The skill `one-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+- The package's own import brings ui_core's `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`,
+  `RawSheetEdge` and `RawToastController` too, so an app needs no import of ui_core for them.
 
 ### Changed
 

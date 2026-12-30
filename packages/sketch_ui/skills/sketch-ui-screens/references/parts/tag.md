@@ -14,8 +14,8 @@ A tag is a word or two that says what state or kind an item is.
 
 `SketchTag(…)`
 
-- `required Widget label`: Its text.
-- `SketchTone tone = SketchTone.neutral`: What it says about its thing.
+- `required Widget label`: The text, on one line.
+- `SketchTone tone = SketchTone.neutral`: What it means, which decides its colour and mark.
 - `Widget? icon`: An icon before the text, in place of the mark of `tone`.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 

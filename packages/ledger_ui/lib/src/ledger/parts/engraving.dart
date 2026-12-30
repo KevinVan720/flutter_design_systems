@@ -5,8 +5,6 @@ import 'package:flutter/widgets.dart';
 
 import 'hatch.dart';
 
-/// What the engraved drawings are made of.
-
 /// Parallel lines in a box, [spacing] apart.
 Path ledgerHatchRect(
   double x0,

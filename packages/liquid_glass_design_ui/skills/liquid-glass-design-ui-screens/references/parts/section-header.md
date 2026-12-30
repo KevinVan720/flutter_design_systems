@@ -12,8 +12,8 @@ A section header names the part of the page below it.
 
 `GlassListSection(…)`
 
-- `Widget? header`: A short title above the card, in semibold grey; a screen reader hears it as a heading.
-- `Widget? footer`: Words under the card, in small grey.
+- `Widget? header`: A short title above the rows, in semibold grey; a screen reader hears it as a heading.
+- `Widget? footer`: Words under the rows, in small grey.
 - `required List<Widget> children`: The rows.
 - `EdgeInsetsGeometry? margin`: The room beside the rows.
 - `Brightness? brightness`: Light or dark; null follows the platform.

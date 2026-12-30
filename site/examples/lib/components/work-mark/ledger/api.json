@@ -1,7 +1,7 @@
 {
   "widget": "LedgerWorkMark",
-  "parameters": {
-    "state": "Waiting, working, needs you, paused, done or failed.",
-    "semanticLabel": "What a screen reader says in place of the state."
-  }
+  "parameters": [
+    "state",
+    "semanticLabel"
+  ]
 }

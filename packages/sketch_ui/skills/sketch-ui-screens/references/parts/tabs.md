@@ -15,9 +15,9 @@ Tabs switch between the sections of one page.
 `SketchTabBar<T>(…)`
 
 - `required List<SketchSegment<T>> tabs`: The tabs, in order.
-- `required T value`: The chosen tab's value.
-- `required ValueChanged<T>? onChanged`: Called with a newly chosen tab's value; null turns the row off.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `required T value`: The value of the selected tab.
+- `required ValueChanged<T>? onChanged`: Called with the value of the tab that the user selects; null disables the tabs.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

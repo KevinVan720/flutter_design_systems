@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `NeumorphicTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
-- `Duration wait = const Duration(milliseconds: 400)`: Delay before the hint appears on hover.
+- `required String message`: The text.
+- `required Widget child`: The widget it explains.
+- `Duration wait = const Duration(milliseconds: 400)`: How long the mouse has to be over `child` before the tooltip shows.
 
 Used with it: [`NeumorphicButton`](button.md).
 

@@ -16,15 +16,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 - `required Widget title`: The row's name.
 - `Widget? subtitle`: A second line.
-- `Widget? leading`: An icon at the row's start.
-- `Widget? trailing`: A control at the row's end (a switch, a stepper).
-- `Widget? value`: Shows the row’s value at its trailing edge.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `bool selected = false`: Indicates whether the item is selected.
-- `bool? showChevron`: Controls the directional indicator at the end of the row.
-- `bool isDestructiveAction = false`: Applies the destructive treatment to the row.
-- `bool enabled = true`: Whether the row takes presses.
-- `String? semanticLabel`: What a screen reader says, when not the row's text.
+- `Widget? leading`: An icon or a `GlossAvatar` at the start.
+- `Widget? trailing`: Something at the end: a switch, a button or a `GlossTag`.
+- `Widget? value`: A value at the row's end.
+- `VoidCallback? onTap`: Called when pressed; null for a row that opens nothing.
+- `bool selected = false`: Whether the row is the one shown beside its list.
+- `bool? showChevron`: Whether an arrow shows at the end.
+- `bool isDestructiveAction = false`: Whether the row destroys something, which makes its text red.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: What a screen reader reads in place of the row's text.
 - `double leadingSize = 24`: The size of `leading`, 24 by default; larger for a picture.
 
 ## Read a message

@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `LedgerWorkMark(…)`
 
-- `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
+- `required RawWorkState state`: Where the work is.
 - `double size = 20`: Its size; it grows with the device's text size.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; null reads the `state`, and an empty text makes it skip the mark.
 
 Used with it: [`LedgerButton`](button.md), [`LedgerRow`](list-row.md).
 

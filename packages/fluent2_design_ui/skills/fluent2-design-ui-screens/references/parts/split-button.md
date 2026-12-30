@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `Fluent2SplitButton(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<Fluent2SplitAction> actions`: Supplies the alternate save action.
-- `String? menuLabel`: Names the control that opens the alternate action.
-- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`
+- `required Widget child`: The label of the main action.
+- `required VoidCallback? onPressed`: Called when the main action is pressed; null disables that half.
+- `required List<Fluent2SplitAction> actions`: The entries of the menu; when empty, the second half is disabled.
+- `String? menuLabel`: The name of the second half for a screen reader; when null, `Fluent2Localizations.moreOptionsFor` with the label.
+- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`: How strongly it stands out.
 - `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
 - `Widget? icon`: An icon before `child`.
 

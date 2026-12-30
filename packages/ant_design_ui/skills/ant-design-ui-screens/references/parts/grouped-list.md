@@ -14,13 +14,13 @@ A grouped list puts rows that belong together under one name.
 
 `AntList(…)`
 
-- `Widget? header`: What stands over them.
-- `Widget? footer`: What stands under them.
-- `bool bordered = false`: Whether a line is round them on a computer.
-- `bool inset = false`: Whether they stand on a card of their own on a phone.
+- `Widget? header`: What is above the rows, such as a title.
+- `Widget? footer`: What is below the rows.
+- `bool bordered = false`: Whether it has a border on a desktop.
+- `bool inset = false`: Whether it is a card with space around it on a phone.
 - `bool split = true`: Whether a line is between two rows.
-- `AntSize size = AntSize.middle`: How much room the rows leave on a computer.
-- `String? semanticLabel`: What a screen reader calls it.
+- `AntSize size = AntSize.middle`: The size of the rows on a desktop.
+- `String? semanticLabel`: The name for a screen reader.
 - `required List<Widget> children`: The rows, usually `AntListItem`s.
 
 ## Its pieces

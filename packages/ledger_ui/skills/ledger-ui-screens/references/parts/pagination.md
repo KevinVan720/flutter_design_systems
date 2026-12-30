@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `LedgerPagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pageCount`: Total number of result pages.
-- `required ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int page`: The current page, from 1.
+- `required int pageCount`: How many pages there are.
+- `required ValueChanged<int>? onChanged`: Called with the page that is pressed; null disables it.
 
 ## Browse result pages
 

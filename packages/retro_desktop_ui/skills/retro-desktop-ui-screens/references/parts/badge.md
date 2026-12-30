@@ -13,9 +13,9 @@ A count badge shows a small number beside a name or a symbol.
 
 `RetroDesktopBadge(count, …)`
 
-- `int count`: The count displayed by this part.
-- `String? semanticLabel`: The visible or accessible name of this part.
-- `Widget? child`: The widget displayed inside this part.
+- `int count`: The number.
+- `String? semanticLabel`: The name for a screen reader; null reads the number.
+- `Widget? child`: What it is beside; null shows the mark alone.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

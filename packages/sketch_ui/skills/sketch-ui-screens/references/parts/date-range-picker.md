@@ -13,20 +13,20 @@ A date range picker takes a first and a last day.
 
 `SketchDateRangePicker(…)`
 
-- `required SketchDateRange? value`: The chosen span; null shows `hintText`.
-- `required ValueChanged<SketchDateRange?>? onChanged`: Called with the span chosen; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
+- `required SketchDateRange? value`: The chosen range; null shows `hintText`.
+- `required ValueChanged<SketchDateRange?>? onChanged`: Called with the range the user chose, or with null when the field is cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? hintText`: Text shown while no span is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? hint`: Shown while nothing is chosen, in place of `hintText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
 - `bool clearable = false`: Whether the field can be cleared.
 - `SketchStyle? calendarStyle`: The style of the calendar; it overrides `SketchThemeData.calendarStyle`.
 

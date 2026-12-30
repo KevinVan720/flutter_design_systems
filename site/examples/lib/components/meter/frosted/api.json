@@ -1,19 +1,19 @@
 {
   "widget": "FrostedMeter",
-  "parameters": {
-    "fraction": "Occupied fraction between zero and one.",
-    "hue": "Colour sampled for the filled portion.",
-    "label": "Names the meter."
-  },
+  "parameters": [
+    "fraction",
+    "hue",
+    "label"
+  ],
   "also": [
     {
       "widget": "FrostedTrack",
-      "parameters": {
-        "bands": "The parts: a size, a hue and a name each. The last one may be what is left.",
-        "legend": "Shows the names and sizes below, and lets people pick a part.",
-        "formatValue": "Writes a size in words.",
-        "onActiveBandChanged": "Receives the part people point at, tap or reach with the arrow keys."
-      }
+      "parameters": [
+        "bands",
+        "legend",
+        "formatValue",
+        "onActiveBandChanged"
+      ]
     }
   ]
 }

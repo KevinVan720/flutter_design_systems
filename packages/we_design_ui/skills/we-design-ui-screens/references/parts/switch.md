@@ -14,9 +14,9 @@ A switch turns one setting on or off, at once.
 `WeSwitch(…)`
 
 - `required bool value`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Called with the value a press asks for; null turns it off.
-- `Widget? label`: Words beside it, part of what is pressed.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: The label.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

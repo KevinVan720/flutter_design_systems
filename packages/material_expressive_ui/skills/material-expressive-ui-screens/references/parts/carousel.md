@@ -15,17 +15,17 @@ A carousel shows a short series of items that people move through sideways.
 `ExpressiveCarouselView.multiBrowse(…)`
 
 - `required int itemCount`: How many items there are.
-- `required IndexedWidgetBuilder itemBuilder`: Builds item index's content, laid out at the focal size and masked.
+- `required IndexedWidgetBuilder itemBuilder`: Builds the content of the item with this index.
 - `double? preferredItemWidth`
-- `double? height`: Sets the height of the media frame.
-- `double itemSpacing = 0`: The gap between items.
-- `EdgeInsetsGeometry padding = EdgeInsets.zero`: Insets before the first and after the last item (main axis), and above and below the items (cross axis).
-- `ExpressiveCorner itemCorner = ExpressiveCorner.extraLarge`: The corner every item's mask is rounded by.
-- `ExpressiveCarouselController? controller`: Drives the carousel and reports its current item.
-- `ValueChanged<int>? onItemTap`: Receives the index of the tapped slide.
-- `String? semanticLabel`: What a screen reader calls the carousel.
-- `double minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize`: The smallest a small item may be (Compose's MinSmallItemSize).
-- `double maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize`: The largest a small item may be (Compose's MaxSmallItemSize).
+- `double? height`: The height; when null, that of the place it is in, or else the width of a large item.
+- `double itemSpacing = 0`: The space between two items.
+- `EdgeInsetsGeometry padding = EdgeInsets.zero`: The space around the items.
+- `ExpressiveCorner itemCorner = ExpressiveCorner.extraLarge`: The corners of the items.
+- `ExpressiveCarouselController? controller`: Scrolls it from elsewhere, and tells you the current item.
+- `ValueChanged<int>? onItemTap`: Called with the index of a pressed item; null for items that can't be pressed.
+- `String? semanticLabel`: The name for a screen reader.
+- `double minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize`: The least width of a small item.
+- `double maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize`: The greatest width of a small item.
 
 `ExpressiveCarouselView.uncontained(…)`: A carousel with items of one size, `itemWidth` wide, or half the carousel when null. Also takes `double? itemWidth`. Without `preferredItemWidth`, `minSmallItemWidth`, `maxSmallItemWidth`.
 

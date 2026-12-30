@@ -14,11 +14,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 `WeSwipeActions(…)`
 
 - `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: The actions a swipe towards the reading end shows, from the row's edge.
-- `List<RawSwipeAction> endActions = const []`: The actions a swipe towards the reading start shows, from the row's edge.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start of the row, with the outermost first.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end of the row, with the outermost first.
 - `bool fullSwipe = false`: Whether a long swipe runs the outermost action.
-- `WeSwipeActionsController? controller`: Opens and closes it from outside.
-- `ValueChanged<bool>? onOpenChanged`: Called when it opens or closes.
+- `WeSwipeActionsController? controller`: Opens and closes it from your code; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 
 Used with it: [`WeButton`](button.md), [`WeListGroup`](grouped-list.md), [`WeListTile`](list-row.md).
 

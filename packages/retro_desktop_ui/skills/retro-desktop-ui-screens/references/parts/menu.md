@@ -14,9 +14,9 @@ A menu is a list of commands or choices that opens from a button.
 
 `RetroDesktopMenuAnchor<T>(…)`
 
-- `required List<RetroDesktopMenuItem<T>> items`: Typed values and visible names. `selected` marks the one in force.
-- `required Widget Function(BuildContext, void Function()?) builder`: Builds the trigger around the supplied open callback.
-- `ValueChanged<T>? onSelected`: Receives the chosen sort order.
+- `required List<RetroDesktopMenuItem<T>> items`: The items.
+- `required Widget Function(BuildContext, void Function()?) builder`: Builds the button; call the function you are given to open the menu.
+- `ValueChanged<T>? onSelected`: Called with the value of the chosen item; null disables it.
 
 ## Its pieces
 

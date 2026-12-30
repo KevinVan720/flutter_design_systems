@@ -14,12 +14,12 @@ A button runs an action on the current screen.
 
 `ApplianceButton(…)`
 
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `required Widget child`: The widget shown on the control.
-- `Widget? icon`: Adds an icon beside the legend.
-- `bool isDestructiveAction = false`: Applies the destructive action treatment.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `required Widget child`: The label: a `Text`, which can take two lines, or any widget.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something, as deleting; the button is then in the danger colour.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ApplianceButton.filled(…)`: A button for the main action of a page, in the accent colour.
 

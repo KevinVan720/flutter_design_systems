@@ -1,13 +1,13 @@
 {
   "widget": "SpectrumCard",
-  "parameters": {
-    "title": "The heading of the card.",
-    "description": "A line under the heading.",
-    "footer": "Buttons or small facts at its foot.",
-    "preview": "A picture along the top.",
-    "child": "Other content.",
-    "onPressed": "Called when the card is pressed. Without it the card is not a button.",
-    "isSelected": "Whether it is chosen. A chosen card has a black edge.",
-    "variant": "White, a shade darker, only an edge, or no box at all."
-  }
+  "parameters": [
+    "title",
+    "description",
+    "footer",
+    "preview",
+    "child",
+    "onPressed",
+    "isSelected",
+    "variant"
+  ]
 }

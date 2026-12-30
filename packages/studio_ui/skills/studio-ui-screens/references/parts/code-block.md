@@ -14,12 +14,12 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `StudioCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: What the code is, as its language or the name of its file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether long lines wrap instead of scrolling.
 - `TextDirection? textDirection`: The direction of the lines.
 - `bool copyable = true`: Whether it has a button to copy the code.
-- `VoidCallback? onCopy`: Called after the code was copied.
+- `VoidCallback? onCopy`: Called when the code has been copied.
 - `String? copyLabel`: The label of the button to copy; null says it in the user's language.
 - `String? copiedLabel`: The label of the button just after copying; null says it in the user's language.
 

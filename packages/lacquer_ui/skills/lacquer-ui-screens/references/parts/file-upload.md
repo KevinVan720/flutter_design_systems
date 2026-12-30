@@ -8,15 +8,15 @@ A file upload takes a file from someone’s device.
 
 `LacquerFileDrop(…)`
 
-- `required VoidCallback? onChoose`: Called when the plate is pressed: open the picker.
-- `required Widget chooseLabel`: The button's label.
-- `List<String> files = const []`: The names of the files chosen.
-- `ValueChanged<int>? onRemove`: Called with a file's place in `files` when its key is pressed; null: the files show no key.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: What it takes (kinds, sizes), inside the field.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `Widget? icon`: The icon in the field.
+- `required VoidCallback? onChoose`: Called when the button is pressed, to open your app's file picker; null disables it.
+- `required Widget chooseLabel`: The label of the button.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemove`: Called with the index of a file to remove; null leaves out the button.
+- `String? labelText`: The label above it.
+- `String? hintText`: What it says inside, such as the kinds of files it takes.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? icon`: The icon; one for uploading when null.
 - `bool dragging = false`: Whether a dragged file is over it.
 
 ## Attach a file

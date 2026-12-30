@@ -1,13 +1,15 @@
 {
   "widget": "GlassConfirmationDialog",
   "keyboardNote": "As on iOS, it comes out of the button and shows no Cancel: a tap beside it, Escape or the system's back put it away.",
-  "parameters": {
-    "open": "Whether it is there.",
-    "onOpenChanged": "Asks to open or close it: an answer, a tap beside it, Escape or the system's back close it.",
-    "title": "What it asks, in bold.",
-    "message": "More about it, in grey.",
-    "actions": "Its answers, from the top.",
-    "child": "What it comes out of: the button that asked.",
-    "GlassAlertAction": "An answer: its words, what it does, and whether it destroys something. One that cancels is not shown; it runs when the dialog is put away without an answer."
-  }
+  "parameters": [
+    "open",
+    "onOpenChanged",
+    "title",
+    "message",
+    "actions",
+    "child",
+    {
+      "GlassAlertAction": "An answer: its label, what it does, and whether it destroys something."
+    }
+  ]
 }

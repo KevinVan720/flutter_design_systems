@@ -1,8 +1,8 @@
 {
   "widget": "WeSwap",
-  "parameters": {
-    "value": "What is shown; another value is a change.",
-    "builder": "Builds the piece for a value.",
-    "alignment": "Where the pieces stand while the size moves; null: where the old one stood, in a button with room to spare as in one that hugs it."
-  }
+  "parameters": [
+    "value",
+    "builder",
+    "alignment"
+  ]
 }

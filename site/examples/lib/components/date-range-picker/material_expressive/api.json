@@ -1,9 +1,9 @@
 {
   "widget": "ExpressiveDateRangePicker",
-  "parameters": {
-    "start": "First day of the stay.",
-    "end": "Last day of the stay.",
-    "onChanged": "Receives the endpoints as they are chosen.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  }
+  "parameters": [
+    "start",
+    "end",
+    "onChanged",
+    "namedRanges"
+  ]
 }

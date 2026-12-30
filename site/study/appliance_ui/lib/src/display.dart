@@ -497,7 +497,7 @@ class _DaySegments extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            minutes[i] == 0 ? '' : w.duration(minutes[i]),
+                            minutes[i] == 0 ? '' : w.hours(minutes[i]),
                             style: _faint(
                               t,
                               tiny: true,
@@ -527,6 +527,7 @@ class _DaySegments extends StatelessWidget {
                         ),
                         StintTitle(
                           name,
+                          among: names,
                           alignment: Alignment.center,
                           style: _faint(t, tiny: true).copyWith(
                             color: i == today ? c.onDisplay : null,

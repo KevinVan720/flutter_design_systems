@@ -12,14 +12,14 @@ A link is text that takes people somewhere else.
 
 `CivicLink(…)`
 
-- `VoidCallback? onPressed`: Opens the guide or returns to the library.
-- `required Widget child`: Destination name shown to the reader.
+- `VoidCallback? onPressed`: Called when pressed.
+- `required Widget child`: The text.
 - `Uri? url`: Where it goes: a web address, or a route of the app such as `Uri.parse('/permits')`.
 - `String? semanticLabel`: The name for a screen reader; `child` when null.
 - `TextStyle? textStyle`: The text style, over the theme's.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `WidgetStatesController? statesController`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows, such as `WidgetState.focused`; null creates a controller.
 
 `CivicLink.quiet(…)`: A link in the text colour, such as in a footer.
 

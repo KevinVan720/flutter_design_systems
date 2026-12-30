@@ -13,9 +13,9 @@ A pie or donut chart shows how a whole is divided.
 
 `StudioPieChart(…)`
 
-- `required List<StudioSlice> slices`: Names each category and its share of the total.
-- `required String semanticLabel`: Names the budget and plan.
-- `double size = 200`: Sets the diameter of the chart.
+- `required List<StudioSlice> slices`: The slices, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `double size = 200`: The diameter of the ring.
 - `String? centerLabel`: The text in the middle; null shows the total.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, as "Month"; null has none.

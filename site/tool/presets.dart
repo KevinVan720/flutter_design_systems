@@ -17,6 +17,11 @@ class Preset {
   /// Whether it is the look as it ships.
   late final isDefault = style == (_look['styles'] as Map).keys.first;
 
+  /// What its page is called.
+  late final title = isDefault
+      ? '$name, how $lookName looks without a preset'
+      : '$name, a preset of $lookName';
+
   /// The kit it is after.
   late final credit = (_look['styleCredits'] as Json?)?[style] as Json?;
 
@@ -302,7 +307,7 @@ void _presetPage(Preset preset, List<Preset> others) {
     '${preset.path}/index.html',
     root: root,
     slug: preset.path,
-    title: '${preset.name}, a preset of ${preset.lookName}',
+    title: preset.title,
     description: preset.line,
     files: ['phone.css', 'phone.js', 'keyboard.js', 'adjust.js', 'presets.js'],
     content:
@@ -331,7 +336,7 @@ void _presetPage(Preset preset, List<Preset> others) {
       ${others.isEmpty ? '' : '<section class="preset-look more"><h2>More of ${escape(preset.lookName)}</h2><div class="preset-grid">${[for (final other in others.where((p) => p.pictured)) presetTile(other, root)].join()}</div></section>'}''',
   );
   textFile('${preset.path}.md', [
-    '# ${preset.name}, a preset of ${preset.lookName}',
+    '# ${preset.title}',
     preset.line,
     [
       '- Design system: ${textLink(preset.lookName, textPath('looks', preset.look))}',

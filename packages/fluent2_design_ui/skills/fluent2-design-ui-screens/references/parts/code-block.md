@@ -14,8 +14,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `Fluent2CodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: A title, such as the language or the name of the file.
+- `bool lineNumbers = false`: Whether the lines are numbered.
 - `bool wrap = false`: Whether long lines wrap; otherwise they scroll sideways.
 - `TextDirection? textDirection`: The direction of the text; left to right when null, as code is.
 - `bool copyable = true`: Whether there is a button to copy the code.

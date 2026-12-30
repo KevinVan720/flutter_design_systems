@@ -1,22 +1,22 @@
 {
   "widget": "AntSlideToConfirm",
-  "parameters": {
-    "label": "The words on the track: what sliding does.",
-    "onConfirm": "Called at the end; null turns it off. While the Future it returns runs, it can't be slid again.",
-    "workingLabel": "The words while `onConfirm`'s Future runs; null: \"Working\".",
-    "doneLabel": "The words once it is done; null: \"Done\".",
-    "icon": "The icon on the knob; null: an arrow.",
-    "isDestructiveAction": "Whether it destroys something: it is red.",
-    "onError": "Hears what `onConfirm` failed with; null: Flutter's error report does."
-  },
+  "parameters": [
+    "label",
+    "onConfirm",
+    "workingLabel",
+    "doneLabel",
+    "icon",
+    "isDestructiveAction",
+    "onError"
+  ],
   "also": [
     {
       "widget": "AntHoldToConfirm",
-      "parameters": {
-        "label": "The words on the button: what holding does.",
-        "onConfirm": "Called at the end of `duration`; null turns it off. While the Future it returns runs, it can't be held again.",
-        "duration": "How long it is held."
-      }
+      "parameters": [
+        "label",
+        "onConfirm",
+        "duration"
+      ]
     }
   ]
 }

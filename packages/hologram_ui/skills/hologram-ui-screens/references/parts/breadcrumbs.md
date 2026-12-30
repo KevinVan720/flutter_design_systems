@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `HologramBreadcrumb(…)`
 
-- `required List<HologramCrumb> crumbs`: The trail from the top: `HologramCrumb`s, each a name and a way back; the page shown has none.
+- `required List<HologramCrumb> crumbs`: The steps, from the top.
 
 ## Its pieces
 

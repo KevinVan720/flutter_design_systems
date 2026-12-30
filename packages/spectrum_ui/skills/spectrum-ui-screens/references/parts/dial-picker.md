@@ -14,19 +14,19 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `SpectrumDialPicker(…)`
 
-- `required double value`: The current value.
-- `required ValueChanged<double>? onChanged`: Called with the new value as the knob moves. Null disables the dial.
+- `required double value`: The value, between `min` and `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 100`: The highest value.
-- `double step = 1`: How far one press of an arrow key moves the value.
-- `int tickCount = 5`: How many numbers show along the arc.
-- `double size = 220`: The width and height of the dial.
-- `String Function(double, RawWidgetsLocalizations)? format`: How the value is written in the middle and read by a screen reader.
-- `String? semanticLabel`: The name of the dial, for a screen reader.
-- `ValueChanged<double>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `FocusNode? focusNode`: The focus node of the dial.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `double step = 1`: How much one step changes the value.
+- `int tickCount = 5`: How many long lines are around it.
+- `double size = 220`: The width and height.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

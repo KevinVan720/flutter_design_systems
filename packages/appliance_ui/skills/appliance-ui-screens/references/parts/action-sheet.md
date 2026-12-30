@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showApplianceActionSheet(…)` gives `Future<void>`: Shows an `ApplianceActionSheet` with `actions` from the bottom of the screen, or in the middle of a window at least `dialogFrom` wide.
 
-- `required BuildContext context`
-- `required List<ApplianceSheetAction> actions`: Lists the choices in reading order.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<ApplianceSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

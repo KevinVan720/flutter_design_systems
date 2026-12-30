@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `RetroDesktopAppBar(…)`
 
-- `Widget? title`: Identifies the current screen.
+- `Widget? title`: The title.
 - `Widget? subtitle`: A second text about the page, below the title.
 - `Widget? leading`: What is before the title; null shows the back button where one can go back.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: The buttons at the end.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

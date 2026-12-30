@@ -1,14 +1,14 @@
 {
   "widget": "SpectrumPicker",
-  "parameters": {
-    "items": "The choices. Each `SpectrumPickerItem` has a value and a label, and can have a description and an icon.",
-    "value": "The chosen value.",
-    "onChanged": "Called with the chosen value. Null disables the field.",
-    "labelText": "The label above the field.",
-    "hintText": "The hint shown until something is chosen.",
-    "errorText": "An error message under the field. The outline turns red.",
-    "quiet": "Whether it is only words with an arrow, for a toolbar or a line of text.",
-    "size": "How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`."
-  },
+  "parameters": [
+    "items",
+    "value",
+    "onChanged",
+    "labelText",
+    "hintText",
+    "errorText",
+    "quiet",
+    "size"
+  ],
   "keyboardNote": "The list opens below the field, or above it when there is more room. The chosen item has a check."
 }

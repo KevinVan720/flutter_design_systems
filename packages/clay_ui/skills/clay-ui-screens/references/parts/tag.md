@@ -14,9 +14,9 @@ A tag is a word or two that says what state or kind an item is.
 
 `ClayTag(label, …)`
 
-- `Widget label`: Its word.
-- `ClayTagTone tone = ClayTagTone.neutral`: Its tint.
-- `Widget? icon`: An icon before the word.
+- `Widget label`: The text, usually a `Text`.
+- `ClayTagTone tone = ClayTagTone.neutral`: What it means, which decides its colour and mark.
+- `Widget? icon`: An icon before the text.
 
 ## Its pieces
 

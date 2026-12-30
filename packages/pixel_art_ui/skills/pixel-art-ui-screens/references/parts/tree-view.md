@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `PixelTree<T>(…)`
 
-- `required PixelTreeController<T> controller`: The rows and which are open and chosen.
-- `required String Function(T) labelOf`: A row's label.
-- `Widget? Function(T, {required bool expanded})? iconOf`: A row's glyph.
-- `ValueChanged<T>? onActivate`: Opens a row.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `required PixelTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T, {required bool expanded})? iconOf`: Builds the icon of an item, given whether it is open; null for none.
+- `ValueChanged<T>? onActivate`: Called when an item is opened with Enter, or when one with nothing inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

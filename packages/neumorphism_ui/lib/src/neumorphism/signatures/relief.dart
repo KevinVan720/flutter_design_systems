@@ -8,9 +8,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawGradient, RawLinearGradient;
+import 'package:ui_core/ui_core.dart'
+    show RawGradient, RawLinearGradient, paintSoftShadow;
 
 import '../helpers/icon_slot.dart';
+import '../helpers/inner_shade.dart';
 
 import '../controls.dart';
 import '../frames.dart';
@@ -84,16 +86,15 @@ void _paintBand(
   Color? darkColor,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
-  final shape = Path()
-    ..addRRect(
-      RRect.fromRectAndCorners(
-        box,
-        topLeft: Radius.circular(r),
-        topRight: Radius.circular(r),
-        bottomLeft: Radius.circular(r2 < 0 ? r : r2),
-        bottomRight: Radius.circular(r2 < 0 ? r : r2),
-      ),
-    );
+  final shape = neumorphicRound(
+    RRect.fromRectAndCorners(
+      box,
+      topLeft: Radius.circular(r),
+      topRight: Radius.circular(r),
+      bottomLeft: Radius.circular(r2 < 0 ? r : r2),
+      bottomRight: Radius.circular(r2 < 0 ? r : r2),
+    ),
+  );
   neumorphicPaintRaised(
     canvas,
     shape,
@@ -184,16 +185,14 @@ class _WallPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final box = Rect.fromLTRB(side, top, s.width - side, s.height - bottom);
     if (!flat && elevation.depth > 0) {
-      void cast(Color color, Offset offset, double blur) => canvas.drawRect(
-        box.shift(c.lit(offset) * elevation.depth),
-        Paint()
-          ..color = color.withValues(
-            alpha: math.min(1.0, color.a * elevation.strength),
-          )
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            blur * elevation.depth * elevation.blur,
-          ),
+      void cast(Color color, Offset offset, double blur) => paintSoftShadow(
+        canvas,
+        RRect.fromRectAndRadius(box, Radius.zero),
+        color: color.withValues(
+          alpha: math.min(1.0, color.a * elevation.strength),
+        ),
+        sigma: blur * elevation.depth * elevation.blur,
+        offset: c.lit(offset) * elevation.depth,
       );
       cast(c.shadowDeep, const Offset(18, 16), 20);
       cast(c.highlight, const Offset(-12, -4), 13);
@@ -278,16 +277,15 @@ class _WindowPainter extends CustomPainter {
     final sill = Radius.circular(
       math.min(NeumorphicRadii.least, math.max(0, h - head.y) / 2),
     );
-    final shape = Path()
-      ..addRRect(
-        RRect.fromRectAndCorners(
-          box,
-          topLeft: head,
-          topRight: head,
-          bottomLeft: sill,
-          bottomRight: sill,
-        ),
-      );
+    final shape = neumorphicRound(
+      RRect.fromRectAndCorners(
+        box,
+        topLeft: head,
+        topRight: head,
+        bottomLeft: sill,
+        bottomRight: sill,
+      ),
+    );
     neumorphicPaintPressed(
       canvas,
       shape,
@@ -591,11 +589,15 @@ class _MiniElevation extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final gableH = s.height * .3;
     // Its apex and eaves round by the least corner, as the wall's corners do (law 8): a small house is no sharper.
-    final sil = neumorphicRoundedPath([
-      Offset(0, gableH),
-      Offset(s.width / 2, 0),
-      Offset(s.width, gableH),
-    ]);
+    final sil = neumorphicShape(
+      'gable',
+      Rect.fromLTWH(0, 0, s.width, gableH),
+      (box) => neumorphicRoundedPath([
+        box.bottomLeft,
+        box.topCenter,
+        box.bottomRight,
+      ]),
+    );
     neumorphicPaintRaised(
       canvas,
       sil,
@@ -614,7 +616,7 @@ class _MiniElevation extends CustomPainter {
     );
     neumorphicPaintRaised(
       canvas,
-      Path()..addRRect(walled),
+      neumorphicRound(walled),
       c,
       light: (const Offset(-3, -2), 6),
       dark: (const Offset(5, 5), 11),
@@ -644,16 +646,15 @@ class _MiniElevation extends CustomPainter {
         );
         // A small window's sill rounds as far as its foot allows: no square corner even at this size.
         final sill = Radius.circular(math.min(NeumorphicRadii.least, w / 8));
-        final shape = Path()
-          ..addRRect(
-            RRect.fromRectAndCorners(
-              box,
-              topLeft: Radius.circular(w / 2),
-              topRight: Radius.circular(w / 2),
-              bottomLeft: sill,
-              bottomRight: sill,
-            ),
-          );
+        final shape = neumorphicRound(
+          RRect.fromRectAndCorners(
+            box,
+            topLeft: Radius.circular(w / 2),
+            topRight: Radius.circular(w / 2),
+            bottomLeft: sill,
+            bottomRight: sill,
+          ),
+        );
         neumorphicPaintPressed(
           canvas,
           shape,

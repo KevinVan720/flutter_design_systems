@@ -12,17 +12,17 @@ A date-time picker takes a day and a time as one answer.
 
 `AntDatePicker(…)`
 
-- `required DateTime? value`: The day; null while the field is not filled.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day, or null when a part of it is taken away; null turns the field off.
+- `required DateTime? value`: The date; null while it isn't complete.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `bool showTime = false`: Whether a time belongs to the day; it is chosen beside the calendar.
-- `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
+- `bool showTime = false`: Whether a time is chosen too.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `String? labelText`: Its name, over it.
+- `String? labelText`: The label.
 - `String? hintText`: Shown on a phone while it is empty; "Select date" in the app's language when null.
-- `String? helperText`: A line of help under it.
+- `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.

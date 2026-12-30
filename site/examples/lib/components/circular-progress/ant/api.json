@@ -1,23 +1,23 @@
 {
   "widget": "AntSpin",
-  "parameters": {
-    "size": "How large it is: 14, 20 or 32.",
-    "spinning": "Whether it shows, for one over a `child`.",
-    "description": "Words under it.",
-    "semanticLabel": "What a screen reader calls it; the localized \"Loading\" when null.",
-    "child": "What waits."
-  },
+  "parameters": [
+    "size",
+    "spinning",
+    "description",
+    "semanticLabel",
+    "child"
+  ],
   "keyboardNote": "Use `AntSpin` where nobody knows how long it takes, and `AntProgress.circle` where the share is known.",
   "also": [
     {
       "widget": "AntProgress.circle",
-      "parameters": {
-        "value": "How far it has come, 0 to 1; null when nobody knows.",
-        "status": "How it stands; `AntProgressStatus.success` once it is full when null.",
-        "showInfo": "Whether the share stands beside it, or in it; on a computer when null.",
-        "dimension": "How wide a ring is, where `size` does not fit.",
-        "thickness": "How thick the line is; by its size when null."
-      }
+      "parameters": [
+        "value",
+        "status",
+        "showInfo",
+        "dimension",
+        "thickness"
+      ]
     }
   ]
 }

@@ -13,11 +13,11 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `CyberdeckSplitView(…)`
 
-- `required Widget first`: Leading pane.
-- `required Widget second`: Trailing pane.
-- `Axis axis = Axis.horizontal`: Split direction.
-- `double initialFraction = 0.45`: Starting fraction of `first`.
-- `ValueChanged<double>? onChanged`: Called as the split ratio changes.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The other pane.
+- `Axis axis = Axis.horizontal`: Whether the panes are beside each other or below each other.
+- `double initialFraction = 0.45`: The share of the first pane at first, from 0 to 1.
+- `ValueChanged<double>? onChanged`: Called with the new share of the first pane.
 
 ## Resize the panes
 

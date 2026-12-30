@@ -14,14 +14,14 @@ Chips are small labels that each turn a filter on or off.
 
 `MinimalChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `bool selected = false`: Whether the saved-items filter is active.
-- `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
+- `Widget label`: The label.
+- `bool selected = false`: Whether it is on.
+- `VoidCallback? onPressed`: Called when pressed; null disables the chip.
 - `Widget? icon`: An icon before the label.
 - `Widget? leading`: Something before the label in place of `icon`, such as `MinimalStatusIcon(status, size: 14)`.
 - `int? count`: A number after the label: how many results the filter has.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Filter saved items
 

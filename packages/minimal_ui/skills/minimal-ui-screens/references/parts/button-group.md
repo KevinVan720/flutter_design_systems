@@ -14,7 +14,7 @@ A button group joins a few buttons that act on the same thing.
 
 `MinimalButtonGroup(…)`
 
-- `required List<MinimalButtonGroupItem> items`: Zoom commands in reading order.
+- `required List<MinimalButtonGroupItem> items`: The buttons.
 - `bool expand = false`: Whether it fills the width with buttons of equal width, up to `MinimalLayout.controlMax` on a window wider than a phone.
 
 ## Its pieces

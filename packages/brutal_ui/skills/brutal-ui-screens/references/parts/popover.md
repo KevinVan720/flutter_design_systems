@@ -14,10 +14,10 @@ A popover is a small panel beside the thing that opened it.
 
 `BrutalPopover(…)`
 
-- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the control that opens the popover.
-- `required Widget Function(BuildContext, void Function()) content`: Supplies the note inside the open panel.
-- `double width = 320`: Sets the preferred width of the open panel.
-- `String? semanticLabel`: Names the panel for assistive technology.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button, with a function that opens and closes the box and whether it is open.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content, with a function that closes the box.
+- `double width = 320`: The greatest width.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool alignEnd = false`: Whether the box lines up with the end of the button instead of its start.
 
 Used with it: [`BrutalButton`](button.md).

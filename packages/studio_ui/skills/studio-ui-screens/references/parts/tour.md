@@ -13,12 +13,12 @@ A tour leads people through a screen, one part at a time.
 
 `StudioTour(…)`
 
-- `required List<StudioTourStep> steps`: The steps, `StudioTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `required int? step`: The step showing, or null while the tour is off.
-- `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
+- `required List<StudioTourStep> steps`: The steps, in order.
+- `required int? step`: The index of the step that shows; null shows no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show, or with null when the tour ends.
 - `VoidCallback? onFinish`: Called when the tour ends with "Done" on the last step.
 - `VoidCallback? onSkip`: Called when the tour ends with "Skip" or Escape.
-- `double width = 320`: The card's greatest width.
+- `double width = 320`: The largest width of a step.
 - `required Widget child`: The page.
 
 ## Its pieces

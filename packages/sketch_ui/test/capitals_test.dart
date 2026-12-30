@@ -2,7 +2,6 @@
 // Greek capitals drop their accents, each initial on its own.
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 const _cases = [
   (Locale('tr'), 'işık ılgaz', 'İI'),

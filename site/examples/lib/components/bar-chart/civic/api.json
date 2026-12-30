@@ -1,12 +1,12 @@
 {
   "widget": "CivicBarChart",
-  "parameters": {
-    "title": "Names the chart, as its heading and its table’s caption.",
-    "labels": "The bar names along the foot, in order.",
-    "series": "Each set of bars’ name and its values; a null value is said as missing.",
-    "summary": "What the chart shows, as text, above it.",
-    "labelHeader": "Names the table’s first column.",
-    "missingLabel": "Says a missing value in the table and over its place."
-  },
+  "parameters": [
+    "title",
+    "labels",
+    "series",
+    "summary",
+    "labelHeader",
+    "missingLabel"
+  ],
   "keyboardNote": "Tab reaches the chart; the arrow keys step from bar to bar, each read with its month and value."
 }

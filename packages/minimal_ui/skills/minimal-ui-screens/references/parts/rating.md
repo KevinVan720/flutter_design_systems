@@ -13,14 +13,14 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `MinimalRating(…)`
 
-- `required double value`: Score currently shown by the marks.
-- `ValueChanged<int>? onChanged`: Receives the new score.
+- `required double value`: The rating, from 0 to `max`.
+- `ValueChanged<int>? onChanged`: Called with the new rating; null only shows `value`.
 - `int max = 5`: The number of stars.
 - `double? size`: The size of a star; null uses the style's `iconSize`, or 20.
-- `String? semanticLabel`: Names what the reader is rating.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool allowClear = true`: Whether the rating can go back to 0, as by pressing the current one.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Rate a guide
 

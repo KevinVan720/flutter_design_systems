@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `StreamlineTree<T>(…)`
 
-- `required StreamlineTreeController<T> controller`: The nodes.
-- `required String Function(T) labelOf`: A node's words.
-- `Widget? Function(T, {required bool expanded})? iconOf`: A node's glyph; none when null.
-- `ValueChanged<T>? onActivate`: Called when a node is opened (Enter, or a tap on a leaf).
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `required StreamlineTreeController<T> controller`: The nodes, and which are open and selected.
+- `required String Function(T) labelOf`: The label of a node.
+- `Widget? Function(T, {required bool expanded})? iconOf`: The icon of a node, usually a `StreamlineIcon`; null for none.
+- `ValueChanged<T>? onActivate`: Called when a row without others inside is pressed, and with Enter on any row.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

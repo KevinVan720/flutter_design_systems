@@ -13,14 +13,14 @@ A data table is a table whose rows people can sort.
 
 `StreamlineDataTable<R>(…)`
 
-- `required StreamlineDataTableController<R> controller`: The rows, columns, sorting, page and choice: a `StreamlineDataTableController`.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: A cell's content.
-- `bool selectable = true`: Whether rows can be chosen; a chosen row stays pressed in with its latch lit.
-- `ValueChanged<R>? onActivate`: Called when a row is opened (Enter, or a double tap).
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; 1 when null.
-- `String? selectAllLabel`: What a screen reader calls the latch that chooses the page.
-- `String? emptyLabel`: What shows when there are no rows.
+- `required StreamlineDataTableController<R> controller`: The rows, the columns, the sorting, the page and the chosen rows.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell, usually a `Text`.
+- `bool selectable = true`: Whether rows can be chosen.
+- `ValueChanged<R>? onActivate`: Called when a row is opened: with Enter, or with a press when rows aren't `selectable`.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row holds, which opens below it; null for a row that holds nothing.
+- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; null gives each one share.
+- `String? selectAllLabel`: The name, for a screen reader, of the button that chooses all rows of the page; null says "Select all" in the user's language.
+- `String? emptyLabel`: The text when there are no rows; null says "No results" in the user's language.
 
 Used with it: [`StreamlinePagination`](pagination.md).
 

@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `CarbonPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: What a pull does; the circle turns until it completes.
-- `required Widget child`: A scroll view.
+- `required Future<void> Function() onRefresh`: Called to refresh; a spinner shows until it completes.
+- `required Widget child`: The scroll view.
 
 Used with it: [`CarbonButton`](button.md), [`CarbonListTile`](list-row.md).
 

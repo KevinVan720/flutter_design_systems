@@ -13,14 +13,14 @@ A switch turns one setting on or off, at once.
 
 `Fluent2Switch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `Widget? label`: Names the setting in both states.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: The label beside it.
 - `String? semanticLabel`: The name for a screen reader; `label` when null.
 - `Fluent2LabelPosition labelPosition = Fluent2LabelPosition.after`: Where the label is: after, before or above the switch.
 - `Fluent2SwitchSize size = Fluent2SwitchSize.medium`: The size.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

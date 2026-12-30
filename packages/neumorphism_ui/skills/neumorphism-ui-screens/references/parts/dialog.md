@@ -14,11 +14,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `NeumorphicDialog(…)`
 
-- `required Widget title`: Heading that identifies the dialog.
-- `Widget? message`: Text below the heading.
-- `List<Widget> content = const []`: Additional widgets inside the raised surface.
-- `List<Widget> actions = const []`: Actions below the message.
-- `Widget? mark`: Illustration above the title.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? message`: The text below the title.
+- `List<Widget> content = const []`: Widgets below the message, such as a field.
+- `List<Widget> actions = const []`: The buttons, the main one last.
+- `Widget? mark`: An icon or a picture above the title.
 
 Used with it: [`NeumorphicButton`](button.md).
 

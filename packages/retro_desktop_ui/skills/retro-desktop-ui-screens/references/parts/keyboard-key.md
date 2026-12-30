@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `RetroDesktopKbd(keys)`
 
-- `String keys`: Escape key shown beside the reset command.
+- `String keys`: The keys, as text.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `StudioStepProgress(…)`
 
-- `required List<Widget> steps`: Step labels in the order they are completed.
-- `required int currentStep`: Zero-based index of the current step.
+- `required List<Widget> steps`: The names of the steps, in order: each a `Text` or any widget.
+- `required int currentStep`: The index of the current step.
 
 Used with it: [`StudioButton`](button.md).
 

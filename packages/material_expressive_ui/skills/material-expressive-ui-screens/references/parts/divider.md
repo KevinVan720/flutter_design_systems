@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `ExpressiveDivider(…)`
 
-- `ExpressiveDividerInset inset = ExpressiveDividerInset.none`: Where the line starts and ends.
-- `bool vertical = false`: Draws the divider vertically.
+- `ExpressiveDividerInset inset = ExpressiveDividerInset.none`: Whether it keeps a space at its ends.
+- `bool vertical = false`: Whether it goes down and not across.
 
 ## Its pieces
 

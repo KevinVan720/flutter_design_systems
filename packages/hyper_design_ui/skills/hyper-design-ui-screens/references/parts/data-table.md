@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `HyperDataTable<R>(…)`
 
-- `required HyperDataTableController<R> controller`: Holds the rows, the columns, the sorting, the current page and the selection.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the content of a cell.
-- `bool selectable = true`: Whether rows can be selected.
-- `ValueChanged<R>? onActivate`: Called when a row is opened with Enter or a double tap.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `int Function(RawDataColumn<R>)? flexOf`: The share of the width a column gets. By default 1.
-- `String? selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
+- `required HyperDataTableController<R> controller`: The rows and the columns.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `bool selectable = true`: Whether rows can be chosen, with a checkbox before each.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be chosen.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what is shown below a row when it is opened with the arrow at its start; null for a row without that.
+- `int Function(RawDataColumn<R>)? flexOf`: The share of the width a column gets; null gives each 1.
+- `String? selectAllLabel`: The name for a screen reader of the checkbox that chooses all rows of the page; null is "Select all" in the app's language.
 
 Used with it: [`HyperPagination`](pagination.md).
 

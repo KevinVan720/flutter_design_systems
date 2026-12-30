@@ -14,20 +14,20 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `LedgerCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The three city suggestions.
+- `Iterable<T> options = const []`: The options, without a `search`.
 - `RawOptionSearch<T>? search`: Finds the options for the text; it can take time and fail.
 - `Duration? debounceDuration`: How long to wait after the last letter before `search` is called; null doesn't wait.
-- `String? labelText`: Names the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `T? value`: The chosen option, which has a check mark in the list.
 - `String Function(T)? displayStringForOption`: The text of an option; null takes its `toString`.
 - `String? Function(T)? noteOf`: A note at the end of an option; null shows none.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
+- `ValueChanged<T>? onSelected`: Called with the option that is chosen.
 - `bool requireSelection = false`: Whether the text must be that of an option.
 - `TextEditingController? controller`: The text controller; null creates one.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
 
 ## Find a city

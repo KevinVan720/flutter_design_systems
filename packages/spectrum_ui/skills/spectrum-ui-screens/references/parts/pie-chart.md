@@ -13,16 +13,16 @@ A pie or donut chart shows how a whole is divided.
 
 `SpectrumDonutChart(…)`
 
-- `required List<RawPieSlice> slices`: The parts. Each `SpectrumPieSlice` has a label and a value.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double size = 180`: The diameter of the ring.
-- `Widget? center`: The content in the middle of the ring.
+- `required List<RawPieSlice> slices`: The slices, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `double size = 180`: The width of the ring.
+- `Widget? center`: Shown in the middle while no slice is picked, such as the total.
 - `bool legend = true`: Whether the names and percentages of the slices are beside the ring, or below it when there is no space.
-- `SpectrumChartValueFormat? valueFormat`: How the value of the picked part is written.
+- `SpectrumChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
 - `int? highlighted`: The index of the slice that stands out while none is picked.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which gestures pick a slice.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked part.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the picked slice, and with null when none is picked.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

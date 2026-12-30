@@ -1,8 +1,8 @@
 {
   "widget": "SpectrumTooltip",
-  "parameters": {
-    "message": "The text of the tooltip.",
-    "richMessage": "Text with styles of its own, instead of `message`.",
-    "child": "The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it."
-  }
+  "parameters": [
+    "message",
+    "richMessage",
+    "child"
+  ]
 }

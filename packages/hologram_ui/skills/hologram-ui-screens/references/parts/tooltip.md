@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `HologramTooltip(…)`
 
-- `String? message`: What it says; a screen reader hears it with the control.
-- `Widget? richMessage`: What it shows in place of the message.
-- `required Widget child`: The control it explains.
+- `String? message`: The text, which a screen reader reads with `child`.
+- `Widget? richMessage`: A widget to show instead of `message`, such as a `Text.rich`.
+- `required Widget child`: The widget it is about.
 
 Used with it: [`HologramButton`](button.md).
 

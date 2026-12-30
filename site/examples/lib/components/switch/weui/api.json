@@ -1,10 +1,10 @@
 {
   "widget": "WeSwitch",
-  "parameters": {
-    "value": "Whether it is on.",
-    "onChanged": "Called with the value a press asks for; null turns it off.",
-    "label": "Words beside it, part of what is pressed.",
-    "semanticLabel": "What a screen reader says in place of the words."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "semanticLabel"
+  ],
   "keyboardNote": "For a row of a list that switches, take a `WeListTile.toggle`."
 }

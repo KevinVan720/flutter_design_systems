@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `ClayCheckbox(…)`
 
-- `required bool? value`: Whether it is checked; null is mixed, with tristate.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns it off.
+- `required bool? value`: Whether it is checked; null for partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
 - `bool tristate = false`: Whether a press can also set it to null, for partly checked.
 - `bool isError = false`: Whether it shows an error.
-- `String? semanticLabel`: What a screen reader calls it, when no label beside it says.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String? semanticLabel`: The name for a screen reader, if no text beside it says it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Request a receipt
 

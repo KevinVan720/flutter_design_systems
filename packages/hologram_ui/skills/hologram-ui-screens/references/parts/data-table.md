@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `HologramDataTable<R>(…)`
 
-- `required HologramDataTableController<R> controller`: The model, a `HologramDataTableController`: rows, columns, sort, filter, page and selection. The caller makes it, keeps it and disposes it.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the cell for a row and a column.
-- `bool selectable = false`: Whether a press and Space select rows, each with a tick at its start.
-- `ValueChanged<R>? onActivate`: Called with a row on its Enter, or on its press when the table does not select.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `String Function(RawSortDirection)? sortedHint`: What a screen reader hears after a sorted header's name.
+- `required HologramDataTableController<R> controller`: Holds the rows, columns, sorting, filter, page and selection.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `bool selectable = false`: Whether a tap and Space select rows.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or on a tap when rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds the details of a row, which open below it with the arrow at its start or the left and right arrow keys; null for a row without details.
+- `String Function(RawSortDirection)? sortedHint`: What a screen reader says after the name of the sorted column.
 
 ## Sort the stock list
 

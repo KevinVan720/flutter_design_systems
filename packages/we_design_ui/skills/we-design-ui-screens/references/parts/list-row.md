@@ -14,16 +14,16 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `WeListTile(…)`
 
-- `required Widget title`: Its first line.
-- `Widget? subtitle`: Its second line.
-- `Widget? leading`: What stands before the words.
-- `Widget? trailing`: What stands after them.
-- `VoidCallback? onTap`: Called on a press; null for a row that is not pressed.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: What is before the title, such as an icon or a picture.
+- `Widget? trailing`: What is after the title.
+- `VoidCallback? onTap`: Called when the row is pressed; null for one that can't be.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool showChevron = false`: Whether an arrow at its end says that it leads on.
-- `bool selected = false`: Whether it is the one chosen.
+- `bool showChevron = false`: Whether it has an arrow at its end, for a row that opens a page.
+- `bool selected = false`: Whether it is selected.
 - `bool enabled = true`: Whether it can be used.
-- `String? semanticLabel`: What a screen reader says in place of its words.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 

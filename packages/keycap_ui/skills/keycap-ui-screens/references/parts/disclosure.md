@@ -13,12 +13,12 @@ A disclosure hides a detail under a line that opens it.
 
 `KeycapDisclosure(…)`
 
-- `required Widget title`: Its title.
-- `required Widget child`: What opens.
-- `Widget? subtitle`: Text under the title.
+- `required Widget title`: The title, usually a `Text`.
+- `required Widget child`: The content shown while it is open.
+- `Widget? subtitle`: A second text below the title.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `title`.
 - `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
-- `ValueChanged<bool>? onExpansionChanged`: Called with its new state.
+- `ValueChanged<bool>? onExpansionChanged`: Called when it opens or closes.
 - `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
 - `Object? value`: What stands for it in a `KeycapAccordion`.
 - `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.

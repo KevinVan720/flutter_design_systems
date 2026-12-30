@@ -97,7 +97,13 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 export 'package:ui_core/ui_core.dart'
-    show RawDataTableController, RawDataColumn, RawSortDirection;
+    show
+        RawBranchBackBehavior,
+        RawDataColumn,
+        RawDataTableController,
+        RawPopoverAlign,
+        RawSortDirection,
+        RawTimeOfDay;
 export 'package:ui_core/ui_core.dart' show RawForm;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 export 'package:ui_core/ui_core.dart' show RawMeterPart;

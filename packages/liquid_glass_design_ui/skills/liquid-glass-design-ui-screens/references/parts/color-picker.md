@@ -14,13 +14,13 @@ A colour picker takes a colour and shows its hex code.
 
 - `required Color value`: The colour chosen.
 - `required ValueChanged<Color>? onChanged`: Called with the colour a tap, a drag or a key chooses; null: it can't be used.
-- `String? title`: The words over it, between the close button and the end.
+- `String? title`: The title over it.
 - `VoidCallback? onClose`: Called by its close button; null: it has none.
 - `VoidCallback? onEyedropper`: Called by its eyedropper button, at the end of its head; null: it has none.
 - `bool supportsOpacity = true`: Whether the colour's opacity can be chosen too.
 - `GlassColorPickerMode mode = GlassColorPickerMode.grid`: What it shows first to choose from.
 - `ValueChanged<GlassColorPickerMode>? onModeChanged`: Called when another way to choose is shown, so that it can be shown again next time, as Apple's picker remembers it.
-- `List<Color> saved = _saved`: The colours saved, along its foot.
+- `List<Color> saved = _saved`: The saved colours, at the bottom.
 - `ValueChanged<List<Color>>? onSavedChanged`: Called with the colours saved when the plus adds one; null: the plus keeps them only while it is there.
 - `GlassColorPickerWords words = const GlassColorPickerWords()`: Its words.
 - `Brightness? brightness`: Light or dark; null follows the platform.

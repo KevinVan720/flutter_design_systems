@@ -1,19 +1,19 @@
 {
   "widget": "AntDropdown",
-  "parameters": {
-    "items": "The rows, in order. `checked` marks the one in force.",
-    "builder": "Draws what opens it.",
-    "alignEnd": "Whether its end stands under the end of what opened it, for a button at the end of a row.",
-    "semanticLabel": "What a screen reader calls the list."
-  },
+  "parameters": [
+    "items",
+    "builder",
+    "alignEnd",
+    "semanticLabel"
+  ],
   "keyboardNote": "Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu. On a phone it is a sheet of actions.",
   "also": [
     {
       "widget": "AntContextMenu",
-      "parameters": {
-        "items": "What can be done.",
-        "child": "What it is about."
-      }
+      "parameters": [
+        "items",
+        "child"
+      ]
     }
   ]
 }

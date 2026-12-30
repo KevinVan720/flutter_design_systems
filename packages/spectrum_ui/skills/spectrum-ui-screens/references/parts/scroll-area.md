@@ -14,12 +14,12 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `SpectrumScrollArea(…)`
 
-- `required ScrollController controller`: The scroll controller of the content.
-- `required Widget child`: The scrolling content, such as a `ListView`.
-- `Axis axis = Axis.vertical`: The direction it scrolls in.
-- `bool alwaysShown = false`: Whether the scroll bar is always visible. Otherwise it shows while you scroll or point at it.
-- `bool focusable = true`: Whether the area can take the focus, to scroll with the keyboard.
-- `String? semanticLabel`: The name of the area, for a screen reader.
+- `required ScrollController controller`: The controller of `child`.
+- `required Widget child`: The scroll view.
+- `Axis axis = Axis.vertical`: Whether it scrolls up and down or sideways.
+- `bool alwaysShown = false`: Whether the bar is always shown, not only while it scrolls.
+- `bool focusable = true`: Whether it can get the keyboard's focus.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

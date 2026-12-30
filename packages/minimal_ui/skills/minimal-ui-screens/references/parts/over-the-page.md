@@ -36,7 +36,7 @@ The field a message is written in, growing line by line.
 - `MinimalComposerVariant variant = MinimalComposerVariant.messages`: Whether it is for a chat or for an assistant.
 - `Widget? action`: Your own button in place of the send button, usually a `MinimalComposerAction`.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? suggestion`: The whole text as it could go on, as `MinimalTextField.suggestion`.
 
 ## `MinimalHoldToConfirm`
@@ -53,8 +53,8 @@ A button that fills while it is held, for what can't be undone.
 - `Widget? icon`: An icon before the label.
 - `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 - `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

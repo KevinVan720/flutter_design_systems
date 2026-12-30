@@ -14,18 +14,18 @@ A checkbox group is one question with several answers, any number of which can b
 
 `CivicCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
+- `required List<T> options`: The options, in order.
+- `required String Function(T) labelOf`: The label of an option.
 - `String? Function(T)? helperOf`: The help text of an option; null for none.
-- `Set<T>? value`: The ticked options.
+- `Set<T>? value`: The checked options; when null, the group keeps them itself.
 - `Set<T> initialValue = const {}`: The options that are checked at first, when `value` is null.
-- `ValueChanged<Set<T>>? onChanged`: Called with the ticked options after a press.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables all of them.
 - `bool Function(T)? isEnabled`: Whether an option can be changed; all can when null.
-- `String? labelText`: The question, the group's legend.
-- `String? helperText`: Says how to answer, under the legend.
-- `String? errorText`: Says what to fix; the group stands on Civic's error rule.
+- `String? labelText`: The question.
+- `String? helperText`: The help text under the question.
+- `String? errorText`: The error text; null when there is no error.
 - `bool isPageHeading = false`: Whether the question is the heading of the page, for a page with one question.
-- `String? selectAllLabel`: Adds a box over the options that ticks or clears them all.
+- `String? selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
 - `Axis direction = Axis.vertical`: Whether the options are one below the other or side by side.
 
 ## Choose alerts

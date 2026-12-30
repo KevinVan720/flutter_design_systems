@@ -14,10 +14,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `ApplianceMedia(…)`
 
-- `ImageProvider<Object>? image`: Supplies the image provider for the picture.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `double aspectRatio = 16 / 9`: Its width over its height.
-- `Widget? placeholder`: What shows until the picture loads.
+- `ImageProvider<Object>? image`: The image; null shows only `placeholder`.
+- `required String semanticLabel`: What the image shows, for a screen reader.
+- `double aspectRatio = 16 / 9`: The width divided by the height.
+- `Widget? placeholder`: What shows until the image loads, as an icon.
 
 Used with it: [`ApplianceButton`](button.md), [`ApplianceSlider`](slider.md).
 

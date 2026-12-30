@@ -14,11 +14,11 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showGlossSheet<T>(…)` gives `Future<T?>`: Shows a sheet with `builder`'s content: from the bottom on a phone, in the middle and 560 wide in a window at least `dialogFrom` wide.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `Widget? title`: Heading at the top of the panel.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
 - `WidgetBuilder? footerBuilder`
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`GlossButton`](button.md).
 

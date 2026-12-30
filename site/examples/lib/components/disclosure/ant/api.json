@@ -1,11 +1,11 @@
 {
   "widget": "AntCollapse",
-  "parameters": {
-    "panels": "The panels.",
-    "ghost": "Whether it has no ground and no lines at all.",
-    "arrowAtEnd": "Whether the arrow stands at the title's end; on a phone it always does.",
-    "expanded": "The open ones; its own state when null.",
-    "onExpansionChanged": "Called with the ones that are to be open."
-  },
+  "parameters": [
+    "panels",
+    "ghost",
+    "arrowAtEnd",
+    "expanded",
+    "onExpansionChanged"
+  ],
   "keyboardNote": "This is an `AntCollapse` with one panel. `ghost` takes its ground and its lines away."
 }

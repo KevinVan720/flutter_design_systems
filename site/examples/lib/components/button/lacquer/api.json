@@ -1,14 +1,14 @@
 {
   "widget": "LacquerButton",
-  "parameters": {
-    "onPressed": "What a press does; null, the button is off.",
-    "onLongPress": "What a long press does.",
-    "child": "Its text (a `Text` is set in tracked capitals).",
-    "icon": "An icon before the label.",
-    "isDestructiveAction": "Whether it destroys something: vermilion.",
-    "style": "Overrides, over the theme's button style.",
-    "focusNode": "Supplies a focus node owned and disposed by the caller.",
-    "autofocus": "Requests focus when the control first appears.",
-    "semanticLabel": "The name a screen reader says, when not its text."
-  }
+  "parameters": [
+    "onPressed",
+    "onLongPress",
+    "child",
+    "icon",
+    "isDestructiveAction",
+    "style",
+    "focusNode",
+    "autofocus",
+    "semanticLabel"
+  ]
 }

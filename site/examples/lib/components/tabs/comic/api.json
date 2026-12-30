@@ -1,9 +1,9 @@
 {
   "widget": "ComicTabBar",
-  "parameters": {
-    "tabs": "Labels in reading order.",
-    "selectedIndex": "Index of the selected tab.",
-    "onTap": "Receives the chosen index.",
-    "semanticLabel": "Accessible name for the tab bar."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onTap",
+    "semanticLabel"
+  ]
 }

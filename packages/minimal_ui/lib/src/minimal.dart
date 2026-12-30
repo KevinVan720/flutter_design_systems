@@ -124,8 +124,12 @@ export 'minimal/localizations.dart';
 
 export 'package:ui_core/ui_core.dart'
     show
+        RawBranchBackBehavior,
         RawCarouselController,
         RawCodeLine,
+        RawCorner,
+        RawCornerScale,
+        RawCorners,
         RawFormField,
         RawGlyph,
         RawGlyphs,
@@ -134,10 +138,15 @@ export 'package:ui_core/ui_core.dart'
         RawPlatformScope,
         RawPopoverAlign,
         RawRadioGroupTraversal,
+        RawShapeScheme,
         RawStyle,
+        RawTabController,
+        RawTapTargetScope,
         RawTapTargets,
         RawTextField,
+        RawTimeOfDay,
         RawTypeface,
+        RawWidgetsLocalizations,
         RawWorkState;
 
 export 'minimal/shapes.dart';

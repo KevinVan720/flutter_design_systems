@@ -8,14 +8,14 @@ The app itself: theme, dark theme, housing, toasts, page motion.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The named routes, each with Appliance's page transition.
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
 - `InitialRouteListFactory? onGenerateInitialRoutes`
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds what stands over the navigator.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The app's colour in the task switcher; null uses the accent colour.
@@ -25,10 +25,10 @@ The app itself: theme, dark theme, housing, toasts, page motion.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `RawDensity? density`: How close the controls are, in both modes; null keeps that of the theme.
 - `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own delegates.
 - `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: Picks the app's language from the first one of the device, as `WidgetsApp.localeResolutionCallback`.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: Whether Flutter's performance overlay shows, as `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: Whether the app shows what a screen reader gets, as `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`
@@ -60,7 +60,7 @@ Pushes a page.
 `AppliancePageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 
 ## `ApplianceHost`

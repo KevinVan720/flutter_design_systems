@@ -13,13 +13,13 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `PolariscopeHeatmap(…)`
 
-- `required List<List<double?>> values`: The grid of values, a row at a time; null: no value.
-- `required List<String> rowLabels`: The rows' names.
-- `required List<String> columnLabels`: The columns' names.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double? min`: The scale's low end; null: the smallest value.
-- `double? max`: The scale's high end; null: the largest value.
-- `String Function(double)? formatValue`: How a value is written in the readout.
+- `required List<List<double?>> values`: The values, a list for each row; null for a missing one.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? min`: The value of the lightest cell; null uses the lowest value.
+- `double? max`: The value of the strongest colour; the highest value when null.
+- `String Function(double)? formatValue`: Writes a value.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `bool showLegend = true`: Whether the colours are explained under the chart.
 - `ValueChanged<PolariscopeHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or with null when none is picked any more.

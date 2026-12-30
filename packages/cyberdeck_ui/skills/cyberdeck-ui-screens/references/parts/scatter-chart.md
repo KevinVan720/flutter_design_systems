@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `CyberdeckScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, ui_core's RawChartSeries of RawChartPoint (cyberdeck_ui exports both, as its line and bar charts take), each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
 - `String Function(double)? formatX`: Writes an x value.
 - `String Function(double)? formatY`: Writes a y value.
 - `RawChartValueFormat? valueFormat`: Writes a value for a screen reader and for the chosen point, in place of `formatY`.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height, with the texts of the axes.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the chosen point, or with null for none.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
+- `VoidCallback? onShowTable`: Called to show the values as a table.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

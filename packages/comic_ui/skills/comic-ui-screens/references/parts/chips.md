@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `ComicChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `VoidCallback? onPressed`
-- `bool selected = false`: Whether the saved-items filter is active.
+- `Widget label`: The label, also the name for a screen reader.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool selected = false`: Whether it is selected.
 - `VoidCallback? onDeleted`: Called by a button at the end that removes the chip; null shows no button.
 - `String? deleteButtonTooltipMessage`: The name of the button that removes the chip, for a screen reader; in the app's language when null.
 - `Widget? icon`: An icon before the label.

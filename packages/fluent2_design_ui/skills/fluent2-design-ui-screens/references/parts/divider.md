@@ -13,11 +13,11 @@ A divider is a line between two parts of a page.
 
 `Fluent2Divider(…)`
 
-- `Widget? label`: The text in the line (an "or", a day).
-- `bool vertical = false`: Whether it runs up and down rather than across.
-- `Fluent2DividerAlign align = Fluent2DividerAlign.center`: Positions the label along the divider.
-- `Fluent2DividerAppearance appearance = Fluent2DividerAppearance.standard`: Selects the component’s visual treatment.
-- `bool inset = false`: Keeps 12 off the line's two ends.
+- `Widget? label`: The text in the line, such as "or".
+- `bool vertical = false`: Whether it is a vertical line.
+- `Fluent2DividerAlign align = Fluent2DividerAlign.center`: Where the label is.
+- `Fluent2DividerAppearance appearance = Fluent2DividerAppearance.standard`: The colour.
+- `bool inset = false`: Whether it keeps a space of 12 at both ends.
 
 ## Its pieces
 

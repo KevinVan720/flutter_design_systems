@@ -13,11 +13,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `ExpressiveEmptyState(…)`
 
-- `required Widget icon`: The icon (one of ExpressiveSymbols).
-- `required Widget title`: What is missing.
-- `Widget? body`: Supplies the explanation beneath the heading.
-- `Widget? actionLabel`: Sets the text of the empty state’s action.
-- `VoidCallback? onAction`: What the call to action does.
+- `required Widget icon`: The icon.
+- `required Widget title`: What is missing, such as "No habits yet".
+- `Widget? body`: What to do about it; null for none.
+- `Widget? actionLabel`: The label of the button; null shows no button.
+- `VoidCallback? onAction`: Called by the button; null disables it.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

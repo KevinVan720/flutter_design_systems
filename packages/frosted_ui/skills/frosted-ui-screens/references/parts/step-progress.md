@@ -14,9 +14,9 @@ Step progress shows the steps of a task and which one people are at.
 
 `FrostedStepProgress(…)`
 
-- `required int count`: Total number of steps.
-- `required int currentStep`: Zero-based index of the current step.
-- `required Widget name`: Accessible name for the sequence.
+- `required int count`: How many steps there are.
+- `required int currentStep`: The index of the current step, from 0.
+- `required Widget name`: The name of the step.
 - `Widget? phase`: The text instead of "Step 2 of 4", as "Almost done".
 
 Used with it: [`FrostedButton`](button.md).

@@ -1,8 +1,8 @@
 {
   "widget": "NothingCounter",
-  "parameters": {
-    "value": "The number to show. The digits roll when it changes.",
-    "format": "Writes the number, with a currency or a unit.",
-    "textStyle": "The style of the number."
-  }
+  "parameters": [
+    "value",
+    "format",
+    "textStyle"
+  ]
 }

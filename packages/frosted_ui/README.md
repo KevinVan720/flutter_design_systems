@@ -5,7 +5,7 @@ and one solid button. Numbers are set large, and the solid button is for the mai
 things on a page and a calm look, such as money, weather or health.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="71.9%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a project's chat with three pictures on panes of glass, over a canvas of rose, gold and violet.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="71.9%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a chat with an agent, its question on a pane of glass, over a canvas of rose, gold and violet.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="26%" alt="Frosted Glass on a 402 × 874 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer.">
 </p>
 <p>

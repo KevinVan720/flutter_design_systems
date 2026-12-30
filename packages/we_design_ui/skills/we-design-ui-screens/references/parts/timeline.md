@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `WeTimeline(…)`
 
-- `required List<WeTimelineEntry> entries`: What happens, from the top.
+- `required List<WeTimelineEntry> entries`: The events, from top to bottom.
 
 ## Its pieces
 

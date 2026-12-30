@@ -13,14 +13,14 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `ClayRating(…)`
 
-- `required double value`: How many stars are given.
-- `ValueChanged<double>? onChanged`: A new rating; null turns it off.
+- `required double value`: The number of filled stars.
+- `ValueChanged<double>? onChanged`: Called with the new rating; null disables it.
 - `int itemCount = 5`: How many stars there are.
 - `bool allowHalf = false`: Whether half stars can be set.
 - `bool readOnly = false`: Whether it only shows `value`.
 - `double size = 28`: The width and height of a star.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Rate a guide
 

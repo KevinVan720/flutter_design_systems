@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `TermEmptyState(…)`
 
-- `required Widget title`: The main heading or row label.
-- `Widget? message`: Explains why the list is empty.
-- `Widget glyph = const Text('∅')`: Adds an icon to the empty state.
-- `Widget? action`: Supplies the action for the empty state.
+- `required Widget title`: What is empty.
+- `Widget? message`: What one can do about it.
+- `Widget glyph = const Text('∅')`: The icon before the title.
+- `Widget? action`: A button below the text.
 
 Used with it: [`TermButton`](button.md).
 

@@ -13,9 +13,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `KeycapSwipeActions(…)`
 
-- `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: The actions under its start edge.
-- `List<RawSwipeAction> endActions = const []`: The actions under its end edge.
+- `required Widget child`: The row, such as a `KeycapListTile`.
+- `List<RawSwipeAction> startActions = const []`: The actions that a swipe towards the end shows.
+- `List<RawSwipeAction> endActions = const []`: The actions that a swipe towards the start shows.
 
 Used with it: [`KeycapButton`](button.md), [`KeycapListTile`](list-row.md).
 

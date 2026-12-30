@@ -1,4 +1,8 @@
 {
   "widget": "SpectrumSectionHeader",
-  "parameters": {}
+  "parameters": [
+    "title",
+    "trailing",
+    "style"
+  ]
 }

@@ -14,14 +14,14 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showCyberdeckSideSheet<T>(…)` gives `Future<T?>`: Shows a `CyberdeckSideSheet`.
 
-- `required BuildContext context`: The context the sheet opens over.
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `Widget? title`: Heading at the top of the panel, in capitals.
-- `String? semanticLabel`
-- `List<Widget> footer = const []`: Keys along the panel’s foot, the main one last.
-- `RawSheetEdge edge = RawSheetEdge.end`: Places the panel at the reading start or end.
-- `double width = 360`: Requested width of the open panel.
-- `bool barrierDismissible = true`: Whether a tap on the scrim closes the panel.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `List<Widget> footer = const []`: The buttons at the bottom of the sheet.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 360`: The width of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 
 Used with it: [`CyberdeckButton`](button.md).
 

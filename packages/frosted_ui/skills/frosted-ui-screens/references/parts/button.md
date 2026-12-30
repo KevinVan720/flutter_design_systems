@@ -14,14 +14,14 @@ A button runs an action on the current screen.
 
 `FrostedButton(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `Widget? icon`: Adds an icon beside the label.
-- `bool expand = false`: Stretches the button across its available row.
-- `String? semanticLabel`: Supplies an accessible name for the action.
-- `FrostedButtonSize size = FrostedButtonSize.regular`: Selects the button size.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required Widget child`: The label.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `Widget? icon`: The icon before the label.
+- `bool expand = false`: Whether it is as wide as the space, and a little higher.
+- `String? semanticLabel`: What a screen reader reads when the label alone isn't clear, as "Edit budget"; null reads the label.
+- `FrostedButtonSize size = FrostedButtonSize.regular`: Its size.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 `FrostedButton.glass(…)`: A button of lesser importance, on glass, as "Cancel".
 

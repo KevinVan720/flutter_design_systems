@@ -14,10 +14,10 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `NeumorphicToggleGroup<T>(…)`
 
-- `required String semanticLabel`: Names the group.
-- `required List<NeumorphicButtonSegment<T>> items`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `ValueChanged<Set<T>>? onChanged`: Receives the new selection.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<NeumorphicButtonSegment<T>> items`: The options, in order.
+- `required Set<T> selected`: The values that are on.
+- `ValueChanged<Set<T>>? onChanged`: Called with the values that are now on; null disables all.
 - `bool multiple = true`: Whether several can be on.
 - `bool allowEmpty = true`: Whether the last one that is on can be turned off, with `multiple` false.
 

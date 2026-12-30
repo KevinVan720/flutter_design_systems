@@ -14,18 +14,18 @@ A slider sets a value by moving a handle along a track.
 
 `AntSlider(…)`
 
-- `required double value`: Where it stands.
-- `required ValueChanged<double>? onChanged`: Called while it is dragged; null turns it off.
-- `double min = 0`: Its least value.
-- `double max = 100`: Its largest value.
-- `int? divisions`: How many steps it has; any value when null.
-- `List<AntSliderMark> marks = const []`: Words under some of its values, each with a dot on the line.
-- `bool showTicks = false`: Whether each of the `divisions` has a dot on the line.
-- `double? fillFrom`: Where the filled part starts; at `min` when null. For a value that goes both ways, such as an exposure, give it the middle.
-- `String Function(double)? tooltip`: What the bubble says for a value; the number when null.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 100`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `List<AntSliderMark> marks = const []`: Labels below some of the values, each with a dot on the line.
+- `bool showTicks = false`: Whether there is a dot on the line for each of the `divisions`.
+- `double? fillFrom`: The value from which it is filled; `min` when null.
+- `String Function(double)? tooltip`: Returns the text above the handle for a value; the number when null.
 - `bool showTooltip = true`: Whether the value is shown above a handle under the pointer or while it is dragged; never on a phone.
-- `String? semanticLabel`: What a screen reader calls it.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value; the bubble's words when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Returns what a screen reader says for a value; when null, the text above the handle.
 - `ValueChanged<double>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
 - `FocusNode? focusNode`: The focus node; null creates one.

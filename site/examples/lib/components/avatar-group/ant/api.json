@@ -1,11 +1,11 @@
 {
   "widget": "AntAvatarGroup",
-  "parameters": {
-    "children": "The avatars; the group gives them their size and their shape.",
-    "max": "The most that show; the rest become a number after them.",
-    "size": "How wide each is, as an `AntAvatar.size`.",
-    "dimension": "How wide each is, where `size` does not fit.",
-    "square": "Whether they are rounded squares.",
-    "semanticLabel": "What a screen reader says in place of them all."
-  }
+  "parameters": [
+    "children",
+    "max",
+    "size",
+    "dimension",
+    "square",
+    "semanticLabel"
+  ]
 }

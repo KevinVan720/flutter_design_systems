@@ -8,10 +8,10 @@ A file upload takes a file from someone’s device.
 
 `ClayFileDrop(…)`
 
-- `required VoidCallback? onChoose`: Opens the platform's picker; null turns the tray off.
+- `required VoidCallback? onChoose`: Opens your app's file picker; null disables it.
 - `List<ClayFile> files = const []`: The files chosen.
-- `ValueChanged<ClayFile>? onRemove`: Takes a file out; null: files stay.
-- `String? labelText`: The text above the tray.
+- `ValueChanged<ClayFile>? onRemove`: Removes a file; null leaves out the button.
+- `String? labelText`: The label above it.
 - `String? hintText`: The text in the area, such as which files it takes.
 - `String? chooseLabel`: The label of the button; null uses `ClayLocalizations.chooseFilesLabel`.
 - `String? errorText`: The error text under it.

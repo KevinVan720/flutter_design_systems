@@ -14,18 +14,18 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `GlassTabBar.rail(…)`
 
-- `required List<GlassTab> tabs`: The places, each a name with an icon above it.
-- `required int index`: The place chosen.
-- `required ValueChanged<int>? onChanged`: Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.
+- `required List<GlassTab> tabs`: The tabs, at least two.
+- `required int index`: The chosen tab.
+- `required ValueChanged<int>? onChanged`: Called when a finger, a key or a screen reader chooses another tab.
 - `VoidCallback? onChosenAgain`: Called when the chosen tab is pressed once more, by a finger, a key or a screen reader: bring its page back to the top, or to its first page.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 - `Color? color`: The colour of the chosen tab: the page's accent when null, and on a `tint` of at least half its strength the names' colour.
-- `Color? tint`: The colour of its glass; plain glass when null. The names are white or black, whichever reads better on it.
-- `String? semanticLabel`: What a screen reader calls it.
-- `Widget? leading`: What lies on the rail above its tabs, as an app’s mark.
-- `Widget? trailing`: What lies at its foot, as a button or a picture of the person.
-- `GlassShape? shape`: Its outline. When null, its ends are round about its first and last tab; with something at both ends and up to three tabs it is a capsule, and in a place that makes it higher it has a card’s corners.
+- `Color? tint`: The colour of the glass; plain glass when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `Widget? leading`: What is above the tabs, such as the app's logo.
+- `Widget? trailing`: What is at the bottom, such as a button or a picture of the user.
+- `GlassShape? shape`: The outline of the rail.
 
 ## Its pieces
 

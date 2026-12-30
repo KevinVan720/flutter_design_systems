@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `TermSplitButton(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<RawSplitAction> actions`: Supplies the alternate save action.
+- `required Widget label`: Its label.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not its menu.
+- `required List<RawSplitAction> actions`: The actions in the menu.
 - `bool filled = false`: Whether it is filled, as `TermButton.filled` is.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The name of the menu button for a screen reader.
 
 ## Choose how to save
 

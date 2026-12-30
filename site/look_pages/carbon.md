@@ -69,7 +69,7 @@ To change more, copy a component's source into your app. What it is drawn with i
 
 ## Languages and accessibility
 
-- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
 - A blue border inside the control shows the focus.
 - Controls have the same size on a touch screen as with a mouse, as in Carbon. `RawTapTargetScope` makes the area that takes a tap larger.

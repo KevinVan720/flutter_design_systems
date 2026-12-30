@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `ClayNavigationBar(…)`
 
-- `required List<ClayDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<ClayDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? action`: The button for the app's main action, at the end of the bar.
 
 ## Its pieces

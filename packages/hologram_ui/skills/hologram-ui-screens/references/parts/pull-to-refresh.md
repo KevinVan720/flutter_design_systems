@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `HologramRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Called on a full pull; the ring runs until it completes.
+- `required Future<void> Function() onRefresh`: Loads the content again.
 - `required Widget child`: The scroll view.
-- `String? refreshLabel`: The name of a screen reader's refresh action; Refresh when null.
+- `String? refreshLabel`: The name of the action for a screen reader; null uses "Refresh" in the user's language.
 
 Used with it: [`HologramButton`](button.md), [`HologramListRow`](list-row.md).
 

@@ -6,6 +6,9 @@
   own tile, so the longer number was the smaller one.
 - The skill `frosted-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
+- The package's own import brings ui_core's `RawCornerStyle`, `RawOtpController`, `RawPopoverPlacement`,
+  `RawPopoverSide`, `RawShapeScheme`, `RawTapTargetScope` and `RawTimeOfDay` too, so an app needs no import of ui_core
+  for them.
 
 ### Changed
 
@@ -49,9 +52,9 @@
 - With a style for text fields that has a `minimumSize`, a `FrostedInputGroup` is as high as a `FrostedTextField`; with
   one that has a `side`, so is a `FrostedTextField` that grows with its lines. They were 4 and 2 px higher.
 - In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
-  stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, and the glow of the
-  lights behind a page, of a heatmap's chosen day and of a meter's bar are drawn without a blur now (`paintBoxShadow` of
-  ui_core 3.22.0) and look the same.
+  stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, the glow of the lights
+  behind a page, of a heatmap's chosen day and of a meter's bar, and the band of light that a `FrostedMedia` without a
+  picture shows are drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and look the same.
 - In a browser a page of glass opens with half as many programs of the graphics chip to compile, and the first scroll,
   the first menu and the first change of page of a visit need almost none. The page stands still while one is compiled. A
   rim is drawn as a line and the light along an edge without a clip, every pane is cut and blurred in one way wherever it

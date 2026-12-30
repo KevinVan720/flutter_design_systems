@@ -1,14 +1,14 @@
 {
   "widget": "AntSplitter",
-  "parameters": {
-    "first": "The pane before the line.",
-    "second": "The pane after it.",
-    "axis": "Beside one another, or one over the other.",
-    "fraction": "How much of the room the first has, from 0 to 1; its own state when null.",
-    "initialFraction": "How much it has at first, where `fraction` is null.",
-    "onChanged": "Called with the first pane's share while the line is dragged.",
-    "minFirst": "The least width or height of the first.",
-    "minSecond": "The least width or height of the second.",
-    "semanticLabel": "What a screen reader calls the line."
-  }
+  "parameters": [
+    "first",
+    "second",
+    "axis",
+    "fraction",
+    "initialFraction",
+    "onChanged",
+    "minFirst",
+    "minSecond",
+    "semanticLabel"
+  ]
 }

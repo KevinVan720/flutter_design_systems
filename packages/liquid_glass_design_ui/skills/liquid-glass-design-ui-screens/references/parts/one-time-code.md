@@ -22,8 +22,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `String? errorText`: Why the code was wrong; the boxes empty when it is given, and it shows below them until a character is typed.
 - `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether the characters are hidden (a PIN).
-- `bool autofocus = false`
-- `FocusNode? focusNode`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? semanticLabel`: What a screen reader calls it; null: "one-time code" in the app's language.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; null follows the platform.

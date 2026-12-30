@@ -324,7 +324,8 @@ class _DotsPainter extends CustomPainter {
       old.seconds != seconds || old.color != color;
 }
 
-/// The spinner on a phone.
+/// The spinner on a phone: an arc that turns, and grows and shrinks. With
+/// reduced motion it stands still at its longest.
 class AntRing extends StatelessWidget {
   /// A spinner in [color].
   const AntRing({super.key, required this.size, required this.color});
@@ -340,7 +341,7 @@ class AntRing extends StatelessWidget {
     duration: const Duration(milliseconds: 2400),
     builder: (context, turn) => CustomPaint(
       size: Size.square(size),
-      painter: _RingPainter(turn, color),
+      painter: _RingPainter(rawReduceMotionOf(context) ? 0.5 : turn, color),
     ),
   );
 }

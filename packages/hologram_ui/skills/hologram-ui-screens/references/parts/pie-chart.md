@@ -13,19 +13,19 @@ A pie or donut chart shows how a whole is divided.
 
 `HologramDonutChart(…)`
 
-- `required List<HologramChartSlice> slices`: The shares, each a `HologramChartSlice`.
-- `required String semanticLabel`: What it shows, said first by a screen reader.
-- `double size = 168`: The ring's width and height at the reader's usual text size; larger text grows it, as it grows the words in its middle.
-- `double thickness = 18`: The ring's thickness.
-- `String? centerLabel`: The words under the total in its middle ("Hours").
-- `HologramChartValueFormat? valueFormat`: How its values are written, with their unit.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `HologramChartInteraction interaction = HologramChartInteraction.tapAndDrag`: What touches and clicks do.
-- `String? emptyLabel`: What its middle says with nothing to show.
-- `bool legend = true`: Whether the shares are listed: beside the ring where the room holds them, under it where it does not.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called when the picked share changes.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `required List<HologramChartSlice> slices`: The slices.
+- `required String semanticLabel`: The name for a screen reader.
+- `double size = 168`: The width and height with a normal text size.
+- `double thickness = 18`: The width of the ring.
+- `String? centerLabel`: The text below the total in the middle, such as "Hours".
+- `HologramChartValueFormat? valueFormat`: How the values are written.
+- `String? semanticSummary`: What a screen reader says about the values; null describes them.
+- `HologramChartInteraction interaction = HologramChartInteraction.tapAndDrag`: How it reacts to the pointer and to touch.
+- `String? emptyLabel`: The text in the middle when there are no values; null uses "No results" in the user's language.
+- `bool legend = true`: Whether there is a legend, beside the ring or below it when there is no room.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the highlighted slice, or with null when there is none.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

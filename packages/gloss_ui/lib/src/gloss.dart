@@ -6,9 +6,17 @@ library;
 export 'package:ui_core/ui_core.dart'
     show
         RawCarouselController,
+        RawCorner,
+        RawCorners,
+        RawDataTableController,
         RawGlyph,
+        RawOtpController,
+        RawPopoverSide,
+        RawSheetEdge,
         RawTapTargetScope,
         RawTextField,
+        RawTimeOfDay,
+        RawToastController,
         RawTypeface,
         RawWidgetsLocalizations;
 

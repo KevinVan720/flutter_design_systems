@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `HologramMenuBar(…)`
 
-- `required List<HologramMenuBarMenu> menus`: The menus: `HologramMenuBarMenu`s, each a name and its `HologramMenuBarItem`s.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `required List<HologramMenuBarMenu> menus`: The menus.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

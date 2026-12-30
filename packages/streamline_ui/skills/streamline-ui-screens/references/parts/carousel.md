@@ -14,17 +14,17 @@ A carousel shows a short series of items that people move through sideways.
 
 `StreamlineCarousel(…)`
 
-- `required int itemCount`: How many slides.
-- `required IndexedWidgetBuilder itemBuilder`: A slide.
+- `required int itemCount`: The number of slides.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
 - `StreamlineCarouselController? controller`: Turns the slides from outside.
-- `int initialPage = 0`: The slide it opens on.
-- `double viewportFraction = 1`: How much of the window's width a slide takes; under 1 the next one shows at the edge.
-- `bool loop = false`: Whether the last slide leads on to the first.
-- `Duration? autoplayInterval`: How often it turns by itself; null for never. It stops while it is hovered or focused, and under Reduce Motion.
-- `ValueChanged<int>? onPageChanged`: Called with the slide it turns to.
-- `String? semanticLabel`: What a screen reader calls it.
-- `bool showControls = true`: Whether the step keys and the page lamps show under the window.
-- `double? height`: The frame's height; null fills the height it is given, or takes 240 where that is unbounded.
+- `int initialPage = 0`: The index of the first slide shown.
+- `double viewportFraction = 1`: How much of the width a slide takes.
+- `bool loop = false`: Whether the first slide follows the last.
+- `Duration? autoplayInterval`: How often it turns by itself; null never does.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the new slide.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether the buttons and dots below it show.
+- `double? height`: The height of the slides; null takes the available height, or 240 where that is unlimited.
 
 Used with it: [`StreamlineButton`](button.md).
 

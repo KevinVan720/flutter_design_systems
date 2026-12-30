@@ -1,14 +1,14 @@
 {
   "widget": "AntHeatmap",
-  "parameters": {
-    "values": "The values by row, then by column; null where one is missing.",
-    "rowLabels": "The names of the rows.",
-    "columnLabels": "The names of the columns.",
-    "semanticLabel": "The chart's name for a screen reader, which then says what the data shows.",
-    "min": "The value of the palest colour; null, the least of the values.",
-    "max": "The value of the darkest colour; null, the greatest of the values.",
-    "valueFormat": "How values are written.",
-    "showLegend": "Whether a strip over it says what the colours stand for."
-  },
+  "parameters": [
+    "values",
+    "rowLabels",
+    "columnLabels",
+    "semanticLabel",
+    "min",
+    "max",
+    "valueFormat",
+    "showLegend"
+  ],
   "keyboardNote": "Point at a cell to read its value."
 }

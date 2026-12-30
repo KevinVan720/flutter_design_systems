@@ -4,8 +4,6 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// Minimal's page transitions.
-
 /// Minimal's page transition for every platform. A [MinimalApp] already has it;
 /// in a `MaterialApp`, put it in the `ThemeData`:
 ///

@@ -1,10 +1,10 @@
 {
   "widget": "OneWheelPicker",
-  "parameters": {
-    "columns": "The wheels, each with its items.",
-    "selection": "The index of the chosen item on each wheel.",
-    "onChanged": "Called with the new choice. Null disables the picker.",
-    "semanticLabel": "The name of the picker, for a screen reader.",
-    "visibleItemCount": "How many items each wheel shows at once."
-  }
+  "parameters": [
+    "columns",
+    "selection",
+    "onChanged",
+    "semanticLabel",
+    "visibleItemCount"
+  ]
 }

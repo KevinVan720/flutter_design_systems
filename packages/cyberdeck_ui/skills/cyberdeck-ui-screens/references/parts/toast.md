@@ -14,14 +14,14 @@ A toast says that something is done, and goes away by itself.
 
 `showCyberdeckToast(context, message, …)` gives `RawToastController`: Shows a short message at the bottom of the window, with a button if there is an `actionLabel`.
 
-- `BuildContext context`: A context under the app’s `CyberdeckToaster`.
-- `Widget message`: What the notice says.
-- `Widget? title`: A heading over the message, in capitals.
-- `Widget? actionLabel`: The label on the notice’s one key.
-- `String? semanticLabel`
-- `VoidCallback? onAction`: Called when that key is pressed.
-- `Duration? duration`: How long the notice shows; null keeps it until it is closed.
-- `bool persist = false`
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

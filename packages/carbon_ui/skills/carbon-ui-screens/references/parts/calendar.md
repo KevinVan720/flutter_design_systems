@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `CarbonCalendar(…)`
 
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `required ValueChanged<DateTime>? onDateChanged`: Called with the day chosen; null turns it off.
-- `DateTime? selectedDate`: The chosen day.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the day that is chosen; null disables it.
+- `DateTime? selectedDate`: The chosen day; null when there is none.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `CarbonCalendar.range(…)`: A calendar to choose a range: first its start, then its end. Also takes `required ValueChanged<CarbonDateRange>? onRangeChanged`, `CarbonDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 

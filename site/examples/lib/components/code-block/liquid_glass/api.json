@@ -1,14 +1,18 @@
 {
   "widget": "GlassCodeBlock",
   "keyboardNote": "On an iPhone, an iPad and a Mac the code is in the system’s own fixed-width font. For a browser, name one your app ships in `style`.",
-  "parameters": {
-    "lines": "The lines, each with its change and its number.",
-    "label": "The name of the file.",
-    "lineNumbers": "Shows the numbers.",
-    "wrap": "Whether a long line goes on under itself rather than scroll.",
-    "textDirection": "The direction of the lines. By default from left to right, as code runs.",
-    "copyable": "Whether there is a button that copies the code.",
-    "onCopy": "Called after the code was copied.",
-    "style": "The style of the code, with a font of your own."
-  }
+  "parameters": [
+    "lines",
+    "label",
+    "lineNumbers",
+    "wrap",
+    "textDirection",
+    {
+      "copyable": "Whether there is a button that copies the code."
+    },
+    "onCopy",
+    {
+      "style": "The style of the code, with a font of your own."
+    }
+  ]
 }

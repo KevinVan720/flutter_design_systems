@@ -14,11 +14,11 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `GlassAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What tells one row from another, when the items themselves do not.
-- `double spacing = 0`: Space between rows.
-- `Color? background`: The colour the rows lie on, so that one on its way covers those it passes.
+- `required List<T> items`: The items, in order.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row.
+- `Object? Function(T)? keyOf`: What tells an item from the others and stays the same from list to list; the item itself when null.
+- `double spacing = 0`: The room between two rows.
+- `Color? background`: The colour behind each row, that of the card or the page they lie on, so that a row on its way covers those it passes; none when null.
 
 Used with it: [`GlassButton`](icon-button.md), [`GlassListRow`](list-row.md).
 

@@ -1,9 +1,9 @@
 {
   "widget": "HyperSwap",
-  "parameters": {
-    "value": "What to show now. A new value starts the change.",
-    "builder": "Builds what a value looks like.",
-    "alignment": "Where the old and the new line up while the size changes. By default the old one stays where it stands.",
-    "style": "Only its `motion` counts: how one child turns into the other."
-  }
+  "parameters": [
+    "value",
+    "builder",
+    "alignment",
+    "style"
+  ]
 }

@@ -1,12 +1,12 @@
 {
   "widget": "SpectrumListTile",
-  "parameters": {
-    "title": "The first line of the row.",
-    "description": "A second line in a softer grey.",
-    "leading": "An icon or avatar before the text.",
-    "trailing": "A value, icon or control at the end of the row.",
-    "onPressed": "Called when the row is tapped. Without it the row is not a button.",
-    "isSelected": "Whether this is the chosen row.",
-    "enabled": "Whether the row can be used."
-  }
+  "parameters": [
+    "title",
+    "description",
+    "leading",
+    "trailing",
+    "onPressed",
+    "isSelected",
+    "enabled"
+  ]
 }

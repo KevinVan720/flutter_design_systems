@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `CyberdeckDescriptionList(…)`
 
-- `required List<CyberdeckDescriptionEntry> entries`: Ordered key-value rows.
+- `required List<CyberdeckDescriptionEntry> entries`: The lines in their order.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `CyberdeckAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `CyberdeckDisclosure`s each with a `value`, in reading order.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether more than one section may stand open; false here.
-- `bool collapsible = true`: Whether the open section may be shut again.
+- `required List<Widget> children`: The sections, each with a value.
+- `Set<T>? expanded`: The open sections, if you keep the state yourself; null lets it keep its own.
+- `Set<T> initiallyExpanded = const {}`: The sections that are open at first, if you don't give `expanded`.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections when one opens or closes.
+- `bool multiple = true`: Whether several can be open at once.
+- `bool collapsible = true`: Whether the open one can be closed, where only one can be open.
 
 Used with it: [`CyberdeckDisclosure`](disclosure.md).
 

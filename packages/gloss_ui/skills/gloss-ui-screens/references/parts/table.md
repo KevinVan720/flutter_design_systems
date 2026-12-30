@@ -15,7 +15,7 @@ A table sets the same facts of several items side by side.
 `GlossTable(…)`
 
 - `required List<GlossTableColumn> columns`: The columns.
-- `required List<List<String>> rows`: The rows, a string per column.
+- `required List<List<String>> rows`: The rows, each with a string for every column.
 - `double minColumnWidth = 112`: The narrowest a column gets before the table scrolls.
 - `Widget Function(BuildContext, List<String>, int)? cellBuilder`: Replaces the displayed cell.
 

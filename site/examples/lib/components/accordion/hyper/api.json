@@ -1,12 +1,12 @@
 {
   "widget": "HyperAccordion",
-  "parameters": {
-    "children": "The sections. Each is a `HyperDisclosure` with its own `value`.",
-    "expanded": "The values of the open sections, when your code keeps them. Null lets the accordion keep them.",
-    "initiallyExpanded": "The sections that are open at first.",
-    "onExpansionChanged": "Called with the values of the open sections after a press.",
-    "multiple": "Whether several sections can be open at once.",
-    "collapsible": "Whether the last open section can be closed.",
-    "style": "The feel for this accordion: `corners` is how round its card is, and `glass` changes the card over a picture."
-  }
+  "parameters": [
+    "children",
+    "expanded",
+    "initiallyExpanded",
+    "onExpansionChanged",
+    "multiple",
+    "collapsible",
+    "style"
+  ]
 }

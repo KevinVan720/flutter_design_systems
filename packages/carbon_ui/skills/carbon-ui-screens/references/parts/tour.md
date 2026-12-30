@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `CarbonTour(…)`
 
-- `required List<CarbonTourStep> steps`: The steps in order, each a CarbonTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<CarbonTourStep> steps`: The steps, in order.
 - `required int? step`: The index of the current step; null while there is no tour.
 - `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show, or null when the tour ends.
 - `required Widget child`: The screen that the tour is about.

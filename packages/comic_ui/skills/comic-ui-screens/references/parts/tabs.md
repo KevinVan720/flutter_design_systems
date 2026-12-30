@@ -15,10 +15,10 @@ Tabs switch between the sections of one page.
 `ComicTabBar(…)`
 
 - `List<Widget>? tabWidgets`: The labels as widgets, one for each of `tabs`.
-- `required List<String> tabs`: Labels in reading order.
-- `int selectedIndex = 0`: Index of the selected tab.
-- `ValueChanged<int>? onTap`: Receives the chosen index.
-- `String? semanticLabel`: Accessible name for the tab bar.
+- `required List<String> tabs`: The tabs, in order.
+- `int selectedIndex = 0`: The index of the selected tab.
+- `ValueChanged<int>? onTap`: Called with the index of the pressed tab; null disables all of them.
+- `String? semanticLabel`: The name for a screen reader.
 - `List<String>? semanticLabels`: The name of each tab for a screen reader, when it says more than `tabs`, such as "Comments, 2 new".
 
 ## Switch sections

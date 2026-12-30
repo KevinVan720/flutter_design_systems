@@ -14,8 +14,8 @@ A time picker takes a time of day.
 `MinimalTimePicker(…)`
 
 - `required String labelText`: The label.
-- `required DateTime value`: Hour and minute of the reminder.
-- `ValueChanged<DateTime>? onChanged`: Receives the updated reminder time.
+- `required DateTime value`: The time, on any date.
+- `ValueChanged<DateTime>? onChanged`: Called with the new time, on the date of `value`; null disables it.
 - `bool wheel = false`: Whether the columns with hours and minutes stand in the page, instead of a row that opens them.
 - `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
 - `bool confirmSelection = false`: Whether the choice has to be confirmed with Done.

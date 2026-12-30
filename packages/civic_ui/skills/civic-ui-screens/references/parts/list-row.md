@@ -14,19 +14,19 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `CivicListRow(…)`
 
-- `required Widget title`: The row’s main text.
-- `Widget? subtitle`: What else to know, under the title.
-- `Widget? leading`: An icon before the label.
-- `Widget? trailing`: A status at the end.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second line under the title.
+- `Widget? leading`: Something before the title, such as an icon, an avatar or a checkbox.
+- `Widget? trailing`: Something after the title, such as a `CivicTag`.
+- `VoidCallback? onTap`: Called when pressed; null makes it no link.
 - `bool opensInPlace = false`: Whether `onTap` opens something on this page, such as a dialog.
-- `bool showRule = true`: Draws a separator below the row.
-- `bool showChevron = true`: Whether a row that goes somewhere ends in a chevron.
-- `Widget? endIcon`: Replaces the row’s trailing chevron.
-- `bool selected = false`: Whether its record is open beside the list.
-- `String? semanticLabel`: Names the component for a screen reader.
+- `bool showRule = true`: Whether it has a line below it.
+- `bool showChevron = true`: Whether a row with `onTap` has an arrow or `endIcon` at its end.
+- `Widget? endIcon`: The icon at the end; an arrow when null.
+- `bool selected = false`: Whether its page is open beside the list.
+- `String? semanticLabel`: The name for a screen reader; all texts of the row when null.
 - `String? semanticValue`: A value that a screen reader says after the name, such as "Current step".
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Read a message
 

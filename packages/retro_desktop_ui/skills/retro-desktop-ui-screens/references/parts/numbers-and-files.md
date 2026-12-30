@@ -82,7 +82,7 @@ Names with a bar for the share of each.
 - `String? subtitle`: The text below its name.
 - `Widget? art`: A picture in place of the file.
 - `bool selected = false`: Whether it is selected.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 
 `RetroDesktopFolder(name, …)`
 
@@ -91,7 +91,7 @@ Names with a bar for the share of each.
 - `Widget? art`: A picture in place of the folder.
 - `String? subtitle`: The text below its name.
 - `bool selected = false`: Whether it is selected.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 
 `RetroDesktopTreeRow(name, value, …)`
 

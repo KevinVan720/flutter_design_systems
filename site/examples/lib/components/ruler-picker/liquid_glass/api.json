@@ -1,15 +1,21 @@
 {
   "widget": "GlassRulerPicker",
   "keyboardNote": "In Liquid Glass it stops where a pull or a throw leaves it, as the scale in Photos does, and Page Up and Page Down go a tenth of the way.",
-  "parameters": {
-    "value, onChanged": "The value under the fixed place, and what is called as the scale slides; null turns the ruler off.",
-    "min, max": "The values at the two ends: 30 and 200 kg.",
-    "interval": "How far apart two marks are: one kilogram.",
-    "majorEvery": "Every how many marks one is darker: ten.",
-    "step": "How far an arrow key or a screen reader goes at once; `interval` when null.",
-    "origin": "A value marked with a dot beside the scale, as Photos marks no turn at all.",
-    "axis": "Which way the scale runs.",
-    "semanticLabel": "What a screen reader calls it.",
-    "semanticFormatterCallback": "What a screen reader hears for a value."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    {
+      "min": "The lowest value."
+    },
+    {
+      "max": "The highest value."
+    },
+    "interval",
+    "majorEvery",
+    "step",
+    "origin",
+    "axis",
+    "semanticLabel",
+    "semanticFormatterCallback"
+  ]
 }

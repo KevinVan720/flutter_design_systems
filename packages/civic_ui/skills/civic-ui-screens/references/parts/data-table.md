@@ -12,12 +12,12 @@ A data table is a table whose rows people can sort.
 
 `CivicTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: The rows, the columns and the table's view of them.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the widget for a row and column.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `Widget? caption`: What the table shows, over it.
-- `bool selectable = false`: Whether rows can be ticked.
-- `ValueChanged<R>? onActivate`: Handles activation of a row.
+- `required RawDataTableController<R> controller`: The rows and the columns, and how they are sorted, selected and split into pages.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds more about a row, shown below it when the row is opened; null for a row without more.
+- `Widget? caption`: The title above the table.
+- `bool selectable = false`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called when a row is pressed.
 
 ## Sort the stock list
 

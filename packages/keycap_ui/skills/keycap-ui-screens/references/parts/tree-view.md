@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `KeycapTree<T>(…)`
 
-- `required RawTreeController<T> controller`: The rows and which are open and chosen.
-- `required String Function(T) labelOf`: A row's label.
-- `ValueChanged<T>? onActivate`: Opens a row.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `Widget Function(T, bool)? iconOf`: A row's icon.
+- `required RawTreeController<T> controller`: The rows, and which are open and selected.
+- `required String Function(T) labelOf`: Returns the text of a row.
+- `ValueChanged<T>? onActivate`: Called with a row on Enter, or when a row with nothing inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
+- `Widget Function(T, bool)? iconOf`: The icon of a row.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row in place of the text from `labelOf`.
 
 ## Browse folders

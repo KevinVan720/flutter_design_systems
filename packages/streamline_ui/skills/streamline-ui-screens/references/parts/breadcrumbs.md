@@ -13,8 +13,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `StreamlineBreadcrumb(…)`
 
-- `required List<StreamlineCrumb> crumbs`: The path, from the top to the current page: each a `StreamlineCrumb` with a label and, for a parent, `onPressed`.
-- `String? semanticLabel`: Names the trail for a screen reader.
+- `required List<StreamlineCrumb> crumbs`: The pages, from the top one to the current one.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

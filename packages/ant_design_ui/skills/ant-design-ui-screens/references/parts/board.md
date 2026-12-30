@@ -13,14 +13,14 @@ A board shows cards in columns, and people drag a card to another place or anoth
 
 `AntBoard<T>(…)`
 
-- `required List<RawBoardColumn<T>> columns`: The columns, from the start of the reading direction.
-- `required String Function(T) labelOf`: A card's name, for a screen reader's messages.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds what is on a card.
-- `ValueChanged<RawBoardMove<T>>? onMove`: Called with the move a person made; null: the cards stay where they are.
-- `bool Function(RawBoardMove<T>)? canMove`: Whether a card may go to a place; null: anywhere. No place opens where it is false.
-- `Object Function(T)? keyOf`: A card's key, unique on the board; null: the card itself.
-- `ValueChanged<T>? onActivate`: Called when a card is pressed, or Enter pressed on it; null: a press does nothing.
-- `double columnWidth = 256`: A column's width where the columns don't all fit; where they do they share the board's width.
+- `required List<RawBoardColumn<T>> columns`: The columns, in order.
+- `required String Function(T) labelOf`: The name of a card, for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a card.
+- `ValueChanged<RawBoardMove<T>>? onMove`: Called when a card was moved; null means cards can't be moved.
+- `bool Function(RawBoardMove<T>)? canMove`: Whether a card can go to a place; anywhere when null.
+- `Object Function(T)? keyOf`: The key of a card, different for each; the item itself when null.
+- `ValueChanged<T>? onActivate`: Called when a card is pressed; null does nothing.
+- `double columnWidth = 256`: The width of a column when they don't all fit; else they share the width.
 - `EdgeInsets padding = EdgeInsets.zero`: The space around the columns, which scrolls with them.
 - `ScrollController? controller`: The controller for scrolling sideways; null creates one.
 - `String? semanticLabel`: The name for a screen reader.

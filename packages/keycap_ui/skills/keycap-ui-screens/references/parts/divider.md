@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `KeycapDivider(…)`
 
-- `double indent = 0`: Space before it.
-- `double endIndent = 0`: Space after it.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
 - `bool vertical = false`: Whether the line is vertical.
 
 Used with it: [`KeycapButton`](button.md).

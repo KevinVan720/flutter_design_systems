@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `KeycapLink(…)`
 
-- `required VoidCallback? onPressed`: Follows the link; null turns it off.
-- `required Widget child`: The text: usually a `Text`.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `required Widget child`: The text, usually a `Text`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? semanticLabel`: The name for a screen reader; `child` when null.
 

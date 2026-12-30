@@ -14,15 +14,15 @@ A toast says that something is done, and goes away by itself.
 
 `showCarbonToast(context, message, …)` gives `RawToastController`: Shows a short message at the bottom of the screen that goes away by itself after `duration`; null keeps it until it is closed.
 
-- `BuildContext context`: A context under the app’s `CarbonToaster` (`CarbonApp` installs one).
-- `String message`: What the notice says.
-- `String? title`: A heading over the message.
-- `String? caption`: A small line under the message, such as the time.
-- `CarbonTone tone = CarbonTone.info`: Carbon’s notification kind: info, success, warning or error (`CarbonTone`).
-- `bool lowContrast = false`: Carbon’s low-contrast notification: a light fill with a coloured edge.
-- `String? actionLabel`: The label on the notice’s one key.
-- `VoidCallback? onAction`: Called when that key is pressed.
-- `Duration? duration = const Duration(seconds: 4)`: How long the notice shows; null keeps it until it is closed. A notice with a key stays at least 10 s.
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? title`: A title above the text.
+- `String? caption`: A small text below the message, such as the time.
+- `CarbonTone tone = CarbonTone.info`: The kind of message, such as success or an error, which sets the colour and the icon.
+- `bool lowContrast = false`: Whether the toast has a light tint of its colour.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration = const Duration(seconds: 4)`: How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed.
 
 ## Its pieces
 

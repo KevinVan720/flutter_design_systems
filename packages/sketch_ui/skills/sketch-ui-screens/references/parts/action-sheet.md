@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showSketchActionSheet<T>(…)` gives `Future<T?>`: Shows a sheet with a button for each of `actions` and one to cancel, and completes with the value of the chosen action, or null.
 
-- `required BuildContext context`: The context the sheet opens over.
-- `required List<SketchSheetAction<T>> actions`: Lists the choices in reading order.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<SketchSheetAction<T>> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

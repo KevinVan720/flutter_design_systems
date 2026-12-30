@@ -1,7 +1,7 @@
 {
   "widget": "SpectrumDivider",
-  "parameters": {
-    "size": "How thick it is: small, medium or large.",
-    "direction": "Across, or upright between things in a row."
-  }
+  "parameters": [
+    "size",
+    "direction"
+  ]
 }

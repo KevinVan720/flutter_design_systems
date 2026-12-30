@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `PixelDescriptionList(…)`
 
-- `required List<PixelDescription> items`: The pairs: a name and what it comes to.
-- `bool? stacked`: Whether each name stands over its value; by the width when null.
+- `required List<PixelDescription> items`: The rows, in order.
+- `bool? stacked`: Whether the values are always below their terms; when null, only in a list narrower than 120 art pixels.
 - `int termFlex = 2`: The names' share of the width, when side by side.
 - `int detailsFlex = 3`: The details' share of the width, when side by side.
 

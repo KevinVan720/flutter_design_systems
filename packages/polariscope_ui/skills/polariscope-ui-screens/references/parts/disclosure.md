@@ -13,16 +13,16 @@ A disclosure hides a detail under a line that opens it.
 
 `PolariscopeDisclosure(…)`
 
-- `required Widget title`: The heading, usually a `Text`.
-- `required Widget child`: What it shows when open.
-- `Widget? leading`: Before the heading: an icon.
-- `Widget? trailing`: After the heading: a count, a status.
-- `Object? value`: Its value inside a `PolariscopeAccordion`.
-- `bool? expanded`: Whether it is open, for a caller that keeps it; null: it keeps its own.
-- `bool initiallyExpanded = false`: Whether it starts open, when it keeps its own.
-- `ValueChanged<bool>? onExpansionChanged`: Called with whether it is open after a press.
-- `bool enabled = true`: Whether the header takes presses.
-- `bool maintainState = false`: Whether the body stays built while closed.
+- `required Widget title`: The title.
+- `required Widget child`: What it shows when it is open.
+- `Widget? leading`: What is before the title, such as an icon.
+- `Widget? trailing`: Something at the end of the title, such as a count or a status.
+- `Object? value`: Its value in a `PolariscopeAccordion`, different for each row.
+- `bool? expanded`: Whether it is open; when null, it keeps this itself.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `ValueChanged<bool>? onExpansionChanged`: Called when it opens or closes.
+- `bool enabled = true`: Whether it can be opened and closed.
+- `bool maintainState = false`: Whether `child` keeps its state while it is hidden.
 
 ## Read pickup instructions
 

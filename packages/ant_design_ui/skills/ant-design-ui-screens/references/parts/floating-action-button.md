@@ -13,12 +13,12 @@ A floating action button stays within reach while the page scrolls.
 
 `AntFloatButton(…)`
 
-- `required Widget icon`: Its icon.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `String? label`: Small words under the icon.
-- `bool primary = false`: Whether it is blue; on a phone it always is.
+- `required Widget icon`: The icon.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `String? label`: A short text below the icon.
+- `bool primary = false`: Whether it has the main colour, as it always has on a phone.
 - `bool square = false`: Whether it is a rounded square.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 

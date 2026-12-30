@@ -1,13 +1,13 @@
 {
   "widget": "AntAvatar",
-  "parameters": {
-    "initials": "One or two letters, where there is no picture.",
-    "child": "The picture; it fills the disc.",
-    "icon": "The sign where there is neither; a person's outline when null.",
-    "hue": "The colour under the letters or the sign; grey when null.",
-    "square": "Whether it is a rounded square: for a team, an agent, a thing.",
-    "size": "How wide it is: 24, 32 or 40, and on a phone 32, 44 or 56.",
-    "dimension": "How wide it is, where `size` does not fit.",
-    "semanticLabel": "Whose it is, for a screen reader. Where the name stands beside it, leave it out."
-  }
+  "parameters": [
+    "initials",
+    "child",
+    "icon",
+    "hue",
+    "square",
+    "size",
+    "dimension",
+    "semanticLabel"
+  ]
 }

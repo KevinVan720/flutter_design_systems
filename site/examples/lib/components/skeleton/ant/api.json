@@ -1,20 +1,20 @@
 {
   "widget": "AntSkeleton",
-  "parameters": {
-    "avatar": "Whether a disc stands before the lines.",
-    "title": "Whether a shorter line stands over them.",
-    "rows": "How many lines there are.",
-    "round": "Whether the ends are round.",
-    "active": "Whether the light goes over it.",
-    "semanticLabel": "What a screen reader says: \"Loading\". Say it on one of several."
-  },
+  "parameters": [
+    "avatar",
+    "title",
+    "rows",
+    "round",
+    "active",
+    "semanticLabel"
+  ],
   "also": [
     {
       "widget": "AntSkeleton.block",
-      "parameters": {
-        "width": "How wide it is; its own width when null.",
-        "height": "How high a block is."
-      }
+      "parameters": [
+        "width",
+        "height"
+      ]
     }
   ]
 }

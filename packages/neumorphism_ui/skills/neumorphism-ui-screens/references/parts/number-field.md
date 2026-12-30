@@ -14,14 +14,14 @@ A number field takes a number, typed or changed in steps.
 
 `NeumorphicNumberField(…)`
 
-- `required double? value`: Current number of copies.
-- `required ValueChanged<double?>? onChanged`: Keeps the field and the total in sync.
-- `double? min`: Smallest quantity allowed.
-- `double? max`: Largest quantity allowed.
+- `required double? value`: The number; null if it is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
+- `double? min`: The smallest number; null sets no limit.
+- `double? max`: The largest number; null sets no limit.
 - `double step = 1`: How much a button or an arrow key changes it.
 - `Widget? unit`: The unit after the number.
 - `String? helperText`: The help text under it.
-- `String? labelText`: Identifies the quantity being adjusted.
+- `String? labelText`: The name for a screen reader; it doesn't show.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? errorText`: The error text under it.

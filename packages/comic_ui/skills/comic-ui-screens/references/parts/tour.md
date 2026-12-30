@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `ComicTour(…)`
 
-- `required List<ComicTourStep> steps`: The steps in order, each a ComicTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<ComicTourStep> steps`: The steps, in order.
 - `required int? step`: The index of the current step; null when the tour isn't running.
 - `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, and with null when the tour ends.
 - `required Widget child`: The page.

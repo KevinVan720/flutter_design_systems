@@ -1,9 +1,9 @@
 {
   "widget": "KeycapTimePicker",
-  "parameters": {
-    "value": "The time chosen.",
-    "onChanged": "Called with the time set; null turns it off.",
-    "semanticLabel": "Its name, for a screen reader, when there is no label.",
-    "well": "Whether it lies in a well, as a form's text fields do, not on a key."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "semanticLabel",
+    "well"
+  ]
 }

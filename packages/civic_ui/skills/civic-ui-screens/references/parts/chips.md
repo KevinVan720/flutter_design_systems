@@ -14,12 +14,12 @@ Chips are small labels that each turn a filter on or off.
 
 `CivicChip(…)`
 
-- `required Widget label`: Says what the chip filters by.
-- `required bool selected`: Whether the filter is on.
-- `required ValueChanged<bool>? onSelected`: Receives the filter turned on or off.
+- `required Widget label`: The label.
+- `required bool selected`: Whether it is on.
+- `required ValueChanged<bool>? onSelected`: Called with the new value; null disables it.
 - `Widget? icon`: An icon before the label.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `CivicChip.removable(…)`: A chip that is removed with a press. Also takes `required VoidCallback? onDeleted`, `String? deleteLabel`. Without `selected`, `onSelected`.
 

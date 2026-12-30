@@ -14,12 +14,12 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `ExpressiveSheet.show<T>(context, …)` gives `Future<T?>`: Opens a sheet from the side over the whole app, and returns what it closes with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `String? title`: Heading at the top of the panel.
-- `List<Widget> actions = const <Widget>[]`
-- `RawSheetEdge edge = RawSheetEdge.end`: Chooses the reading start or end.
-- `double width = 360`: Requested panel width.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `String? title`: The title.
+- `List<Widget> actions = const <Widget>[]`: The buttons at the bottom.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side it is on.
+- `double width = 360`: The width of the sheet.
 - `bool useRootNavigator = true`
 
 Used with it: [`ExpressiveFilledButton`](button.md).

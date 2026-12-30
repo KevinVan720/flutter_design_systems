@@ -1,9 +1,9 @@
 {
   "widget": "OneNavigationBar",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page."
-  },
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected"
+  ],
   "keyboardNote": "A grey pill lies under the chosen item. It glides along when you choose another, and a finger can carry it."
 }

@@ -13,14 +13,14 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `LedgerEmptyState(…)`
 
-- `required Widget title`: What is not there, in the serif.
-- `Widget? titleItalic`: Text set in the italic after the title, a space between.
-- `Widget? body`: More of it, in the second colour.
-- `LedgerSeal? seal`: The stamp at the page's top end.
-- `Widget? actionLabel`: Sets the text of the empty state’s action.
-- `Widget? actionIcon`: The action's icon.
-- `VoidCallback? onActionPressed`: Called when the action is pressed.
-- `Key? actionKey`: The key set on the action.
+- `required Widget title`: What isn't there.
+- `Widget? titleItalic`: A word after `title`, in italics.
+- `Widget? body`: More about it.
+- `LedgerSeal? seal`: A stamp at the top.
+- `Widget? actionLabel`: The label of the button; null shows none.
+- `Widget? actionIcon`: The icon of the button.
+- `VoidCallback? onActionPressed`: Called when the button is pressed.
+- `Key? actionKey`: The key of the button.
 
 ## Its pieces
 

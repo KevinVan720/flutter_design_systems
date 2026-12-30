@@ -13,18 +13,18 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `ApplianceHeatmap(…)`
 
-- `required List<List<double?>> values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
+- `required List<List<double?>> values`: The values of each row, in the order of the columns; null for a cell without one.
 - `required List<String> rowLabels`: The name of each row, as "Mon".
 - `required List<String> columnLabels`: The name of each column, as "9 AM".
-- `required String semanticLabel`: Its name, said first: Commits.
+- `required String semanticLabel`: The name for a screen reader, as "Glasses by hour".
 - `double? min`: The least value of the colours; null uses the least of `values`.
 - `double? max`: The largest value of the colours; null uses the largest of `values`.
-- `RawChartValueFormat? valueFormat`: How a value is written in the readout, the legend and for a screen reader.
+- `RawChartValueFormat? valueFormat`: How a value is written, below the grid too and for a screen reader.
 - `String? semanticSummary`: A sentence about the values for a screen reader; null reads a summary.
-- `bool showLegend = true`: Whether the steps from min to max stand under the grid.
+- `bool showLegend = true`: Whether the steps of the colours stand below the grid.
 - `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when there is none.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `VoidCallback? onShowTable`: Shows the values as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a cell.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

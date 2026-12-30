@@ -14,11 +14,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `HologramCard(…)`
 
-- `required Widget child`: What it holds.
-- `VoidCallback? onPressed`: Called on a tap; null for a card that is not a target.
-- `EdgeInsetsGeometry? padding`: Room round the child: 16 by default.
-- `HologramTone? tone`: A status its light speaks in.
-- `String? semanticLabel`: What a screen reader says for a card that is a target.
+- `required Widget child`: The content.
+- `VoidCallback? onPressed`: Called on a tap; null for a card that can't be tapped.
+- `EdgeInsetsGeometry? padding`: The space round `child`; null uses 16.
+- `HologramTone? tone`: The status whose colour the card has.
+- `String? semanticLabel`: The name for a screen reader, for a card that can be tapped.
 
 ## Its pieces
 

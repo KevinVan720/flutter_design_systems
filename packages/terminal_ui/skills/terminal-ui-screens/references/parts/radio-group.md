@@ -14,14 +14,14 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `TermRadio<T>(…)`
 
-- `required T value`: Value represented by this radio.
-- `T? groupValue`: Value currently shared by the group.
-- `ValueChanged<T?>? onChanged`: Updates the current delivery method.
+- `required T value`: The value it stands for.
+- `T? groupValue`: The chosen value, for a radio button without a `RadioGroup`.
+- `ValueChanged<T?>? onChanged`: Called with `value` when it is chosen, for a radio button without a `RadioGroup`; null disables it.
 - `bool? enabled`: Whether it can be chosen; null: it can in a `RadioGroup`, or if it has an `onChanged`.
-- `Widget? label`: Spoken name of this option.
+- `Widget? label`: The text after it; null for only the button.
 - `String? semanticLabel`: The name for a screen reader, in place of the `label`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? trailing`: What is after the `label`, such as a colour.
 - `bool isError = false`: Whether it is shown as wrong.
 

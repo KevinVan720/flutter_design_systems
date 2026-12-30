@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `LacquerAvatar(…)`
 
-- `required String name`: Their name: said aloud, and its initials shown with no `image`.
+- `required String name`: The person's name, for the initials and for a screen reader.
 - `ImageProvider<Object>? image`: Their picture.
-- `double size = 40`: Its width and height.
+- `double size = 40`: The width and height.
 
 Used with it: [`LacquerButton`](button.md).
 

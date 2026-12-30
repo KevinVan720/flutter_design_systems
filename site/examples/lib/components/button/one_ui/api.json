@@ -1,12 +1,14 @@
 {
   "widget": "OneButton",
-  "parameters": {
-    "onPressed": "Called when the button is pressed. Null disables it.",
-    "child": "The label, usually a `Text`.",
-    "icon": "An icon before the label, usually an `OneIcon`.",
-    "onLongPress": "Called when the button is held down.",
-    "isDestructiveAction": "Whether the action deletes or ends something. The label turns red.",
-    "loading": "Whether the action is still running. Dots go round in the button, and presses are ignored."
-  },
+  "parameters": [
+    "onPressed",
+    "child",
+    "icon",
+    "onLongPress",
+    "isDestructiveAction",
+    {
+      "loading": "Whether the action is still running. Presses are then ignored."
+    }
+  ],
   "keyboardNote": "`OneButton.primary` is for the main action and has the accent. `OneButton.text` has no background until you point at it."
 }

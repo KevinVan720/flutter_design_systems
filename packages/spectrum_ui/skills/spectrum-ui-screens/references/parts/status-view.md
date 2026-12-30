@@ -13,12 +13,12 @@ A status view says what happened to a part of the page and what people can do ab
 
 `SpectrumIllustratedMessage(…)`
 
-- `required Widget title`: What happened, in a few words.
-- `Widget? message`: What to do next.
-- `Widget? illustration`: The picture above the words, usually a `SpectrumIllustration`.
-- `List<Widget> actions = const []`: Buttons under the message.
-- `SpectrumSize size = SpectrumSize.m`: How large the picture and the words are.
-- `Axis direction = Axis.vertical`: The picture above the words, or beside them.
+- `required Widget title`: The title.
+- `Widget? message`: A short text under the title.
+- `Widget? illustration`: The picture, usually a `SpectrumIllustration`, which gets its size from the message.
+- `List<Widget> actions = const []`: Buttons under the text.
+- `SpectrumSize size = SpectrumSize.m`: The size.
+- `Axis direction = Axis.vertical`: Whether the picture is above the texts or before them.
 
 ## Its pieces
 

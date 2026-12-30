@@ -1,15 +1,15 @@
 {
   "widget": "NothingFileUpload",
-  "parameters": {
-    "onPressed": "Opens your file picker. Null disables the box.",
-    "buttonLabel": "The text of the button.",
-    "files": "The names of the added files.",
-    "onRemoved": "Called with the index of the file to remove. Null hides the remove buttons.",
-    "labelText": "The label above the box.",
-    "message": "Which files are accepted, such as \"PDF or PNG, up to 10 MB\".",
-    "helperText": "Help under the box.",
-    "errorText": "An error message under the box.",
-    "dragging": "Whether a file is held over the box. Its edge turns black, or white on a dark page.",
-    "required": "Whether a file has to be chosen. The name gets a star."
-  }
+  "parameters": [
+    "onPressed",
+    "buttonLabel",
+    "files",
+    "onRemoved",
+    "labelText",
+    "message",
+    "helperText",
+    "errorText",
+    "dragging",
+    "required"
+  ]
 }

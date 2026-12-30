@@ -14,17 +14,17 @@ A slider sets a value by moving a handle along a track.
 
 `FrostedSlider(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
-- `required String semanticLabel`: Names the volume control.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
+- `required String semanticLabel`: Its name for a screen reader.
 - `double min = 0`: The lowest value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
-- `String Function(double)? semanticFormatterCallback`: The text for a value as a screen reader reads it; null says the share of the way, as Flutter's Slider does.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are; null moves freely.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader, as in Flutter's `Slider`; null reads the percentage.
 - `ValueChanged<double>? onChangeStart`: Called when a drag, a press or a key begins to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called with the last value of a drag, a press or a key.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse pointer; a `WidgetStateMouseCursor` can differ while it is dragged or disabled.
 
 ## Set the volume

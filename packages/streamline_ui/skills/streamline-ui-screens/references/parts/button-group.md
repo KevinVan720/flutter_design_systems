@@ -14,10 +14,10 @@ A button group joins a few buttons that act on the same thing.
 
 `StreamlineButtonGroup(…)`
 
-- `required List<StreamlineButtonGroupItem> items`: The keys, in reading order, set side by side in one bezel.
-- `bool iconsOnly = false`: Whether the keys show only their icons (each heard by its label).
-- `bool expanded = false`: Whether it fills the width it is given, the keys sharing it.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required List<StreamlineButtonGroupItem> items`: The buttons, in the reading direction.
+- `bool iconsOnly = false`: Whether the buttons show only their icons.
+- `bool expanded = false`: Whether it fills the available width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

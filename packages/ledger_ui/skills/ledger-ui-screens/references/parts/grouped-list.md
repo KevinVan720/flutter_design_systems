@@ -14,8 +14,8 @@ A grouped list puts rows that belong together under one name.
 
 `LedgerSection(…)`
 
-- `required Widget head`: The section's head, usually a LedgerHead.
-- `required Widget child`: What the section holds.
+- `required Widget head`: The heading, usually a `LedgerHead`.
+- `required Widget child`: What is below it.
 
 ## Its pieces
 

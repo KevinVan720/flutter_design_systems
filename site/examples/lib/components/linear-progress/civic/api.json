@@ -1,8 +1,8 @@
 {
   "widget": "CivicProgressBar",
-  "parameters": {
-    "label": "Says what is in progress, over the bar.",
-    "value": "How far along it is, from 0 to 1; null while it is not known.",
-    "valueLabel": "Says how far along as text (“2 of 5 pages”)."
-  }
+  "parameters": [
+    "label",
+    "value",
+    "valueLabel"
+  ]
 }

@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `LedgerChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `bool selected = false`: Whether the saved-items filter is active.
-- `VoidCallback? onTap`: Updates the filter when the reader activates the chip.
+- `Widget label`: Its label.
+- `bool selected = false`: Whether it is selected.
+- `VoidCallback? onTap`: Called when pressed; null disables it.
 - `Widget? icon`: Its icon.
 - `int? count`: A number after the label.
 - `FocusNode? focusNode`: The focus node; null creates one.

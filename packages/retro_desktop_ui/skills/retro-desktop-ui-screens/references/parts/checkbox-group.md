@@ -13,18 +13,18 @@ A checkbox group is one question with several answers, any number of which can b
 
 `RetroDesktopCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options.
+- `required String Function(T) labelOf`: Returns the label of an option.
+- `Set<T>? value`: The checked options, if you keep the state yourself; null lets it keep its own.
 - `Set<T> initialValue = const {}`: The options that are checked at first, if you don't give `value`.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
-- `String? labelText`: The legend: the question the boxes answer.
-- `String? helperText`: Says what to choose.
-- `String? errorText`: Says what to fix after the warning sign, in place of the note; every box is marked wrong.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables all of them.
+- `String? labelText`: The title.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it; the checkboxes are then shown as wrong.
 - `bool required = false`: Whether it must be filled in.
 - `bool Function(T)? isEnabled`: Whether an option can be used; null for all.
-- `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `Axis direction = Axis.vertical`: Down a column, or along a row.
+- `String? selectAllLabel`: The label of the checkbox that checks all or none, such as "Select all"; null shows none.
+- `Axis direction = Axis.vertical`: Whether the checkboxes are below or beside each other.
 - `String? semanticLabel`: The name for a screen reader, for a group without a `labelText`.
 
 ## Choose alerts

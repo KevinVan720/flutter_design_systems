@@ -13,11 +13,11 @@ An avatar stands for a person, with a photo or initials.
 
 `AuroraAvatar(…)`
 
-- `required String initials`: Up to three characters: two initials, or a count such as `+12`.
-- `ImageProvider<Object>? image`: A picture to show instead of the initials.
-- `double size = 36`: The diameter of the avatar.
-- `bool active = false`: Whether the person is active now. An active avatar lights up.
-- `String? semanticLabel`: The person's name, for a screen reader.
+- `required String initials`: One or two letters.
+- `ImageProvider<Object>? image`: The picture.
+- `double size = 36`: Its width.
+- `bool active = false`: Whether the person is active now, which lights it.
+- `String? semanticLabel`: The name for a screen reader, if it isn't written beside it.
 
 Used with it: [`AuroraButton`](button.md).
 

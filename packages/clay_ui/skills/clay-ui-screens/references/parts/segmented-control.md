@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `ClaySegmentedButton<T>(…)`
 
-- `required List<ClaySegment<T>> segments`: The segments, two or more.
-- `required T selected`: The chosen segment's value.
-- `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
+- `required List<ClaySegment<T>> segments`: The options, two or more.
+- `required T selected`: The value of the chosen option.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `bool? expanded`: Whether it fills its row; null does so in a window under 600 wide.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,14 +13,14 @@ An avatar group shows several people in little room.
 
 `NeumorphicAvatarGroup(faces, …)`
 
-- `List<NeumorphicFace> faces`: The people, in display order.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
-- `int most = 4`: The maximum number of individual avatars displayed.
-- `int? total`: The complete count when only some portraits have been loaded.
-- `double size = 36`: The diameter of each avatar in logical pixels.
-- `String? semanticLabel`: The text identifying this item or control.
-- `VoidCallback? onPressed`: Opens the people behind the group. Null shows the group without a press.
+- `List<NeumorphicFace> faces`: The people, in order.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int most = 4`: The most avatars that it shows.
+- `int? total`: How many people there are, if that is more than in `faces`.
+- `double size = 36`: The width and height of an avatar.
+- `String? semanticLabel`: The name for a screen reader; null reads the names of the people.
+- `VoidCallback? onPressed`: Called when it is pressed, such as to show all people; null for a group that can't be pressed.
 
 ## Its pieces
 

@@ -14,19 +14,19 @@ A number field takes a number, typed or changed in steps.
 
 `Fluent2SpinButton(…)`
 
-- `required num value`: Current number of copies.
-- `required ValueChanged<num>? onChanged`: Keeps the field and the total in sync.
-- `String? semanticLabel`: Identifies the quantity being adjusted.
-- `num? min`: Smallest quantity allowed.
-- `num? max`: Largest quantity allowed.
+- `required num value`: The number.
+- `required ValueChanged<num>? onChanged`: Called with the new number; null disables the field.
+- `String? semanticLabel`: The name for a screen reader; when null, the label of the form field around it.
+- `num? min`: The lowest number; no limit when null.
+- `num? max`: The highest number; no limit when null.
 - `num step = 1`: How much one press of a button changes the number.
 - `String Function(num)? format`: Writes the number as text, such as "3 days", while the field doesn't have the focus.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `bool invalid = false`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
+- `bool invalid = false`: Whether it has a red border for an error.
 - `double width = 120`: The width at normal text size; it grows with the text.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

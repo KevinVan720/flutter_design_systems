@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `AuroraSpinner(…)`
 
-- `double size = 20`: The diameter of the ring.
-- `String? semanticLabel`: What is in progress, for a screen reader.
+- `double size = 20`: Its width.
+- `String? semanticLabel`: The name for a screen reader; null is "Loading" in the app's language.
 
 Used with it: [`AuroraButton`](button.md).
 

@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `BrutalAvatar(…)`
 
-- `required String name`: Names the person and supplies the fallback initials where supported.
-- `ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `double size = 40`: The side.
+- `required String name`: The name, for the initials and a screen reader.
+- `ImageProvider<Object>? image`: The picture; null, or one that can't be loaded, shows the initials.
+- `double size = 40`: The width and height.
 
 Used with it: [`BrutalButton`](button.md).
 

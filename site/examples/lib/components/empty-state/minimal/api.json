@@ -1,10 +1,10 @@
 {
   "widget": "MinimalEmptyState",
-  "parameters": {
-    "icon": "Its icon.",
-    "title": "What is empty.",
-    "body": "What fills it.",
-    "actionLabel": "What its button says.",
-    "onAction": "Runs the empty state’s action."
-  }
+  "parameters": [
+    "icon",
+    "title",
+    "body",
+    "actionLabel",
+    "onAction"
+  ]
 }

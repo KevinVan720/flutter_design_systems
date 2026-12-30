@@ -13,13 +13,13 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `KeycapRating(…)`
 
-- `required double value`: How many stars are filled.
-- `required ValueChanged<double>? onChanged`: Called with the new value; null turns it off.
+- `required double value`: The number of filled stars.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
 - `int itemCount = 5`: How many stars there are.
 - `bool allowHalf = false`: Whether half stars can be set.
 - `bool readOnly = false`: Whether it only shows `value`.
 - `double size = 28`: The width and height of a star.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Rate a guide
 

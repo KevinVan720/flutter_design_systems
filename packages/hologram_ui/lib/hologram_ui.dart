@@ -27,13 +27,17 @@ export 'package:ui_core/ui_core.dart'
         RawPopoverAlign,
         RawPopoverSide,
         RawSheetEdge,
+        RawSortDirection,
         RawStyle,
+        RawSwipeActionsController,
         RawTapTargetScope,
         RawTapTargets,
         RawTextSelectionMenuDetails,
         RawThemeExtensions,
+        RawToastController,
         RawToolbarOverflowBuilder,
-        RawTypeface;
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/material/light.dart';

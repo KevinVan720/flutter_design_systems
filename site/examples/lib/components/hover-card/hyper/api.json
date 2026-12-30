@@ -1,9 +1,9 @@
 {
   "widget": "HyperHoverCard",
-  "parameters": {
-    "card": "Builds the content of the card.",
-    "child": "The widget that opens the card when you point at it or give it the focus.",
-    "width": "The width of the card.",
-    "style": "The feel for this card: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture."
-  }
+  "parameters": [
+    "card",
+    "child",
+    "width",
+    "style"
+  ]
 }

@@ -14,12 +14,12 @@ A switch turns one setting on or off, at once.
 `AntSwitch(…)`
 
 - `required bool value`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Called with the value a press asks for; null turns it off.
-- `Widget? checkedChild`: A short word or an icon in the track while it is on.
-- `Widget? uncheckedChild`: A short word or an icon in the track while it is off.
-- `AntSize size = AntSize.middle`: How large it is; there is no large one.
-- `bool loading = false`: Whether the change is still being made: a press does nothing.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? checkedChild`: A short text or an icon in the switch while it is on.
+- `Widget? uncheckedChild`: A short text or an icon in the switch while it is off.
+- `AntSize size = AntSize.middle`: The size on a desktop: `AntSize.small`, or the same for the other two.
+- `bool loading = false`: Whether the change is still being saved.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

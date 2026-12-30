@@ -14,16 +14,16 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showCyberdeckBottomSheet<T>(…)` gives `Future<T?>`: Shows `builder`'s content in a `CyberdeckSheet` standing on the screen's bottom on phones (`< 600 px`), over the shell's navigation bar and any page footer, or as a centered `CyberdeckDialog` at tablet and desktop widths.
 
-- `required BuildContext context`: The context the sheet opens over.
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `Widget? title`: Heading at the top of the panel, in capitals.
-- `String? semanticLabel`
-- `List<Widget> footer = const []`: Keys along the sheet’s foot, the main one last.
-- `bool barrierDismissible = true`: Whether a tap on the scrim closes the sheet.
-- `List<double>? snapSizes`: Heights the sheet rests at, as shares of the screen.
-- `double? initialSize`: The share of the screen the sheet opens at.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `List<Widget> footer = const []`: The buttons at the bottom of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `double? initialSize`: The height the sheet opens at, as a fraction of the screen's height.
 - `RawBottomSheetController? sheetController`: Opens, moves and closes the sheet from code.
-- `bool enableDrag = true`: Whether the sheet follows a drag.
+- `bool enableDrag = true`: Whether the user can drag the sheet.
 
 Used with it: [`CyberdeckButton`](button.md).
 

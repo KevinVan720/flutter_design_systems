@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `NeumorphicDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: The rows, columns, sort, selection and page.
-- `required String Function(R, RawDataColumn<R>) cell`: A cell's text.
+- `required RawDataTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required String Function(R, RawDataColumn<R>) cell`: The text of a cell.
 - `Widget Function(BuildContext, R, RawDataColumn<R>)? cellBuilder`: A widget for a cell, in place of the text from `cell`.
-- `bool selectable = true`: Whether the rows have checks.
-- `ValueChanged<R>? onActivate`: Called by Enter or a double press on a row.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `String? semanticLabel`: What a screen reader calls the table.
+- `bool selectable = true`: Whether rows can be selected, with a checkbox in each.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: What shows below a row when it is open; null for a row that can't be opened.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Sort the stock list
 

@@ -12,10 +12,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `GlossCalendar(…)`
 
-- `required DateTime firstDate`: First day available.
-- `required DateTime lastDate`: Last day available.
-- `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
-- `DateTime? selectedDate`: Day marked on the grid.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the day chosen; null disables it.
+- `DateTime? selectedDate`: The chosen day.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all between the first and last.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

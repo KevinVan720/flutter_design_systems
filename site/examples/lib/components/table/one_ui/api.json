@@ -1,9 +1,9 @@
 {
   "widget": "OneTable",
-  "parameters": {
-    "columns": "The columns. Each `OneTableColumn` has a label.",
-    "rows": "The rows, with one widget for each column.",
-    "striped": "Whether every second row has a background of its own.",
-    "semanticLabel": "The name of the table, for a screen reader."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "striped",
+    "semanticLabel"
+  ]
 }

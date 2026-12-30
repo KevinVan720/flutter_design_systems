@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `AntWorkMark(…)`
 
-- `required AntWorkState state`: Where the work stands.
-- `double size = 14`: Its side, at the reader's normal text size; it grows with the text.
-- `String? semanticLabel`: What a screen reader hears; null: the state in words; empty: nothing.
+- `required AntWorkState state`: The state.
+- `double size = 14`: The width and height.
+- `String? semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
 Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
 

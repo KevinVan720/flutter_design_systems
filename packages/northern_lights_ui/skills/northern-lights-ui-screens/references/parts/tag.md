@@ -14,10 +14,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `AuroraTag(…)`
 
-- `required Widget label`: The text of the tag.
-- `Widget? icon`: An icon before the text.
-- `bool active = false`: Whether something is going on now. An active tag lights up.
-- `AuroraTone tone = AuroraTone.neutral`: The kind of tag: neutral, success, warning or danger.
+- `required Widget label`: The label.
+- `Widget? icon`: What is before the label, such as an icon.
+- `bool active = false`: Whether it is lit, for something that is going on now.
+- `AuroraTone tone = AuroraTone.neutral`: What it means.
 
 ## Its pieces
 

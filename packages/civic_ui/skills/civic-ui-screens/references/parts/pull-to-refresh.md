@@ -12,11 +12,11 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `CivicPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Fetches anew; the indicator stays until it completes.
-- `required Widget child`: The list a pull from its top refreshes.
-- `String? refreshLabel`: Says the refresh, as the text once letting go refreshes and as a screen reader’s action.
-- `String? refreshingMessage`: Said while it refreshes.
-- `String? doneMessage`: Said when it is done.
+- `required Future<void> Function() onRefresh`: Loads the content.
+- `required Widget child`: The scroll view.
+- `String? refreshLabel`: The text when the finger can let go, also the name of the action for a screen reader; "Refresh" in the app's language when null.
+- `String? refreshingMessage`: The text while it loads; "Refreshing" in the app's language when null.
+- `String? doneMessage`: The text when it is done; "Refreshed" in the app's language when null.
 
 Used with it: [`CivicButton`](button.md), [`CivicListRow`](list-row.md).
 

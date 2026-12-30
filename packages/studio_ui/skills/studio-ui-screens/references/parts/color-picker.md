@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `StudioColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `required ValueChanged<Color> onChanged`: Receives the chosen colour.
-- `bool showAlpha = false`: Includes a control for opacity.
+- `required Color value`: The colour.
+- `required ValueChanged<Color> onChanged`: Called as the colour changes.
+- `bool showAlpha = false`: Whether it has a slider for the opacity.
 
 ## Choose a colour
 

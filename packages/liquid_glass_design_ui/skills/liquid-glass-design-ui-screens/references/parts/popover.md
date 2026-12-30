@@ -17,13 +17,13 @@ A popover is a small panel beside the thing that opened it.
 - `required bool open`: Whether it is there.
 - `ValueChanged<bool>? onOpenChanged`: Asks to close it, after a tap beside it, Escape or the system's back.
 - `GlassKind kind = GlassKind.regular`: Regular or clear.
-- `GlassShape? shape`: The outline of the glass without its tail.
+- `GlassShape? shape`: The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes (`GlassSizes`).
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `double margin = 7`: How far it stays away from the sides of the overlay and from what covers those, such as a notch.
-- `GlassPopoverPlace? place`: Where it goes, when its caller decides that rather than the popover: given the box of `child`, the size of the glass and the room there is inside `margin`, all in one space, it says where the glass's top left corner goes and where it grows from.
+- `GlassPopoverPlace? place`: Your own function for where the popover goes.
 - `GlassPopoverFeel feel = const GlassPopoverFeel()`: How it comes and goes.
-- `String? semanticLabel`: What a screen reader calls it.
-- `required WidgetBuilder content`: What lies on it.
+- `String? semanticLabel`: The name for a screen reader.
+- `required WidgetBuilder content`: The content of the popover.
 - `required Widget child`: What it points at.
 
 `GlassPopover.internal(…)`: The same, with what only this package's own parts set. Also takes `bool greysTint = true`, `bool flows = false`.

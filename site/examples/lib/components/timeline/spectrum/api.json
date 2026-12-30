@@ -1,6 +1,6 @@
 {
   "widget": "SpectrumTimeline",
-  "parameters": {
-    "entries": "The events, from the top down. Each `SpectrumTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `SpectrumWorkMark`."
-  }
+  "parameters": [
+    "entries"
+  ]
 }

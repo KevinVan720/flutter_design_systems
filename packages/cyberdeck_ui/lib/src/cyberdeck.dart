@@ -5,6 +5,7 @@ library;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        RawBottomSheetController,
         RawCarouselController,
         RawCommand,
         RawCorner,
@@ -12,13 +13,20 @@ export 'package:ui_core/ui_core.dart'
         RawCorners,
         RawDataColumn,
         RawDataTableController,
+        RawDensity,
         RawForm,
         RawGlyph,
         RawGlyphs,
         RawMotion,
         RawNamedPalette,
+        RawOtpController,
+        RawPasswordController,
         RawPieSlice,
+        RawPopoverPlacement,
+        RawPopoverSide,
         RawRangeValues,
+        RawScrollbarVisibility,
+        RawSheetEdge,
         RawSplitAction,
         RawStyle,
         RawSwipeAction,
@@ -27,8 +35,10 @@ export 'package:ui_core/ui_core.dart'
         RawThemeExtension,
         RawThemeExtensions,
         RawTimeOfDay,
+        RawToastController,
         RawTreeController,
-        RawTypeface;
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'cyberdeck/actions.dart';
 export 'cyberdeck/animated_rows.dart';

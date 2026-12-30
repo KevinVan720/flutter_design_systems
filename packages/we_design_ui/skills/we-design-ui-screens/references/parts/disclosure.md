@@ -13,17 +13,17 @@ A disclosure hides a detail under a line that opens it.
 
 `WeDisclosure(…)`
 
-- `required Widget title`: The row's words.
-- `required Widget child`: What it opens.
-- `Widget? leading`: What stands before the words.
-- `Widget? trailing`: What stands after them, before the arrow.
-- `Object? value`: What the accordion round it calls it.
-- `bool? expanded`: Whether it is open; its own state when null.
-- `bool initiallyExpanded = false`: Whether it is open at first, while it keeps its own state.
-- `ValueChanged<bool>? onExpansionChanged`: Called with whether it opens or closes.
+- `required Widget title`: The title.
+- `required Widget child`: The content.
+- `Widget? leading`: What is before the title, such as an icon.
+- `Widget? trailing`: What is after the title, before the arrow.
+- `Object? value`: The value of the row in a `WeAccordion`.
+- `bool? expanded`: Whether it is open; when null, it keeps this itself.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new value when it is opened or closed.
 - `bool enabled = true`: Whether it can be used.
-- `int? headingLevel`: The level of the heading its row is, from 1 to 6; none is said when null.
-- `bool maintainState = false`: Whether what it opens keeps its state while it is closed.
+- `int? headingLevel`: The heading level of the title for a screen reader, from 1 to 6; null for a heading without one.
+- `bool maintainState = false`: Whether the content keeps its state while it is closed.
 
 Used with it: [`WeListGroup`](grouped-list.md).
 

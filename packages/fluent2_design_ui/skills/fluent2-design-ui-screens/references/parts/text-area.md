@@ -14,18 +14,18 @@ A text area takes an answer of several lines.
 
 `Fluent2TextArea(…)`
 
-- `String? semanticLabel`: Optional spoken name. The surrounding Fluent2FormField supplies the visible and spoken label here.
+- `String? semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
 - `String? value`: The text.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `TextEditingController? controller`
-- `FocusNode? focusNode`
+- `ValueChanged<String>? onChanged`: Called with the new value; null disables it.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? hintText`: Shown while it is empty.
 - `String? suggestion`: How the text could go on; see `Fluent2TextField.suggestion`.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
-- `bool invalid = false`
+- `bool invalid = false`: Whether it has a red border for an error.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 
 ## Its pieces

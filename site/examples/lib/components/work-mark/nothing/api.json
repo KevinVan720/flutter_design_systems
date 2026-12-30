@@ -1,9 +1,9 @@
 {
   "widget": "NothingWorkMark",
-  "parameters": {
-    "state": "Waiting, working, needs you, paused, done or failed.",
-    "size": "The width and height of the mark.",
-    "semanticLabel": "What a screen reader says instead of the state."
-  },
+  "parameters": [
+    "state",
+    "size",
+    "semanticLabel"
+  ],
   "keyboardNote": "The marks are told apart by their shape. With Reduce Motion none of them moves."
 }

@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `SpectrumActionButton.icon(…)`
 
-- `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
-- `required Widget icon`: The icon, usually a `SpectrumIcon`.
-- `required String semanticLabel`: What the button does, for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget icon`: An icon before the label.
+- `required String semanticLabel`: The name for a screen reader; the label when null.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool? quiet`: Whether it has no background until you point at it.
-- `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `bool? quiet`: Whether it has a background only on hover; when null, as in its group, or false without one.
+- `SpectrumSize? size`: The size; when null, that of its group, or medium without one.
 - `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background; when null, as in its group.
 - `bool pending = false`: Whether its action is running.
 - `FocusNode? focusNode`: The focus node; null creates one.

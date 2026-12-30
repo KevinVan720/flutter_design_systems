@@ -14,15 +14,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `CarbonListTile(…)`
 
-- `required Widget title`: What the row is.
-- `Widget? subtitle`: A line under it.
-- `Widget? leading`: An icon (or a small picture) at its start.
-- `Widget? trailing`: A widget at its end.
-- `String? value`: Text at its end, before the chevron ("Daily").
-- `VoidCallback? onTap`: Called on a press; the row is a key when given.
-- `bool selected = false`: Whether it is the chosen row.
-- `bool enabled = true`: Whether it takes presses.
-- `bool? showChevron`: Whether a chevron sits at its end; a row that opens a page shows one by default.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: Something at the start, such as an icon or an avatar.
+- `Widget? trailing`: Something at the end, such as a button.
+- `String? value`: A short text at the end, such as "Daily"; below the title when there is little room.
+- `VoidCallback? onTap`: Called when pressed; null for a row that isn't a button.
+- `bool selected = false`: Whether it is the selected row.
+- `bool enabled = true`: Whether it is enabled.
+- `bool? showChevron`: Whether there is an arrow at the end; null shows one when it has `onTap` and no `trailing`.
 
 ## Read a message
 

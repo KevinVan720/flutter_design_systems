@@ -1,9 +1,9 @@
 {
   "widget": "SpectrumPagination",
-  "parameters": {
-    "page": "The current page, counted from 0.",
-    "pageCount": "The number of pages.",
-    "onChanged": "Called with the chosen page. Null disables the buttons.",
-    "semanticLabel": "The name of the page buttons, for a screen reader."
-  }
+  "parameters": [
+    "page",
+    "pageCount",
+    "onChanged",
+    "semanticLabel"
+  ]
 }

@@ -13,13 +13,13 @@ An icon button is a button with a symbol in place of words.
 
 `ExpressiveIconButton(icon, …)`
 
-- `Widget icon`: Plus symbol for extending the loan.
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
+- `Widget icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
+- `required VoidCallback? onPressed`: Called when pressed.
 - `ExpressiveIconButtonSize size = ExpressiveIconButtonSize.small`: The size.
 - `ExpressiveIconButtonWidth width = ExpressiveIconButtonWidth.uniform`: How wide it is for its height.
 - `ExpressiveIconButtonShape shape = ExpressiveIconButtonShape.round`: The corners.
 - `bool vibrant = false`: Whether the icon has the theme's colour for icons, and not the colour around it.
-- `String? semanticLabel`: Accessible name for the icon-only action.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? tooltip`: The text of its tooltip.
 - `VoidCallback? onLongPress`: Called on a long press.
 - `FocusNode? focusNode`: The focus node; null creates one.

@@ -13,10 +13,10 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `AntArrivingText(text, …)`
 
-- `String text`: The words that are there so far.
-- `required bool done`: Whether nothing more will come.
-- `bool isNew = false`: Whether the words it starts with come in as well: the next paragraph of a text that is still being written.
-- `TextStyle? textStyle`: The text's own style, over the `DefaultTextStyle`.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the first words fade in too, for a paragraph that follows another.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 `AntArrivingText.rich(…)`: The `span` so far, with styles and links. Also takes `InlineSpan span`. Without `text`.
 

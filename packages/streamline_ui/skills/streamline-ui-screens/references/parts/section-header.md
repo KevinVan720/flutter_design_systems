@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `StreamlineSectionHeader(…)`
 
-- `required String title`: The section's name, engraved in small capitals (a screen reader hears it as written).
-- `Widget? trailing`: An action at its end, such as a `StreamlineLink`.
+- `required String title`: The heading.
+- `Widget? trailing`: A widget at its end, as a `StreamlineLink`.
 
 Used with it: [`StreamlineButton`](button.md).
 

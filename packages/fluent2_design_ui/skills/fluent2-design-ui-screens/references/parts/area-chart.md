@@ -13,10 +13,10 @@ An area chart is a line chart with the space below the line filled.
 
 `Fluent2AreaChart(…)`
 
-- `required List<Fluent2ChartSeries> series`: The series name and ordered measurements.
-- `required List<String> labels`: A label for each position along the horizontal axis.
-- `String? semanticLabel`: Names the chart and period.
-- `double height = 200`: Sets the plot height.
+- `required List<Fluent2ChartSeries> series`: The areas.
+- `required List<String> labels`: The labels along the bottom, one for each value.
+- `String? semanticLabel`: What the chart shows, for a screen reader.
+- `double height = 200`: The height, with the labels but without the legend.
 - `String Function(double)? valueLabel`: Writes a value as text; the plain number when null.
 - `Color? background`: The background it is on, for the ring around the points; the surface colour when null.
 - `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.

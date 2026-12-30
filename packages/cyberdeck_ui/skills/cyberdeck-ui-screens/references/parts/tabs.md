@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `CyberdeckTabBar(…)`
 
-- `required List<Widget> tabs`: The tabs' names.
-- `required int selectedIndex`: The chosen tab.
-- `required ValueChanged<int>? onChanged`: Called with the tab chosen; null turns the tabs off.
-- `String? semanticLabel`: The tab bar's name, for a screen reader.
+- `required List<Widget> tabs`: The labels.
+- `required int selectedIndex`: The index of the chosen tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the new tab; null disables them.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Switch sections
 

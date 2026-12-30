@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `BrutalAvatarGroup(…)`
 
-- `required List<BrutalAvatar> avatars`: The people.
-- `int max = 4`: How many show before the count.
-- `double size = 40`: Each square's side.
+- `required List<BrutalAvatar> avatars`: The avatars.
+- `int max = 4`: How many are shown.
+- `double size = 40`: The width and height of each.
 
 Used with it: [`BrutalAvatar`](avatar.md), [`BrutalButton`](button.md).
 

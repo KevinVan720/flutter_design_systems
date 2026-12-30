@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `CarbonSpinner(…)`
 
-- `double? value`: The share done, 0 to 1; null while it is not known.
-- `double? size`: Its side; null: the style's size, else 28.
-- `Color? color`: Its colour; null: `RawStyle.foregroundColor`, else the theme's accent.
-- `String? semanticLabel`: What a screen reader hears; null: the app's "Loading".
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `double? size`: Its width and height; null uses the style's size, or 88.
+- `Color? color`: Its colour; null uses the style's `foregroundColor`, or the accent colour.
+- `String? semanticLabel`: The name for a screen reader; "Loading" when null.
 
 Used with it: [`CarbonButton`](button.md).
 

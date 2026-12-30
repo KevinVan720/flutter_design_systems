@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `CarbonAvatar(…)`
 
-- `required String name`: Whose it is.
-- `ImageProvider<Object>? image`: Their picture; null shows their initials.
-- `double? size`: Its side; null: the style's size, else 32.
+- `required String name`: The person's name, which a screen reader reads.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `double? size`: Its width and height; null uses the style's size, or 32.
 
 Used with it: [`CarbonButton`](button.md).
 

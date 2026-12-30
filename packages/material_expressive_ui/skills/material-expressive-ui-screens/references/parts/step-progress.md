@@ -14,9 +14,9 @@ Step progress shows the steps of a task and which one people are at.
 
 `ExpressiveStepProgress(…)`
 
-- `required int count`: Total number of steps.
-- `required int currentStep`: Zero-based index of the current step.
-- `List<String>? labels`: Names shown alongside the step markers.
+- `required int count`: The number of steps.
+- `required int currentStep`: The active step, from 0 (`count` when every step is done).
+- `List<String>? labels`: A label per step, or none; a step past the list's end has none.
 - `Widget Function(BuildContext, int)? labelBuilder`: Builds step `step`'s label (from 0), drawn in the label's type and colour; over `labels` when both are given.
 - `ExpressiveStepProgressKind kind = ExpressiveStepProgressKind.numbered`: Numbered markers or flat segments.
 

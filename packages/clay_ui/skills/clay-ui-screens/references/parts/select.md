@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `ClaySelect<T>(…)`
 
-- `required List<ClaySelectItem<T>> items`: The choices.
-- `required T? value`: The chosen value; hint shows when null.
-- `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
-- `String? labelText`: The label above the key.
+- `required List<ClaySelectItem<T>> items`: The options, in order.
+- `required T? value`: The chosen value; null shows `hintText`.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while nothing is chosen.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -25,7 +25,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

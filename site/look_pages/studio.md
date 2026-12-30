@@ -68,7 +68,7 @@ To change more, copy a component's source into your app. What it is drawn with i
 
 ## Languages and accessibility
 
-- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - An icon button's `tooltip` is also its name for a screen reader. Give other controls without text a `semanticLabel`.
 - The focused control's own light, or its edge, lights up.
 - The few texts that only Studio has are in English. Extend `DefaultStudioLocalizations` for another language.

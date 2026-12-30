@@ -14,13 +14,13 @@ A button runs an action on the current screen.
 
 `GlossButton(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `Widget? icon`: Adds an icon beside the label.
-- `bool isDestructiveAction = false`: Uses the destructive treatment.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `VoidCallback? onLongPress`: Receives a sustained press.
+- `required Widget child`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something: the text is red, or the whole button when it is `GlossButton.filled`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `VoidCallback? onLongPress`: Called on a long press.
 
 `GlossButton.filled(…)`: A button in the accent colour, for the one main action on a screen.
 

@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `FrostedCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `required String semanticLabel`: Names the choice.
-- `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
+- `required bool? value`: Whether it is checked; null for partly, as for a checkbox that selects several others.
+- `required String semanticLabel`: Its name for a screen reader.
+- `ValueChanged<bool?>? onChanged`: Called with the next value; null disables it.
 - `bool error = false`: Whether it has an error, which makes the mark red and is read by a screen reader.
 - `bool tristate = false`: Whether a press also goes to partly checked.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Request a receipt
 

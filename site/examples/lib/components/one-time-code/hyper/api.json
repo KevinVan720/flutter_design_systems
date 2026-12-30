@@ -1,18 +1,18 @@
 {
   "widget": "HyperOtpField",
-  "parameters": {
-    "length": "The number of characters in the code.",
-    "controller": "The controller of the code. By default the field has its own.",
-    "focusNode": "The focus node of the field.",
-    "onChanged": "Called with the code as it changes.",
-    "onCompleted": "Called with the code when every place is filled.",
-    "labelText": "The label above the field.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field, which gets a red outline.",
-    "obscureText": "Whether to hide the characters.",
-    "enabled": "Whether the field can be used.",
-    "autofocus": "Whether it takes the focus when it appears.",
-    "semanticLabel": "The name of the field, for a screen reader. By default the label.",
-    "style": "The feel for the boxes: `corners` is how round they are."
-  }
+  "parameters": [
+    "length",
+    "controller",
+    "focusNode",
+    "onChanged",
+    "onCompleted",
+    "labelText",
+    "helperText",
+    "errorText",
+    "obscureText",
+    "enabled",
+    "autofocus",
+    "semanticLabel",
+    "style"
+  ]
 }

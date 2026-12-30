@@ -14,17 +14,17 @@ A text field takes an answer of a few words on one line.
 
 `FrostedTextField(…)`
 
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
 - `String? value`: The text, when your app keeps it.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text at Enter, and then the field loses the focus.
 - `VoidCallback? onEditingComplete`: Called at Enter instead of `onSubmitted`, for a field that keeps the focus, as to add one thing after another.
 - `TextEditingController? controller`: The controller of the text; null uses its own.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `String? hintText`: The hint in the empty field.
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
-- `String? helperText`
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `Widget? leading`: An icon or a word before the text.
 - `Widget? trailing`: A control after the text.
@@ -40,7 +40,7 @@ A text field takes an answer of a few words on one line.
 - `int? maxLength`: The greatest number of characters.
 - `int? minLines`: The smallest number of lines; null for one.
 - `int? maxLines = 1`: The greatest number of lines, before it scrolls; 1 is a single line, and null has no limit.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
 - `TextDirection? textDirection`: The direction of the text; null uses that of the page.
 
 Used with it: [`FrostedButton`](button.md).

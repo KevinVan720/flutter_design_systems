@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `PixelHoverCard(…)`
 
-- `required WidgetBuilder card`: What the card says.
-- `required Widget child`: What a pointer rests on.
-- `int width = 140`: Its width, in art pixels.
+- `required WidgetBuilder card`: Builds the content of the card.
+- `required Widget child`: The widget that the card is about.
+- `int width = 140`: The width of the card, in art pixels.
 
 Used with it: [`PixelGapY`](page.md), [`PixelLink`](link.md), [`PixelText`](drawn-in-pixels.md).
 

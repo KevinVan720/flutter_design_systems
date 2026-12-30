@@ -14,10 +14,10 @@ An avatar group shows several people in little room.
 `PolariscopeAvatarGroup(…)`
 
 - `required List<Widget> children`: The avatars.
-- `int? max`: How many show before a "+n" disc; all when null.
-- `double size = 40`: Each disc's diameter.
-- `double overlap = 7`: How far each disc covers the next.
-- `String? semanticLabel`: What a screen reader hears for the group ("4 people").
+- `int? max`: How many are shown before the rest are counted; all when null.
+- `double size = 40`: The width and height of an avatar.
+- `double overlap = 7`: How far each covers the next; less where it would cover the initials.
+- `String? semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 Used with it: [`PolariscopeAvatar`](avatar.md), [`PolariscopeButton`](button.md).
 

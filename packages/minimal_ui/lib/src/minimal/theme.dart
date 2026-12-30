@@ -13,9 +13,6 @@ import 'helpers/bundled.dart';
 import 'knobs.dart';
 import 'shapes.dart';
 
-/// Minimal's theme: colours, text styles, spacing, corners, shadows, motion and
-/// a style for each component.
-
 /// Minimal's spacing, on a 4 px grid.
 abstract final class MinimalSpacing {
   /// 2 px.

@@ -13,7 +13,7 @@ A password field hides what is typed into it, and shows it when asked.
 
 `MinimalPasswordField(…)`
 
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `String? labelText`: The label above it.
 - `Widget? label`: Custom label content.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Custom hint content.
@@ -27,8 +27,8 @@ A password field hides what is typed into it, and shows it when asked.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool hideOnBlur = false`: Whether the password is hidden again when the field loses the focus.
 - `bool newPassword = false`: Whether it is for a new password: the platform then offers a strong one and not the saved one.
-- `TextInputAction? textInputAction`
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `TextInputAction? textInputAction`: The keyboard's action button.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 
 ## Check your typing

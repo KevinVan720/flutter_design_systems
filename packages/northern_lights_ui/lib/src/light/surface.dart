@@ -447,6 +447,14 @@ class RenderAuroraSurface extends RenderProxyBox {
   @override
   void performLayout() {
     super.performLayout();
+    // Not in paint: what is laid out unseen, as an app that waits for its shaders,
+    // may be painted only after this one has come.
+    if (!_asked && AuroraProgram.programOrNull == null) {
+      _asked = true;
+      AuroraProgram.load().then((program) {
+        if (program != null) lightMoved();
+      });
+    }
     final first = _motion.size.isEmpty;
     _motion.size = _drawn;
     if (first) _motion.land();
@@ -485,12 +493,6 @@ class RenderAuroraSurface extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     _offset = offset - _overhang.topLeft;
     if (!size.isEmpty) {
-      if (!_asked && AuroraProgram.programOrNull == null) {
-        _asked = true;
-        AuroraProgram.load().then((program) {
-          if (program != null) lightMoved();
-        });
-      }
       if (_shadows case final own?) {
         _paintStyleShadows(context.canvas, own);
       } else if (_lift > 0) {

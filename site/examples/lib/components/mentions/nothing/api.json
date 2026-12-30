@@ -1,9 +1,9 @@
 {
   "widget": "NothingMentions",
-  "parameters": {
-    "triggers": "The signs people type, and what each one finds: a list, or a search that may take a while.",
-    "colorOf": "The colour of a mention’s words.",
-    "style": "The style of the list: its `backgroundColor`, `borderRadius` and words.",
-    "child": "The text field, with a RawMentionsController."
-  }
+  "parameters": [
+    "triggers",
+    "colorOf",
+    "style",
+    "child"
+  ]
 }

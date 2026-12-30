@@ -1,9 +1,9 @@
 {
   "widget": "Fluent2StatusView",
-  "parameters": {
-    "title": "Heading that describes the failure.",
-    "message": "Explains the failure.",
-    "onAction": "Handles the retry action.",
-    "actionLabel": "The label on the recovery action."
-  }
+  "parameters": [
+    "title",
+    "message",
+    "onAction",
+    "actionLabel"
+  ]
 }

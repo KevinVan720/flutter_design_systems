@@ -80,7 +80,7 @@ _flutter.loader.load({
 
 ## Languages and accessibility
 
-- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
 - The focused control shines brighter.
 - Reduce Motion stops all movement.

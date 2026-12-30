@@ -14,8 +14,8 @@ Page dots show how many pages a short series has, and which is in view.
 `KeycapPageDots(…)`
 
 - `required int pageCount`: How many pages.
-- `required int page`: The page showing, from 0.
-- `ValueChanged<int>? onPageChanged`: Goes to a page; the dots only show when null.
+- `required int page`: The index of the current page, from 0.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page to show; null only shows the dots.
 
 ## Browse three pages
 

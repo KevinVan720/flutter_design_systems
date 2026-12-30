@@ -13,15 +13,15 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `LedgerSlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: What sliding it does.
+- `required RawConfirmCallback? onConfirm`: Called when it is slid to the end; null disables it.
+- `String? workingLabel`: The text while it is busy; null says "Working".
+- `String? doneLabel`: The text once it is done; null says "Done".
 - `Widget? icon`: The icon that is slid; null shows an arrow.
-- `bool isDestructiveAction = false`: Draws it in the colour of danger.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `RawConfirmErrorCallback? onError`: Called with an error of `onConfirm`; null gives it to Flutter's error report.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`LedgerButton`](button.md), [`LedgerHoldToConfirm`](forms.md).
 

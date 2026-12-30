@@ -13,12 +13,12 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `HyperNavigationRail(…)`
 
-- `required List<HyperDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
-- `bool extended = false`: Whether to show the labels beside the icons, as a sidebar.
-- `Widget? header`: Content above the items.
-- `Widget? footer`: Content at the bottom of the rail.
+- `required List<HyperDestination> destinations`: The destinations in their order.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
+- `Widget? header`: What is above the destinations.
+- `Widget? footer`: What is at the bottom.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces

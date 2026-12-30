@@ -1,8 +1,8 @@
 {
   "widget": "LacquerSectionHeader",
-  "parameters": {
-    "title": "Its text (set in capitals).",
-    "trailing": "A part at its end (a text button).",
-    "style": "Overrides, over `LacquerThemeData.sectionHeaderStyle`: padding, foreground (the text), edge (the speed lines)."
-  }
+  "parameters": [
+    "title",
+    "trailing",
+    "style"
+  ]
 }

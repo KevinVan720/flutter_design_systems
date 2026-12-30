@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `Fluent2Pagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pages`: Total number of result pages.
-- `ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int page`: The current page.
+- `required int pages`: The number of pages.
+- `ValueChanged<int>? onChanged`: Called with the page to show; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Browse result pages

@@ -14,14 +14,14 @@ A pie or donut chart shows how a whole is divided.
 `CarbonPieChart(…)`
 
 - `required List<RawPieSlice> slices`: The slices.
-- `required String semanticLabel`: The chart's name, for a screen reader.
-- `String Function(double)? formatValue`: A value as text.
-- `Widget? centerLabel`: Text in the middle while nothing is picked (a total; a `Text` takes the figure text style).
-- `Widget? centerCaption`: Smaller text under `centerLabel`.
-- `double size = 200`: Its side.
-- `double holeRadius = 0.55`: The hole's share of the radius; 0 is a full pie.
-- `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called as a slice is picked (null when none is).
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatValue`: The text of a value; null writes the plain number.
+- `Widget? centerLabel`: The text in the middle while no slice is picked, such as a total.
+- `Widget? centerCaption`: A smaller text under `centerLabel`.
+- `double size = 200`: The width and height of the ring.
+- `double holeRadius = 0.55`: The size of the hole, from 0 for none to just under 1.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the slice that is picked, or with null when none is.
 - `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

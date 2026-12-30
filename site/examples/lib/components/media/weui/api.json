@@ -1,10 +1,10 @@
 {
   "widget": "WeMedia",
-  "parameters": {
-    "child": "The picture; null while there is none.",
-    "aspectRatio": "Its width over its height; the picture's own when null.",
-    "caption": "Words under it.",
-    "placeholderIcon": "What stands in the frame while there is no picture.",
-    "semanticLabel": "What the picture shows, for a screen reader."
-  }
+  "parameters": [
+    "child",
+    "aspectRatio",
+    "caption",
+    "placeholderIcon",
+    "semanticLabel"
+  ]
 }

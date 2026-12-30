@@ -13,14 +13,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `TermSplitView(…)`
 
-- `required Widget first`: The pane on the reading-start side.
-- `required Widget second`: The pane beyond the divider.
+- `required Widget first`: What is at the start, or at the top.
+- `required Widget second`: What is at the end, or at the bottom.
 - `Axis axis = Axis.horizontal`: Whether they are side by side or below each other.
-- `double? fraction`: Controls the fraction of the extent given to the first pane.
-- `double initialFraction = 0.5`: Sets the first pane’s starting fraction when uncontrolled.
-- `ValueChanged<double>? onChanged`: Receives the new split fraction.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
+- `double? fraction`: The share of `first`, if you keep it yourself; null leaves that to the view.
+- `double initialFraction = 0.5`: The share of `first` that it begins with, for a view without `fraction`.
+- `ValueChanged<double>? onChanged`: Called with the new share of `first`.
+- `double minFirst = 0`: The least size of `first`, in logical pixels.
+- `double minSecond = 0`: The least size of `second`, in logical pixels.
 - `String? semanticLabel`: The name of the line for a screen reader.
 
 ## Resize the panes

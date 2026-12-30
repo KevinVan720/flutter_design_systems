@@ -14,17 +14,17 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `NothingRadioGroup<T>(…)`
 
-- `required List<T> options`: The options, in order.
+- `required List<T> options`: The options in their order.
 - `required T? groupValue`: The chosen option.
 - `required String Function(T) labelOf`: The label of an option.
-- `required ValueChanged<T>? onChanged`: Called with the chosen option. Null disables the group.
-- `Widget Function(BuildContext, T)? itemBuilder`: Builds what stands beside a circle, instead of the words of `labelOf`.
-- `bool Function(T)? isEnabled`: Decides which options can be chosen.
-- `Axis direction = Axis.vertical`: Whether the options are in a column, or in a row that wraps.
-- `String? labelText`: The question above the options.
-- `String? helperText`: Help under the options.
-- `String? errorText`: An error message under the options.
-- `String? semanticLabel`: The name of the group for a screen reader, when there is no `labelText`.
+- `required ValueChanged<T>? onChanged`: Called with the new option; null disables all of them.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds an option in place of the text of `labelOf`.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
+- `Axis direction = Axis.vertical`: Whether they are below each other or beside each other.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `String? semanticLabel`: The name for a screen reader; null reads the `labelText`.
 
 ## Choose a delivery method
 

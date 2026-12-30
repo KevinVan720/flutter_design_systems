@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `LedgerStat(…)`
 
-- `required String label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `required String value`: The figure as it is read ("$12,400").
-- `List<RawStatValuePart>? valueParts`: The figure as runs of digits and units, so the units are set smaller ("15", "h", " 45", "m").
-- `String? delta`: How much it moved, without a sign ("12%").
+- `required String label`: What it is.
+- `required String value`: The figure as text, with its unit.
+- `List<RawStatValuePart>? valueParts`: The figure in pieces, so that its units can be smaller; null shows `value`.
+- `String? delta`: How much it changed, as text without a sign.
 - `bool deltaUp = true`: Whether it went up.
-- `bool? deltaGood`: Whether the move is good; null, a rise is good. True for a fall where lower is better.
-- `String? detail`: What it is measured against ("vs last month").
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `bool? deltaGood`: Whether the change is good, which sets its colour; null takes `deltaUp`.
+- `String? detail`: What the change is compared with, such as "vs last month".
+- `String? footnote`: A small text at the bottom.
+- `List<double>? history`: The figure over time, the oldest first, as a small line chart.
 - `String? historySummary`: What a screen reader says about `history`, which it can't read otherwise.
 
 ## Read the week's figures

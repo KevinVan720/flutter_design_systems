@@ -14,13 +14,13 @@ A banner is a message in the page that stays while it matters.
 
 `WeBanner(…)`
 
-- `required Widget message`: What it says.
-- `Widget? title`: Its heading.
-- `WeTone tone = WeTone.neutral`: What it says about its words: its icon and the icon's colour.
-- `bool strong = false`: Whether the tone fills the whole banner, with white words: for what stops the reader.
-- `Widget? icon`: An icon in place of the tone's.
-- `List<Widget> actions = const []`: Buttons under the words.
-- `VoidCallback? onDismiss`: Closes it: a button at its end when given.
+- `required Widget message`: The message.
+- `Widget? title`: The title.
+- `WeTone tone = WeTone.neutral`: The kind, which sets the icon and the colours.
+- `bool strong = false`: Whether the background has the full colour, for something urgent.
+- `Widget? icon`: The icon, instead of that of the `tone`.
+- `List<Widget> actions = const []`: The buttons below the text.
+- `VoidCallback? onDismiss`: Called when its close button is pressed; null shows no button.
 
 ## Its pieces
 

@@ -6,6 +6,8 @@
   own tile, so the longer number was the smaller one.
 - The skill `northern-lights-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
   like the package's.
+- The package's own import brings ui_core's `RawOtpController`, `RawOverlayAnchor`, `RawPopoverSide`, `RawSheetEdge` and
+  `RawToastController` too, so an app needs no import of ui_core for them.
 
 ### Changed
 
@@ -19,6 +21,8 @@
 - The digits of a time and a date stand together under a finger too, and a day of one digit is as close to its slashes
   as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
 - The numbers of an `AuroraRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
+- What is built before it is shown, as a tab's page while the app starts, has its light when it is shown. It could stay
+  grey until something touched it.
 - The example of `AuroraSurface` compiles.
 - Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an
   `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.

@@ -8,8 +8,8 @@ A file upload takes a file from someone’s device.
 
 `ApplianceDropZone(…)`
 
-- `required Widget label`: Identifies the attachment field.
-- `required VoidCallback? onPressed`: Opens the browser’s file chooser.
+- `required Widget label`: The label, which says what to drop: a `Text` or any widget.
+- `required VoidCallback? onPressed`: Called by the button to choose a file; null disables it.
 - `String? buttonLabel`: The label of the button; null uses `ApplianceLocalizations.chooseFileLabel`, "Choose a file".
 - `Widget? hint`: A text below the label, as "PNG or JPG, up to 10 MB".
 - `Widget? icon`: The icon above the label; null shows one for an upload.

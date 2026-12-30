@@ -15,9 +15,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 `CarbonNavigationRail(…)`
 
 - `required List<CarbonDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? action`: A key over the places (a screen's main action).
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
+- `Widget? action`: A button above the destinations, for the app's main action.
 
 ## Its pieces
 

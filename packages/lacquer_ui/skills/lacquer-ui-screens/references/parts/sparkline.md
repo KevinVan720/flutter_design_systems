@@ -14,10 +14,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 `LacquerSparkline(…)`
 
 - `required List<double> values`: The values, in order.
-- `required String semanticLabel`: What a screen reader calls it.
-- `double? width`: Its width; null: as wide as it may.
-- `double height = 40`: Its height.
-- `String Function(double)? formatValue`: The last value as text; null: the reader's number.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? width`: The width; null fills the space.
+- `double height = 40`: The height.
+- `String Function(double)? formatValue`: Writes the last value for a screen reader; when null, a number in the app's language.
 
 Used with it: [`LacquerButton`](button.md).
 

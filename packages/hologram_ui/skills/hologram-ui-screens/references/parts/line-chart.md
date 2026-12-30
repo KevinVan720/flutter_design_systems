@@ -14,17 +14,17 @@ A line chart shows how a value rises and falls over time.
 
 `HologramLineChart(…)`
 
-- `required List<String> labels`: The labels along the foot, one for each value.
-- `required List<HologramChartSeries> series`: The series, each a `HologramChartSeries`; with more than one, a legend stands under the plot.
-- `required String semanticLabel`: What it shows, said first by a screen reader.
-- `double height = 200`: Its height, the labels included.
-- `HologramChartValueFormat? valueFormat`: How its values are written, with their unit; the reader's numbers alone when null.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `HologramChartInteraction interaction = HologramChartInteraction.tapAndDrag`: What touches and clicks do: `HologramChartInteraction.tapOnly` in a list that scrolls, `HologramChartInteraction.hoverOnly` on a card that opens.
-- `String? emptyLabel`: What the plot says with nothing to show; "No results" in the reader's language when null.
-- `ValueChanged<HologramChartPoint?>? onActivePointChanged`: Called when the picked point changes.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `required List<String> labels`: The labels at the bottom, one for each value.
+- `required List<HologramChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader, such as "Hours of each day".
+- `double height = 200`: The height, with the labels.
+- `HologramChartValueFormat? valueFormat`: How the values are written; null writes only the number, as in the user's language.
+- `String? semanticSummary`: What a screen reader says about the values; null describes them.
+- `HologramChartInteraction interaction = HologramChartInteraction.tapAndDrag`: How it reacts to the pointer and to touch.
+- `String? emptyLabel`: The text when there are no values; null uses "No results" in the user's language.
+- `ValueChanged<HologramChartPoint?>? onActivePointChanged`: Called with the highlighted point, or with null when there is none.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

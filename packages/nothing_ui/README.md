@@ -5,12 +5,12 @@ accent colour marks the most important thing on a page. It suits an app with lit
 clock, a recorder or the weather.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Nothing OS on a 1024 × 768 desktop in dark mode: a dial with a yellow hand, the day's hours in numbers made of dots, and the day's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Nothing OS on a 1024 × 768 desktop in dark mode: a dial with a yellow dot, the day's hours in numbers made of dots, and the day's plan.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_dark.webp" width="26%" alt="Nothing OS on a 402 × 874 phone in dark mode: projects on tiles, each with a row of dots for the hours used.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_light.webp" width="71.9%" alt="Nothing OS on a 1024 × 768 desktop in light mode: the week's hours as columns of dots, and a row of dots for the weekly target.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_light.webp" width="26%" alt="Nothing OS on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_light.webp" width="26%" alt="Nothing OS on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow dot, over questions from agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing) · [API reference](https://pub.dev/documentation/nothing_ui/latest/)

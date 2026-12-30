@@ -19,7 +19,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds something round all pages, inside `StudioTheme`.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The app's colour in the platform's app switcher; null uses the light theme's `StudioColors.indicator`.
@@ -59,7 +59,7 @@ Pushes a page.
 `StudioPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 
 ## `StudioDestination`

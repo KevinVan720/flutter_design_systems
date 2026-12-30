@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showHologramActionSheet(…)` gives `Future<void>`: Shows a `HologramActionSheet` with `actions` at the bottom of the window, or in the middle of a window at least `dialogFrom` wide.
 
-- `required BuildContext context`: Where it opens.
-- `required List<HologramSheetAction> actions`: The choices: `HologramSheetAction`s, each with its words and a press; a loss marked `isDestructiveAction`.
-- `Widget? title`: A line over the choices.
-- `Widget? message`: Words under the title.
-- `Widget? cancelLabel`: The cancel key's words; Cancel when null.
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<HologramSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

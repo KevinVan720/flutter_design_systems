@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `TermMedia(…)`
 
-- `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage; null shows the shade.
-- `required String alt`: Describes the image to a screen reader.
+- `ImageProvider<Object>? image`: The picture; null shows `alt`.
+- `required String alt`: What it shows: for a screen reader, and as text until it is loaded.
 - `String? caption`: The text in the top of the frame.
-- `int lines = 8`: The height in terminal text lines.
-- `BoxFit fit = BoxFit.cover`: Controls how the image fills the available space.
+- `int lines = 8`: Its height in lines of the grid, with the frame.
+- `BoxFit fit = BoxFit.cover`: How it fills the frame.
 
 Used with it: [`TermButton`](button.md), [`TermSlider`](slider.md).
 

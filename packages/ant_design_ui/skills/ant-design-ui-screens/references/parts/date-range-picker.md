@@ -13,17 +13,17 @@ A date range picker takes a first and a last day.
 
 `AntDateRangePicker(…)`
 
-- `required AntDateRange? value`: The span; null while there is none.
-- `required ValueChanged<AntDateRange>? onChanged`: Called with the span once both its ends are there; null turns the field off.
+- `required AntDateRange? value`: The selected dates; null for none.
+- `required ValueChanged<AntDateRange>? onChanged`: Called when both dates are complete; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: The day marked as today; the device's when null.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String? labelText`: Its name, over it.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the months.
+- `String? labelText`: The label.
 - `String? hintText`: Shown on a phone while it is empty; "Select range" in the app's language when null.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.

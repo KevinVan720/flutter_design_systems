@@ -14,12 +14,12 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlassMenu(…)`
 
-- `required List<GlassMenuItem> items`: The rows. `checked` marks the one in force.
+- `required List<GlassMenuItem> items`: The rows.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass for the button.
 - `GlassShape shape = const GlassShape.capsule()`: The outline of the button.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the button and the menu.
-- `bool fixedOrder = false`: Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.
+- `bool fixedOrder = false`: Whether the rows are always in the order of `items` from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.
 - `required Widget child`: What is on the button.
 
 `GlassMenu.internal(…)`: The same, with what only this package's own parts set. Also takes `bool button = true`, `bool glass = true`, `double? below`, `double? over`, `bool underAsker = false`, `bool framed = false`, `bool? shown`, `ValueChanged<bool>? onShownChanged`, `bool keys = false`.

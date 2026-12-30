@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `ClayAvatar(…)`
 
-- `required String name`: Who it is: said to a screen reader, and their initials.
-- `ImageProvider<Object>? image`: Their picture.
-- `double size = 40`: Its side.
+- `required String name`: The name, for the initials and for a screen reader.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `double size = 40`: The width and height.
 - `ClayTint? tint`: The colour behind the initials; null chooses one by the `name`.
 
 ## Its pieces

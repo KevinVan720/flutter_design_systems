@@ -13,18 +13,18 @@ A date range picker takes a first and a last day.
 
 `PixelDateRangePicker(…)`
 
-- `required PixelDateRange? value`: The days chosen; null shows hintText.
-- `required ValueChanged<PixelDateRange?>? onChanged`: Called with a whole span, or null when it is cleared; null turns the field off.
+- `required PixelDateRange? value`: The chosen range; null shows `hintText`.
+- `required ValueChanged<PixelDateRange?>? onChanged`: Called with the range when both ends are chosen, or with null when it is cleared; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last.
-- `String? labelText`: What it asks for, over it.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `DateTime? currentDate`: Today; the clock's when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `bool clearable = false`: Whether a Clear key stands under the calendar while a span is chosen.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
+- `bool clearable = false`: Whether the calendar has a button that clears the range.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
 

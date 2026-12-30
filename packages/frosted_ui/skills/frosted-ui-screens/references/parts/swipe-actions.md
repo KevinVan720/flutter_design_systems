@@ -13,10 +13,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `FrostedSwipeActions(…)`
 
-- `required Widget child`: Supplies the contents of the component.
-- `List<FrostedSwipeAction> leading = const []`: Actions at the reading-start edge.
-- `List<FrostedSwipeAction> trailing = const []`: Actions revealed from the reading-end edge.
-- `bool fullSwipe = false`: Allows a full swipe to run the outer action.
+- `required Widget child`: The row.
+- `List<FrostedSwipeAction> leading = const []`: The actions at the start.
+- `List<FrostedSwipeAction> trailing = const []`: The actions at the end.
+- `bool fullSwipe = false`: Whether a long swipe runs the first action of that side.
 - `bool initiallyOpen = false`: Whether the row is open at first, with the `trailing` actions, or the `leading` ones when there are no others.
 
 ## Its pieces

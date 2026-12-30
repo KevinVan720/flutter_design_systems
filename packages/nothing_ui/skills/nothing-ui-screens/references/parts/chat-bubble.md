@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `NothingChatBubble(…)`
 
-- `required NothingChatSide side`: Whether the message was received or sent.
+- `required NothingChatSide side`: Who sent it.
 - `required String text`: The text of the message.
-- `NothingChatRunPosition position = NothingChatRunPosition.single`: The message's place among several from one sender: single, first, middle or last.
-- `String? sender`: The sender's name, above their first message.
-- `DateTime? time`: When it was sent, under the last message.
-- `NothingChatStatus? status`: Whether your message is being sent, has arrived, was read or has failed.
-- `VoidCallback? onRetry`: Called when someone presses Try again on a failed message.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
+- `NothingChatRunPosition position = NothingChatRunPosition.single`: Where it is among several messages of one person.
+- `String? sender`: The name of the sender, above the first of several messages.
+- `DateTime? time`: When it was sent, below the last of several messages.
+- `NothingChatStatus? status`: Whether a message of your own was sent, delivered or read, or failed.
+- `VoidCallback? onRetry`: Called to send it again, if it failed.
+- `bool? alwaysUse24HourFormat`: Whether the time is written with 24 hours; null follows the device.
 
 Used with it: [`NothingButton`](button.md), [`NothingIcon`](icons-and-pictures.md), [`NothingIconButton`](icon-button.md).
 

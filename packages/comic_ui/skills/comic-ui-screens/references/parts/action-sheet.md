@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showComicActionSheet<T>(context, …)` gives `Future<T?>`: Opens a `ComicActionSheet` and completes with the value of the chosen action, or with null.
 
-- `BuildContext context`
-- `required List<ComicSheetAction<T>> actions`: Lists the choices in reading order.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<ComicSheetAction<T>> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

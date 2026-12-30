@@ -16,7 +16,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
@@ -25,7 +25,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `bool hideOnBlur = false`: Whether the password is hidden again when the field loses the focus.
 - `Iterable<String> autofillHints = const <String>[AutofillHints.password]`: What a password manager can fill in.
 - `TextInputAction? textInputAction`: The button for done on an on-screen keyboard.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Enter.
 - `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns the error text, or null when the text is right.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.

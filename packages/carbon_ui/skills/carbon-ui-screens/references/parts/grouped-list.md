@@ -15,8 +15,8 @@ A grouped list puts rows that belong together under one name.
 `CarbonListGroup(…)`
 
 - `required List<Widget> children`: The rows.
-- `Widget? header`: The group's name, as a section head over it.
-- `Widget? footer`: A note under it (a `Text` takes the small body text style).
+- `Widget? header`: The heading above it.
+- `Widget? footer`: A text below it.
 
 Used with it: [`CarbonListTile`](list-row.md).
 

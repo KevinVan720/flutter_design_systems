@@ -14,19 +14,19 @@ A range slider sets a lowest and a highest value on one track.
 `CarbonRangeSlider(…)`
 
 - `required CarbonRangeValues values`: The two values.
-- `required ValueChanged<CarbonRangeValues>? onChanged`: Called as a thumb moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the line has; smooth when null.
-- `double minGap = 0`: The minimum space kept between the two values.
-- `String? labelText`: Its label over it, in label-01 (the screen reader's name for both thumbs and inputs unless `startLabel` and `endLabel` name them).
-- `bool showRange = true`: Whether `min` and `max` show as text either side of the track (through `valueText`) where there is room, as Carbon's.
-- `bool showInput = true`: Whether a number input shows at each end, the lower value's before the track and the upper's after it, where there is room, as Carbon's.
-- `String? startLabel`: The lower thumb's name for a screen reader.
-- `String? endLabel`: The upper thumb's name.
-- `String Function(double)? valueText`: A value as text, for a screen reader.
-- `ValueChanged<RawRangeValues>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Called as it ends.
+- `required ValueChanged<CarbonRangeValues>? onChanged`: Called with the new values while a thumb moves; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are between `min` and `max`; null allows any value.
+- `double minGap = 0`: How far apart the two values stay at least.
+- `String? labelText`: The label above it.
+- `bool showRange = true`: Whether `min` and `max` show at the ends, where there is room.
+- `bool showInput = true`: Whether there is a field at each end to type the value, where there is room.
+- `String? startLabel`: The name of the lower thumb for a screen reader; null uses `labelText`.
+- `String? endLabel`: The name of the upper thumb for a screen reader; null uses `labelText`.
+- `String Function(double)? valueText`: Writes a value with its unit, such as "20 minutes", for the ends and for a screen reader; null writes only the number.
+- `ValueChanged<RawRangeValues>? onChangeStart`: Called with the values when a drag starts.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the values when a drag ends, such as to save them.
 
 ## Choose a price range
 

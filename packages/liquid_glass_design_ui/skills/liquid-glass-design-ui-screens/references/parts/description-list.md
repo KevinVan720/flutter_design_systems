@@ -17,7 +17,7 @@ A description list sets labels and their values in pairs.
 - `required List<GlassDescription> items`: The terms and their details, in order.
 - `Widget? header`: A short title above the card, in semibold grey; a screen reader hears it as a heading.
 - `Widget? footer`: Words under the card, in small grey.
-- `EdgeInsetsGeometry? margin`: The room beside the card: 20 points on each side, as on a phone.
+- `EdgeInsetsGeometry? margin`: The room beside the card, as a `GlassListSection`'s.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces

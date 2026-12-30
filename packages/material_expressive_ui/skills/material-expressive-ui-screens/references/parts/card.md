@@ -14,14 +14,14 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `ExpressiveCard(…)`
 
-- `required Widget child`: The card's content.
-- `ExpressiveCardVariant variant = ExpressiveCardVariant.filled`: The card's style.
-- `VoidCallback? onPressed`: Handles activation when the component is interactive.
-- `VoidCallback? onLongPress`: What a long press on the card does.
-- `EdgeInsetsGeometry? padding`: Sets the space between the frame and its content.
-- `String? semanticLabel`: What a screen reader says for the card, over its content's own text.
-- `bool dragged = false`: Applies the visual treatment for a dragged item.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `required Widget child`: The content.
+- `ExpressiveCardVariant variant = ExpressiveCardVariant.filled`: The kind.
+- `VoidCallback? onPressed`: Called when pressed; null for a card that can't be pressed.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `EdgeInsetsGeometry? padding`: The space around `child`.
+- `String? semanticLabel`: The name for a screen reader, in place of the text in the card.
+- `bool dragged = false`: Whether it is being dragged.
+- `FocusNode? focusNode`: The focus node of a card that can be pressed; null creates one.
 
 `ExpressiveCard.elevated(…)`: A card with a shadow. Without `variant`.
 

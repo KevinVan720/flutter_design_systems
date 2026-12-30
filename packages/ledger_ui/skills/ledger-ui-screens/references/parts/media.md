@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `LedgerMedia(…)`
 
-- `ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `double aspectRatio = 4 / 3`: Its width over its height.
-- `Alignment alignment = Alignment.center`: Which part of the picture stays in view when it is cropped.
-- `Widget? caption`: The text under it.
-- `String? semanticLabel`: Describes the picture independently of its fallback.
+- `ImageProvider<Object>? image`: The picture; null shows the pattern.
+- `double aspectRatio = 4 / 3`: Its width divided by its height; the picture is cropped to it.
+- `Alignment alignment = Alignment.center`: What stays in view when the picture is cropped.
+- `Widget? caption`: The text below it; it is shown in capitals.
+- `String? semanticLabel`: The name for a screen reader; null: it skips the picture.
 
 Used with it: [`LedgerButton`](button.md), [`LedgerSlider`](slider.md).
 

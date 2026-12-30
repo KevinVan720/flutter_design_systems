@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `PixelTimeline(…)`
 
-- `required List<PixelTimelineEntry> entries`: The events, first to last: each a title, a time and whether it is done, current or to come.
+- `required List<PixelTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

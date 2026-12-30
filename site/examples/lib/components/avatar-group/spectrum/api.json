@@ -1,9 +1,9 @@
 {
   "widget": "SpectrumAvatarGroup",
-  "parameters": {
-    "children": "The avatars.",
-    "max": "How many avatars show before a `+n`. Null shows them all.",
-    "size": "The diameter of each avatar.",
-    "semanticLabel": "What a screen reader says for the group, such as \"4 people\"."
-  }
+  "parameters": [
+    "children",
+    "max",
+    "size",
+    "semanticLabel"
+  ]
 }

@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `StreamlineTabBar(…)`
 
-- `required List<StreamlineTab> tabs`: The sections, each a `StreamlineTab` with a label.
-- `required int selectedIndex`: The section shown.
-- `required ValueChanged<int> onChanged`: Receives the chosen section's index.
-- `String? semanticLabel`: Names the tab list for a screen reader.
+- `required List<StreamlineTab> tabs`: The tabs, in order.
+- `required int selectedIndex`: The index of the open tab.
+- `required ValueChanged<int> onChanged`: Called with the index of the tab the user chose.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

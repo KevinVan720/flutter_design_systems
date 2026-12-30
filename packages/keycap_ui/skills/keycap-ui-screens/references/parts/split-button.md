@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `KeycapSplitButton(…)`
 
-- `required Widget label`: The main action's label.
-- `required VoidCallback? onPressed`: The main action; null turns the main key off (the menu key stays).
+- `required Widget label`: The label of the first button.
+- `required VoidCallback? onPressed`: Called when the first button is pressed; null disables it, but not the menu.
 - `required List<RawSplitAction> actions`: The menu's actions.
-- `String? menuLabel`: What a screen reader calls the menu key.
+- `String? menuLabel`: The name of the menu's button for a screen reader; null says "More options" in the user's language.
 - `String? semanticLabel`: The name of the first button for a screen reader; null uses the text of `label`.
 - `bool accent = false`: Whether both buttons are in the accent colour, for the main action of a screen.
 

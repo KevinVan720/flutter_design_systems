@@ -14,12 +14,12 @@ A line chart shows how a value rises and falls over time.
 
 `TermLineChart(…)`
 
-- `required List<TermSeries> series`: Named measurements in chronological order.
-- `int lines = 8`: Number of text rows in the plot.
+- `required List<TermSeries> series`: The lines.
+- `int lines = 8`: Its height, in lines of the grid.
 - `double? min`: The value at the bottom; null takes the least one, and 0 in an area chart.
 - `double? max`: The value at the top; null takes the greatest one.
-- `(String, String)? xLabels`: Labels at the beginning and end of the plot.
-- `String? semanticLabel`: Names the series and period.
+- `(String, String)? xLabels`: The labels below the start and the end.
+- `String? semanticLabel`: What it shows, as the name for a screen reader; null reads the names of the lines.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table; null shows none.
 

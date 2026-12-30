@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `CivicMessageBubble(…)`
 
-- `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `required String text`: The words.
+- `required RawChatSide side`: Whether the user or somebody else wrote it; `RawChatSide.outgoing` is the user.
+- `required String text`: The text, also for a screen reader.
 - `Widget? child`: Shown instead of `text`, such as a picture; a screen reader still says `text`.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `String? sender`: Who sent an incoming message, over the first of a run.
-- `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
-- `RawChatStatus? status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `VoidCallback? onRetry`: Called by Try again on a message that failed.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Its place among the messages of one person in a row.
+- `String? sender`: The name of the other person, above the first message in a row.
+- `DateTime? time`: The time, below the last message in a row.
+- `RawChatStatus? status`: Whether the user's message was sent, delivered or read, or has failed.
+- `VoidCallback? onRetry`: Called to send a failed message again; null shows no link for it.
 
 Used with it: [`CivicButton`](button.md), [`CivicContextMenu`](over-the-page.md), [`CivicIconButton`](icon-button.md).
 

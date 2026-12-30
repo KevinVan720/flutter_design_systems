@@ -14,22 +14,22 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `SketchCombobox<T>(…)`
 
-- `required Iterable<T> options`: What it offers.
-- `ValueChanged<T>? onSelected`: Called with the option taken.
-- `T? value`: The option taken; its text fill the box.
-- `String Function(T) displayStringForOption = _defaultLabel`: An option's label.
+- `required Iterable<T> options`: The options.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
+- `T? value`: The chosen option.
+- `String Function(T) displayStringForOption = _defaultLabel`: The text of an option.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds the row of an option in the list, in place of its text.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? hintText`: Text shown while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `bool requireSelection = false`: Whether the text must end as one of `options`.
-- `bool enabled = true`: Whether it takes input.
-- `FocusNode? focusNode`: Its focus node.
+- `bool requireSelection = false`: Whether it can only hold an option, and not other text.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `SketchStyle? menuStyle`: The style of the list; it overrides `SketchThemeData.menuStyle`.
 
 ## Find a city

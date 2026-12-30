@@ -12,7 +12,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `ApplianceRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
+- `required Future<void> Function() onRefresh`: Refreshes the content; the ring turns until the Future completes.
 - `required Widget child`: The scroll view.
 
 Used with it: [`ApplianceButton`](button.md), [`ApplianceListTile`](list-row.md).

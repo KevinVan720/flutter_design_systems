@@ -13,14 +13,14 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `RetroDesktopRulerPicker(…)`
 
-- `required double value`: The weight: 68.
-- `required ValueChanged<double>? onChanged`: Called as the scale moves, with each step it reaches.
+- `required double value`: The number.
+- `required ValueChanged<double>? onChanged`: Called with each step it is moved to; null disables it.
 - `double min = 0`: The least number.
 - `double max = 100`: The greatest number.
-- `double step = 1`: The step the scale settles on: 1 kg.
-- `int majorEvery = 10`: How many steps between numbered ticks: 10.
-- `String? label`: Its name, over the scale: Weight.
-- `RawChartValueFormat? valueFormat`: How the value is written: suffix ' kg'.
+- `double step = 1`: How much a step is.
+- `int majorEvery = 10`: How many steps are between two marks that have a number.
+- `String? label`: The label above the number.
+- `RawChartValueFormat? valueFormat`: How the numbers are written, such as with a unit; null writes the number.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `ValueChanged<double>? onChangeStart`: Called with the number when somebody starts to move it.
 - `ValueChanged<double>? onChangeEnd`: Called with the number when it stops.

@@ -676,7 +676,7 @@ class _DayBars extends StatelessWidget {
         widthOfAll(context, [TextSpan(text: word)], quiet),
     ].reduce(math.max).ceilToDouble();
     final figures = widestOf([
-      for (final day in minutes) day == 0 ? '' : w.duration(day),
+      for (final day in minutes) day == 0 ? '' : w.hours(day),
     ]);
     final days = widestOf(names);
     Widget fitted(String word, double width, {Color? color}) => FittedBox(
@@ -696,7 +696,7 @@ class _DayBars extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        fitted(minutes[i] == 0 ? '' : w.duration(minutes[i]), figures),
+        fitted(minutes[i] == 0 ? '' : w.hours(minutes[i]), figures),
         const SizedBox(height: SketchSpacing.tight),
         if (minutes[i] == 0)
           SketchRule(

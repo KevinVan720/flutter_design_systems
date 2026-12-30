@@ -15,10 +15,10 @@ Tabs switch between the sections of one page.
 `WeTabBar(…)`
 
 - `required List<WeTab> tabs`: The tabs, in order.
-- `required int selectedIndex`: Which is chosen.
-- `required ValueChanged<int>? onChanged`: Called with the tab chosen; null turns them off.
-- `bool expand = true`: Whether they share the page's width; else each is as wide as the widest.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `bool expand = true`: Whether they share the width; otherwise each is as wide as the widest.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

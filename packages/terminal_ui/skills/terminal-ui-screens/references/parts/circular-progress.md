@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `TermSpinner(…)`
 
-- `Color? color`: Overrides the spinner’s colour.
-- `String? semanticLabel`: Names the operation while it is running.
+- `Color? color`: Its colour; null takes the accent colour.
+- `String? semanticLabel`: The name for a screen reader; null says "loading" in the app's language.
 
 Used with it: [`TermButton`](button.md).
 

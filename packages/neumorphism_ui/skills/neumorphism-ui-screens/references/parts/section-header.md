@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `NeumorphicSectionHeader(…)`
 
-- `required Widget title`: The primary heading.
-- `Widget? subtitle`: Secondary information displayed beside the heading.
-- `Widget? trailing`: A widget in the meta's place.
+- `required Widget title`: The heading, usually a `Text`.
+- `Widget? subtitle`: A second text at the end of the line, or below the title if there is no space.
+- `Widget? trailing`: A widget at the end, such as a "See all" button, in place of the `subtitle`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

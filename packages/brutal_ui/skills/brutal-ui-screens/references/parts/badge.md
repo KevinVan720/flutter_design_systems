@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `BrutalBadge(…)`
 
-- `required int count`: The count.
-- `Widget? child`: Supplies the content inside the component.
-- `int maxCount = 99`: The highest count it shows.
-- `String? semanticLabel`: Names what the badge counts for a screen reader.
+- `required int count`: The number.
+- `Widget? child`: What the badge is on; null shows the badge alone.
+- `int maxCount = 99`: The greatest number that is shown.
+- `String? semanticLabel`: The name for a screen reader, such as "3 new"; null reads the number.
 
 Used with it: [`BrutalButton`](button.md).
 

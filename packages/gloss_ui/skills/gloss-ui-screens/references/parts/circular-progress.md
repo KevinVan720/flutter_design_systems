@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `GlossSpinner(…)`
 
-- `double size = 24`: Sets the spinner size.
-- `String? semanticLabel`: Names the operation while it is running.
+- `double size = 24`: Its width and height.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 Used with it: [`GlossButton`](button.md).
 

@@ -13,13 +13,13 @@ A pie or donut chart shows how a whole is divided.
 
 `PolariscopeDonutChart(…)`
 
-- `required List<RawPieSlice> slices`: The parts: each a `PolariscopePieSlice` with a label and a value.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `Widget? center`: What stands in the hole.
-- `double size = 200`: The ring's diameter.
-- `String Function(double)? formatValue`: How a value is written in the readout.
+- `required List<RawPieSlice> slices`: The slices.
+- `required String semanticLabel`: The name for a screen reader.
+- `Widget? center`: Shown in the middle while no slice is picked, such as the total.
+- `double size = 200`: The diameter.
+- `String Function(double)? formatValue`: Writes a value.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
-- `ValueChanged<int?>? onActiveSliceChanged`: Receives the picked slice.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the picked slice, or with null when none is picked any more.
 
 Used with it: [`PolariscopeButton`](button.md).
 

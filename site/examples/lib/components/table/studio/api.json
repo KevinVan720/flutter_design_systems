@@ -1,7 +1,7 @@
 {
   "widget": "StudioTable",
-  "parameters": {
-    "columns": "The columns.",
-    "rows": "Each row's text, one per column."
-  }
+  "parameters": [
+    "columns",
+    "rows"
+  ]
 }

@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `PolariscopeWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: The drums.
-- `required List<int> selection`: Each drum's chosen index.
-- `required ValueChanged<List<int>>? onChanged`: Called with each new choice; null disables it.
-- `String? semanticLabel`: What a screen reader calls it.
-- `int visibleItemCount = 5`: How many items each drum shows.
+- `required List<RawPickerColumn> columns`: The columns.
+- `required List<int> selection`: The index of the chosen option in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new selection when a column stops; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleItemCount = 5`: How many options of a column are visible.
 
 ## Choose a day with a wheel
 

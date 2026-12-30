@@ -1,12 +1,12 @@
 {
   "widget": "OneLineChart",
-  "parameters": {
-    "series": "The data. Each `OneChartSeries` has a label and its points.",
-    "categories": "The labels along the horizontal axis, one for each point.",
-    "semanticLabel": "What the chart shows, for a screen reader.",
-    "valueFormat": "How values are written on the axis and next to the picked point.",
-    "height": "The height of the chart.",
-    "onActivePointChanged": "Called with the picked point as the pointer or the arrow keys move."
-  },
+  "parameters": [
+    "series",
+    "categories",
+    "semanticLabel",
+    "valueFormat",
+    "height",
+    "onActivePointChanged"
+  ],
   "keyboardNote": "Point at the chart to pick a point: its value shows beside it. The arrow keys move from point to point."
 }

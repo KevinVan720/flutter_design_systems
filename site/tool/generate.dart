@@ -6,12 +6,14 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart' show Token, TokenType;
 import 'package:highlight/highlight.dart' show highlight;
 import 'package:markdown/markdown.dart' as markdown;
+import 'package:package_skills/package_skills.dart' show PackageComments;
 
 import 'readme_looks.dart' show byName;
 import 'version.dart';
 
 part 'adjust.dart';
 part 'pages.dart';
+part 'parameters.dart';
 part 'preset_samples.dart';
 part 'presets.dart';
 part 'texts.dart';
@@ -350,6 +352,8 @@ class Component {
       align = data['align'] as String?,
       opens = data['opens'] as String?,
       openText = data['openText'] as String?,
+      parameters = ((data['parameters'] as Json?) ?? const {})
+          .cast<String, String>(),
       examples = (data['examples'] as Json).cast<String, String>(),
       examplePreviewHeights = {
         for (final MapEntry(:key, :value)
@@ -392,6 +396,9 @@ class Component {
 
   /// What the check types into the part's field when a click opens nothing (a combobox that suggests as you type).
   final String? openText;
+
+  /// What a parameter is for in every look whose package has no comment on it: a function's, which Dart has no place for.
+  final Map<String, String> parameters;
 
   /// The preview's height of [example] in [look].
   int? previewHeightIn(String look, String example) =>
@@ -490,13 +497,16 @@ Map<String, Component> discoverComponents() {
     }
     for (final entry in component.api.entries) {
       final config = entry.value;
+      // Flutter's own libraries have their words here, a package of ours in its comments.
+      bool named(Object? parameters) =>
+          isReference(entry.key) ? parameters is Json : parameters is List;
       if (config.containsKey('gap')) {
         if (config.length == 1 &&
             config['gap'] is String &&
             (config['gap'] as String).trim().isNotEmpty) {
           continue;
         }
-      } else if (config['widget'] is String && config['parameters'] is Json) {
+      } else if (config['widget'] is String && named(config['parameters'])) {
         final without = (config['without'] as Json?) ?? const {};
         if (without.length < component.examples.length &&
             without.entries.every(
@@ -509,7 +519,7 @@ Map<String, Component> discoverComponents() {
               (part) =>
                   part is Json &&
                   part['widget'] is String &&
-                  part['parameters'] is Json,
+                  named(part['parameters']),
             )) {
           continue;
         }
@@ -1084,7 +1094,7 @@ String bodyFor(
 ''');
   }
   for (final (i, part) in apiParts(entry).indexed) {
-    final params = part['parameters'] as Json;
+    final params = parametersOf(id, component, part);
     final widget = part['widget'] as String;
     final reference = apiReference(look, part);
     result.write('''
@@ -1194,7 +1204,7 @@ void renderComponent(String slug, String root, String relativeFile) {
 /// Writes the example app's routes, and the site's pages into a directory.
 /// `--routes examples-wasm` writes the routes alone, for the looks of that
 /// build; `--routes all`, for every look.
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   if (args case ['--routes', final build]) {
     generateRoutes(build);
     return;
@@ -1203,6 +1213,7 @@ void main(List<String> args) {
       ? Directory.fromUri(site.parent.uri.resolve('build/site/docs/'))
       : Directory(args.single);
   final timer = Stopwatch()..start();
+  await readComments();
   generateRoutes();
   final assets = Directory.fromUri(output.uri.resolve('assets/'))
     ..createSync(recursive: true);

@@ -14,14 +14,14 @@ A pie or donut chart shows how a whole is divided.
 `SketchPieChart(…)`
 
 - `required List<RawPieSlice> slices`: The slices.
-- `required String semanticLabel`: The chart's name, for a screen reader.
-- `String Function(double)? formatValue`: A value as text.
-- `Widget? centerLabel`: Text in the middle while nothing is picked (a total).
-- `Widget? centerCaption`: Smaller text under `centerLabel`.
-- `double size = 200`: Its side.
-- `double holeRadius = 0.55`: The hole's share of the radius; 0 is a full pie.
-- `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called as a slice is picked (null when none is).
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatValue`: Writes a value; null writes the number in the user's language.
+- `Widget? centerLabel`: The text in the hole while no slice is picked, such as the total; null shows none.
+- `Widget? centerCaption`: A smaller text under `centerLabel`.
+- `double size = 200`: The width and height.
+- `double holeRadius = 0.55`: The size of the hole, from 0 for none to just under 1.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the slice that is picked, or with null when none is.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 

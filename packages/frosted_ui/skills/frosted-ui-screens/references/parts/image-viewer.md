@@ -13,13 +13,13 @@ An image viewer shows a picture over the whole window, opened from its small pic
 
 `FrostedThumbnail(…)`
 
-- `required List<RawViewerImage> images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `required int index`: Which of them this small picture shows.
-- `Widget? child`: Your own small picture, in place of the image’s.
-- `VoidCallback? onPressed`: What a press does; null opens the viewer.
-- `String? semanticLabel`: What a screen reader says; null reads the picture’s title.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required List<RawViewerImage> images`: The images of the larger view.
+- `required int index`: Which of them it shows.
+- `Widget? child`: A picture of your own instead of the image.
+- `VoidCallback? onPressed`: Called when it is pressed; null opens the larger view.
+- `String? semanticLabel`: What a screen reader reads; null reads the title of the image.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Open a photo
 

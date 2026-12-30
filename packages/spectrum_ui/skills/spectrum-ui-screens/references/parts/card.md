@@ -14,18 +14,18 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `SpectrumCard(…)`
 
-- `Widget? preview`: A picture along the top.
+- `Widget? preview`: A picture at the top, as wide as the card.
 - `double? previewAspectRatio = 3 / 2`: The width of `preview` divided by its height; when null, the picture has its own height.
-- `Widget? title`: The heading of the card.
-- `Widget? description`: A line under the heading.
+- `Widget? title`: The title.
+- `Widget? description`: A short text below the title.
 - `Widget? menu`: A button after the title, usually for a menu.
-- `Widget? footer`: Buttons or small facts at its foot.
-- `Widget? child`: Other content.
+- `Widget? footer`: Something at the bottom, such as a date or a button.
+- `Widget? child`: Other content, below the description.
 - `SpectrumSize size = SpectrumSize.m`: The size, which sets the width and the text styles.
 - `SpectrumCardDensity density = SpectrumCardDensity.regular`: The space around the text.
-- `SpectrumCardVariant variant = SpectrumCardVariant.primary`: White, a shade darker, only an edge, or no box at all.
-- `VoidCallback? onPressed`: Called when the card is pressed. Without it the card is not a button.
-- `bool isSelected = false`: Whether it is chosen. A chosen card has a black edge.
+- `SpectrumCardVariant variant = SpectrumCardVariant.primary`: The background.
+- `VoidCallback? onPressed`: Called when pressed; null when the card can't be opened.
+- `bool isSelected = false`: Whether it is selected.
 - `ValueChanged<bool>? onSelectedChanged`: Called with the new value when its checkbox is pressed, or the card when it has no `onPressed`.
 - `String? semanticLabel`: The name for a screen reader; the texts of the card when null.
 - `FocusNode? focusNode`: The focus node of a card that can be pressed; null creates one.

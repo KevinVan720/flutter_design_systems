@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `HologramMedia(…)`
 
-- `Widget? child`: The picture; a projected placeholder while it is null or loading.
-- `double? aspectRatio`: Its width over its height; the child's own when null.
-- `Widget? caption`: Words under it.
-- `Widget? placeholderIcon`: The placeholder's glyph.
-- `String? semanticLabel`: What a screen reader hears of the picture.
+- `Widget? child`: The picture.
+- `double? aspectRatio`: The width divided by the height; null uses that of the picture.
+- `Widget? caption`: The text below it.
+- `Widget? placeholderIcon`: The icon while there is no picture; null uses that of a picture.
+- `String? semanticLabel`: What a screen reader says for the picture.
 
 Used with it: [`HologramButton`](button.md), [`HologramSlider`](slider.md).
 

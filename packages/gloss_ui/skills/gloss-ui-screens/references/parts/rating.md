@@ -13,11 +13,11 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `GlossRating(…)`
 
-- `required int value`: Score currently shown by the marks.
-- `required ValueChanged<int>? onChanged`: Receives the new score.
+- `required int value`: How many stars are filled.
+- `required ValueChanged<int>? onChanged`: Called with the new rating; null only shows it.
 - `int max = 5`: How many stars there are.
 - `double size = 28`: Each star's size.
-- `String? semanticLabel`: Names what the reader is rating.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Rate a guide
 

@@ -15,7 +15,7 @@ An icon button is a button with a symbol in place of words.
 
 - `required VoidCallback? onPressed`: What a tap, Enter or Space does.
 - `VoidCallback? onLongPress`: What a long press does.
-- `double? diameter`: How large a round one is, at the usual size of text.
+- `double? diameter`: How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes (`GlassSizes`).
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `Color? tint`: A colour to dye it in, for the one thing that matters most on a screen.
@@ -23,8 +23,8 @@ An icon button is a button with a symbol in place of words.
 - `bool shown = true`: Whether it is there: see `Glass.shown`.
 - `Key? from`: The glass it comes out of and goes back into, by its key: see `Glass.from`.
 - `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required String? semanticLabel`: What a screen reader calls it; the words on it when null.
 - `bool? expanded`: Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
 - `required Widget icon`: Comes before the `child`.

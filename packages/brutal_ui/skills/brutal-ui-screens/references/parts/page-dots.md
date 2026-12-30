@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `BrutalPageDots(…)`
 
-- `required int pageCount`: Total number of pages.
-- `required int page`: Zero-based position of the current page.
-- `ValueChanged<int>? onPageChanged`: Receives the position requested by a dot.
+- `required int pageCount`: The number of pages.
+- `required int page`: The index of the current page, from 0.
+- `ValueChanged<int>? onPageChanged`: Called with the index of a page on a tap; null when the squares are no buttons.
 
 ## Browse three pages
 

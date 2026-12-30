@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `StudioDescriptionList(…)`
 
-- `required List<StudioDescription> entries`: The pairs, in order.
+- `required List<StudioDescription> entries`: The terms and values, in order.
 
 ## Its pieces
 

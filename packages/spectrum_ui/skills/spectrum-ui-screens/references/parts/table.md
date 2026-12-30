@@ -14,11 +14,11 @@ A table sets the same facts of several items side by side.
 
 `SpectrumTable(…)`
 
-- `required List<SpectrumTableColumn> columns`: The columns. Each `SpectrumTableColumn` has a label.
-- `required List<List<Widget>> rows`: The rows, with one widget for each column.
-- `SpectrumTableDensity density = SpectrumTableDensity.regular`: How much room the rows have.
-- `bool quiet = false`: Whether there is no frame round the table.
-- `String? semanticLabel`: The name of the table, for a screen reader.
+- `required List<SpectrumTableColumn> columns`: The columns.
+- `required List<List<Widget>> rows`: The rows.
+- `SpectrumTableDensity density = SpectrumTableDensity.regular`: The height of the rows.
+- `bool quiet = false`: Whether it has no border at the sides and no background.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

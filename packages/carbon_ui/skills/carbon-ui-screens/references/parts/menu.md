@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `CarbonMenu(…)`
 
-- `required List<CarbonMenuItem> items`: What it holds. `checked` marks the one in force.
-- `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
-- `String? semanticLabel`: What a screen reader calls the menu.
-- `bool alignEnd = false`: Whether it lines up with the key's end rather than its start.
+- `required List<CarbonMenuItem> items`: The items.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool alignEnd = false`: Whether the menu starts from the end of the button instead of its start.
 
 ## Its pieces
 

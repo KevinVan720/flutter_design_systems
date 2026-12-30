@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `StreamlineRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Called when a pull past the mark is let go; the disc's lamps chase until it completes.
-- `required Widget child`: The scrollable to pull.
-- `String? refreshLabel`: What a screen reader calls the refresh action.
+- `required Future<void> Function() onRefresh`: Refreshes the list.
+- `required Widget child`: The scrolling list.
+- `String? refreshLabel`: The name of the action to refresh, for a screen reader.
 
 Used with it: [`StreamlineButton`](button.md), [`StreamlineListTile`](list-row.md).
 

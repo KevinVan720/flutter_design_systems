@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showStudioActionSheet<T>(…)` gives `Future<T?>`: Asks the user to choose one of `actions`, from the bottom of the screen, with a button to cancel.
 
-- `required BuildContext context`
-- `required String title`: Names the item or set of actions.
-- `required List<StudioSheetAction<T>> actions`: Lists the choices in reading order.
-- `String? message`: Optional explanation above the choices.
-- `String cancelLabel = 'Cancel'`: The label on the cancel action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: A title above the actions.
+- `required List<StudioSheetAction<T>> actions`: The actions to choose from.
+- `String? message`: A text below the title.
+- `String cancelLabel = 'Cancel'`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

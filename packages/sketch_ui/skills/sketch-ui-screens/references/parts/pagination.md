@@ -15,7 +15,7 @@ Pagination divides a long list into numbered pages.
 
 - `required int page`: The current page, from 1.
 - `required int pageCount`: How many pages there are.
-- `required ValueChanged<int>? onPageChanged`: A page chosen; null turns the keys off.
+- `required ValueChanged<int>? onPageChanged`: Called with the page to show; null disables it.
 
 ## Browse result pages
 

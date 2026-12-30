@@ -15,11 +15,11 @@ A navigation drawer lists the places of an app at the side, with room for full n
 `CarbonSideNavigation(…)`
 
 - `required List<CarbonDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? header`: What sits above the destinations: the app's name, one line. Its text uses `CarbonTextTheme.headingCompact01` unless it sets its own style, in a band as tall as a desktop `CarbonAppBar` with its capitals centred, so the name's baseline is the page title's beside it and `Text('Shelf')` is enough.
-- `Widget? action`: A key under the header (a screen's main action).
-- `Widget? footer`: What sits at the foot of the column.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
+- `Widget? header`: Something above the destinations, usually the name of the app as a `Text`.
+- `Widget? action`: A button below the `header`, for the app's main action.
+- `Widget? footer`: Something at the bottom, such as the user's account.
 
 ## Its pieces
 

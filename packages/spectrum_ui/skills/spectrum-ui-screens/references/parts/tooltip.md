@@ -13,11 +13,11 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `SpectrumTooltip(…)`
 
-- `String? message`: The text of the tooltip.
-- `Widget? richMessage`: Text with styles of its own, instead of `message`.
+- `String? message`: The text, which a screen reader says too.
+- `Widget? richMessage`: Shown instead of `message`.
 - `SpectrumPlacement placement = SpectrumPlacement.top`: The side of the control where it opens, or the other side without space there.
 - `Duration wait = const Duration(milliseconds: 1500)`: How long the pointer must stay on the control.
-- `required Widget child`: The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it.
+- `required Widget child`: The control.
 
 ## Its pieces
 

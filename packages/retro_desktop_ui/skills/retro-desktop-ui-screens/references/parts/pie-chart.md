@@ -13,10 +13,10 @@ A pie or donut chart shows how a whole is divided.
 
 `RetroDesktopPieChart(…)`
 
-- `required String semanticLabel`: Names the budget and plan.
-- `required List<RetroDesktopChartSeries> series`: The budget amounts used to size the slices.
-- `List<String> labels = const []`: Category names in the same order as the amounts.
-- `double height = 180`: Sets the plot height.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<RetroDesktopChartSeries> series`: One series, with a value for each segment.
+- `List<String> labels = const []`: The labels of the segments.
+- `double height = 180`: Its height.
 - `String Function(double)? format`: Writes a value with its unit; null writes only the number.
 - `String? summary`: What a screen reader says about the chart; null makes a text from the values.
 - `bool loading = false`: Whether the values are still loading.

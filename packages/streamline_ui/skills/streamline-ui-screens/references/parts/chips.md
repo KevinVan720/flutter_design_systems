@@ -14,11 +14,11 @@ Chips are small labels that each turn a filter on or off.
 
 `StreamlineChip(…)`
 
-- `required String label`: The chip's words.
-- `bool? selected`: Whether a filter chip is chosen: it latches down while on. Null for a chip that is not a choice.
-- `ValueChanged<bool>? onSelected`: Receives the next value of a filter chip.
-- `VoidCallback? onDeleted`: Shows a remove key; called when it is pressed.
-- `Widget? icon`: A glyph before the label.
+- `required String label`: The label.
+- `bool? selected`: Whether it is chosen; null for a chip that can't be.
+- `ValueChanged<bool>? onSelected`: Called with the new value when it is pressed.
+- `VoidCallback? onDeleted`: Called when the cross is pressed; null shows no cross.
+- `Widget? icon`: An icon before the label.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items

@@ -15,21 +15,27 @@ export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        RawBranchBackBehavior,
         RawCarouselController,
         RawCorner,
         RawCorners,
+        RawDataTableController,
         RawFormField,
         RawGlyph,
         RawGlyphs,
         RawMotion,
         RawNamedPalette,
+        RawOtpController,
         RawSpringMotion,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
         RawThemeExtension,
         RawThemeExtensions,
-        RawTypeface;
+        RawTimeOfDay,
+        RawToastController,
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'studio/actions.dart';
 export 'studio/animated_rows.dart';

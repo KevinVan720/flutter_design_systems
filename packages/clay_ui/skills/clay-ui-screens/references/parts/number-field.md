@@ -14,17 +14,17 @@ A number field takes a number, typed or changed in steps.
 
 `ClayNumberField(…)`
 
-- `required double? value`: The number; null for none yet.
-- `required ValueChanged<double?>? onChanged`: The new number; null turns the field off.
-- `double? min`: The least it may be.
-- `double? max`: The most it may be.
+- `required double? value`: The number; null if it is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
+- `double? min`: The smallest number; null sets no limit.
+- `double? max`: The largest number; null sets no limit.
 - `double step = 1`: How much a button or an arrow key changes it.
 - `int fractionDigits = 0`: The number of decimals.
 - `double width = 96`: The width of the field between the two buttons.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it.
 
 ## Choose a quantity

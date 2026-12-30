@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `NeumorphicCommand(…)`
 
-- `required List<RawCommand> commands`: Searchable action names and callbacks.
+- `required List<RawCommand> commands`: The commands, in order.
 - `ValueChanged<RawCommand>? onRun`: Called with the chosen command, after its own `onRun`.
-- `String? hintText`: Prompt in the search field.
+- `String? hintText`: Shown while the search field is empty; null says "Search" in the user's language.
 - `double maxHeight = 360`: The largest height of the list, before it scrolls.
 - `bool autofocus = false`: Whether the search field takes the focus when it first appears.
 - `FocusNode? focusNode`: The focus node of the search field; null creates one.

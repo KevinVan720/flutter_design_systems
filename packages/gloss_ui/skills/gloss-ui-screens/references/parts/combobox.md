@@ -14,10 +14,10 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `GlossCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The three city suggestions.
+- `Iterable<T> options = const []`: The options, filtered by the text.
 - `RawOptionSearch<T>? search`: Finds the options for a text, as from a server, in place of filtering `options`.
 - `T? value`: The option taken.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
 - `String Function(T)? displayStringForOption`: An option's text; its `toString` when null.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; all can when null.
 - `bool requireSelection = false`: Whether the field must hold an option when it loses the focus.
@@ -25,7 +25,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Names the field.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.

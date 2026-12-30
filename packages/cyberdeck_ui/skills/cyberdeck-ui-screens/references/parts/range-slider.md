@@ -13,13 +13,13 @@ A range slider sets a lowest and a highest value on one track.
 
 `CyberdeckRangeSlider(…)`
 
-- `required RawRangeValues values`: Current start and end values.
-- `required ValueChanged<RawRangeValues>? onChanged`: Called as either thumb moves; null disables the range slider.
-- `double min = 0`: Minimum bound.
-- `double max = 1`: Maximum bound.
-- `int? divisions`: Optional discrete step count.
-- `String? startLabel`: Semantic label for the start thumb.
-- `String? endLabel`: Semantic label for the end thumb.
+- `required RawRangeValues values`: The start and the end of the range.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called with the new range; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are; null allows every value.
+- `String? startLabel`: The name of the first handle for a screen reader.
+- `String? endLabel`: The name of the second handle for a screen reader.
 
 ## Choose a price range
 

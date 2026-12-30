@@ -42,7 +42,7 @@ FrostedApp(
 | `motion` | The animations. `FrostedMotion.still` turns them off. |
 | `components` | A style for every component of one kind. |
 
-A component's own `style` changes that one. On a card, glass is a little brighter and doesn't blur again; `merge: FrostedMerge.separate` on a `FrostedGlass` draws it as on the page.
+A component's own `style` changes that one. On a card, glass is a little brighter and doesn't blur again; To draw it as on the page, put it in a `FrostedMergeScope` with `merge: FrostedMerge.separate`.
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:frosted_ui/frosted_parts.dart`.
 
@@ -54,7 +54,7 @@ For a panel of your own use a `FrostedSurface`. A browser blurs a `BackdropFilte
 
 ## Languages and accessibility
 
-- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
 - The glass of a focused control clears and its edge lights up.
 - Pages work up to a text size of 200 %: controls get taller.

@@ -14,17 +14,17 @@ A search field narrows a list to what matches the words typed into it.
 
 `SketchSearchField(…)`
 
-- `TextEditingController? controller`: Controls the text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? hintText`: The hint shown while the field is empty.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? semanticLabel`: Its name for a screen reader when there is no `labelText`; the localized "Search" when both are null.
-- `ValueChanged<String>? onChanged`: Called when the text changes (with an empty string when cleared).
-- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`, or else says "Search" in the user's language.
+- `ValueChanged<String>? onChanged`: Called as the text changes, also when it is cleared.
+- `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Find a title
 

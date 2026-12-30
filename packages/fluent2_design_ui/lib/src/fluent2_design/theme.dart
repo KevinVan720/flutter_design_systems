@@ -18,15 +18,6 @@ export 'component_themes.dart';
 export 'knobs.dart';
 export 'tokens.dart';
 
-/// The theme and its values.
-///
-/// [Fluent2ThemeData.lapis] is Fluent's own light and dark theme, and
-/// [Fluent2ThemeData.from] makes one from your brand colour. The colours have
-/// Fluent's token names (`t.colors.neutralBackground1`). Spacing, stroke
-/// widths, durations and curves are here under Fluent's names too:
-/// `spacingHorizontalM` is [Fluent2Spacing.m], `durationFaster` is
-/// [Fluent2Motion.faster].
-
 /// Fluent's spacing scale (`spacingHorizontal*` and `spacingVertical*`), and
 /// two larger steps for page layouts.
 abstract final class Fluent2Spacing {

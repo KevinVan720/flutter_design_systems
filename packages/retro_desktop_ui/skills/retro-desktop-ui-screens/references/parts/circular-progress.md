@@ -14,9 +14,9 @@ Circular progress shows in a small space that a task is running.
 
 `RetroDesktopCircularProgressIndicator(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `String? semanticLabel`: Names the operation while it is running.
-- `double size = 32`: Sets the spinner size.
+- `double? value`: How far it is, from 0 to 1; null if it isn't known.
+- `String? semanticLabel`: The name for a screen reader.
+- `double size = 32`: Its width and height.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

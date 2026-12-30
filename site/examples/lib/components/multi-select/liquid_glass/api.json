@@ -1,13 +1,13 @@
 {
   "widget": "GlassTagInput",
-  "parameters": {
-    "values": "The values chosen, in order.",
-    "onChanged": "Called with the new list when a tag is added or removed.",
-    "options": "What typing suggests, less what is chosen.",
-    "onCreate": "Makes a value of words typed that no suggestion is; when null only suggestions are taken.",
-    "labelOf": "A value's words, on its tag and in the list; its `toString` when null.",
-    "hintText": "Words shown while there are no tags and nothing is typed.",
-    "maxTags": "The most tags it takes.",
-    "semanticLabel": "What a screen reader calls the field."
-  }
+  "parameters": [
+    "values",
+    "onChanged",
+    "options",
+    "onCreate",
+    "labelOf",
+    "hintText",
+    "maxTags",
+    "semanticLabel"
+  ]
 }

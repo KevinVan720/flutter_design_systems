@@ -13,10 +13,10 @@ A label and a help text around a control that has none of its own.
 - `Widget? note`: A text under the field.
 - `ValueChanged<String>? onChanged`: Called with the new text.
 - `TextInputType? keyboardType`: The kind of keyboard.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? child`: A control in place of the text field.
 - `String? value`: A text that can't be changed, in place of the text field.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? errorText`: The error text under it, in place of `note`.
 
 ## `LedgerHoldToConfirm`
@@ -33,5 +33,5 @@ A button that has to be held, for an action that must not happen by accident.
 - `Widget? icon`: The icon before the label.
 - `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 - `RawConfirmErrorCallback? onError`: Called with an error of `onConfirm`; null gives it to Flutter's error report.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

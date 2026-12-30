@@ -17,7 +17,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? groupValue`: The value chosen; null: none.
 - `required ValueChanged<T?>? onChanged`: Called with the value a radio button chooses.
 - `required List<Widget> children`: The radio buttons.
-- `Widget? label`: What the group asks, before the buttons (after them, right to left), on the first one's line.
+- `Widget? label`: What the group asks, before the buttons (after them, right to left), on the first one's line; over them where there is no room for both.
 - `Axis axis = Axis.vertical`: One under another, or side by side.
 - `GlassControlSize size = GlassControlSize.regular`: How large its buttons are drawn.
 - `Brightness? brightness`: Light or dark, for the question and the buttons; the platform's when null.

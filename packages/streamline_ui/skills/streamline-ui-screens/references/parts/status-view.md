@@ -13,12 +13,12 @@ A status view says what happened to a part of the page and what people can do ab
 
 `StreamlineStatusView(…)`
 
-- `required Widget title`: What happened, in a few words.
-- `Widget? message`: What to do about it.
-- `Widget? icon`: An icon behind the porthole's glass; null: the tone's own.
-- `StreamlineTone? tone`: The icon's ink and the icon itself: info, success, warning or danger.
-- `List<Widget> actions = const []`: Keys under the message.
-- `bool compact = false`: A smaller porthole and heading, for a card or a list.
+- `required Widget title`: What happened, in short.
+- `Widget? message`: More about it, and what to do.
+- `Widget? icon`: The icon; null uses the one of `tone`, or none without a `tone`.
+- `StreamlineTone? tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `bool compact = false`: Whether it is smaller, for a card or a list.
 
 ## Its pieces
 

@@ -14,13 +14,13 @@ A toast says that something is done, and goes away by itself.
 
 `showFluent2Toast(context, message, …)` gives `Fluent2Raised`: Shows a short message at the bottom for 4 seconds, or for 10 with a button (`actionLabel`).
 
-- `BuildContext context`
-- `String message`: The confirmation shown after a save.
-- `String? title`: Optional heading for the notice.
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? title`: A title above the text.
 - `Fluent2ToastIntent tone = Fluent2ToastIntent.success`
-- `String? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles that action.
-- `Duration? duration`: How long a confirmation remains visible.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 
 ## Its pieces
 

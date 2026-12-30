@@ -14,8 +14,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 `CarbonSwipeRow(…)`
 
 - `required Widget child`: The row.
-- `List<CarbonSwipeAction> startActions = const []`: The actions a swipe from the start shows.
-- `List<CarbonSwipeAction> endActions = const []`: The actions a swipe from the end shows.
+- `List<CarbonSwipeAction> startActions = const []`: The actions at the start of the row.
+- `List<CarbonSwipeAction> endActions = const []`: The actions at the end of the row.
 
 ## Its pieces
 

@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/plain_web.dart';
-import 'package:ui_core/ui_core.dart' show RawCornerStyle;
 
 void main() {
   tearDown(() => frostedWithoutWasm = false);

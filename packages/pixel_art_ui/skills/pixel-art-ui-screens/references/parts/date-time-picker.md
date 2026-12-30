@@ -13,18 +13,18 @@ A date-time picker takes a day and a time as one answer.
 
 `PixelDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time, or null while none is set.
-- `required ValueChanged<DateTime>? onChanged`: Called with the day and time once OK, or Enter in the time, closes the window.
+- `required DateTime? value`: The day and the time; null shows `hintText`.
+- `required ValueChanged<DateTime>? onChanged`: Called with the day and the time when the user presses OK; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `String? labelText`: The field's name: Call starts.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while nothing is chosen.
-- `String? helperText`: Help under it: Calls last 30 minutes.
+- `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `DateTime? currentDate`: Today, marked in the calendar.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; as the platform says when null.
+- `bool? alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
 

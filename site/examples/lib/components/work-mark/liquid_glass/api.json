@@ -1,8 +1,8 @@
 {
   "widget": "GlassWorkMark",
-  "parameters": {
-    "state": "Waiting, working, needs you, paused, done or failed.",
-    "size": "How wide it is at the usual size of text, with which it grows.",
-    "semanticLabel": "What a screen reader says in place of the state."
-  }
+  "parameters": [
+    "state",
+    "size",
+    "semanticLabel"
+  ]
 }

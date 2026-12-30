@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `TermSwap<T>(…)`
 
-- `required T value`: What it shows now. A new value changes what stands here.
-- `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
+- `required T value`: What is shown; another value starts the animation.
+- `required RawSwapBuilder<T> builder`: Builds the widget for a value.
+- `AlignmentGeometry? alignment`: Where the widgets are while the size changes; null keeps the place of the old one.
 
 Used with it: [`TermButton`](button.md).
 

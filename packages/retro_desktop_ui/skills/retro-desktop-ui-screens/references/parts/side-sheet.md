@@ -14,11 +14,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showRetroDesktopSheet<T>(context, …)` gives `Future<T?>`: Opens a `RetroDesktopSheet` at the `edge` of the screen, and returns what it was closed with.
 
-- `BuildContext context`
-- `required String title`: Heading in the panel’s title bar.
-- `required WidgetBuilder builder`: Builds the file details.
-- `RawSheetEdge edge = RawSheetEdge.end`: Reading edge from which the panel opens.
-- `double width = 360`: Preferred panel width.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title of the sheet.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 360`: The width of the sheet.
 - `Widget? icon`
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).

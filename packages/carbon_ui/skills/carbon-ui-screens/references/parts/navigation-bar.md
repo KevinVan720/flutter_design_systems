@@ -15,8 +15,8 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 `CarbonNavigationBar(…)`
 
 - `required List<CarbonDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
 
 ## Its pieces
 

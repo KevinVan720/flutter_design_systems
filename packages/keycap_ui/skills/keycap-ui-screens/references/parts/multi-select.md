@@ -14,14 +14,14 @@ A multi-select is a field that holds several answers from a list.
 
 `KeycapTagInput<T>(…)`
 
-- `required List<T> values`: The choices made.
-- `required ValueChanged<List<T>> onChanged`: Called with the choices after a change.
-- `List<T> options = const []`: What can be chosen.
+- `required List<T> values`: The values, in order.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values.
+- `List<T> options = const []`: The options to suggest.
 - `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
 - `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
 - `T? Function(String)? onCreate`: Makes a new value from the text; null allows only `options`.
 - `String Function(T)? displayStringForOption`: Returns the text of an option; null uses its `toString`.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.

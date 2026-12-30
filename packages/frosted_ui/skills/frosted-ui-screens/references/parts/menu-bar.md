@@ -14,7 +14,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `FrostedMenuBar(…)`
 
-- `required List<RawMenuEntry> menus`: Top-level menus and their ordered commands.
+- `required List<RawMenuEntry> menus`: The menus.
 - `String? semanticLabel`: Its name for a screen reader.
 
 ## Run an editing command

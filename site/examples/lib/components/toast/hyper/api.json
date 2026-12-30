@@ -1,13 +1,13 @@
 {
   "widget": "showHyperToast",
-  "parameters": {
-    "context": "A context below a `HyperToaster`. `HyperApp` already has one.",
-    "message": "The text of the toast, usually a `Text`.",
-    "title": "A heading above the text.",
-    "actionLabel": "The text of the toast's button.",
-    "onAction": "Called when that button is pressed.",
-    "duration": "How long the toast stays.",
-    "persist": "Whether the toast stays until someone closes it."
-  },
+  "parameters": [
+    "context",
+    "message",
+    "title",
+    "actionLabel",
+    "onAction",
+    "duration",
+    "persist"
+  ],
   "keyboardNote": "`HyperToaster.style` has the feel for every toast: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture."
 }

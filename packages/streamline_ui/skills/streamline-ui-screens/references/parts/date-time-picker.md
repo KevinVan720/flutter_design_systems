@@ -13,19 +13,19 @@ A date-time picker takes a day and a time as one answer.
 
 `StreamlineDateTimePicker(…)`
 
-- `required DateTime? value`: The chosen moment.
-- `required ValueChanged<DateTime>? onChanged`: Called with the moment chosen; null turns it off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? label`: The words above the window.
-- `String? hintText`: Shown while no moment is chosen.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `DateTime? currentDate`: Today; the clock's day when null.
+- `required DateTime? value`: The chosen day and time.
+- `required ValueChanged<DateTime>? onChanged`: Called with the chosen day and time; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
-- `int minuteStep = 1`: The minutes between two rows of the minutes' drum; it divides 60.
-- `bool? alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `FocusNode? focusNode`: The focus node.
+- `int minuteStep = 1`: The steps of the minutes, a number that divides 60.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Schedule a call
 

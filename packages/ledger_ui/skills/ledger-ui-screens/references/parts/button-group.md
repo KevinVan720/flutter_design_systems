@@ -14,7 +14,7 @@ A button group joins a few buttons that act on the same thing.
 
 `LedgerButtonRow(…)`
 
-- `required List<Widget> children`: Zoom commands in reading order.
+- `required List<Widget> children`: The buttons.
 
 Used with it: [`LedgerButton`](button.md).
 

@@ -14,13 +14,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `PolariscopeSelect<T>(…)`
 
-- `required List<PolariscopeSelectItem<T>> items`: The choices: each a `PolariscopeSelectItem` with a value and a label.
+- `required List<PolariscopeSelectItem<T>> items`: The options, in order.
 - `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Receives the chosen value; null turns the field off.
-- `String? label`: The field's name, over its window.
-- `String? hintText`: Words in the window while nothing is chosen.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while nothing is selected.
 - `String? helperText`: The help text under it.
-- `String? errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
+- `String? errorText`: The error text under it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `PolariscopeStyle? menuStyle`: The style of its list, over `PolariscopeThemeData.menuStyle`.
 

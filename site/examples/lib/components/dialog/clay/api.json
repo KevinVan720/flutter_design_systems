@@ -1,8 +1,8 @@
 {
   "widget": "ClayDialog",
-  "parameters": {
-    "title": "What the dialog asks or says.",
-    "content": "More text under the title.",
-    "actions": "Its keys, the safe one first."
-  }
+  "parameters": [
+    "title",
+    "content",
+    "actions"
+  ]
 }

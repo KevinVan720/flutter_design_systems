@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `HyperAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections. Each is a `HyperDisclosure` with its own `value`.
-- `Set<T>? expanded`: The values of the open sections, when your code keeps them. Null lets the accordion keep them.
-- `Set<T> initiallyExpanded = const {}`: The sections that are open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections after a press.
-- `bool multiple = true`: Whether several sections can be open at once.
-- `bool collapsible = true`: Whether the last open section can be closed.
+- `required List<Widget> children`: The sections.
+- `Set<T>? expanded`: The open sections, if you keep the state yourself; null lets it keep its own.
+- `Set<T> initiallyExpanded = const {}`: The sections that are open at first, if you don't give `expanded`.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections when one opens or closes.
+- `bool multiple = true`: Whether several can be open at once.
+- `bool collapsible = true`: Whether the open one can be closed, where only one can be open.
 - `bool framed = true`: Whether it has a panel around it.
 
 Used with it: [`HyperDisclosure`](disclosure.md).

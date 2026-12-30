@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `Fluent2Popover(…)`
 
-- `required String semanticLabel`: Names the panel for assistive technology.
-- `required Widget Function(BuildContext, void Function()) trigger`: Builds the control that opens the popover.
-- `required Widget content`: Supplies the note inside the open panel.
+- `required String semanticLabel`: The name of the panel for a screen reader.
+- `required Widget Function(BuildContext, void Function()) trigger`: Builds the button.
+- `required Widget content`: The content.
 - `RawPopoverSide side = RawPopoverSide.below`: The side of the button it opens on; the other side when there is no space.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Aligns the panel with its anchor.
-- `double width = 288`: Sets the preferred width of the open panel.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which edges line up with the button.
+- `double width = 288`: The width; less in a narrow window.
 - `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: The colours: normal, the brand colour, or dark on light and light on dark.
 - `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: The space around the content.
 - `bool openOnHover = false`: Whether it opens by hovering, by keyboard focus or by a long press, instead of a press.

@@ -1,10 +1,10 @@
 {
   "widget": "OnePagination",
-  "parameters": {
-    "page": "The current page, counted from 0.",
-    "pageCount": "The number of pages.",
-    "onChanged": "Called with the chosen page. Null disables the buttons.",
-    "semanticLabel": "The name of the page buttons, for a screen reader."
-  },
+  "parameters": [
+    "page",
+    "pageCount",
+    "onChanged",
+    "semanticLabel"
+  ],
   "keyboardNote": "A grey pill lies under the current page. On a narrow screen fewer page numbers show, so the buttons stay on one line."
 }

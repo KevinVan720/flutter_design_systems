@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 
 `SketchCommandPalette(…)`
 
-- `required List<SketchCommand> commands`: The commands it searches.
-- `ValueChanged<SketchCommand>? onSelected`: A command run (after its own `SketchCommand.onPressed`).
-- `String? hintText`: What the empty box says; null: the app's word for search.
-- `String? emptyText`: What it says when nothing matches; null: the app's "No results".
-- `bool autofocus = false`: Whether the box takes the focus once built.
+- `required List<SketchCommand> commands`: The commands, in order.
+- `ValueChanged<SketchCommand>? onSelected`: Called with the command the user chose, after its `SketchCommand.onPressed`.
+- `String? hintText`: Shown while the search field is empty; null says "Search" in the user's language.
+- `String? emptyText`: The text of the list when nothing matches; null says "No results" in the user's language.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `SketchStyle? fieldStyle`: The style of the search field; it overrides `SketchThemeData.textFieldStyle`.
 
 ## Its pieces

@@ -1,12 +1,12 @@
 {
   "widget": "CivicReorderableList",
-  "parameters": {
-    "items": "The rows, in order.",
-    "onReorder": "Receives a row’s old and new positions.",
-    "labelOf": "Says each row.",
-    "itemBuilder": "Builds a row of its own where its text is not enough.",
-    "moveUpLabel": "The word for “Move up” in the menu that a row’s grip opens.",
-    "moveDownLabel": "The word for “Move down” in the same menu."
-  },
+  "parameters": [
+    "items",
+    "onReorder",
+    "labelOf",
+    "itemBuilder",
+    "moveUpLabel",
+    "moveDownLabel"
+  ],
   "keyboardNote": "Enter or Space on a row’s grip opens a menu with Move up and Move down. Alt with an arrow key moves the row at once."
 }

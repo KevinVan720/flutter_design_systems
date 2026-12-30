@@ -13,8 +13,8 @@ A button group joins a few buttons that act on the same thing.
 
 `ApplianceToolbar(…)`
 
-- `required List<Widget> children`: Zoom commands in reading order.
-- `String? semanticLabel`: Names the group for assistive technology.
+- `required List<Widget> children`: The buttons, in order.
+- `String? semanticLabel`: The name for a screen reader.
 - `Axis direction = Axis.horizontal`: Whether the buttons stand in a row or a column.
 
 Used with it: [`ApplianceIconButton`](icon-button.md).

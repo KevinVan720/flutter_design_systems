@@ -13,16 +13,16 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `ExpressiveResizable(…)`
 
-- `required Widget first`: The start (or top) pane.
-- `required Widget second`: The end (or bottom) pane.
-- `Axis axis = Axis.horizontal`: Side by side (Axis.horizontal) or stacked.
-- `double? fraction`: The first pane's share of the space, when the parent holds it.
-- `double initialFraction = 0.5`: The first pane's share to start with, when fraction is null.
-- `ValueChanged<double>? onChanged`: Each new share.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the drag handle takes focus when first built.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The pane at the end, or at the bottom.
+- `Axis axis = Axis.horizontal`: Whether the panes stand side by side or below each other.
+- `double? fraction`: The first pane's share of the space, from 0 to 1, when you keep it yourself.
+- `double initialFraction = 0.5`: The first pane's share at first, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
+- `double minFirst = 0`: The least width of the first pane, or its least height.
+- `double minSecond = 0`: The least width of the second pane, or its least height.
+- `FocusNode? focusNode`: The divider's focus node; null creates one.
+- `bool autofocus = false`: Whether the divider takes the focus when it first appears.
 
 ## Resize the panes
 

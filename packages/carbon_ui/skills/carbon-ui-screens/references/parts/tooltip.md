@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `CarbonTooltip(…)`
 
-- `required String message`: What it says: what a screen reader hears, and what the note shows unless `content` is given.
-- `required Widget child`: What it is the tooltip of.
-- `Widget? content`: What the note shows instead of `message` (a `Text` takes the small body text style): rich text, or a label with a keyboard shortcut beside it.
+- `required String message`: The text.
+- `required Widget child`: What the tooltip is about.
+- `Widget? content`: What it shows in place of `message`, such as a text with a shortcut.
 
 Used with it: [`CarbonButton`](button.md).
 

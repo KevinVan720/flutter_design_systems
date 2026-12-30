@@ -19,7 +19,7 @@ A time picker takes a time of day.
 - `GlassDatePickerMode mode = GlassDatePickerMode.date`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days the calendar lets be chosen, beside the bounds; null for all.
-- `bool? alwaysUse24HourFormat`: A 24-hour clock; null: the platform's choice.
+- `bool? alwaysUse24HourFormat`: A 24-hour clock; null: as the device's settings or else the language say.
 - `GlassTextFieldStyle? fieldStyle`: With a Mac's sizes, what the typed day and time lie in: a white box with a line (`GlassTextFieldStyle.bordered`) when null, or a grey capsule (`GlassTextFieldStyle.filled`).
 - `String? semanticLabel`: What a screen reader calls it, as the label beside it reads.
 - `String? errorText`: What is wrong with the day or the time, in words under it, or null.

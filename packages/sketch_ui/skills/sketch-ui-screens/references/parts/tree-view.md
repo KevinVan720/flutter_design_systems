@@ -14,17 +14,17 @@ A tree view shows items within items, which open and close in place.
 
 `SketchTree<T>(…)`
 
-- `required SketchTreeController<T> controller`: Its nodes.
-- `required String Function(T) labelOf`: A node's label.
-- `Widget? Function(T)? iconOf`: A node's icon; null: none.
-- `ValueChanged<T>? onActivate`: Called when a node is opened.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required SketchTreeController<T> controller`: The nodes, and which are open and selected.
+- `required String Function(T) labelOf`: A node's text.
+- `Widget? Function(T)? iconOf`: The icon of a node; null for none.
+- `ValueChanged<T>? onActivate`: Called with a node on Enter, or on a press on a node with nothing inside; null makes Enter open and close it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `SketchTreeController<T>(…)`
 
-- `required List<T> roots`
+- `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
 

@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `SpectrumPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the popover. It is given a `RawOverlayAnchor` to open and close the popover with.
-- `required Widget Function(BuildContext, void Function()) content`: Builds the content. It is given a function that closes the popover.
-- `String? semanticLabel`: The name of the popover, for a screen reader.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `String? semanticLabel`: The name for a screen reader.
 - `SpectrumPlacement placement = SpectrumPlacement.bottom`: The side of the button where it opens, or the other side without space there.
 - `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start or the middle.
-- `double width = 336`: The width of the popover.
+- `double width = 336`: The greatest width; a quarter more for touch.
 - `bool showArrow = true`: Whether it has an arrow that points at the button.
 - `EdgeInsetsGeometry padding = const EdgeInsets.all(8)`: The space around the content.
 

@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `ComicRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Runs the refresh.
-- `required Widget child`: The scrolling list.
+- `required Future<void> Function() onRefresh`: Loads the list again.
+- `required Widget child`: The list.
 
 Used with it: [`ComicButton`](button.md), [`ComicListTile`](list-row.md).
 

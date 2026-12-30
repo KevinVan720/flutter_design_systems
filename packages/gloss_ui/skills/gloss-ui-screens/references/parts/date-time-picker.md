@@ -23,9 +23,9 @@ A date-time picker takes a day and a time as one answer.
 - `String? helperText`: The help text under it.
 - `Widget? error`: The error as a widget, in place of `errorText`.
 - `String? errorText`: The error text under it.
-- `DateTime? currentDate`: Today, marked in the calendar.
-- `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `RawTimeOfDay? initialTime`: The time the panel starts with while `value` is null; null leaves it empty.
+- `bool? alwaysUse24HourFormat`: Whether times are written on a 24-hour clock; null follows the platform.
 
 ## Schedule a call
 

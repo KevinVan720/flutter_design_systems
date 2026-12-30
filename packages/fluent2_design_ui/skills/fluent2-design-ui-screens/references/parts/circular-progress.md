@@ -14,11 +14,11 @@ Circular progress shows in a small space that a task is running.
 
 `Fluent2Spinner(…)`
 
-- `Fluent2SpinnerSize size = Fluent2SpinnerSize.medium`: Sets the spinner size.
-- `Widget? label`: Names the operation while it is running.
-- `bool below = true`: Places the label beside or below the spinner.
+- `Fluent2SpinnerSize size = Fluent2SpinnerSize.medium`: Fluent's `size`: how large it turns.
+- `Widget? label`: The text next to the ring; when null, a screen reader says "Loading" in the app's language.
+- `bool below = true`: Whether the label is below the ring; false puts it after the ring.
 - `bool inverted = false`: Whether it is on the brand colour, which makes it light.
-- `double? value`: Sets determinate progress when a fraction is known.
+- `double? value`: How far it is, from 0 to 1; null lets it turn.
 
 ## Its pieces
 

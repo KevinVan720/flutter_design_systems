@@ -14,12 +14,12 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showMinimalSheet<T>(context, …)` gives `Future<T?>`: Opens a `MinimalSheet` at the `side` of the screen, over the app.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `Widget? title`: Heading at the top of the panel.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
 - `Widget? subtitle`
-- `MinimalSide side = MinimalSide.end`: Chooses the reading start or end edge.
-- `double width = 380`: Requested width of the open panel.
+- `MinimalSide side = MinimalSide.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 380`: The width of the sheet.
 - `MinimalSheetAction? leading`
 - `MinimalSheetAction? trailing`
 

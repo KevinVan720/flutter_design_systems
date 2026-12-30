@@ -14,10 +14,10 @@ A meter shows how much of a limited amount is in use.
 `Fluent2Spinner(…)`
 
 - `Fluent2SpinnerSize size = Fluent2SpinnerSize.medium`: Fluent's `size`: how large it turns.
-- `Widget? label`: Names the quantity being measured.
-- `bool below = true`: Places the label beside or below the ring.
+- `Widget? label`: The text next to the ring; when null, a screen reader says "Loading" in the app's language.
+- `bool below = true`: Whether the label is below the ring; false puts it after the ring.
 - `bool inverted = false`: Whether it is on the brand colour, which makes it light.
-- `double? value`: The current value, as a fraction of the maximum.
+- `double? value`: How far it is, from 0 to 1; null lets it turn.
 
 ## Its pieces
 

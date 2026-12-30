@@ -14,14 +14,14 @@ A time picker takes a time of day.
 `StreamlineTimePicker(…)`
 
 - `required StreamlineTimeOfDay? value`: The chosen time.
-- `required ValueChanged<StreamlineTimeOfDay>? onChanged`: Called with the time chosen; null turns it off.
-- `String? label`: The words above the window.
+- `required ValueChanged<StreamlineTimeOfDay>? onChanged`: Called with the chosen time; null disables the field.
+- `String? label`: The label above it.
 - `String? hintText`: Shown while no time is chosen.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `int minuteStep = 1`: The minutes between two rows of the minutes' drum; it divides 60.
-- `bool? alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `FocusNode? focusNode`: The focus node.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `int minuteStep = 1`: The steps of the minutes, a number that divides 60.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`StreamlineTimeField`](rows-and-forms.md).
 

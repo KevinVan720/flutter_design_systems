@@ -8,7 +8,6 @@
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:ui_core/ui_core.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';

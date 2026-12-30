@@ -1,10 +1,10 @@
 {
   "widget": "LacquerSparkline",
-  "parameters": {
-    "values": "The values, in order.",
-    "semanticLabel": "What a screen reader calls it.",
-    "width": "Its width; null: as wide as it may.",
-    "height": "Its height.",
-    "formatValue": "The last value as text; null: the reader's number."
-  }
+  "parameters": [
+    "values",
+    "semanticLabel",
+    "width",
+    "height",
+    "formatValue"
+  ]
 }

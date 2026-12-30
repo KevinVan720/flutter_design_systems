@@ -13,9 +13,9 @@ A divider is a line between two parts of a page.
 
 `HologramDivider(…)`
 
-- `double space = 16`: The room it takes across its rule.
-- `double indent = 0`: How far in from the start it begins.
-- `double endIndent = 0`: How far in from the end it stops.
+- `double space = 16`: The space it takes, with the line in the middle.
+- `double indent = 0`: The space before the line at the start, or at the top of a vertical one.
+- `double endIndent = 0`: The space after the line at the end, or at the bottom of a vertical one.
 
 `HologramDivider.vertical(…)`: A line down.
 

@@ -13,11 +13,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `Fluent2SwipeActions(…)`
 
-- `required Widget child`: Supplies the content inside the component.
-- `List<Fluent2SwipeAction> leading = const []`: The acts a drag toward the end shows, the first nearest the edge.
-- `List<Fluent2SwipeAction> trailing = const []`: The acts a drag toward the start shows, the first nearest the edge.
-- `bool fullSwipe = false`: Whether a drag past 60% of the row does its edge's first act.
-- `bool initiallyOpen = false`: Starts the row with its actions revealed.
+- `required Widget child`: The row.
+- `List<Fluent2SwipeAction> leading = const []`: The buttons at the start, the one at the edge first.
+- `List<Fluent2SwipeAction> trailing = const []`: The buttons at the end, the one at the edge first.
+- `bool fullSwipe = false`: Whether a long swipe, over 60% of the row, calls the button at the edge right away.
+- `bool initiallyOpen = false`: Whether the buttons show at first, to hint that the row can be swiped.
 
 ## Its pieces
 

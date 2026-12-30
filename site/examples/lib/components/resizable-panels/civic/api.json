@@ -1,12 +1,12 @@
 {
   "widget": "CivicSplitView",
-  "parameters": {
-    "first": "The pane at the start.",
-    "second": "The pane at the end.",
-    "initialFraction": "The share of the width the first pane starts with.",
-    "minFirst": "The first pane’s least width.",
-    "minSecond": "The second pane’s least width.",
-    "semanticLabel": "Names the divider for a screen reader."
-  },
+  "parameters": [
+    "first",
+    "second",
+    "initialFraction",
+    "minFirst",
+    "minSecond",
+    "semanticLabel"
+  ],
   "keyboardNote": "Tab reaches the divider; the left and right arrows move it. On a phone the panes show one at a time, with a back link to the first."
 }

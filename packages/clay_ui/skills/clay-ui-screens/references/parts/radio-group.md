@@ -14,13 +14,13 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `ClayRadio<T>(…)`
 
-- `required T value`: The value this radio represents.
-- `T? groupValue`: The group's choice, outside a RadioGroup; this radio is chosen when it equals value.
-- `ValueChanged<T>? onChanged`: Called with value when chosen, outside a RadioGroup; inside one, the group hears it.
+- `required T value`: Its value.
+- `T? groupValue`: The chosen value of the group; the button is on when it equals `value`.
+- `ValueChanged<T>? onChanged`: Called with `value` when it is chosen.
 - `bool? enabled`: Whether it can be chosen; null allows it if there is an `onChanged` or a `RadioGroup`.
-- `String? semanticLabel`: What a screen reader calls it, when no label beside it says.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String? semanticLabel`: The name for a screen reader, if no text beside it says it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a delivery method
 

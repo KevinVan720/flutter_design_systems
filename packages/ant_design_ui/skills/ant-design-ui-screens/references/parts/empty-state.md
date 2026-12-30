@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `AntEmpty(…)`
 
-- `Widget? description`: The line under the picture; the localized "No results" when null.
-- `AntEmptyImage image = AntEmptyImage.standard`: Which picture stands there.
-- `Widget? picture`: A picture of the app's own, in place of `image`.
-- `Widget? child`: What to do about it, under the words: a button.
+- `Widget? description`: The text below the picture; "No results" in the app's language when null.
+- `AntEmptyImage image = AntEmptyImage.standard`: Which picture is shown.
+- `Widget? picture`: A picture of your own, instead of `image`.
+- `Widget? child`: A widget below the text, such as a button.
 
 ## Its pieces
 

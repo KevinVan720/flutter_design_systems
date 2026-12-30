@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `CyberdeckArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the text it starts with appears word by word too, as for the next paragraph of the same text.
 - `TextStyle? textStyle`: The style of the text, over the `DefaultTextStyle`.
 
 `CyberdeckArrivingText.rich(…)`: The text `span` so far, with styles, links or widgets in it. Also takes `InlineSpan span`. Without `text`.

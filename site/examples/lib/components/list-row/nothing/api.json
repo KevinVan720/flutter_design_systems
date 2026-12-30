@@ -1,17 +1,17 @@
 {
   "widget": "NothingListTile",
-  "parameters": {
-    "title": "The first line of the row.",
-    "subtitle": "A second line in a softer grey.",
-    "leading": "An icon or avatar before the text.",
-    "trailing": "A value, icon or control at the end of the row.",
-    "onTap": "Called when the row is tapped. Without it the row is not a button.",
-    "selected": "Whether this is the chosen row.",
-    "enabled": "Whether the row can be used.",
-    "onLongPress": "Called when the row is held down.",
-    "value": "With `NothingListTile.toggle`: whether its switch is on.",
-    "onChanged": "With `NothingListTile.toggle`: called with the new value of the switch.",
-    "isMain": "With `NothingListTile.toggle`: whether it is the main switch of a page. The row is then a card in a colour of its own."
-  },
+  "parameters": [
+    "title",
+    "subtitle",
+    "leading",
+    "trailing",
+    "onTap",
+    "selected",
+    "enabled",
+    "onLongPress",
+    "value",
+    "onChanged",
+    "isMain"
+  ],
   "keyboardNote": "`NothingListTile.toggle` is a row with a switch. Give it `onTap` as well and a thin line stands between the two: the words open the page, the switch only switches."
 }

@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `StudioSelect<T>(…)`
 
-- `required List<StudioSelectItem<T>> items`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<StudioSelectItem<T>> items`: The options, in order.
+- `required T? value`: The value of the chosen option; null when none is.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
@@ -25,7 +25,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? hint`: A widget in place of `hintText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds an option in place of its label, in the list and in the field.
 
 ## Its pieces

@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `ExpressiveDatePicker(…)`
 
-- `DateTime? selected`: Selected due date.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? selected`: The chosen day, or null.
+- `ValueChanged<DateTime>? onChanged`: Called with the day the user chose; null disables it.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
 - `int? firstYear`: The first year; 1900 when null.
 - `int? lastYear`: The last year; 2100 when null.

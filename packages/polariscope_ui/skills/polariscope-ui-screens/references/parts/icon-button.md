@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `PolariscopeIconButton(…)`
 
-- `required Widget icon`: The glyph: usually a `PolariscopeIcon`.
-- `required String semanticLabel`: What the key does, for a screen reader.
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `bool? selected`: Whether a toggle is on: its face is printed. Null when it is no toggle.
-- `bool small = false`: The compact size.
-- `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool? selected`: Whether a button that switches something is on; null when it isn't one.
+- `bool small = false`: Whether it is 32 across in place of 40.
+- `bool flat = false`: Whether it has no edge, such as in a toolbar.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

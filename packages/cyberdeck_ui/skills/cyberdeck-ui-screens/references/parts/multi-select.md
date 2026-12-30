@@ -14,13 +14,13 @@ A multi-select is a field that holds several answers from a list.
 
 `CyberdeckTagInput<T>(…)`
 
-- `required List<T> values`: Selected tag values.
-- `required ValueChanged<List<T>> onChanged`: Called when tags are added or removed.
-- `Iterable<T> options = const []`: Available autocomplete suggestions.
-- `String Function(T) displayStringForOption = RawAutocomplete.defaultStringForOption`: Formats a tag as text.
-- `T? Function(String)? onCreate`: Optional factory for creating new tags from typed text.
-- `String? labelText`: Optional field label.
-- `String? hintText`: Placeholder text.
+- `required List<T> values`: The chosen values.
+- `required ValueChanged<List<T>> onChanged`: Called with the values when one is added or removed.
+- `Iterable<T> options = const []`: The options it suggests.
+- `String Function(T) displayStringForOption = RawAutocomplete.defaultStringForOption`: The text of a value.
+- `T? Function(String)? onCreate`: Makes a new value from a typed text; null: only `options` can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.

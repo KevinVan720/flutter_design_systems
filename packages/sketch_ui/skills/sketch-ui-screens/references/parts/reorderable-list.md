@@ -15,10 +15,10 @@ A reorderable list lets people put its rows in their own order.
 `SketchReorderableList<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Called with an item's old place and its new one.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row.
-- `required String Function(T) labelOf`: An item's name, for a screen reader.
-- `bool shrinkWrap = true`: Whether the list sizes itself to its rows.
+- `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the row of an item.
+- `required String Function(T) labelOf`: The name of an item, for a screen reader.
+- `bool shrinkWrap = true`: Whether the list is only as high as its rows.
 
 Used with it: [`SketchListTile`](list-row.md).
 

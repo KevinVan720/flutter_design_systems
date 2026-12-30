@@ -14,10 +14,10 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `ExpressiveToggleGroup<T>(…)`
 
-- `required List<ExpressiveButtonSegment<T>> segments`: List and Grid, in reading order.
-- `required T? value`: Current layout.
-- `required ValueChanged<T>? onChanged`: Receives the new selection.
-- `String? label`: Names the group.
+- `required List<ExpressiveButtonSegment<T>> segments`: The options, in order.
+- `required T? value`: The selected value.
+- `required ValueChanged<T>? onChanged`: Called with the new value.
+- `String? label`: The name for a screen reader.
 - `ExpressiveToggleButtonKind kind = ExpressiveToggleButtonKind.filled`: The kind of its buttons.
 - `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size.
 - `bool showLabels = true`: Whether to show the labels.

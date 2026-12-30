@@ -1,7 +1,7 @@
 {
   "widget": "CivicSpinner",
-  "parameters": {
-    "label": "Says what is happening, beside the spinner and to a screen reader.",
-    "size": "The spinner’s width and height."
-  }
+  "parameters": [
+    "label",
+    "size"
+  ]
 }

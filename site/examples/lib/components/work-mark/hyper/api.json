@@ -1,10 +1,10 @@
 {
   "widget": "HyperWorkMark",
-  "parameters": {
-    "state": "Waiting, working, needs you, paused, done or failed.",
-    "size": "The width and height of the mark.",
-    "semanticLabel": "What a screen reader says instead of the state.",
-    "style": "The feel for this mark: `accent` colours it when the work is done."
-  },
+  "parameters": [
+    "state",
+    "size",
+    "semanticLabel",
+    "style"
+  ],
   "keyboardNote": "Only the working mark moves. The others are told apart by their shape."
 }

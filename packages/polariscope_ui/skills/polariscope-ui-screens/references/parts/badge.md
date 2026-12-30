@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `PolariscopeBadge(…)`
 
-- `String? label`: The count or word; null shows a dot.
-- `Widget? child`: What the badge sits on, at its top end corner.
-- `PolariscopeTone tone = PolariscopeTone.danger`: The ink: danger by default, or neutral, info, success or warning.
-- `String? semanticLabel`: What the badge says to a screen reader.
+- `String? label`: The text, such as a count; null shows a dot.
+- `Widget? child`: What it is on; null shows the badge alone.
+- `PolariscopeTone tone = PolariscopeTone.danger`: What it means, which gives it its colour.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Its pieces
 

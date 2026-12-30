@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `StudioSplitKey(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<StudioMenuItem> actions`: Supplies the alternate save action.
+- `required Widget label`: The label of the first button.
+- `required VoidCallback? onPressed`: Called when the first button is pressed; null disables it.
+- `required List<StudioMenuItem> actions`: The actions in the menu.
 - `bool lit = false`: Whether both look as the main button does.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The name of the narrow button for a screen reader; null says "More options" in the user's language.
 
 ## Its pieces
 

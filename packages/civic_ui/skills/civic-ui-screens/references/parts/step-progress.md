@@ -14,9 +14,9 @@ Step progress shows the steps of a task and which one people are at.
 
 `CivicStepIndicator(…)`
 
-- `required List<String> steps`: The steps’ names, in order.
-- `required int currentStep`: The step the reader is on, from 0.
-- `String Function(int, int)? countLabel`: Says where the reader is; null says “Step 2 of 3”.
+- `required List<String> steps`: The names of the steps, in order.
+- `required int currentStep`: The index of the current step.
+- `String Function(int, int)? countLabel`: Writes the number of the step, which starts at 1, and the number of steps; `CivicLocalizations.stepOf` when null.
 
 Used with it: [`CivicButton`](button.md).
 

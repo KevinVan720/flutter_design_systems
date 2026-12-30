@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `GlossProgressBar(…)`
 
-- `double? value`: Completed files divided by the total.
-- `String? semanticLabel`: Names the task the bar measures.
-- `double height = 12`: Sets the height of the progress track.
+- `double? value`: The progress, 0 to 1; null when it isn't known.
+- `String? semanticLabel`: The name for a screen reader.
+- `double height = 12`: Its height.
 
 Used with it: [`GlossButton`](button.md).
 

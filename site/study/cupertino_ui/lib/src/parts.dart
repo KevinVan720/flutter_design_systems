@@ -1631,21 +1631,20 @@ class _Days extends StatelessWidget {
                 for (final (i, name) in names.indexed)
                   Expanded(
                     child: ExcludeSemantics(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          name,
-                          style: context
-                              .type(
-                                13,
-                                i == lit ? FontWeight.w600 : FontWeight.w400,
-                              )
-                              .copyWith(
-                                color: i == lit
-                                    ? context.accentInk
-                                    : context.quiet,
-                              ),
-                        ),
+                      child: StintTitle(
+                        name,
+                        among: names,
+                        alignment: Alignment.center,
+                        style: context
+                            .type(
+                              13,
+                              i == lit ? FontWeight.w600 : FontWeight.w400,
+                            )
+                            .copyWith(
+                              color: i == lit
+                                  ? context.accentInk
+                                  : context.quiet,
+                            ),
                       ),
                     ),
                   ),

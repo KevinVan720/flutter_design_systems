@@ -13,9 +13,9 @@ A count badge shows a small number beside a name or a symbol.
 
 `CyberdeckBadge(…)`
 
-- `int? count`: Numeric count to display.
-- `Widget? label`: Optional custom short text overriding `count`.
-- `CyberdeckTagTone tone = CyberdeckTagTone.fill`: Semantic color tone.
+- `int? count`: The number.
+- `Widget? label`: What is shown in place of `count`.
+- `CyberdeckTagTone tone = CyberdeckTagTone.fill`: What it means; it decides the colour.
 
 ## Its pieces
 

@@ -13,8 +13,8 @@ A text field takes an answer of a few words on one line.
 `TermTextField(…)`
 
 - `TextEditingController? controller`: The text controller; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Visible name of the editable field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
@@ -23,13 +23,13 @@ A text field takes an answer of a few words on one line.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `Widget? prompt`: What is before the text, such as a "$" or an icon.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `VoidCallback? onEditingComplete`: Called when Enter is pressed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool autocorrect = true`: Whether the device corrects the spelling.
 - `TextInputType? keyboardType`: The kind of keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button.
@@ -41,7 +41,7 @@ A text field takes an answer of a few words on one line.
 - `String? prefixText`: A fixed text before what is typed, such as "https://".
 - `String? suffixText`: A fixed text after what is typed, such as "MB".
 - `Widget? suffix`: A button at the end, such as one to clear the text.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 - `bool framed = true`: Whether it draws its frame.
 
 `TermTextField.inline(…)`: A field on one line, with the label before it. Also takes `int? labelCols`. Without `lines`, `maxLines`, `framed`.

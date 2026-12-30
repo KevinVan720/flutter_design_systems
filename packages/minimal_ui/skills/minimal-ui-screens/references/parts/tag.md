@@ -14,10 +14,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `MinimalTag(label, …)`
 
-- `Widget label`: What it says.
-- `MinimalTone tone = MinimalTone.neutral`: Its tint, a MinimalTone: neutral, primary, success, warning, destructive.
-- `Widget? icon`: A 12 px icon before the label, in the tone's colour.
-- `MinimalTone? dot`: Sets the tone of the dot beside the label.
+- `Widget label`: The label.
+- `MinimalTone tone = MinimalTone.neutral`: What it means, which gives it its colour.
+- `Widget? icon`: An icon before the label.
+- `MinimalTone? dot`: The colour of a dot before the label; the tag itself is then grey, and `tone` and `icon` are ignored.
 
 ## Its pieces
 

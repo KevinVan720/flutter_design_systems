@@ -1,7 +1,7 @@
 {
   "widget": "CivicKbd",
-  "parameters": {
-    "label": "The key’s name, as it is printed on the key.",
-    "semanticLabel": "Says the key for a screen reader where its print says less (“Escape” for Esc)."
-  }
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
 }

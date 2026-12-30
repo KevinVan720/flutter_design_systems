@@ -8,12 +8,12 @@ A file upload takes a file from someone’s device.
 
 `PixelFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens the app's file chooser; null turns the box off.
-- `required Widget buttonLabel`: The box's words: what the app's chooser does.
-- `List<String> files = const []`: The files chosen, by name, each in a well under the box.
-- `ValueChanged<int>? onRemoved`: Called with the index of a file to take away; null shows no keys.
-- `String? labelText`: The words over it.
-- `Widget? message`: What to attach, and how big, over the box.
+- `required VoidCallback? onPressed`: Called when pressed, to open a file chooser; null disables it.
+- `required Widget buttonLabel`: The label of the button.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemoved`: Called with the index of the file to remove; null leaves the buttons out.
+- `String? labelText`: The label.
+- `Widget? message`: A text above the box, such as what to attach and how large it can be.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool dragging = false`: Whether a dragged file is over it.

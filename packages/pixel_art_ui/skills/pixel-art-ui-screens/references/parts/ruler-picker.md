@@ -13,14 +13,14 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `PixelRulerPicker(…)`
 
-- `required double value`: The weight: 68.
-- `required ValueChanged<double>? onChanged`: Called as the scale moves, with each step it reaches; null turns it off.
+- `required double value`: The value, between `min` and `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `double min = 0`: The least value.
 - `double max = 100`: The largest value.
-- `double step = 1`: The step between ticks: 1 kg.
-- `int majorEvery = 10`: How many steps between numbered ticks: 10.
-- `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale and under its numbered ticks: '68 kg'.
-- `String? semanticLabel`: Its name, for a screen reader: Weight.
+- `double step = 1`: How much one step changes the value.
+- `int majorEvery = 10`: How many steps are between two long marks.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes a value, such as "62.5 kg", also for a screen reader; the number when null.
+- `String? semanticLabel`: The name for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 

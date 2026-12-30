@@ -14,14 +14,14 @@ A slider sets a value by moving a handle along a track.
 
 `OneSlider(…)`
 
-- `required double value`: The current value.
-- `required ValueChanged<double>? onChanged`: Called with the new value as the knob moves. Null disables the slider.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `int? divisions`: The number of steps. Null allows any value.
+- `int? divisions`: How many steps it has; null for none.
 - `double? warnFrom`: The value from which the bar is red; null for none.
-- `String? label`: The value as text. It shows above the knob while you drag, and a screen reader reads it.
-- `String? semanticLabel`: The name of the slider, for a screen reader.
+- `String? label`: The text above the knob while it moves, such as the value.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader reads for a value; null reads it in percent.
 - `ValueChanged<double>? onChangeStart`: Called with the value when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a drag ends.

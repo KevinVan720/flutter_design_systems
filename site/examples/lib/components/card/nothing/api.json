@@ -1,9 +1,8 @@
 {
   "widget": "NothingCard",
-  "parameters": {
-    "child": "The content of the card.",
-    "onTap": "Called when the card is tapped. Without it the card is not a button.",
-    "running": "Whether the card shows something in progress, such as a running timer."
-  },
+  "parameters": [
+    "child",
+    "onTap"
+  ],
   "keyboardNote": "A card with `onTap` shrinks a little while it is pressed."
 }

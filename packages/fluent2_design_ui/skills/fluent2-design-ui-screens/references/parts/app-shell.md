@@ -14,12 +14,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `Fluent2AppShell(…)`
 
-- `required List<Fluent2NavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
+- `required List<Fluent2NavItem> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination, also when it is the current one.
 - `required Widget body`: The page; null with `branches`.
 - `Fluent2ShellAction? action`: The app's main action, available on every destination.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `Widget? header`: Shown at the top of the pane, such as the app's name.
 - `double sidebarWidth = defaultSidebarWidth`: The width of the pane.
 
 `Fluent2AppShell.branches(…)`: A shell where each destination has its own navigator and starts on its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.

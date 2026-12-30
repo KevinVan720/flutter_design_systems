@@ -1,13 +1,13 @@
 {
   "widget": "AntList",
-  "parameters": {
-    "children": "The rows, usually `AntListItem`s.",
-    "header": "What stands over them.",
-    "footer": "What stands under them.",
-    "bordered": "Whether a line is round them on a computer.",
-    "inset": "Whether they stand on a card of their own on a phone.",
-    "split": "Whether a line is between two rows.",
-    "size": "How much room the rows leave on a computer.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "children",
+    "header",
+    "footer",
+    "bordered",
+    "inset",
+    "split",
+    "size",
+    "semanticLabel"
+  ]
 }

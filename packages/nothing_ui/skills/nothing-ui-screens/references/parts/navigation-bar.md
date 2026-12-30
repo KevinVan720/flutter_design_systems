@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `NothingNavigationBar(…)`
 
-- `required List<NothingDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
+- `required List<NothingDestination> destinations`: The destinations, three to five of them.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
 
 Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-pictures.md).
 

@@ -14,14 +14,14 @@ Resizable panels are two panes with an edge between them that people can move.
 `AntSplitter(…)`
 
 - `required Widget first`: The pane before the line.
-- `required Widget second`: The pane after it.
-- `Axis axis = Axis.horizontal`: Beside one another, or one over the other.
-- `double? fraction`: How much of the room the first has, from 0 to 1; its own state when null.
-- `double initialFraction = 0.5`: How much it has at first, where `fraction` is null.
-- `ValueChanged<double>? onChanged`: Called with the first pane's share while the line is dragged.
-- `double minFirst = 0`: The least width or height of the first.
-- `double minSecond = 0`: The least width or height of the second.
-- `String? semanticLabel`: What a screen reader calls the line.
+- `required Widget second`: The pane after the line.
+- `Axis axis = Axis.horizontal`: Whether the panes are beside each other or one above the other.
+- `double? fraction`: The share of the first pane, from 0 to 1.
+- `double initialFraction = 0.5`: The share of the first pane at the start, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the new share of the first pane while the line is dragged.
+- `double minFirst = 0`: The smallest width or height of the first pane.
+- `double minSecond = 0`: The smallest width or height of the second pane.
+- `String? semanticLabel`: The name of the line for a screen reader.
 
 ## Resize the panes
 

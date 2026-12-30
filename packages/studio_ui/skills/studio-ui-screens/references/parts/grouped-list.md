@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `StudioListGroup(…)`
 
-- `required List<Widget> children`: The rows, usually StudioListTiles.
-- `Widget? header`: Its name, above it.
-- `Widget? footer`: A note under it.
-- `double dividerIndent = StudioSpacing.regular`: Sets where dividers begin inside the group.
+- `required List<Widget> children`: The rows, usually `StudioListTile`s.
+- `Widget? header`: A heading above the group.
+- `Widget? footer`: A note below the group.
+- `double dividerIndent = StudioSpacing.regular`: How far the lines between the rows stand from the start, so that they begin where the text does.
 
 Used with it: [`StudioListTile`](list-row.md).
 

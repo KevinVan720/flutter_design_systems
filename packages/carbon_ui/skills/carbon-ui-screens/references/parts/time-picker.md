@@ -13,16 +13,16 @@ A time picker takes a time of day.
 
 `CarbonTimeField(…)`
 
-- `required CarbonTime? value`: The time; null is empty.
-- `required ValueChanged<CarbonTime?>? onChanged`: Called with the new time; null turns it off.
+- `required CarbonTime? value`: The time; null while the field is empty.
+- `required ValueChanged<CarbonTime?>? onChanged`: Called with the new time; null disables it.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `bool? alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 ## Set a reminder time
 

@@ -13,12 +13,12 @@ A switch turns one setting on or off, at once.
 
 `FrostedSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `required String semanticLabel`: Names the setting in both states.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `required String semanticLabel`: Its name for a screen reader.
 - `bool readOnly = false`: Whether it only shows its value.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Set reminders
 

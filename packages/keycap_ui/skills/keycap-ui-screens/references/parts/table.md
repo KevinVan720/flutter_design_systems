@@ -14,8 +14,8 @@ A table sets the same facts of several items side by side.
 
 `KeycapTable(…)`
 
-- `required List<KeycapTableColumn> columns`: The columns.
-- `required List<List<Widget>> rows`: The rows, a string per column.
+- `required List<KeycapTableColumn> columns`: The columns, in order.
+- `required List<List<Widget>> rows`: The rows, each with a widget for every column.
 
 ## Its pieces
 

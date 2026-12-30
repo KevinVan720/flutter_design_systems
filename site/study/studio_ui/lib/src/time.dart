@@ -188,6 +188,7 @@ class _WeekTape extends StatelessWidget {
                                         children: [
                                           StintTitle(
                                             name,
+                                            among: names,
                                             style: caption.copyWith(
                                               color:
                                                   addDays(week, i) == studyToday

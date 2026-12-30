@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `OneSplitView(…)`
 
-- `required Widget first`: The first pane, at the start or at the top.
-- `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: Whether the panes are side by side or one above the other.
-- `double? fraction`: The first pane's share of the space, when your code keeps it.
-- `double initialFraction = 0.5`: The first pane's share at the beginning.
-- `ValueChanged<double>? onChanged`: Called with the first pane's new share as the divider moves.
-- `double minFirst = 0`: The smallest size of the first pane, in logical pixels.
-- `double minSecond = 0`: The smallest size of the second pane, in logical pixels.
-- `String? semanticLabel`: The name of the divider, for a screen reader.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The other pane.
+- `Axis axis = Axis.horizontal`: Whether the panes are beside each other or below each other.
+- `double? fraction`: The share of the first pane, from 0 to 1; null lets it keep its own state.
+- `double initialFraction = 0.5`: The share of the first pane at first, if you don't give `fraction`.
+- `ValueChanged<double>? onChanged`: Called with the new share.
+- `double minFirst = 0`: The smallest size of the first pane.
+- `double minSecond = 0`: The smallest size of the second pane.
+- `String? semanticLabel`: The name of the line for a screen reader.
 
 ## Resize the panes
 

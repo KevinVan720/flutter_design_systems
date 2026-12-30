@@ -13,12 +13,12 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `MinimalSparkline(data, …)`
 
-- `List<double> data`: Values in chronological order.
-- `double? height`: Sets the height of the small plot.
+- `List<double> data`: The values, oldest first.
+- `double? height`: Its height; null uses the style's size, or 40.
 - `Color? color`: Its colour; null uses the style's `foregroundColor`, or the text colour.
-- `bool area = true`: Fills the area below the line.
+- `bool area = true`: Whether the area under the line has a light tint.
 - `bool endDot = true`: Whether the last value has a dot.
-- `String? semanticLabel`: Names the series.
+- `String? semanticLabel`: The name for a screen reader; null hides it from one.
 
 Used with it: [`MinimalButton`](button.md).
 

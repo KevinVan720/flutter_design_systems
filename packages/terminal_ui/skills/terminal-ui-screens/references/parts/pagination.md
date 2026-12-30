@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `TermPagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pageCount`: Total number of result pages.
-- `required ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int page`: The open page, from 1.
+- `required int pageCount`: How many pages there are.
+- `required ValueChanged<int>? onChanged`: Called with the page that is chosen; null disables it.
 
 ## Browse result pages
 

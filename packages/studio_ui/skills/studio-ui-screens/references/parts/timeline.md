@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `StudioTimeline(…)`
 
-- `required List<StudioTimelineEntry> entries`: The events, first to last.
+- `required List<StudioTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

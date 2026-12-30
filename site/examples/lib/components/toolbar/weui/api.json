@@ -1,11 +1,11 @@
 {
   "widget": "WeToolbar",
-  "parameters": {
-    "children": "The tools.",
-    "semanticLabel": "The bar's name for a screen reader.",
-    "direction": "Along the page, or down it.",
-    "overflowBuilder": "Builds what holds the tools that have left the row, given their places in `children`.",
-    "framed": "Whether it stands on a block of its own, or on the page."
-  },
+  "parameters": [
+    "children",
+    "semanticLabel",
+    "direction",
+    "overflowBuilder",
+    "framed"
+  ],
   "keyboardNote": "It is one stop for Tab; the arrow keys move from tool to tool."
 }

@@ -1,12 +1,12 @@
 {
   "widget": "showHyperSideSheet",
-  "parameters": {
-    "context": "A context inside the app, below its navigator.",
-    "builder": "Builds the content of the sheet.",
-    "title": "The heading, with a close button beside it.",
-    "edge": "The side the sheet slides in from. By default the right, or the left in a right-to-left language.",
-    "width": "The width of the sheet.",
-    "actions": "Buttons at the bottom of the sheet.",
-    "style": "The feel for this sheet: `corners` is how round it is, and `lift` how strong its shadow is."
-  }
+  "parameters": [
+    "context",
+    "builder",
+    "title",
+    "edge",
+    "width",
+    "actions",
+    "style"
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "widget": "showTermActionSheet",
-  "parameters": {
-    "title": "Heading above the commands.",
-    "actions": "Commands with typed return values.",
-    "cancelLabel": "The label on the dismissal action."
-  }
+  "parameters": [
+    "title",
+    "actions",
+    "cancelLabel"
+  ]
 }

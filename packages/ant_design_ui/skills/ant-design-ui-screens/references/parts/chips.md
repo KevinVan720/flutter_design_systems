@@ -15,12 +15,12 @@ Chips are small labels that each turn a filter on or off.
 `AntCheckableTag(…)`
 
 - `required bool checked`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Called with whether it is on; null turns it off for good.
-- `Widget? icon`: An icon before the word.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? icon`: An icon before the text.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? semanticLabel`: What a screen reader says in place of the word.
+- `String? semanticLabel`: The name for a screen reader, instead of the text.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `required Widget child`: The word.
+- `required Widget child`: The text.
 
 ## Filter saved items
 

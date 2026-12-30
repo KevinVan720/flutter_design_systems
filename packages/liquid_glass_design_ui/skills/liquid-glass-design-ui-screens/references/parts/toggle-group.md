@@ -15,13 +15,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 `GlassToggleGroup<T>(…)`
 
 - `required Set<T> values`: The ones that are on, keys of `children`.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the ones that are on after a press. Any number can be on; to keep one on, take the one that was added.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the ones that are on after a finger, a key or a screen reader turns one on or off.
 - `required Map<T, Widget> children`: What there is to turn on, in this order, and how it looks: a word or a small icon.
-- `Map<T, String>? semanticLabels`: What a screen reader calls each, where its child shows no words that say it.
-- `Color? color`: What one that is on lies on; the accent when null.
+- `Map<T, String>? semanticLabels`: What a screen reader calls each, where its child shows no words that say it (an icon, a letter in bold); the child's words when null.
+- `Color? color`: The colour behind those that are on; the accent colour when null.
 - `Color? trackColor`: The trough; a soft grey when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a layout
 

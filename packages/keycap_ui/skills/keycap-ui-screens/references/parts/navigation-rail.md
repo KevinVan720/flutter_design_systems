@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `KeycapNavigationRail(…)`
 
-- `required List<KeycapDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<KeycapDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? action`: A button above the destinations, for the app's main action.
 - `double? maxTextScale = 1.3`: The most the labels grow with the user's text size, as a multiple; null has no limit.
 

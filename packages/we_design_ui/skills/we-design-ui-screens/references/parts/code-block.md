@@ -14,14 +14,14 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `WeCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: What the code is: its language, a file's name.
-- `bool lineNumbers = false`: Whether the lines are numbered.
-- `bool wrap = false`: Whether a long line goes on under itself instead of scrolling.
-- `TextDirection? textDirection`: Which way the lines run; null: from left to right, as code does. Give the reader's direction to words that are no code, such as a changed text.
-- `bool copyable = true`: Whether it offers a copy.
-- `VoidCallback? onCopy`: Told after the code was copied.
-- `String? copyLabel`: The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.
-- `String? copiedLabel`: The copy button's word for a moment after a copy; null: `RawWidgetsLocalizations.copiedLabel`.
+- `String? label`: A title, such as the language or the name of the file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
+- `bool wrap = false`: Whether long lines wrap; when false, they scroll sideways.
+- `TextDirection? textDirection`: The reading direction; left to right when null.
+- `bool copyable = true`: Whether it has a button that copies the code.
+- `VoidCallback? onCopy`: Called after the code was copied.
+- `String? copyLabel`: The label of the button; "Copy" in the app's language when null.
+- `String? copiedLabel`: The label for a moment after copying; "Copied" in the app's language when null.
 
 `WeCodeBlock.lines(…)`: A block with `lines`, such as the changes to a file or lines with colours. Also takes `List<RawCodeLine> lines`. Without `code`.
 

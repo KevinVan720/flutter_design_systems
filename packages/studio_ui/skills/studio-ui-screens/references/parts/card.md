@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `StudioPanel(…)`
 
-- `required Widget child`: What sits on it.
-- `EdgeInsetsGeometry? padding`: Sets the space between the frame and its content.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space round `child`; null is 16 on all sides.
 
 Used with it: [`StudioButton`](button.md).
 

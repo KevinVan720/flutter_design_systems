@@ -14,11 +14,11 @@ A toast says that something is done, and goes away by itself.
 
 `CivicToast.show(context, message, …)` gives `void`: Shows `message` for 6 seconds, or for 10 with a button (`actionLabel`).
 
-- `BuildContext context`
-- `String message`: The confirmation announced after a save.
-- `String? actionLabel`: Text for an optional action.
-- `VoidCallback? onActionPressed`: Handles that action.
-- `Duration? duration`
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onActionPressed`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `StudioToolbar(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
-- `Axis direction = Axis.horizontal`: Along a row, or down a column.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a More control for the controls that do not fit; null: the bank scrolls instead.
+- `required List<Widget> children`: The controls, in order.
+- `String? semanticLabel`: The name for a screen reader, as "Text formatting".
+- `Axis direction = Axis.horizontal`: Whether the controls stand side by side or one above the other.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a control for those that don't fit, as a `StudioMenu`, from the indexes of the hidden `children`.
 
 Used with it: [`StudioButton`](button.md), [`StudioIconButton`](icon-button.md).
 

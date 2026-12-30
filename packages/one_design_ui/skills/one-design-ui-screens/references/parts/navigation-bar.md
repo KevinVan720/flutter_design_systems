@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `OneNavigationBar(…)`
 
-- `required List<OneDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
+- `required List<OneDestination> destinations`: The destinations in their order.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).

@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `OneAppBar(…)`
 
-- `Widget? title`: The title of the page.
-- `Widget? leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
-- `List<Widget> actions = const []`: Buttons at the end of the bar.
-- `bool automaticallyImplyLeading = true`: Whether to show a Back button when there is a page to go back to.
+- `Widget? title`: The title.
+- `Widget? leading`: What is before the title, in place of the back button.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button where one can go back.
 - `bool isOverPage = false`: Whether the page has scrolled below it.
 - `double? maxWidth`: The largest width of the page's content: the title and the buttons are at its sides.
 

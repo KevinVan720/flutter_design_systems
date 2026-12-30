@@ -15,16 +15,16 @@ A checkbox group is one question with several answers, any number of which can b
 `PolariscopeCheckboxGroup<T>(…)`
 
 - `required List<T> options`: The options, in order.
-- `required String Function(T) labelOf`: An option's words.
-- `required Set<T> value`: The options checked.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the options checked after a press; null turns the group off.
-- `bool Function(T)? isEnabled`: Whether an option takes a press.
-- `String? legendText`: The question, above the boxes.
-- `String? helperText`: A line of help under them.
-- `String? errorText`: What is wrong, under them.
-- `bool required = false`: Whether one must be checked (the legend says so to a screen reader).
-- `String? selectAllLabel`: The words of a parent box that checks them all; none when null.
-- `Axis direction = Axis.vertical`: Whether the boxes stand in a column or wrap along a row.
+- `required String Function(T) labelOf`: Returns the label of an option.
+- `required Set<T> value`: The checked options.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables all of them.
+- `bool Function(T)? isEnabled`: Whether an option can be checked; null for all.
+- `String? legendText`: The question above the options.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool required = false`: Whether at least one must be checked.
+- `String? selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
+- `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
 
 Used with it: [`PolariscopeCheckbox`](checkbox.md).
 

@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `WeSegmentedButton<T>(…)`
 
-- `required List<WeSegment<T>> segments`: The choices, in order.
-- `required T? value`: The one chosen; null for none yet.
-- `required ValueChanged<T>? onChanged`: Called with the choice made; null turns it off.
-- `bool expand = false`: Whether it is as wide as its place, and as high as a button of a form.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<WeSegment<T>> segments`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `bool expand = false`: Whether it fills the width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

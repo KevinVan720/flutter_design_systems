@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `SpectrumMenuBar(…)`
 
-- `required List<SpectrumMenuEntry> menus`: The menus. Each is a `SpectrumMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.
-- `String? semanticLabel`: The name of the bar, for a screen reader.
+- `required List<SpectrumMenuEntry> menus`: The menus, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

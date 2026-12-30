@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `RetroDesktopWorkMark(…)`
 
-- `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
+- `required RawWorkState state`: How far the work is.
 - `double size = 16`: Its width and height; it grows with the text.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; null says the state in the app's language, and an empty text says nothing.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopListTile`](list-row.md).
 

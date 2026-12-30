@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `Fluent2DataGrid<R>(…)`
 
-- `required RawDataTableController<R> controller`: The rows, columns, sort, page and selection.
-- `required String Function(R, RawDataColumn<R>) cell`: A cell's text.
-- `String? semanticLabel`: What a screen reader calls it.
-- `bool selectable = true`: Whether rows can be ticked.
-- `ValueChanged<R>? onActivate`: Told a row Enter or a press opens.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
+- `required RawDataTableController<R> controller`: The rows, columns, order, page and selection.
+- `required String Function(R, RawDataColumn<R>) cell`: Returns the text of a cell.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool selectable = true`: Whether rows can be selected, with a checkbox at the start.
+- `ValueChanged<R>? onActivate`: Called when the user opens a row: with Enter, or with a press when `selectable` is false.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows below it when the user opens it; null for a row without more.
 
 ## Sort the stock list
 

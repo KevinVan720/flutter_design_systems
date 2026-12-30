@@ -1,9 +1,9 @@
 {
   "widget": "ClayTag",
-  "parameters": {
-    "label": "Its word.",
-    "tone": "Its tint.",
-    "icon": "An icon before the word.",
-    "style": "This tag's own style, over ClayThemeData.tagStyle."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "icon",
+    "style"
+  ]
 }

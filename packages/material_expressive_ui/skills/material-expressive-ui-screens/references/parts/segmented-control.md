@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `ExpressiveSegmentedButton<T>(…)`
 
-- `required List<ExpressiveButtonSegment<T>> segments`: Available reporting periods in reading order.
-- `required T? value`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<ExpressiveButtonSegment<T>> segments`: The options, in order.
+- `required T? value`: The value of the chosen option; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `ExpressiveToggleButtonKind kind = ExpressiveToggleButtonKind.filled`: The kind of its buttons.
 - `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size.
 - `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.

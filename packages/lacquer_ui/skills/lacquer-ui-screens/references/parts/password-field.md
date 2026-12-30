@@ -13,19 +13,19 @@ A password field hides what is typed into it, and shows it when asked.
 
 `LacquerPasswordField(…)`
 
-- `TextEditingController? controller`: Its text; the field makes its own when null.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `ValueChanged<String>? onChanged`: Called as the password changes.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action key.
-- `FormFieldValidator<String>? validator`: In a `RawForm`: what is wrong with the password, or null.
-- `FormFieldSetter<String>? onSaved`: In a `RawForm`: called with the password when the form saves.
-- `bool enabled = true`: Whether it takes input.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill may offer: a password by default; give `AutofillHints.newPassword` where one is made.
-- `bool hideOnBlur = false`: Whether a shown password hides again when the focus leaves it.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `bool enabled = true`: Whether it can be used.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill can offer: a saved password by default.
+- `bool hideOnBlur = false`: Whether the password is hidden again when the field loses the focus.
 
 ## Check your typing
 

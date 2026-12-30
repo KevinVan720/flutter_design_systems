@@ -14,18 +14,18 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showCivicBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the screen, for a short task such as a filter.
 
-- `required BuildContext context`: Where the sheet is raised from.
-- `required WidgetBuilder builder`: Builds what the sheet holds.
-- `Widget? title`: Names the sheet, as its heading.
-- `List<Widget> actions = const []`: Buttons at the sheet’s foot.
-- `List<double>? snapSizes`: The heights the sheet rests at, as shares of the screen.
-- `double? initialSize`
-- `bool isDismissible = true`: Whether a tap on the scrim closes it.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
+- `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `double? initialSize`: The height the sheet opens at, as a fraction of the screen's height.
+- `bool isDismissible = true`: Whether the user can close the sheet without one of its buttons.
 - `bool enableDrag = true`
 - `bool showClose = true`
 - `bool useRootNavigator = true`
-- `String? semanticLabel`
-- `double? dialogFrom = 600`
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`CivicButton`](button.md).
 

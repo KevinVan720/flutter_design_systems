@@ -14,9 +14,9 @@ A sparkline is a small line without axes that shows where a value is heading.
 `ClaySparkline(…)`
 
 - `required List<double> values`: The values, in order.
-- `required String semanticLabel`: Its name, said first.
-- `double? width`: Its width; null spans its parent.
-- `double height = 40`: Its height.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? width`: The width; null fills the width.
+- `double height = 40`: The height.
 - `String Function(double)? formatValue`: Writes a value for a screen reader; null reads the number in the user's language.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a press does.
 

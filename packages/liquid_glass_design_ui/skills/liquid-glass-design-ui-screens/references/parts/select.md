@@ -19,7 +19,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Called with the option chosen.
 - `String Function(T)? labelOf`: An option's words, on the button and in the menu; its `toString` when null.
 - `String? semanticLabel`: What a screen reader calls it, before the value.
-- `bool glass = false`: Whether the button is glass, as in a toolbar or over a photo; off, as in a page's content, it is accent words on the page.
+- `bool glass = false`: Whether the button is made of glass, as in a toolbar or over a photo.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass for the button, with `glass`.
 - `String? errorText`: What is wrong with the choice, in words under it, or null.
 - `Brightness? brightness`: Light or dark; null follows the platform.

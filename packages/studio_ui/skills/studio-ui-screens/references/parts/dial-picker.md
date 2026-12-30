@@ -14,13 +14,13 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `StudioKnob(…)`
 
-- `required double value`: Where the knob points, 0 to 1: here 10 to 30 °C mapped onto it.
-- `required ValueChanged<double>? onChanged`: Called as a press, a drag or a key turns it.
-- `int? divisions`: The stops it snaps to: 40, half a degree each.
-- `String? semanticLabel`: Its name for a screen reader: Thermostat.
-- `String Function(double)? semanticFormatter`: How a screen reader hears the value: 21.0 °C.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required double value`: The value, from 0 to 1.
+- `required ValueChanged<double>? onChanged`: Called as it turns; null disables it.
+- `int? divisions`: How many steps it has; null turns freely.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatter`: The value as a screen reader says it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

@@ -5,5 +5,14 @@
   "previewHeight": 350,
   "examples": {
     "file-actions": "Choose a file action"
+  },
+  "parameters": {
+    "context": "A context inside the app, below its navigator.",
+    "title": "A title above the actions.",
+    "message": "A text below the title.",
+    "actions": "The actions to choose from.",
+    "cancelLabel": "The label of the cancel button.",
+    "semanticLabel": "The name of the sheet for a screen reader.",
+    "style": "The style of this sheet, over the theme's."
   }
 }

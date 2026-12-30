@@ -1,15 +1,15 @@
 {
   "widget": "SpectrumToggleButtonGroup",
-  "parameters": {
-    "options": "The toggles, in reading order. Each is a `SpectrumToggleOption`.",
-    "selected": "The values that are on.",
-    "onSelectionChanged": "Called with the values that are on after a press. Null disables the group.",
-    "multiSelectionEnabled": "Whether several can be on at once.",
-    "emptySelectionAllowed": "Whether all of them can be off.",
-    "iconsOnly": "Whether to show only the icons. A screen reader still reads the labels.",
-    "justified": "Whether the toggles share the whole width.",
-    "semanticLabel": "The name of the group, for a screen reader.",
-    "density": "Apart, or joined in one row with `SpectrumGroupDensity.compact`.",
-    "emphasized": "Whether a toggle that is on is blue and not black."
-  }
+  "parameters": [
+    "options",
+    "selected",
+    "onSelectionChanged",
+    "multiSelectionEnabled",
+    "emptySelectionAllowed",
+    "iconsOnly",
+    "justified",
+    "semanticLabel",
+    "density",
+    "emphasized"
+  ]
 }

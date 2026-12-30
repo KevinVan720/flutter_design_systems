@@ -13,20 +13,20 @@ A date range picker takes a first and a last day.
 
 `HologramDateRangePicker(…)`
 
-- `required HologramDateRange? value`: The chosen span, a `HologramDateRange`; null shows `hintText`.
-- `required ValueChanged<HologramDateRange?>? onChanged`: Called with the span chosen, or null when it is cleared; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Words shown while no span is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it, in place of `helperText`.
-- `bool required = false`: Whether a span is required: a star after the label, and said.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `bool clearable = false`: Whether a Clear key stands under the calendar while a span is chosen.
-- `FocusNode? focusNode`: Its focus; null: its own.
-- `RawStyle? calendarStyle`: Overrides for the calendar it opens, as `HologramCalendar.style` reads them.
+- `required HologramDateRange? value`: The chosen range; null shows `hintText`.
+- `required ValueChanged<HologramDateRange?>? onChanged`: Called with the chosen range, or with null when it is removed; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool required = false`: Whether it has to be filled in.
+- `DateTime? currentDate`: The day to mark as today; null uses the date of the device.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", beside the calendar or above it.
+- `bool clearable = false`: Whether there is a button below the calendar to remove the range.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `RawStyle? calendarStyle`: The style of the calendar, as `HologramCalendar.style`.
 
 ## Its pieces
 

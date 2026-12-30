@@ -13,11 +13,11 @@ A count badge shows a small number beside a name or a symbol.
 
 `AuroraBadge(…)`
 
-- `String? label`: The number or word to show. Null shows a small dot.
-- `Widget? child`: The widget the badge sits on, at its top corner.
-- `AuroraTone tone = AuroraTone.neutral`: The kind of message: neutral, success, warning or danger.
-- `bool active = false`: Whether something is going on now. An active badge lights up.
-- `String? semanticLabel`: What a screen reader says for the badge.
+- `String? label`: The number, as text; null shows a dot.
+- `Widget? child`: What it is at the corner of; null shows the badge alone.
+- `AuroraTone tone = AuroraTone.neutral`: What it means; it decides the colour.
+- `bool active = false`: Whether it is lit, for something new or something that is running.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 
 ## Its pieces
 

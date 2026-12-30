@@ -16,7 +16,7 @@ A checkbox group is one question with several answers, any number of which can b
 - `required bool? value`: Checked (true), clear (false) or mixed (null, with `tristate`).
 - `required ValueChanged<bool>? onChanged`: Called with the new value when it is tapped: true for a clear or a mixed box, false for a checked one.
 - `bool tristate = false`: Whether `value` may be null, drawn mixed.
-- `Widget? label`: Its words, after the box (before it, right to left).
+- `Widget? label`: The label, after the box.
 - `GlassControlSize size = GlassControlSize.regular`: How large it is drawn.
 - `String? semanticLabel`: What a screen reader calls it; its `label`'s words when null.
 - `FocusNode? focusNode`: The focus node; null creates one.

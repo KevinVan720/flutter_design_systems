@@ -8,12 +8,12 @@ A file upload takes a file from someone’s device.
 
 `ComicFileUpload(…)`
 
-- `required String labelText`: Identifies the attachment field.
+- `required String labelText`: The label above it.
 - `String? hintText`: A quieter text in it, such as "PNG or JPG, up to 10 MB".
-- `List<ComicDroppedFile> files = const []`: Files already selected.
-- `VoidCallback? onChoose`: Opens the browser’s file chooser.
+- `List<ComicDroppedFile> files = const []`: The chosen files.
+- `VoidCallback? onChoose`: Called when the button is pressed, to open your file picker; null disables it.
 - `ValueChanged<Object>? onDrop`: Called with the data of a `Draggable` that is dropped on it; null takes none.
-- `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
+- `ValueChanged<int>? onRemove`: Called with the index of a file when its remove button is pressed; null leaves the buttons out.
 - `String? errorText`: The error text; null when there is no error.
 - `bool dragging = false`: Whether files from outside the app are over it.
 

@@ -1,14 +1,15 @@
 {
   "widget": "GlassNumberField",
   "keyboardNote": "The field is the one Tab stop: Up and Down step it, and Enter takes a number that is typed. The stepper beside it is for a finger or a mouse.",
-  "parameters": {
-    "value": "The number shown; null while the field is empty.",
-    "onChanged": "Called with the number as it is taken: on Enter, when the field is left, or on a step; null when it is emptied.",
-    "label": "What the number is, in front of it.",
-    "min, max": "The least and the greatest number.",
-    "step": "How far a step goes; one by default.",
-    "fractionDigits": "The decimals a typed number keeps.",
-    "width": "How wide the field is, without the stepper; as wide as its widest number when null.",
-    "semanticLabel": "What a screen reader calls it; the label's words when null."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "min",
+    "max",
+    "step",
+    "fractionDigits",
+    "width",
+    "semanticLabel"
+  ]
 }

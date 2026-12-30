@@ -14,13 +14,13 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `NeumorphicScrollArea(…)`
 
-- `ScrollController? controller`: The scroll view's controller.
-- `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: The way it scrolls.
-- `String? semanticLabel`: What a screen reader calls the region.
-- `bool thumbVisibility = false`: Whether the bar always shows.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the region takes focus when it first shows.
+- `ScrollController? controller`: The scroll controller.
+- `required Widget child`: The scrolling widget.
+- `Axis axis = Axis.vertical`: Which way it scrolls.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool thumbVisibility = false`: Whether the scroll bar always shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Browse the stops
 

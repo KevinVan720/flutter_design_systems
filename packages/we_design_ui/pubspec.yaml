@@ -16,9 +16,9 @@ topics:
 screenshots:
   - description: "WeUI on a 402 × 874 phone in light mode: questions from agents on white cards, each with its two answers, and the running timer over the bar."
     path: screenshots/phone_light.webp
-  - description: "WeUI on a 1024 × 768 desktop in light mode: a project's chat in white bubbles on pale grey, beside the list of projects."
+  - description: "WeUI on a 1024 × 768 desktop in light mode: a chat with an agent in white bubbles on pale grey, beside the list of chats."
     path: screenshots/desktop_light.webp
-  - description: "WeUI on a 402 × 874 phone in dark mode: a project's chat, a question with its answers on a card, and the message field at the bottom."
+  - description: "WeUI on a 402 × 874 phone in dark mode: projects on near-black cards, each with a coloured icon, a line for its hours, and its people and agents."
     path: screenshots/phone_dark.webp
   - description: "WeUI on a 1024 × 768 desktop in dark mode: a board of tasks in four columns of near-black cards, and one green button."
     path: screenshots/desktop_dark.webp

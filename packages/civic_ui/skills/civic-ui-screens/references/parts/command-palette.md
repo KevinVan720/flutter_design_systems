@@ -12,10 +12,10 @@ A command palette finds a command by its name and runs it.
 
 `showCivicCommandPalette(…)` gives `Future<void>`: Opens a dialog that finds a page or an action of the app by its name.
 
-- `required BuildContext context`: Where the palette is raised from.
-- `required List<RawCommand> commands`: The pages and actions to find, each with its group and keywords to match.
-- `String? labelText`: Names the search box.
-- `String? hintText`: Shown in the empty search box.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<RawCommand> commands`: The commands to search.
+- `String? labelText`: The label of the search field.
+- `String? hintText`: The hint in the empty search field.
 
 Used with it: [`CivicButton`](button.md).
 

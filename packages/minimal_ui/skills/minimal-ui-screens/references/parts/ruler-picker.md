@@ -13,14 +13,14 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `MinimalRulerPicker(…)`
 
-- `required double value`: The weight: 68.
-- `required ValueChanged<double>? onChanged`: Called as the scale moves, with each step it reaches.
+- `required double value`: The value, from `min` to `max`.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 100`: The highest value.
-- `double step = 1`: The step the scale settles on: 1 kg.
-- `int majorEvery = 10`: How many steps between numbered ticks: 10.
-- `String? label`: Its name, over the scale: Weight.
-- `RawChartValueFormat? valueFormat`: How the value is written: suffix ' kg'.
+- `double step = 1`: The distance between two values.
+- `int majorEvery = 10`: How many steps there are from one long mark to the next.
+- `String? label`: The label above the value, also the name for a screen reader.
+- `RawChartValueFormat? valueFormat`: How the value is written, such as with a unit; null writes only the number.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `ValueChanged<double>? onChangeStart`: Called with the value when a change starts.
 - `ValueChanged<double>? onChangeEnd`: Called with the new value when a change is finished.

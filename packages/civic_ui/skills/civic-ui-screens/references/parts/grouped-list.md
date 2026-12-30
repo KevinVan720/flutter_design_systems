@@ -14,8 +14,8 @@ A grouped list puts rows that belong together under one name.
 `CivicSummaryCard(…)`
 
 - `required Widget title`: The title.
-- `required Widget child`: Supplies the content inside the component.
-- `List<Widget> actions = const []`: Links at the title's end.
+- `required Widget child`: The content, usually a `CivicSummaryList`.
+- `List<Widget> actions = const []`: Links after the title.
 
 ## Its pieces
 

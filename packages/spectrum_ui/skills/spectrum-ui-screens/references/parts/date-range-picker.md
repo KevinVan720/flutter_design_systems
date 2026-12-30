@@ -13,17 +13,17 @@ A date range picker takes a first and a last day.
 
 `SpectrumDateRangePicker(…)`
 
-- `required SpectrumDateRange? value`: The chosen first and last day.
-- `required ValueChanged<SpectrumDateRange>? onChanged`: Called with the chosen range. Null disables the field.
-- `required DateTime firstDate`: The earliest day that can be chosen.
-- `required DateTime lastDate`: The latest day that can be chosen.
-- `DateTime? currentDate`: The day marked as today. Null uses the device's date.
+- `required SpectrumDateRange? value`: The selected dates; null for none.
+- `required ValueChanged<SpectrumDateRange>? onChanged`: Called when both dates are complete; null disables it.
+- `required DateTime firstDate`: The first date that can be chosen.
+- `required DateTime lastDate`: The last date that can be chosen.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `int months = 1`: How many months the calendar shows beside each other.
-- `String? labelText`: The label above the field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
+- `int months = 1`: How many months are side by side in the calendar.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `String? semanticLabel`: The name for a screen reader; `labelText` when null.

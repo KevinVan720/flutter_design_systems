@@ -13,14 +13,14 @@ A range slider sets a lowest and a highest value on one track.
 
 `GlossRangeSlider(…)`
 
-- `required GlossRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<GlossRangeValues>? onChanged`: Receives the updated bounds.
+- `required GlossRangeValues values`: The range.
+- `required ValueChanged<GlossRangeValues>? onChanged`: Called with the new range; null disables it.
 - `double min = 0`: The lowest.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The highest value.
 - `int? divisions`: How many steps it has; null allows any value.
-- `String? startLabel`: Names the lower price.
-- `String? endLabel`: Names the upper price.
-- `String Function(double)? semanticFormatterCallback`: Formats the selected price in dollars.
+- `String? startLabel`: The lower thumb's name for a screen reader.
+- `String? endLabel`: The upper thumb's name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: The value as a screen reader reads it.
 - `GlossStyle? thumbStyle`: The thumbs' style, over `GlossThemeData.sliderThumbStyle`.
 - `GlossStyle? trackStyle`: The track's style, over `GlossThemeData.sliderTrackStyle`.
 

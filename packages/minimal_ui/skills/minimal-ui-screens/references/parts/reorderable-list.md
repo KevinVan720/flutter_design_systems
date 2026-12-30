@@ -14,13 +14,13 @@ A reorderable list lets people put its rows in their own order.
 
 `MinimalReorderableListView<T>(…)`
 
-- `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Moves the item at `from` to `to`, counted after it left.
-- `required String Function(T) labelOf`: What a screen reader calls an item.
-- `required Widget Function(BuildContext, T) itemBuilder`: Paints a row's content, after the grip.
-- `Object Function(T)? keyOf`: Returns a stable identity for each item as its position changes.
-- `bool shrinkWrap = true`: Whether the list is only as tall as its rows (in a page that scrolls).
-- `ScrollController? controller`: Its scroll position, when it scrolls itself.
+- `required List<T> items`: The items, in their order.
+- `required void Function(int, int) onReorder`: Called with the old and the new index of an item.
+- `required String Function(T) labelOf`: The name of an item for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds a row, after its grip.
+- `Object Function(T)? keyOf`: What tells the items apart, such as an id; null uses the item itself.
+- `bool shrinkWrap = true`: Whether it is as tall as its rows, for a page that scrolls.
+- `ScrollController? controller`: The scroll controller, when it scrolls itself.
 
 Used with it: [`MinimalListTile`](list-row.md).
 

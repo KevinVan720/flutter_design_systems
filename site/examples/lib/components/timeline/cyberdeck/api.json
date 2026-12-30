@@ -1,4 +1,7 @@
 {
   "widget": "CyberdeckTimeline",
-  "parameters": {}
+  "parameters": [
+    "items",
+    "style"
+  ]
 }

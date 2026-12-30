@@ -12,8 +12,8 @@ A colour picker takes a colour and shows its hex code.
 
 `TermColorPicker(…)`
 
-- `required RawColorController controller`: Owns the selected colour and notifies listeners when it changes.
-- `int lines = 8`: Height of the colour selection area in text lines.
+- `required RawColorController controller`: The chosen colour.
+- `int lines = 8`: The height of the area, in lines of the grid.
 
 ## Choose a colour
 

@@ -15,8 +15,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 `CarbonMenuBar(…)`
 
 - `required List<CarbonMenuBarMenu> menus`: The menus, in order.
-- `String? semanticLabel`: What a screen reader calls the bar.
-- `CarbonStyle? menuStyle`: Overrides for the menus it opens, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style` reads them.
+- `String? semanticLabel`: The name for a screen reader.
+- `CarbonStyle? menuStyle`: The style of the menus, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style`.
 
 ## Its pieces
 

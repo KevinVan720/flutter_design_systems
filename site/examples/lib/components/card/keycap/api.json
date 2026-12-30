@@ -1,10 +1,10 @@
 {
   "widget": "KeycapCard",
-  "parameters": {
-    "child": "What the card holds.",
-    "onTap": "Called when the card is pressed.",
-    "padding": "The padding round it; defaultPadding when null.",
-    "semanticLabel": "What a screen reader says for a pressable card.",
-    "style": "Overrides, over KeycapThemeData.wellStyle."
-  }
+  "parameters": [
+    "child",
+    "onTap",
+    "padding",
+    "semanticLabel",
+    "style"
+  ]
 }

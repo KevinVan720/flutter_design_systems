@@ -1,7 +1,7 @@
 {
   "widget": "NeumorphicSkeleton",
-  "parameters": {
-    "lines": "Number of placeholder text lines.",
-    "semanticLabel": "Supplies a description of the loading state."
-  }
+  "parameters": [
+    "lines",
+    "semanticLabel"
+  ]
 }

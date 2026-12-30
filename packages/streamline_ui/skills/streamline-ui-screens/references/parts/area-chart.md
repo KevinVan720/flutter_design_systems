@@ -14,15 +14,15 @@ An area chart is a line chart with the space below the line filled.
 `StreamlineAreaChart(…)`
 
 - `required List<RawChartSeries> series`: The series.
-- `required String semanticLabel`: What a screen reader calls the chart.
+- `required String semanticLabel`: The name for a screen reader.
 - `StreamlineChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
-- `List<String>? categories`: Names for whole x values (days, months).
+- `List<String>? categories`: The names of whole x values, as days or months.
 - `String Function(double)? formatX`: Writes an x value.
 - `String Function(double)? formatY`: Writes a y value.
-- `double height = 230`: The card's height.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Called with the picked point, or null.
-- `String? emptyLabel`: The words on an empty card; the reader's words for "No results" when null.
+- `double height = 230`: The height of the chart.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
+- `String? emptyLabel`: The text in a chart without values; null says "No results" in the user's language.
 
 Used with it: [`StreamlineButton`](button.md).
 

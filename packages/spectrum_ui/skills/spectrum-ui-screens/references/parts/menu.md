@@ -14,11 +14,11 @@ A menu is a list of commands or choices that opens from a button.
 
 `SpectrumMenu(…)`
 
-- `required List<SpectrumMenuEntry> entries`: The items. Each `SpectrumMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
+- `required List<SpectrumMenuEntry> entries`: The rows, in order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
 - `SpectrumSize size = SpectrumSize.m`: The size of the rows.
 - `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
-- `String? semanticLabel`: The name of the menu, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

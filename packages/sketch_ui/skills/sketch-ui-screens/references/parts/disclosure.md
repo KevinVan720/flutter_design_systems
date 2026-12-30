@@ -13,10 +13,10 @@ A disclosure hides a detail under a line that opens it.
 
 `SketchDisclosure(…)`
 
-- `required Widget title`: Its heading.
-- `required Widget child`: What it holds.
-- `bool initiallyOpen = false`: Whether it starts open.
-- `ValueChanged<bool>? onOpenChanged`: Called as it opens (true) or closes.
+- `required Widget title`: The title, usually a `Text`.
+- `required Widget child`: The content shown while it is open.
+- `bool initiallyOpen = false`: Whether it is open at first.
+- `ValueChanged<bool>? onOpenChanged`: Called with the new state when it opens or closes.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `title`.
 - `Object? value`: What stands for it in a `SketchAccordion`.
 - `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.

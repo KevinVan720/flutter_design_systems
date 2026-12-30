@@ -14,8 +14,8 @@ A tag is a word or two that says what state or kind an item is.
 
 `CivicTag(…)`
 
-- `required Widget label`: The label text.
-- `CivicTone tone = CivicTone.neutral`: The tone.
+- `required Widget label`: The label.
+- `CivicTone tone = CivicTone.neutral`: What the colour means.
 
 ## Its pieces
 

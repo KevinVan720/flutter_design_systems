@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `ExpressiveRefreshIndicator(…)`
 
-- `required Future<void> Function()? onRefresh`: Returns a future that completes when the list has finished updating.
-- `required Widget child`: The scrollable content.
-- `String? semanticLabel`: What a screen reader announces while refreshing (the strings' refreshing when null).
+- `required Future<void> Function()? onRefresh`: Loads the list again.
+- `required Widget child`: The list.
+- `String? semanticLabel`: Read while it loads; "Refreshing" in the app's language when null.
 
 Used with it: [`ExpressiveListTile`](list-row.md), [`ExpressiveOutlinedButton`](buttons.md).
 

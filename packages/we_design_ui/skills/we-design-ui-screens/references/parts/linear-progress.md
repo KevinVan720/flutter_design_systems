@@ -14,8 +14,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `WeProgressBar(…)`
 
-- `required double? value`: How far it has come, 0 to 1; null when nobody knows.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`WeButton`](button.md).
 

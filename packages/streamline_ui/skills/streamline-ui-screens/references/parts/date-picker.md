@@ -15,17 +15,17 @@ A date picker takes one day, chosen from a calendar or typed.
 `StreamlineDatePicker(…)`
 
 - `required DateTime? value`: The chosen day.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day chosen, or null when cleared; null turns it off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? label`: The words above the window.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen day, or with null when it is cleared; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? label`: The label above it.
 - `String? hintText`: Shown while no day is chosen.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `DateTime? currentDate`: Today; the clock's day when null.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
-- `bool clearable = false`: Whether the calendar offers a key to clear the day.
-- `FocusNode? focusNode`: The focus node.
+- `bool clearable = false`: Whether the calendar has a button that clears the day.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Set a due date
 

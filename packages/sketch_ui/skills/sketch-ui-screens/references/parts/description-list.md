@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `SketchDescriptionList(…)`
 
-- `required List<SketchDescription> entries`: The entries.
+- `required List<SketchDescription> entries`: The terms and values, in order.
 
 ## Its pieces
 

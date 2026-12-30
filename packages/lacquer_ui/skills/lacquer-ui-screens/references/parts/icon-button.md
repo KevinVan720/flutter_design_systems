@@ -14,11 +14,11 @@ An icon button is a button with a symbol in place of words.
 `LacquerIconButton(…)`
 
 - `required Widget icon`: The icon.
-- `required String semanticLabel`: Its name to a screen reader.
-- `required VoidCallback? onPressed`: What a press does; null, off.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `bool selected = false`: Whether it is on (a toggled tool): its icon in brass.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool selected = false`: Whether it is on, for a button that switches something.
 
 ## Add a day
 

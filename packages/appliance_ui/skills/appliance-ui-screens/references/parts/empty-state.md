@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `ApplianceEmptyState(…)`
 
-- `required Widget title`: The heading.
-- `Widget? message`: What goes here.
-- `Widget? action`: The key that puts something here.
-- `String reading = '- - -'`: What the window reads.
+- `required Widget title`: The title: a `Text` or any widget.
+- `Widget? message`: A text below the title, as what will stand here.
+- `Widget? action`: A button below, as to add the first item.
+- `String reading = '- - -'`: What the display shows.
 
 Used with it: [`ApplianceButton`](button.md).
 

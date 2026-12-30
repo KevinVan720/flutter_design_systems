@@ -1,10 +1,10 @@
 {
   "widget": "MinimalListSection",
-  "parameters": {
-    "children": "Its rows.",
-    "dividers": "Hairlines between the rows.",
-    "gutter": "Applies the list’s horizontal gutter.",
-    "inset": "Put the group in its own card rather than full bleed on the page.",
-    "style": "Overrides the component’s themed appearance for this instance."
-  }
+  "parameters": [
+    "children",
+    "dividers",
+    "gutter",
+    "inset",
+    "style"
+  ]
 }

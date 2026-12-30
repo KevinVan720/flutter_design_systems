@@ -13,12 +13,12 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `HologramSparkline(…)`
 
-- `required List<double> values`: Its values, oldest first.
-- `double width = 80`: Its width.
-- `double height = 24`: Its height at the reader's usual text size; larger text grows it, as it grows the words beside it.
-- `Color? color`: Its light; the theme's when null.
-- `bool area = false`: Whether a plane of light fills under the line.
-- `String? semanticLabel`: What a screen reader says for it; nothing when null.
+- `required List<double> values`: The values, the oldest first.
+- `double width = 80`: The width.
+- `double height = 24`: The height with a normal text size.
+- `Color? color`: The colour; null uses the accent colour.
+- `bool area = false`: Whether the area below the line is filled.
+- `String? semanticLabel`: What a screen reader says for it; null says nothing.
 
 Used with it: [`HologramButton`](button.md).
 

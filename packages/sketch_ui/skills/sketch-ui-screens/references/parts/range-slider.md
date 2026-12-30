@@ -14,16 +14,16 @@ A range slider sets a lowest and a highest value on one track.
 `SketchRangeSlider(…)`
 
 - `required SketchRangeValues values`: The two values.
-- `required ValueChanged<SketchRangeValues>? onChanged`: Called as a thumb moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the line has; smooth when null.
-- `double minGap = 0`: The minimum space kept between the two values.
-- `String? startLabel`: The lower thumb's name for a screen reader.
-- `String? endLabel`: The upper thumb's name.
-- `String Function(double)? valueText`: A value as text, for a screen reader.
-- `ValueChanged<RawRangeValues>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Called as it ends.
+- `required ValueChanged<SketchRangeValues>? onChanged`: Called when a knob moves; null disables the slider.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `int? divisions`: How many steps it has; null moves freely.
+- `double minGap = 0`: The smallest distance between the two values.
+- `String? startLabel`: The name of the lower knob for a screen reader; null says "Minimum" in the user's language.
+- `String? endLabel`: The name of the upper knob for a screen reader; null says "Maximum" in the user's language.
+- `String Function(double)? valueText`: Writes a value for a screen reader; null reads the number.
+- `ValueChanged<RawRangeValues>? onChangeStart`: Called with the values when a drag begins, not for a press or a key.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the values when a drag ends, not for a press or a key.
 
 ## Choose a price range
 

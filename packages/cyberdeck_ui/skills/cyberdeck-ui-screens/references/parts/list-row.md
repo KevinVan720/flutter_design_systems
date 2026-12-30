@@ -14,14 +14,14 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `CyberdeckListTile(…)`
 
-- `required Widget title`: The row's first line.
-- `Widget? subtitle`: Its second line.
-- `Widget? index`: Optional short index (`01`, `02`) set in a ruled tabular monospace column.
-- `Widget? leading`: An icon or a thumbnail at its start.
-- `Widget? trailing`: A mark, a tag or a figure at its end.
-- `VoidCallback? onTap`: Called when the row is pressed; null for a row that is not a button.
-- `bool selected = false`: Whether the row is the chosen one: inverted into the fill colour.
-- `bool showRule = true`: Whether a 1 px rule runs under it.
+- `required Widget title`: The first line.
+- `Widget? subtitle`: The second line.
+- `Widget? index`: A short number before the title, such as `01`.
+- `Widget? leading`: What is at the start, such as an icon.
+- `Widget? trailing`: What is at the end, such as a number or a tag.
+- `VoidCallback? onTap`: Called when the row is pressed; null for a row that can't be.
+- `bool selected = false`: Whether it is chosen.
+- `bool showRule = true`: Whether there is a line below it.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 - `Widget? action`: A button at the end of the row, such as one for a menu, which is pressed apart from it.
 

@@ -1,8 +1,8 @@
 {
   "widget": "ComicDivider",
-  "parameters": {
-    "axis": "Across the page, or down a row.",
-    "label": "Text in the middle of a horizontal rule.",
-    "space": "The space on either side of the rule."
-  }
+  "parameters": [
+    "axis",
+    "label",
+    "space"
+  ]
 }

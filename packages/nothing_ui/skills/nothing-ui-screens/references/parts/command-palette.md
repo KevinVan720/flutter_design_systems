@@ -14,8 +14,8 @@ A command palette finds a command by its name and runs it.
 `showNothingCommandPalette(context, …)` gives `Future<void>`: Opens a `NothingCommandPalette` above the page.
 
 - `BuildContext context`: A context inside the app, below its navigator.
-- `required List<NothingCommand> commands`: The commands. Each `NothingCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
-- `String? hintText`: The hint in the search field.
+- `required List<NothingCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
 
 ## Its pieces
 

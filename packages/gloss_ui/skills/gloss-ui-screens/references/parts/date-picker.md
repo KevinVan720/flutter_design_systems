@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `GlossDatePicker(…)`
 
-- `required DateTime? value`: Selected due date.
-- `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `required DateTime firstDate`: Earliest available date.
-- `required DateTime lastDate`: Latest available date.
+- `required DateTime? value`: The chosen day.
+- `required ValueChanged<DateTime>? onChanged`: Called with the day chosen; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `Widget? label`: Custom label content.
 - `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.

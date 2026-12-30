@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `CivicSideNavigation(…)`
 
-- `required List<CivicNavigationDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<CivicNavigationDestination> destinations`: The items, in order.
+- `required int selectedIndex`: The index of the current item.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed item; null disables them.
 - `Widget? header`: Shown above the items.
 - `Widget? footer`: Shown below the items.
 

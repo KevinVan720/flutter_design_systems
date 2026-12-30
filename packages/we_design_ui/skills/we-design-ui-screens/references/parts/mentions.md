@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `WeMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs, and what each offers.
-- `Color Function(RawMention)? colorOf`: The colour of a piece's words, to tell people from commands; null: that of a link.
-- `required Widget child`: Holds the field.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, each with its options.
+- `Color Function(RawMention)? colorOf`: Returns the colour of a mention; that of a link when null.
+- `required Widget child`: The widget with the text field.
 
 Used with it: [`WeTextField`](form-field.md).
 

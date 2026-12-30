@@ -14,19 +14,19 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `FrostedListTile(…)`
 
-- `required Widget title`: The main heading or row label.
+- `required Widget title`: The title.
 - `Widget? leading`: What is before the title, such as an avatar.
-- `Widget? meta`: Shows secondary information beside the title.
+- `Widget? meta`: The text below the title.
 - `Widget? trailing`: What is at the end, such as a value.
 - `Widget? mid`: A column between the title and the end, as on a desktop.
 - `Widget? action`: A control after the end of the row, such as a menu button, which is pressed and read by a screen reader on its own.
-- `VoidCallback? onPressed`: Runs when the reader activates the component.
+- `VoidCallback? onPressed`: Called when it is pressed; null for no action.
 - `bool opensInPlace = false`: Whether `onPressed` opens something on the same page, as a dialog.
 - `bool enabled = true`: Whether it can be used.
-- `bool selected = false`: Marks the row as selected.
+- `bool selected = false`: Whether it is the current row.
 - `int titleLines = 2`: How many lines the title can have, before it is cut off.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Read a message
 

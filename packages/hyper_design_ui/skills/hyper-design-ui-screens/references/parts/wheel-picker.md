@@ -14,13 +14,13 @@ A wheel picker turns through a list of values, one step at a time.
 
 `HyperWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: The wheels, each with its items.
-- `required List<int> selection`: The index of the chosen item on each wheel.
-- `required ValueChanged<List<int>>? onChanged`: Called with the new choice. Null disables the picker.
-- `String? semanticLabel`: The name of the picker, for a screen reader.
+- `required List<RawPickerColumn> columns`: The wheels.
+- `required List<int> selection`: The number of the chosen row of each wheel.
+- `required ValueChanged<List<int>>? onChanged`: Called with the chosen rows when a wheel stops; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
 - `List<String>? headings`: The labels above the wheels, one for each, such as "H" and "M".
 - `List<String?>? separators`: What is between two wheels, such as a colon: one less than there are wheels, and null for nothing.
-- `int visibleItemCount = 5`: How many items each wheel shows at once.
+- `int visibleItemCount = 5`: How many rows of a wheel are visible.
 - `bool isLarge = false`: Whether the numbers are as large as those of an alarm clock.
 - `bool autofocus = false`: Whether the first wheel takes the focus when it first appears.
 

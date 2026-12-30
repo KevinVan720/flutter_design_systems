@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `RetroDesktopSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
+- `required List<double> levels`: How loud it is from start to end, each from 0 to 1.
+- `required Duration position`: How much of it was played.
 - `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `ValueChanged<Duration>? onSeek`: Called with where to play from; null doesn't let one move through it.
 - `String? semanticLabel`: The name for a screen reader; null takes one in the app's language.
 
 `RetroDesktopSoundBars.recording(…)`: A message that is being recorded, with a new bar for `level` ten times a second. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

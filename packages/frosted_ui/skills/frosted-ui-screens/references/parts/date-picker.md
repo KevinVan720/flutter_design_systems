@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `FrostedDatePicker(…)`
 
-- `DateTime? value`: Selected due date.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? value`: The selected day.
+- `ValueChanged<DateTime>? onChanged`: Called with the pressed day; null disables it.
+- `DateTime? firstDate`: The first day that can be selected; null for no limit.
+- `DateTime? lastDate`: The last day that can be selected; null for no limit.
 - `DateTime? currentDate`: Today; null uses the clock.
 - `ValueChanged<DateTime>? onDisplayedMonthChanged`: Called with the first day of the month when an arrow shows another month.
 - `String? errorText`: The error message below it; null for none.

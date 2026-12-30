@@ -12,9 +12,9 @@ A link is text that takes people somewhere else.
 
 `SketchLink(label, …)`
 
-- `Widget label`: The label text.
-- `required VoidCallback? onPressed`: What a press does; null turns it off.
-- `FocusNode? focusNode`: Its focus node.
+- `Widget label`: The text, usually a `Text`.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`SketchPageRoute`](page.md).

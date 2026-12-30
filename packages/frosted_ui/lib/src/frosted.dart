@@ -8,11 +8,18 @@ export 'package:ui_core/ui_core.dart'
         RawCarouselController,
         RawCommandShortcut,
         RawCorner,
+        RawCornerStyle,
         RawCorners,
         RawGlyph,
         RawGlyphs,
+        RawOtpController,
+        RawPopoverPlacement,
+        RawPopoverSide,
         RawRadioGroupTraversal,
+        RawShapeScheme,
+        RawTapTargetScope,
         RawTextField,
+        RawTimeOfDay,
         RawTypeface,
         RawWidgetsLocalizations;
 

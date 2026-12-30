@@ -14,37 +14,37 @@ A text field takes an answer of a few words on one line.
 
 `LacquerTextField(…)`
 
-- `TextEditingController? controller`: Its text; the field makes its own when null.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it; the seal sits at its end.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? hint`: A widget in place of `hintText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `String? semanticLabel`: Its name to a screen reader, when there is no `labelText`.
-- `bool enabled = true`: Whether it takes input.
-- `bool readOnly = false`: Whether its text can be read and copied but not changed.
-- `bool obscureText = false`: Whether its text is hidden (a password).
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
-- `Iterable<String>? autofillHints`: What autofill may put in it.
-- `List<TextInputFormatter>? inputFormatters`: What its input passes through.
-- `ValueChanged<String>? onChanged`: Called as its text change.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action key.
-- `VoidCallback? onEditingComplete`: Called when editing ends.
-- `FormFieldValidator<String>? validator`: In a `RawForm`: what is wrong with its text, or null.
-- `FormFieldSetter<String>? onSaved`: In a `RawForm`: called with its text when the form saves.
-- `AutovalidateMode? autovalidateMode`: In a `RawForm`: when it checks itself.
-- `int? maxLines = 1`: Its most lines; null grows without end.
-- `int? minLines`: Its fewest lines.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `Widget? leading`: An icon at its start.
-- `Widget? trailing`: An icon or a button at its end.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `bool obscureText = false`: Whether the text is hidden, as for a password.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputType? keyboardType`: The on-screen keyboard to show.
+- `TextInputAction? textInputAction`: The button for done on an on-screen keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capitals.
+- `Iterable<String>? autofillHints`: What autofill can put in.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When the `validator` checks the text by itself, in a form.
+- `int? maxLines = 1`: The most lines before it scrolls; null has no limit.
+- `int? minLines`: The least number of lines it is high.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
+- `Widget? leading`: Something at the start, such as an icon.
+- `Widget? trailing`: Something at the end, such as an icon or a button.
 
 Used with it: [`LacquerButton`](button.md).
 

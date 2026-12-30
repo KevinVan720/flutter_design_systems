@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `HyperDescriptionList(…)`
 
-- `required List<HyperDescription> items`: The names and their values.
-- `bool stacked = false`: Whether each value goes below its name. By default it does on a narrow width and with large text.
+- `required List<HyperDescription> items`: The lines in their order.
+- `bool stacked = false`: Whether the value is always below its name.
 
 ## Its pieces
 

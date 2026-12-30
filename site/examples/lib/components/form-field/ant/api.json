@@ -1,23 +1,23 @@
 {
   "widget": "AntInput",
-  "parameters": {
-    "labelText": "Its name, over it.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "required": "Whether it has to be filled in.",
-    "onChanged": "Called with the text at each change."
-  },
+  "parameters": [
+    "labelText",
+    "helperText",
+    "errorText",
+    "required",
+    "onChanged"
+  ],
   "keyboardNote": "With an error the outline turns red and the message shows under the field. On a phone the fields of an `AntForm` are the rows of a list.",
   "also": [
     {
       "widget": "AntForm",
-      "parameters": {
-        "children": "The fields, and what stands between them.",
-        "size": "How large they are.",
-        "variant": "How their boxes look.",
-        "labelPosition": "Where their names stand.",
-        "labelWidth": "How wide the names are where they stand beside their fields."
-      }
+      "parameters": [
+        "children",
+        "size",
+        "variant",
+        "labelPosition",
+        "labelWidth"
+      ]
     }
   ]
 }

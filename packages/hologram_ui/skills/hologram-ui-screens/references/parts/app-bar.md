@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `HologramAppBar(…)`
 
-- `Widget? title`: The page's name, on one line.
-- `Widget? leading`: What stands at the start, in place of the back key.
-- `List<Widget> actions = const []`: The page's keys, at the end.
-- `bool automaticallyImplyLeading = true`: Whether a pushed page gets a back key when `leading` is null.
+- `Widget? title`: The title of the page, on one line.
+- `Widget? leading`: What is at the start instead of the back button.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether there is a back button when the page can be closed and `leading` is null.
 
 Used with it: [`HologramButton`](button.md).
 

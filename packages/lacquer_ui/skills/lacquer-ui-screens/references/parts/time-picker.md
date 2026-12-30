@@ -14,9 +14,9 @@ A time picker takes a time of day.
 `LacquerTimePicker(…)`
 
 - `required LacquerTime value`: The chosen time.
-- `required ValueChanged<LacquerTime>? onChanged`: Called with the time chosen; null turns it off.
-- `int minuteInterval = 5`: The minutes it steps by.
-- `String? semanticLabel`: Its name to a screen reader.
+- `required ValueChanged<LacquerTime>? onChanged`: Called with the chosen time; null disables the field.
+- `int minuteInterval = 5`: The step between minutes.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it; null when there is no error.
 
 ## Set a reminder time

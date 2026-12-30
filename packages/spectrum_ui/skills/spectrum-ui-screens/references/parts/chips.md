@@ -14,14 +14,14 @@ Chips are small labels that each turn a filter on or off.
 
 `SpectrumTag(…)`
 
-- `required Widget label`: The text of the tag.
-- `Widget? icon`: An icon before the text.
-- `bool selected = false`: Whether the tag is on.
-- `ValueChanged<bool>? onSelected`: Called with the new value when the tag is pressed.
-- `VoidCallback? onPressed`: Called when the tag is pressed, for one that does something instead of being on or off.
-- `VoidCallback? onRemoved`: Shows a cross at the end of the tag. Called when the cross is pressed.
-- `String? removeLabel`: The name of the cross, for a screen reader. By default "Delete" and the text of the tag.
-- `bool emphasized = false`: Whether a tag that is on is blue and not black.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon or a small avatar before the label.
+- `bool selected = false`: Whether it is selected.
+- `ValueChanged<bool>? onSelected`: Called with the new value when pressed; null means it can't be selected.
+- `VoidCallback? onPressed`: Called when pressed, for a tag that does something else than being selected.
+- `VoidCallback? onRemoved`: Called when its remove button is pressed; null shows no button.
+- `String? removeLabel`: The name of the remove button for a screen reader; "Delete" and the label when null.
+- `bool emphasized = false`: Whether it has the accent colour while it is selected, instead of black.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node of a tag that can be pressed; null creates one.

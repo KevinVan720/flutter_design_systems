@@ -14,8 +14,8 @@ A table sets the same facts of several items side by side.
 
 `StudioTable(…)`
 
-- `required List<StudioTableColumn> columns`: The columns.
-- `required List<List<String>> rows`: Each row's text, one per column.
+- `required List<StudioTableColumn> columns`: The columns, in order.
+- `required List<List<String>> rows`: The rows, each with a text for every column.
 
 ## Its pieces
 

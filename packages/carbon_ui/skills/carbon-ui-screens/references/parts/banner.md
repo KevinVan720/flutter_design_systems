@@ -14,14 +14,14 @@ A banner is a message in the page that stays while it matters.
 
 `CarbonBanner(…)`
 
-- `required Widget title`: What it says first, in `heading-compact-01` (a `Text` takes it).
-- `Widget? message`: Carbon's subtitle, beside the title in `body-compact-01`.
-- `CarbonTone tone = CarbonTone.info`: Its kind: info, success, warning or danger (Carbon's error); neutral is Carbon's `info-square`.
-- `Widget? icon`: Its icon; null: Carbon's status icon for `tone`.
-- `List<Widget> actions = const []`: Keys at its end (Carbon's actionable notification).
-- `bool lowContrast = false`: Carbon's `lowContrast`.
-- `VoidCallback? onClose`: Called by the close key; null: no close key (`hideCloseButton`).
-- `bool live = false`: Whether a screen reader says it as it arrives.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? message`: The text after the title.
+- `CarbonTone tone = CarbonTone.info`: What it means, which gives it its colour and its icon.
+- `Widget? icon`: The icon; null uses the one of `tone`.
+- `List<Widget> actions = const []`: Buttons at its end, or below the text in a narrow window.
+- `bool lowContrast = false`: Whether it has a light tint of its `tone`.
+- `VoidCallback? onClose`: Called by the close button; null for a banner without one.
+- `bool live = false`: Whether a screen reader reads it as soon as it appears.
 
 ## Its pieces
 

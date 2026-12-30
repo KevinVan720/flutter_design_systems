@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `SpectrumMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `SpectrumHue? Function(RawMention)? hueOf`: The colour behind a mention in the text. By default a pale grey.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, each with its list.
+- `SpectrumHue? Function(RawMention)? hueOf`: The colour of an inserted name; grey when null.
+- `required Widget child`: The widget with the text field.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ A disclosure hides a detail under a line that opens it.
 
 `LedgerDisclosure(…)`
 
-- `required Widget title`: The line's text.
-- `required Widget child`: What it folds.
-- `Widget? note`: The mono note at the line's end.
-- `bool initiallyOpen = false`: Whether it is open at first.
+- `required Widget title`: The title.
+- `required Widget child`: What is inside.
+- `Widget? note`: A short text at the end of the title's row.
+- `bool initiallyOpen = false`: Whether it is open at first, without `open`.
 - `bool? open`: Whether it is open; change it in `onChanged`.
-- `ValueChanged<bool>? onChanged`: Called as it opens (true) or folds.
+- `ValueChanged<bool>? onChanged`: Called with whether it is open when it opens or closes.
 - `Object? value`: What stands for it in the `LedgerAccordion` around it, which then keeps whether it is open.
 - `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 

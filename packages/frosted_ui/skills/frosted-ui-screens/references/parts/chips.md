@@ -14,15 +14,15 @@ Chips are small labels that each turn a filter on or off.
 
 `FrostedChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
-- `bool? selected`: Whether the saved-items filter is active.
+- `Widget label`: Its label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for a chip that only shows something.
+- `bool? selected`: Whether it is selected; null for a chip that can't be.
 - `VoidCallback? onDeleted`: Called by its remove button; null leaves the button out.
 - `String? deleteLabel`: What a screen reader reads for the remove button; null reads "Remove" with the label.
 - `Widget? icon`: The icon before the label.
 - `bool isEnabled = true`: Whether it can be pressed.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Filter saved items
 

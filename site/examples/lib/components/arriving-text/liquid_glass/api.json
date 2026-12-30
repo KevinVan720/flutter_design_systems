@@ -1,10 +1,12 @@
 {
   "widget": "GlassArrivingText",
-  "parameters": {
-    "text": "All the text so far.",
-    "done": "Whether that is all of it.",
-    "isNew": "Whether the words it starts with come in as well.",
-    "style": "The style of the words, over that of the text around it.",
-    "textAlign": "How the lines stand."
-  }
+  "parameters": [
+    "text",
+    {
+      "done": "Whether the text is complete."
+    },
+    "isNew",
+    "style",
+    "textAlign"
+  ]
 }

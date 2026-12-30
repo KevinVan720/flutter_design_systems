@@ -13,11 +13,11 @@ A disclosure hides a detail under a line that opens it.
 
 `CivicDetails(…)`
 
-- `required Widget title`: Supplies the main title.
-- `required Widget child`: The help.
-- `bool initiallyExpanded = false`: Whether it opens unfolded.
-- `ValueChanged<bool>? onExpansionChanged`: Called with whether it is open as it opens or closes.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `required Widget title`: The line, such as "Help with proof of address".
+- `required Widget child`: The content, shown while it is open.
+- `bool initiallyExpanded = false`: Whether it is open at first.
+- `ValueChanged<bool>? onExpansionChanged`: Called with whether it is open, when that changes.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Read pickup instructions
 

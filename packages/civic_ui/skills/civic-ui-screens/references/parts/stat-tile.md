@@ -14,18 +14,18 @@ A stat tile shows one figure with its name, and often its change.
 
 `CivicKeyFigure(…)`
 
-- `required Widget label`: What it counts: a Text (Revenue, Refunds, Focus time this week).
-- `required Widget value`: The figure: a Text ($12,400); units smaller in a Text.rich (15h 45m).
-- `Widget? detail`: A line under all: its date and source.
-- `String? semanticValue`: How a screen reader should hear the figure.
-- `String? semanticLabel`: The name a screen reader hears when label is not a Text.
-- `String? change`: How much it moved, without a sign: 12%. The figure draws the sign and an arrow.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows in the success colour.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, a line under the change; the figure is said, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
-- `VoidCallback? onPressed`: Sets the figure on a card that is a button.
+- `required Widget label`: What the number counts.
+- `required Widget value`: The number, such as "1,240".
+- `Widget? detail`: A line under the number, such as its date and source.
+- `String? semanticValue`: What a screen reader says for `value`; its text when null.
+- `String? semanticLabel`: The name for a screen reader; the text of `label` when null.
+- `String? change`: How much it has changed, without a sign, such as "8%"; null shows no change.
+- `RawStatTrend? trend`: Whether it went up, went down or stayed.
+- `bool increaseIsPositive = true`: Whether it is good when the number goes up; false for something like complaints.
+- `String? comparison`: What it is compared with, such as "vs last year".
+- `List<double>? history`: Earlier values for a small line, the oldest first; null shows none.
+- `String? historySummary`: A text about the line for a screen reader, such as "rising for 6 months".
+- `VoidCallback? onPressed`: Called when pressed.
 
 ## Read the week's figures
 

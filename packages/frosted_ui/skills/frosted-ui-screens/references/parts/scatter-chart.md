@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `FrostedScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, FrostedChartSeries of FrostedChartPoint, each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: Its name for a screen reader.
 - `String Function(double)? formatX`: Writes an x value.
 - `String Function(double)? formatY`: Writes a y value.
 - `RawChartValueFormat? valueFormat`: Writes a value for a screen reader and for the selected point, instead of `formatY`.
 - `String? semanticSummary`: A summary for a screen reader.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height, with the labels of its axes.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the selected point, or null for none.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and presses select a point.
+- `VoidCallback? onShowTable`: Called to show the values as a table; null when there is none.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

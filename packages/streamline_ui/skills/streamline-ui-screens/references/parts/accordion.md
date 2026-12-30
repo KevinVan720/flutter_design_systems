@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `StreamlineAccordion<T>(…)`
 
-- `required List<Widget> children`: The disclosures, each given a `StreamlineDisclosure.value`.
-- `Set<T>? expanded`: The values open, for a caller that keeps them; null: it keeps its own.
-- `Set<T> initiallyExpanded = const {}`: The values open at first, when it keeps its own.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values open after a press.
-- `bool multiple = false`: Whether more than one can be open.
-- `bool collapsible = true`: Whether the last open one can close.
+- `required List<Widget> children`: The sections.
+- `Set<T>? expanded`: The values of the open sections; null keeps them inside.
+- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections.
+- `bool multiple = false`: Whether several sections can be open at once.
+- `bool collapsible = true`: Whether the last open section can be closed.
 
 Used with it: [`StreamlineDisclosure`](disclosure.md).
 

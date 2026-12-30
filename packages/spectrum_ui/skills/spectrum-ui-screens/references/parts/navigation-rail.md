@@ -13,12 +13,12 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `SpectrumSideNavigation(…)`
 
-- `required List<SpectrumDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
-- `bool isCollapsed = false`: Set to true to show only the icons.
-- `Widget? header`: Content above the items.
-- `Widget? footer`: Content at the bottom of the rail.
+- `required List<SpectrumDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `bool isCollapsed = false`: Whether only the icons are shown.
+- `Widget? header`: Something above the destinations, such as the name of the app; not shown while it `isCollapsed`.
+- `Widget? footer`: Something at the bottom, such as an account; not shown while it `isCollapsed`.
 
 Used with it: [`SpectrumDestination`](page.md), [`SpectrumIcon`](page.md).
 

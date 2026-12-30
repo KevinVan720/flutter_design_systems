@@ -13,11 +13,11 @@ A switch turns one setting on or off, at once.
 
 `ExpressiveSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `ValueChanged<bool>? onChanged`: Applies the new setting immediately.
+- `required bool value`: Whether it is on.
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `Widget? checkedIcon`: An icon on the handle while it is on.
 - `Widget? uncheckedIcon`: An icon on the handle while it is off.
-- `String? semanticLabel`: Names the setting in both states.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -14,20 +14,20 @@ A slider sets a value by moving a handle along a track.
 
 `CarbonSlider(…)`
 
-- `required double value`: Where the thumb is.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns the slider off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the line has; smooth when null.
-- `String? labelText`: What it sets, over it (Carbon's `labelText`).
-- `bool showRange = true`: Whether the least and the most values show at the track's ends, in `valueText`'s text (Carbon's range labels).
-- `bool showInput = true`: Whether a text input after the track shows the value and takes one typed (Carbon's, unless `hideTextInput`).
-- `String? semanticLabel`: Its name, for a screen reader; null: `labelText`.
-- `String Function(double)? valueText`: The value as text ("20 minutes"), for a screen reader and the range labels.
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as it ends.
-- `FocusNode? focusNode`: The thumb's focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it moves; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are between `min` and `max`; null allows any value.
+- `String? labelText`: The label above it.
+- `bool showRange = true`: Whether `min` and `max` show at the ends.
+- `bool showInput = true`: Whether there is a field to type the value.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `String Function(double)? valueText`: Writes a value with its unit, such as "20 minutes", for the ends and for a screen reader; null writes only the number.
+- `ValueChanged<double>? onChangeStart`: Called with the value when a drag starts.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a drag ends, such as to save it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

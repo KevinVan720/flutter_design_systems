@@ -14,9 +14,9 @@ A wheel picker turns through a list of values, one step at a time.
 
 `NeumorphicWheelPicker<T>(…)`
 
-- `required List<T> items`: Days available in order.
-- `required T value`: Currently selected day.
-- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<T> items`: The values, in order.
+- `required T value`: The chosen one.
+- `required ValueChanged<T>? onChanged`: Called with the value at which the wheel stops; null disables it.
 - `required String semanticLabel`: The name for a screen reader.
 - `String Function(T)? displayStringForOption`: The text of a value; null uses its `toString`.
 - `int rows = 5`: How many rows show.

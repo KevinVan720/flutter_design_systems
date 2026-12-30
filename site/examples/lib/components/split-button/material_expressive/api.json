@@ -1,10 +1,10 @@
 {
   "widget": "ExpressiveSplitButton",
-  "parameters": {
-    "label": "Name of the primary action.",
-    "onPressed": "Saves the current draft.",
-    "menu": "Supplies the alternate save action.",
-    "menuLabel": "Names the control that opens the alternate action."
-  },
+  "parameters": [
+    "label",
+    "onPressed",
+    "menu",
+    "menuLabel"
+  ],
   "keyboardNote": "Open Save options to choose a format. Escape closes the menu and returns focus to Save options."
 }

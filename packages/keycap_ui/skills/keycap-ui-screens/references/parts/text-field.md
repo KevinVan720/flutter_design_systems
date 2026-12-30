@@ -15,19 +15,19 @@ A text field takes an answer of a few words on one line.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text that the user is probably typing, or null.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `Widget? leading`: A widget before the text, such as an icon.
 - `Widget? trailing`: A widget after the text, such as an icon or a unit.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
 - `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.
 - `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`.

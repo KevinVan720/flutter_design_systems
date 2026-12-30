@@ -1,10 +1,10 @@
 {
   "widget": "CivicSparkline",
-  "parameters": {
-    "label": "Names the trend for a screen reader.",
-    "values": "The values, in order.",
-    "valueLabel": "Says a value as text.",
-    "width": "The line’s width.",
-    "height": "The line’s height."
-  }
+  "parameters": [
+    "label",
+    "values",
+    "valueLabel",
+    "width",
+    "height"
+  ]
 }

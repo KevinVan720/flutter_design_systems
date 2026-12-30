@@ -15,12 +15,12 @@ A popover is a small panel beside the thing that opened it.
 `AntPopover(…)`
 
 - `required Widget Function(BuildContext, RawOverlayAnchor)? builder`: Builds the button.
-- `required Widget Function(BuildContext, void Function()) content`: Builds what is on it; `close` closes it.
-- `Widget? title`: A short name at its top.
-- `String? semanticLabel`: Its name for a screen reader, where the `title` is not enough.
-- `AntPlacement placement = AntPlacement.top`: Where it stands; across the button where there is no room.
-- `double width = 336`: How wide it is at most.
-- `bool arrow = true`: Whether an arrow points at the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `Widget? title`: The title.
+- `String? semanticLabel`: The name for a screen reader, when the `title` isn't enough.
+- `AntPlacement placement = AntPlacement.top`: The side of the button where it opens, or the other side without space there.
+- `double width = 336`: The largest width.
+- `bool arrow = true`: Whether it has an arrow to the button.
 
 `AntPopover.hover(…)`: A popover that opens while the pointer is on `child` or it has the focus, such as a card about a person. Also takes `required Widget child`. Without `builder`, `semanticLabel`.
 

@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `RetroDesktopSplitButton(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<RawSplitAction> actions`: Supplies the alternate save action.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it with its menu.
+- `required List<RawSplitAction> actions`: The actions in the menu.
 - `Widget? icon`: The icon beside the label.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The name of the arrow for a screen reader; null takes one in the app's language.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

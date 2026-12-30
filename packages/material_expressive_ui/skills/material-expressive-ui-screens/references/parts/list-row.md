@@ -14,19 +14,19 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `ExpressiveListTile(…)`
 
-- `required Widget title`: Supplies the main title.
-- `Widget? overline`: A line above the headline.
-- `Widget? subtitle`: Adds a second line below the title.
-- `Widget? leading`: Places a widget before the main label.
-- `Widget? trailing`: Places a widget at the trailing edge.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `VoidCallback? onLongPress`: What a long press does.
-- `bool enabled = true`: Controls whether the row accepts input.
-- `bool dragged = false`: Applies the visual treatment for a dragged item.
-- `bool? expanded`: Reports the current expanded state.
-- `String? semanticLabel`: What a screen reader says, over the content's own text.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `required Widget title`: The title.
+- `Widget? overline`: A small text above the title.
+- `Widget? subtitle`: A text below the title.
+- `Widget? leading`: Something at the start, such as an icon or an avatar.
+- `Widget? trailing`: Something at the end, such as a short text, an icon or a switch.
+- `VoidCallback? onTap`: Called when pressed; null for a row that can't be pressed.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `bool enabled = true`: Whether it can be used.
+- `bool dragged = false`: Whether it is being dragged.
+- `bool? expanded`: Whether what it opens is shown; null when it opens nothing.
+- `String? semanticLabel`: The name for a screen reader, in place of the text in the row.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveListTile.selectable(…)`: A row that is one choice of several, as a radio button. Also takes `required bool selected`. Without `expanded`.
 

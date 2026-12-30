@@ -1,11 +1,11 @@
 {
   "widget": "HyperThumbnail",
-  "parameters": {
-    "images": "The pictures the viewer turns through, from an ImageProvider or a builder.",
-    "index": "Which of them this small picture shows.",
-    "child": "Your own small picture, in place of the image’s.",
-    "onPressed": "What a press does; null opens the viewer.",
-    "semanticLabel": "What a screen reader says; null reads the picture’s title.",
-    "style": "The feel for this picture: `corners` is how round it is, and `give` whether it sinks under a finger."
-  }
+  "parameters": [
+    "images",
+    "index",
+    "child",
+    "onPressed",
+    "semanticLabel",
+    "style"
+  ]
 }

@@ -13,9 +13,9 @@ A pie or donut chart shows how a whole is divided.
 
 `GlossPieChart(…)`
 
-- `required List<GlossSlice> slices`: Names each category and its share of the total.
-- `required String semanticLabel`: Names the budget and plan.
-- `double size = 168`: Sets the diameter of the chart.
+- `required List<GlossSlice> slices`: The slices.
+- `required String semanticLabel`: What the chart shows, for a screen reader.
+- `double size = 168`: Its width and height.
 - `String? centerLabel`: A line under the total; null for none.
 - `bool showTableToggle = false`: Whether a "Show data table" button stands under the chart.
 - `String? labelHeader`: The heading of the table's first column, such as "Category".

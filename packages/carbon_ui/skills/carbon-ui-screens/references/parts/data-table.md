@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `CarbonDataTable<R>(…)`
 
-- `required CarbonTableController<R> controller`: Its rows and columns.
-- `required String Function(R, String) cell`: A cell's text for a row and a column's id.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: Called when a row is opened (Enter, a double press).
-- `String? emptyText`: What it says with no rows; null: the app's "No results".
-- `Widget Function(BuildContext, R, String)? cellBuilder`: What a cell shows, in place of `cell`'s text, for a row and a column's id.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
+- `required CarbonTableController<R> controller`: Keeps the rows, the columns and what is selected.
+- `required String Function(R, String) cell`: The text of a row in the column with the given id.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with the row on Enter, or on a press when it isn't `selectable`.
+- `String? emptyText`: Shown when there are no rows; "No results" in the reader's language when null.
+- `Widget Function(BuildContext, R, String)? cellBuilder`: Builds a cell in place of the text of `cell`.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row with the arrow at its start; return null for a row that doesn't open.
 
 ## Its pieces
 

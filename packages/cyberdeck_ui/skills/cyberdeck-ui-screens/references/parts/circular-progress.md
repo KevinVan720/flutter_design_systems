@@ -14,9 +14,9 @@ Circular progress shows in a small space that a task is running.
 
 `CyberdeckSpinner(…)`
 
-- `double size = 28`: Outer square side in logical pixels.
-- `Color? color`: Segment colour; defaults to `CyberdeckColors.fill` in the dark theme or `CyberdeckColors.fillEdge` in the light theme.
-- `String? semanticLabel`: Screen-reader label; defaults to localized loading text.
+- `double size = 28`: Its width.
+- `Color? color`: Its colour; null takes `CyberdeckColors.fill` in dark mode and `CyberdeckColors.fillEdge` in light mode.
+- `String? semanticLabel`: The name for a screen reader; null says that it is loading, in the app's language.
 
 Used with it: [`CyberdeckButton`](button.md).
 

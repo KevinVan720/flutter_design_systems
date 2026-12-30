@@ -1,9 +1,9 @@
 {
   "widget": "ClayFormField",
-  "parameters": {
-    "labelText": "The text above it.",
-    "helperText": "Help under it.",
-    "errorText": "What is wrong, under it.",
-    "child": "The control."
-  }
+  "parameters": [
+    "labelText",
+    "helperText",
+    "errorText",
+    "child"
+  ]
 }

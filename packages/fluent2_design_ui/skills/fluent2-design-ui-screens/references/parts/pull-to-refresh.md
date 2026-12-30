@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `Fluent2RefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
-- `required Widget child`: The scrolling list.
+- `required Future<void> Function() onRefresh`: Called when the user has pulled far enough.
+- `required Widget child`: The list.
 
 Used with it: [`Fluent2Button`](button.md), [`Fluent2ListItem`](list-row.md).
 

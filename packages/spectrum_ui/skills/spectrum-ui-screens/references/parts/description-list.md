@@ -14,9 +14,9 @@ A description list sets labels and their values in pairs.
 
 `SpectrumLabeledValue(…)`
 
-- `required String labelText`: The name of the value.
-- `required Widget child`: The value, usually a `Text`.
-- `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `required String labelText`: The label.
+- `required Widget child`: The value.
+- `SpectrumSize? size`: The size of the text; when null, that of its form, or medium without one.
 
 ## Its pieces
 

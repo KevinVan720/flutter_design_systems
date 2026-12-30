@@ -14,11 +14,11 @@ A bar chart compares amounts by the length of their bars.
 
 `ClayBarChart(…)`
 
-- `required List<RawChartSeries> series`: The data: each point's x its category's index.
-- `required List<String> categories`: The x axis's category names, in reading order.
-- `required String semanticLabel`: The chart's name, said first.
+- `required List<RawChartSeries> series`: The series.
+- `required List<String> categories`: The names of the categories, in order.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(double)? formatY`: Writes a value; null writes the number in the user's language.
-- `double height = 220`: The plot's height.
+- `double height = 220`: The height of the chart without its labels.
 - `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.

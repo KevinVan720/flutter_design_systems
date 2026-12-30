@@ -18,7 +18,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<GlassSidebarSection<T>> sections`: Its places, in sections.
 - `required T? value`: The place chosen; none when null.
 - `ValueChanged<T>? onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
-- `List<GlassBarItem> actions = const []`: Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar.
+- `List<GlassBarItem> actions = const []`: Buttons at the end of the head of the sidebar.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the list of places.
 

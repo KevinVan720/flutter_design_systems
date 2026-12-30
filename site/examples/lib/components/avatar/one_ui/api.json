@@ -1,10 +1,10 @@
 {
   "widget": "OneAvatar",
-  "parameters": {
-    "initials": "Up to three characters: two initials, or a count such as `+12`.",
-    "size": "The diameter of the avatar.",
-    "semanticLabel": "The person's name, for a screen reader.",
-    "image": "A picture to show instead of the initials.",
-    "active": "Whether the person is active now. An active avatar has a green dot."
-  }
+  "parameters": [
+    "initials",
+    "size",
+    "semanticLabel",
+    "image",
+    "active"
+  ]
 }

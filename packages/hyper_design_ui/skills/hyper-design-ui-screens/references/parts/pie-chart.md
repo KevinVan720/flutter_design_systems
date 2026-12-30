@@ -13,16 +13,16 @@ A pie or donut chart shows how a whole is divided.
 
 `HyperDonutChart(…)`
 
-- `required List<RawPieSlice> slices`: The parts. Each `HyperPieSlice` has a label and a value.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double size = 180`: The diameter of the ring.
-- `Widget? center`: The content in the middle of the ring.
+- `required List<RawPieSlice> slices`: The slices.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double size = 180`: The width of the ring.
+- `Widget? center`: What is in the middle while no slice is chosen, such as the total.
 - `bool legend = true`: Whether the names of the slices are shown, beside the ring or below it.
-- `HyperChartValueFormat? valueFormat`: How the value of the picked part is written.
+- `HyperChartValueFormat? valueFormat`: How the values are written.
 - `int? highlighted`: The slice that stands out while no other is chosen.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `HyperChartInteraction interaction = HyperChartInteraction.tapAndDrag`: Which touches and clicks choose a slice.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked part.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

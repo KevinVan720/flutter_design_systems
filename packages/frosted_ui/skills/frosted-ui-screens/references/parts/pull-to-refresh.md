@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `FrostedRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that finishes when the new content is ready.
-- `required Widget child`: Supplies the contents of the component.
+- `required Future<void> Function() onRefresh`: Loads the list again.
+- `required Widget child`: The scroll view.
 
 Used with it: [`FrostedButton`](button.md), [`FrostedListTile`](list-row.md).
 

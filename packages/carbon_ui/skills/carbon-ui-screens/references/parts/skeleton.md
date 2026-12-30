@@ -14,10 +14,10 @@ A skeleton shows the shape of content that is still loading.
 
 `CarbonSkeleton(…)`
 
-- `double? width`: Its width; null: the style's, else it fills the row.
-- `double? height`: Its height; null: the style's, else 16.
-- `bool round = false`: Whether it is a circle (an avatar's place).
-- `String? semanticLabel`: What a screen reader hears; null: it is skipped.
+- `double? width`: Its width; null uses the style's, or fills the width.
+- `double? height`: Its height; null uses the style's, or 16.
+- `bool round = false`: Whether it is a circle, such as for an avatar; `height` is its size.
+- `String? semanticLabel`: The name for a screen reader; null hides it from one.
 
 Used with it: [`CarbonButton`](button.md).
 

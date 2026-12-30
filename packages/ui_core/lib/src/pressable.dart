@@ -223,7 +223,7 @@ class RawButton extends StatefulWidget {
   /// Its focus node, to move the focus from outside.
   ///
   /// {@template design.focusNode}
-  /// You dispose the one you give; null creates one.
+  /// The focus node; null creates one. You dispose the one you give.
   /// {@endtemplate}
   final FocusNode? focusNode;
 

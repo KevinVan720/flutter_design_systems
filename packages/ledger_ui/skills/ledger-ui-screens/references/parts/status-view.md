@@ -14,9 +14,9 @@ A status view says what happened to a part of the page and what people can do ab
 
 `LedgerErrorState(…)`
 
-- `required Widget title`: Heading that describes the failure.
-- `Widget? message`: Explains the failure.
-- `VoidCallback? onRetryPressed`: Handles the retry button.
+- `required Widget title`: What went wrong.
+- `Widget? message`: More about it, such as what to do.
+- `VoidCallback? onRetryPressed`: Called by the button "Try again"; null shows no button.
 
 Used with it: [`LedgerButton`](button.md).
 

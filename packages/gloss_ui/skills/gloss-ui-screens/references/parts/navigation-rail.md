@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `GlossNavigationRail(…)`
 
-- `required List<GlossDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<GlossDestination> destinations`: The destinations.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination pressed.
 - `Widget? leading`: Something above the destinations, such as a logo.
 
 ## Its pieces

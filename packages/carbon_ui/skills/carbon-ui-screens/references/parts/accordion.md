@@ -13,11 +13,11 @@ An accordion is a stack of headings that each open their own text.
 
 `CarbonAccordion(…)`
 
-- `required List<Widget> children`: The sections, `CarbonDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `Set<Object?>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<Object?> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<Object?>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
+- `required List<Widget> children`: The rows, usually `CarbonDisclosure`s.
+- `Set<Object?>? expanded`: The values of the open rows; null keeps them inside, starting with `initiallyExpanded`.
+- `Set<Object?> initiallyExpanded = const {}`: The values of the rows that are open at first, when `expanded` is null.
+- `ValueChanged<Set<Object?>>? onExpansionChanged`: Called with the values of the open rows when one opens or closes.
+- `bool multiple = true`: Whether several rows can be open at once.
 - `bool collapsible = true`: Whether the open row can be closed when `multiple` is false.
 
 Used with it: [`CarbonDisclosure`](disclosure.md).

@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `LedgerCounter(value, …)`
 
-- `int value`: The number it goes to.
-- `String Function(int)? format`: Writes the number, with a currency or a unit.
+- `int value`: The number.
+- `String Function(int)? format`: The number as text; null writes only its digits.
 
 Used with it: [`LedgerButton`](button.md).
 

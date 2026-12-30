@@ -12,11 +12,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `StudioStatusView(…)`
 
-- `required Widget title`: What it says first.
-- `Widget? message`: A line on why, or what to do.
-- `Widget? icon`: The icon in the dish.
-- `Widget? actionLabel`: The way on's legend.
-- `VoidCallback? onAction`: The way on.
+- `required Widget title`: The title.
+- `Widget? message`: A text below the title, as the reason or what to do.
+- `Widget? icon`: The icon; null uses Studio's own.
+- `Widget? actionLabel`: The label of the button.
+- `VoidCallback? onAction`: Called when the button is pressed.
 
 `StudioStatusView.error(…)`: A message that something failed.
 

@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `SpectrumKbd(label, …)`
 
-- `String label`: What is on the key.
-- `String? semanticLabel`: What a screen reader says in its place.
+- `String label`: The name of the key.
+- `String? semanticLabel`: The name for a screen reader, such as "Command" for "⌘".
 
 Used with it: [`SpectrumButton`](button.md).
 

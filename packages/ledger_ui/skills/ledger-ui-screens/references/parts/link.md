@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `LedgerMoreLink(child, …)`
 
-- `Widget child`: Destination name shown to the reader.
-- `required VoidCallback? onTap`: Opens the guide or returns to the library.
+- `Widget child`: Its text; it is shown in capitals.
+- `required VoidCallback? onTap`: Called when pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader; null reads the text.
 
 Used with it: [`LedgerPageRoute`](page.md).

@@ -6,6 +6,8 @@
   its own tile, so the longer number was the smaller one.
 - The skill `ant-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+- The package's own import brings ui_core's `RawMenuEntry`, `RawOverlayAnchor`, `RawToastController` and `RawTypeface`
+  too, so an app needs no import of ui_core for them.
 
 ### Fixed
 
@@ -20,6 +22,7 @@
 - On a phone an `AntInputNumber` is wider where its number needs it. It cut off a number of five digits.
 - On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
   with high contrast black, so that nobody saw it.
+- With reduced motion the spinner on a phone is two thirds of a circle. It stood still at its shortest, as a small dash.
 - In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
   compiled a program for each kind of soft shadow. The shadow of a card, a menu, a drawer, a dialog or a slider's handle
   is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.

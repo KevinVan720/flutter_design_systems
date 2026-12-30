@@ -14,11 +14,11 @@ A form field puts a label, a hint and an error message around one input.
 `TermTextField(…)`
 
 - `TextEditingController? controller`: The text controller; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Visible name for the entry.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? hint`: A widget in place of `hintText`.
 - `Widget? helper`: A widget in place of `helperText`.
@@ -30,7 +30,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool autocorrect = true`: Whether the device corrects the spelling.
 - `TextInputType? keyboardType`: The kind of keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button.

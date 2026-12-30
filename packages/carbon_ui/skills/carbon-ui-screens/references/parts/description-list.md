@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `CarbonDescriptionList(…)`
 
-- `required List<CarbonDescription> entries`: The entries.
+- `required List<CarbonDescription> entries`: The terms with their descriptions.
 
 ## Its pieces
 

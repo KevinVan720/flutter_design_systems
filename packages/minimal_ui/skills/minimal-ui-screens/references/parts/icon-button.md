@@ -13,14 +13,14 @@ An icon button is a button with a symbol in place of words.
 
 `MinimalIconButton(icon, …)`
 
-- `Widget icon`: Plus symbol for extending the loan.
-- `VoidCallback? onPressed`: Adds one day to the current loan period.
+- `Widget icon`: The icon.
+- `VoidCallback? onPressed`: Called when pressed; null disables the button.
 - `MinimalIconButtonVariant? variant`: How it looks.
-- `String? semanticLabel`: Accessible name for the icon-only action.
+- `String? semanticLabel`: What the button does, as its name for a screen reader.
 - `MinimalButtonSize size = MinimalButtonSize.medium`: Its width and height.
 - `bool? selected`: Whether a button that switches something is on; null when it isn't one.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

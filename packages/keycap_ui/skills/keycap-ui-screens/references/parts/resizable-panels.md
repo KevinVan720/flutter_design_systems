@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `KeycapSplitView(…)`
 
-- `required Widget first`: The first pane.
-- `required Widget second`: The second.
-- `Axis axis = Axis.horizontal`: Side by side (horizontal) or stacked.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The other pane.
+- `Axis axis = Axis.horizontal`: Whether they are side by side (`Axis.horizontal`) or one above the other.
 - `double? fraction`: The share of the first pane, from 0 to 1; null keeps it inside.
-- `double initialFraction = 0.4`: Its share to start.
-- `ValueChanged<double>? onChanged`: Called with the new share.
-- `double minFirst = 200`: The first pane's least extent.
-- `double minSecond = 280`: The second's.
-- `String? semanticLabel`: The seam's name, for a screen reader.
+- `double initialFraction = 0.4`: The share of the space that the first pane has at first, from 0 to 1.
+- `ValueChanged<double>? onChanged`: Called with the new share of the first pane while the line moves.
+- `double minFirst = 200`: The smallest width of the first pane, or its smallest height.
+- `double minSecond = 280`: The smallest width of the second pane, or its smallest height.
+- `String? semanticLabel`: The name of the line for a screen reader; null uses a text in the user's language.
 
 ## Resize the panes
 

@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `CyberdeckPagination(…)`
 
-- `required int page`: Current 1-based page number.
-- `required int pageCount`: Total number of pages.
-- `required ValueChanged<int>? onPageChanged`: Called with the newly selected 1-based page.
+- `required int page`: The current page; the first is 1.
+- `required int pageCount`: How many pages there are.
+- `required ValueChanged<int>? onPageChanged`: Called with the new page; null disables it.
 
 ## Browse result pages
 

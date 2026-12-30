@@ -14,7 +14,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `StudioMenuBar(…)`
 
-- `required List<StudioMenuBarMenu> menus`: Top-level menus and their ordered commands.
+- `required List<StudioMenuBarMenu> menus`: The menus, in order.
 
 ## Its pieces
 

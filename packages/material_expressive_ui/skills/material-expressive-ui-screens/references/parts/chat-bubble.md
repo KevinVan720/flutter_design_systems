@@ -14,15 +14,15 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `ExpressiveMessageBubble(…)`
 
-- `required Widget text`: The message, as a widget; semanticText is what a screen reader hears.
-- `required ExpressiveMessageSide side`: Incoming (at the start) or outgoing (at the end).
-- `ExpressiveMessagePosition position = ExpressiveMessagePosition.single`: Its place in a run from one sender: single, first, middle or last.
-- `Widget? author`: The sender's name, over the first incoming message of a run.
+- `required Widget text`: The message.
+- `required ExpressiveMessageSide side`: Who sent it.
+- `ExpressiveMessagePosition position = ExpressiveMessagePosition.single`: Its place among several in a row from one person.
+- `Widget? author`: The name of the person who sent it, above the first of several in a row.
 - `Widget? timestamp`: When it was sent, below the last of several in a row.
-- `ExpressiveMessageStatus? status`: What became of an outgoing message: sending, sent, read or failed.
+- `ExpressiveMessageStatus? status`: Whether the user's own message was sent or read, below the last of several in a row.
 - `String? semanticText`: The message for a screen reader, when `text` isn't a `Text`.
-- `DateTime? time`: When it was sent, under the last of a run.
-- `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
+- `DateTime? time`: When it was sent.
+- `VoidCallback? onRetry`: Called by a button that sends a failed message again; null shows no button.
 
 ## Its pieces
 

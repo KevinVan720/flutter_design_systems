@@ -14,13 +14,13 @@ A toast says that something is done, and goes away by itself.
 
 `showExpressiveSnackBar(context, message, …)` gives `void`: Shows a short message at the bottom of the screen, one after the other.
 
-- `BuildContext context`
-- `String message`: The confirmation shown after a save.
-- `String? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles that action.
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
 - `bool withDismissAction = false`
 - `bool actionOnNewLine = false`
-- `ExpressiveSnackBarDuration? duration`: How long a confirmation remains visible.
+- `ExpressiveSnackBarDuration? duration`: How long the message stays: by default 4 seconds, or with a button until it is closed.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `BrutalIconButton(…)`
 
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `required Widget icon`: Plus symbol for extending the loan.
-- `required String tooltip`: Accessible name for the icon-only action.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables the button.
+- `required Widget icon`: The icon.
+- `required String tooltip`: Its name, shown in a `BrutalTooltip` and read by a screen reader.
 - `bool? isSelected`: Whether it is on; its colours are then the other way round.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `BrutalIconButton.plain(…)`: An icon button without a border or a shadow.
 

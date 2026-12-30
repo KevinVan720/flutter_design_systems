@@ -14,23 +14,23 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `WeCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The choices.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `Duration? debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `String Function(T) displayStringForOption = _words`: The words of a choice; typing is matched with them.
-- `required ValueChanged<T>? onSelected`: Called with the choice made; null turns the list off.
-- `T? value`: The choice that holds.
-- `String? labelText`: Its name, before what is in it.
-- `String? hintText`: Words in the empty field.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
+- `Iterable<T> options = const []`: The options, in order.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `String Function(T) displayStringForOption = _words`: The label of a value, which is also what the typed text is compared with.
+- `required ValueChanged<T>? onSelected`: Called with the selected option; when null, none can be selected.
+- `T? value`: The selected option; null for none.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `bool requireSelection = false`: Whether text that is no choice goes back to the last one when the field loses the focus.
-- `bool Function(T)? isOptionEnabled`: Whether a choice can be made; all can when null.
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `WeStyle? menuStyle`: The list's look over `WeThemeData.menuStyle`.
+- `bool requireSelection = false`: Whether a text that isn't an option is replaced by the last selected one when the field loses the focus.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be selected; all can when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WeStyle? menuStyle`: The style of the list, over `WeThemeData.menuStyle`.
 
 ## Find a city
 

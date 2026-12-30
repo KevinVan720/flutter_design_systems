@@ -1,12 +1,12 @@
 {
   "widget": "HyperBanner",
-  "parameters": {
-    "message": "The text of the banner.",
-    "title": "A heading above the text.",
-    "tone": "The kind of message: neutral, success, warning or danger. It sets the icon and its colour, and the ground is tinted with it.",
-    "icon": "An icon to show instead of the tone's own.",
-    "actions": "Buttons under the text.",
-    "onDismiss": "Called when the close button is pressed. Null hides the button.",
-    "style": "The background, the text style, the icon, the corners and the padding of the banner."
-  }
+  "parameters": [
+    "message",
+    "title",
+    "tone",
+    "icon",
+    "actions",
+    "onDismiss",
+    "style"
+  ]
 }

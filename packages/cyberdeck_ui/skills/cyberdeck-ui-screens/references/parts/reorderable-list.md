@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `CyberdeckReorderableList<T>(…)`
 
-- `required List<T> items`: Ordered items.
-- `required void Function(int, int) onReorder`: Called when an item moves from index `from` to `to`.
-- `required String Function(T) labelOf`: Display text for each item.
+- `required List<T> items`: The items in their order.
+- `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`.
+- `required String Function(T) labelOf`: The text of an item, for its row and for a screen reader.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what is in a row beside the handle; null shows the `labelOf` text.
-- `bool shrinkWrap = true`: Whether to shrink-wrap to content height.
+- `bool shrinkWrap = true`: Whether the list is as high as its rows, and doesn't scroll by itself.
 
 Used with it: [`CyberdeckButton`](button.md).
 

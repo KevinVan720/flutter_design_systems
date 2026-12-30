@@ -1,11 +1,11 @@
 {
   "widget": "NothingScrollArea",
-  "parameters": {
-    "controller": "The scroll controller of the content.",
-    "child": "The scrolling content, such as a `ListView`.",
-    "axis": "The direction it scrolls in.",
-    "alwaysShown": "Whether the scroll bar is always visible. Otherwise it shows while you scroll or point at it.",
-    "focusable": "Whether the area can take the focus, to scroll with the keyboard.",
-    "semanticLabel": "The name of the area, for a screen reader."
-  }
+  "parameters": [
+    "controller",
+    "child",
+    "axis",
+    "alwaysShown",
+    "focusable",
+    "semanticLabel"
+  ]
 }

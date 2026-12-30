@@ -16,7 +16,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Identifies the value and its unit.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
@@ -24,12 +24,12 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `Widget? error`: Custom error content.
 - `String? errorText`: The error text under it.
 - `String? prefixText`: Text at the start, such as https://.
-- `String? suffixText`: Fixed kilogram unit beside the editable value.
+- `String? suffixText`: Text at the end, such as kg.
 - `Widget? leading`: An icon at the start.
 - `Widget? trailing`: A button at the end.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
+- `TextInputType? keyboardType`: The keyboard to show.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Enter.
 - `bool enabled = true`: Whether it can be used.
 

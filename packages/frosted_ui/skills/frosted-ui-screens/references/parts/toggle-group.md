@@ -14,12 +14,12 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `FrostedToggleGroup<T>(…)`
 
-- `required List<FrostedButtonSegment<T>> segments`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<FrostedButtonSegment<T>> segments`: The buttons.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values that are on after a press; null disables the row.
 - `bool multiSelectionEnabled = false`: Whether several can be on.
 - `bool emptySelectionAllowed = false`: Whether none can be on.
-- `String? semanticLabel`: Names the group.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Its pieces
 

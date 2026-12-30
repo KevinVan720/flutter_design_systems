@@ -1,15 +1,15 @@
 {
   "widget": "SketchMeter",
-  "parameters": {
-    "value": "The measure.",
-    "label": "What it measures.",
-    "max": "The most it measures.",
-    "high": "From here the measure is high; null: never.",
-    "valueText": "The measure as text; null: a percentage in the app's localized text.",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    "value",
+    "label",
+    "max",
+    "high",
+    "valueText",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

@@ -15,7 +15,7 @@ A tag is a word or two that says what state or kind an item is.
 `StudioTag(label, …)`
 
 - `Widget label`: Its text.
-- `StudioTagTone tone = StudioTagTone.plain`: How it reads.
+- `StudioTagTone tone = StudioTagTone.plain`: What it means, which gives it its colour and light.
 
 ## Its pieces
 

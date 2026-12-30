@@ -14,14 +14,14 @@ A segmented control is a row of short options, one of which is always on.
 
 `KeycapSegmentedButton<T>(…)`
 
-- `required List<KeycapSegment<T>> segments`: The keys.
-- `required Set<T> selected`: What is chosen.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null turns the row off.
+- `required List<KeycapSegment<T>> segments`: The options, in order.
+- `required Set<T> selected`: The values of the chosen options.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the chosen values after a press; null disables it.
 - `bool multiSelectionEnabled = false`: Whether several options can be chosen.
 - `bool emptySelectionAllowed = false`: Whether the last chosen option can be deselected.
 - `bool? expand`: Whether it fills the available width; null does this in a window under 600 wide.
-- `bool? tray`: Whether the choices lie in one tray, the chosen one a key and the others plain words; the theme's tabTray when null.
-- `String? semanticLabel`: The row's name, for a screen reader.
+- `bool? tray`: Whether all options are on one recessed surface, where only the chosen one looks like a button; null uses `KeycapThemeData.tabTray`.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

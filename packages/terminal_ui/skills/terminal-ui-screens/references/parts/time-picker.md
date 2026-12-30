@@ -13,9 +13,9 @@ A time picker takes a time of day.
 
 `TermTimeField(…)`
 
-- `required TermTime? value`: Selected reminder time.
-- `required ValueChanged<TermTime>? onChanged`: Receives the parsed time, or null for an incomplete value.
-- `String? labelText`: Names the time entry.
+- `required TermTime? value`: The time; null for none.
+- `required ValueChanged<TermTime>? onChanged`: Called with every correct time; null disables it.
+- `String? labelText`: The label above it.
 - `String? helperText = _timeHelp`: The help text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.

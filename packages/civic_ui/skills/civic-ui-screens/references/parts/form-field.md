@@ -14,10 +14,10 @@ A form field puts a label, a hint and an error message around one input.
 `CivicTextField(…)`
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Visible name for the entry.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
 - `Widget? label`: A widget as the label, instead of `labelText`.
 - `Widget? helper`: A widget as the help text, instead of `helperText`.
 - `Widget? error`: A widget as the error text, instead of `errorText`.
@@ -34,7 +34,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The type of keyboard, such as one for numbers.
 - `TextInputAction? textInputAction`: What the button for done on the keyboard says.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard writes as capitals.

@@ -16,14 +16,14 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
-- `Widget? title`: The heading. What the sheet holds lines up with it.
-- `List<Widget> actions = const []`: Buttons at the bottom of the sheet.
-- `String? semanticLabel`
-- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet slides in from. By default the left, or the right in a right-to-left language.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `double width = 321`: The width of the sheet.
 - `Color? barrierColor`
-- `bool barrierDismissible = true`
-- `bool showCloseButton = false`
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `bool showCloseButton = false`: Whether the sheet has a close button.
 
 Used with it: [`OneButton`](button.md).
 

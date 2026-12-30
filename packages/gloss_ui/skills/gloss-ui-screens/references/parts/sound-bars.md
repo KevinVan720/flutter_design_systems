@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `GlossSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud it is over its length, each 0 to 1.
+- `required Duration position`: Where the player stands.
+- `required Duration duration`: The whole length.
+- `ValueChanged<Duration>? onSeek`: Called with the place to play from; null doesn't allow moving through it.
 - `String? semanticLabel`: The name for a screen reader; ui_core's words for a voice message or a recording when null.
 
 `GlossSoundBars.recording(…)`: Sound being recorded, at `level`, 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

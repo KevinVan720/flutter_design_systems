@@ -18,9 +18,9 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `double min = 0`: The least value.
 - `double max = 100`: The greatest value.
 - `double step = 1`: The value of a tick, and the step of dragging and the arrow keys.
-- `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
-- `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `String? semanticLabel`: What a screen reader calls the slider: Weight. Brutalism has no ruler: the scale slides in a ruled field under a block in the signal colour, the value in the headline's figures over it.
+- `int majorEvery = 10`: How many steps there are from one number to the next.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes the value above the ruler, the numbers on it, and the value for a screen reader; null writes the number alone.
+- `String? semanticLabel`: The name for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called when the user starts to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the user has finished changing the value.
 - `FocusNode? focusNode`: The focus node; null creates one.

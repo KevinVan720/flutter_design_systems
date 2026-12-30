@@ -17,8 +17,8 @@ A search field narrows a list to what matches the words typed into it.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: Prompt shown before a query is entered.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `String? hintText`: Shown while the field is empty; the platform's word for search when null.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Enter: search now.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

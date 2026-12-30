@@ -14,15 +14,15 @@ A carousel shows a short series of items that people move through sideways.
 
 `ComicCarouselView(…)`
 
-- `required String semanticLabel`: The carousel's accessible name.
+- `required String semanticLabel`: The name for a screen reader.
 - `required List<Widget> children`: The items, in order.
-- `double height = 220`: The items' height.
-- `double? itemWidth`: Sets the width of a carousel item.
-- `int initialIndex = 0`: The item shown first.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onChanged`: Reports the item that settles in view.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `double height = 220`: The height of the slides.
+- `double? itemWidth`: The width of a slide; when null, 86% of the width on a phone and 40% on a desktop.
+- `int initialIndex = 0`: The index of the slide that shows first.
+- `RawCarouselController? controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `ValueChanged<int>? onChanged`: Called with the index of the new slide.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`ComicButton`](button.md).
 

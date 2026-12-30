@@ -17,3 +17,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   highlight: ^0.7.0
   markdown: ^7.3.0
+  # Reads the packages' comments, for the skills and for the pages' parameters.
+  package_skills:
+    path: ../tool/package_skills

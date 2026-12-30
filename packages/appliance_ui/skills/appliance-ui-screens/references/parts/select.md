@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `ApplianceSelect<T>(…)`
 
-- `required List<ApplianceSelectItem<T>> items`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<ApplianceSelectItem<T>> items`: The options, in order.
+- `required T? value`: The chosen value; null shows `hintText`.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `String? labelText`: The label above it.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `String? hintText`: Shown when no option is chosen.
 - `String? helperText`: The help text under it.
@@ -26,7 +26,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? hint`: A widget in place of `hintText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`; with one the select has an error.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

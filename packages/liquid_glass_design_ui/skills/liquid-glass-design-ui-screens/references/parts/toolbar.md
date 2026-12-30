@@ -14,8 +14,8 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `GlassToolbar(…)`
 
-- `required List<Widget> children`: Its groups, words and spacers, in reading order.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<Widget> children`: The groups of buttons, texts and spacers, in reading order.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`GlassBarItem`](bars.md), [`GlassBarSpacer`](bars.md), [`GlassButtonGroup`](button-group.md).
 

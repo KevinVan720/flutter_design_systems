@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `HologramListGroup(…)`
 
-- `required List<Widget> children`: The rows; rules run between them.
-- `Widget? header`: Words over the group.
-- `Widget? footer`: A note under it.
+- `required List<Widget> children`: The rows.
+- `Widget? header`: The heading above the group.
+- `Widget? footer`: A note below the group.
 
 Used with it: [`HologramListRow`](list-row.md).
 

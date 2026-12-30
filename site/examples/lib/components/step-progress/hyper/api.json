@@ -1,9 +1,9 @@
 {
   "widget": "HyperStepProgress",
-  "parameters": {
-    "steps": "The names of the steps, in order.",
-    "currentStep": "The current step, counted from 0. Pass the number of steps when all are finished.",
-    "style": "The feel for the steps: `accent` colours the ones up to the current step, and `corners: 0` makes them square."
-  },
+  "parameters": [
+    "steps",
+    "currentStep",
+    "style"
+  ],
   "keyboardNote": "Finished steps have a check, and the current step has the accent."
 }

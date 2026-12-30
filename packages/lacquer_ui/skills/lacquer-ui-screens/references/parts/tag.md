@@ -15,7 +15,7 @@ A tag is a word or two that says what state or kind an item is.
 `LacquerTag(label, …)`
 
 - `Widget label`: Its text.
-- `LacquerTone tone = LacquerTone.neutral`: Its tone.
+- `LacquerTone tone = LacquerTone.neutral`: What it means, which decides its colour.
 - `Widget? icon`: An icon before the label; a small diamond when null.
 
 ## Its pieces

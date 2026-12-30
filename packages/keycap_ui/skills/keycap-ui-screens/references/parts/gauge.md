@@ -14,16 +14,16 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `KeycapGauge(…)`
 
-- `required double value`: The reading, held between min and max.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low part of the scale ends.
-- `double? high`: Where the high part of the scale starts.
-- `double? optimum`: The best reading, which says which part of the scale is good.
-- `String? label`: What it measures; also its screen reader name.
-- `RawChartValueFormat? valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
+- `required double value`: The value.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `double? low`: Values below this are low; null has no low range.
+- `double? high`: Values above this are high; null has no high range.
+- `double? optimum`: The best value, which decides which range is good; null uses the middle of the scale.
+- `String? label`: What it measures, below the value.
+- `RawChartValueFormat? valueFormat`: Writes the value and the ends of the scale, with their unit; null writes a percentage of the scale.
 - `int tickCount = 5`: About how many marks the scale has.
-- `double size = 160`: The dial's width.
+- `double size = 160`: The width and height.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `String? semanticValue`: The value as a screen reader says it; null uses `valueFormat`.
 

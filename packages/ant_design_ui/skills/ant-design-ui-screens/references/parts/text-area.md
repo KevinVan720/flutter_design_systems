@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
@@ -23,10 +23,10 @@ A text area takes an answer of several lines.
 - `Widget? prefix`: What is before the text, such as an icon or a currency.
 - `Widget? suffix`: What is after the text, such as a unit, an icon or an `AntButton`.
 - `bool allowClear = false`: Whether a button that deletes the text is shown when there is some.
-- `bool showCount = false`: Whether it shows how many characters are in it.
+- `bool showCount = false`: Whether it shows the number of characters, and `maxLength` if it is set.
 - `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `ValueChanged<String>? onChanged`: Called with the text at each change.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
@@ -38,9 +38,9 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The most lines it shows; null grows with the text.
+- `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
 - `int? minLines`: The least lines it shows.
-- `int? maxLength`: The most characters it takes.
+- `int? maxLength`: The most characters; null for no limit.
 - `String? suggestion`: A whole text that starts with what the user typed.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

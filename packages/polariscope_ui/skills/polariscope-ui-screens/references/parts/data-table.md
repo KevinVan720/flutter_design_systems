@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `PolariscopeDataTable<R>(…)`
 
-- `required PolariscopeDataTableController<R> controller`: The rows, columns, sorting, page and choice.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: A cell's content.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: Called when a row is opened (Enter, or a double tap).
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; 1 when null.
-- `String selectAllLabel = 'Select all'`: What a screen reader calls the box that chooses the page.
+- `required PolariscopeDataTableController<R> controller`: The rows, the columns, the sorting, the page and the chosen rows.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows below it when it is opened; null for a row that can't be opened.
+- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; null gives each one share.
+- `String selectAllLabel = 'Select all'`: The name of the checkbox for all rows, for a screen reader.
 
 Used with it: [`PolariscopePagination`](pagination.md).
 

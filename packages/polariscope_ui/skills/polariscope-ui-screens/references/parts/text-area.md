@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? label`: The field's name, over its window.
+- `String? label`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it; null when there is no error.
@@ -26,10 +26,10 @@ A text area takes an answer of several lines.
 - `TextInputType? keyboardType`: The kind of keyboard to show, such as one for numbers.
 - `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says and does.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
-- `int? maxLines = 1`: The most lines the window grows to; 1, the default, is one line.
-- `int? minLines`: The fewest lines the window shows.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
+- `int? minLines`: The fewest lines it shows.
 - `int? maxLength`: The most characters; null for no limit.
 - `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.

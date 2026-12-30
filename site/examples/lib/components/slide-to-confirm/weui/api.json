@@ -1,27 +1,27 @@
 {
   "widget": "WeSlideToConfirm",
-  "parameters": {
-    "label": "The words on the track: what sliding does.",
-    "onConfirm": "Called at the end; null turns it off. While the Future it returns runs, it can't be slid again.",
-    "workingLabel": "The words while `onConfirm`'s Future runs; null: \"Working\".",
-    "doneLabel": "The words once it is done; null: \"Done\".",
-    "isDestructiveAction": "Whether it destroys something: it is red.",
-    "onError": "Hears what `onConfirm` failed with; null: Flutter's error report does.",
-    "icon": "The sign on the block; null: an arrow."
-  },
+  "parameters": [
+    "label",
+    "onConfirm",
+    "workingLabel",
+    "doneLabel",
+    "isDestructiveAction",
+    "onError",
+    "icon"
+  ],
   "also": [
     {
       "widget": "WeHoldToConfirm",
-      "parameters": {
-        "label": "The words on the button: what holding does.",
-        "onConfirm": "Called at the end of `duration`; null turns it off. While the Future it returns runs, it can't be held again.",
-        "workingLabel": "The words while `onConfirm`'s Future runs; null: \"Working\".",
-        "doneLabel": "The words once it is done; null: \"Done\".",
-        "isDestructiveAction": "Whether it destroys something: it is red.",
-        "onError": "Hears what `onConfirm` failed with; null: Flutter's error report does.",
-        "duration": "How long it is held.",
-        "icon": "An icon before the words."
-      }
+      "parameters": [
+        "label",
+        "onConfirm",
+        "workingLabel",
+        "doneLabel",
+        "isDestructiveAction",
+        "onError",
+        "duration",
+        "icon"
+      ]
     }
   ]
 }

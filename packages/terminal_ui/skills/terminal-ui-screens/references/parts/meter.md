@@ -13,9 +13,9 @@ A meter shows how much of a limited amount is in use.
 
 `TermMeter(…)`
 
-- `required double value`: Occupied fraction between zero and one.
-- `required Widget label`: Names the measured quantity.
-- `Widget? reading`: Supplies a reading in people.
+- `required double value`: How full it is, from 0 to 1.
+- `required Widget label`: What is measured.
+- `Widget? reading`: The text after the bar; null writes the percentage, and nothing for `parts`.
 - `int cols = 20`: The width of the bar, in cells.
 - `double high = 0.7`: From this value on it is a warning.
 - `double full = 0.9`: From this value on it is an error.

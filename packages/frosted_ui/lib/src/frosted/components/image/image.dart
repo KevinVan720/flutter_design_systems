@@ -3,7 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawLinearGradient, RawRadialGradient, RawCorner, RawClipRRect;
+    show
+        RawLinearGradient,
+        RawRadialGradient,
+        RawCorner,
+        RawClipRRect,
+        paintSoftShadow;
 
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
@@ -205,33 +210,105 @@ class _GroundPainter extends CustomPainter {
       );
     }
     final prism = night.hues.iris;
-    final lift = size.height * (0.35 + 0.3 * _unit(11));
-    final sway = size.height * (0.06 + 0.1 * _unit(12));
-    final ribbon = Path()..moveTo(-side * 0.1, lift);
-    for (var step = 1; step <= 8; step++) {
-      final x = size.width * step / 8;
-      ribbon.lineTo(
-        x,
-        lift + sway * math.sin(step * 0.9 + _unit(13) * math.pi * 2),
-      );
-    }
-    canvas.drawPath(
-      ribbon,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = side * 0.16
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, side * 0.08)
-        ..shader = RawLinearGradient(
-          colors: [
-            prism.a.withValues(alpha: 0.55),
-            prism.b.withValues(alpha: 0.45),
-          ],
-        ).createShader(rect),
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectAndRadius(rect, Radius.zero),
+      shape: _Ribbon(
+        lift: 0.35 + 0.3 * _unit(11),
+        sway: 0.06 + 0.1 * _unit(12),
+        turn: _unit(13) * math.pi * 2,
+      ),
+      color: prism.a,
+      sigma: side * 0.08,
+      shader: RawLinearGradient(
+        colors: [
+          prism.a.withValues(alpha: 0.55),
+          prism.b.withValues(alpha: 0.45),
+        ],
+      ).createShader(rect),
     );
   }
 
   @override
   bool shouldRepaint(_GroundPainter old) =>
       old.seed != seed || old.night != night;
+}
+
+/// The outline of a wavy band with round ends across a picture, [lift] of its height from the top.
+@immutable
+class _Ribbon extends ShapeBorder {
+  const _Ribbon({required this.lift, required this.sway, required this.turn});
+
+  final double lift;
+
+  /// How far the band goes up and down, as a share of the picture's height.
+  final double sway;
+
+  /// Where in its wave the band begins, in radians.
+  final double turn;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final side = rect.shortestSide, half = side * 0.08;
+    final line = [
+      rect.topLeft + Offset(-side * 0.1, rect.height * lift),
+      for (var step = 1; step <= 8; step++)
+        rect.topLeft +
+            Offset(
+              rect.width * step / 8,
+              rect.height * (lift + sway * math.sin(step * 0.9 + turn)),
+            ),
+    ];
+    // From the middle of the band to its lower edge, square to each piece.
+    final down = [
+      for (var i = 1; i < line.length; i++)
+        Offset(line[i - 1].dy - line[i].dy, line[i].dx - line[i - 1].dx) *
+            (half / (line[i] - line[i - 1]).distance),
+    ];
+    // At a bend the edges of two pieces meet in a point.
+    final edge = [
+      down.first,
+      for (var i = 1; i < down.length; i++)
+        (down[i - 1] + down[i]) *
+            (2 * half * half / (down[i - 1] + down[i]).distanceSquared),
+      down.last,
+    ];
+    final round = Radius.circular(half);
+    return Path()
+      ..addPolygon([
+        for (var i = 0; i < line.length; i++) line[i] + edge[i],
+      ], false)
+      ..arcToPoint(line.last - edge.last, radius: round, clockwise: false)
+      ..extendWithPath(
+        Path()..addPolygon([
+          for (var i = line.length - 1; i >= 0; i--) line[i] - edge[i],
+        ], false),
+        Offset.zero,
+      )
+      ..arcToPoint(line.first + edge.first, radius: round, clockwise: false)
+      ..close();
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Ribbon &&
+      other.lift == lift &&
+      other.sway == sway &&
+      other.turn == turn;
+
+  @override
+  int get hashCode => Object.hash(lift, sway, turn);
 }

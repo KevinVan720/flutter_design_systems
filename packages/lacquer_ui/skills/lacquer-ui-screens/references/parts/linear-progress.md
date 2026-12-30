@@ -14,8 +14,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `LacquerProgressBar(…)`
 
-- `double? value`: How far along, 0 to 1; null while unknown.
-- `String? semanticLabel`: What it measures, for a screen reader.
+- `double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`LacquerButton`](button.md).
 

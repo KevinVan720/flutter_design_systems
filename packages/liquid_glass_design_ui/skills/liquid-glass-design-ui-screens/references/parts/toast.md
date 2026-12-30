@@ -14,9 +14,9 @@ A toast says that something is done, and goes away by itself.
 
 `GlassToaster.show(context, toast, …)` gives `RawToastController`: Shows `toast` from the nearest `GlassToaster`; it comes out of the `GlassToastAnchor` tagged `from` when there is one on the screen.
 
-- `BuildContext context`: Finds the app’s toaster, which GlassApp and GlassHost put under every page.
-- `RawToast toast`: What it says, and its one action, such as Undo.
-- `Object? from`: The tag of the GlassToastAnchor round the button that caused it, for the toast to come out of.
+- `BuildContext context`: A context inside the app.
+- `RawToast toast`: The message, with one action, such as Undo.
+- `Object? from`: The tag of the `GlassToastAnchor` that the toast comes out of.
 - `Widget? icon`
 
 Used with it: [`GlassButton`](icon-button.md), [`GlassToastAnchor`](over-the-page.md).

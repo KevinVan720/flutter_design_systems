@@ -14,8 +14,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `CyberdeckCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: What the code is, such as its language or the name of a file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether a long line wraps, in place of scrolling.
 - `TextDirection? textDirection`: The direction of the lines; null is from left to right.
 - `bool copyable = true`: Whether it has a copy button.

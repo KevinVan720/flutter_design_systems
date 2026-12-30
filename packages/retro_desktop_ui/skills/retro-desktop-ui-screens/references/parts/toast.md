@@ -14,14 +14,14 @@ A toast says that something is done, and goes away by itself.
 
 `showRetroDesktopSnackBar(context, message, …)` gives `RetroDesktopRaised`: Shows a toast at the bottom of the screen, in place of the last one.
 
-- `BuildContext context`
-- `String message`: Text in the notice window.
-- `String? title`: Optional heading for the notice.
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? title`: A title above the text.
 - `RetroDesktopTone tone = RetroDesktopTone.info`
-- `String? actionLabel`
-- `VoidCallback? onAction`: Handles an optional notice action.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
 - `String? dismissLabel`
-- `Duration? duration`: How long the notice stays open.
+- `Duration? duration`: How long the toast stays: by default 5 seconds, or 10 with a button.
 
 ## Its pieces
 

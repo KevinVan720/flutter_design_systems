@@ -15,10 +15,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 `showNothingDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
-- `required WidgetBuilder builder`: Builds the dialog, usually a `NothingDialog` with a title, content and actions.
-- `bool? barrierDismissible`: Whether a tap outside closes the dialog. By default it does, unless `isAlert` is true.
-- `bool isAlert = false`: Whether the dialog needs an answer before you can go on.
-- `String? semanticLabel`: The name of the dialog, for a screen reader.
+- `required WidgetBuilder builder`: Builds the dialog.
+- `bool? barrierDismissible`: Whether a press outside closes the dialog. By default it does, unless `isAlert` is true.
+- `bool isAlert = false`: Whether the dialog needs an answer before the user can go on.
+- `String? semanticLabel`: The name of the dialog for a screen reader.
 
 ## Its pieces
 

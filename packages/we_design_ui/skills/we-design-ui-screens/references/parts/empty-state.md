@@ -12,13 +12,13 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `WeStatusView(…)`
 
-- `required Widget title`: What happened, in a few words. A screen reader hears it as a heading.
-- `Widget? message`: More about it.
-- `Widget? icon`: The icon over it; the `tone`'s own when null, none for a neutral one.
-- `Widget? picture`: A picture in place of the icon.
-- `WeTone tone = WeTone.neutral`: What it says has happened.
-- `List<Widget> actions = const []`: What can be done, the main one first.
-- `bool compact = false`: Whether it stands in a small place: a card, a list.
+- `required Widget title`: The title.
+- `Widget? message`: A text below the title.
+- `Widget? icon`: The icon; that of the `tone` when null.
+- `Widget? picture`: A picture instead of the icon.
+- `WeTone tone = WeTone.neutral`: Whether it is a success, an error or something else.
+- `List<Widget> actions = const []`: The buttons, in order.
+- `bool compact = false`: Whether it is smaller, such as for a card.
 
 ## Its pieces
 

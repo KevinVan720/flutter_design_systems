@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `ApplianceCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, as with a currency; null writes it as Dart does.
 - `Duration stagger = Duration.zero`: How much later each digit moves than the one before it, from the start; zero moves all together.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 

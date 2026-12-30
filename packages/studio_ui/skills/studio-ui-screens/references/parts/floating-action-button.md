@@ -13,10 +13,10 @@ A floating action button stays within reach while the page scrolls.
 
 `StudioFloatingKey(…)`
 
-- `required Widget icon`: Symbol on the floating action.
+- `required Widget icon`: Its icon.
 - `required String? tooltip`: What it does, for a screen reader; on a round button it also shows in a `StudioTooltip`.
-- `required VoidCallback? onPressed`: Creates a note and updates the count.
-- `FocusNode? focusNode`
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 `StudioFloatingKey.extended(…)`: A button with `icon` and `label`. Also takes `required Widget label`.
 

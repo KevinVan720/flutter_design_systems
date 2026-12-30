@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `ClayMedia(…)`
 
-- `required ImageProvider<Object>? image`: The picture; null: the frame and its icon alone.
-- `required String semanticLabel`: What it shows, for a screen reader; '' for a picture that only decorates.
-- `double aspectRatio = 4 / 3`: Its shape.
-- `BoxFit fit = BoxFit.cover`: How it fills its frame.
-- `double? radius`: Its corners.
+- `required ImageProvider<Object>? image`: The picture; null shows only the icon.
+- `required String semanticLabel`: What the picture shows, for a screen reader; use an empty text for a picture that is only decoration.
+- `double aspectRatio = 4 / 3`: The width divided by the height.
+- `BoxFit fit = BoxFit.cover`: How the picture fills the frame.
+- `double? radius`: The corner radius; the theme's `RawCorner.large` when null.
 
 Used with it: [`ClayButton`](button.md), [`ClaySlider`](slider.md).
 

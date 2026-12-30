@@ -1,10 +1,10 @@
 {
   "widget": "NothingIconButton",
-  "parameters": {
-    "icon": "The icon, usually a `NothingIcon`.",
-    "semanticLabel": "What the button does, for a screen reader.",
-    "onPressed": "Called when the button is pressed. Null disables it.",
-    "isSelected": "Whether a toggle is on. A toggle that is on is filled. Null makes it a plain button.",
-    "loading": "Whether the action is still running. Dots take the icon's place, and presses are ignored."
-  }
+  "parameters": [
+    "icon",
+    "semanticLabel",
+    "onPressed",
+    "isSelected",
+    "loading"
+  ]
 }

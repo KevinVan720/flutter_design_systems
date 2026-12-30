@@ -5,7 +5,6 @@
 // ApplianceHost in its builder still hosts Appliance the same way.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 class _Books extends StatelessWidget {
   const _Books();

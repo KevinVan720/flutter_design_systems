@@ -13,12 +13,12 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `OneNavigationRail(…)`
 
-- `required List<OneDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
-- `bool extended = false`: Set to true to show the labels beside the icons.
-- `Widget? header`: The app's name, above the items.
-- `Widget? footer`: Content at the bottom of the drawer.
+- `required List<OneDestination> destinations`: The destinations in their order.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
+- `Widget? header`: What is above the destinations.
+- `Widget? footer`: What is at the bottom.
 - `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).

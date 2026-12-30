@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `PolariscopeCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, such as with a unit; as the app's language does when null.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 - `Duration stagger = Duration.zero`: How much later each digit that changes starts than the one before it.
 

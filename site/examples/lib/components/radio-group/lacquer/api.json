@@ -1,10 +1,10 @@
 {
   "widget": "LacquerRadio",
-  "parameters": {
-    "value": "What it chooses.",
-    "groupValue": "What the set has chosen.",
-    "onChanged": "Called with `value` when chosen; null turns it off.",
-    "semanticLabel": "Its name, for a screen reader.",
-    "focusNode": "Supplies a focus node owned and disposed by the caller."
-  }
+  "parameters": [
+    "value",
+    "groupValue",
+    "onChanged",
+    "semanticLabel",
+    "focusNode"
+  ]
 }

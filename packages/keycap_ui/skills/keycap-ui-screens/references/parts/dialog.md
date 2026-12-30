@@ -14,9 +14,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `KeycapDialog(…)`
 
-- `Widget? title`: The dialog's question or name.
-- `Widget? content`: What it says.
-- `List<Widget> actions = const []`: Its keys, the main one last.
+- `Widget? title`: The title, usually a `Text`.
+- `Widget? content`: A text or other widgets below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 
 Used with it: [`KeycapButton`](button.md).
 

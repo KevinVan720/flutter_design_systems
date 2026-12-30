@@ -14,12 +14,12 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 `PixelFollowEnd(…)`
 
-- `required ScrollController controller`: The scroll controller of the list.
-- `required Widget child`: The list.
+- `required ScrollController controller`: The controller of the scroll view in `child`.
+- `required Widget child`: A vertical scroll view with `controller`.
 - `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that must stay visible while rows are added, such as the last question in a chat.
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands.
-- `int newCount = 0`: How many rows came while the reader was elsewhere.
-- `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
+- `int newCount = 0`: How many rows are new since the user scrolled away, shown on the button; 0 shows none.
+- `ValueChanged<bool>? onFollowingChanged`: Called with whether the list stays at its end, when that changes.
 - `String? semanticLabel`: The name of the button for a screen reader; `RawWidgetsLocalizations.followEndLabel` when null.
 - `String Function(int)? newLabel`: Makes the label of the button from `newCount`; `RawWidgetsLocalizations.newCountLabel` when null.
 

@@ -14,20 +14,20 @@ A slider sets a value by moving a handle along a track.
 
 `SpectrumSlider(…)`
 
-- `required double value`: The current value.
-- `required ValueChanged<double>? onChanged`: Called with the new value as the knob moves. Null disables the slider.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `int? divisions`: The number of steps. Null allows any value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
 - `double? fillFrom`: The value from which it is filled; `min` when null.
-- `String? labelText`: The name of the value, above the slider.
-- `String? valueText`: The value in words, at the end of that line.
+- `String? labelText`: The label.
+- `String? valueText`: The value as text, shown beside the label; null for none.
 - `SpectrumSize? size`: The size of the text and the handle; when null, that of its form, or medium without one.
-- `bool? emphasized`: Whether the filled part is blue and not black.
-- `bool isThick = false`: Whether the track is thick.
+- `bool? emphasized`: Whether the filled part has the accent colour instead of grey; when null, as in its form.
+- `bool isThick = false`: Whether the line is thick.
 - `bool isPrecise = false`: Whether the handle is narrow, which hides less of the line.
-- `String? semanticLabel`: The name of the slider, for a screen reader.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value. By default as a percentage.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `String Function(double)? semanticFormatterCallback`: Writes the value for a screen reader, such as "20 degrees"; as a percentage when null.
 - `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 - `FocusNode? focusNode`: The focus node; null creates one.

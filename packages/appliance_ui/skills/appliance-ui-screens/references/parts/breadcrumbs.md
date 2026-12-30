@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `ApplianceBreadcrumb(…)`
 
-- `required List<ApplianceCrumb> crumbs`: Path from the outermost folder to the current location.
+- `required List<ApplianceCrumb> crumbs`: The pages, from the top one to the current one.
 - `String? semanticLabel`: The name for a screen reader; null uses `ApplianceLocalizations.breadcrumbLabel`, "Breadcrumb".
 
 ## Its pieces
