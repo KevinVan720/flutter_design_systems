@@ -264,9 +264,9 @@ void main() {
     ) async {
       await show(
         t,
-        SizedBox(
+        const SizedBox(
           width: 400,
-          child: const GlassListSection(
+          child: GlassListSection(
             margin: EdgeInsets.zero,
             children: [
               GlassTextField(

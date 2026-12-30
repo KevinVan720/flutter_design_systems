@@ -241,7 +241,7 @@ class GlassTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
-    this.fieldStyle,
+    GlassTextFieldStyle? fieldStyle,
     this.enabled = true,
     this.readOnly = false,
     this.obscureText = false,
@@ -264,7 +264,8 @@ class GlassTextField extends StatefulWidget {
     this.suggestion,
     this.errorText,
     this.brightness,
-  });
+  }) : fieldStyle = fieldStyle ?? GlassTextFieldStyle.filled,
+       _named = fieldStyle != null;
 
   /// The text; the field keeps its own when null.
   final TextEditingController? controller;
@@ -275,9 +276,11 @@ class GlassTextField extends StatefulWidget {
   /// Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
   final String? hintText;
 
-  /// A soft grey capsule, a white box with a hairline, a capsule of glass, or no box. When null, with a Mac's sizes the white box
-  /// ([GlassTextFieldStyle.bordered]), as the other fields there; elsewhere, and in a bar, the grey capsule ([GlassTextFieldStyle.filled]).
-  final GlassTextFieldStyle? fieldStyle;
+  /// A soft grey capsule, a white box with a hairline, a capsule of glass, or no box. A field that names none is the grey capsule; with a
+  /// Mac's sizes it is the white box ([GlassTextFieldStyle.bordered]) that the other fields are there, but in a bar.
+  final GlassTextFieldStyle fieldStyle;
+
+  final bool _named;
 
   /// Whether it can be used; it is faint when not.
   final bool enabled;
@@ -357,7 +360,7 @@ class GlassTextField extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(EnumProperty('fieldStyle', fieldStyle, defaultValue: null))
+      ..add(EnumProperty('fieldStyle', fieldStyle))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
@@ -417,11 +420,9 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
   @override
   Widget build(BuildContext context) {
     // In a bar it is as high as the keys beside it and keeps its round ends.
-    final style =
-        widget.fieldStyle ??
-        (inGlassBar(context)
-            ? GlassTextFieldStyle.filled
-            : fieldStyleOf(context, null));
+    final style = widget._named || inGlassBar(context)
+        ? widget.fieldStyle
+        : fieldStyleOf(context, null);
     final bordered = style == GlassTextFieldStyle.bordered,
         plain = style == GlassTextFieldStyle.plain,
         glass = style == GlassTextFieldStyle.glass;
