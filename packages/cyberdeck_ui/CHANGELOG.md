@@ -5,6 +5,8 @@
 - With a corner scale's `fullMaxRadius` the brackets and the focus of a part with full corners stand at its cut, and a
   sheet's own cut is no deeper than it. They reached half the part's height.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A month that a date field opens has its whole edge, also where a theme's cards are held by their corners alone, and
+  on a phone it is as wide as its field.
 
 ## 5.11.0
 
