@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -509,8 +508,8 @@ Widget _overFoot(Widget places, Widget? foot) => foot == null
 
 const double _barHeight = 63;
 
-/// What the page is like behind the bar at the foot. Not exported.
-final ImageFilter nothingBarBlur = ImageFilter.blur(sigmaX: 24, sigmaY: 24);
+/// How far the page is blurred behind the bar at the foot. Not exported.
+const double nothingBarBlur = 24;
 
 // Places as discs in a pill that the page shows through, with one that glides
 // under the open one.
@@ -552,9 +551,14 @@ Widget _discs(
     ),
   );
   if (c.glass.a == 1) return pill;
-  final glass = ClipRRect(
-    borderRadius: BorderRadius.circular(math.min(round, _barHeight / 2)),
-    child: BackdropFilter(filter: nothingBarBlur, child: pill),
+  final glass = RawBackdropSurface(
+    child: RawBackdropBlur(
+      sigma: nothingBarBlur,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(math.min(round, _barHeight / 2)),
+      ),
+      child: pill,
+    ),
   );
   // The glass keeps to its own shape: a style's shadows lie round it.
   return whole.shadows == null
