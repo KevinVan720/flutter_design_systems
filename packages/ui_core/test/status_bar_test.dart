@@ -263,6 +263,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(list.position.pixels, 0);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets("the first page of a shell's branch answers it, and only the "
+      'branch in front', (tester) async {
+    var place = 0;
+    Widget list(BuildContext context) =>
+        ListView(children: const [SizedBox(height: 3000)]);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, _) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(padding: const EdgeInsets.only(top: 25)),
+          child: Overlay.wrap(
+            child: StatefulBuilder(
+              builder: (context, setState) => RawAdaptiveShell.branches(
+                mode: RawNavigationMode.bar,
+                destinations: const [
+                  RawNavigationDestination(label: 'Today', icon: SizedBox()),
+                  RawNavigationDestination(label: 'Tasks', icon: SizedBox()),
+                ],
+                selectedIndex: place,
+                onDestinationSelected: (chosen) =>
+                    setState(() => place = chosen),
+                destinationBuilder: (context, destination, _) =>
+                    SizedBox(height: 40, child: Text(destination.label)),
+                navigationBuilder: (context, details) =>
+                    Row(children: details.destinations),
+                branches: [list, list],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final today = _lists(tester).single.position..jumpTo(500);
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+    final tasks = _lists(
+      tester,
+    ).map((list) => list.position).firstWhere((at) => at != today)..jumpTo(500);
+    tester.simulateStatusBarTap();
+    await tester.pumpAndSettle();
+    expect(tasks.pixels, 0);
+    expect(today.pixels, 500);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
 
 class _Counter extends StatefulWidget {

@@ -11,6 +11,7 @@
 - A part whose style has a `shape` has it at its edge, too: the groove and the recess round a square key are square,
   those round a cut key are cut, and the place that opens for a drawer in an `ApplianceBoard` has the drawer's shape.
   Round a square key they had round corners.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1
 

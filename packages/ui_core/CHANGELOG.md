@@ -49,6 +49,8 @@
   keyboard went round a part of the page for ever.
 - A row of a `RawReorderableList` that reaches past the list at its sides is whole for a screen reader too. In a page that
   scrolls the frame round it ended at the list's edges.
+- A tap on an iPhone's status bar leads the first page of a branch of `RawAdaptiveShell.branches` to its top, whether the
+  design system has a screen that answers the tap or not.
 
 ## 3.20.0
 

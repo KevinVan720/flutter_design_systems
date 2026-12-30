@@ -35,6 +35,7 @@
 - A letter in place of an icon takes the icon's colour in a button that is on. It was black on blue.
 - The value of a dial stands clear of the figures inside the ring. It lay against two of them.
 - The short line between two buttons of a dialog is clear of the grey of either. It touched it.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1
 

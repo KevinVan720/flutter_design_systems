@@ -352,7 +352,7 @@ class StreamlinePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => builder(context);
+  ) => RawStatusBarScrollToTop(child: builder(context));
 
   // An iPhone's swipe back from the start edge round it.
   @override

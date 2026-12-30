@@ -6,6 +6,7 @@
   segments, tabs, search fields, chosen labels, a stepper's keys, skeletons and days. It did nothing in Gloss. A switch, a slider, a progress bar,
   a radio button and a person's picture stay round.
 - The colour strip in a `GlossColorPicker` is round as its groove, whatever the theme's corners.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.8.0
 

@@ -6,6 +6,7 @@
   search fields, days, a stepper's keys, page keys and a step to confirm. It did nothing in Clay. What is between the
   steps, the dock of a `ClayNavigationBar` and the chosen row of a drum, goes along. A switch, a slider, a progress
   bar, a radio button and a person's picture stay round.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0
 

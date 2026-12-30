@@ -170,9 +170,11 @@ class _OnePageState extends State<OneScreen> {
   @override
   Widget build(BuildContext context) {
     final page = Builder(builder: _page);
-    return widget.glow == null
-        ? page
-        : OneGlowGround(glow: widget.glow, child: page);
+    return RawStatusBarScrollToTop(
+      child: widget.glow == null
+          ? page
+          : OneGlowGround(glow: widget.glow, child: page),
+    );
   }
 
   Widget _page(BuildContext context) {

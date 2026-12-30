@@ -10,6 +10,7 @@
 - The light of the focus and under a mouse has the corners of its part, also where a style gives it its own `shape`: it
   is square round a square key, and as far from a cut corner as from the sides. Round a square key it had round
   corners. A `StudioFloatingKey`'s shadow has its shape, too; it was a circle's.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.8.0
 

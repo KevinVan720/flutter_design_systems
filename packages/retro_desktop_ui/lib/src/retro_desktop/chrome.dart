@@ -1440,11 +1440,7 @@ class RetroDesktopScaffold extends StatelessWidget {
                 ],
               ),
             };
-      content = _PageScroll(
-        controller: scrollController,
-        fill: t.desk && !fullBleed,
-        child: page,
-      );
+      content = _PageScroll(fill: t.desk && !fullBleed, child: page);
     }
     // The page under a bar, which has kept clear of the status bar, or under the room left for it.
     if (clear > 0 || head != null || other != null) {
@@ -1457,7 +1453,7 @@ class RetroDesktopScaffold extends StatelessWidget {
         ),
       );
     }
-    return Stack(
+    final screen = Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
@@ -1487,6 +1483,9 @@ class RetroDesktopScaffold extends StatelessWidget {
         ),
       ],
     );
+    return scroll
+        ? _ScrollingPage(controller: scrollController, child: screen)
+        : RawStatusBarScrollToTop(child: screen);
   }
 
   Widget _sheetBody(BuildContext context, RetroDesktopThemeData t) {
@@ -1662,24 +1661,10 @@ class _Foot extends StatelessWidget {
 }
 
 /// A page's scroll: on a desktop the windows are at least a screen tall, so they and the strip stand on the whole desk.
-class _PageScroll extends StatefulWidget {
-  const _PageScroll({required this.child, required this.fill, this.controller});
+class _PageScroll extends StatelessWidget {
+  const _PageScroll({required this.child, required this.fill});
   final Widget child;
   final bool fill;
-  final ScrollController? controller;
-  @override
-  State<_PageScroll> createState() => _PageScrollState();
-}
-
-class _PageScrollState extends State<_PageScroll> {
-  ScrollController? _own;
-  ScrollController get _controller =>
-      widget.controller ?? (_own ??= ScrollController());
-  @override
-  void dispose() {
-    _own?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1687,12 +1672,10 @@ class _PageScrollState extends State<_PageScroll> {
     final c = t.colors;
     final scroller = LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
-        controller: _controller,
+        primary: true,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: widget.fill ? box.maxHeight : 0,
-          ),
-          child: widget.child,
+          constraints: BoxConstraints(minHeight: fill ? box.maxHeight : 0),
+          child: child,
         ),
       ),
     );
@@ -1700,7 +1683,7 @@ class _PageScrollState extends State<_PageScroll> {
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
       child: t.desk
           ? RawScrollbar(
-              controller: _controller,
+              controller: PrimaryScrollController.of(context),
               thumbColor: c.bevelDarker,
               thickness: 8,
               radius: Radius.zero,
@@ -1709,6 +1692,32 @@ class _PageScrollState extends State<_PageScroll> {
           : scroller,
     );
   }
+}
+
+/// A page with a [_PageScroll] in it: a tap on an iPhone's status bar leads that to its top.
+class _ScrollingPage extends StatefulWidget {
+  const _ScrollingPage({required this.controller, required this.child});
+  final ScrollController? controller;
+  final Widget child;
+  @override
+  State<_ScrollingPage> createState() => _ScrollingPageState();
+}
+
+class _ScrollingPageState extends State<_ScrollingPage> {
+  ScrollController? _own;
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+    controller: widget.controller ?? (_own ??= ScrollController()),
+    automaticallyInheritForPlatforms: const {},
+    child: RawStatusBarScrollToTop(child: widget.child),
+  );
 }
 
 /// The way out of a pushed page or a sheet: a raised triangle or cross. In the menu bar it's a small one, on a phone

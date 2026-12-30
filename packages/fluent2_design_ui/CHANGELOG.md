@@ -9,6 +9,7 @@
   `Fluent2FloatingActionButton` and of a `Fluent2SegmentedButton` under a finger are at most the theme's corner
   scale's `fullMaxRadius`, and so is a part whose style names full corners. They were half the part's height,
   whatever the scale.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1
 

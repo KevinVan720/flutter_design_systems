@@ -1439,7 +1439,9 @@ class CarbonScreen extends StatelessWidget {
         ],
       ),
     );
-    return ColoredBox(color: surface, child: sheetBody);
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(color: surface, child: sheetBody),
+    );
   }
 
   @override

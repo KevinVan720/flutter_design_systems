@@ -252,75 +252,77 @@ class LedgerScreen extends StatelessWidget {
     // stands in the start gutter, clear of the column.
     final paper = t.marks.paper, rules = t.marks.rules;
     final start = rtl ? room.right : room.left;
-    return ColoredBox(
-      color: t.background,
-      child: CustomPaint(
-        painter: LedgerPaperPainter.draws(paper, rules)
-            ? LedgerPaperPainter(
-                grain: paper.grain,
-                color: t.hairline,
-                margin: rules.margin
-                    ? side + math.max(_marginLeast, start - _marginClear)
-                    : null,
-                marginColor: t.danger.withValues(alpha: _marginInk),
-                rtl: rtl,
-              )
-            : null,
-        child: RawAboveKeyboard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(top: under, child: content),
-                    if (strip)
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        right: 0,
-                        child: LedgerBarSlotScope(
-                          slot: LedgerBarSlot.strip,
-                          child: bar,
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: t.background,
+        child: CustomPaint(
+          painter: LedgerPaperPainter.draws(paper, rules)
+              ? LedgerPaperPainter(
+                  grain: paper.grain,
+                  color: t.hairline,
+                  margin: rules.margin
+                      ? side + math.max(_marginLeast, start - _marginClear)
+                      : null,
+                  marginColor: t.danger.withValues(alpha: _marginInk),
+                  rtl: rtl,
+                )
+              : null,
+          child: RawAboveKeyboard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(top: under, child: content),
+                      if (strip)
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          right: 0,
+                          child: LedgerBarSlotScope(
+                            slot: LedgerBarSlot.strip,
+                            child: bar,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              if (footer != null)
-                LedgerBottomStand(
-                  // The band's acts stand 16 under its hairline (a Container
-                  // insets by the hairline, as CSS's border does).
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: t.background,
-                      border: Border(top: BorderSide(color: t.hairline)),
-                    ),
-                    // Its sides are the page's, so its acts stand on the
-                    // column's edges (a page's own padding included).
-                    padding: footerInsets.copyWith(
-                      left: (rtl ? 0 : side) + room.left,
-                      right: (rtl ? side : 0) + room.right,
-                      bottom: math.max(
-                        footerInsets.bottom,
-                        // An open keyboard swallows the home-indicator
-                        // region, so the footer hugs it.
-                        (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
-                          0.0,
-                          double.infinity,
-                        ),
-                      ),
-                    ),
-                    // A form's acts stand on its column's measure, as its
-                    // fields do.
-                    child: _form
-                        ? LedgerLayout.formColumn(
-                            LedgerFooterBand(child: footer!),
-                          )
-                        : LedgerFooterBand(child: footer!),
+                    ],
                   ),
                 ),
-            ],
+                if (footer != null)
+                  LedgerBottomStand(
+                    // The band's acts stand 16 under its hairline (a Container
+                    // insets by the hairline, as CSS's border does).
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: t.background,
+                        border: Border(top: BorderSide(color: t.hairline)),
+                      ),
+                      // Its sides are the page's, so its acts stand on the
+                      // column's edges (a page's own padding included).
+                      padding: footerInsets.copyWith(
+                        left: (rtl ? 0 : side) + room.left,
+                        right: (rtl ? side : 0) + room.right,
+                        bottom: math.max(
+                          footerInsets.bottom,
+                          // An open keyboard swallows the home-indicator
+                          // region, so the footer hugs it.
+                          (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
+                        ),
+                      ),
+                      // A form's acts stand on its column's measure, as its
+                      // fields do.
+                      child: _form
+                          ? LedgerLayout.formColumn(
+                              LedgerFooterBand(child: footer!),
+                            )
+                          : LedgerFooterBand(child: footer!),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

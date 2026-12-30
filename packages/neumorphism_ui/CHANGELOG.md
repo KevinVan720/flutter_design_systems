@@ -19,6 +19,7 @@
 - A style's `shape`, `borderRadius` and `corners` hold for the whole of a `NeumorphicSplitButton`, a
   `NeumorphicToggleGroup`, a `NeumorphicButtonGroup`, a `NeumorphicLatchGroup` and a `NeumorphicTabBar`, and the lift
   under the focus and a pointer nests in it. In most of them the lift alone took the shape, and the body kept the look's.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.10.0
 

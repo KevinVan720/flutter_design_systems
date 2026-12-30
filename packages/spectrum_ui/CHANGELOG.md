@@ -28,6 +28,7 @@
 - The ring round a button, a tool, a link or a cross with a `staticColor` has that colour, as Adobe's own, and so has the
   one round the cross of a filled `SpectrumInlineAlert`. It was blue on every ground.
 - The focus ring round the first card of a `SpectrumBoard`'s column is whole while the column scrolls. Its top was cut.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.1.0
 

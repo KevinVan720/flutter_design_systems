@@ -29,6 +29,7 @@
   were 6 lower.
 - `showWeActionSheet` at a desk opens under the button and no longer over it.
 - A letter in a `WeIconButton` takes the button's colour.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1
 
