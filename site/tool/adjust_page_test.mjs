@@ -201,8 +201,8 @@ await check('A component’s page shows only the settings that are seen there', 
   assert.equal(await under('shadow').textContent(), 'Not seen on this page');
   await page.click('.adjust-reset');
   assert.deepEqual(await shown(), ['corner', 'border']);
-  // A dialog's shadow is seen once it is open, and in the light alone.
-  await page.goto(args.base + 'dialog/minimal/');
+  // A toast's shadow is seen once it is open, and in the light alone.
+  await page.goto(args.base + 'toast/minimal/');
   await page.waitForFunction(() => document.querySelector('#adjust [data-setting="shadow"]'));
   await page.click('#adjust summary');
   assert.equal(await under('shadow').textContent(), 'Once it is open');
