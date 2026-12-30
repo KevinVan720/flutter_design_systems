@@ -464,6 +464,20 @@ class CyberdeckSheet extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
     final least = layered.minimumSize;
+    final fill = layered.backgroundColor ?? c.raised;
+    final outline = cyberdeckShapeOr(
+      layered.shape,
+      RawCornerBorder(
+        style: theme.shapeScheme.corners.style,
+        borderRadius:
+            layered.borderRadius ??
+            BorderRadius.vertical(top: Radius.circular(cut)),
+        side: BorderSide(
+          color: layered.side?.color ?? layered.sideColor ?? c.fillEdge,
+          width: layered.side?.width ?? theme.stroke * 1.5,
+        ),
+      ),
+    );
     return ConstrainedBox(
       constraints: cyberdeckConstraints(
         layered,
@@ -471,22 +485,9 @@ class CyberdeckSheet extends StatelessWidget {
         maxHeight: media.size.height * 0.9,
       ),
       child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: layered.backgroundColor ?? c.raised,
-          shape: cyberdeckShapeOr(
-            layered.shape,
-            RawCornerBorder(
-              style: theme.shapeScheme.corners.style,
-              borderRadius:
-                  layered.borderRadius ??
-                  BorderRadius.vertical(top: Radius.circular(cut)),
-              side: BorderSide(
-                color: layered.side?.color ?? layered.sideColor ?? c.fillEdge,
-                width: layered.side?.width ?? theme.stroke * 1.5,
-              ),
-            ),
-          ),
-        ),
+        decoration: ModalRoute.of(context) is RawBottomSheetRoute
+            ? _AtBottom(color: fill, shape: outline)
+            : ShapeDecoration(color: fill, shape: outline),
         child: RawScrollingBody(
           padding:
               layered
@@ -556,13 +557,43 @@ class CyberdeckSheet extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s content in a [CyberdeckSheet] standing on the shell's
-/// navigation bar only on phones (`< 600 px`)—covering any page footer below
-/// it, while toasts still keep clear of both—or as a centered [CyberdeckDialog]
-/// at tablet and desktop widths. On a pushed page with the bar hidden, or
-/// outside a shell, the sheet stands on the screen's foot. A swipe down,
-/// Escape, back, or a tap on the barrier (including over the bottom bar) closes
-/// it unless [barrierDismissible] is false.
+// A panel on the screen's bottom, painted on past it: its line and its corners
+// there are out of sight.
+class _AtBottom extends ShapeDecoration {
+  const _AtBottom({super.color, required super.shape});
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _AtBottomPainter(super.createBoxPainter(onChanged));
+}
+
+class _AtBottomPainter extends BoxPainter {
+  _AtBottomPainter(this._panel);
+
+  final BoxPainter _panel;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final box = configuration.size!;
+    _panel.paint(
+      canvas,
+      offset,
+      configuration.copyWith(size: Size(box.width, box.height + 48)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _panel.dispose();
+    super.dispose();
+  }
+}
+
+/// Shows [builder]'s content in a [CyberdeckSheet] standing on the screen's
+/// bottom on phones (`< 600 px`), over the shell's navigation bar and any page
+/// footer, or as a centered [CyberdeckDialog] at tablet and desktop widths. A
+/// swipe down, Escape, back, or a tap on the barrier closes it unless
+/// [barrierDismissible] is false.
 ///
 /// [style] uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
 /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -612,8 +643,9 @@ Future<T?> showCyberdeckBottomSheet<T>({
   final dressed = cyberdeckRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,

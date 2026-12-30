@@ -431,6 +431,8 @@ abstract final class LedgerSheet {
     }
     return navigator.push(
       RawBottomSheetRoute<T>(
+        // Over the navigation bar, as on every phone.
+        coversNavigationBar: true,
         barrierColor: t.overlay,
         semanticLabel: title,
         // The keyboard rides outside the card (ui_core stands the sheet on
@@ -485,6 +487,8 @@ abstract final class LedgerSheet {
       );
     }
     return RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       settings: settings,
       barrierColor: t.overlay,
       builder: (sheetContext, details) => _SheetMeasure(

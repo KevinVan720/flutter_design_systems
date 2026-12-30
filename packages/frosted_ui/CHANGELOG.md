@@ -17,6 +17,9 @@
 - In a browser the first scroll of a visit, the first menu and the first change of page no longer wait for the graphics
   card to prepare what they show. Once the first page stands, each kind of glass and what lies on it is drawn once,
   unseen, while nobody touches the page (`RawDrawAhead`).
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. `FrostedGlass.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
+  it.
 
 ### Fixed
 

@@ -308,6 +308,11 @@ class KeycapActionSheet extends StatelessWidget {
         child: KeycapPanel(
           color: layered.backgroundColor,
           radius: keycapSheetRadius(context),
+          extendBelow:
+              keycapSheetScroll(context) != null &&
+                  !RawBottomSheetRoute.isDialogOf(context)
+              ? 48
+              : 0,
           child: RawScrollingBody(
             controller: keycapSheetScroll(context),
             // An action at least.

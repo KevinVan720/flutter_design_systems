@@ -1,4 +1,4 @@
-## 5.7.3
+## 5.8.0
 
 ### Added
 
@@ -6,6 +6,11 @@
   fits its own tile, so the longer number was half as high as the others.
 - The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
 
 ### Fixed
 

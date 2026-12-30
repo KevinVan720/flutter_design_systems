@@ -500,8 +500,9 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   bool barrierDismissible = true,
   RouteSettings? settings,
 }) => RawBottomSheetRoute<T>(
-  // Clear of a phone's status bar.
+  // Clear of a phone's status bar, and over its navigation bar.
   useSafeArea: true,
+  coversNavigationBar: true,
   dialogFrom: dialogFrom,
   motion: RawMotion.spring(
     dampingRatio: theme.motion.overlaySpring.dampingRatio,
@@ -792,8 +793,12 @@ class BrutalSheet extends StatelessWidget {
     final framed = size.width >= 600;
     final words = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
+    // Clear of a phone's home bar at its end: what scrolls runs on to the
+    // screen's bottom.
     final padding =
-        layered.padding(direction) ?? const EdgeInsets.all(BrutalSpacing.large);
+        (layered.padding(direction) ??
+            const EdgeInsets.all(BrutalSpacing.large)) +
+        EdgeInsets.only(bottom: framed || footer.isNotEmpty ? 0 : pad.bottom);
     final controller = this.controller ?? _SheetScroll.maybeOf(context);
     // Framed at the window's foot it keeps clear of it.
     final afoot =
@@ -919,9 +924,7 @@ class BrutalSheet extends StatelessWidget {
                   children: footer,
                 ),
               )
-            : framed
-            ? null
-            : SizedBox(height: pad.bottom),
+            : null,
         child: body,
       ),
     );

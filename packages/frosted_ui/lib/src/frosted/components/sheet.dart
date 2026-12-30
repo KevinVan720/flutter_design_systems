@@ -314,6 +314,10 @@ class FrostedSheetCard extends StatelessWidget {
         edge: edge,
         edges: edges,
         sheen: t.glass.rim,
+        // Raised on a phone it runs off the screen's bottom.
+        extendBelow: !wide && ModalRoute.of(context) is RawBottomSheetRoute
+            ? 48
+            : 0,
         shadows: [
           ...(s.lift((wide ? t.shadows.dialog : t.shadows.sheet))),
           // A style's side is drawn in place of the ring.

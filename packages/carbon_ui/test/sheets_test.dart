@@ -42,7 +42,7 @@ Future<void> _shell(WidgetTester tester, double width) async {
 }
 
 void main() {
-  testWidgets('a bottom sheet stands on the bottom bar on a phone', (
+  testWidgets('a bottom sheet covers the bottom bar on a phone', (
     tester,
   ) async {
     await _shell(tester, 390);
@@ -50,12 +50,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CarbonSheet), findsOneWidget);
     expect(find.byType(CarbonDialog), findsNothing);
-    // It stands on the bar: its foot meets the bar's top and the places
-    // stay in view under it.
+    // It ends with the screen, and the places are under it.
     final sheet = tester.getRect(find.byType(CarbonSheet));
     final place = tester.getRect(find.text('Shelves').last);
-    expect(sheet.bottom, lessThan(844));
-    expect(sheet.bottom, lessThanOrEqualTo(place.top));
+    expect(sheet.bottom, 844);
+    expect(sheet.top, lessThan(place.top));
   });
 
   testWidgets("with no bar a bottom sheet stands on the screen's foot", (

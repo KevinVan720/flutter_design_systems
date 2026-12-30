@@ -1406,6 +1406,7 @@ class SketchDecorationPainter extends CustomPainter {
     required this.textDirection,
     this.effects = SketchEffects.full,
     this.pen = SketchPen.pencil,
+    this.extendBelow = 0,
   });
 
   /// How the surface looks.
@@ -1424,9 +1425,13 @@ class SketchDecorationPainter extends CustomPainter {
   /// The pen for the outline.
   final SketchPen pen;
 
+  /// How far it draws on below its box ([SketchFrame.extendBelow]).
+  final double extendBelow;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    size = Size(size.width, size.height + extendBelow);
     final roughness = effects.line;
     final past = effects.past;
     final bowing = effects.bowing;
@@ -1803,7 +1808,8 @@ class SketchDecorationPainter extends CustomPainter {
       old.seed != seed ||
       old.textDirection != textDirection ||
       old.effects != effects ||
-      old.pen != pen;
+      old.pen != pen ||
+      old.extendBelow != extendBelow;
 }
 
 int _nextSeed = 0x2453;
@@ -1826,14 +1832,20 @@ class SketchFrame extends StatefulWidget {
     this.builder,
     this.seed,
     this.spring,
+    this.extendBelow = 0,
   }) : assert(child == null || builder == null, 'child or builder, not both'),
        assert(
          (foreground == null) == (builder == null),
          'builder is given the foreground',
-       );
+       ),
+       assert(extendBelow >= 0);
 
   /// How the surface looks.
   final SketchDecoration decoration;
+
+  /// How far it is drawn on below its box, 0 by default. Use it for a panel at
+  /// the bottom of the screen, so that no edge shows along it.
+  final double extendBelow;
 
   /// What is inside.
   final Widget? child;
@@ -1939,6 +1951,7 @@ class _SketchFrameState extends State<SketchFrame>
           textDirection: direction,
           effects: theme.effects,
           pen: theme.pen,
+          extendBelow: widget.extendBelow,
         ),
         child:
             widget.builder?.call(context, _foreground(widget.foreground)!) ??

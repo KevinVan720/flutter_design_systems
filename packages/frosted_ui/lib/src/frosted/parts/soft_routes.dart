@@ -123,6 +123,8 @@ class FrostedSoftBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.semanticLabel,
     super.settings,
   }) : super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          motion: const RawMotion.spring(
            dampingRatio: 1,
            stiffness: frostedRouteStiffness,

@@ -282,6 +282,8 @@ Future<void> showNothingActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<NothingSheetAction>(
         RawBottomSheetRoute<NothingSheetAction>(
+          // Over the navigation bar, as on every phone.
+          coversNavigationBar: true,
           motion: nothingSheetMotion,
           closeMotion: nothingSheetMotion,
           useSafeArea: true,

@@ -722,8 +722,9 @@ Future<T?> _showLacquerSheet<T>({
   final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,

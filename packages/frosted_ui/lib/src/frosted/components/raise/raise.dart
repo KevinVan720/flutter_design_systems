@@ -274,80 +274,77 @@ class FrostedActionSheet<T> extends StatelessWidget {
       label: frostedPlainText(title),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(FrostedSpacing.s8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: FrostedChromeMetrics.sheetWideWidth,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FrostedSpacing.s8,
-              children: [
-                // More acts than fit scroll under the title.
-                Flexible(
-                  child: card(
-                    RawScrollingBody(
-                      minChildHeight: frostedFieldRoom(context),
-                      top: head.isEmpty
-                          ? null
-                          : DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border(bottom: rule),
+        // Its own margin, or the home bar's room where that is more.
+        minimum: const EdgeInsets.all(FrostedSpacing.s8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: FrostedChromeMetrics.sheetWideWidth,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: FrostedSpacing.s8,
+            children: [
+              // More acts than fit scroll under the title.
+              Flexible(
+                child: card(
+                  RawScrollingBody(
+                    minChildHeight: frostedFieldRoom(context),
+                    top: head.isEmpty
+                        ? null
+                        : DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(bottom: rule),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                FrostedSpacing.s16,
+                                FrostedSpacing.s14,
+                                FrostedSpacing.s16,
+                                FrostedSpacing.s14,
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  FrostedSpacing.s16,
-                                  FrostedSpacing.s14,
-                                  FrostedSpacing.s16,
-                                  FrostedSpacing.s14,
-                                ),
-                                child: Column(
-                                  spacing: FrostedSpacing.s4,
-                                  children: head,
-                                ),
+                              child: Column(
+                                spacing: FrostedSpacing.s4,
+                                children: head,
                               ),
                             ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, act) in actions.indexed)
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: i == 0 ? null : Border(top: rule),
-                              ),
-                              child: row(
-                                act.label,
-                                act.isDestructiveAction
-                                    ? t.textTheme.bodyLarge.c(
-                                        t.colorScheme.over,
-                                      )
-                                    : t.textTheme.bodyLarge.c(
-                                        t.colorScheme.textPrimary,
-                                      ),
-                                () => choose(act),
-                                key: act.key,
-                              ),
+                          ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, act) in actions.indexed)
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: i == 0 ? null : Border(top: rule),
                             ),
-                        ],
-                      ),
+                            child: row(
+                              act.label,
+                              act.isDestructiveAction
+                                  ? t.textTheme.bodyLarge.c(t.colorScheme.over)
+                                  : t.textTheme.bodyLarge.c(
+                                      t.colorScheme.textPrimary,
+                                    ),
+                              () => choose(act),
+                              key: act.key,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                card(
-                  row(
-                    cancelLabel ??
-                        Text(
-                          RawWidgetsLocalizations.of(context).cancelButtonLabel,
-                        ),
-                    t.textTheme.bodyLarge.semibold.c(t.colorScheme.textPrimary),
-                    () => Navigator.of(context).pop(),
-                  ),
+              ),
+              card(
+                row(
+                  cancelLabel ??
+                      Text(
+                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                      ),
+                  t.textTheme.bodyLarge.semibold.c(t.colorScheme.textPrimary),
+                  () => Navigator.of(context).pop(),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

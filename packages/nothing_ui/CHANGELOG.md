@@ -7,6 +7,11 @@
 - The skill `nothing-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar in every shell, one of `ui_core` too. In
+  `NothingScaffold` they did already.
+
 ### Fixed
 
 - Scrolling is much less work for a phone's browser. The navigation bar blurred the page in every frame, even while

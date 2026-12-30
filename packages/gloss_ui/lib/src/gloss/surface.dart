@@ -384,10 +384,19 @@ class GlossSurfaceDecoration with Diagnosticable {
 /// ```
 class GlossSurface extends StatelessWidget {
   /// [child] on [decoration].
-  const GlossSurface({super.key, required this.decoration, this.child});
+  const GlossSurface({
+    super.key,
+    required this.decoration,
+    this.extendBelow = 0,
+    this.child,
+  }) : assert(extendBelow >= 0);
 
   /// How it looks.
   final GlossSurfaceDecoration decoration;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   /// The content.
   final Widget? child;
@@ -404,6 +413,7 @@ class GlossSurface extends StatelessWidget {
         GlossTheme.of(context),
         highContrast: highContrast,
         rtl: Directionality.maybeOf(context) == TextDirection.rtl,
+        extendBelow: extendBelow,
       ),
       child: Transform.translate(
         offset: Offset(0, travel),
@@ -426,6 +436,7 @@ class GlossSurface extends StatelessWidget {
     properties.add(
       DiagnosticsProperty<GlossSurfaceDecoration>('decoration', decoration),
     );
+    properties.add(DoubleProperty('extendBelow', extendBelow, defaultValue: 0));
   }
 }
 
@@ -496,6 +507,7 @@ class _FacePainter extends CustomPainter {
     this.theme, {
     required this.highContrast,
     required this.rtl,
+    this.extendBelow = 0,
   });
 
   final GlossThemeData theme;
@@ -503,9 +515,11 @@ class _FacePainter extends CustomPainter {
   final GlossSurfaceDecoration face;
   final bool highContrast;
   final bool rtl;
+  final double extendBelow;
 
   @override
   void paint(Canvas canvas, Size size) {
+    size = Size(size.width, size.height + extendBelow);
     final scheme = theme.shapeScheme.corners;
     final mould =
         face.shape ??
@@ -551,7 +565,8 @@ class _FacePainter extends CustomPainter {
       old.face != face ||
       old.theme != theme ||
       old.highContrast != highContrast ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.extendBelow != extendBelow;
 }
 
 void _paintMould(

@@ -8,6 +8,12 @@
   package's.
 - `MinimalDatePicker.selectable` says which days can be chosen, as `MinimalDateTimePicker.selectable` does.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar. A sheet's card stands as far above the bottom of the
+  screen as from its sides, 18, and what it holds clear of the home bar; an action sheet stands above the home bar. They
+  ended above the dimmed bar.
+
 ### Fixed
 
 - The slashes of a `MinimalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had

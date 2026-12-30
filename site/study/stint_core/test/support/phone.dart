@@ -13,8 +13,8 @@ import 'screen.dart' show letWork, settle;
 /// status bar and 34 under the home bar, with a keyboard of 328.
 ///
 /// Nothing stands under the two bars, a page keeps the status bar's room once,
-/// what is typed in stands over the keyboard, a sheet keeps clear of the status bar with the keyboard up, and a
-/// swipe from the edge goes back from a task and a project.
+/// what is typed in stands over the keyboard, a sheet covers the navigation bar and keeps clear of the status bar with
+/// the keyboard up, and a swipe from the edge goes back from a task and a project.
 ///
 /// [pages] are the pages looked at for the first of these, and [talk] the one
 /// with the field an agent is asked in. With [keepsChanges] a task keeps what is
@@ -308,6 +308,33 @@ void checkPhone({
       tester.getRect(find.byType(EditableText).last).bottom,
       lessThanOrEqualTo(874 - keyboard),
     );
+  }, variant: phone);
+
+  testWidgets('a sheet covers the navigation bar', (tester) async {
+    await open(tester, 'time');
+    final places = {for (final p in Place.bar) w.place(p).toLowerCase()};
+    final bar = [
+      for (final (words, place) in drawn(tester))
+        if (places.contains(words.toLowerCase()) && place.top > 700)
+          (words, place.center),
+    ];
+    await begin(tester, w.addEntry, w.anEntry);
+    // What lies beside a sheet is the barrier behind it, dimmed or not.
+    final behind = {
+      for (final barrier in find.byType(ModalBarrier).evaluate())
+        barrier.renderObject,
+    };
+    for (final (words, place) in bar) {
+      expect(
+        tester
+            .hitTestOnBinding(place)
+            .path
+            .map((hit) => hit.target)
+            .where(behind.contains),
+        isEmpty,
+        reason: 'The tab "$words" shows beside the sheet.',
+      );
+    }
   }, variant: phone);
 
   testWidgets("a talk's suggestions answer up to the screen's edges", (
