@@ -1,5 +1,4 @@
-/// The outline a shaped part of Expressive draws: its style's `shape`, or
-/// its own outline with an app's `corners` over it.
+/// The outlines of components.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,9 +8,7 @@ import '../component_themes.dart';
 import '../shape.dart';
 import '../theme.dart';
 
-/// The outline of a part whose own outline is [own] for [states]: [style]'s
-/// `shape` when it gives one (drawn as given), else [own] with [style]'s
-/// `corners` over it ([expressiveCornersOver]).
+/// The outline of a component: that of its [style], or [own].
 ///
 /// ```dart
 /// expressiveOutline(context.expressiveTheme, const ExpressiveComponentThemeData(), const {}, context.expressiveTheme.shapes.medium)
@@ -26,8 +23,7 @@ OutlinedBorder expressiveOutline(
     style.outlineIn(t, states, side: own.side) ??
     expressiveCornersOver(t, style.corners?.resolve(states), own, reach: reach);
 
-/// [radius] in [t]'s corner style (`shapeScheme.corners.style`), every
-/// corner as given: the outline a style's `borderRadius` draws.
+/// A rectangle with [radius], with the theme's kind of corners.
 ///
 /// ```dart
 /// expressiveRadiusOutline(context.expressiveTheme, const BorderRadius.all(Radius.circular(12)))
@@ -48,11 +44,10 @@ OutlinedBorder expressiveRadiusOutline(
   ),
 };
 
-/// The outline a style gives a part.
+/// The outline from a style.
 extension ExpressiveStyleOutline on ExpressiveComponentThemeData {
-  /// The outline this style gives for [states]: its `shape`, drawn as
-  /// given, else its `borderRadius` in [t]'s corner style (on [side]), else
-  /// null, the part keeping its own.
+  /// The outline from the style's `shape` or `borderRadius`; null when it has
+  /// neither.
   ///
   /// ```dart
   /// const ExpressiveComponentThemeData().outlineIn(context.expressiveTheme, const {})
@@ -71,12 +66,8 @@ extension ExpressiveStyleOutline on ExpressiveComponentThemeData {
   }
 }
 
-/// [own] with [given] over it: each corner [given] names, on the corners
-/// [reach] allows, drawn at that step of [t]'s scale; every other corner keeps [own]'s, so a press
-/// or selection morph still runs on it. Start and end follow the text
-/// direction. A circle takes them as a capsule does (its corners full); an
-/// outline with no corners of its own to replace (a library shape) stays as
-/// it is.
+/// The outline [own] with the corners from [given]. The other corners stay as
+/// they are.
 ///
 /// ```dart
 /// expressiveCornersOver(context.expressiveTheme, const RawCorners(bottomStart: RawCorner.none, bottomEnd: RawCorner.none), context.expressiveTheme.shapes.medium)

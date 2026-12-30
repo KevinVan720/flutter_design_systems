@@ -1,4 +1,4 @@
-/// Checkboxes, radio buttons, switches and labelled selection rows.
+/// Checkboxes, radio buttons and switches, alone or in a row with a label.
 library;
 
 import 'dart:math' as math;
@@ -34,14 +34,10 @@ import '../parts/corners.dart';
 import '../parts/part_style.dart';
 import '../shape.dart';
 
-/// Nothing: the fill of a container Compose leaves `Color.Transparent`.
+/// No colour.
 const Color _clear = expressiveTransparent;
 
-/// The pressable a control sits in: Compose's `toggleable`/`selectable` with
-/// an unbounded ripple of the state layer's radius, the touch target,
-/// and no container of its own. The ripple is the ambient content colour
-/// (`LocalContentColor`, `onSurface` on a surface), as Compose's
-/// `ripple()` draws it when no colour is given.
+/// Makes a control that can be pressed.
 Widget _controlPressable({
   required BuildContext context,
   required double stateLayerSize,
@@ -77,8 +73,7 @@ Widget _controlPressable({
   );
 }
 
-/// A control's drawn mark: its own size ([own], the glyph and its outline's
-/// inset) at least a style's least size, or a style's own or most size.
+/// The size of a control with its style.
 Size _markSize(
   ExpressiveComponentThemeData style,
   Set<WidgetState> states,
@@ -105,20 +100,16 @@ Size _markSize(
 // Checkbox
 // ---------------------------------------------------------------------------
 
-/// A Material 3 checkbox (Compose `Checkbox` and `TriStateCheckbox`): a
-/// 20dp box, 2dp in from its 24dp bounds, that fills and draws its check on
-/// the default spatial spring, and gathers the check into a dash when
-/// [value] is null (indeterminate; only when [tristate]).
+/// A checkbox. For one with a label use an [ExpressiveCheckboxRow].
 ///
-/// A tap reports the next value: unchecked → checked → unchecked; from
-/// indeterminate, checked (Compose's "select all" pattern). [isError]
-/// draws the error colours (`ExpressiveCheckboxTokens` `*Error*`); disabled wins.
+/// With [tristate], a [value] of null is partly checked, such as when only some
+/// items of a list are.
 ///
 /// ```dart
 /// ExpressiveCheckbox(value: done, onChanged: (v) => setState(() => done = v))
 /// ```
 class ExpressiveCheckbox extends StatefulWidget {
-  /// A checkbox showing [value], reporting a change through [onChanged].
+  /// A checkbox at [value].
   const ExpressiveCheckbox({
     required this.value,
     this.onChanged,
@@ -133,10 +124,8 @@ class ExpressiveCheckbox extends StatefulWidget {
        _isMark = false,
        assert(tristate || value != null, 'null value needs tristate');
 
-  /// The box alone, for a row that takes the tap itself (as
-  /// [ExpressiveCheckboxRow] does): no touch target, no ripple, no focus,
-  /// only the box at its 24dp with its states' colours. [enabled] false
-  /// draws it disabled, for a disabled row.
+  /// Only the box, for a row that takes the press itself. It can't be pressed
+  /// or focused.
   const ExpressiveCheckbox.mark({
     required this.value,
     this.tristate = false,
@@ -155,31 +144,29 @@ class ExpressiveCheckbox extends StatefulWidget {
   final bool _isMark;
   final bool _markEnabled;
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// Its style, over [ExpressiveThemeData.checkboxTheme].
   ///
   /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
   /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Checked (true), unchecked (false) or indeterminate (null, [tristate]).
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Told the next value on a tap; null disables the box at its full size,
-  /// as Flutter's `Checkbox` does. For a box inside a row that takes the
-  /// tap, use [ExpressiveCheckbox.mark].
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether [value] may be null (Compose's `TriStateCheckbox`).
+  /// Whether [value] can be null.
   final bool tristate;
 
-  /// Whether it is enabled: it has [onChanged]; a [ExpressiveCheckbox.mark]
-  /// as its row says.
+  /// Whether it can be used, or for a [ExpressiveCheckbox.mark] whether its row
+  /// can.
   bool get enabled => _isMark ? _markEnabled : onChanged != null;
 
-  /// Whether to draw the error colours.
+  /// Whether it shows an error.
   final bool isError;
 
-  /// What a screen reader says for the box on its own.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -261,7 +248,7 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
 
   void _toggle() => widget.onChanged?.call(widget.value != true);
 
-  /// Enabled: [ExpressiveCheckbox.enabled], and a handler unless a mark.
+  /// Whether it is drawn as enabled.
   bool get _enabled =>
       widget.enabled && (widget._isMark || widget.onChanged != null);
 
@@ -445,7 +432,7 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
   }
 }
 
-/// Compose's `drawBox` and `drawCheck` (flag off).
+/// Draws the box and its check mark.
 class _CheckboxPainter extends CustomPainter {
   _CheckboxPainter({
     required this.box,
@@ -562,9 +549,8 @@ class _CheckboxPainter extends CustomPainter {
 // Radio button and group
 // ---------------------------------------------------------------------------
 
-/// A Material 3 radio button (Compose `RadioButton`): a 20dp ring whose
-/// 12dp dot grows on the fast spatial spring when [selected], its colour
-/// on the default effects spring.
+/// A radio button. For one with a label use an [ExpressiveRadioRow], and for
+/// several an [ExpressiveRadioGroup].
 ///
 /// ```dart
 /// ExpressiveRadio(selected: plan == 'monthly', onPressed: () => setState(() => plan = 'monthly'))
@@ -583,10 +569,8 @@ class ExpressiveRadio extends StatelessWidget {
     super.key,
   }) : _isMark = false;
 
-  /// The ring alone, for a row that takes the tap itself (as
-  /// [ExpressiveRadioRow] does): no touch target, no ripple, no focus,
-  /// only the ring at its 20dp with its states' colours. [enabled] false
-  /// draws it disabled, for a disabled row.
+  /// Only the circle, for a row that takes the press itself. It can't be
+  /// pressed or focused.
   const ExpressiveRadio.mark({
     required this.selected,
     this.enabled = true,
@@ -601,25 +585,22 @@ class ExpressiveRadio extends StatelessWidget {
 
   final bool _isMark;
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// Its style, over [ExpressiveThemeData.radioTheme].
   ///
   /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
   /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Whether this option is the group's selection.
+  /// Whether it is selected.
   final bool selected;
 
-  /// What a tap does (select this option); null disables the radio at its
-  /// full size, as Flutter's `Radio` does. For a ring inside a row that
-  /// takes the tap, use [ExpressiveRadio.mark].
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether the radio takes input; disabled colours when false, at the
-  /// same size (its touch target stays), as with a null [onPressed].
+  /// Whether it can be used. It also needs [onPressed].
   final bool enabled;
 
-  /// What a screen reader says for the radio on its own.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -628,13 +609,11 @@ class ExpressiveRadio extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the choice is wrong: the ring and the dot in the error colour,
-  /// as a checkbox's `isError` draws its box, and a screen reader hears it
-  /// as invalid. A radio inside an [ExpressiveFormField] in error shows it
-  /// too.
+  /// Whether it shows an error. In an [ExpressiveFormField] with an error it
+  /// does so by itself.
   final bool isError;
 
-  /// Enabled: [enabled], and a handler unless a mark.
+  /// Whether it can be used.
   bool get _enabled => enabled && (_isMark || onPressed != null);
 
   Widget _mark(BuildContext context, Set<WidgetState> interaction) {
@@ -880,7 +859,7 @@ class _RadioPainter extends CustomPainter {
 /// One option of an [ExpressiveRadioGroup].
 @immutable
 class ExpressiveRadioOption<T> {
-  /// An option standing for [value], labelled [label].
+  /// An option with [label] for [value].
   const ExpressiveRadioOption({
     required this.value,
     required this.label,
@@ -889,41 +868,33 @@ class ExpressiveRadioOption<T> {
     this.enabled = true,
   });
 
-  /// What choosing the option selects.
+  /// The value it stands for.
   final T value;
 
-  /// The option's label.
+  /// The label.
   final Widget label;
 
-  /// A second line under the label.
+  /// A text below the label.
   final Widget? supportingText;
 
-  /// A part between the radio and the label: a palette's swatch beside its
-  /// name, say. It is not read out (the label names the option), and it
-  /// grows with the text only if it is drawn to.
+  /// Something between the radio button and the label, such as a sample of a
+  /// colour. A screen reader doesn't read it.
   final Widget? leading;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A Material 3 radio group: its options as [ExpressiveRadioRow]s, one of
-/// them [value], each row the whole touch target (Compose's
-/// `Modifier.selectableGroup()` over `Modifier.selectable` rows, the
-/// pattern Material's guidance gives).
+/// Radio buttons with labels, of which one can be selected.
 ///
-/// From the keyboard it is one Tab stop, as Flutter's `RadioGroup` is: Tab
-/// lands on the chosen option (the first enabled one while none is chosen)
-/// and the next Tab leaves the group. The arrow keys choose the next or the
-/// previous enabled option and focus it, wrapping at the ends: Down and
-/// Right the next, Up and Left the previous, Left and Right swapped in a
-/// right-to-left layout. Space chooses the focused option.
+/// Tab goes to the selected one, and the arrow keys select the next or the
+/// previous.
 ///
 /// ```dart
 /// ExpressiveRadioGroup<String>(value: plan, onChanged: (v) => setState(() => plan = v), options: const [ExpressiveRadioOption(value: 'monthly', label: Text('Monthly')), ExpressiveRadioOption(value: 'yearly', label: Text('Yearly'))])
 /// ```
 class ExpressiveRadioGroup<T> extends StatelessWidget {
-  /// A radio group of [options] with [value] chosen.
+  /// A group with [options].
   const ExpressiveRadioGroup({
     required this.options,
     required this.value,
@@ -935,32 +906,31 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
     super.key,
   });
 
-  /// What is wrong, under the choices in the error colour, as an
-  /// [ExpressiveFormField] writes it: every radio's ring takes the error
-  /// colour and each choice is heard as invalid. Inside an
-  /// [ExpressiveFormField], leave it null and give the field the error.
+  /// The error text under it; null when there is no error. In an
+  /// [ExpressiveFormField], give it to the field instead.
   final String? errorText;
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// The style of each row, over [ExpressiveThemeData.listTileTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// Also uses `mouseCursor` and `tapTargetSize`. For the radio buttons use
+  /// [ExpressiveThemeData.radioRowTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Each row's [ExpressiveRadioRow.contentPadding]: [EdgeInsets.zero]
-  /// puts each radio's ring on the group's start edge, for a group in a
-  /// padded column.
+  /// The space at the start and the end of each row. Use [EdgeInsets.zero] in a
+  /// column that has its own space.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// The options, top to bottom.
+  /// The options.
   final List<ExpressiveRadioOption<T>> options;
 
-  /// The selected option's value; none selected when no option has it.
+  /// The value of the selected option; when no option has it, none is selected.
   final T? value;
 
-  /// Told the chosen option's value; null disables the group.
+  /// Called with the value of the option that the user selects; null disables
+  /// the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be used.
   bool get enabled => onChanged != null;
 
   /// The name for a screen reader.
@@ -1073,22 +1043,14 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
 // Switch
 // ---------------------------------------------------------------------------
 
-/// A Material 3 switch (Compose `Switch`): a 52 × 32dp track whose thumb
-/// grows from 16dp to 24dp when checked (or when it carries an icon) and to
-/// 28dp while pressed — at once, as Compose snaps it — then moves and
-/// resizes at the fast spatial spring's stiffness
-/// (`ExpressiveSwitchBehavior.thumbMotion`), critically damped: it settles once, with
-/// no overshoot past its end and no wobble.
-///
-/// [checkedIcon] and [uncheckedIcon] are the thumb's content in each state
-/// (Compose's `thumbContent`): an `Icon`, given the 16dp size
-/// (`SwitchDefaults.IconSize`) and the switch's icon colour.
+/// A switch, which can be pressed or dragged. For one with a label use an
+/// [ExpressiveSwitchRow].
 ///
 /// ```dart
 /// ExpressiveSwitch(value: alerts, onChanged: (v) => setState(() => alerts = v), checkedIcon: const Icon(ExpressiveSymbols.check))
 /// ```
 class ExpressiveSwitch extends StatefulWidget {
-  /// A switch showing [value], reporting a change through [onChanged].
+  /// A switch at [value].
   const ExpressiveSwitch({
     required this.value,
     this.onChanged,
@@ -1102,10 +1064,8 @@ class ExpressiveSwitch extends StatefulWidget {
   }) : _markEnabled = true,
        _isMark = false;
 
-  /// The switch alone, for a row that takes the tap itself (as
-  /// [ExpressiveSwitchRow] does): no touch target, no ripple, no focus, no
-  /// drag, only the 52 x 32dp track and thumb with its states' colours.
-  /// [enabled] false draws it disabled, for a disabled row.
+  /// Only the switch, for a row that takes the press itself. It can't be
+  /// pressed, dragged or focused.
   const ExpressiveSwitch.mark({
     required this.value,
     bool enabled = true,
@@ -1123,32 +1083,29 @@ class ExpressiveSwitch extends StatefulWidget {
   final bool _isMark;
   final bool _markEnabled;
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// Its style, over [ExpressiveThemeData.switchTheme].
   ///
   /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
   /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Whether the switch is on.
+  /// Whether it is on.
   final bool value;
 
-  /// Told the next value on a tap or a drag across; null disables the
-  /// switch at its full size, as Flutter's `Switch` does. For a switch
-  /// inside a row that takes the tap, use [ExpressiveSwitch.mark].
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether it is enabled: it has [onChanged]; a [ExpressiveSwitch.mark]
-  /// as its row says.
+  /// Whether it can be used, or for a [ExpressiveSwitch.mark] whether its row
+  /// can.
   bool get enabled => _isMark ? _markEnabled : onChanged != null;
 
-  /// The thumb's content while on: an icon, sized 16dp and coloured by
-  /// the switch (Compose's `thumbContent`).
+  /// An icon on the handle while it is on.
   final Widget? checkedIcon;
 
-  /// The thumb's content while off.
+  /// An icon on the handle while it is off.
   final Widget? uncheckedIcon;
 
-  /// What a screen reader says for the switch on its own.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -1185,8 +1142,7 @@ class ExpressiveSwitch extends StatefulWidget {
   }
 }
 
-/// The thumb's geometry along the track (Compose's `ThumbNode.measure`),
-/// in dp.
+/// The sizes and the places of the handle.
 abstract final class _Thumb {
   static const double width = ExpressiveSwitchTokens.trackWidth;
   static const double height = ExpressiveSwitchTokens.trackHeight;
@@ -1197,13 +1153,13 @@ abstract final class _Thumb {
   static const double pressedDiameter =
       ExpressiveSwitchTokens.pressedHandleWidth;
 
-  /// `ThumbPadding`.
+  /// The space around the handle.
   static double get padding => (height - diameter) / 2;
 
-  /// `maxBound`: the checked thumb's start.
+  /// Where the handle is when it is on.
   static double get maxBound => (width - diameter) - padding;
 
-  /// The thumb's diameter.
+  /// The size of the thumb.
   static double size({
     required bool pressed,
     required bool checked,
@@ -1213,7 +1169,7 @@ abstract final class _Thumb {
     return hasContent || checked ? diameter : uncheckedDiameter;
   }
 
-  /// The thumb's start offset for a thumb of [size].
+  /// Where a handle of [size] is.
   static double offset({
     required bool pressed,
     required bool checked,
@@ -1240,8 +1196,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
 
   bool get _held => _pressed || _pointerDown || _drag != null;
 
-  /// A finger or button down on the switch: pressed at once, as Compose's
-  /// press interaction (the ripple's own tap waits out the drag in the arena).
+  /// Whether a finger or a button is down on it.
   bool _pointerDown = false;
 
   void _pointer(bool down) {
@@ -1271,8 +1226,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
   double _targetOffset(double size) =>
       _Thumb.offset(pressed: _held, checked: widget.value, size: size);
 
-  /// Moves the thumb to where its state puts it: at once while pressed or
-  /// dragged (Compose's `SnapSpec`), else on the fast spatial spring.
+  /// Moves the handle to its place.
   void _retarget() {
     final size = _targetSize;
     final offset = _drag ?? _targetOffset(size);
@@ -1690,7 +1644,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
   }
 }
 
-/// Places the thumb at the rect its springs give.
+/// Places the handle.
 class _ThumbLayout extends SingleChildLayoutDelegate {
   _ThumbLayout(this.rectOf);
 
@@ -1711,15 +1665,7 @@ class _ThumbLayout extends SingleChildLayoutDelegate {
 // Labelled rows
 // ---------------------------------------------------------------------------
 
-/// The row a labelled control lives in (Material's guidance for Compose:
-/// `Modifier.toggleable`/`selectable` on a full-width row, the control
-/// inside with no handler of its own): one line of `ExpressiveListTokens`' height
-/// (two lines', with the list's top and bottom space, when it has
-/// supporting text), the list's start and end space, the label in
-/// `bodyLarge`. Its highlight
-/// is the interactive list item's ([ExpressiveListTile]'s
-/// `ListItemShapes`): 4dp corners at rest, 12dp hovered, 16dp focused and
-/// pressed, never a square over the row.
+/// A row with a control and its label.
 class _ControlRow extends StatelessWidget {
   const _ControlRow({
     required this.label,
@@ -1743,19 +1689,16 @@ class _ControlRow extends StatelessWidget {
   final Widget? supportingText;
   final Widget control;
 
-  /// Between the control and the text ([ExpressiveRadioRow.leading]).
+  /// Something between the control and the label.
   final Widget? leading;
 
-  /// What takes the focus over the row ([ExpressivePressable.focusTarget]).
+  /// What takes the focus for the row.
   final Widget? focusTarget;
 
-  /// The row's start and end space ([ExpressiveRadioRow.contentPadding]).
+  /// The space at the start and the end.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// How far the control's visible mark sits inside its own box (its
-  /// padding), so a [contentPadding] measures to the mark, not the box: the
-  /// box's padding hangs past the row's space where the padding leaves it
-  /// too little.
+  /// The space between the edge of the control and what is seen of it.
   final double controlInset;
   final ExpressivePressRole role;
   final bool selected;
@@ -1795,8 +1738,7 @@ class _ControlRow extends StatelessWidget {
     );
   }
 
-  /// The row with [start] and [end] between its edges and what it holds; a
-  /// negative one is how far the control hangs past its own box there.
+  /// The row with the space [start] and [end].
   Widget _row(BuildContext context, double start, double end) {
     final t = context.expressiveTheme;
     final c = t.colors;
@@ -1926,8 +1868,8 @@ class _ControlRow extends StatelessWidget {
   }
 }
 
-/// [theme] for a row that is on without being chosen: as it is at rest, under a
-/// pointer or a press, never as it is for [WidgetState.selected].
+/// The [theme] for a row that is on, without its style for
+/// [WidgetState.selected].
 ExpressiveComponentThemeData _notChosen(ExpressiveComponentThemeData theme) {
   if (theme.isEmpty) return theme;
   WidgetStateProperty<T?>? rest<T>(WidgetStateProperty<T?>? slot) =>
@@ -1953,13 +1895,13 @@ ExpressiveComponentThemeData _notChosen(ExpressiveComponentThemeData theme) {
   );
 }
 
-/// A checkbox with its label, the whole row the touch target.
+/// A checkbox with a label. The whole row can be pressed.
 ///
 /// ```dart
 /// ExpressiveCheckboxRow(label: const Text('Email me receipts'), value: receipts, onChanged: (v) => setState(() => receipts = v))
 /// ```
 class ExpressiveCheckboxRow extends StatelessWidget {
-  /// A checkbox row labelled [label].
+  /// A checkbox with [label].
   const ExpressiveCheckboxRow({
     required this.label,
     required this.value,
@@ -1975,41 +1917,36 @@ class ExpressiveCheckboxRow extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// The style of the row, over [ExpressiveThemeData.listTileTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// Also uses `mouseCursor` and `tapTargetSize`. For the box use
+  /// [ExpressiveThemeData.checkboxTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The row's start and end space around its control and text, as
-  /// `ListTile.contentPadding`: the list's own (16 and 24dp, the row a
-  /// full-width list's) when null. Given, it measures to the control's mark,
-  /// and the row's highlight and touch area keep to the row's own box:
-  /// [EdgeInsets.zero] puts the mark on the start (or, for a switch, the end)
-  /// edge, so a row in a padded column lines up with the fields and buttons
-  /// above it and stays inside the column. Only the horizontal sides are
-  /// read.
+  /// The space at the start and the end; when null, that of a list.
+  ///
+  /// Use [EdgeInsets.zero] in a column that has its own space.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// The row's label.
+  /// The label.
   final Widget label;
 
-  /// A second line under the label.
+  /// A text below the label.
   final Widget? supportingText;
 
-  /// Checked, unchecked or (with [tristate]) indeterminate (null).
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Told the next value on a tap; null disables the row (as Flutter's
-  /// `CheckboxListTile`).
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether [value] may be null.
+  /// Whether [value] can be null.
   final bool tristate;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the box draws the error colours.
+  /// Whether it shows an error.
   final bool isError;
 
   /// The focus node; null creates one.
@@ -2083,14 +2020,15 @@ class ExpressiveCheckboxRow extends StatelessWidget {
   }
 }
 
-/// A radio button with its label, the whole row the touch target: one row
-/// of an [ExpressiveRadioGroup].
+/// A radio button with a label. The whole row can be pressed.
+///
+/// For several of them use an [ExpressiveRadioGroup].
 ///
 /// ```dart
 /// ExpressiveRadioRow(label: const Text('Monthly'), selected: plan == 'monthly', onPressed: () => setState(() => plan = 'monthly'))
 /// ```
 class ExpressiveRadioRow extends StatelessWidget {
-  /// A radio row labelled [label], on when [selected].
+  /// A radio button with [label], on when [selected].
   const ExpressiveRadioRow({
     required this.label,
     required this.selected,
@@ -2122,37 +2060,31 @@ class ExpressiveRadioRow extends StatelessWidget {
 
   final Widget? _focusTarget;
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// The style of the row, over [ExpressiveThemeData.listTileTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// Also uses `mouseCursor` and `tapTargetSize`. For the radio button use
+  /// [ExpressiveThemeData.radioRowTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The row's start and end space around its control and text, as
-  /// `ListTile.contentPadding`: the list's own (16 and 24dp, the row a
-  /// full-width list's) when null. Given, it measures to the control's mark,
-  /// and the row's highlight and touch area keep to the row's own box:
-  /// [EdgeInsets.zero] puts the mark on the start (or, for a switch, the end)
-  /// edge, so a row in a padded column lines up with the fields and buttons
-  /// above it and stays inside the column. Only the horizontal sides are
-  /// read.
+  /// The space at the start and the end; when null, that of a list.
+  ///
+  /// Use [EdgeInsets.zero] in a column that has its own space.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// The row's label.
+  /// The label.
   final Widget label;
 
-  /// A second line under the label.
+  /// A text below the label.
   final Widget? supportingText;
 
-  /// Whether this option is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// A part between the radio and the label: a palette's swatch beside its
-  /// name, say. It is not read out (the label names the option), and it
-  /// grows with the text only if it is drawn to.
+  /// Something between the radio button and the label, such as a sample of a
+  /// colour. A screen reader doesn't read it.
   final Widget? leading;
 
-  /// What a tap does (select this option); null disables the row (as
-  /// Flutter's `RadioListTile`).
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Whether it can be used.
@@ -2228,14 +2160,14 @@ class ExpressiveRadioRow extends StatelessWidget {
   }
 }
 
-/// A switch with its label before it, the whole row the touch target (the
-/// settings-row pattern: label at the start, switch at the end).
+/// A label with a switch at its end, for a setting. The whole row can be
+/// pressed.
 ///
 /// ```dart
 /// ExpressiveSwitchRow(label: const Text('Wi-Fi calling'), value: calling, onChanged: (v) => setState(() => calling = v))
 /// ```
 class ExpressiveSwitchRow extends StatelessWidget {
-  /// A switch row labelled [label].
+  /// A switch with [label].
   const ExpressiveSwitchRow({
     required this.label,
     required this.value,
@@ -2251,42 +2183,36 @@ class ExpressiveSwitchRow extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Stateful visual overrides for this control or labelled row.
+  /// The style of the row, over [ExpressiveThemeData.listTileTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// Also uses `mouseCursor` and `tapTargetSize`. For the switch use
+  /// [ExpressiveThemeData.switchTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The row's start and end space around its control and text, as
-  /// `ListTile.contentPadding`: the list's own (16 and 24dp, the row a
-  /// full-width list's) when null. Given, it measures to the control's mark,
-  /// and the row's highlight and touch area keep to the row's own box:
-  /// [EdgeInsets.zero] puts the mark on the start (or, for a switch, the end)
-  /// edge, so a row in a padded column lines up with the fields and buttons
-  /// above it and stays inside the column. Only the horizontal sides are
-  /// read.
+  /// The space at the start and the end; when null, that of a list.
+  ///
+  /// Use [EdgeInsets.zero] in a column that has its own space.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// The row's label.
+  /// The label.
   final Widget label;
 
-  /// A second line under the label.
+  /// A text below the label.
   final Widget? supportingText;
 
-  /// Whether the switch is on.
+  /// Whether it is on.
   final bool value;
 
-  /// Told the next value on a tap; null disables the row (as Flutter's
-  /// `SwitchListTile`).
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The thumb's content while on: an icon, sized 16dp and coloured by
-  /// the switch (Compose's `thumbContent`).
+  /// An icon on the handle while it is on.
   final Widget? checkedIcon;
 
-  /// The thumb's content while off.
+  /// An icon on the handle while it is off.
   final Widget? uncheckedIcon;
 
   /// The focus node; null creates one.
@@ -2361,11 +2287,10 @@ class ExpressiveSwitchRow extends StatelessWidget {
   }
 }
 
-/// An app's plain side on a disabled checkbox fades as the box's own outline
-/// does.
+/// How much the border of a disabled checkbox fades.
 const double _boxFade =
     ExpressiveCheckboxTokens.unselectedDisabledContainerOpacity;
 
-/// An app's plain side on a disabled radio fades as the ring's own colour does.
+/// How much the border of a disabled radio button fades.
 const double _ringFade =
     ExpressiveRadioButtonTokens.disabledUnselectedIconOpacity;

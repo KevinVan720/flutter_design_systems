@@ -1,16 +1,14 @@
-/// A style's side and outline colour as Expressive's parts draw them: a
-/// plain one faded in a disabled part, for an app's own parts to match.
+/// The border of a disabled component.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// Expressive's fade for a disabled part's outline: Material's 12%.
+/// The opacity of the border when disabled.
 const double expressiveDisabledOutlineOpacity = 0.12;
 
-/// [side] for [states]. A plain side (the same out of disabled) draws
-/// disabled in its own colour at [opacity] of its alpha, at its own width,
-/// as Expressive fades the part's own edge; a side that resolves a disabled
-/// value of its own keeps it.
+/// The border [side] for [states].
+///
+/// When it has no value of its own for disabled, it is fainter then.
 BorderSide? expressiveStyleSide(
   WidgetStateProperty<BorderSide?>? side,
   Set<WidgetState> states, {
@@ -26,7 +24,9 @@ BorderSide? expressiveStyleSide(
       : given;
 }
 
-/// [outline] for [states], faded as [expressiveStyleSide] fades a side.
+/// The border colour [outline] for [states].
+///
+/// When it has no value of its own for disabled, it is fainter then.
 Color? expressiveStyleOutline(
   WidgetStateProperty<Color?>? outline,
   Set<WidgetState> states, {

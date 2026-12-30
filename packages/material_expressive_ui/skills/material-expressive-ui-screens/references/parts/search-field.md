@@ -13,15 +13,15 @@ A search field narrows a list to what matches the words typed into it.
 
 `ExpressiveSearchField(…)`
 
-- `TextEditingController? controller`: The text; null creates a controller.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: Prompt shown before a query is entered.
-- `Widget? leading`: The leading icon; the search glyph when null (the back arrow with `onCancel`).
-- `List<Widget> trailing = const <Widget>[]`: Trailing icon buttons, after the clear control.
-- `bool clearable = true`: Whether a clear control shows while there is a query.
+- `Widget? leading`: An icon at the start; a magnifying glass when null.
+- `List<Widget> trailing = const <Widget>[]`: Icon buttons at the end.
+- `bool clearable = true`: Whether it has a button that clears the text.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Told when the keyboard's search action submits the query.
-- `VoidCallback? onCancel`: With it, the leading icon is a back arrow that cancels the search.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for search on an on-screen keyboard.
+- `VoidCallback? onCancel`: Called by a back button at the start, after the text is cleared.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Find a title

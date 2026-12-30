@@ -14,13 +14,13 @@ A skeleton shows the shape of content that is still loading.
 
 `ExpressiveSkeleton(…)`
 
-- `double? width`: The skeleton's width; null fills the width it is given (160 in a `Row`, which gives none).
-- `required double? height`: The skeleton's height.
-- `ExpressiveCorner corner = ExpressiveCorner.large`: The block's corner step.
+- `double? width`: The width; null fills the space, or is 160 in a `Row`.
+- `required double? height`: The height.
+- `ExpressiveCorner corner = ExpressiveCorner.large`: The corners of a block.
 
-`ExpressiveSkeleton.circle(…)`: A circle `size` across. Also takes `required double size`. Without `width`, `height`, `corner`.
+`ExpressiveSkeleton.circle(…)`: A circle with a width of `size`. Also takes `required double size`. Without `width`, `height`, `corner`.
 
-`ExpressiveSkeleton.text(…)`: `lines` lines of text in `textStyle` (body medium), the last one short. Also takes `int lines = 3`, `TextStyle? textStyle`. Without `width`, `height`, `corner`.
+`ExpressiveSkeleton.text(…)`: A number of `lines` of text. Also takes `int lines = 3`, `TextStyle? textStyle`. Without `width`, `height`, `corner`.
 
 ## Its pieces
 

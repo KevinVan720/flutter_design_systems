@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`ExpressiveSheet.show<T>(context, …)` gives `Future<T?>`: Opens a side sheet holding `builder`'s content, headed `title`, from `edge`; completes with the value it closes with.
+`ExpressiveSheet.show<T>(context, …)` gives `Future<T?>`: Opens a sheet from the side over the whole app, and returns what it closes with.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

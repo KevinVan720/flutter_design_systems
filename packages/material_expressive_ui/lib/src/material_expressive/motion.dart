@@ -1,4 +1,4 @@
-/// Spring motion specifications and animated widgets for the Expressive theme.
+/// Springs, and widgets that animate with them.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,32 +18,31 @@ export 'package:ui_core/ui_core.dart'
 
 export 'internal/tokens/keys.g.dart' show ExpressiveMotionKey;
 
-/// A spring's pace: Compose's fast, default and slow.
+/// How fast a spring is.
 enum ExpressiveMotionSpeed {
-  /// Small components and quick feedback: a press, a toggle, a check.
+  /// For small things and quick answers, such as a press.
   fast,
 
-  /// Compose's `default`: most transitions.
+  /// For most changes.
   normal,
 
-  /// Large surfaces and long travel: a sheet, a full-screen change.
+  /// For large surfaces and long ways, such as a sheet.
   slow,
 }
 
-/// The motion of one theme, or of one place in the tree ([of]).
+/// The motion of a theme: its springs, and whether to move at all.
 @immutable
 class ExpressiveMotion with Diagnosticable {
-  /// A motion of the given [scheme], in [mode]: full, reduced or off.
+  /// The springs of [scheme]. [mode] says whether to move at all.
   const ExpressiveMotion({
     required this.scheme,
     this.mode = RawMotionMode.full,
   });
 
-  /// The motion in force at [context]: the theme's scheme, Standard inside
-  /// an [ExpressiveStandardMotion], reduced when the platform asks
-  /// animations to be disabled, and as an app's `RawMotionScope` asks
-  /// (`RawMotionMode.off`: every spring lands at once). What every
-  /// component reads.
+  /// The motion to use at [context]: the theme's, or none with Reduce Motion
+  /// on.
+  ///
+  /// An [ExpressiveStandardMotion] and a `RawMotionScope` around it count too.
   factory ExpressiveMotion.of(BuildContext context) {
     final scheme = context.expressiveTheme.motion.scheme;
     return ExpressiveMotion(
@@ -57,19 +56,16 @@ class ExpressiveMotion with Diagnosticable {
     );
   }
 
-  /// The scheme the springs come from.
+  /// The springs.
   final ExpressiveMotionScheme scheme;
 
-  /// How much the springs move: in full, or not at all. Reduced (Reduce
-  /// Motion) runs as off, every spring landing at once, as Compose's do when
-  /// the platform turns animations off ([policy]).
+  /// Whether to move. When reduced, every change happens at once, as when off.
   final RawMotionMode mode;
 
-  /// Whether motion is reduced or off: parts that hold still under Reduce
-  /// Motion (a carousel's autoplay, a splash) hold still.
+  /// Whether to hold still, as with Reduce Motion on.
   bool get reduceMotion => mode != RawMotionMode.full;
 
-  /// This motion with [scheme] or [mode] replaced.
+  /// A copy with some of the values replaced.
   ///
   /// ```dart
   /// context.expressiveTheme.motion.copyWith(scheme: ExpressiveMotionScheme.standard)
@@ -80,24 +76,19 @@ class ExpressiveMotion with Diagnosticable {
   }) =>
       ExpressiveMotion(scheme: scheme ?? this.scheme, mode: mode ?? this.mode);
 
-  /// [a] until halfway, then [b]: a scheme is a set of springs, not a
-  /// value between two others, so a theme's lerp switches it.
+  /// [a] in the first half, and [b] in the second.
   static ExpressiveMotion lerp(
     ExpressiveMotion a,
     ExpressiveMotion b,
     double t,
   ) => t < .5 ? a : b;
 
-  /// Expressive's policy this motion runs under: Reduce Motion cuts, as
-  /// Compose does (the platform's animator scale at 0 lands every animation
-  /// at once), so [RawMotionMode.reduced] runs as [RawMotionMode.off]
-  /// rather than as Expressive's critically damped springs.
+  /// What Reduce Motion does: every change happens at once.
   RawMotionPolicy get policy => RawMotionPolicy(
     mode: mode == RawMotionMode.full ? RawMotionMode.full : RawMotionMode.off,
   );
 
-  /// The scheme's token for [key], as generated, before Reduce Motion: a
-  /// spring of damping ratio ζ and stiffness k (unit mass).
+  /// The spring for [key], whatever Reduce Motion says.
   RawSpringMotion tokenOf(ExpressiveMotionKey key) {
     final token = expressiveSpringTokenOf(scheme, key);
     return RawSpringMotion(
@@ -106,12 +97,11 @@ class ExpressiveMotion with Diagnosticable {
     );
   }
 
-  /// Whether [key] moves, resizes or reshapes (spatial) rather than fades or
-  /// recolours (effects).
+  /// Whether [key] is for moving or resizing. The others are for fading and for
+  /// colours.
   static bool isSpatial(ExpressiveMotionKey key) => expressiveIsSpatialKey(key);
 
-  /// The spring [key] runs here: the scheme's token through [policy] (under
-  /// Reduce Motion one that lands at once).
+  /// The spring for [key]. With Reduce Motion on, it ends at once.
   SpringDescription spring(ExpressiveMotionKey key) {
     final token = expressiveSpringTokenOf(scheme, key);
     return expressiveIsSpatialKey(key)
@@ -125,7 +115,7 @@ class ExpressiveMotion with Diagnosticable {
           );
   }
 
-  /// The spatial spring at [speed].
+  /// The spring for moving and resizing at [speed].
   SpringDescription spatial([
     ExpressiveMotionSpeed speed = ExpressiveMotionSpeed.normal,
   ]) => spring(switch (speed) {
@@ -134,7 +124,7 @@ class ExpressiveMotion with Diagnosticable {
     ExpressiveMotionSpeed.slow => ExpressiveMotionKey.slowSpatial,
   });
 
-  /// The effects spring at [speed].
+  /// The spring for fading and for colours at [speed].
   SpringDescription effects([
     ExpressiveMotionSpeed speed = ExpressiveMotionSpeed.normal,
   ]) => spring(switch (speed) {
@@ -143,24 +133,24 @@ class ExpressiveMotion with Diagnosticable {
     ExpressiveMotionSpeed.slow => ExpressiveMotionKey.slowEffects,
   });
 
-  /// Compose's `fastSpatialSpec`.
+  /// Moves or resizes small things.
   SpringDescription get fastSpatial => spring(ExpressiveMotionKey.fastSpatial);
 
-  /// Compose's `defaultSpatialSpec`.
+  /// Moves or resizes most things.
   SpringDescription get defaultSpatial =>
       spring(ExpressiveMotionKey.defaultSpatial);
 
-  /// Compose's `slowSpatialSpec`.
+  /// Moves or resizes large things.
   SpringDescription get slowSpatial => spring(ExpressiveMotionKey.slowSpatial);
 
-  /// Compose's `fastEffectsSpec`.
+  /// Fades or colours small things.
   SpringDescription get fastEffects => spring(ExpressiveMotionKey.fastEffects);
 
-  /// Compose's `defaultEffectsSpec`.
+  /// Fades or colours most things.
   SpringDescription get defaultEffects =>
       spring(ExpressiveMotionKey.defaultEffects);
 
-  /// Compose's `slowEffectsSpec`.
+  /// Fades or colours large things.
   SpringDescription get slowEffects => spring(ExpressiveMotionKey.slowEffects);
 
   @override
@@ -185,21 +175,19 @@ class ExpressiveMotion with Diagnosticable {
   }
 }
 
-/// `context.expressiveMotion`: [ExpressiveMotion.of].
+/// Reads the motion as `context.expressiveMotion`.
 extension ExpressiveMotionContext on BuildContext {
-  /// The motion in force here ([ExpressiveMotion.of]).
+  /// The motion to use here, as [ExpressiveMotion.of].
   ExpressiveMotion get expressiveMotion => ExpressiveMotion.of(this);
 }
 
-/// Pins everything below it to the Standard scheme: an Expressive app's
-/// dense data, a settings list, a table. The swap goes one way:
-/// nothing pins Expressive, so a Standard app never bounces. It follows its
-/// subtree into overlays and routes that capture themes.
+/// Gives [child] the calmer springs of [ExpressiveMotionScheme.standard], such
+/// as for a long list of settings.
 class ExpressiveStandardMotion extends InheritedTheme {
-  /// A scope pinning [child] to the Standard scheme.
+  /// Gives [child] the calmer springs.
   const ExpressiveStandardMotion({required super.child, super.key});
 
-  /// Whether [context] is inside an [ExpressiveStandardMotion].
+  /// Whether there is one around [context].
   static bool pinnedAt(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ExpressiveStandardMotion>() !=
       null;
@@ -212,15 +200,13 @@ class ExpressiveStandardMotion extends InheritedTheme {
   bool updateShouldNotify(ExpressiveStandardMotion oldWidget) => false;
 }
 
-/// Linear interpolation of [T] at `t` (which a spatial spring carries past
-/// 1 when it overshoots).
+/// A value between two others, where 0 is `a` and 1 is `b`. A spring can go
+/// past 1.
 typedef ExpressiveLerp<T> = T Function(T a, T b, double t);
 
-/// A number that springs to each new [value] on the spring [motion] names,
-/// in the value's own units: a retarget mid-flight keeps its momentum, and
-/// an underdamped spring overshoots [value] before it settles exactly on it.
+/// A number that moves to each new [value] on a spring.
 class ExpressiveSpringValue extends StatefulWidget {
-  /// A number that springs to [value] on [motion], built by [builder].
+  /// Moves to [value] and gives [builder] each number on the way.
   const ExpressiveSpringValue({
     required this.value,
     required this.motion,
@@ -230,22 +216,19 @@ class ExpressiveSpringValue extends StatefulWidget {
     super.key,
   });
 
-  /// The value to spring to. The first build shows it without motion.
+  /// The number to move to. The first one shows at once.
   final double value;
 
-  /// The spring, read at [ExpressiveMotion.of] when [value] changes.
+  /// The spring.
   final ExpressiveMotionKey motion;
 
-  /// The motion that runs in place of [motion]'s spring, when given: a
-  /// part's style `motion` (a spring, a duration on a curve, or
-  /// `RawMotion.none`). The mode in force (`RawMotionScope.of`) still
-  /// holds, [motion] saying whether it is an effect or a move.
+  /// A motion to use instead of the spring, such as one from a style.
   final RawMotion? token;
 
-  /// Builds the subtree at the current value.
+  /// Builds the content with the current number.
   final ValueWidgetBuilder<double> builder;
 
-  /// Passed through to [builder] unchanged.
+  /// Given to [builder] as it is.
   final Widget? child;
 
   @override
@@ -308,13 +291,9 @@ class _ExpressiveSpringValueState extends State<ExpressiveSpringValue>
       widget.builder(context, _controller?.value ?? widget.value, widget.child);
 }
 
-/// A value of any lerpable type that springs to each new [value] on the
-/// spring [motion] names: the spring runs the progress from the value shown
-/// when [value] changed to the new one, through [lerp] (so an underdamped
-/// spring carries the lerp past the target before it settles exactly on
-/// it). A retarget starts the new leg from where the value is, at rest.
+/// A value of any kind that moves to each new [value] on a spring.
 class ExpressiveSpringTween<T> extends StatefulWidget {
-  /// A value that springs to [value] on [motion], interpolated by [lerp] and built by [builder].
+  /// Moves to [value] and gives [builder] each value on the way.
   const ExpressiveSpringTween({
     required this.value,
     required this.motion,
@@ -325,25 +304,22 @@ class ExpressiveSpringTween<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The value to spring to. The first build shows it without motion.
+  /// The value to move to. The first one shows at once.
   final T value;
 
-  /// The spring, read at [ExpressiveMotion.of] when [value] changes.
+  /// The spring.
   final ExpressiveMotionKey motion;
 
-  /// The motion that runs in place of [motion]'s spring, when given: a
-  /// part's style `motion` (a spring, a duration on a curve, or
-  /// `RawMotion.none`). The mode in force (`RawMotionScope.of`) still
-  /// holds, [motion] saying whether it is an effect or a move.
+  /// A motion to use instead of the spring, such as one from a style.
   final RawMotion? token;
 
-  /// How [T] interpolates.
+  /// Finds the values on the way.
   final ExpressiveLerp<T> lerp;
 
-  /// Builds the subtree at the current value.
+  /// Builds the content with the current value.
   final ValueWidgetBuilder<T> builder;
 
-  /// Passed through to [builder] unchanged.
+  /// Given to [builder] as it is.
   final Widget? child;
 
   @override
@@ -420,9 +396,9 @@ Size _lerpSize(Size a, Size b, double t) => Size.lerp(a, b, t)!;
 ShapeBorder _lerpShape(ShapeBorder a, ShapeBorder b, double t) =>
     ShapeBorder.lerp(a, b, t)!;
 
-/// A colour that springs to each new [value] (an effects key, usually).
+/// A colour that changes to each new [value] on a spring.
 class ExpressiveSpringColor extends ExpressiveSpringTween<Color> {
-  /// A colour that springs to [value] on [motion], built by [builder].
+  /// Changes to [value] and gives [builder] each colour on the way.
   const ExpressiveSpringColor({
     required super.value,
     required super.motion,
@@ -433,9 +409,9 @@ class ExpressiveSpringColor extends ExpressiveSpringTween<Color> {
   }) : super(lerp: _lerpColor);
 }
 
-/// A size that springs to each new [value] (a spatial key, usually).
+/// A size that changes to each new [value] on a spring.
 class ExpressiveSpringSize extends ExpressiveSpringTween<Size> {
-  /// A size that springs to [value] on [motion], built by [builder].
+  /// Changes to [value] and gives [builder] each size on the way.
   const ExpressiveSpringSize({
     required super.value,
     required super.motion,
@@ -446,11 +422,11 @@ class ExpressiveSpringSize extends ExpressiveSpringTween<Size> {
   }) : super(lerp: _lerpSize);
 }
 
-/// A shape that springs to each new [value] through [ShapeBorder.lerp] (a
-/// spatial key, usually: a press or selection morph). A shape morph between
-/// library polygons is `shape.dart`'s; this one reshapes corners.
+/// A shape that changes to each new [value] on a spring.
+///
+/// It is for corners. For Material's special shapes use an [ExpressiveMorph].
 class ExpressiveSpringShape extends ExpressiveSpringTween<ShapeBorder> {
-  /// A shape that springs to [value] on [motion], built by [builder].
+  /// Changes to [value] and gives [builder] each shape on the way.
   const ExpressiveSpringShape({
     required super.value,
     required super.motion,

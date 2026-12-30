@@ -1,5 +1,4 @@
-/// Resolves the generated type scale into [ExpressiveTextTheme]. The host
-/// applies locale-specific line heights with [ExpressiveTextTheme.forLocale].
+/// Makes the text styles of a theme.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,14 +6,14 @@ import 'package:flutter/widgets.dart';
 import '../../type.dart';
 import '../themes/baked_theme.dart';
 
-/// What a theme bakes for its type scale: nothing yet — the one scale.
+/// The text styles of a theme, which are the same for all.
 @immutable
 class ExpressiveBakedTextTheme {
-  /// A baked type scale.
+  /// The text styles.
   const ExpressiveBakedTextTheme();
 }
 
-/// [baked]'s type scale in [brightness]: the one scale, whatever either.
+/// The text styles of a theme.
 ExpressiveTextTheme expressiveResolveTextTheme(
   ExpressiveBakedTheme baked,
   Brightness brightness,

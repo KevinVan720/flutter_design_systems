@@ -1,4 +1,4 @@
-/// Sliders and range sliders with continuous and discrete values.
+/// Sliders, and a field for a whole number.
 library;
 
 import 'dart:async';
@@ -40,24 +40,24 @@ import '../parts/part_style.dart';
 // Sizes and colours
 // ---------------------------------------------------------------------------
 
-/// The five track sizes of the Material 3 Expressive slider.
+/// The size of a slider.
 enum ExpressiveSliderSize {
-  /// 16dp track, 44dp handle: Compose's default slider.
+  /// A track 16 thick. The default.
   extraSmall,
 
-  /// 24dp track, 44dp handle.
+  /// A track 24 thick.
   small,
 
-  /// 40dp track, 52dp handle; takes an inset icon.
+  /// A track 40 thick, which can have an icon.
   medium,
 
-  /// 56dp track, 68dp handle; takes an inset icon.
+  /// A track 56 thick, which can have an icon.
   large,
 
-  /// 96dp track, 108dp handle; takes a larger inset icon.
+  /// A track 96 thick, which can have an icon.
   extraLarge;
 
-  /// The track's thickness.
+  /// How thick the track is.
   double get trackHeight => switch (this) {
     extraSmall => ExpressiveSliderTokens.inactiveTrackHeight,
     small => ExpressiveSpacing.s24,
@@ -66,15 +66,13 @@ enum ExpressiveSliderSize {
     extraLarge => ExpressiveSpacing.s48 * 2,
   };
 
-  /// The handle's length across the track: the track plus the handle's
-  /// padding above and below, never under the token handle.
+  /// How long the handle is, across the track.
   double get handleHeight => math.max(
     ExpressiveSliderTokens.handleHeight,
     trackHeight + ExpressiveSliderTokens.activeHandlePadding * 2,
   );
 
-  /// The track's outer corner; null keeps Compose's default (half the
-  /// track, `Dp.Unspecified`).
+  /// The corners of the track; null for round ends.
   ExpressiveCorner? get corner => switch (this) {
     extraSmall => null,
     small => ExpressiveCorner.small,
@@ -83,7 +81,7 @@ enum ExpressiveSliderSize {
     extraLarge => ExpressiveCorner.extraLarge,
   };
 
-  /// The inset icon's size; null where the track is too thin for one.
+  /// The size of an icon in it; null when there is no room for one.
   double? get iconSize => switch (this) {
     extraSmall || small => null,
     medium || large => ExpressiveSpacing.s24,
@@ -91,7 +89,7 @@ enum ExpressiveSliderSize {
   };
 }
 
-/// Compose's `SliderDefaults.defaultSliderColors`, resolved.
+/// The colours of a slider.
 @immutable
 class _SliderColors {
   const _SliderColors._({
@@ -193,20 +191,18 @@ class _SliderColors {
 // Shared arithmetic (Slider.kt's private helpers)
 // ---------------------------------------------------------------------------
 
-/// `stepsToTickFractions`: none for a continuous slider.
+/// Where the steps are, from 0 to 1.
 List<double> _tickFractions(int steps) => steps == 0
     ? const <double>[]
     : List<double>.generate(steps + 2, (i) => i / (steps + 1));
 
 double _lerp(double a, double b, double t) => a + (b - a) * t;
 
-/// `calcFraction`, clamped to 0…1.
+/// Where [pos] is between [a] and [b], from 0 to 1.
 double _fraction(double a, double b, double pos) =>
     b - a == 0 ? 0 : ((pos - a) / (b - a)).clamp(0.0, 1.0);
 
-/// `snapValueToTick` (material3 1.5.0): the tick nearest [current] between
-/// [min] and [max], else [current]. Each tick is counted from its index, so a
-/// stepped value lands on the step itself (0.3, not 0.30000000000000004).
+/// The step nearest to [current].
 double _snap(double current, List<double> ticks, double min, double max) {
   if (ticks.isEmpty) return current;
   final totalSteps = ticks.length - 1;
@@ -225,9 +221,7 @@ double _snap(double current, List<double> ticks, double min, double max) {
 bool _onFirstOrLast(double fraction, List<double> ticks) =>
     ticks.isNotEmpty && (fraction == ticks.first || fraction == ticks.last);
 
-/// Where a handle sits along a track of [length] (`SliderImpl`'s
-/// `fractionOffset`): a stepped value that is not an end is inset by the
-/// track's corner.
+/// Where the handle is on a track of this [length].
 double _handleOffset(
   double length,
   double fraction,
@@ -237,8 +231,7 @@ double _handleOffset(
     ? (length - corner * 2) * fraction + corner
     : length * fraction;
 
-/// Compose's `formatForSemantics`: one decimal, or two where it has them, in
-/// the reader's digits.
+/// The value as text for a screen reader.
 String _semanticValue(BuildContext context, double value) {
   final hundredths = (value * 100).round();
   return RawWidgetsLocalizations.of(context).formatDecimal(
@@ -247,12 +240,12 @@ String _semanticValue(BuildContext context, double value) {
   );
 }
 
-/// One arrow-key step over [min]…[max] (`slideOnKeyEvents`).
+/// How much an arrow key moves it.
 double _keyDelta(double min, double max, int steps) =>
     (max - min).abs() /
     (steps > 0 ? steps + 1 : ExpressiveSliderBehavior.keyboardContinuousSteps);
 
-/// How many key steps a Page key moves.
+/// How many steps Page Up and Page Down move it.
 int _pageSteps(int steps) {
   final actual = steps > 0
       ? steps + 1
@@ -263,8 +256,7 @@ int _pageSteps(int steps) {
   );
 }
 
-/// A key's effect on a slider (`slideOnKeyEvents`): a signed number of key
-/// steps, or a jump to the start or the end.
+/// What a key does: a number of steps, or a jump to an end.
 typedef _KeyAction = ({int steps, bool? toEnd});
 
 _KeyAction? _keyAction(
@@ -303,8 +295,7 @@ _KeyAction? _keyAction(
 // The track (SliderDefaults.drawTrack)
 // ---------------------------------------------------------------------------
 
-/// Paints one track exactly as Compose's `drawTrack` does, in the track's
-/// own box (the handle's half-length in from each end of the slider).
+/// Draws the track.
 class _TrackPainter extends CustomPainter {
   const _TrackPainter({
     required this.ticks,
@@ -335,22 +326,21 @@ class _TrackPainter extends CustomPainter {
   final Color inactiveTickColor;
   final Color activeTickColor;
 
-  /// The handles' length along the track (0: no handle on that side).
+  /// How long the handles are along the track.
   final double startThumb;
   final double endThumb;
 
-  /// The space between a handle and the track (0: none on that side).
+  /// The space between the handles and the track.
   final double startGap;
   final double endGap;
 
-  /// The outer corner radius; null: half the track's thickness.
+  /// The corners of the track; null for round ends.
   final double? corner;
   final bool isRange;
   final bool cornerShrinking;
   final bool vertical;
 
-  /// A bottom-to-top vertical slider: drawn flipped (Compose's
-  /// `scale(1f, -1f)`).
+  /// Whether the lowest value is at the bottom.
   final bool flipVertical;
   final bool rtl;
   final bool centered;
@@ -367,8 +357,7 @@ class _TrackPainter extends CustomPainter {
     if (flipVertical) canvas.restore();
   }
 
-  /// `drawTrackPath`: a segment with [startRadius] corners at its start and
-  /// [endRadius] at its end.
+  /// Draws one part of the track.
   void _path(
     Canvas canvas,
     Offset offset,
@@ -398,7 +387,7 @@ class _TrackPainter extends CustomPainter {
     canvas.drawRRect(track, Paint()..color = color);
   }
 
-  /// `drawStopIndicator`: a dot of the stop indicator's size.
+  /// Draws the dot of a step.
   void _dot(Canvas canvas, Offset center, Color color) => canvas.drawCircle(
     center,
     ExpressiveSliderTokens.stopIndicatorSize / 2,
@@ -620,11 +609,7 @@ class _TrackPainter extends CustomPainter {
 // The handle and the value indicator
 // ---------------------------------------------------------------------------
 
-/// `ThumbContent`: a [box]-sized box whose pill narrows to half its
-/// length along the track while [narrowed] (pressed, dragged, focused).
-/// Under keyboard focus it also draws the focus ring round the pill, as
-/// every focusable part does (Material's web slider rings its handle;
-/// Compose shows only the narrowing).
+/// The handle, which is narrower while it is held.
 class _Handle extends StatefulWidget {
   const _Handle({
     required this.box,
@@ -758,7 +743,7 @@ class _HandleState extends State<_Handle> {
   }
 }
 
-/// The focus ring round the handle's pill.
+/// The focus ring of the handle.
 class _HandleRing extends CustomPainter {
   const _HandleRing({
     required this.shape,
@@ -791,8 +776,7 @@ class _HandleRing extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The value indicator: [text] in a full-round inverse-surface bubble that
-/// fades in above the handle while [visible].
+/// The value above the handle, shown while [visible].
 class _ValueIndicator extends StatelessWidget {
   const _ValueIndicator({required this.text, required this.visible});
 
@@ -847,9 +831,7 @@ class _ValueIndicator extends StatelessWidget {
   }
 }
 
-/// Keeps [child] inside a window [width] wide, [ExpressiveSpacing.s8] in
-/// from its edges: a value bubble over a handle at the track's end slides
-/// in along the track rather than leaving the window.
+/// Keeps [child] inside the window.
 class _InsideWindow extends SingleChildRenderObjectWidget {
   const _InsideWindow({required this.width, super.child});
 
@@ -878,8 +860,7 @@ class _RenderInsideWindow extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// How far the child moves along to stay inside the window: its start
-  /// edge wins when it is wider than the window's space.
+  /// How far it moves to stay inside the window.
   double get _shift {
     if (!attached || !hasSize || !_width.isFinite) return 0;
     const margin = ExpressiveSpacing.s8;
@@ -914,8 +895,7 @@ class _RenderInsideWindow extends RenderProxyBox {
   }
 }
 
-/// The value indicator above [handle]: [ExpressiveSliderTokens
-/// .valueIndicatorActiveBottomSpace] over the handle's top, centred on it.
+/// The value above the [handle].
 Widget _indicatorAbove(Rect handle, String text, bool visible) => Positioned(
   left: handle.center.dx,
   top: handle.top - ExpressiveSliderTokens.valueIndicatorActiveBottomSpace,
@@ -929,25 +909,17 @@ Widget _indicatorAbove(Rect handle, String text, bool visible) => Positioned(
 // Slider and vertical slider
 // ---------------------------------------------------------------------------
 
-/// A slider: one value on a thick track, the handle a slim pill that
-/// narrows while held, stops at the open ends (Compose's `Slider`).
+/// A slider. The arrow keys, Page Up, Page Down, Home and End move it.
 ///
-/// [steps] is Compose's: the number of discrete values *between* [min] and
-/// [max] (0 = continuous); each is a tick on the track. [centered] draws
-/// the active track from the middle (Compose's `CenteredTrack`) — for a
-/// value around a neutral point such as a balance or an offset. [size]
-/// picks one of the five track sizes; M, L and XL take an inset [icon].
-/// [valueLabel], when given, shows the value in a bubble above the handle
-/// while it is held or focused, and is what a screen reader hears.
-///
-/// Disabled when [onChanged] is null. [onChangeEnd]
-/// reports the value a drag, tap or key press settled on.
+/// [steps] gives it fixed values, and [centered] fills the track from the
+/// middle, such as for a balance. For two values use an
+/// [ExpressiveRangeSlider].
 ///
 /// ```dart
 /// ExpressiveSlider(value: volume, onChanged: (v) => setState(() => volume = v))
 /// ```
 class ExpressiveSlider extends StatelessWidget {
-  /// A slider at [value] between [min] and [max], reporting a change through [onChanged].
+  /// A slider from [min] to [max], at [value].
   const ExpressiveSlider({
     required this.value,
     required this.onChanged,
@@ -973,64 +945,61 @@ class ExpressiveSlider extends StatelessWidget {
          'value must lie between min and max',
        );
 
-  /// The current value, in [min]…[max].
+  /// The value.
   final double value;
 
-  /// Called with each new value while the user moves the slider.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Called with the value when a drag or tap begins.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the settled value when a drag, tap or key press ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The value at the track's start.
+  /// The value at the start.
   final double min;
 
-  /// The value at the track's end.
+  /// The value at the end.
   final double max;
 
-  /// Discrete values between [min] and [max]; 0 = continuous.
+  /// How many fixed values there are between [min] and [max], without these
+  /// two; 0 allows every value.
   final int steps;
 
-  /// The track size.
+  /// How thick it is.
   final ExpressiveSliderSize size;
 
-  /// Whether the active track grows from the middle.
+  /// Whether the track is filled from the middle.
   final bool centered;
 
-  /// An icon inside the track's start (sizes M, L and XL; not centred).
+  /// An icon in the track, from [ExpressiveSliderSize.medium] on.
   final Widget? icon;
 
-  /// The value as the indicator and a screen reader show it; no indicator
-  /// when null.
+  /// Writes the value, for a screen reader and above the handle while it moves.
+  /// When null, nothing is above the handle.
   final String Function(double value)? valueLabel;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be used.
   bool get enabled => onChanged != null;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The slider's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Stateful track colours, handle outline and content/layout overrides. Track
-  /// segments retain the geometry that encodes their values.
+  /// Its style, over [ExpressiveThemeData.sliderTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// handle, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. A [WidgetStateMouseCursor] can differ while it is
+  /// dragged or disabled.
   final MouseCursor? mouseCursor;
 
   @override
@@ -1120,16 +1089,16 @@ class ExpressiveSlider extends StatelessWidget {
   }
 }
 
-/// A vertical slider (Compose's `VerticalSlider`): the same slider stood
-/// on end, in a box of bounded height. By default [min] is at the top, as
-/// in Compose; set [topToBottom] false for a level, a volume or a
-/// brightness, whose minimum sits at the bottom.
+/// An upright slider. It needs a limited height.
+///
+/// The lowest value is at the top; set [topToBottom] to false for a volume or a
+/// brightness.
 ///
 /// ```dart
 /// SizedBox(height: 240, child: ExpressiveVerticalSlider(value: level, topToBottom: false, onChanged: (v) => setState(() => level = v)))
 /// ```
 class ExpressiveVerticalSlider extends StatelessWidget {
-  /// A vertical slider at [value] between [min] and [max], reporting a change through [onChanged].
+  /// A slider from [min] to [max], at [value].
   const ExpressiveVerticalSlider({
     required this.value,
     required this.onChanged,
@@ -1155,64 +1124,60 @@ class ExpressiveVerticalSlider extends StatelessWidget {
          'value must lie between min and max',
        );
 
-  /// As [ExpressiveSlider.value].
+  /// The value.
   final double value;
 
-  /// As [ExpressiveSlider.onChanged].
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// As [ExpressiveSlider.onChangeStart].
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// As [ExpressiveSlider.onChangeEnd].
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// As [ExpressiveSlider.min].
+  /// The lowest value.
   final double min;
 
-  /// As [ExpressiveSlider.max].
+  /// The highest value.
   final double max;
 
-  /// As [ExpressiveSlider.steps].
+  /// How many fixed values there are between [min] and [max], without these
+  /// two; 0 allows every value.
   final int steps;
 
-  /// As [ExpressiveSlider.size]: the track's thickness.
+  /// How thick it is.
   final ExpressiveSliderSize size;
 
-  /// As [ExpressiveSlider.centered].
+  /// Whether the track is filled from the middle.
   final bool centered;
 
-  /// Whether [min] is at the top (Compose's `topToBottom`).
+  /// Whether the lowest value is at the top.
   final bool topToBottom;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be used.
   bool get enabled => onChanged != null;
 
-  /// As [ExpressiveSlider.semanticLabel].
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The value as a screen reader hears it (a vertical slider draws no
-  /// indicator).
+  /// Writes the value for a screen reader. It isn't shown.
   final String Function(double value)? valueLabel;
 
-  /// As [ExpressiveSlider.focusNode].
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// As [ExpressiveSlider.autofocus].
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Stateful track colours, handle outline and content/layout overrides. Track
-  /// segments retain the geometry that encodes their values.
+  /// Its style, over [ExpressiveThemeData.sliderTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// handle, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. A [WidgetStateMouseCursor] can differ while it is
+  /// dragged or disabled.
   final MouseCursor? mouseCursor;
 
   @override
@@ -1362,17 +1327,16 @@ class _SingleSliderState extends State<_SingleSlider> {
   bool _dragging = false;
   bool _focused = false;
 
-  /// Compose's `rawOffset`: where input has pushed the value, in pixels
-  /// along the slider's forward axis, unclamped.
+  /// How far the slider has been moved.
   double _raw = 0;
 
-  /// Where the current press went down, forward axis.
+  /// Where it was pressed.
   double _pressAt = 0;
 
-  /// The slider's length along its axis (`updateDimensions`).
+  /// The length of the slider.
   double _extent = 0;
 
-  /// The value last reported, for [_SingleSlider.onChangeEnd].
+  /// The last value it called with.
   double? _reported;
 
   bool get _enabled => widget.enabled && widget.onChanged != null;
@@ -1380,22 +1344,19 @@ class _SingleSliderState extends State<_SingleSlider> {
   bool get _rtl =>
       !widget.vertical && Directionality.of(context) == TextDirection.rtl;
 
-  /// Whether the forward axis runs against the layout's (RTL, or a
-  /// bottom-to-top vertical slider).
+  /// Whether the values run from the right to the left, or from the bottom to
+  /// the top.
   bool get _reverse => widget.vertical ? !widget.topToBottom : _rtl;
 
   List<double> get _ticks => _tickFractions(widget.steps);
 
-  /// The pointer's position along the forward axis. The slider is centred
-  /// across its touch target, never offset along its axis.
+  /// Where the pointer is on the slider.
   double _forward(Offset local) {
     final along = widget.vertical ? local.dy : local.dx;
     return _reverse ? _extent - along : along;
   }
 
-  /// `dispatchRawDeltaInternal`: move the raw offset by [delta] and report
-  /// the value it lands on, snapped to a step in value terms
-  /// (`calculateSnappedValue`).
+  /// Moves the slider by [delta].
   void _dispatch(double delta) {
     const thumb = ExpressiveSliderTokens.handleWidth;
     final maxPx = math.max(_extent - thumb / 2, 0.0);
@@ -1679,9 +1640,7 @@ class _SingleSliderState extends State<_SingleSlider> {
     );
   }
 
-  /// The inset icon: inside the active track's start while it fits there,
-  /// else just past the handle on the inactive track, in the tick colour of
-  /// the track it sits on (the active tick colour on the active track).
+  /// The icon in the track, or beside the handle when there is no room.
   Widget? _insetIcon(
     _SliderColors colors,
     bool enabled,
@@ -1729,15 +1688,13 @@ class _SingleSliderState extends State<_SingleSlider> {
 // Range slider
 // ---------------------------------------------------------------------------
 
-/// Two values on one track (Compose's `RangeSlider`): [start] and [end],
-/// each with its own handle; the active track runs between them. A press
-/// takes the nearer handle; a handle never passes the other.
+/// A slider with two handles, to choose a range.
 ///
 /// ```dart
 /// ExpressiveRangeSlider(start: low, end: high, min: 0, max: 500, onChanged: (s, e) => setState(() { low = s; high = e; }))
 /// ```
 class ExpressiveRangeSlider extends StatefulWidget {
-  /// A range slider from [start] to [end], reporting a change through [onChanged].
+  /// A slider from [min] to [max], with the range from [start] to [end].
   const ExpressiveRangeSlider({
     required this.start,
     required this.end,
@@ -1761,56 +1718,52 @@ class ExpressiveRangeSlider extends StatefulWidget {
          'start and end must lie between min and max',
        );
 
-  /// The lower value.
+  /// The lower value of the range.
   final double start;
 
-  /// The upper value.
+  /// The higher value of the range.
   final double end;
 
-  /// Called with both values while the user moves a handle.
+  /// Called with both values while they change; null disables it.
   final void Function(double start, double end)? onChanged;
 
-  /// Called with both values when a drag, tap or key press ends.
+  /// Called with both values when the user is done.
   final void Function(double start, double end)? onChangeEnd;
 
-  /// The value at the track's start.
+  /// The value at the start.
   final double min;
 
-  /// The value at the track's end.
+  /// The value at the end.
   final double max;
 
-  /// Discrete values between [min] and [max]; 0 = continuous.
+  /// How many fixed values there are between [min] and [max], without these
+  /// two; 0 allows every value.
   final int steps;
 
-  /// The track size.
+  /// How thick it is.
   final ExpressiveSliderSize size;
 
-  /// Each value as its indicator and a screen reader show it; no
-  /// indicator when null.
+  /// Writes a value, for a screen reader and above its handle while it moves.
+  /// When null, nothing is above the handles.
   final String Function(double value)? valueLabel;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be used.
   bool get enabled => onChanged != null;
 
-  /// What a screen reader calls the start handle (Compose's
-  /// `Strings.SliderRangeStart`).
+  /// The name of the lower handle for a screen reader.
   final String? startSemanticLabel;
 
-  /// What a screen reader calls the end handle.
+  /// The name of the higher handle for a screen reader.
   final String? endSemanticLabel;
 
-  /// Stateful track colours, handle outline and content/layout overrides. Track
-  /// segments retain the geometry that encodes their values.
+  /// Its style, over [ExpressiveThemeData.sliderTheme].
   ///
   /// Doesn't use `iconSize`, `iconColor`, `alignment`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The cursor over the track and the handles; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// handles, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. A [WidgetStateMouseCursor] can differ while it is
+  /// dragged or disabled.
   final MouseCursor? mouseCursor;
 
   @override
@@ -1888,14 +1841,13 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
   bool _startFocused = false;
   bool _endFocused = false;
 
-  /// Which handle the gesture holds.
+  /// Whether the lower handle is held.
   bool _draggingStart = false;
 
-  /// Whether both handles sat within the pointer's slop of the press: the
-  /// drag's first move picks the handle (`shouldUpdateCapturedThumb`).
+  /// Whether the direction of the drag decides which handle moves.
   bool _pickOnMove = false;
 
-  /// The slop of the pointer that pressed (`pointerSlop`).
+  /// How far a pointer moves before it is a drag.
   double _slop = kTouchSlop;
   double _rawStart = 0;
   double _rawEnd = 0;
@@ -1924,14 +1876,13 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
   double _toValue(double px) =>
       _lerp(widget.min, widget.max, _fraction(_minPx, _maxPx, px));
 
-  /// `updateMinMaxPx`: between gestures the raw offsets follow the values.
+  /// Moves the handles to their values.
   void _sync() {
     _rawStart = _toPx(_startValue);
     _rawEnd = _toPx(_endValue);
   }
 
-  /// `RangeSliderState.onDrag` (material3 1.5.0): the held handle's value
-  /// snaps to a step in value terms; the other keeps its value.
+  /// Moves the held handle by [offset].
   void _onDrag(bool isStart, double offset) {
     if (isStart) {
       _rawStart += offset;
@@ -1970,8 +1921,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
 
   double _forward(Offset local) => _rtl ? _width - local.dx : local.dx;
 
-  /// A press takes the nearer handle; on a tie, the start handle when the
-  /// press is before it (`compareOffsets`).
+  /// Takes the handle that is nearer.
   void _down(PointerDownEvent event) {
     if (!_enabled) return;
     _sync();
@@ -2048,7 +1998,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
     return KeyEventResult.handled;
   }
 
-  /// A key step of one handle, kept on its side of the other.
+  /// Moves one handle with a key.
   void _step(bool isStart, _KeyAction action) {
     final delta = _keyDelta(widget.min, widget.max, widget.steps);
     if (isStart) {
@@ -2067,7 +2017,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
   String _describe(double value) =>
       widget.valueLabel?.call(value) ?? _semanticValue(context, value);
 
-  /// One handle with its own focus, keys and slider semantics.
+  /// One handle.
   Widget _handleNode({
     required bool isStart,
     required Rect rect,
@@ -2287,8 +2237,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
   }
 }
 
-/// The range slider's target, at the minimum size: each handle is a slider node of
-/// its own, so the target adds none (a merging one would make the two one).
+/// The area that takes the taps.
 class _RangeTarget extends StatelessWidget {
   const _RangeTarget({required this.child});
   final Widget child;
@@ -2327,8 +2276,7 @@ class _SliderFrame extends StatelessWidget {
   final ExpressiveComponentThemeData style;
   final Set<WidgetState> states;
 
-  /// Whether the track runs down: a style's own and most size set its
-  /// height then, its width otherwise.
+  /// Whether the slider is upright.
   final bool vertical;
   final ValueChanged<bool> onHoverChanged;
   final MouseCursor? mouseCursor;
@@ -2372,16 +2320,15 @@ class _SliderFrame extends StatelessWidget {
 // Quantity stepper
 // ---------------------------------------------------------------------------
 
-/// A whole-number quantity between two tonal icon buttons, − and +: a
-/// cart line, guests, servings. Holding a button repeats; each button
-/// disables at its bound. [format] shows the value (a unit, a price);
-/// [labelText] names the quantity to a screen reader ("Increase Guests").
+/// A whole number with buttons for less and more, such as a number of guests.
+///
+/// Holding a button goes on. A button is disabled at [min] or [max].
 ///
 /// ```dart
 /// ExpressiveNumberField(value: guests, min: 1, max: 8, labelText: 'Guests', onChanged: (v) => setState(() => guests = v))
 /// ```
 class ExpressiveNumberField extends StatefulWidget {
-  /// A quantity stepper at [value] between [min] and [max], reporting a change through [onChanged].
+  /// A field at [value].
   const ExpressiveNumberField({
     required this.value,
     required this.onChanged,
@@ -2396,43 +2343,41 @@ class ExpressiveNumberField extends StatefulWidget {
   }) : assert(min <= max, 'min must not exceed max'),
        assert(step > 0, 'step must be positive');
 
-  /// The current quantity.
+  /// The number.
   final int value;
 
-  /// Stateful visual overrides for the buttons and value.
+  /// The style of the buttons and the number, over
+  /// [ExpressiveThemeData.numberFieldTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// Called with each new quantity; null disables the stepper.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The smallest quantity.
+  /// The lowest number.
   final int min;
 
-  /// The largest quantity.
+  /// The highest number.
   final int max;
 
-  /// How far one press moves.
+  /// How much a press changes it.
   final int step;
 
-  /// What the quantity is, for a screen reader (the strings' `quantity`
-  /// when null).
+  /// The name for a screen reader; "Quantity" when null. It isn't shown.
   final String? labelText;
 
-  /// How the value reads; its decimal digits when null.
+  /// Writes the number, such as with a unit; null writes only the number.
   final String Function(int value)? format;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be used.
   bool get enabled => onChanged != null;
 
   @override
   State<ExpressiveNumberField> createState() => _QuantityStepperState();
 
-  /// What is wrong, under the stepper in the error colour, as an
-  /// [ExpressiveFormField] writes it: the number takes the error colour and
-  /// is heard as invalid. Inside an [ExpressiveFormField], leave it null and
-  /// give the field the error.
+  /// The error text under it; null when there is no error. In an
+  /// [ExpressiveFormField], give it to the field instead.
   final String? errorText;
 
   @override
@@ -2460,17 +2405,15 @@ class ExpressiveNumberField extends StatefulWidget {
 }
 
 class _QuantityStepperState extends State<ExpressiveNumberField> {
-  /// A hold repeats a fifth as often as the long-press timeout: the first
-  /// repeat after the long-press timeout, then one per this interval.
+  /// The time between two changes while a button is held.
   static final Duration _repeat = kLongPressTimeout ~/ 5;
 
   Timer? _timer;
 
-  /// The value the current hold has reached (the parent may not have
-  /// rebuilt between repeats).
+  /// The number while a button is held.
   int? _held;
 
-  /// A pointer press already stepped; the tap that ends it must not.
+  /// Whether the press has changed the number already.
   bool _pointerStepped = false;
 
   bool get _enabled => widget.enabled && widget.onChanged != null;
@@ -2493,7 +2436,7 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
     _held = null;
   }
 
-  /// Steps once in [direction]; false at the bound.
+  /// Changes the number once. Returns false at the end.
   bool _change(int direction) {
     if (!_enabled) return false;
     final from = _held ?? widget.value;
@@ -2507,7 +2450,7 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
     return true;
   }
 
-  /// A finger down: step now, then repeat while it is held.
+  /// Changes the number, and goes on while the button is held.
   void _start(int direction) {
     _stop();
     _pointerStepped = true;
@@ -2527,8 +2470,7 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
     scheduleMicrotask(() => _pointerStepped = false);
   }
 
-  /// The button's activation: a key or a screen reader (a pointer press
-  /// has already stepped).
+  /// Changes the number from a key or a screen reader.
   void _activate(int direction) {
     if (_pointerStepped) {
       _pointerStepped = false;

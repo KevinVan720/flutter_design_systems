@@ -57,12 +57,12 @@ class ExpressivePoint {
   /// The angle of this point from the positive x axis, in radians.
   double get angleRadians => math.atan2(y, x);
 
-  /// The magnitude of the [ExpressivePoint], which is the distance of this point from
-  /// (0, 0).
+  /// The magnitude of the [ExpressivePoint], which is the distance of this
+  /// point from (0, 0).
   ///
-  /// If you need this value to compare it to another [ExpressivePoint]'s distance,
-  /// consider using [getDistanceSquared] instead, since it is cheaper to
-  /// compute.
+  /// If you need this value to compare it to another [ExpressivePoint]'s
+  /// distance, consider using [getDistanceSquared] instead, since it is cheaper
+  /// to compute.
   double getDistance() => math.sqrt(x * x + y * y);
 
   /// The square of the magnitude (which is the distance of this point from
@@ -94,8 +94,8 @@ class ExpressivePoint {
   ///
   /// Returns a [ExpressivePoint] with the coordinates negated.
   ///
-  /// If the [ExpressivePoint] represents an arrow on a plane, this operator returns the
-  /// same arrow but pointing in the reverse direction.
+  /// If the [ExpressivePoint] represents an arrow on a plane, this operator
+  /// returns the same arrow but pointing in the reverse direction.
   ExpressivePoint operator -() => ExpressivePoint(-x, -y);
 
   /// Binary subtraction operator.
@@ -133,8 +133,8 @@ class ExpressivePoint {
   /// Modulo (remainder) operator.
   ///
   /// Returns a Point whose coordinates are the remainder of dividing the
-  /// coordinates of the left-hand-side operand (a [ExpressivePoint]) by the scalar
-  /// right-hand-side operand (a [double]).
+  /// coordinates of the left-hand-side operand (a [ExpressivePoint]) by the
+  /// scalar right-hand-side operand (a [double]).
   ExpressivePoint operator %(double operand) =>
       ExpressivePoint(x % operand, y % operand);
 

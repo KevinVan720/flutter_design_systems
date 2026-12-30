@@ -18,18 +18,18 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? value`: The single chosen delivery method.
 - `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
 - `String? semanticLabel`: Names the choice the group represents.
-- `EdgeInsetsGeometry? contentPadding`: Each row's `ExpressiveRadioRow.contentPadding`: `EdgeInsets.zero` puts each radio's ring on the group's start edge, for a group in a padded column.
-- `String? errorText`: What is wrong, under the choices in the error colour, as an `ExpressiveFormField` writes it: every radio's ring takes the error colour and each choice is heard as invalid.
+- `EdgeInsetsGeometry? contentPadding`: The space at the start and the end of each row.
+- `String? errorText`: The error text under it; null when there is no error.
 
 ## Its pieces
 
 `ExpressiveRadioOption<T>(…)`
 
-- `required T value`: What choosing the option selects.
-- `required Widget label`: The option's label.
-- `Widget? supportingText`: A second line under the label.
-- `Widget? leading`: A part between the radio and the label: a palette's swatch beside its name, say.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label.
+- `Widget? supportingText`: A text below the label.
+- `Widget? leading`: Something between the radio button and the label, such as a sample of a colour.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a delivery method
 

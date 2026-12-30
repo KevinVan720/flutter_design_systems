@@ -10,22 +10,22 @@ A file upload takes a file from someone’s device.
 
 - `required String labelText`: Identifies the attachment field.
 - `required VoidCallback? onBrowse`: Opens the browser’s file chooser.
-- `String? helperText`: What it takes, under the label: `PDF or JPG, up to 10 MB`; none when null.
-- `Widget? browseLabel`: The button's text; `Choose files` when null.
-- `bool dragging = false`: Whether a drag carrying files hovers over the area (the app's drop target sets it).
-- `String? errorText`: What is wrong with the last drop or choice, under the area; none when null.
+- `String? helperText`: The help text under it, such as the kinds of files; null for none.
+- `Widget? browseLabel`: The label of the button; "Choose files" in the app's language when null.
+- `bool dragging = false`: Whether a dragged file is over it.
+- `String? errorText`: The error text under it; null when there is no error.
 - `List<ExpressiveChosenFile> files = const <ExpressiveChosenFile>[]`: Files already selected.
 - `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
-- `String? semanticLabel`: What a screen reader calls the area; `File input` when null.
-- `FocusNode? focusNode`: The browse button's focus node; one is made when null.
-- `bool autofocus = false`: Whether the browse button takes focus when first built.
+- `String? semanticLabel`: The name for a screen reader; "File input" in the app's language when null.
+- `FocusNode? focusNode`: The focus node of the button; null creates one.
+- `bool autofocus = false`: Whether the button takes the focus when it first appears.
 
 ## Its pieces
 
 `ExpressiveChosenFile(name, …)`
 
-- `String name`: The file's name: `receipt.pdf`.
-- `Widget? detail`: A second line: its size or type; none when null.
+- `String name`: The name of the file.
+- `Widget? detail`: A second line, such as its size; null for none.
 
 ## Attach a file
 

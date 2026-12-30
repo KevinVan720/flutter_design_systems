@@ -17,7 +17,7 @@ Circular progress shows in a small space that a task is running.
 - `double? value`: Sets determinate progress when a fraction is known.
 - `bool wavy = false`: Selects a wavy animated track.
 - `Color? color`: Overrides the spinner's colour.
-- `Color? trackColor`: The track's colour; a flat indeterminate indicator has none unless given one (`circularIndeterminateTrackColor` is transparent).
+- `Color? trackColor`: The colour of what isn't done yet; the theme's when null.
 - `String? semanticLabel`: Names the operation while it is running.
 
 Used with it: [`ExpressiveFilledButton`](button.md).

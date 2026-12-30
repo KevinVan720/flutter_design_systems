@@ -16,10 +16,10 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `required Widget message`: Hint for the button in its current state.
 - `required Widget child`: The control that owns the hint.
 - `ExpressiveTooltipPosition position = ExpressiveTooltipPosition.above`: Preferred position relative to the control.
-- `bool persistent = false`: Whether the tooltip stays until dismissed rather than leaving after 1.5 s or when the mouse leaves.
-- `ExpressiveTooltipController? controller`: Shows and hides the tooltip from the app.
+- `bool persistent = false`: Whether it stays until a press outside, and doesn't go away by itself.
+- `ExpressiveTooltipController? controller`: Shows and hides the tooltip.
 
-`ExpressiveTooltip.rich(…)`: A rich tooltip: `text` under an optional `title`, with an optional action; persistent, unless told otherwise, when it has an action. Also takes `required Widget text`, `Widget? title`, `Widget? actionLabel`, `VoidCallback? onAction`, `bool caret = false`. Without `message`.
+`ExpressiveTooltip.rich(…)`: A tooltip with a text, an optional `title` and an optional button. Also takes `required Widget text`, `Widget? title`, `Widget? actionLabel`, `VoidCallback? onAction`, `bool caret = false`. Without `message`.
 
 ## Its pieces
 

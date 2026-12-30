@@ -1,5 +1,4 @@
-/// A generated theme preset with color, type, shape and motion definitions.
-/// The registry lists these presets in display order.
+/// A theme as it is stored in the package.
 library;
 
 import 'package:flutter/foundation.dart' show immutable;
@@ -14,11 +13,10 @@ export '../motion/baked_motion.dart';
 export '../shape/baked_shapes.dart';
 export '../type/baked_type_scale.dart';
 
-/// One theme as generated: its `theme.json` record and each foundation's
-/// part.
+/// The values of a theme.
 @immutable
 class ExpressiveBakedTheme {
-  /// A baked theme with the given record and foundation parts.
+  /// The values of a theme.
   const ExpressiveBakedTheme({
     required this.id,
     required this.seed,
@@ -32,35 +30,34 @@ class ExpressiveBakedTheme {
     required this.motion,
   });
 
-  /// The theme's id: its `themes/<id>/` directory, and its preset name.
+  /// The name of the theme.
   final String id;
 
-  /// The seed colour, ARGB.
+  /// The colour that the others are made from.
   final int seed;
 
-  /// The dynamic-scheme variant: `tonalSpot`, `neutral`, `vibrant` or
+  /// How the colours are made: `tonalSpot`, `neutral`, `vibrant` or
   /// `expressive`.
   final String variant;
 
-  /// The contrast level: 0, 0.5 or 1.
+  /// The contrast: 0, 0.5 or 1.
   final double contrast;
 
-  /// The expression budget: `calm`, `balanced` or `bold`.
+  /// How lively it is: `calm`, `balanced` or `bold`.
   final String expression;
 
-  /// Where the colours come from when not from the baker —
-  /// `compose-baseline`, Compose's own default scheme — or null.
+  /// Where the colours come from; null when they are made from [seed].
   final String? source;
 
-  /// Light and dark color roles.
+  /// The colours in light and dark mode.
   final ExpressiveBakedColors colors;
 
-  /// The type scale.
+  /// The text styles.
   final ExpressiveBakedTextTheme type;
 
-  /// The corner scale.
+  /// The corners.
   final ExpressiveBakedShapes shapes;
 
-  /// The motion scheme.
+  /// The motion.
   final ExpressiveBakedMotion motion;
 }

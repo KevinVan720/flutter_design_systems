@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showExpressiveSnackBar(context, message, …)` gives `void`: Shows `message` as a snackbar (Material's `ScaffoldMessenger.showSnackBar` with a `SnackBar`, Compose's `SnackbarHostState.showSnackbar`): a transient bottom notification above the shell's bar and action, a screen's docked footer and the keyboard — a confirmation the page does not have to hold — after any snackbar already showing or queued: one shows at a time, in order.
+`showExpressiveSnackBar(context, message, …)` gives `void`: Shows a short message at the bottom of the screen, one after the other.
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.

@@ -13,19 +13,19 @@ A menu is a list of commands or choices that opens from a button.
 
 `ExpressiveMenu(…)`
 
-- `List<ExpressiveMenuGroup>? groups`: The menu's groups.
+- `List<ExpressiveMenuGroup>? groups`: The groups of the menu.
 - `List<ExpressiveMenuEntry>? entries`: Commands shown in display order. An `ExpressiveMenuRadioItem` is a choice, and `selected` marks the one in force.
-- `Widget? child`: The anchor, opening the menu on `trigger`.
+- `Widget? child`: What the menu opens from.
 - `Widget Function(BuildContext, ExpressiveMenuController)? builder`: Builds a trigger with the menu controller.
 - `ExpressiveMenuTrigger trigger = ExpressiveMenuTrigger.tap`: What opens the menu from `child`.
-- `bool vibrant = false`: Whether the menu wears the vibrant colours (a hero).
-- `ExpressiveMenuPosition position = ExpressiveMenuPosition.below`: Where the menu opens against the anchor.
+- `bool vibrant = false`: Whether it has stronger colours, for the one menu that should stand out.
+- `ExpressiveMenuPosition position = ExpressiveMenuPosition.below`: Where the menu opens.
 - `String? label`: Names the menu.
-- `ExpressiveMenuController? controller`: Opens and closes the menu from the app.
+- `ExpressiveMenuController? controller`: Opens and closes the menu; null creates one.
 - `bool matchAnchorWidth = false`: Matches the panel to the trigger width.
-- `double? maxHeight`: The tallest the menu grows before it scrolls (the window's margins bound it too); null for no limit of its own.
-- `double? textStart`: Where every item's text starts, from the menu's start edge, and an item's icon centred 28dp before them, as a text field draws its leading icon: a select's or a combobox's list puts its options' text where its field's value starts (Flutter's `DropdownMenu` does).
-- `bool modal = true`: Whether the menu is a modal popup — over a barrier, taking focus, as `DropdownMenu` is.
+- `double? maxHeight`: The largest height; null for the height of the window.
+- `double? textStart`: Where the text of the rows starts, from the edge of the menu, so that it lines up with the text of a field; null keeps the usual place.
+- `bool modal = true`: Whether the menu takes the focus and a press outside only closes it.
 
 ## Its pieces
 
@@ -33,22 +33,22 @@ A menu is a list of commands or choices that opens from a button.
 
 `ExpressiveMenuGroup(entries, …)`
 
-- `List<ExpressiveMenuEntry> entries`: The group's items, in order.
-- `Widget? label`: The group's label.
+- `List<ExpressiveMenuEntry> entries`: The rows, in order.
+- `Widget? label`: The label above the rows.
 
 `ExpressiveMenuPosition`: `below`, `above`, `start`, `end`
 
 `ExpressiveMenuRadioItem(label, …)`
 
-- `Widget label`: The item's label.
-- `required bool selected`: Whether this is the chosen one.
-- `required VoidCallback? onSelected`: Told when the item is tapped; disabled when null.
-- `Widget? icon`: The leading glyph (filled when selected unless `selectedIcon` is set).
-- `Widget? selectedIcon`: The leading glyph when selected; the check when neither it nor `icon` is set.
+- `Widget label`: The label.
+- `required bool selected`: Whether it is the chosen one.
+- `required VoidCallback? onSelected`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `Widget? selectedIcon`: The icon while chosen; when null, the `icon` or else a check mark.
 - `Widget? supportingText`: A second line under the label.
-- `Widget? trailingText`: Text at the end of the item, such as a shortcut.
-- `bool closesMenu = true`: Whether a tap closes the menu.
-- `bool check = true`: Whether a chosen item with neither `icon` nor `selectedIcon` shows the check before its text.
+- `Widget? trailingText`: A text at the end, such as a shortcut.
+- `bool closesMenu = true`: Whether the menu closes when it is chosen.
+- `bool check = true`: Whether the check mark is before the label.
 
 `ExpressiveMenuTrigger`: `tap`, `longPress`
 

@@ -16,15 +16,15 @@ A range slider sets a lowest and a highest value on one track.
 - `required double start`: Lower price.
 - `required double end`: Upper price.
 - `required void Function(double, double)? onChanged`: Receives the updated bounds.
-- `void Function(double, double)? onChangeEnd`: Called with both values when a drag, tap or key press ends.
-- `double min = 0`: The value at the track's start.
+- `void Function(double, double)? onChangeEnd`: Called with both values when the user is done.
+- `double min = 0`: The value at the start.
 - `double max = 1`: Largest allowed price.
-- `int steps = 0`: Discrete values between `min` and `max`; 0 = continuous.
-- `ExpressiveSliderSize size = ExpressiveSliderSize.extraSmall`: The track size.
+- `int steps = 0`: How many fixed values there are between `min` and `max`, without these two; 0 allows every value.
+- `ExpressiveSliderSize size = ExpressiveSliderSize.extraSmall`: How thick it is.
 - `String Function(double)? valueLabel`: Formats the selected price in dollars.
 - `String? startSemanticLabel`: Names the lower price.
 - `String? endSemanticLabel`: Names the upper price.
-- `MouseCursor? mouseCursor`: The cursor over the track and the handles; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Its pieces
 

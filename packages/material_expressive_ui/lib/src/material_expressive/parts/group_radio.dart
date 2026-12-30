@@ -1,39 +1,29 @@
-/// One radio of a Flutter [RadioGroup], drawn by Expressive.
+/// A radio button of a [RadioGroup].
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Builds the control a radio of [ExpressiveGroupRadio] stands in: it lays
-/// [focusTarget] over itself (an `ExpressivePressable.focusTarget`), drawn
-/// [chosen] or not.
+/// Builds the control around a radio button.
 typedef ExpressiveGroupRadioControl = Widget Function(
   BuildContext context,
   Widget focusTarget,
   bool chosen,
 );
 
-/// Draws a radio of [ExpressiveGroupRadio.builder] from its [states].
+/// Builds a radio button for its [states].
 typedef ExpressiveGroupRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
 );
 
-/// One radio of the [RadioGroup] above it, as Flutter's own radios are: a
-/// [RawRadio] that takes the focus, the group's keys and the radio's
-/// semantics (checked, one of a group). Put `RawRadioGroupTraversal` inside
-/// the group, round the radios.
+/// A radio button of the [RadioGroup] above it, for a component of your own.
 ///
-/// The default constructor is for a control that keeps its own tap, ripple
-/// and state layers: [control] lays the [RawRadio] over itself as its focus
-/// target, and the control shows the focus while the radio holds it.
-/// [ExpressiveGroupRadio.builder] is for a radio drawn from its states
-/// alone, which the [RawRadio] takes the tap for.
-///
-/// The radio is turned off when [enabled] is false or no group stands above
-/// it.
+/// Give it a [control] that handles its own taps, or use
+/// [ExpressiveGroupRadio.builder] for one that is only drawn. Without a
+/// [RadioGroup] it is disabled.
 class ExpressiveGroupRadio<T> extends StatefulWidget {
-  /// A radio standing for [value], laid over the control [control] builds.
+  /// A radio button for [value] in the control that [control] builds.
   const ExpressiveGroupRadio({
     required this.value,
     required this.enabled,
@@ -45,9 +35,7 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
        semanticLabel = null,
        minimumSize = Size.zero;
 
-  /// A radio standing for [value], [builder] drawn from its states, at least
-  /// [minimumSize] to a pointer and the layout (the drawn radio centred in it), and
-  /// named [semanticLabel] to a screen reader.
+  /// A radio button for [value] that [builder] draws.
   const ExpressiveGroupRadio.builder({
     required this.value,
     required this.enabled,
@@ -59,25 +47,25 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
     super.key,
   }) : control = null;
 
-  /// What choosing the radio makes the group's value.
+  /// The value it stands for.
   final T value;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Builds the control round the radio (the default constructor).
+  /// Builds the control around it.
   final ExpressiveGroupRadioControl? control;
 
-  /// Draws the radio from its states ([ExpressiveGroupRadio.builder]).
+  /// Draws it.
   final ExpressiveGroupRadioBuilder? builder;
 
-  /// What a screen reader calls a [builder] radio.
+  /// The name for a screen reader, with a [builder].
   final String? semanticLabel;
 
-  /// The least size of a [builder] radio.
+  /// The least size, with a [builder].
   final Size minimumSize;
 
-  /// The radio's focus node; one of its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -199,7 +187,7 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
   }
 }
 
-/// Builds its child knowing whether a pointer rests on it.
+/// Tells its child whether a pointer is on it.
 class _PointerHover extends StatefulWidget {
   const _PointerHover({required this.builder});
 

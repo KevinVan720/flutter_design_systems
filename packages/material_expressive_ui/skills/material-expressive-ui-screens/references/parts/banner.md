@@ -16,16 +16,16 @@ A banner is a message in the page that stays while it matters.
 
 - `required Widget message`: Explanation of what the connection change means.
 - `Widget? title`: Heading that names the condition.
-- `Widget? icon`: A leading glyph (one of `ExpressiveSymbols`), or none.
-- `List<ExpressiveBannerAction> actions = const <ExpressiveBannerAction>[]`: Its actions, as text buttons along the bottom edge: `primary` on a neutral banner, the tone's content colour on a toned one.
+- `Widget? icon`: An icon at the start; null for none.
+- `List<ExpressiveBannerAction> actions = const <ExpressiveBannerAction>[]`: The buttons below the text.
 - `ExpressiveTone tone = ExpressiveTone.neutral`: Chooses the notice’s visual emphasis.
 
 ## Its pieces
 
 `ExpressiveBannerAction(label, …)`
 
-- `Widget label`: The button's label.
-- `required VoidCallback? onPressed`: What a tap does.
+- `Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 
 `ExpressiveTone`: `neutral`, `primary`, `error`, `success`, `warning`
 

@@ -15,36 +15,36 @@ A split button joins an action with a menu of its variants.
 
 - `Widget label`: Name of the primary action.
 - `required VoidCallback? onPressed`: Saves the current draft.
-- `Widget? icon`: The leading button's icon, before the label.
-- `ExpressiveSplitButtonKind kind = ExpressiveSplitButtonKind.filled`: The kind of both halves.
-- `ExpressiveSplitButtonSize size = ExpressiveSplitButtonSize.small`: The size of both halves.
+- `Widget? icon`: An icon before the label.
+- `ExpressiveSplitButtonKind kind = ExpressiveSplitButtonKind.filled`: The kind.
+- `ExpressiveSplitButtonSize size = ExpressiveSplitButtonSize.small`: The size.
 - `Widget Function(BuildContext, void Function())? menu`: Supplies the alternate save action.
-- `bool? menuOpen`: Whether the menu is open, when the caller holds that state.
-- `ValueChanged<bool>? onMenuOpenChanged`: Told when the trailing button opens or closes the menu.
+- `bool? menuOpen`: Whether the menu is open, when you keep that yourself.
+- `ValueChanged<bool>? onMenuOpenChanged`: Called when the user opens or closes the menu.
 - `String? menuLabel`: Names the control that opens the alternate action.
-- `Widget trailingIcon = const Icon(ExpressiveSymbols.keyboardArrowDown)`: The trailing glyph: the chevron, turning a half turn when open.
+- `Widget trailingIcon = const Icon(ExpressiveSymbols.keyboardArrowDown)`: The arrow.
 
 ## Its pieces
 
 `ExpressiveMenuGroup(entries, …)`
 
-- `List<ExpressiveMenuEntry> entries`: The group's items, in order.
-- `Widget? label`: The group's label.
+- `List<ExpressiveMenuEntry> entries`: The rows, in order.
+- `Widget? label`: The label above the rows.
 
 `ExpressiveMenuItem(label, …)`
 
 - `Widget label`: The label.
-- `VoidCallback? onPressed`: What a tap does, after the menu closes.
-- `Widget? icon`: A leading glyph.
+- `VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
 - `Widget? supportingText`: A second line under the label.
-- `Widget? trailingText`: Trailing text: a keyboard shortcut (`MenuDefaults .DropdownMenuItemTrailingLabel`).
-- `Widget? trailingIcon`: A trailing glyph (ignored when `trailingText` is set).
-- `bool isDestructiveAction = false`: Whether it destroys something (Delete, Remove): in a standard menu its label and icons take the `error` role, as Compose's `MenuDefaults.itemColors(textColor = error)` sets a loss.
+- `Widget? trailingText`: A text at the end, such as a shortcut.
+- `Widget? trailingIcon`: An icon at the end, when there is no `trailingText`.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 `ExpressiveMenuSurface(…)`
 
-- `required List<ExpressiveMenuGroup> groups`: The groups, top to bottom.
-- `bool vibrant = false`: Whether the menu wears the vibrant colours (a hero).
+- `required List<ExpressiveMenuGroup> groups`: The groups, from top to bottom.
+- `bool vibrant = false`: Whether it has stronger colours.
 
 `ExpressiveSplitButtonKind`: `filled`, `tonal`, `outlined`, `elevated`
 

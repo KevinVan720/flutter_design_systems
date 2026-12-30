@@ -28,9 +28,9 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Whether to take focus when first built.
 
-`ExpressiveListTile.selectable(…)`: One item of a mutually exclusive set (Compose's `ListItem(selected, onClick)`): selected colours and shape, radio semantics. Also takes `required bool selected`. Without `expanded`.
+`ExpressiveListTile.selectable(…)`: A row that is one choice of several, as a radio button. Also takes `required bool selected`. Without `expanded`.
 
-`ExpressiveListTile.toggleable(…)`: An item that is checked or not (Compose's `ListItem(checked, onCheckedChange)`): `onChanged` is told the next value; selected colours and shape while checked, checkbox semantics. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `onTap`, `expanded`.
+`ExpressiveListTile.toggleable(…)`: A row that is on or off, as a checkbox. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `onTap`, `expanded`.
 
 ## Read a message
 

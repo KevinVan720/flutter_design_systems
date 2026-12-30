@@ -128,7 +128,8 @@ class ExpressiveShapeCubic {
 
   final List<double> _points;
 
-  /// The eight coordinates of the curve: anchor 0, control 0, control 1 and anchor 1, each as x then y.
+  /// The eight coordinates of the curve: anchor 0, control 0, control 1 and
+  /// anchor 1, each as x then y.
   List<double> get points => UnmodifiableListView(_points);
 
   /// The x coordinate of the first anchor point.
@@ -395,8 +396,8 @@ class ExpressiveShapeCubic {
   int get hashCode => _points.hashCode;
 }
 
-/// Mutable version of [ExpressiveShapeCubic], used mostly for performance critical paths so
-/// we can avoid creating new [ExpressiveShapeCubic]s
+/// Mutable version of [ExpressiveShapeCubic], used mostly for performance
+/// critical paths so we can avoid creating new [ExpressiveShapeCubic]s
 ///
 /// This is used in Morph.forEachCubic, reusing a [_MutableCubic] instance to
 /// avoid creating new [ExpressiveShapeCubic]s.

@@ -15,13 +15,13 @@ A checkbox answers one question with yes or no.
 
 - `required bool? value`: Whether a receipt is requested.
 - `ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
-- `bool tristate = false`: Whether `value` may be null (Compose's `TriStateCheckbox`).
-- `bool isError = false`: Whether to draw the error colours.
+- `bool tristate = false`: Whether `value` can be null.
+- `bool isError = false`: Whether it shows an error.
 - `String? semanticLabel`: Names the choice.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveCheckbox.mark(…)`: The box alone, for a row that takes the tap itself (as `ExpressiveCheckboxRow` does): no touch target, no ripple, no focus, only the box at its 24dp with its states' colours. Also takes `bool enabled = true`. Without `onChanged`, `focusNode`, `autofocus`.
+`ExpressiveCheckbox.mark(…)`: Only the box, for a row that takes the press itself. Also takes `bool enabled = true`. Without `onChanged`, `focusNode`, `autofocus`.
 
 ## Request a receipt
 

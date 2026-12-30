@@ -1,7 +1,5 @@
-/// Pages that raise a sheet, for a router or `Navigator.pages`:
-/// [ExpressiveSheetPage] (a modal bottom sheet, or a full-screen dialog) and
-/// [ExpressiveFullScreenDialogPage]. Part of the host layer: an app raises a
-/// sheet from code with `showExpressiveBottomSheet`.
+/// Pages for a router that open as a sheet or as a dialog over the whole
+/// screen.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,22 +8,13 @@ import '../component_themes.dart';
 import '../theme.dart';
 import 'sheet.dart' show expressiveSheetPageRoute;
 
-/// A [Page] for a route raised as a sheet: a modal bottom
-/// sheet, or with [drawer] a full-screen dialog. The route names the root
-/// navigator (`parentNavigatorKey`), so the sheet stands above the shell
-/// and the bar under it does not move. The page publishes
-/// [RawRoutePresentation.sheet], so the screen inside derives its dismiss
-/// affordance; the sheet draws only its container, handle, scrim and
-/// anchors.
+/// A page for a router that opens as a sheet from the bottom, or with [drawer]
+/// as a dialog over the whole screen.
 ///
-/// The modal sheet rises to its partial anchor (half the screen, or its
-/// own height when shorter) and is dragged between its anchors or away;
-/// its own pop, a tap on the scrim and the system back close it (the
-/// system back first settling an expanded sheet to its partial anchor).
-/// The full-screen dialog has no scrim; its pop and the system back close
-/// it.
+/// Give its route the root navigator as `parentNavigatorKey`, so that it covers
+/// the bar at the bottom too.
 class ExpressiveSheetPage<T> extends Page<T> {
-  /// A page showing [child] as a sheet, or as a full-screen dialog when [drawer].
+  /// A page with [child].
   const ExpressiveSheetPage({
     required this.child,
     this.drawer = false,
@@ -39,32 +28,25 @@ class ExpressiveSheetPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// Stateful visual overrides for the modal bottom-sheet container.
+  /// The style of the sheet, over [ExpressiveThemeData.bottomSheetTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The sheet's page.
+  /// The content, usually an `ExpressiveScaffold`.
   final Widget child;
 
-  /// The theme the whole modal sheet wears — its container, handle and page
-  /// — in place of the one around the navigator: a player tinted from the
-  /// playing track's cover. The route builds the sheet with
-  /// the navigator's themes, so a scope inside [child] would tint only the
-  /// page, not the container under it. Called under the route whenever the
-  /// sheet builds, with the navigator's theme ambient: a new page (the
-  /// router's rebuild) and whatever it depends on rebuild it, and so does
-  /// [themeListenable] (a scheme that springs between two artworks). Null
-  /// keeps the navigator's theme. The full-screen dialog ignores it.
+  /// The theme of the whole sheet, such as one with the colours of a picture;
+  /// when null, that of the app.
+  ///
+  /// With [drawer] it isn't used.
   final ExpressiveThemeData Function(BuildContext context)? theme;
 
-  /// Rebuilds [theme] when it notifies.
+  /// Calls [theme] again when it changes.
   final Listenable? themeListenable;
 
-  /// Whether the page is a full-screen dialog rather than a modal bottom
-  /// sheet.
+  /// Whether it is a dialog over the whole screen and not a sheet.
   final bool drawer;
 
-  /// Whether the modal sheet skips its partial anchor and rises straight
-  /// to its content's height.
+  /// Whether the sheet can't be half open.
   final bool skipPartiallyExpanded;
 
   @override
@@ -76,12 +58,10 @@ class ExpressiveSheetPage<T> extends Page<T> {
   );
 }
 
-/// A [Page] for a full-screen dialog: a focused task that
-/// covers the whole screen and is closed explicitly (its pop, the system
-/// back). An [ExpressiveSheetPage] with `drawer: true`; the screen inside
-/// draws its close and confirm actions.
+/// A page for a router that opens as a dialog over the whole screen, for a task
+/// that is finished or cancelled.
 class ExpressiveFullScreenDialogPage<T> extends ExpressiveSheetPage<T> {
-  /// A full-screen dialog page showing [child].
+  /// A page with [child].
   const ExpressiveFullScreenDialogPage({
     required super.child,
     super.key,
