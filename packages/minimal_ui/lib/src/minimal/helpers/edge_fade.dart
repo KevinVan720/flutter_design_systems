@@ -1,18 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-/// A horizontally scrolling strip's affordance: the strip's own content
-/// fades out over a short run at each edge beyond which more of it lies, so
-/// a table, a code line or a tab strip cut by the screen reads as
-/// scrollable rather than clipped. Drawn only while there is more to reach
-/// on that side; a strip that fits shows none.
-///
-/// The fade masks the content's alpha rather than painting a colour over
-/// it, so it holds on any background — the page, a sheet, a card, the code
-/// block's sunken well — and never bleaches a header band, a hairline or a
-/// selected row's tint. Not exported: the scrolling components wrap their
-/// own scroll view in it.
+/// Fades the edges of a row that scrolls sideways, on the side where there is
+/// more.
 class MinimalEdgeFade extends StatefulWidget {
-  /// Fades [child]'s scrolled-off edges over [width].
+  /// Fades the edges of [child] over [width].
   const MinimalEdgeFade({
     super.key,
     required this.child,
@@ -20,19 +11,17 @@ class MinimalEdgeFade extends StatefulWidget {
     this.reach = 0,
   });
 
-  /// The strip: a horizontal scroll view, directly or a few boxes down.
+  /// The horizontal scroll view, or a widget around it.
   final Widget child;
 
-  /// The fade's run at each edge.
+  /// How wide the fade is.
   final double width;
 
-  /// How far past an unfaded end the strip's content may paint (a tab's
-  /// pressed overlay and ring stand out beyond its text). Past a faded end
-  /// nothing paints, so a scrolled-off label never shows beyond the fade.
-  /// Zero leaves the clipping to the caller.
+  /// How far [child] may paint past an end that isn't faded, as for a focus
+  /// ring. 0 doesn't clip.
   final double reach;
 
-  /// The fade's default run at each edge.
+  /// The default width of the fade.
   static const double extent = 20;
 
   @override
@@ -40,7 +29,7 @@ class MinimalEdgeFade extends StatefulWidget {
 }
 
 class _MinimalEdgeFadeState extends State<MinimalEdgeFade> {
-  /// Whether more of the strip lies off the left and off the right edge.
+  /// Whether there is more to the left, and to the right.
   bool _left = false;
   bool _right = false;
 
@@ -60,7 +49,7 @@ class _MinimalEdgeFadeState extends State<MinimalEdgeFade> {
     return false;
   }
 
-  /// Sub-pixel scroll extents are not "more".
+  /// The least scroll distance that counts as more.
   static const double _slack = 0.5;
 
   static const Color _opaque = Color(0xFFFFFFFF);
@@ -101,8 +90,7 @@ class _MinimalEdgeFadeState extends State<MinimalEdgeFade> {
         ),
       );
 
-  /// The strip cut at a faded end and given [MinimalEdgeFade.reach] past an
-  /// unfaded one; the same tree either way, so the scroll state survives.
+  /// Cuts [strip] at a faded end, and [MinimalEdgeFade.reach] past the others.
   Widget _ends(Widget strip) => widget.reach <= 0
       ? strip
       : ClipRect(
@@ -114,14 +102,14 @@ class _MinimalEdgeFadeState extends State<MinimalEdgeFade> {
         );
 }
 
-/// A clip open above and below, and [left] and [right] past the ends.
+/// Clips only at the left and the right.
 class _Ends extends CustomClipper<Rect> {
   const _Ends({required this.left, required this.right});
 
   final double left;
   final double right;
 
-  /// Space above and below: the caller's own clip decides there.
+  /// Far enough not to clip above and below.
   static const double _open = 1e4;
 
   @override

@@ -6,13 +6,13 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `MinimalApp`: The app itself: Minimal in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
+- `MinimalApp`: The app itself: Minimal in light and dark mode, page transitions, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
 - `MinimalScaffold`: Every page: its top bar, its body, its footer for the page's buttons. Needs `body`. Takes `topBar`, `footer`, `floating`, `scroll`, `padding`, `fullBleed`, `maxWidth`.
 - `MinimalPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
-- `MinimalNavItem`: One place of the app shell. First `icon`, `label`, without their names.
-- `MinimalSection`: A region of a page with its small heading, for what isn't a list. Needs `title`, `child`. Takes `count`, `actionLabel`, `onAction`, `gutter`.
-- `MinimalActionBar`: A strip at a page's foot with a sum or a count beside the one act. Takes `label`, `summary`, `detail`, `summaryContent`, `action`, `onPressed`, `busy`, `busyLabel` and 1 more.
-- `MinimalLayout`: The widths the layout changes at, and how wide a page's content stands.
+- `MinimalNavItem`: One of the main pages in the app shell. First `icon`, `label`, without their names.
+- `MinimalSection`: A section of a page with its small heading, for what isn't a list. Needs `title`, `child`. Takes `count`, `actionLabel`, `onAction`, `gutter`.
+- `MinimalActionBar`: A bar at the bottom of a page, with a total or a count beside the main action. Takes `label`, `summary`, `detail`, `summaryContent`, `action`, `onPressed`, `busy`, `busyLabel` and 1 more.
+- `MinimalLayout`: The widths the layout changes at, and how wide a page's content gets.
 
 ## Rows and forms
 
@@ -25,20 +25,20 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 - `MinimalInputRow`: A text field inside a row of a form. Needs `labelText`. Takes `controller`, `hintText`, `errorText`, `onChanged`, `onSubmitted`, `keyboardType`, `textInputAction`, `enabled` and 5 more.
 - `MinimalSelectionGroup`: One choice out of a few, as rows with a line between them. Needs `value`, `onChanged`, `children`. Takes `padding`.
 - `MinimalChoiceRow`: One option of a MinimalSelectionGroup. Needs `value`, `title`. Takes `subtitle`, `leading`, `content`, `enabled`.
-- `MinimalPropertyBar`: The properties of a new thing (due, priority, project) as small pills in a row. Needs `pills`.
+- `MinimalPropertyBar`: The properties of a new thing (due, priority, project) as small buttons in a row. Needs `pills`.
 - `MinimalPropertyPill`: One property of a MinimalPropertyBar. Needs `icon`, `label`. Takes `name`, `hasValue`, `mono`, `onPressed`, `items`.
-- `MinimalFilterBar`: The filters over a list in one strip. Needs `children`. Takes `trailing`, `divider`, `padding`.
-- `MinimalMetaRow`: Small facts of one thing on one quiet line. Needs `middle`. Takes `leading`, `leadingWidth`, `trailing`, `spacing`.
+- `MinimalFilterBar`: The filters above a list, in one row. Needs `children`. Takes `trailing`, `divider`, `padding`.
+- `MinimalMetaRow`: Small facts about one thing, on one line. Needs `middle`. Takes `leading`, `leadingWidth`, `trailing`, `spacing`.
 
 ## Marks and figures
 
 All in [marks-and-figures.md](parts/marks-and-figures.md).
 
-- `MinimalStatRow`: Figures beside each other, equally high. Needs `children`.
-- `MinimalStatusBadge`: A small bordered word with a dot: how one record stands. First `label`, without its name. Takes `tone`, `dot`.
-- `MinimalPriorityIcon`: How pressing a piece of work is, as three bars. First `priority`, without its name. Takes `size`, `onPressed`.
+- `MinimalStatRow`: Statistics side by side, equally high. Needs `children`.
+- `MinimalStatusBadge`: The status of a record, as a small label with a border and a dot. First `label`, without its name. Takes `tone`, `dot`.
+- `MinimalPriorityIcon`: How urgent a piece of work is, as three bars. First `priority`, without its name. Takes `size`, `onPressed`.
 - `MinimalSegmentBar`: A count out of a small whole. Needs `value`, `total`. Takes `tone`, `label`, `labelWidth`, `showPercent`.
-- `MinimalFormat`: Money, days and times as the reader's language writes them.
+- `MinimalFormat`: Money, days and times, in the format of the app's language.
 
 ## Over the page
 

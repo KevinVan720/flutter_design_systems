@@ -6,21 +6,13 @@ import '../ground.dart';
 import 'routes.dart';
 import 'sheet.dart';
 
-/// The go_router [Page] for a route pushed off a root: a page route that
-/// runs Minimal's push ([minimalPageTransitions]), whatever theme stands
-/// around it.
-///
-/// A page on [MinimalBackground.media] (a feed root whose tab is
-/// `MinimalNavItem.media`, a full-screen player pushed off one) stands in a
-/// [MinimalBackgroundScope]: dark tokens and a light status bar. A surface
-/// page is built as it is.
-/// A go_router `pageBuilder` returns it with `key: state.pageKey`.
+/// A page for go_router with Minimal's page transition. Return it from a `pageBuilder` with `key: state.pageKey`.
 ///
 /// ```dart
 /// MinimalPage<void>(key: const ValueKey('habit'), child: const HabitPage())
 /// ```
 class MinimalPage<T> extends Page<T> {
-  /// A page showing [child].
+  /// A page with [child].
   const MinimalPage({
     required this.child,
     this.background = MinimalBackground.surface,
@@ -28,27 +20,24 @@ class MinimalPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The page's content.
+  /// What it holds.
   final Widget child;
 
-  /// The background the page stands on.
+  /// What the page stands on. On [MinimalBackground.media] its components use the dark colours.
   final MinimalBackground background;
 
   @override
   Route<T> createRoute(BuildContext context) => _MinimalPageRoute<T>(this);
 }
 
-/// A page pushed with Minimal's page change, as `MaterialPageRoute` is
-/// Material's: [minimalPageTransitions] (a fade from the trailing side, with
-/// iOS's swipe back), for [Navigator.push] in an app on [MinimalApp], which
-/// builds its named routes with it too.
+/// A route with Minimal's page transition, for `Navigator.push`, as `MaterialPageRoute` is for Material.
 ///
 /// ```dart
 /// Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const BookPage()))
 /// ```
 class MinimalPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, _MinimalPush<T> {
-  /// A route showing what [builder] builds.
+  /// A route to the page of [builder].
   MinimalPageRoute({
     required this.builder,
     super.settings,
@@ -72,8 +61,7 @@ class MinimalPageRoute<T> extends PageRoute<T>
   String get debugLabel => '${super.debugLabel}(${settings.name})';
 }
 
-/// [MinimalPage]'s route: built from the page it currently carries, so a
-/// page updated under the same key rebuilds in place.
+/// The route of a [MinimalPage].
 class _MinimalPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, _MinimalPush<T> {
   _MinimalPageRoute(MinimalPage<T> page) : super(settings: page);
@@ -101,14 +89,12 @@ class _MinimalPageRoute<T> extends PageRoute<T>
 // scope to a screen reader, no barrier, the page under it moving only for a
 // page that moves with it).
 mixin _MinimalPush<T> on RawPageRouteTimes<T> {
-  /// Builds the page the route shows.
+  /// Builds the page.
   @protected
   Widget buildContent(BuildContext context);
 
-  /// Whether the page is a route's scope to a screen reader, which hears a
-  /// push or a pop as a move to a new screen. Defaults to true; false for a
-  /// route that changes only part of the screen (a tab's content in a nested
-  /// navigator).
+  /// Whether a screen reader takes it as a new screen. Override it with false for a route that changes only a part of
+  /// the screen.
   bool get includeRouteSemantics => true;
 
   @override
@@ -177,18 +163,14 @@ mixin _MinimalPush<T> on RawPageRouteTimes<T> {
           );
 }
 
-/// The go_router [Page] whose route is Minimal's page sheet: the modal
-/// card (or, with `drawer: true`, the edge-attached drawer), created on the
-/// root navigator so it rides above the shell's bar
-/// ([MinimalBottomSheet.pageRoute]). In a window [dialogFrom] wide either
-/// stands in the middle of the page as a card. A go_router route on the root navigator (`parentNavigatorKey:`) returns
-/// it from its `pageBuilder` with `key: state.pageKey`.
+/// A sheet from the bottom for go_router. Return it from a `pageBuilder` with `key: state.pageKey`, in a route with the
+/// root navigator as its `parentNavigatorKey`.
 ///
 /// ```dart
 /// MinimalSheetPage<void>(key: const ValueKey('new-habit'), child: const NewHabitPage())
 /// ```
 class MinimalSheetPage<T> extends Page<T> {
-  /// A sheet route's page around [child].
+  /// A sheet with [child].
   const MinimalSheetPage({
     required this.child,
     this.drawer = false,
@@ -197,14 +179,13 @@ class MinimalSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The page: a [MinimalScaffold].
+  /// What it holds, usually a [MinimalScaffold].
   final Widget child;
 
-  /// Whether it is the full-width drawer, rather than the inset card.
+  /// Whether it reaches the edges of the screen. Otherwise there is a gap around it.
   final bool drawer;
 
-  /// The window's width from which it stands in the middle as a dialog; null: it
-  /// stands at the foot of every window.
+  /// The width of a window from which it stands in the middle; null keeps it at the bottom.
   final double? dialogFrom;
 
   @override

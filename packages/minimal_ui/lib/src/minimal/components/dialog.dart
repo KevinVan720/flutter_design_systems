@@ -19,36 +19,18 @@ import 'button.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialogAction;
 
-/// Minimal's confirm dialog — Minimal's only modal question: a compact
-/// card centred over the scrim, its title in [MinimalThemeData.h3], the
-/// [message] in the quiet 13 px colour, and small buttons right-aligned in a
-/// footer under a hairline (stacked, the confirm on top, when they do not
-/// share a line). [showMinimalDialog] raises it; raised, the confirm
-/// answers true and the cancel false (after [onConfirm] or [onCancel], when
-/// given), and a tap on the scrim or Escape answers null. Raised, focus
-/// opens on the safe answer: the cancel when the confirm is [destructive]
-/// (Enter then keeps), else the confirm (Enter confirms). The layout and
-/// the focus are ui_core's ([RawAlertDialog]); Minimal paints them.
+/// A dialog that asks something, with a button to confirm and one to cancel.
+/// Open it with [showMinimalDialog]: it returns true or false, or null when it
+/// was closed without an answer.
 ///
-/// The widget itself is the card, for a page that shows the question in
-/// place (a preview, an inline guard) rather than modally. In place it is
-/// border only, like anything else on the page, and its buttons do only what
-/// [onConfirm] and [onCancel] say; [elevated] gives it the floating shadow,
-/// which a raised card takes by default.
-///
-/// [style] dresses one card, `components.dialog` every one: fill, edge or
-/// side, shape (else `shapes.large`) and padding (round the question). The
-/// buttons keep their own styles, as Material's do.
-///
-/// A question with more than a yes and a no (Cancel, Discard, Save changes)
-/// takes [actions] instead: each a [RawDialogAction], the dismissive one
-/// first and the main one last, laid out and stacked by the same rule.
+/// For more than two answers use [actions]. A [MinimalDialog] in the page
+/// itself is a card, and its buttons only call [onConfirm] and [onCancel].
 ///
 /// ```dart
 /// final sure = await showMinimalDialog<bool>(context, builder: (context) => const MinimalDialog(title: Text('Delete habit?'), message: Text('Its history goes too.'), confirmLabel: Text('Delete'), cancelLabel: Text('Keep'), destructive: true));
 /// ```
 class MinimalDialog extends StatelessWidget {
-  /// A dialog asking about [title].
+  /// A dialog that asks [title].
   const MinimalDialog({
     super.key,
     required this.title,
@@ -72,58 +54,49 @@ class MinimalDialog extends StatelessWidget {
          'Give actions, or the confirm and the cancel, not both.',
        );
 
-  /// The question, which names a raised card's route for a screen reader.
+  /// The question.
   final Widget title;
 
-  /// One or two sentences on what confirming does; null keeps the title
-  /// alone.
+  /// What confirming does, in one or two sentences.
   final Widget? message;
 
-  /// What the confirming button says; null: OK, in the app's language.
+  /// The label of the confirm button; [MinimalLocalizations.ok] when null.
   final Widget? confirmLabel;
 
-  /// The way out without acting; null offers the confirm alone (an
-  /// acknowledgement).
+  /// The label of the cancel button; null leaves the button out.
   final Widget? cancelLabel;
 
-  /// The destructive register: the confirm wears the destructive fill.
+  /// Whether confirming deletes something: the confirm button is red, and an
+  /// open dialog starts with the focus on the cancel button.
   final bool destructive;
 
-  /// Called by the confirm. In place, null leaves the confirm out of use; a
-  /// raised card's confirm answers true either way.
+  /// Called by the confirm button. In the page itself, null disables the
+  /// button.
   final VoidCallback? onConfirm;
 
-  /// Called by the cancel; a raised card's cancel answers false either way.
+  /// Called by the cancel button.
   final VoidCallback? onCancel;
 
-  /// The answers, in place of the confirm and the cancel, for a question with
-  /// more than two (Cancel, Discard, Save changes): the dismissive one first,
-  /// the main one last. A default action wears the primary fill, a
-  /// destructive one the destructive fill, the rest the secondary one. Each
-  /// action's `onPressed` answers a raised card's route itself
-  /// (`Navigator.pop(context, answer)`), as a Material dialog's buttons do;
-  /// in place, Enter presses the default action.
+  /// The answers, in place of the confirm and cancel buttons: the one that
+  /// cancels first, the main one last. In an open dialog each closes it itself,
+  /// with `Navigator.pop(context, answer)`.
   final List<RawDialogAction>? actions;
 
-  /// In place, take the keyboard focus on arrival, so Enter confirms at
-  /// once; null leaves the page's focus alone. Raised, the focus opens on
-  /// the safe answer whatever this says.
+  /// Whether a dialog in the page itself takes the focus when it first appears;
+  /// Enter then confirms. An open dialog always takes it.
   final bool? autofocus;
 
-  /// Cast [MinimalThemeData.shadowLg], the floating register. Null casts it
-  /// when raised: nothing on the page casts a shadow, so a card standing in
-  /// place leaves it off.
+  /// Whether it has a shadow; when null, only an open dialog has one.
   final bool? elevated;
 
-  /// This card's style, over `components.dialog`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows` and `tapTargetSize`.
+  /// Its style, over [MinimalComponentThemes.dialog]. `textStyle` is the
+  /// title's.
+  ///
+  /// Doesn't use `foregroundColor`, `iconSize` and `overlayColor`.
   final MinimalStyle? style;
 
-  /// The card's widest measure from [MinimalLayout.compact] up; on a phone
-  /// it runs from the page's gutter to the gutter, as a floating surface
-  /// starts on the page's margin.
+  /// Its width on a tablet or a desktop. On a phone it is as wide as the
+  /// screen, with a margin.
   static const double maxWidth = 340;
 
   @override
@@ -444,7 +417,7 @@ class MinimalDialog extends StatelessWidget {
   }
 }
 
-/// The bottom corners of [radius]: the band's.
+/// The bottom corners of [radius].
 BorderRadiusGeometry _foot(BorderRadiusGeometry radius) {
   final r = radius.resolve(TextDirection.ltr);
   return BorderRadius.only(
@@ -453,21 +426,11 @@ BorderRadiusGeometry _foot(BorderRadiusGeometry radius) {
   );
 }
 
-/// Raise the dialog [builder] returns over the whole app and wait for its
-/// answer: what the route is popped with, null when the scrim or Escape
-/// dismisses it. A [MinimalDialog] in it answers true or false by itself. It
-/// fades in without scaling (nothing in Minimal grows), on a spring with no
-/// overshoot that settles in about 120 ms, and fades out the same way;
-/// under Reduce Motion a short fade. As it opens it takes the focus and
-/// keeps Tab inside it; as it closes the focus goes back to what opened it.
-/// The route is ui_core's ([RawModalDialogRoute]); Minimal paints it.
+/// Opens the dialog that [builder] returns and waits for its answer; null when
+/// it was closed without one.
 ///
-/// [isAlert] raises a question that wants an answer (delete this? leave
-/// without saving?), as Flutter's `AlertDialog` is: a screen reader hears an
-/// alert, not a dialog, and a tap on the scrim leaves it standing, so a stray
-/// tap answers nothing; Escape and the dialog's own keys still answer.
-/// [barrierDismissible] overrides the scrim; null: it closes a dialog and
-/// leaves an alert.
+/// Set [isAlert] for a question that needs an answer: a tap outside then
+/// doesn't close it. [barrierDismissible] decides that by itself.
 ///
 /// ```dart
 /// final sure = await showMinimalDialog<bool>(context, isAlert: true, builder: (context) => const MinimalDialog(title: Text('Archive habit?'), confirmLabel: Text('Archive'), cancelLabel: Text('Keep'))) ?? false;
@@ -515,8 +478,7 @@ Future<T?> showMinimalDialog<T>(
   );
 }
 
-/// Marks a dialog raised by [showMinimalDialog], so its card answers the
-/// route and names it.
+/// Tells a [MinimalDialog] that it was opened with [showMinimalDialog].
 class _RaisedDialog extends InheritedWidget {
   const _RaisedDialog({required super.child});
 

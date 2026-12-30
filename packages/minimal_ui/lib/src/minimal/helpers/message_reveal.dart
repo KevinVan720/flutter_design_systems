@@ -1,6 +1,4 @@
-/// A line that comes and goes under a field (its error, its help): it grows
-/// open as it fades in, and fades out before it closes, so what stands under
-/// the field moves with it and never jumps. Under Reduce Motion it cuts.
+/// The text under a field, which appears and goes without a jump.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,20 +6,20 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// Reveals [child] under a field; a new [id] fades the old words out and
-/// the new in.
+/// Shows [child] under a field and makes room for it. With a new [id] the old
+/// text fades to the new one.
 class MinimalMessageReveal extends StatelessWidget {
-  /// Reveals [child], known by [id].
+  /// Shows [child], known by [id].
   const MinimalMessageReveal({
     super.key,
     required this.id,
     required this.child,
   });
 
-  /// What the line says: a new one fades over the old.
+  /// What the text says; a new value fades to the new [child].
   final Object? id;
 
-  /// The line, or an empty box when there is none.
+  /// The text, or an empty box.
   final Widget child;
 
   @override

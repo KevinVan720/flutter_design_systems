@@ -1,5 +1,4 @@
-/// Date and time selection: a compact row opening a popover or sheet, and
-/// an inline calendar.
+/// Pickers for a date and a time.
 library;
 
 import 'dart:math' as math;
@@ -33,82 +32,47 @@ import 'menu.dart';
 import 'pressable.dart';
 import 'sheet.dart';
 
-/// What a [MinimalDatePicker] sets: the day, the clock time, or both.
+/// What a [MinimalDatePicker] is for.
 enum MinimalDatePickerMode {
-  /// The day.
+  /// A date.
   date,
 
-  /// The clock time.
+  /// A time.
   time,
 
-  /// The day and the clock time.
+  /// A date and a time.
   dateAndTime,
 }
 
-/// How a [MinimalDatePicker] stands on the page: `compact` a form row whose
-/// mono value pills open the picker in place; `field` the label over a box,
-/// as a text field stands, for a form of boxed fields; `inline` the calendar
-/// itself (with the time columns under it for `dateAndTime`); `wheel` the
-/// hour and minute columns alone.
+/// How a [MinimalDatePicker] stands in the page.
 enum MinimalDatePickerPresentation {
-  /// A form row whose value pills open the picker: for a settings list, or
-  /// a form of rows ([MinimalSelect], [MinimalSwitch] rows).
+  /// A form row that opens the picker, for a form of rows.
   compact,
 
-  /// The label over a box holding the value, as a `MinimalTextField`
-  /// stands, its edges and height the text field's: for a form of boxed
-  /// fields. A date and a time stand in two boxes side by side. Each box
-  /// opens its picker as a compact pill does.
+  /// A box with the label above it that opens the picker, for a form of text
+  /// fields. A date and a time stand in two boxes.
   field,
 
-  /// The calendar itself, in the page.
+  /// The calendar itself, with the time below it for
+  /// [MinimalDatePickerMode.dateAndTime].
   inline,
 
-  /// The hour and minute columns alone.
+  /// Columns with the hours and minutes, whatever the [MinimalDatePickerMode].
   wheel,
 }
 
-/// Date and time selection in Minimal's grammar. In a form of boxed fields,
-/// [MinimalDatePickerPresentation.field] stands as one of them: the label
-/// over a box per value. The compact row prints
-/// the label in the quiet text colour and the value as bordered mono pills — the
-/// date as the app's language writes one in a field (`Aug 28, 2026` in
-/// English, `28 Aug 2026` in British English, as
-/// [RawWidgetsLocalizations.formatMediumDate] writes it), the clock
-/// (`21:30`) — each opening its own picker
-/// in an anchored popover: a month calendar with mono day numbers, the
-/// chosen day on the accent, [currentDate] a bar under its figure; or two scrolling columns of
-/// hours and minutes. Choosing a day closes the calendar. On a phone's
-/// width (under [MinimalLayout.compact]), where an anchored calendar would
-/// cover the fields under its pill, and with `confirmSelection` at any
-/// width, the picker rises in a sheet instead and commits only on Done, as
-/// Material's pickers open in a dialog on phones. With no [onChanged] the whole row dims to the theme's [MinimalThemeData.disabledOpacity], its
-/// pills' values in the quiet text colour at the regular weight.
+/// A form row that shows a date, a time or both, and opens a picker for each.
+/// [presentation] can also make it a boxed field, or put the calendar in the
+/// page.
 ///
-/// Every pill and every day stands in a slot at the minimum tap target, so each keeps
-/// its whole target. At a large text size a pill's value wraps between its
-/// words and the pill and its slot grow with it, as a Material text field
-/// does. The calendar is one keyboard stop: the arrow keys walk the
-/// days (stepping the month at its edges), Page Up and Page Down step the
-/// month, Enter or Space picks the day. The time columns' 32 px items abut
-/// like a dense list's rows: each takes its whole row of the column.
-///
-/// Minimal prints the 24-hour clock unless [use24HourFormat] is false. The
-/// calendar starts its weeks where the app's language does (Sunday in
-/// English, Monday in British English). Nothing here reads the clock: pass
-/// [currentDate] to have it marked. [firstDate] and [lastDate] (the earliest and latest
-/// moments that can be chosen) grey the days outside them and clamp every
-/// change into range.
-///
-/// [value] may be null: an optional date (a day started, a due date) that is
-/// not set yet. Its pill then prints [hintText] in the quiet text colour, and the
-/// picker opens on [currentDate]'s month (the clock's when that is null too).
+/// On a phone, or with [confirmSelection], the picker is a sheet and the choice
+/// counts after Done. Elsewhere it is a popover and counts at once.
 ///
 /// ```dart
 /// MinimalDatePicker(labelText: 'Reminder', value: remindAt, mode: MinimalDatePickerMode.time, onChanged: setRemindAt)
 /// ```
 class MinimalDatePicker extends StatefulWidget {
-  /// A picker of a date, a time or both, showing [value].
+  /// A picker labelled [labelText], at [value].
   const MinimalDatePicker({
     super.key,
     required this.labelText,
@@ -130,76 +94,64 @@ class MinimalDatePicker extends StatefulWidget {
     this.invalid = false,
   });
 
-  /// What it picks.
+  /// The label. A calendar or time columns in the page don't show it.
   final String labelText;
 
-  /// The value's style, over `components.datePicker` (the boxed field's over
-  /// `components.textField` too), for its state (`error` in a form field
-  /// showing one, `disabled` without [onChanged]): `fill` a pill's or box's
-  /// surface, `side` (or `edge`) its border, `shape`, `borderRadius` and
-  /// `corners` its outline, `shadows` and `depth` a lift, `padding` its
-  /// space, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the value's colour and text style, `iconColor` and
-  /// `iconSize` the row's glyph (the box's calendar or clock), and
-  /// `tapTargetSize` the press target. The calendar and the time columns it
-  /// opens keep the look's own.
+  /// Its style, over [MinimalComponentThemes.datePicker]; a boxed field also
+  /// takes what [MinimalComponentThemes.textField] sets. The calendar and the
+  /// time columns don't use it.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// What is wrong, under the picker in the destructive colour, as a
-  /// [MinimalFormField] prints it; the value's edge and focus ring turn
-  /// destructive and each value is heard as invalid. Inside a
-  /// [MinimalFormField], leave it null and give the field the error.
+  /// The error text under it. In a [MinimalFormField], give it to the field
+  /// instead.
   final String? errorText;
 
-  /// Whether the value is wrong with no message of its own (shadcn/ui's
-  /// `aria-invalid`): the edge and the focus ring in the destructive colour,
-  /// heard as invalid.
+  /// Whether the value is wrong: the border is red, without an error text.
   final bool invalid;
 
-  /// The moment it shows; null shows [hintText] until one is picked.
+  /// The date and time; null shows [hintText].
   final DateTime? value;
 
-  /// What an unset [value]'s pill says; null takes the localized "Choose".
+  /// Shown while [value] is null; [MinimalLocalizations.choose] when null.
   final String? hintText;
 
-  /// Null disables the picker.
+  /// Called with the new date and time; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// What it picks: a date, a time or both.
+  /// Whether it is for a date, a time or both.
   final MinimalDatePickerMode mode;
 
-  /// Compact pills that open pickers, a boxed field beside text fields, the
-  /// calendar inline, or scrolling wheels.
+  /// How it stands in the page.
   final MinimalDatePickerPresentation presentation;
 
-  /// The earliest moment it can pick.
+  /// The earliest date and time; an earlier choice becomes this one.
   final DateTime? firstDate;
 
-  /// The latest moment it can pick.
+  /// The latest date and time; a later choice becomes this one.
   final DateTime? lastDate;
 
-  /// Whether it prints the 24-hour clock.
+  /// Whether it shows 24 hours instead of AM and PM.
   final bool use24HourFormat;
 
-  /// Raise the picker in a sheet that commits only on Done at every width
-  /// (under [MinimalLayout.compact] it always does).
+  /// Whether the choice has to be confirmed with Done. On a phone it always
+  /// has.
   final bool confirmSelection;
 
-  /// The day the calendar outlines as today; none when null.
+  /// The day marked as today; null marks none.
   final DateTime? currentDate;
 
-  /// A glyph before the compact row's label.
+  /// An icon before the label, only in a
+  /// [MinimalDatePickerPresentation.compact] row.
   final Widget? icon;
 
-  /// Whether an inline calendar takes the focus as it mounts, on its chosen
-  /// day, so the arrow keys walk on from it. The calendar a compact picker
-  /// opens, in its popover or its sheet, always does.
+  /// Whether the calendar takes the focus when it first appears, with
+  /// [MinimalDatePickerPresentation.inline].
   final bool autofocus;
 
-  /// The compact picker's first pill's focus (the date's, or the time's when
-  /// it picks a time alone), for a caller that moves focus to it: a
-  /// `RawFormField` round it, which a failed submit focuses; null keeps one
-  /// of its own. The inline and wheel pickers take none.
+  /// The focus node of the first value; null creates one. A calendar or time
+  /// columns in the page don't use it.
   final FocusNode? focusNode;
 
   @override
@@ -277,10 +229,7 @@ class MinimalDatePicker extends StatefulWidget {
   }
 }
 
-/// The date picker's geometry: a day's slot around its 32 px mark (the tap
-/// minimum tap target in force, never less than the mark with 4 px of space each side),
-/// the popovers' widths (a calendar of seven slots inside the card's
-/// padding; the two time columns), a time column's 32 px items.
+/// Sizes of the calendar and the time columns.
 abstract final class _DateMetrics {
   static double dayOf(BuildContext context) =>
       math.max(minimalTapTargetHeight(context), dayMark + MinimalSpacing.s8);
@@ -301,8 +250,7 @@ bool _sameDay(DateTime a, DateTime b) =>
 class _MinimalDatePickerState extends State<MinimalDatePicker> {
   late DateTime _month = DateTime(_seed.year, _seed.month);
 
-  /// The day the keyboard stands on in the shown month; null starts at
-  /// the choice (or today, or the 1st).
+  /// The day the arrow keys are on; null starts at the chosen day.
   int? _cursor;
   final FocusNode _grid = FocusNode(debugLabel: 'Calendar days');
 
@@ -323,8 +271,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     }
   }
 
-  /// The moment the picker stands on: the value, else [currentDate], else
-  /// the clock's (an unset value has to open on some month).
+  /// The date and time it starts from: the value, else [currentDate], else now.
   DateTime get _seed =>
       widget.value ?? widget.currentDate ?? _clamp(DateTime.now());
 
@@ -354,7 +301,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       ? MinimalFormat.clock(context, value)
       : MinimalFormat.time12(context, value);
 
-  /// A picker for [mode] alone, standing in a popover or a sheet.
+  /// The picker for [mode] in the popover or the sheet.
   MinimalDatePicker _panel(
     MinimalDatePickerMode mode,
     DateTime? value,
@@ -835,8 +782,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 
   int _daysIn(DateTime month) => DateTime(month.year, month.month + 1, 0).day;
 
-  /// Where the keyboard starts in the shown month: the choice, today, or
-  /// the 1st.
+  /// The day the arrow keys start from.
   int _cursorDay() {
     final days = _daysIn(_month);
     final cursor = _cursor;
@@ -857,8 +803,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         : DateTime(_month.year, _month.month, n, at.hour, at.minute);
   }
 
-  /// Whether [day] can be chosen: the picker is live and the day touches
-  /// the allowed range.
+  /// Whether [day] can be chosen.
   bool _isOpen(DateTime day) {
     final min = widget.firstDate;
     final max = widget.lastDate;
@@ -874,8 +819,8 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     _cursor = cursor;
   });
 
-  /// Moves the keyboard's day to [target], a day number of the shown month
-  /// that may run past either end: the month steps to follow it.
+  /// Moves to the day [target], in the next or previous month when it is
+  /// outside this one.
   void _moveCursor(int target) {
     final days = _daysIn(_month);
     if (target < 1) {
@@ -1169,11 +1114,8 @@ class _InSheet extends InheritedWidget {
   bool updateShouldNotify(_InSheet oldWidget) => false;
 }
 
-/// One scrolling column of the time picker: a small uppercase head centred
-/// over five 32 px mono items in view, the chosen one in an colour hairline at
-/// medium weight and scrolled to the middle when the column opens. The
-/// column loops, as a clock face does (minute 55 stands over 00, hour 23
-/// over 00), so both columns are full whatever the time.
+/// A column with the hours or the minutes, which starts again after the last
+/// one.
 class _TimeColumn extends StatefulWidget {
   const _TimeColumn({
     required this.label,
@@ -1200,15 +1142,13 @@ class _TimeColumnState extends State<_TimeColumn> {
     if (mounted) setState(() => _focus = shown);
   });
 
-  /// How many times the values repeat down the column: enough that no
-  /// scroll reaches either end, so it reads as a loop.
+  /// How often the values repeat, so that no scroll reaches an end.
   static const int _laps = 200;
 
-  /// The rows above the middle one in view.
+  /// The rows above the middle one.
   static const int _above = _DateMetrics.timeVisible ~/ 2;
 
-  /// The index in [_TimeColumn.values] of the selected value, or of the
-  /// nearest one the column lists.
+  /// The index of the selected value, or of the nearest one.
   int get _selectedIndex {
     final values = widget.values;
     final index = values.indexOf(widget.selected);
@@ -1223,9 +1163,8 @@ class _TimeColumnState extends State<_TimeColumn> {
     return best;
   }
 
-  /// The offset that stands the selected value on the middle row: its copy
-  /// in the middle lap, or with [near] the copy nearest that offset, so a
-  /// pick glides the short way round.
+  /// The scroll offset that puts the selected value in the middle, near [near]
+  /// when it is given.
   double _centred({double? near}) {
     final n = widget.values.length;
     const item = _DateMetrics.timeItem;
@@ -1266,7 +1205,7 @@ class _TimeColumnState extends State<_TimeColumn> {
 
   bool _focus = false;
 
-  /// The value [by] rows from the selected one, round the loop.
+  /// The value [by] rows after the selected one.
   int _stepped(int by) {
     final values = widget.values;
     final n = values.length;
@@ -1389,23 +1328,15 @@ class _TimeColumnState extends State<_TimeColumn> {
   }
 }
 
-/// A day and a time typed in one box, as a text field stands beside it:
-/// the date's figures, then the clock's, each a stop the arrow keys step;
-/// the box's calendar button opens the month and the time in a popover
-/// (in a sheet on a phone's width), where OK sets both at once and Cancel
-/// or Escape leaves the value as it was. For a form of rows, or a choice
-/// made with the pointer alone, [MinimalDatePicker] stays the picker.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the clock the panel offers before one is set
-/// (null leaves it to be typed). Minimal prints the 24-hour clock unless
-/// [use24HourFormat] is false.
+/// A field for a date and a time, which can be typed or chosen from a calendar.
+/// For a form of rows, or when nothing should be typed, use a
+/// [MinimalDatePicker].
 ///
 /// ```dart
 /// MinimalDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class MinimalDateTimePicker extends StatefulWidget {
-  /// A date-time box showing [value].
+  /// A field labelled [labelText], at [value].
   const MinimalDateTimePicker({
     super.key,
     required this.labelText,
@@ -1423,14 +1354,14 @@ class MinimalDateTimePicker extends StatefulWidget {
     this.style,
   });
 
-  /// What it sets, over the box.
+  /// The label above it.
   final String labelText;
 
-  /// The moment; null while a figure is empty.
+  /// The date and time; null while a part of it is empty.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null when a figure is cleared.
-  /// Null disables it.
+  /// Called with the new date and time, or with null when a field is cleared;
+  /// null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -1439,34 +1370,33 @@ class MinimalDateTimePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The clock the panel offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time the calendar offers while [value] is null; null leaves it empty.
   final RawTimeOfDay? initialTime;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box in the destructive colour; its rim turns
-  /// destructive too.
+  /// The error text under it; the border turns red.
   final String? errorText;
 
-  /// The day the calendar marks as today; none when null.
+  /// The day marked as today; null marks none.
   final DateTime? currentDate;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Which days between [firstDate] and [lastDate] can be chosen in the
+  /// calendar; null for all. A typed date isn't checked.
   final bool Function(DateTime day)? selectable;
 
-  /// Whether it prints the 24-hour clock.
+  /// Whether it shows 24 hours instead of AM and PM.
   final bool use24HourFormat;
 
-  /// Whether it takes the focus as it first shows, on its first figure.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The box's style, over `components.textField`, for its state
-  /// (`focused`, `error`, `disabled`): `fill`, `side`, `shape`,
-  /// `borderRadius` and `corners` the box, `padding` its space,
-  /// `minimumSize` its height, `textStyle` the figures and `iconColor` the
-  /// clock's glyph. The calendar and its buttons keep the look's own.
+  /// Its style, over [MinimalComponentThemes.textField]. The calendar doesn't
+  /// use it.
+  ///
+  /// Doesn't use `foregroundColor`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -1820,7 +1750,7 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
   }
 }
 
-/// A wheel's step by [by] rows.
+/// A step of [by] rows in a time column.
 class _WheelStep extends Intent {
   const _WheelStep(this.by);
 

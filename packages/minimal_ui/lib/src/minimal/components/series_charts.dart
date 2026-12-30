@@ -1,5 +1,4 @@
-/// Line, area and donut charts: series over a run of labels, and parts of
-/// a whole.
+/// Line, area and pie charts.
 library;
 
 import 'dart:math' as math;
@@ -20,49 +19,40 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'feedback.dart';
 
-/// One named run of values in a [MinimalLineChart] or [MinimalAreaChart]:
-/// one value per label. [color] overrides the chart's palette.
+/// A named series of values for a [MinimalLineChart] or a [MinimalAreaChart].
 @immutable
 class MinimalChartSeries {
-  /// A series called [name] through [values].
+  /// A series called [name], with a value for each label of the chart.
   const MinimalChartSeries(this.name, this.values, {this.color});
 
-  /// What it measures, in the legend.
+  /// Its name in the legend.
   final String name;
 
-  /// Its values, one per label.
+  /// Its values, one for each label.
   final List<double> values;
 
-  /// Its colour; null takes the next of the chart's.
+  /// Its colour; null uses the next of [minimalChartPalette].
   final Color? color;
 }
 
-/// One part of a [MinimalPieChart]'s whole.
+/// A part of a [MinimalPieChart].
 @immutable
 class MinimalChartSlice {
-  /// A part called [label] worth [value].
+  /// A slice labelled [label], worth [value].
   const MinimalChartSlice(this.label, this.value, {this.color});
 
-  /// What it is, in the legend.
+  /// Its label in the legend.
   final String label;
 
-  /// How much it is.
+  /// Its value.
   final double value;
 
-  /// Its colour; null takes the next of the chart's.
+  /// Its colour; null uses the next of [minimalChartPalette].
   final Color? color;
 }
 
-/// The colours a chart gives its series in order: the look's inks from the
-/// text colour down, then the tones. A chart is an instrument in Minimal's
-/// monochrome; the accent stays for what is acted on, so no series wears it
-/// unless it is given it.
-///
-/// In light mode the inks are the text colour, the quiet and the faint text
-/// colours. In dark mode the text colour is softened a fifth toward the
-/// background and the third ink is the text colour at half over the card: a
-/// slice of the full colour glares on the dark background, and one of the faint
-/// text colour all but sinks into it.
+/// The colours that charts give their series, in order: three greys, then
+/// green, amber and red.
 List<Color> minimalChartPalette(MinimalThemeData t) => [
   if (t.isLightAppearance) ...[
     t.foreground,
@@ -78,7 +68,7 @@ List<Color> minimalChartPalette(MinimalThemeData t) => [
   t.destructive,
 ];
 
-/// A step of 1, 2 or 5 times a power of ten near [rough].
+/// A round number near [rough], for the steps of a scale.
 double _nice(double rough) {
   if (rough <= 0) return 1;
   final power = math.pow(10, (math.log(rough) / math.ln10).floor()).toDouble();
@@ -93,8 +83,7 @@ double _nice(double rough) {
   return step * power;
 }
 
-/// The scale a plot of [series] runs on: its lowest and highest rule and
-/// the step between them. [series] holds at least one value.
+/// The lowest and the highest value of the scale for [series], and its step.
 // A line reads its values' own range, as Material's does; an area stands on
 // zero, its fill meaning the whole of each value.
 ({double bottom, double top, double step}) _scaleOf(
@@ -114,27 +103,16 @@ double _nice(double rough) {
   );
 }
 
-/// A series over a run of labels — signups a day, revenue a month, two
-/// plans against each other: 1.6 px lines with round joins on a plot of
-/// hairline rules, the values' scale in mono down its start edge and
-/// [labels] in mono under it, a legend over it when there is more than one
-/// series. The first series takes the text colour, the next the quieter
-/// inks: no series wears the accent unless given it.
+/// A line chart, such as sign-ups per day. More than one series gets a legend.
 ///
-/// The readout follows the pointer, a finger dragged across it, or the
-/// arrow keys once the chart has focus: a hairline down the nearest label,
-/// a dot on each line and a small card with the label and every series'
-/// value — a chart's readout is information, so it answers a hovering
-/// pointer. [loading] shows a pulsing placeholder over the whole box the
-/// chart takes (its plot and the labels under it); with no values the
-/// plot's rules run across that box and say so ([emptyLabel], else
-/// "No data").
+/// Moving the mouse or a finger over it, or the arrow keys, shows the values of
+/// one label.
 ///
 /// ```dart
 /// MinimalLineChart(series: [MinimalChartSeries('Signups', weekly)], labels: const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
 /// ```
 class MinimalLineChart extends StatelessWidget {
-  /// Lines through [series].
+  /// A line for each of the [series].
   const MinimalLineChart({
     super.key,
     required this.series,
@@ -149,51 +127,44 @@ class MinimalLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The lines.
+  /// The series.
   final List<MinimalChartSeries> series;
 
-  /// One short label per value (`M`, `Jan`, `09:00`), in mono under the
-  /// plot; long runs print as many as fit, evenly spaced, the first and the
-  /// last among them whenever two fit.
+  /// A short label for each value. When there is no room for all, some are left
+  /// out.
   final List<String>? labels;
 
-  /// The plot's height.
-  /// Null takes the style's size, else 180.
+  /// The height of the chart without its labels; null uses the style's size, or
+  /// 180.
   final double? height;
 
-  /// The chart's style, over `components.lineChart`: `side` (or `edge`) the
-  /// rules (colour and width), `foreground` and `textStyle` the scale's and
-  /// the labels' colour and text style, `fill` the inside of the picked
-  /// points (open to the ground unless given), `shape`,
-  /// `borderRadius` and `corners` the focus ring's and the skeleton's
-  /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
-  /// height, and `padding` the space round the chart (none unless given).
-  /// Each series keeps its own colour: `iconColor`, `iconSize`, `shadows`
-  /// and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.lineChart]: `side` is the lines of
+  /// the scale, `foregroundColor` and `textStyle` its texts, `backgroundColor`
+  /// the inside of the picked points, the height that of the chart.
+  ///
+  /// Doesn't use `iconSize`, `depth`, `shadows`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@template minimal.loading}
-  /// Whether the data is still coming: a skeleton.
+  /// Whether the data is still loading: it shows a placeholder.
   /// {@endtemplate}
   final bool loading;
 
-  /// What a chart with no values says.
+  /// Shown when there are no values; "No data" when null.
   final String? emptyLabel;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a value prints in the scale and the readout; null prints it
-  /// short (`1.2k`).
+  /// The text of a value; null writes it short, such as `1.2k`.
   final String Function(double value)? format;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a button under the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -238,17 +209,14 @@ class MinimalLineChart extends StatelessWidget {
   }
 }
 
-/// A [MinimalLineChart] with the background under each line filled with one
-/// flat, faint tint of its colour: for a
-/// quantity that accumulates or a total over time, where the area itself
-/// says "how much". Everything else — the scale, the labels, the legend,
-/// the readout, the loading and empty states — is the line chart's.
+/// A [MinimalLineChart] with a light tint under each line, for an amount. Its
+/// scale starts at zero.
 ///
 /// ```dart
 /// MinimalAreaChart(series: [MinimalChartSeries('Revenue', monthly)], labels: months, format: (v) => '\$${v.round()}')
 /// ```
 class MinimalAreaChart extends StatelessWidget {
-  /// Filled areas under [series].
+  /// An area for each of the [series].
   const MinimalAreaChart({
     super.key,
     required this.series,
@@ -263,46 +231,41 @@ class MinimalAreaChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The areas.
+  /// The series.
   final List<MinimalChartSeries> series;
 
-  /// The run of labels under the chart.
+  /// A short label for each value. When there is no room for all, some are left
+  /// out.
   final List<String>? labels;
 
-  /// Its plot's height.
-  /// Null takes the style's size, else 180.
+  /// The height of the chart without its labels; null uses the style's size, or
+  /// 180.
   final double? height;
 
-  /// The chart's style, over `components.areaChart`: `side` (or `edge`) the
-  /// rules (colour and width), `foreground` and `textStyle` the scale's and
-  /// the labels' colour and text style, `fill` the inside of the picked
-  /// points (open to the ground unless given), `shape`,
-  /// `borderRadius` and `corners` the focus ring's and the skeleton's
-  /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
-  /// height, and `padding` the space round the chart (none unless given).
-  /// Each series keeps its own colour: `iconColor`, `iconSize`, `shadows`
-  /// and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.areaChart], as
+  /// [MinimalLineChart.style].
+  ///
+  /// Doesn't use `iconSize`, `depth`, `shadows`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.loading}
   final bool loading;
 
-  /// What a chart with no values says.
+  /// Shown when there are no values; "No data" when null.
   final String? emptyLabel;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Prints a value in the readout and to a screen reader.
+  /// The text of a value; null writes it short, such as `1.2k`.
   final String Function(double value)? format;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a button under the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -369,13 +332,13 @@ class _SeriesChart extends StatefulWidget {
   final List<String>? labels;
   final double? height;
 
-  /// The chart's style over its part theme.
+  /// Its styles; the first that sets a property counts.
   final List<MinimalStyle?> styles;
   final bool loading;
   final String? emptyLabel;
   final String? semanticLabel;
 
-  /// The caller's words for a value; null: [minimalChartValues].
+  /// The text of a value; null writes it short.
   final String Function(double)? format;
   final bool area;
 
@@ -417,19 +380,17 @@ class _SeriesChartState extends State<_SeriesChart> {
   String _say(double v) =>
       widget.format?.call(v) ?? minimalChartFigure(context, v);
 
-  /// The scale's least width at the start edge.
+  /// The least width of the scale's texts.
   static const double _axis = 36;
 
-  /// The space between a scale figure and the plot.
+  /// The gap between the scale's texts and the chart.
   static const double _figureGap = 6;
 
-  /// The space between the plot's lowest rule and the labels under it.
+  /// The gap between the chart and its labels.
   static const double _labelGap = 6;
 
-  /// The bands over and under the plot, from the line a scale figure or a
-  /// label takes at the text scale: over it ([head]) half that line, so the
-  /// top figure, centred on the top rule, stands inside the chart's box;
-  /// under it ([strip]) the labels' line and the space above it.
+  /// The room above the chart for half a text of the scale, and below it for
+  /// the labels.
   ({double head, double strip}) _bands(TextStyle figure, TextScaler scaler) {
     final tp = TextPainter(
       text: TextSpan(text: _say(0), style: figure),
@@ -445,9 +406,8 @@ class _SeriesChartState extends State<_SeriesChart> {
     );
   }
 
-  /// The plot's gutters: at the start edge as wide as the widest scale
-  /// figure needs (never less than [_axis]), at the end edge half the
-  /// widest label, so the last label stands centred on its own point.
+  /// The room before the chart for the scale's texts, and after it for half a
+  /// label.
   ({double axis, double end}) _gutters(TextStyle figure, TextScaler scaler) {
     final scale = _scaleOf([
       for (final s in widget.series) s.values,
@@ -752,9 +712,7 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// An empty chart's rules: four hairlines a third of its box apart, top to
-/// bottom, as a plot's scale stands, with the text that say why between
-/// the middle two.
+/// Paints the lines of a chart without values.
 class _EmptyPlotPainter extends CustomPainter {
   const _EmptyPlotPainter({required this.rule, required this.stroke});
 
@@ -782,16 +740,14 @@ class _EmptyPlotPainter extends CustomPainter {
       old.rule != rule || old.stroke != stroke;
 }
 
-/// A series chart's words (its scale figures and labels), each laid out once
-/// and kept while their style and scale hold: a frame's painter reuses the
-/// last frame's, and the chart's state disposes them with itself.
+/// The texts of a chart, kept from one frame to the next.
 class _ChartWords {
   final Map<String, TextPainter> _laid = {};
   TextStyle? _style;
   TextScaler? _scaler;
   TextDirection? _direction;
 
-  /// [s] laid out in [style] at [scaler], in the page's [direction].
+  /// The text [s], ready to paint.
   TextPainter of(
     String s,
     TextStyle style,
@@ -849,8 +805,7 @@ class _SeriesPainter extends CustomPainter {
     this.focusWidth = 0,
   });
 
-  /// The focus ring's ink while the keys are on the chart: the points at
-  /// [at] are ringed in it, [focusWidth] wide and 2 px out.
+  /// The colour of the focus ring around the points at [at]; null for none.
   final Color? focus;
   final double focusWidth;
 
@@ -863,29 +818,28 @@ class _SeriesPainter extends CustomPainter {
   final Color rule;
   final Color guide;
 
-  /// The inside of the picked points; null leaves it open to what the chart
-  /// stands on.
+  /// The inside of the picked points; null leaves them open.
   final Color? ground;
   final TextStyle figure;
   final double stroke;
   final double axis;
 
-  /// The gutter past the last point, at the end edge.
+  /// The room after the last point.
   final double end;
   final double figureGap;
 
-  /// The band over the plot: space for the top figure's upper half.
+  /// The room above the chart.
   final double head;
 
-  /// The band under the plot: the labels and the space over them.
+  /// The room below the chart, for the labels.
   final double strip;
 
-  /// The space between the lowest rule and the labels.
+  /// The gap between the chart and its labels.
   final double labelGap;
   final bool rtl;
   final TextScaler scaler;
 
-  /// The chart's laid-out words, which its state owns and disposes.
+  /// The chart's texts, which its state disposes.
   final _ChartWords words;
 
   TextPainter _text(String s) =>
@@ -1060,11 +1014,8 @@ class _SeriesPainter extends CustomPainter {
       old.labels != labels;
 }
 
-/// Which of a run of [count] labels, [pitch] apart, a chart prints when
-/// each needs [room] from the next: every one when they fit, else the most
-/// that fit at evenly spaced indices that keep the first and the last
-/// (index `round(i * (count - 1) / (m - 1))` for m labels), else the first
-/// alone.
+/// Which of [count] labels are shown when each needs [room]: all, or some at
+/// even distances with the first and the last.
 List<int> _evenLabels(
   int count, {
   required double pitch,
@@ -1088,17 +1039,10 @@ List<int> _evenLabels(
   return const [0];
 }
 
-/// Parts of a whole — spend by category, plans by count, a disk by kind:
-/// a donut of the [slices] in the chart palette with a 2 px gap
-/// between them, and in its hole the total (or [centerValue] and
-/// [centerLabel]); beside it (under it when narrow) a legend of each
-/// slice's swatch, label, value and share. Keep it to five or six slices;
-/// fold the rest into "Other".
+/// A pie chart as a ring, with the total in the middle and a legend beside it.
+/// Keep it to six slices and put the rest in "Other".
 ///
-/// The readout: pointing at or tapping a slice, or the arrow keys once the
-/// chart has focus, picks it — the others fade back and the hole reads
-/// that slice's label and share. [loading] shows a pulsing ring; with no
-/// values it says so ([emptyLabel], else "No data").
+/// Pressing a slice, moving the mouse over it or the arrow keys show its share.
 ///
 /// ```dart
 /// MinimalPieChart(slices: const [MinimalChartSlice('Design', 42), MinimalChartSlice('Build', 31), MinimalChartSlice('Ops', 12)], centerLabel: 'Hours')
@@ -1122,53 +1066,49 @@ class MinimalPieChart extends StatefulWidget {
     this.labelHeader,
   });
 
-  /// The parts.
+  /// The slices.
   final List<MinimalChartSlice> slices;
 
-  /// The text under the figure in the hole ("Hours", "Total").
+  /// The label under the number in the middle, such as "Hours".
   final String? centerLabel;
 
-  /// The figure in the hole; null prints the total.
+  /// The number in the middle; null shows the total.
   final String? centerValue;
 
-  /// The donut's diameter; null takes the style's size, else 168.
+  /// The width and height of the ring; null uses the style's size, or 168.
   final double? size;
 
-  /// The ring's width.
+  /// The thickness of the ring.
   final double thickness;
 
-  /// Whether it lists the parts beside the ring.
+  /// Whether it lists the slices beside the ring.
   final bool legend;
 
   /// {@macro minimal.loading}
   final bool loading;
 
-  /// What a chart with no values says.
+  /// Shown when there are no values; "No data" when null.
   final String? emptyLabel;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Prints a value in the legend and to a screen reader.
+  /// The text of a value; null writes it short, such as `1.2k`.
   final String Function(double value)? format;
 
-  /// The chart's style, over `components.pieChart`: `edge` the ring's
-  /// track, `fill` the gaps between parts (open to the ground unless
-  /// given), `foreground` and `textStyle` the figure in the
-  /// hole, `minimumSize`, `maximumSize` and `fixedSize` the diameter, and
-  /// `padding` the space round the chart (none unless given). Each part
-  /// keeps its own colour and the ring stays round: `side`, `shape`,
-  /// `borderRadius`, `corners`, `iconColor`, `iconSize`, `shadows` and
-  /// `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.pieChart]: `backgroundColor` is
+  /// the gaps between the slices, `sideColor` the ring when there are no values,
+  /// `foregroundColor` and `textStyle` the number in the middle, the size that
+  /// of the ring.
+  ///
+  /// Uses only these, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final MinimalStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a button under the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -1205,7 +1145,7 @@ class MinimalPieChart extends StatefulWidget {
 }
 
 class _MinimalPieChartState extends State<MinimalPieChart> {
-  /// ui_core's picked slice, mirrored for the legend beside the ring.
+  /// The picked part, for the legend.
   int? _at;
 
   // Whether the values show as a table under the chart.
@@ -1222,7 +1162,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     super.dispose();
   }
 
-  /// The widest the legend runs.
+  /// The most the legend's width can be.
   static const double _legendWidth = 280;
 
   double get _total =>
@@ -1534,8 +1474,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
   }
 }
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// The text in the middle, made smaller when it doesn't fit.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -1572,8 +1511,7 @@ class _DonutPainter extends CustomPainter {
     this.focusWidth = 0,
   });
 
-  /// The focus ring's ink while the keys are on the ring: the slice at
-  /// [at] is ringed in it, [focusWidth] wide and 2 px out.
+  /// The colour of the focus ring around the slice at [at]; null for none.
   final Color? focus;
   final double focusWidth;
 
@@ -1582,13 +1520,12 @@ class _DonutPainter extends CustomPainter {
   final double thickness;
   final Color track;
 
-  /// The gaps between the parts; null leaves them open to what the chart stands on.
+  /// The gaps between the slices; null leaves them open.
   final Color? gap;
 
   final int? at;
 
-  /// Counter-clockwise from twelve o'clock, as ui_core lays a pie out
-  /// right to left.
+  /// Whether the slices go counter-clockwise.
   final bool rtl;
 
   @override

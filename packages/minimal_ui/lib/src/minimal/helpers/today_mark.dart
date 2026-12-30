@@ -3,11 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'cap_label.dart';
 import 'field.dart';
 
-/// A day's figure, with today's mark under it when [today]: a short bar in
-/// the figure's [color], 5 px above the bottom of the day's mark (the box this
-/// fills), and lowered as larger text lowers the figure's foot, so the bar
-/// keeps its 4 px under the digits. Today is a fact, not a choice, so it
-/// never takes the chosen day's fill or an outline that reads as one.
+/// A day's number, with a short bar in [color] under it for [today].
 Widget minimalTodayMark({
   required Widget figure,
   required Color color,

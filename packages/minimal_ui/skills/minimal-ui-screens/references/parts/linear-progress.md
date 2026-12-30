@@ -16,7 +16,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 - `double? value`: Completed files divided by the total.
 - `required String semanticLabel`: Names the task the bar measures.
-- `MinimalTone tone = MinimalTone.primary`: The fill's colour: the accent for a quantity in flight, success for a goal met, warn or danger for a quota running out.
+- `MinimalTone tone = MinimalTone.primary`: What it means, which gives it its colour.
 - `double? height`: Its track’s height.
 
 ## Its pieces

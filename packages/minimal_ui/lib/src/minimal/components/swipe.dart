@@ -1,5 +1,4 @@
-/// Actions behind a list row, revealed by a swipe, painted on ui_core's
-/// swipe actions; and swipe-to-delete.
+/// Rows with actions behind them, which a swipe shows.
 library;
 
 import 'dart:math' as math;
@@ -18,22 +17,14 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'tag.dart';
 
-/// One action a [MinimalSwipeActions] row reveals: a square the row's full
-/// height on the muted background, holding the glyph over a short label in its
-/// [tone]'s colour.
-///
-/// Destructive actions say `destructive: true` (the destructive colour): a
-/// "Delete" is in the full text colour until it says so, as Minimal never reads a
-/// label's words (they are a word in one language only). Every other word
-/// is the full text colour, or a status's own colour — `success` for a "done",
-/// `warning` for a snooze — and `neutral` is the quiet text colour of a "more".
+/// An action behind a row, for [MinimalSwipeActions].
 ///
 /// ```dart
 /// MinimalSwipeAction('Archive', icon: Icon(LucideIcons.archive), onPressed: archive)
 /// ```
 @immutable
 class MinimalSwipeAction {
-  /// An action saying [label] behind a row.
+  /// An action labelled [label].
   const MinimalSwipeAction(
     this.label, {
     required this.onPressed,
@@ -42,44 +33,31 @@ class MinimalSwipeAction {
     this.tone,
   });
 
-  /// The word under the glyph, and what a screen reader offers as the row's
-  /// custom action.
+  /// The label.
   final String label;
 
-  /// Runs it; the row closes after.
+  /// Called when pressed; the row then closes.
   final VoidCallback onPressed;
 
-  /// A glyph over the label.
+  /// An icon above the label. A row that isn't tall enough leaves it out.
   final Widget? icon;
 
-  /// The destructive register: the destructive colour, whatever [tone] says.
+  /// Whether it deletes something: it is red, whatever [tone] says.
   final bool destructive;
 
-  /// The text's colour; null takes the full text colour (the destructive colour for
-  /// [destructive]).
+  /// What it means, which gives it its colour; null, and [MinimalTone.primary],
+  /// is the text colour.
   final MinimalTone? tone;
 
-  /// The tone this action resolves to.
+  /// The tone it has with [tone] and [destructive].
   MinimalTone get resolvedTone =>
       destructive ? MinimalTone.destructive : (tone ?? MinimalTone.primary);
 }
 
-/// Leading and trailing swipe actions for a list row: dragging the row
-/// aside reveals square actions the row's full height on the muted background,
-/// a hairline between each, with no rounding and no gap: the acts are
-/// words, as everything in Minimal is; no block of colour stands behind
-/// them.
+/// A row with actions behind it, which a swipe to the side shows. The arrow
+/// keys show them too, and a screen reader lists them for the row.
 ///
-/// The row snaps open past half its actions' width (or on a flick) and
-/// closed below it; while open, a tap on the row closes it rather than
-/// opening the row. Full swipe is opt-in ([allowsFullSwipe]): past 60 % of
-/// the row the FIRST action on that edge grows to meet it and runs on
-/// release (a [MinimalSwipeAction.destructive] one slides the row away first).
-/// The keyboard opens a side with the arrows and focuses its first action
-/// (Escape closes it, focus back in the row); every action is also offered
-/// as a custom semantics action, so the row is fully usable without the
-/// gesture. Right-to-left layouts mirror the edges. The behaviour is
-/// ui_core's ([RawSwipeActions]); Minimal paints it.
+/// For a row that can only be deleted use a [MinimalDismissible].
 ///
 /// ```dart
 /// MinimalSwipeActions(trailing: [MinimalSwipeAction('Delete', destructive: true, icon: Icon(LucideIcons.trash2), onPressed: delete)], child: row)
@@ -96,46 +74,32 @@ class MinimalSwipeActions extends StatelessWidget {
     this.style,
   });
 
-  /// The row — usually a [MinimalThemeData.rowHeight] row with its own
-  /// hairline.
+  /// The row.
   final Widget child;
 
-  /// Actions revealed by a drag toward the trailing edge, first nearest the
-  /// leading edge.
+  /// The actions at the start of the row, the outermost first.
   final List<MinimalSwipeAction> leading;
 
-  /// Actions revealed by a drag toward the leading edge, first nearest the
-  /// trailing edge.
+  /// The actions at the end of the row, the outermost first.
   final List<MinimalSwipeAction> trailing;
 
-  /// A long swipe past 60 % of the row performs the first action on that
-  /// edge.
+  /// Whether a long swipe calls the first action right away.
   final bool allowsFullSwipe;
 
-  /// Start with the trailing actions revealed (the leading ones when there
-  /// are no trailing ones): a preview, or a one-time hint that the row
-  /// swipes.
+  /// Whether the actions show at first, as a hint that the row can be swiped.
   final bool initiallyOpen;
 
-  /// The revealed squares' style, over `components.swipeActions`, for each
-  /// square's state (`pressed`, `focused`, `hovered`): `fill` its background,
-  /// `side` (or `edge`) the rule toward the row, `overlay` its overlay,
-  /// `foreground` its word's and glyph's colour (over every action's tone),
-  /// `textStyle` the word's type, `iconColor` and `iconSize` the glyph,
-  /// `padding` its space, and `minimumSize`, `maximumSize` and `fixedSize`
-  /// the least width of a square (the widest word still widens them). The
-  /// squares butt into one strip under the row and take their taps from
-  /// ui_core's: `shape`, `borderRadius`, `corners`, `shadows`, `depth`
-  /// and `tapTargetSize` do not apply.
+  /// The style of an action, over [MinimalComponentThemes.swipeActions]. `side`
+  /// is the line beside it, and a size only sets its least width.
+  ///
+  /// Doesn't use `shape`, `borderRadius`, `corners`, `depth`, `shadows` and
+  /// `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The least width each revealed action takes. A word wider than that at
-  /// the current text size (a larger text, a longer language) widens every
-  /// square on the row to it, so no word runs into its square's edge.
+  /// The least width of an action. A longer label makes all of them wider.
   static const double actionWidth = 64;
 
-  /// The squares' width on this row: [actionWidth], or the widest word with
-  /// its square's side space where that is wider.
+  /// The width of the actions: [actionWidth], or what the longest label needs.
   double _extent(BuildContext context) {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.swipeActions], const {});
@@ -219,12 +183,7 @@ class MinimalSwipeActions extends StatelessWidget {
   }
 }
 
-/// One revealed square: the muted background with a hairline on its side toward
-/// the row (between two squares, and between the row and the inner one;
-/// none at the row's outer edge), the
-/// glyph over the label in the tone's colour when the row is tall enough to
-/// carry both at the current text scale, else the label alone; the word is
-/// what says what the square does.
+/// An action: the icon above the label, or only the label in a low row.
 class _ActionCell extends StatelessWidget {
   const _ActionCell({
     required this.action,
@@ -235,22 +194,18 @@ class _ActionCell extends StatelessWidget {
   final MinimalSwipeAction action;
   final RawSwipeActionDetails state;
 
-  /// The square's styles, the first set slot winning: the row's, then its
-  /// theme's.
+  /// The styles; the first that sets a property counts.
   final List<MinimalStyle?> styles;
 
-  /// The cell's space above and below its content, and between the glyph and
-  /// the label.
+  /// The space above and below the content.
   static const double _padV = 3;
   static const double _gap = MinimalSpacing.s2;
   static const double _glyph = MinimalIconSize.i14;
 
-  /// The cell's space at each side of its word: a word that widens the
-  /// squares (larger text, a longer word) keeps 12 px from the divider and
-  /// the row's end, as a button keeps its text off its edge.
+  /// The space on each side of the label.
   static const double padH = MinimalSpacing.s12;
 
-  /// The label's type, before its colour.
+  /// The text style of the label in the theme [t].
   static TextStyle labelStyleOf(MinimalThemeData t) => t.caption.medium;
 
   @override
@@ -347,30 +302,17 @@ class _ActionCell extends StatelessWidget {
   }
 }
 
-/// Swipe-to-delete for a list row, pulled from the trailing edge only.
+/// A row that is deleted with a swipe from its end. A short swipe shows a
+/// button to press; a long one deletes the row right away.
 ///
-/// ONE direction, endToStart: a row that dismisses both ways deletes on a
-/// mis-swipe toward the back gesture. Under the row lies the muted background,
-/// square and full-bleed like the row itself, with the trash glyph and
-/// [label] in [MinimalThemeData.destructiveText] at the trailing gutter, so the
-/// intent is legible before the finger commits. A short swipe holds the
-/// row open on that word (a tap on it deletes; a tap on the row closes it);
-/// a swipe past 40 % of the row, let go, slides the row away and deletes.
-/// The keyboard opens it with the arrow toward the leading edge and focuses
-/// the word (Escape closes it), and a screen reader gets the same act as a
-/// custom action named [label]. The behaviour is ui_core's
-/// ([RawSwipeActions], a destructive edge); Minimal paints it.
-///
-/// UNDO IS THE PAGE'S BUSINESS: this slides the row away and calls
-/// [onDismissed]; the page removes the record, keeps it in hand and offers
-/// the way back through `showMinimalSnackBar(context, 'Deleted',
-/// actionLabel: 'Undo', onAction: restore)`.
+/// In [onDismissed] remove it from your list, and offer to undo that with
+/// `showMinimalSnackBar`.
 ///
 /// ```dart
 /// MinimalDismissible(key: ValueKey(habit.id), onDismissed: () => remove(habit), child: row)
 /// ```
 class MinimalDismissible extends StatelessWidget {
-  /// [child], swiped away to dismiss it.
+  /// [child] with a swipe that deletes it.
   const MinimalDismissible({
     required super.key,
     required this.onDismissed,
@@ -379,27 +321,24 @@ class MinimalDismissible extends StatelessWidget {
     this.style,
   });
 
-  /// Called once the row has left; the page owns the record and the undo.
+  /// Called when the row has slid away. Remove it from your list.
   final VoidCallback onDismissed;
 
   /// The row.
   final Widget child;
 
-  /// The word on the background behind the row.
+  /// The label behind the row; [MinimalLocalizations.delete] when null.
   final String? label;
 
-  /// The background's style, over `components.dismissible`, for its state
-  /// (`pressed`, `focused`, `hovered`): `fill` its colour, `overlay` its
-  /// overlay, `foreground` and `textStyle` its word's colour and text style, `iconColor`
-  /// and `iconSize` the trash glyph, `padding` its space, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` its width held open. The background is
-  /// square and full-bleed under the row, and its tap is ui_core's: `shape`,
-  /// `borderRadius`, `corners`, `side`, `edge`, `shadows`, `depth` and
-  /// `tapTargetSize` do not apply.
+  /// The style of what is behind the row, over
+  /// [MinimalComponentThemes.dismissible]. A size only sets how far a short
+  /// swipe opens it.
+  ///
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `depth`, `shadows` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// How far past the row's width a let-go swipe deletes: Flutter's
-  /// `Dismissible`'s threshold, which this row kept before.
+  /// The share of the row's width from which a swipe deletes it.
   static const double deleteFraction = 0.4;
 
   @override

@@ -16,7 +16,7 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether reminders are on.
 - `ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `Widget? label`: Names the setting in both states.
-- `bool showLabel = false`: Print `label` after the track, the switch and the text one control.
+- `bool showLabel = false`: Whether `label` is shown after the switch.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

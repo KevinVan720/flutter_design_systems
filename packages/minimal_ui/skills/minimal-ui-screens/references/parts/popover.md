@@ -17,7 +17,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, void Function(), bool) anchor`: Builds the control that opens the popover.
 - `required Widget Function(BuildContext, void Function()) content`: Supplies the note inside the open panel.
 - `MinimalSide side = MinimalSide.bottom`: Chooses the preferred side of the anchor.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with the button along that side: at the end for a button at the end of a page.
+- `RawPopoverAlign align = RawPopoverAlign.start`: How the card lines up with the button.
 - `double width = 280`: Sets the preferred width of the open panel.
 - `String? semanticLabel`: Names the panel for assistive technology.
 

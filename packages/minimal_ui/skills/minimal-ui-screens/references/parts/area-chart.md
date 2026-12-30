@@ -17,19 +17,19 @@ An area chart is a line chart with the space below the line filled.
 - `List<String>? labels`: A label for each position along the horizontal axis.
 - `double? height`: Sets the plot height.
 - `bool loading = false`
-- `String? emptyLabel`: What a chart with no values says.
+- `String? emptyLabel`: Shown when there are no values; "No data" when null.
 - `String? semanticLabel`: Names the chart and period.
 - `String Function(double)? format`: Formats numeric readings.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 ## Its pieces
 
 `MinimalChartSeries(name, values, …)`
 
-- `String name`: What it measures, in the legend.
-- `List<double> values`: Its values, one per label.
-- `Color? color`: Its colour; null takes the next of the chart's.
+- `String name`: Its name in the legend.
+- `List<double> values`: Its values, one for each label.
+- `Color? color`: Its colour; null uses the next of `minimalChartPalette`.
 
 Used with it: [`MinimalButton`](button.md).
 

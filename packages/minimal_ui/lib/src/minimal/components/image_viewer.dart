@@ -1,4 +1,4 @@
-/// Images over the whole screen, one at a time, between two bars of the page.
+/// Pictures over the whole app, one at a time.
 library;
 
 import 'dart:math' as math;
@@ -23,11 +23,8 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // From this width on there is room for buttons beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given, inside a hairline.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens [images] over the whole app when it is pressed,
+/// starting with this one. It is as large as the space it gets.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: MinimalThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -46,19 +43,19 @@ class MinimalThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The pictures to open.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of the picture it shows.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Something else to show in place of the picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens [images].
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; the title of the picture when null.
   final String? semanticLabel;
 
   /// {@macro minimal.focusNode}
@@ -67,9 +64,11 @@ class MinimalThumbnail extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// This picture's style, over `components.media`.
-  /// It reads `fill` (what is under the picture), `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.media]. `backgroundColor` is
+  /// behind the picture.
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   @override
@@ -151,16 +150,12 @@ class MinimalThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Opens [images] over the whole app, one at a time, starting with
+/// [initialIndex]. They can be turned and zoomed. Returns the index of the last
+/// one shown.
 ///
-/// The images stand on the page's background, between a bar with their words
-/// and the buttons and one with all of them small. It opens out of the image's
-/// [MinimalThumbnail], where one is on the page, and closes into that of the
-/// image shown last. [actionsBuilder] adds buttons to the bar (share, delete)
-/// for the image shown.
+/// [actionsBuilder] adds buttons for the picture that shows, such as one to
+/// share it.
 ///
 /// ```dart
 /// showMinimalImageViewer(context, images: photos, actionsBuilder: (context, index) => [MinimalIconButton(const Icon(LucideIcons.share), semanticLabel: 'Share', onPressed: () {})])

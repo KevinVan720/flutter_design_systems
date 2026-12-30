@@ -1,6 +1,4 @@
-/// Minimal's glyphs by role: the Lucide marks a part draws for ui_core's
-/// shared roles (back, close, the chevrons, check, search, the sort marks,
-/// info to error), which an app swaps on its theme.
+/// Minimal's icons by role, which an app can replace in its theme.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,15 +8,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'theme.dart';
 
-/// The glyph sets Minimal ships.
+/// Minimal's icon sets.
 ///
 /// ```dart
 /// MinimalThemeData.standard().copyWith(glyphs: MinimalGlyphs.lucide.merge(RawGlyphs({RawGlyph.close: (context) => const Text('×')})))
 /// ```
 abstract final class MinimalGlyphs {
-  /// Lucide for each of ui_core's shared roles, re-cut to the theme's
-  /// [MinimalThemeData.iconStroke] as [MinimalIcon] draws, in the part's
-  /// icon size and colour: the theme's default.
+  /// Lucide's icons, the default.
   static const RawGlyphs lucide = RawGlyphs({
     RawGlyph.back: _back,
     RawGlyph.forward: _forward,
@@ -111,18 +107,15 @@ Widget _lucide(BuildContext context, IconData icon) {
   );
 }
 
-/// The theme's glyph for [role] ([MinimalThemeData.glyphs]), at [size] in
-/// [color] (the quiet text colour unless given), as [MinimalIcon] draws an icon, and
-/// named [semanticLabel] for a screen reader (silent when null). What a part
-/// draws where it shows a close, a chevron, a check or a status mark of its
-/// own, so an app's glyph set reaches every part. A role the theme's set
-/// lacks is drawn from [MinimalGlyphs.lucide].
+/// An icon from the theme by its [role], such as close or search. It follows
+/// the icons your app sets in [MinimalThemeData.glyphs]; a role that is missing
+/// there comes from [MinimalGlyphs.lucide].
 ///
 /// ```dart
 /// const MinimalGlyph(RawGlyph.close, size: 16)
 /// ```
 class MinimalGlyph extends StatelessWidget {
-  /// The theme's [role].
+  /// The theme's icon for [role].
   const MinimalGlyph(
     this.role, {
     super.key,
@@ -131,19 +124,17 @@ class MinimalGlyph extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The role drawn.
+  /// What the icon stands for.
   final RawGlyph role;
 
-  /// Its size; null is [MinimalIconSize.i18], or the part's glyph size in
-  /// a part's glyph slot (as an [Icon]'s is).
+  /// Its size; [MinimalIconSize.i18] when null.
   final double? size;
 
-  /// Null takes [MinimalThemeData.mutedForeground], the glyph colour of a
-  /// Minimal row, or the part's glyph colour in a part's glyph slot.
+  /// Its colour; [MinimalThemeData.mutedForeground] when null.
   final Color? color;
 
-  /// What a screen reader says for it; null for a glyph beside words that
-  /// say it.
+  /// The name for a screen reader; null for an icon beside text that says the
+  /// same.
   final String? semanticLabel;
 
   @override

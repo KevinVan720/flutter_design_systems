@@ -22,7 +22,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `BoxFit fit = BoxFit.cover`: How a photograph sits in its frame. The placeholder always covers its box.
 - `String? semanticLabel`: What the image shows, for a screen reader. Null leaves the image decorative (silent).
 
-`MinimalMedia.photo(…)`: The photograph `photo` in a frame, `placeholder` standing while it loads and if it fails. Also takes `ImageProvider<Object> photo`, `MinimalPlaceholderImage? placeholder`. Without `src`.
+`MinimalMedia.photo(…)`: The photo `photo`. Also takes `ImageProvider<Object> photo`, `MinimalPlaceholderImage? placeholder`. Without `src`.
 
 ## Its pieces
 
@@ -31,7 +31,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 `MinimalPlaceholderImage(kind, index)`
 
 - `MinimalMediaKind kind`: What it stands for.
-- `int index`: Which one: the same index draws the same placeholder.
+- `int index`: Which one it is; they differ a little in their grey.
 
 Used with it: [`MinimalButton`](button.md), [`MinimalSlider`](slider.md).
 

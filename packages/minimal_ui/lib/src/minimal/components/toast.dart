@@ -1,5 +1,4 @@
-/// A passing confirmation at the screen's foot, painted on ui_core's
-/// toaster.
+/// A short message at the bottom of the screen.
 library;
 
 import 'dart:math' as math;
@@ -22,23 +21,12 @@ import '../theme.dart';
 import 'pressable.dart';
 import 'shell_frame.dart' show MinimalShellInsets;
 
-/// Transient bottom notification — a confirmation the page does not have to
-/// hold, with one optional inline action (the undo pattern). Minimal
-/// draws it as a compact card ([MinimalSnackBar]): the surface on a hairline
-/// with a menu's shadow, an optional glyph, 13 px text, the action in the
-/// accent's colour. It fades in and rises 4 px, and stands above the keyboard
-/// and any bar along the foot (a [MinimalNavigationBar], a
-/// [MinimalScaffold.footer]), following a bar that slides in or away. One
-/// toast stands at a time: a new one replaces the
-/// one showing.
+/// Shows a short message at the bottom of the screen, which goes away by
+/// itself. A new one takes the place of the one that shows. For a message that
+/// stays, use a `MinimalBanner`.
 ///
-/// [actionLabel] + [onAction] add ONE inline action — the undo pattern.
-/// The card then lingers longer (a reversible action the user cannot
-/// reach in time is not reversible) and closes once it runs. Its time
-/// stops while a pointer rests on it or the keyboard is in it; F6 takes the
-/// keyboard to it and back, Escape or a swipe sideways dismisses it, and a
-/// screen reader hears it. The behaviour is ui_core's ([RawToaster]),
-/// installed by [MinimalHost] ([MinimalToaster]); Minimal paints it.
+/// [actionLabel] and [onAction] add a button, such as "Undo"; the message then
+/// stays longer.
 ///
 /// ```dart
 /// showMinimalSnackBar(context, 'Habit archived', actionLabel: 'Undo', onAction: restore);
@@ -72,10 +60,10 @@ void showMinimalSnackBar(
   );
 }
 
-/// Every Minimal toast's id: a new one replaces the one showing.
+/// The id of all messages, so that a new one takes the place of the last.
 const Object _oneAtATime = #minimalToast;
 
-/// What a toast's card wears beyond its text.
+/// The icon and the style of a message.
 @immutable
 class _ToastLook {
   const _ToastLook(this.icon, this.style);
@@ -84,8 +72,7 @@ class _ToastLook {
   final MinimalStyle? style;
 }
 
-/// A toaster of the app's root overlay, for a caller with no
-/// [MinimalToaster] above it (a page composed without [MinimalHost]).
+/// Shows the messages of an app without a [MinimalHost].
 final Expando<GlobalKey<_MinimalToasterState>> _fallbacks = Expando();
 
 void Function(RawToast toast) _rootToaster(BuildContext context, double floor) {
@@ -117,19 +104,14 @@ void Function(RawToast toast) _rootToaster(BuildContext context, double floor) {
   );
 }
 
-/// Hosts Minimal's toasts over [child]: [MinimalHost] installs one above
-/// the app's navigator, so a page needs nothing of its own. The toasts
-/// stand at the foot, centred, at most 560 px wide, inset by the gutter and
-/// lifted over the keyboard and over any bar along the foot that ui_core's
-/// `RawToasterKeepClear` marks (Minimal's navigation bar and scaffold
-/// footer are marked). The behaviour is ui_core's
-/// ([RawToaster]); Minimal paints each toast as a [MinimalSnackBar].
+/// The place where [showMinimalSnackBar] shows its messages. A `MinimalHost`
+/// and a `MinimalApp` have it already.
 ///
 /// ```dart
 /// MinimalToaster(child: app)
 /// ```
 class MinimalToaster extends StatefulWidget {
-  /// A toaster over [child].
+  /// Shows messages over [child].
   const MinimalToaster({super.key, required this.child});
 
   /// The app.
@@ -226,22 +208,14 @@ class _MinimalToasterState extends State<MinimalToaster> {
   }
 }
 
-/// The toast's card on its own — what [showMinimalSnackBar] floats above the
-/// page, as a plain widget: the surface on a hairline with the menu shadow,
-/// an optional 16 px glyph, the message in 13 px text and, with
-/// [actionLabel], one action in the accent's colour. Compose it statically for
-/// a specimen or a screenshot; a page confirms through [showMinimalSnackBar].
-///
-/// [style] dresses one card, `components.snackBar` every one: fill,
-/// foreground (the message and glyph), edge or side, shape (else
-/// `shapes.medium`), padding and textStyle. The action keeps the accent's
-/// colour.
+/// The card of a short message, for a page that shows one all the time. Usually
+/// call [showMinimalSnackBar].
 ///
 /// ```dart
 /// MinimalSnackBar(Text('Habit archived'), icon: Icon(LucideIcons.archive), actionLabel: 'Undo', onAction: restore)
 /// ```
 class MinimalSnackBar extends StatelessWidget {
-  /// A toast saying [message].
+  /// A card that says [message].
   const MinimalSnackBar(
     this.message, {
     super.key,
@@ -251,22 +225,22 @@ class MinimalSnackBar extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The message.
   final Widget message;
 
-  /// A glyph before the message.
+  /// An icon before the message.
   final Widget? icon;
 
-  /// The one inline action's label (`Undo`), or null for none.
+  /// The label of the button; null for none.
   final String? actionLabel;
 
-  /// Its action's press.
+  /// Called when the button is pressed.
   final VoidCallback? onAction;
 
-  /// This card's style, over `components.snackBar`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.snackBar]. The button keeps the
+  /// accent colour.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override

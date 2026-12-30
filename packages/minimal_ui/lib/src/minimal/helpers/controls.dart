@@ -5,41 +5,35 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// Geometry the small controls share — the filter pill, the tabs' counts,
-/// the segmented track — named once so a chip, a tab strip and a property
-/// pill cannot drift apart. Not exported: pages never need it.
+/// Sizes that small controls share: chips, tabs and segments.
 abstract final class MinimalControlMetrics {
-  /// A pill's side padding, and its tighter start before a glyph.
+  /// The side padding of a pill.
   static const double pillPad = 9;
 
-  /// A pill's tighter start padding before a glyph.
+  /// The padding before the icon of a pill.
   static const double pillPadGlyph = 8;
 
-  /// A pill's label size: the sm button's, a half step under
-  /// [MinimalThemeData.control].
+  /// The font size of a pill's label.
   static const double pillLabel = 12.5;
 
-  /// The size of a mono count beside a label (a chip's, a tab's).
+  /// The font size of a number beside a label.
   static const double countFigure = 11;
 
-  /// The gap between a label and its count.
+  /// The gap between a label and its number.
   static const double countGap = 6;
 
-  /// A segmented track's inset around its thumb, and a segment's side
-  /// padding around its label.
+  /// The gap between a segmented control's frame and its thumb.
   static const double segmentInset = 2;
 
-  /// A segment's side padding around its label.
+  /// The side padding of a segment.
   static const double segmentPad = 10;
 
-  /// The steady width of a stepper's value slot, in ems of its figure: space
-  /// for three figures and a short unit (`20 pages`, `10 min`), so steppers
-  /// stacked in a form share one footprint, with a unit or without.
+  /// The width of a stepper's value, in em, so that steppers below each other
+  /// line up.
   static const double stepperValueEm = 4.5;
 }
 
-/// Where an arrow key walks a strip of views (a segmented track, a tab
-/// strip): one step each way, or to either end.
+/// Where a key moves in a row of tabs or segments.
 enum MinimalSeek {
   /// One step right.
   right,
@@ -54,16 +48,16 @@ enum MinimalSeek {
   last,
 }
 
-/// The keyboard walk of a strip of views, as an intent.
+/// A key that moves in a row of tabs or segments.
 class MinimalSeekIntent extends Intent {
-  /// An intent to move by [seek].
+  /// Moves by [seek].
   const MinimalSeekIntent(this.seek);
 
-  /// Which way, and how far.
+  /// Where it moves.
   final MinimalSeek seek;
 }
 
-/// The arrow, Home and End keys every strip of views binds.
+/// The arrow keys, Home and End for a row of tabs or segments.
 const Map<ShortcutActivator, Intent> minimalSeekShortcuts =
     <ShortcutActivator, Intent>{
       SingleActivator(LogicalKeyboardKey.arrowRight): MinimalSeekIntent(
@@ -80,8 +74,8 @@ const Map<ShortcutActivator, Intent> minimalSeekShortcuts =
       ),
     };
 
-/// The index [seek] lands on from [index] in a strip whose last view is
-/// [last]; the arrows follow the reading direction.
+/// The index that [seek] reaches from [index], at most [last]. In a
+/// right-to-left language the arrow keys are reversed.
 int minimalSeekIndex(
   MinimalSeek seek, {
   required int index,
@@ -97,32 +91,24 @@ int minimalSeekIndex(
   };
 }
 
-/// The least a tap reaches on a control at [context], by what reaches it:
-/// the minimum tap targets [MinimalTheme] declares ([MinimalLayout.tapTargets]), 40 for
-/// a finger and 24 for a pointer. A row or a strip that is its own tap
-/// target stands at least this tall; a compact surface stands in the same
-/// target with more space round it, so density never moves it.
+/// The minimum height of a tap target at [context]: 40 for a finger, 24 for a
+/// pointer.
 double minimalTapTargetHeight(BuildContext context) =>
     RawTapTargets.of(context).sizeOn().height;
 
-/// A control's [height] at the reader's text size: every control grows by the
-/// body line, so a field, a select and a button side by side stay one height
-/// and tall scripts (Arabic's tails) stay clear of their edges. [height]
-/// itself at 100% and below.
+/// [height] for the reader's text size, so controls beside each other stay
+/// equally tall.
 double minimalGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(context, height, context.minimalTheme.body);
 
-/// The mono count style beside a label: [MinimalThemeData.mono] at
-/// [MinimalControlMetrics.countFigure].
+/// The style of a number beside a label.
 extension MinimalCountFigure on MinimalThemeData {
-  /// The mono typeface at a count's size.
+  /// [MinimalThemeData.mono] in the size of a number beside a label.
   TextStyle get countFigure =>
       mono.copyWith(fontSize: MinimalControlMetrics.countFigure);
 }
 
-/// A clip as large as its box and a focus ring's reach round it (its gap and
-/// its stroke): what cuts a scrolled run of controls without cutting the
-/// ring of the one at its edge.
+/// Clips to a box and the focus ring around it.
 class MinimalFocusRingClipper extends CustomClipper<Rect> {
   /// The clip.
   const MinimalFocusRingClipper();

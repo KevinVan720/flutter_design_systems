@@ -17,19 +17,19 @@ A slider sets a value by moving a handle along a track.
 - `Widget? label`: Names the volume control.
 - `required double value`: Current volume on the track.
 - `ValueChanged<double>? onChanged`: Receives the new volume.
-- `ValueChanged<double>? onChangeEnd`: The value when a drag or a key press settles.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a change is finished: after a drag, a press or a key.
 - `double min = 0`: The least value the thumb reaches (0 by default).
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
-- `String? valueLabel`: The current value's figure (`10`, `70%`), printed in mono, `unit` after it.
+- `String? valueLabel`: The text of the current value, ignored with a `format`.
 - `String Function(double)? format`: How each figure prints ((v) => '${(v * 100).round()}%'), on the line and to a screen reader. Figures and symbols only.
 - `String? unit`: The word after the figure ("pages", "min"), announced with every value.
-- `Widget? leadingIcon`: Glyphs at the track's ends (a quiet speaker, a loud one).
-- `Widget? trailingIcon`: A glyph after the track.
-- `bool showLabel = true`: Whether the label prints over the track.
+- `Widget? leadingIcon`: An icon before the track.
+- `Widget? trailingIcon`: An icon after the track.
+- `bool showLabel = true`: Whether the label and the value are shown above it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `MouseCursor? mouseCursor`: The cursor over the track and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume
 

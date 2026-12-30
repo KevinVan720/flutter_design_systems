@@ -13,47 +13,17 @@ import 'states.dart';
 import 'top_bar.dart';
 import 'route_chrome.dart';
 
-/// Root of every Minimal screen: the background, the safe areas, a scrolling
-/// body by default, and chrome the route derives ([MinimalRouteChrome]).
+/// A page: a [topBar], a [body] that scrolls, and a [footer] or something
+/// [floating]. It keeps clear of the notch, the keyboard and the app's
+/// navigation.
 ///
-/// Top contract: the page authors its [topBar] — a [MinimalAppBar], whose
-/// register the route decides — or has none. A pushed page or a sheet page
-/// that authors none still gets a bare [MinimalAppBar], because its way out
-/// is the route's, never the page's. The bar is docked in the layout over
-/// its own permanent hairline; content scrolls below it, never under it.
-///
-/// Bottom contract: screen-edge chrome occupies the bottom only through this
-/// widget's slots. In scroll mode the body reserves the occluded height (the
-/// safe-area inset, the shell's bar, or a floating control's allowance) in
-/// its scroll padding; with `scroll: false` that allowance is published to
-/// the body as MediaQuery bottom padding, so an inner scrollable reserves
-/// it itself. A [footer] is docked on the background over a hairline and insets
-/// by the true device safe area. On a nav root the shell's bar stands at a
-/// phone's foot: the [footer] docks above it and a [floating] control floats
-/// above it, so a form that is itself a place (an "Add" tab) keeps its Save
-/// in the footer as the same form pushed does.
-///
-/// In a sheet the screen is as tall as its content (up to the card's cap):
-/// the card, not the screen, is the surface.
-///
-/// From the compact width up (a rail or a sidebar beside the page, a
-/// pointer at hand), a [footer] follows the page's content: it stands under
-/// the body's last line in the page's column, over its own hairline, so
-/// Save stays by the fields it saves rather than a window's height under
-/// them; once the content is taller than the pane, it docks at the pane's
-/// foot and the content scrolls above it. On a phone it docks as above.
-///
-/// On a wide window [maxWidth] holds the page to a measure in the middle
-/// of its pane: the body, the [topBar]'s title and actions and the
-/// [footer]'s content stand in one column, so an action never sits a
-/// window's width from what it acts on, and a toast, centred on the pane,
-/// stands on that column. [MinimalLayout.contentWidth] is Minimal's measure.
+/// On a wide window, give it a [maxWidth] such as [MinimalLayout.contentWidth].
 ///
 /// ```dart
 /// MinimalScaffold(topBar: MinimalAppBar(title: 'Today', subtitle: 'Fri 28 Aug'), padding: EdgeInsets.zero, body: Column(children: rows))
 /// ```
 class MinimalScaffold extends StatelessWidget {
-  /// A page around [body].
+  /// A page with [body].
   const MinimalScaffold({
     super.key,
     required this.body,
@@ -69,42 +39,34 @@ class MinimalScaffold extends StatelessWidget {
          'footer and floating both claim the bottom edge — pick one',
        );
 
-  /// The page's content.
+  /// What it holds.
   final Widget body;
 
-  /// The widest the page's column grows, its padding included: the body,
-  /// the [topBar]'s title and actions and the [footer]'s content stand in
-  /// it, centred in the pane; the bar's and the footer's hairlines still
-  /// span the page. Null spans the page's whole width.
+  /// The most the width of its content can be, with the padding; the content
+  /// then stands in the middle. Null uses the whole width.
   final double? maxWidth;
 
-  /// Usually a [MinimalAppBar]. Unset, a root has no bar and a pushed or
-  /// sheet page gets the bare derived one.
+  /// The bar at the top, usually a [MinimalAppBar]. When null, a first page has
+  /// none and any other page gets one with only its back or close button.
   final Widget? topBar;
 
-  /// Docked above the bottom edge on a phone (a sticky action, a
-  /// [MinimalActionBar]); from the compact width up it follows the content
-  /// and docks only when the content fills the pane. Gets the gutter and
-  /// the footer's own hairline.
+  /// Something at the bottom, such as a [MinimalActionBar]: at the edge of a
+  /// phone, below the content on a wider window. Not together with [floating].
   final Widget? footer;
 
-  /// A control floating over the body's bottom-trailing corner, the gutter
-  /// in from the edge and [MinimalChromeMetrics.floatingGap] above the safe
-  /// area (on a nav root, above the shell's bar). Content scrolls beneath it;
-  /// the body reserves
-  /// [MinimalChromeMetrics.floatingAllowance] for it.
+  /// Something over the content in the bottom corner, such as a button. The
+  /// content can scroll past it.
   final Widget? floating;
 
-  /// Wrap the body in a scroll view with [padding].
+  /// Whether [body] scrolls. Set it to false for one that scrolls by itself.
   final bool scroll;
 
-  /// The body padding in scroll mode; [MinimalInsets.screen] by default. A
-  /// list whose rows run edge to edge passes `EdgeInsets.zero`.
+  /// The padding of a [body] that scrolls; [MinimalInsets.screen] when null, or
+  /// a sheet's own. Pass `EdgeInsets.zero` for a list from edge to edge.
   final EdgeInsetsGeometry? padding;
 
-  /// The body owns the top edge and runs behind the status bar (a hero, a
-  /// canvas). A bar over it docks under the status bar as usual, and the
-  /// body reads the occluded height as MediaQuery top padding.
+  /// Whether [body] reaches behind the status bar and the [topBar], as for a
+  /// picture.
   final bool fullBleed;
 
   @override
@@ -389,11 +351,8 @@ class MinimalScaffold extends StatelessWidget {
   }
 }
 
-/// What Material's Scaffold gave a Minimal page: the background under it, the
-/// page laid out above an open keyboard (which the page then reads as no
-/// inset), a tap on the status bar on iOS and macOS scrolling the page's
-/// primary scroll view to its top (ui_core's [RawStatusBarScrollToTop]), and
-/// a [ScrollNotificationObserver] for what reads its scrolling.
+/// The page above its background: it stays clear of the keyboard, and a tap on
+/// the status bar scrolls it to the top.
 class _PageFrame extends StatelessWidget {
   const _PageFrame({required this.color, required this.child});
 
@@ -420,9 +379,7 @@ class _PageFrame extends StatelessWidget {
   );
 }
 
-/// A screen standing in a sheet card: the header, the body and the footer
-/// stacked as tall as they are, the body scrolling once the card reaches
-/// its cap. The card is the surface, so the screen paints no background.
+/// A page in a sheet, as tall as its content.
 class _SheetScreen extends StatelessWidget {
   const _SheetScreen({
     required this.bar,

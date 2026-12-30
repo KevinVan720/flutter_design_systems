@@ -3,29 +3,14 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The arrival and departure of a row or a block inside a Column or a list:
-/// its extent grows from nothing while it fades in, and on the way out it
-/// fades while its neighbours close over it — [MinimalMotion.base] (120 ms)
-/// on [MinimalMotion.curve], no bounce, no scale.
-///
-/// A list that swaps its children in one frame makes the reader re-find
-/// their place; the extent has to MOVE. The leaving child is kept for the
-/// length of the collapse (silent and untappable), then replaced by a
-/// zero-extent box — not laid out, not hit-tested, costing nothing while it
-/// is away. That is the difference between this and an Opacity: an
-/// invisible row that still eats taps is a bug the page cannot see. The
-/// child keeps its element (and its state) through a reversal mid-move,
-/// and it is clipped only while it moves, so a settled child's focus ring
-/// still paints outside its edge. Under Reduce Motion (Android's, iOS's or
-/// the web's) it switches at once. Inside a
-/// [MinimalListSection] it is a row like any other: the group draws no rule for
-/// it while it is folded away.
+/// Shows or hides [child] with a short animation, for a row in a column or a
+/// list. A hidden child takes no room, and its state is gone.
 ///
 /// ```dart
 /// MinimalReveal(visible: showNote, child: MinimalListTile(title: Text('Note')))
 /// ```
 class MinimalReveal extends StatefulWidget {
-  /// Shows [child] while [visible], growing in and folding away.
+  /// Shows [child] while [visible] is true.
   const MinimalReveal({
     super.key,
     required this.visible,
@@ -33,14 +18,14 @@ class MinimalReveal extends StatefulWidget {
     this.axis = Axis.vertical,
   });
 
-  /// Whether the child is shown.
+  /// Whether [child] shows.
   final bool visible;
 
-  /// What it shows.
+  /// What it shows or hides.
   final Widget child;
 
-  /// Which extent collapses: vertical anchors the child to the top (a row in
-  /// a column), horizontal to the leading edge (a tag in a row).
+  /// The direction it opens in: down for a row in a column, sideways for
+  /// something in a row.
   final Axis axis;
 
   @override
@@ -150,9 +135,7 @@ class _MinimalRevealState extends State<MinimalReveal>
   }
 }
 
-/// [child] at the width its parent gives (a stretching column's full
-/// width), anchored to the top start, as tall as [factor] of its own
-/// height.
+/// [child] with its full width and [factor] of its height.
 class _Unfold extends SingleChildRenderObjectWidget {
   const _Unfold({required this.factor, super.child});
 
@@ -187,7 +170,8 @@ class _RenderUnfold extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  /// The parent's width constraints as given; any height up to its own.
+  /// The constraints of the child: the width as given, and any height up to the
+  /// limit.
   BoxConstraints _inner(BoxConstraints c) => BoxConstraints(
     minWidth: c.minWidth,
     maxWidth: c.maxWidth,

@@ -5,8 +5,7 @@ import 'package:flutter/widgets.dart';
 const String _cut = 'Lucide300';
 const String _package = 'lucide_icons_flutter';
 
-/// Each glyph of lucide's own face on its 300 cut, by code point. Every
-/// entry is const, so a release build can still tree-shake icon fonts.
+/// Each Lucide icon with thinner lines (weight 300), by its code point.
 const Map<int, IconData> minimalLucideCut = <int, IconData>{
   0xe038: IconData(0xe038, fontFamily: _cut, fontPackage: _package),
   0xe039: IconData(0xe039, fontFamily: _cut, fontPackage: _package),
@@ -1758,8 +1757,8 @@ const Map<int, IconData> minimalLucideCut = <int, IconData>{
   0xe71d: IconData(0xe71d, fontFamily: _cut, fontPackage: _package),
 };
 
-/// [minimalLucideCut], each glyph mirrored in a right-to-left direction
-/// (lucide's `…Dir` glyphs).
+/// [minimalLucideCut] for the icons that turn around in a right-to-left
+/// language.
 const Map<int, IconData> minimalLucideCutMirrored = <int, IconData>{
   0xe038: IconData(
     0xe038,

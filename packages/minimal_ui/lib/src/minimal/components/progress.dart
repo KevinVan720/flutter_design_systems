@@ -1,4 +1,4 @@
-/// A slim progress bar: determinate, or sweeping while the total is unknown.
+/// A bar for progress.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,18 +10,14 @@ import '../helpers/styled.dart';
 import '../theme.dart';
 import 'tag.dart';
 
-/// A quantity in flight — an upload, a goal, a quota — as a 4 px hairline
-/// of fill on a quiet track, clamped to 0..1. A new [value] eases to its
-/// width in [MinimalMotion.base], and jumps there when the platform asks for
-/// reduced motion. A null [value] is work whose total is unknown: a third
-/// of the fill sweeps along the track, and stands still at its start under
-/// reduced motion.
+/// A bar that shows how much of something is done, such as an upload. Without a
+/// [value] it moves, to show that something is running.
 ///
 /// ```dart
 /// MinimalLinearProgressIndicator(value: 0.62, semanticLabel: 'Upload')
 /// ```
 class MinimalLinearProgressIndicator extends StatefulWidget {
-  /// A bar showing progress.
+  /// A bar that shows [value].
   const MinimalLinearProgressIndicator({
     super.key,
     this.value,
@@ -31,31 +27,29 @@ class MinimalLinearProgressIndicator extends StatefulWidget {
     this.style,
   }) : assert(height == null || height > 0, 'a bar has a height');
 
-  /// The fraction done, clamped to 0..1; null while the total is unknown.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What a screen reader announces before the percentage ('Upload').
+  /// The name for a screen reader, such as "Upload".
   final String semanticLabel;
 
-  /// The fill's colour: the accent for a quantity in flight, success for a
-  /// goal met, warn or danger for a quota running out.
+  /// What it means, which gives it its colour.
   final MinimalTone tone;
 
-  /// Its track's height; null takes the style's, else [thickness].
+  /// Its height; null uses the style's size, or [thickness].
   final double? height;
 
-  /// The bar's style, over `components.progress`: `fill` is the track (the
-  /// hairline's grey unless given), `foreground` the fill (the tone's unless
-  /// given), `shape`, `borderRadius` and `corners` the capsule both clip
-  /// to, `side` (or `edge`) a ring round the track, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` the track's height (and its width,
-  /// where finite).
+  /// Its style, over [MinimalComponentThemes.progress]. `backgroundColor` is
+  /// the whole bar, `foregroundColor` what is done of it.
+  ///
+  /// Doesn't use `padding`, `textStyle`, `iconSize`, `depth`, `shadows`,
+  /// `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The bar's default thickness.
+  /// Its height when none is given.
   static const double thickness = 4;
 
-  /// How long the unknown total's fill takes to sweep across once.
+  /// How long it takes to move across once when there is no [value].
   static const Duration sweep = Duration(milliseconds: 1600);
 
   @override
@@ -90,9 +84,7 @@ class _MinimalLinearProgressIndicatorState
     duration: MinimalLinearProgressIndicator.sweep,
   );
 
-  /// Sweeps only while the total is unknown and motion is on. Run from
-  /// build: iOS's Reduce Motion arrives as a build, not as a change of
-  /// dependencies.
+  /// Moves only when there is no value and motion isn't reduced.
   void _run() {
     if (widget.value != null || context.minimalStill) {
       if (_sweep.isAnimating || _sweep.value != 0) {
@@ -195,8 +187,7 @@ class _MinimalLinearProgressIndicatorState
   }
 }
 
-/// The sweep: the track in [shape], and the fill from [from] to [to]
-/// (fractions of the length, from the start edge) in the same shape.
+/// Draws the bar, filled between [from] and [to] of its length.
 class _SweepPainter extends CustomPainter {
   _SweepPainter({
     required this.from,

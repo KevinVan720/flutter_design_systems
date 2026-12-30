@@ -22,13 +22,13 @@ A timeline lists events in the order they happened.
 
 - `required DateTime at`: When it happened.
 - `required String text`: What happened.
-- `String? figure`: A figure the event set, printed after `text` in the mono typeface with tabular figures: the `25 Sep` of `set it due 25 Sep`.
-- `String? actor`: Who did it, printed first at medium weight: `Ana marked done`.
-- `String? detail`: A quiet tail after the event: `note added`.
-- `MinimalTone? tone`: A status dot before the event.
-- `Widget? mark`: A mark of your own before the event, such as a `MinimalStatusIcon.work`; a screen reader hears it with the entry.
-- `String? stamp`: The printed time; null prints `MinimalFormat.stamp` of `at`.
-- `VoidCallback? onPressed`: Opens the entry; null leaves it a plain row.
+- `String? figure`: A number, a date or an id after `text`, in Geist Mono: the `25 Sep` of `set it due 25 Sep`.
+- `String? actor`: Who did it, shown first: `Ana marked done`.
+- `String? detail`: A note at the end, such as `note added`.
+- `MinimalTone? tone`: The colour of a dot before the text; null for none.
+- `Widget? mark`: Something of your own before the text, such as a `MinimalStatusIcon.work`.
+- `String? stamp`: The time as text; `MinimalFormat.stamp` of `at` when null.
+- `VoidCallback? onPressed`: Called when pressed; null for an entry that can't be pressed.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

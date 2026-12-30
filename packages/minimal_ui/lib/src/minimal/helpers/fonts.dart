@@ -3,14 +3,12 @@
 // and the tests, not for an app.
 library;
 
-/// The package that bundles Minimal's typefaces and its sign-in marks, or null
-/// when the app does. Every Minimal text style passes it as
-/// `TextStyle.package`, and a sign-in mark looks under its assets.
+/// The package that has Minimal's fonts and sign-in logos; null when your app
+/// has them.
 // ignore: unnecessary_nullable_for_final_variable_declarations, null where an app bundles the fonts itself.
 const String? minimalFontPackage = 'minimal_ui';
 
-/// [family] under the name Flutter registers it by: `Geist` when the app
-/// bundles it, `packages/minimal_ui/Geist` from the package.
+/// The name under which Flutter knows the font [family].
 String minimalFontFamily(String family) => minimalFontPackage == null
     ? family
     : 'packages/$minimalFontPackage/$family';

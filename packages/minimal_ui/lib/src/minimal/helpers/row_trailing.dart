@@ -5,17 +5,13 @@ import 'slots.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks a list row's trailing slot. A menu key drawn there
-/// (`MinimalMenu.button`'s square) stands ghost: its glyph alone at rest, in
-/// the row's quiet text colour, as the row's meta and chevron are; its press and
-/// hover overlay and its focus ring keep the square's shape. The row's own
-/// hairlines already frame it, so a square round every row's key would draw
-/// a column of boxes down the list. Not exported.
+/// Marks what stands at the end of a list row. A menu button there has no
+/// border. Not exported.
 class MinimalRowTrailing extends InheritedWidget {
-  /// Marks [child] as a list row's trailing part.
+  /// Marks [child] as the end of a list row.
   const MinimalRowTrailing({super.key, required super.child});
 
-  /// Whether [context] stands in a list row's trailing slot.
+  /// Whether [context] is at the end of a list row.
   static bool inRow(BuildContext context) =>
       context.getInheritedWidgetOfExactType<MinimalRowTrailing>() != null;
 
@@ -23,14 +19,10 @@ class MinimalRowTrailing extends InheritedWidget {
   bool updateShouldNotify(MinimalRowTrailing oldWidget) => false;
 }
 
-/// A list row's title and its trailing part on one line: the trailing part
-/// at its own width up to [endShare] of the line, on the end keyline, the
-/// title taking the rest. A trailing part wider than its share (a long tag)
-/// is held to it and ellipsizes, as Material's ListTile holds its trailing
-/// to the tile, so the title keeps at least a third of the line. Unlike a LayoutBuilder it
-/// answers intrinsic sizes. Not exported.
+/// The title of a list row and what stands at its end, which gets at most
+/// [endShare] of the width. Not exported.
 class MinimalRowLine extends MultiChildRenderObjectWidget {
-  /// [title] then [end], [gap] apart.
+  /// [title], then [end].
   MinimalRowLine({
     super.key,
     required Widget title,
@@ -39,10 +31,10 @@ class MinimalRowLine extends MultiChildRenderObjectWidget {
     this.endShare = 2 / 3,
   }) : super(children: [title, end]);
 
-  /// The space between the title and the trailing part.
+  /// The gap between them.
   final double gap;
 
-  /// The most of the line the trailing part takes.
+  /// The largest share of the width for the end.
   final double endShare;
 
   @override
@@ -104,7 +96,7 @@ class _RenderRowLine extends RenderBox
     }
   }
 
-  /// The most the trailing part takes of a line [width] wide.
+  /// The largest width for the end in a row of [width].
   double _endMax(double width) =>
       width.isFinite ? math.max(0, (width - _gap) * _endShare) : width;
 
@@ -205,22 +197,20 @@ class _RenderRowLine extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Marks a list row's leading slot with the row's [title], so a mark there
-/// that only repeats it (an avatar of the title's own name) stays out of the
-/// row's spoken name: a screen reader hears "Piranesi", not "Piranesi,
-/// Piranesi". Not exported.
+/// Tells what stands at the start of a list row the row's [title], so that a
+/// screen reader doesn't read the same name twice. Not exported.
 class MinimalRowLeading extends InheritedWidget {
-  /// Marks [child] as the leading part of a row titled [title].
+  /// Marks [child] as the start of a row titled [title].
   const MinimalRowLeading({
     super.key,
     required this.title,
     required super.child,
   });
 
-  /// The row's title.
+  /// The title of the row.
   final Widget title;
 
-  /// Whether [name] only repeats the title of the row [context] leads.
+  /// Whether [name] is the title of the row around [context].
   static bool repeatsTitle(BuildContext context, String name) {
     final title = minimalSlotText(
       context.getInheritedWidgetOfExactType<MinimalRowLeading>()?.title,

@@ -16,9 +16,9 @@ A split button joins an action with a menu of its variants.
 - `String label`: Name of the primary action.
 - `required VoidCallback? onPressed`: Saves the current draft.
 - `required List<MinimalMenuItem> actions`: Supplies the alternate save action.
-- `MinimalButtonVariant variant = MinimalButtonVariant.primary`: The register, as a `MinimalButton`'s.
-- `MinimalButtonSize size = MinimalButtonSize.medium`: The height, as a `MinimalButton`'s.
-- `Widget? icon`: A glyph before the main action's words.
+- `MinimalButtonVariant variant = MinimalButtonVariant.primary`: The variant, as `MinimalButton.variant`.
+- `MinimalButtonSize size = MinimalButtonSize.medium`: The size, as `MinimalButton.size`.
+- `Widget? icon`: An icon before the label.
 - `String? menuLabel`: Names the control that opens the alternate action.
 
 ## Its pieces
@@ -29,14 +29,14 @@ A split button joins an action with a menu of its variants.
 
 `MinimalMenuItem(label, …)`
 
-- `String label`: What it says: the text drawn, heard and found by a letter key.
-- `Widget? labelWidget`: A widget drawn in `label`'s place (as Flutter's `DropdownMenuEntry.labelWidget`), in the item's type and colour; `label` stays what a screen reader hears and a letter key finds.
-- `VoidCallback? onPressed`: What the item performs once the menu has closed; null disables it.
-- `Widget? icon`: A glyph before the label.
-- `bool selected = false`: The current choice of a menu that picks one: its text in the full text colour at medium weight and a check at the end, the other items muted.
-- `bool isDestructiveAction = false`: The destructive register: the label and glyph in the destructive colour.
-- `bool startsGroup = false`: Draw a hairline above this item, opening a new group.
-- `MenuSerializableShortcut? shortcut`: The keys that perform it elsewhere, printed as key caps at the end in the platform's order and the reader's words (`⌘ D` on a Mac, `Ctrl D` elsewhere; ui_core's `rawShortcutKeys`): a hint, not a binding.
+- `String label`: The label.
+- `Widget? labelWidget`: Something to show in place of `label`, which a screen reader still reads.
+- `VoidCallback? onPressed`: Called when it is chosen, after the menu has closed; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool selected = false`: Whether it is the chosen one, in a menu to choose from.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `bool startsGroup = false`: Whether it starts a new group, with a line above it.
+- `MenuSerializableShortcut? shortcut`: Its shortcut, shown at the end.
 
 ## Choose how to save
 

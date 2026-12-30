@@ -19,37 +19,17 @@ import '../theme.dart';
 import 'icon_button.dart';
 import 'route_chrome.dart';
 
-/// The page's header band: 52 px on the background over a 1 px hairline, its
-/// appearance follows the route ([MinimalRouteChrome]). [title] names the
-/// page and [subtitle] appears beside it in monospace.
+/// The bar at the top of a page, with its title and [actions]. It has a back
+/// button by itself, or a close button in a sheet.
 ///
-/// On a nav root the [title] leads at 17 px semibold with its meta beside
-/// it (`Today  Fri 28 Aug`). On a pushed page the route's back button leads
-/// and the band turns compact: the [parent] crumb, a slash, then the title
-/// in the text colour and its meta (`‹  Habits / Morning run  HAB-4`); a page that
-/// prints its own heading in the body leaves the title out
-/// (`‹  Habits / HAB-4`). In a sheet the band is the card's header:
-/// [subtitle] as the context pill, the title beside it, and the close at
-/// the far end. [actions] stand at the trailing edge — [MinimalIconButton]s,
-/// which wear the bordered 32 px square here, with at most one `solid` for
-/// the primary act.
-///
-/// [titleTrailing] stands a control beside a root's title, where its meta
-/// would print (`Orders  Today ▾`: a [MinimalMenu.button] range or scope
-/// menu); the compact and sheet registers ignore it.
-///
-/// On a [MinimalScaffold] with a `maxWidth` the title and actions stand in
-/// the page's measure, over the body's column, and the hairline spans the page.
-///
-/// `large` pins the root register on or off; null (the default) derives it.
-/// Leave [leading] unset so the route's exit appears; never author a back or
-/// close control.
+/// On a first page the title is large. On any other page it is small and comes
+/// after the [parent].
 ///
 /// ```dart
 /// MinimalAppBar(title: 'Today', subtitle: 'Fri 28 Aug', actions: [MinimalIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search), MinimalIconButton(Icon(LucideIcons.plus), semanticLabel: 'New habit', variant: MinimalIconButtonVariant.primary, onPressed: add)])
 /// ```
 class MinimalAppBar extends StatelessWidget {
-  /// A page's top bar.
+  /// A bar titled [title].
   const MinimalAppBar({
     super.key,
     this.title,
@@ -62,46 +42,38 @@ class MinimalAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's own name.
+  /// The title.
   final String? title;
 
-  /// One secondary line: the root's mono meta (a date, a count), a pushed
-  /// page's id beside its title, or the sheet's context pill.
+  /// A second text, such as a date or an id.
   final String? subtitle;
 
-  /// Where a pushed page was reached from (`Habits`), printed as the
-  /// breadcrumb before the title in the compact register. A root, which
-  /// was reached from nowhere, ignores it.
+  /// The page this one was opened from, shown before the title. A first page
+  /// and a sheet don't show it.
   final String? parent;
 
-  /// What stands before the title: a back button.
+  /// What stands before the title, in place of the back or close button.
+  /// Usually leave it null.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// The root register (leading title plus meta) pinned on or off; null
-  /// derives it from the route.
+  /// Whether the title is large; when null, on a first page only.
   final bool? large;
 
-  /// A control beside the root title (a range or scope menu), before the
-  /// meta; ignored by the compact and sheet registers.
+  /// Something after a large title, such as a menu button.
   final Widget? titleTrailing;
 
-  /// The band's style, over `components.appBar`: `fill` is the band
-  /// (the background unless given), `side` (or `edge`) its bottom rule,
-  /// `shape`, `borderRadius` and `corners` outline it (the rule then runs
-  /// round it), `depth` and `shadows` lift it, `padding` is its space at the
-  /// sides, `minimumSize`, `maximumSize` and `fixedSize` hold its 52 px
-  /// height, and `foreground` and `textStyle` set the title's colour and text style
-  /// (the crumb and the meta keep their quiet colours). In a sheet the band is
-  /// the sheet's header, and the style doesn't apply there.
+  /// Its style, over [MinimalComponentThemes.appBar]. `foregroundColor` and
+  /// `textStyle` are the title's, `side` the line below. A sheet doesn't use
+  /// it.
+  ///
+  /// Doesn't use `iconSize`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The route's exit control: the bordered back button on a pushed page,
-  /// the bare close on a sheet, nothing on a root. It pops the route, as
-  /// Material's `BackButton` does. A page authors no back or close control
-  /// of its own — this is it.
+  /// The button that leaves the page around [context]: back, or close in a
+  /// sheet. Null on a first page. A [MinimalAppBar] adds it by itself.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     void onPressed() => Navigator.of(context).maybePop();
     return switch (MinimalRouteChrome.of(context)) {
@@ -252,14 +224,11 @@ class MinimalAppBar extends StatelessWidget {
   }
 }
 
-/// [own] with a bar style's type merged over it and its `foreground` (else
-/// [own]'s colour).
+/// The text style of the title.
 TextStyle _barWords(RawStyleOf so, TextStyle own, Color ink) =>
     so.text(own, so.foregroundColor ?? own.color ?? ink);
 
-/// The root register's title: 17 px semibold, the mono meta on its
-/// baseline. The title is primary: it takes the width it needs before the
-/// meta gets any, and the meta is what yields to an ellipsis.
+/// The title of a first page.
 class _RootTitle extends StatelessWidget {
   const _RootTitle({
     required this.title,
@@ -341,14 +310,7 @@ class _RootTitle extends StatelessWidget {
   }
 }
 
-/// The compact register — a pushed page's, or a root pinned `large: false`:
-/// the [parent] crumb in the quiet text colour and a slash, the page's own title in
-/// the text colour, and its mono meta. One line that ellipsizes at its end, so the
-/// crumb and the title read first. Where bidi could reorder them (a right to
-/// left page, or a piece in a right to left script) each piece is isolated,
-/// so the pieces stand in the page's reading order whatever their script:
-/// right to left, the crumb leads at the right even in English. A left to
-/// right page of left to right words keeps its plain text (`Find  /  Bugs`).
+/// The title of any other page: [parent], [title] and [meta] on one line.
 class _CompactTitle extends StatelessWidget {
   const _CompactTitle({
     required this.parent,
@@ -362,8 +324,7 @@ class _CompactTitle extends StatelessWidget {
   final String? meta;
   final RawStyleOf so;
 
-  /// A letter of a right to left script (Hebrew, Arabic, Syriac, Thaana,
-  /// N'Ko and their presentation forms).
+  /// A letter of a script that is written from right to left.
   static final RegExp _rtlScript = RegExp(
     '[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]',
   );
