@@ -894,11 +894,9 @@ class FrostedGlass extends StatelessWidget {
   /// runs off it, and shows no edge there. Defaults to 0.
   final double extendBelow;
 
-  /// Whether, on glass ([FrostedOnGlass]), it is raised a step on it
-  /// ([FrostedMerge.merge]) or stands as on the page, blurring what is behind
-  /// it itself ([FrostedMerge.separate]). Null takes the nearest
-  /// [FrostedMergeScope]'s, else the theme's for [FrostedGlass]
-  /// ([FrostedThemeData.merges]).
+  /// Whether it becomes lighter on other glass ([FrostedMerge.merge]) or blurs
+  /// what is behind it by itself ([FrostedMerge.separate]). Null uses the
+  /// nearest [FrostedMergeScope], or else [FrostedThemeData.merges].
   final FrostedMerge? merge;
 
   /// The corners.
