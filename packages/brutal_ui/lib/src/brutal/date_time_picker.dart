@@ -293,7 +293,6 @@ Widget _field(
               child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: BrutalSpacing.small,
-                  vertical: BrutalSpacing.tight,
                 ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -429,9 +428,14 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final c = theme.colors;
   final on = segment.states.contains(WidgetState.focused);
   final enabled = !segment.states.contains(WidgetState.disabled);
-  final touch = RawTapTargets.of(context).touch;
   return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: touch.height),
+    constraints: BoxConstraints(
+      // A finger's floor, as far as the field lets.
+      minHeight: math.min(
+        RawTapTargets.of(context).sizeOn().height,
+        theme.controlHeight - 2 * theme.borderWidth,
+      ),
+    ),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,
