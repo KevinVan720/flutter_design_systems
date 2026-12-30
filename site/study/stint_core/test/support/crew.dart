@@ -284,6 +284,57 @@ void checkCrew({
     }
   });
 
+  testWidgets('each project and the way to all of them have their own sign', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: desktop, height: 1000);
+    // Not every edition's side names them.
+    final all = drawn(w.allProjects);
+    if (all.evaluate().isEmpty) return;
+    final picture = await pictured(tester);
+    final edge = tester.getRect(all.first);
+    final signs = <String, List<Color>>{};
+    for (final name in [
+      for (final project in projects) project.name.inLanguage(w.language),
+      w.allProjects,
+    ]) {
+      for (final row in drawn(name).evaluate()) {
+        final words = tester.getRect(find.byElementPredicate((e) => e == row));
+        // A name in the page, not in the side.
+        if ((words.left - edge.left).abs() > 2) continue;
+        signs[name] = colorsIn(
+          picture,
+          Rect.fromLTRB(
+            words.left - 36,
+            words.center.dy.roundToDouble() - 12,
+            words.left - 2,
+            words.center.dy.roundToDouble() + 12,
+          ),
+        );
+      }
+    }
+    var pairs = 0;
+    final same = <String>[];
+    for (final (at, one) in signs.entries.indexed) {
+      for (final other in signs.entries.skip(at + 1)) {
+        pairs++;
+        final apart = [
+          for (final (dot, color) in one.value.indexed)
+            if (other.value[dot] case final there
+                when (color.r - there.r).abs() +
+                        (color.g - there.g).abs() +
+                        (color.b - there.b).abs() >
+                    .2)
+              dot,
+        ];
+        if (apart.length < 8) same.add('${one.key} and ${other.key}');
+      }
+    }
+    // Nor has every side signs.
+    if (same.length == pairs) return;
+    expect(same, isEmpty, reason: 'One sign for $same');
+  });
+
   for (final language in ['ar', 'zh', 'es']) {
     testWidgets('nothing is said in English in $language', (tester) async {
       final own = StintWords(

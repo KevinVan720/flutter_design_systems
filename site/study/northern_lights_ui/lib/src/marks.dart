@@ -32,7 +32,7 @@ const _signs = {
   StudioSign.sheet: _sheet,
   StudioSign.today: AuroraIcons.home,
   StudioSign.tasks: _several,
-  StudioSign.projects: AuroraIcons.grid,
+  StudioSign.projects: AuroraIcons.folder,
   StudioSign.time: AuroraIcons.clock,
   StudioSign.chats: AuroraIcons.chat,
   StudioSign.settings: AuroraIcons.settings,

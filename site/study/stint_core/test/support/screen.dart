@@ -1,3 +1,4 @@
+import 'dart:typed_data' show ByteData;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart';
@@ -220,6 +221,38 @@ Finder drawn(String words) => find.byWidgetPredicate(
       widget.text.toPlainText().trim().toLowerCase() == words.toLowerCase(),
   description: 'the words "$words"',
 );
+
+/// What the window shows, four bytes a dot, and how many dots a line has.
+Future<(ByteData, int)> pictured(WidgetTester tester) async {
+  final view = tester.binding.renderViews.first, size = view.size;
+  final dots = await tester.runAsync(() async {
+    // The layer the frame just painted, as a golden file's matcher takes it.
+    // ignore: invalid_use_of_protected_member
+    final layer = view.debugLayer! as OffsetLayer;
+    final image = await layer.toImage(Offset.zero & size);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!;
+  });
+  return (dots!, size.width.toInt());
+}
+
+/// The colours in [box] of a picture, from its left to its right and down.
+List<Color> colorsIn((ByteData, int) picture, Rect box) {
+  final (dots, width) = picture;
+  return [
+    for (var y = box.top.round(); y < box.bottom.round(); y++)
+      for (var x = box.left.round(); x < box.right.round(); x++)
+        if ((y * width + x) * 4 case final at
+            when x >= 0 && x < width && at >= 0 && at < dots.lengthInBytes)
+          Color.fromARGB(
+            255,
+            dots.getUint8(at),
+            dots.getUint8(at + 1),
+            dots.getUint8(at + 2),
+          ),
+  ];
+}
 
 /// Nothing runs over on this page.
 void fits(WidgetTester tester, String page) {
