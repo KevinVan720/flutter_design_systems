@@ -88,6 +88,36 @@ void main() {
     );
   }
 
+  testWidgets("a select's arrow turns up while its list is open", (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      ComicSelect<String>(
+        labelText: 'Due',
+        options: const [
+          ComicSelectOption('today', 'Today'),
+          ComicSelectOption('later', 'Later'),
+        ],
+        value: 'today',
+        onChanged: (_) {},
+      ),
+    );
+    final up = find.byWidgetPredicate(
+      (w) => w is Icon && w.icon == ComicGlyphs.chevronUp,
+    );
+    final down = _chevron(find.byType(ComicSelect<String>));
+    expect(down, findsOneWidget);
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    expect(up, findsOneWidget);
+    expect(down, findsNothing);
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(up, findsNothing);
+    expect(down, findsOneWidget);
+  });
+
   testWidgets('a combobox that starts on an option offers every option', (
     tester,
   ) async {
