@@ -15,7 +15,7 @@ import '../pencil.dart';
 import '../theme.dart';
 
 // The closed edge [ink]'s line bows along round a box of [size], the one
-// its paper fills, as SketchInkPainter draws it: what the wall clips its
+// its paper fills, as SketchDecorationPainter draws it: what the wall clips its
 // rows and its paper to.
 Path _outline(
   Size size, {
@@ -72,7 +72,7 @@ Path _outline(
     return drawn;
   }
   if (outline == null) {
-    // Paper with no line of its own is laid by hand, as SketchInkPainter
+    // Paper with no line of its own is laid by hand, as SketchDecorationPainter
     // lays it.
     if (round && (size.width - size.height).abs() < 0.5) {
       return SketchPencil.disc(
