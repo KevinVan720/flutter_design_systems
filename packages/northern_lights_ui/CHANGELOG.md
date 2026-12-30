@@ -18,6 +18,7 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The digits of a time and a date stand together under a finger too, and a day of one digit is as close to its slashes
   as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
+- The numbers of an `AuroraRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
 - The example of `AuroraSurface` compiles.
 - Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an
   `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.
