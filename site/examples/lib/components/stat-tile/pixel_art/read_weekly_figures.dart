@@ -1,15 +1,14 @@
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
-// Side by side the tiles are equally high. Pixel's digits are wide: short
-// numbers keep one size there. Where there is no room, the tiles stand one
-// under another.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
   static const _stats = [
     PixelStat(
       label: 'Revenue',
-      value: r'$12k',
+      value: r'$12,400',
       change: '12%',
       trend: PixelStatTrend.up,
       comparison: 'vs last month',
@@ -22,7 +21,7 @@ class ReadWeeklyFigures extends StatelessWidget {
       increaseIsPositive: false,
       comparison: 'vs last month',
     ),
-    PixelStat(label: 'Focus time', value: '15h', comparison: 'this week'),
+    PixelStat(label: 'Focus time', value: '15h 45m', comparison: 'this week'),
   ];
 
   @override
@@ -30,18 +29,22 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        builder: (context, box) => box.maxWidth < 640
+        builder: (context, box) => box.maxWidth < 520
             ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: _stats,
               )
-            : IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [for (final stat in _stats) Expanded(child: stat)],
+            : PixelStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
                 ),
               ),
       ),

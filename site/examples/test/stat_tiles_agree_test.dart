@@ -128,8 +128,7 @@ void main() {
   for (final MapEntry(key: look, value: (wrap, example)) in _looks.entries) {
     for (final (width, beside) in [
       (700.0, true),
-      // Pixel's digits are wide: its tiles stand side by side from 640 on.
-      (530.0, look != 'pixel_art'),
+      (530.0, true),
       (358.0, false),
     ]) {
       testWidgets('$look: the tiles agree, $width wide', (tester) async {
