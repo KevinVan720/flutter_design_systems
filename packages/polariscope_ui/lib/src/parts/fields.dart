@@ -179,7 +179,7 @@ class PolariscopeNumberField extends StatelessWidget {
                 typing: true,
                 enabled: enabled,
                 error: error,
-                minHeight: heightOf(context, look, 46),
+                minHeight: oneLineField(context, look),
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     error ? kFieldNotchRoom : 14,
@@ -564,6 +564,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             typing: true,
             builder: (context, focused) => FieldWindow(
               kind: PolariscopeTagInput,
+              minHeight: oneLineField(context, look),
               focused: focused,
               typing: true,
               enabled: enabled,
@@ -588,7 +589,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
                       constraints: BoxConstraints(
                         // The hint of an empty field has the whole line.
                         minWidth: tags.isEmpty ? double.infinity : 96,
-                        minHeight: heightOf(context, look, 46) - 14,
+                        minHeight: oneLineField(context, look) - 14,
                       ),
                       child: IntrinsicWidth(
                         child: Padding(

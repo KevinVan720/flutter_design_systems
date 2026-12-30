@@ -586,7 +586,7 @@ class _PickerField extends StatelessWidget {
         focused: focusedIn(states) || anchor.isOpen,
         enabled: enabled,
         error: error,
-        minHeight: theme.density.height(46),
+        minHeight: oneLineField(context),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             error ? kFieldNotchRoom : 14,
@@ -994,7 +994,6 @@ Widget _segmentWindow(
 }) {
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
-  final room = fieldRoom(theme.density);
   // A segment's target reaches into the window's room above and below its
   // line, so the window stays as tall as a text field's.
   final body = theme.textTheme.body;
@@ -1002,14 +1001,18 @@ Widget _segmentWindow(
       MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
       (body.height ?? 22 / 15);
   final reach = RawTapTargets.of(context).sizeOn().height;
-  final v = math.max(0.0, room - math.max(0.0, reach - line) / 2);
+  // A segment's own box is 2 higher than its line.
+  final v = math.max(
+    0.0,
+    (oneLineField(context) - math.max(reach, line + 2)) / 2,
+  );
   return FieldWindow(
     kind: kind,
     focused: focusedIn(states),
     typing: true,
     enabled: enabled,
     error: error,
-    minHeight: theme.density.height(46),
+    minHeight: oneLineField(context),
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         error ? kFieldNotchRoom : 12,

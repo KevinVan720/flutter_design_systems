@@ -794,7 +794,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
             focused: focusedIn(states) || field.isOpen,
             enabled: enabled,
             error: errorText != null,
-            minHeight: heightOf(context, look, 46),
+            minHeight: oneLineField(context, look),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 kFieldNotchRoom,
