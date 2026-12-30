@@ -20,6 +20,8 @@
   where it was filled with the page's colour.
 - A `SpectrumPromptField` is a stop of its own for a screen reader. Words that stood beside it, the name over a talk
   say, were read as part of its name.
+- The examples of `SpectrumToolbar`, `SpectrumSwipeActions`, `SpectrumSectionHeader`, `SpectrumTag` and
+  `showSpectrumImageViewer` compile. Most named a button this package does not have.
 
 ## 1.1.1
 

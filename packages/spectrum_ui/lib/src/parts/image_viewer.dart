@@ -199,7 +199,7 @@ class _Picture extends StatelessWidget {
 ///   context,
 ///   images: photos,
 ///   actionsBuilder: (context, index) => [
-///     SpectrumIconButton.plain(
+///     SpectrumActionButton.icon(
 ///       icon: const SpectrumIcon(SpectrumIcons.upload),
 ///       semanticLabel: 'Share',
 ///       onPressed: () => share(photos[index]),

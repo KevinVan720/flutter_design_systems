@@ -30,12 +30,12 @@ typedef SpectrumSwipeActionsController = RawSwipeActionsController;
 ///   endActions: [
 ///     SpectrumSwipeAction(
 ///       label: 'Delete',
-///       leading: const SpectrumIcon(SpectrumIcons.trash),
+///       leading: const SpectrumIcon(SpectrumIcons.delete),
 ///       isDestructiveAction: true,
 ///       onPressed: delete,
 ///     ),
 ///   ],
-///   child: SpectrumListTile(title: const Text('Budget review'), onTap: open),
+///   child: SpectrumListTile(title: const Text('Budget review'), onPressed: open),
 /// )
 /// ```
 ///

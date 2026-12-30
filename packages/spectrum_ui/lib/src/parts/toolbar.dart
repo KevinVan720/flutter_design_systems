@@ -20,14 +20,14 @@ import 'menu.dart';
 /// SpectrumToolbar(
 ///   semanticLabel: 'Format',
 ///   children: [
-///     SpectrumIconButton.plain(
+///     SpectrumActionButton.icon(
 ///       icon: const SpectrumIcon(SpectrumIcons.edit),
 ///       semanticLabel: 'Edit',
 ///       onPressed: edit,
 ///     ),
 ///     const SpectrumToolbarDivider(),
-///     SpectrumIconButton.plain(
-///       icon: const SpectrumIcon(SpectrumIcons.trash),
+///     SpectrumActionButton.icon(
+///       icon: const SpectrumIcon(SpectrumIcons.delete),
 ///       semanticLabel: 'Delete',
 ///       onPressed: delete,
 ///     ),
