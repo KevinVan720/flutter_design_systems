@@ -1585,15 +1585,17 @@ class _DonutPainter extends CustomPainter {
           0.0,
           size.width / 2 - thickness - 2 - focusWidth / 2,
         );
-        outline = Path()
-          ..arcTo(Rect.fromCircle(center: c, radius: out), start, sweep, true)
-          ..arcTo(
-            Rect.fromCircle(center: c, radius: inner),
-            start + sweep,
-            -sweep,
-            false,
-          )
-          ..close();
+        final rim = Rect.fromCircle(center: c, radius: out);
+        final hole = Rect.fromCircle(center: c, radius: inner);
+        // An arc of a whole turn, as one share alone has, would be empty.
+        outline = sweep.abs() > 2 * math.pi - 1e-3
+            ? (Path()
+                ..addOval(rim)
+                ..addOval(hole))
+            : (Path()
+                ..arcTo(rim, start, sweep, true)
+                ..arcTo(hole, start + sweep, -sweep, false)
+                ..close());
       }
       start += sweep;
     }

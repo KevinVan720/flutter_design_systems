@@ -45,6 +45,8 @@
   do.
 - `MinimalFormat.weekday` and `MinimalLocalizations.weekdays` were always in English. Now they are in the language of
   the app.
+- With a single share, `MinimalPieChart` showed the keyboard's focus as a short line at the top. Now it goes all round
+  the ring.
 
 ## 5.8.1
 

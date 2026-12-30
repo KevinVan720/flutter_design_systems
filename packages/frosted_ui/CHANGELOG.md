@@ -37,6 +37,8 @@
 - An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` threw an error. Now it makes them equally high.
 - With a style for text fields that has a `minimumSize`, a `FrostedInputGroup` is as high as a `FrostedTextField`; with
   one that has a `side`, so is a `FrostedTextField` that grows with its lines. They were 4 and 2 px higher.
+- With a single share, `FrostedPieChart` didn't show the keyboard's focus. Now the share lights up, as it does among
+  others.
 
 ## 5.11.1
 

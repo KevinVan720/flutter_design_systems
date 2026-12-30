@@ -20,6 +20,8 @@
   34. With compact density a `Fluent2DateTimePicker` is as high as the other fields, too.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
+- With a single share, `Fluent2PieChart` showed the keyboard's focus as a small box at the top. Now it goes all round
+  the ring.
 
 ## 5.9.2
 

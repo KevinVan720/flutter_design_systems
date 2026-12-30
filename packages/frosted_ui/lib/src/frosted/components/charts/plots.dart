@@ -1460,19 +1460,24 @@ class _PiePainter extends CustomPainter {
       final (from, sweep) = picked;
       final outer = r + 4;
       final inner = math.max(0.0, r - thick);
-      final shape = Path()
-        ..arcTo(Rect.fromCircle(center: c, radius: outer), from, sweep, true);
-      if (inner > 0) {
-        shape.arcTo(
-          Rect.fromCircle(center: c, radius: inner),
-          from + sweep,
-          -sweep,
-          false,
-        );
+      final edge = Rect.fromCircle(center: c, radius: outer);
+      final hole = Rect.fromCircle(center: c, radius: inner);
+      final shape = Path();
+      if (sweep.abs() > 2 * math.pi - 1e-3) {
+        // One share alone: an arc of a whole turn would be empty.
+        shape
+          ..fillType = PathFillType.evenOdd
+          ..addOval(edge)
+          ..addOval(hole);
       } else {
-        shape.lineTo(c.dx, c.dy);
+        shape.arcTo(edge, from, sweep, true);
+        if (inner > 0) {
+          shape.arcTo(hole, from + sweep, -sweep, false);
+        } else {
+          shape.lineTo(c.dx, c.dy);
+        }
+        shape.close();
       }
-      shape.close();
       canvas
         ..save()
         ..clipPath(shape)
