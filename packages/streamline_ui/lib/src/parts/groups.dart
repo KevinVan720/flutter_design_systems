@@ -36,7 +36,7 @@ RRect _keyShape(Metal m, Rect r, int i, int n, double h, double rim, bool rtl) {
       shapes.key ??
       math.min(keyCorner(h + 2 * rim), shapes.fullMaxRadius ?? double.infinity);
   final end = Radius.circular(math.max(0, math.min(h / 2, round - rim)));
-  final post = Radius.circular(m.corner(3));
+  final post = Radius.circular(math.min(m.corner(3), round));
   final start = rtl ? i == n - 1 : i == 0;
   final last = rtl ? i == 0 : i == n - 1;
   return RRect.fromRectAndCorners(
