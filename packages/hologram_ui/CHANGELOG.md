@@ -5,6 +5,11 @@
 - `HologramStatGroup` round `HologramStat`s that stand beside each other draws their figures in one size. Each shrank
   to its own tile, so the longer figure was the smaller one.
 
+### Changed
+
+- On the web the first page comes about a second sooner on a phone: the shapes that only a touch needs are drawn once
+  soon after it stands, a few a frame, not all of them before it.
+
 ### Fixed
 
 - The arrows of a `HologramBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had

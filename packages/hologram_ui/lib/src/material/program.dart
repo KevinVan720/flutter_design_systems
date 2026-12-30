@@ -6,8 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import 'prime.dart';
-
 /// Hologram's one shader program: loading it, and building its pipeline
 /// before anything needs it.
 ///
@@ -15,8 +13,8 @@ import 'prime.dart';
 /// (opaque, not anti-aliased, no clip and no layer of its own), whatever its
 /// state: a press pulse, a focus beam or a materialising overlay is a
 /// uniform, never another paint. So a backend builds exactly one pipeline,
-/// and [warmUp] builds it before the first frame, where a phone's browser
-/// would otherwise build it on the first tap.
+/// and [warmUp] builds it before the first frame; a browser builds it with
+/// the first page.
 ///
 /// [HologramApp] holds the web's first frame for the warm-up by itself. An
 /// app that hosts Hologram some other way calls [warmUpHologram] before
@@ -61,7 +59,10 @@ abstract final class HologramProgram {
 
   static Future<void> _warmUp() async {
     final program = await load();
-    if (program != null) {
+    // A browser runs what is drawn off screen on a surface of its own, and
+    // would build the program there and once more for the page. The page's
+    // first picture does it.
+    if (program != null && !kIsWeb) {
       try {
         final shader = program.fragmentShader();
         // A real execution with every effect at its rest value except the
@@ -121,14 +122,9 @@ abstract final class HologramProgram {
         u[15] = 1; // the light branch
         shader.setFloat(15, 1);
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
-        // And every plain shape the parts draw, at the device's scale.
-        final scale =
-            ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
-        hologramPrimeShapes(canvas, scale);
         final pic = rec.endRecording();
-        final side = (44 * scale).ceil();
-        final img = pic.toImageSync(side, side);
-        await img.toByteData(); // Skwasm rasterises only what is read
+        final img = pic.toImageSync(16, 16);
+        await img.toByteData();
         img.dispose();
         pic.dispose();
         shader.dispose();
@@ -148,8 +144,8 @@ abstract final class HologramProgram {
 /// {@category Material}
 Future<void> warmUpHologram() => HologramProgram.warmUp();
 
-/// Whether the first frame is held for the warm-up: on the web, where a
-/// program is compiled on its first draw. Tests turn it on. Not exported.
+/// Whether the first frame is held for the warm-up: on the web, where the
+/// program comes over the network. Tests turn it on. Not exported.
 bool hologramHoldsFirstFrame = kIsWeb;
 
 /// The longest the first frame waits. Not exported.
@@ -157,9 +153,8 @@ Duration hologramFirstFrameHoldLimit = const Duration(seconds: 3);
 
 bool _held = false;
 
-/// Holds the app's first frame until the program is built, once per isolate,
-/// so the browser's own loading screen covers the compile and no tap waits
-/// for it. Not exported.
+/// Holds the app's first frame until the program is loaded, once per isolate,
+/// so the browser's own loading screen covers that. Not exported.
 void holdFirstFrameForHologram() {
   if (!hologramHoldsFirstFrame || _held || HologramProgram.isWarm) {
     HologramProgram.load();

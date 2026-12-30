@@ -4,7 +4,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'material/prime.dart';
+import 'first_use.dart';
 import 'material/program.dart';
 import 'parts/toast.dart';
 import 'theme/effects.dart';
@@ -15,9 +15,10 @@ import 'theme/theme.dart';
 /// surfaces and the toaster. [HologramApp] puts one under every route; an
 /// app that builds its own `WidgetsApp` puts one in its `builder`.
 ///
-/// It also holds the web's first frame until Hologram's shader is built
-/// (three seconds at most), so the browser's loading screen covers the
-/// compile and no first tap waits for it.
+/// It also holds the web's first frame until Hologram's shader is loaded
+/// (three seconds at most). What the first picture doesn't draw is drawn
+/// once soon after it, too faint to be seen, so that no first tap waits for
+/// it.
 ///
 /// {@category App}
 class HologramHost extends StatefulWidget {
@@ -69,22 +70,10 @@ class HologramHost extends StatefulWidget {
 class _HologramHostState extends State<HologramHost> {
   final ValueNotifier<Offset> _pointer = ValueNotifier(Offset.zero);
 
-  // On the web, the first frame also paints every plain shape once, in the
-  // room's colour at the faintest alpha, so the browser has their programs
-  // before a touch.
-  bool _priming = hologramHoldsFirstFrame;
-
   @override
   void initState() {
     super.initState();
     holdFirstFrameForHologram();
-    if (_priming) {
-      // Once a frame with it has been drawn (the first is held for the
-      // warm-up, and a held frame is never drawn).
-      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
-        if (mounted) setState(() => _priming = false);
-      });
-    }
   }
 
   @override
@@ -109,17 +98,14 @@ class _HologramHostState extends State<HologramHost> {
           final theme = HologramTheme.of(context);
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: _statusBarOver(theme.colors.room),
-            child: CustomPaint(
-              foregroundPainter: _priming
-                  ? HologramShapePrimer(theme.colors.room.withAlpha(1))
-                  : null,
-              child: ColoredBox(
-                color: theme.colors.room,
-                child: Listener(
-                  behavior: HitTestBehavior.translucent,
-                  onPointerHover: (e) => _track(context, e.position, e.kind),
-                  child: HologramDepth(
-                    pointer: _pointer,
+            child: ColoredBox(
+              color: theme.colors.room,
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerHover: (e) => _track(context, e.position, e.kind),
+                child: HologramDepth(
+                  pointer: _pointer,
+                  child: HologramFirstUse(
                     child: HologramToaster(child: widget.child),
                   ),
                 ),

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
-import '../material/prime.dart';
+import '../material/tick.dart';
 import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
