@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'in_field.dart';
 
 /// A text field: a white box with a grey edge, which turns black (white on a
 /// dark page) while it is typed in.
@@ -344,7 +345,14 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
         SpectrumFieldButton() || SpectrumFieldKeySlot() => suffix,
         _ => Padding(
           padding: EdgeInsetsDirectional.only(start: part.gap),
-          child: beside(suffix),
+          child: SpectrumInField(
+            most:
+                MediaQuery.textScalerOf(context).scale(part.line) +
+                part.height -
+                part.line -
+                8,
+            child: beside(suffix),
+          ),
         ),
       },
       child: Padding(

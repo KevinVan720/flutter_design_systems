@@ -176,6 +176,15 @@ class _SpectrumTagInputState<T extends Object>
       math.min(32.0, RawTapTargets.of(context).sizeOn().height),
     );
     final air = (tall - part.px(24)) / 2;
+    // The line that is typed, in a field as high as a text field.
+    final line = math.max(
+      tall,
+      MediaQuery.textScalerOf(context).scale(part.line) +
+          part.height -
+          part.line -
+          4 -
+          2 * (room - air),
+    );
     return spectrumField(
       size: own,
       labelText: widget.labelText,
@@ -262,13 +271,7 @@ class _SpectrumTagInputState<T extends Object>
                         minWidth: tags.isEmpty ? double.infinity : 72,
                       ),
                       child: SizedBox(
-                        height: math.max(
-                          MediaQuery.textScalerOf(context).scale(part.px(24)),
-                          math.min(
-                            32,
-                            RawTapTargets.of(context).sizeOn().height,
-                          ),
-                        ),
+                        height: line,
                         child: IntrinsicWidth(child: field),
                       ),
                     ),

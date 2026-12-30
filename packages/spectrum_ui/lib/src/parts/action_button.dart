@@ -13,6 +13,7 @@ import '../theme/theme.dart';
 import 'action_group.dart';
 import 'button.dart';
 import 'common.dart';
+import 'in_field.dart';
 import 'progress.dart';
 
 /// A tool: words, an icon or both on a grey box with small corners. Tools work
@@ -312,28 +313,33 @@ class _Tool extends StatelessWidget {
       builder: (context, states, _) => SpectrumPressable(
         child: SpectrumPending(
           pending: pending,
-          builder: (context, waits) => spectrumToolBox(
-            SpectrumPart(context, layers, {
+          builder: (context, waits) {
+            final part = SpectrumPart(context, layers, {
               ...SpectrumOpener.statesOf(context, states),
               if (waits) WidgetState.disabled,
-            }, size: size ?? group?.size ?? SpectrumSize.m),
-            icon: icon,
-            words: child,
-            staticColor: own,
-            corners: group?.cornersOf,
-            on: isSelected ?? false,
-            quiet: quiet ?? group?.quiet ?? false,
-            emphasized: emphasized ?? group?.emphasized ?? false,
-            more: onLongPress != null,
-            waits: waits,
-          ),
+            }, size: size ?? group?.size ?? SpectrumSize.m);
+            return spectrumToolBox(
+              part,
+              high: SpectrumInField.heightOf(context, part.height),
+              icon: icon,
+              words: child,
+              staticColor: own,
+              corners: group?.cornersOf,
+              on: isSelected ?? false,
+              quiet: quiet ?? group?.quiet ?? false,
+              emphasized: emphasized ?? group?.emphasized ?? false,
+              more: onLongPress != null,
+              waits: waits,
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// The box of a tool with [icon] and [words]. Not exported.
+/// The box of a tool with [icon] and [words], as high as its size or [high]. Not
+/// exported.
 Widget spectrumToolBox(
   SpectrumPart part, {
   required Widget? icon,
@@ -345,6 +351,7 @@ Widget spectrumToolBox(
   bool emphasized = false,
   bool more = false,
   bool waits = false,
+  double? high,
 }) {
   final c = part.colors;
   final Color fill;
@@ -387,6 +394,7 @@ Widget spectrumToolBox(
     style: part.text(spectrumWeight(part.words, 500), part.ink(ink)),
     iconColor: part.iconInk(ink),
     inset: words == null ? 0 : part.edge,
+    high: high,
     maxLines: 1,
     ring: waits
         ? SpectrumProgressCircle(
