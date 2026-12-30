@@ -1406,10 +1406,16 @@ void _paintSlice(
   final band = neumorphicShape(
     ('slice', start, sweep, width),
     oval.inflate(width / 2),
-    (outer) => Path()
-      ..arcTo(outer, start, sweep, true)
-      ..arcTo(outer.deflate(width), start + sweep, -sweep, false)
-      ..close(),
+    // An arc of a whole turn, as one share alone has, would be empty.
+    (outer) => sweep > 2 * math.pi - .001
+        ? (Path()
+            ..fillType = PathFillType.evenOdd
+            ..addOval(outer)
+            ..addOval(outer.deflate(width)))
+        : (Path()
+            ..arcTo(outer, start, sweep, true)
+            ..arcTo(outer.deflate(width), start + sweep, -sweep, false)
+            ..close()),
   );
   if (index < 3) {
     // Raised out of the ring's groove in the ink.
