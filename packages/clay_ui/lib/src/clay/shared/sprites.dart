@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show paintInnerShadow, paintSoftShadow;
 
 import 'plain_corners.dart';
 
@@ -357,9 +358,18 @@ _Sprite _draw(
   final r = round ? math.min(width, height) / 2 : radius;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(scale.toDouble());
-  final paint = Paint()
-    ..color = const Color(0xFFFFFFFF)
-    ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
+  // Drawn without a blur of the engine's: a browser compiles some seven programs
+  // for the first one, and once more for a picture of its own as this is.
+  const white = Color(0xFFFFFFFF);
+  final eased =
+      outline ??
+      (clayPlainCorners || clayIsRound(shape.size, r)
+          ? null
+          : clayCornerBorder(BorderRadius.circular(r)));
+  final box = RRect.fromRectAndRadius(
+    shape,
+    Radius.circular(math.min(r, shape.shortestSide / 2)),
+  );
   Path pathOf(Rect box) {
     if (outline != null) {
       return outline.getOuterPath(box, textDirection: textDirection);
@@ -371,11 +381,15 @@ _Sprite _draw(
 
   switch (kind) {
     case ClaySpriteKind.drop:
-      if (outline == null) {
-        clayDrawShape(canvas, shape.translate(0, offset), r, paint);
-      } else {
-        canvas.drawPath(pathOf(shape.translate(0, offset)), paint);
-      }
+      paintSoftShadow(
+        canvas,
+        box,
+        color: white,
+        sigma: blur,
+        offset: Offset(0, offset),
+        shape: eased,
+        textDirection: textDirection,
+      );
     case ClaySpriteKind.insetStart:
     case ClaySpriteKind.insetEnd:
       // The band is the ground round the shape moved away from the lit (or
@@ -392,13 +406,16 @@ _Sprite _draw(
       } else {
         canvas.clipPath(pathOf(shape));
       }
-      final band = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(shape.inflate(4 * blur + offset.abs() + 4))
-        ..addPath(pathOf(shape.translate(dx, dy)), Offset.zero);
-      canvas
-        ..drawPath(band, paint)
-        ..restore();
+      paintInnerShadow(
+        canvas,
+        box,
+        color: white,
+        sigma: blur,
+        offset: Offset(dx, dy),
+        shape: eased,
+        textDirection: textDirection,
+      );
+      canvas.restore();
   }
   final picture = recorder.endRecording();
   final image = picture.toImageSync((w * scale).ceil(), (h * scale).ceil());

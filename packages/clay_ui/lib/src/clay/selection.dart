@@ -21,6 +21,7 @@ import 'entry.dart' show ClayFormField;
 import 'shared/error_rims.dart';
 import 'shared/message_under.dart';
 import 'shared/own_size_field.dart';
+import 'shared/soft_shapes.dart';
 
 /// The ball a slider rolls: 28 across, in a slot a finger's height.
 const double _ball = 28;
@@ -697,38 +698,11 @@ class _StarPainter extends CustomPainter {
   final double relief;
   final List<BoxShadow>? shadows;
 
-  Path _star(Size size) {
-    final r = size.shortestSide / 2;
-    final centre = Offset(size.width / 2, size.height / 2 + r * 0.06);
-    const inner = 0.48;
-    final points = <Offset>[];
-    for (var i = 0; i < 10; i++) {
-      final angle = -math.pi / 2 + i * math.pi / 5;
-      final d = i.isEven ? r : r * inner;
-      points.add(centre + Offset(d * math.cos(angle), d * math.sin(angle)));
-    }
-    // Round each point by cutting it with a short curve.
-    final path = Path();
-    for (var i = 0; i < points.length; i++) {
-      final p = points[i];
-      final prev = points[(i + points.length - 1) % points.length];
-      final next = points[(i + 1) % points.length];
-      final t = i.isEven ? 0.16 : 0.08;
-      final a = Offset.lerp(p, prev, t)!;
-      final b = Offset.lerp(p, next, t)!;
-      if (i == 0) {
-        path.moveTo(a.dx, a.dy);
-      } else {
-        path.lineTo(a.dx, a.dy);
-      }
-      path.quadraticBezierTo(p.dx, p.dy, b.dx, b.dy);
-    }
-    return path..close();
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
-    final star = _star(size);
+    const shape = _Star();
+    final box = RRect.fromRectXY(Offset.zero & size, 0, 0);
+    final star = shape.getOuterPath(box.outerRect);
     // The cup: pressed in, darker at its top lip.
     canvas.drawPath(star, Paint()..color = cup);
     canvas.save();
@@ -753,20 +727,17 @@ class _StarPainter extends CustomPainter {
     // The raised star: its shadow under it, then its clay lit from above.
     final drops = shadows;
     if (drops == null) {
-      canvas.drawPath(
-        star.shift(const Offset(0, 1.5)),
-        Paint()
-          ..color = shade.withValues(alpha: math.min(1.0, 0.35 * relief))
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+      paintSoftShadow(
+        canvas,
+        box,
+        color: shade.withValues(alpha: math.min(1.0, 0.35 * relief)),
+        sigma: 1.5,
+        offset: const Offset(0, 1.5),
+        shape: shape,
       );
     } else {
       for (final s in drops) {
-        canvas.drawPath(
-          star.shift(s.offset),
-          Paint()
-            ..color = s.color
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, s.blurSigma),
-        );
+        paintBoxShadow(canvas, box, s, shape: shape);
       }
     }
     final bounds = star.getBounds();
@@ -1046,5 +1017,40 @@ class ClayFileDrop extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+// A star with rounded points, in the middle of its box.
+class _Star extends ClaySoftShape {
+  const _Star();
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final r = rect.shortestSide / 2;
+    final centre = rect.center + Offset(0, r * 0.06);
+    const inner = 0.48;
+    final points = <Offset>[];
+    for (var i = 0; i < 10; i++) {
+      final angle = -math.pi / 2 + i * math.pi / 5;
+      final d = i.isEven ? r : r * inner;
+      points.add(centre + Offset(d * math.cos(angle), d * math.sin(angle)));
+    }
+    // Round each point by cutting it with a short curve.
+    final path = Path();
+    for (var i = 0; i < points.length; i++) {
+      final p = points[i];
+      final prev = points[(i + points.length - 1) % points.length];
+      final next = points[(i + 1) % points.length];
+      final t = i.isEven ? 0.16 : 0.08;
+      final a = Offset.lerp(p, prev, t)!;
+      final b = Offset.lerp(p, next, t)!;
+      if (i == 0) {
+        path.moveTo(a.dx, a.dy);
+      } else {
+        path.lineTo(a.dx, a.dy);
+      }
+      path.quadraticBezierTo(p.dx, p.dy, b.dx, b.dy);
+    }
+    return path..close();
   }
 }

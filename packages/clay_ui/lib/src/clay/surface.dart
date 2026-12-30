@@ -794,16 +794,21 @@ class _ClayPainter extends CustomPainter {
     if (f.shadows case final own?) {
       // The app's own shadows, along the outline, as given.
       for (final s in own) {
-        final box = whole.shift(s.offset).inflate(s.spreadRadius);
-        final paint = s.toPaint();
-        if (outline != null) {
-          canvas.drawPath(
-            outline.getOuterPath(box, textDirection: textDirection),
-            paint,
-          );
-        } else {
-          clayDrawShape(canvas, box, radius + s.spreadRadius, paint);
-        }
+        final box = whole.inflate(s.spreadRadius);
+        final corner = math.max(0.0, radius + s.spreadRadius);
+        final round = clayPlainCorners || clayIsRound(box.size, corner);
+        paintBoxShadow(
+          canvas,
+          RRect.fromRectAndRadius(
+            box,
+            Radius.circular(math.min(corner, box.shortestSide / 2)),
+          ),
+          s,
+          shape:
+              outline ??
+              (round ? null : clayCornerBorder(BorderRadius.circular(corner))),
+          textDirection: textDirection,
+        );
       }
     } else if (f.elevation > 0 && f.shadowOpacity > 0 && sunk < 1) {
       // The shadow between its two nearest levels, cross-faded: a press
