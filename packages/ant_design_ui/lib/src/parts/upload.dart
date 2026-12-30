@@ -722,7 +722,7 @@ class _SquareState extends State<_Square> {
                   child: const Center(
                     child: AntSpin(
                       style: AntStyle(
-                        iconColor: WidgetStatePropertyAll(_white),
+                        foregroundColor: WidgetStatePropertyAll(_white),
                       ),
                     ),
                   ),
