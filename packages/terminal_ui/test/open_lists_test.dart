@@ -250,10 +250,7 @@ void main() {
         testWidgets('$name covers the rows its frame ends in'
             '${over ? ', over it' : ''}', (tester) async {
           final built = field(null);
-          final words = Text(
-            'm' * 24,
-            style: TermThemeData.dark().dimStyle,
-          );
+          final words = Text('m' * 24, style: TermThemeData.dark().dimStyle);
           final page = GlobalKey();
           tester.view
             ..physicalSize = const Size(800, 900)

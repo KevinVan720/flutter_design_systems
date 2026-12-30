@@ -1801,7 +1801,10 @@ class _CarbonKit extends StudioKit {
     builder: (context, box) => CarbonBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 48) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 48) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
