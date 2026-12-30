@@ -1096,7 +1096,7 @@ Widget studioPartStyled(
                   : studioCornerRadii(theme, corners, theme.radiusSmall)),
         );
     out = DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: fill,
         shadows: shadows,
         shape: side == null ? shape : shape.copyWith(side: side),

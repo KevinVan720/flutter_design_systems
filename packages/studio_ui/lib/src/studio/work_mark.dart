@@ -239,12 +239,15 @@ class _PushButtonPainter extends CustomPainter {
       final behind = (head - i) % lamps;
       final strength = behind <= 3 ? 1 - behind / 4 : 0.0;
       if (strength > 0) {
-        canvas.drawCircle(
-          at,
-          dot * 1.6,
-          Paint()
-            ..color = lamp.withValues(alpha: .35 * strength * share)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+        paintSoftShadow(
+          canvas,
+          RRect.fromRectXY(
+            Rect.fromCircle(center: at, radius: dot * 1.6),
+            dot * 1.6,
+            dot * 1.6,
+          ),
+          color: lamp.withValues(alpha: .35 * strength * share),
+          sigma: 2,
         );
       }
       final color = Color.lerp(colors.lampOff, lamp, strength)!;

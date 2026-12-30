@@ -408,12 +408,15 @@ class _RingPainter extends CustomPainter {
         strength = i < head ? 1 : 0;
       }
       if (strength > 0) {
-        canvas.drawCircle(
-          p,
-          dot * 1.6,
-          Paint()
-            ..color = lit.withValues(alpha: 0.35 * strength)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+        paintSoftShadow(
+          canvas,
+          RRect.fromRectXY(
+            Rect.fromCircle(center: p, radius: dot * 1.6),
+            dot * 1.6,
+            dot * 1.6,
+          ),
+          color: lit.withValues(alpha: 0.35 * strength),
+          sigma: 2,
         );
       }
       canvas.drawCircle(
