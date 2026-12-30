@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,7 +25,7 @@ abstract final class Squircle {
 
   /// The outline of [box].
   static ui.Path path(ui.RSuperellipse box) =>
-      own ? _outline(box) : (ui.Path()..addRSuperellipse(box));
+      own ? outline(box) : (ui.Path()..addRSuperellipse(box));
 
   /// Cuts [canvas] to [box].
   static void cut(ui.Canvas canvas, ui.RSuperellipse box) {
@@ -118,12 +118,17 @@ abstract final class Squircle {
   /// Draws [box] on [canvas].
   static void draw(ui.Canvas canvas, ui.RSuperellipse box, ui.Paint paint) =>
       own
-      ? canvas.drawPath(_outline(box), paint)
+      ? canvas.drawPath(outline(box), paint)
       : canvas.drawRSuperellipse(box, paint);
 
-  // Clockwise from the middle of the top. Two corners on a side share it by their radii.
-  static ui.Path _outline(ui.RSuperellipse of) {
-    final box = of.scaleRadii(), path = ui.Path();
+  // A corner under this is one curve, in points: nothing anyone sees tells it from the others.
+  static const _small = .5;
+
+  /// The outline of [of] as it is made here, written to [to] if there is one: clockwise from the middle of the top. Two corners on a side share it
+  /// by their radii.
+  @visibleForTesting
+  static ui.Path outline(ui.RSuperellipse of, [ui.Path? to]) {
+    final box = of.scaleRadii(), path = to ?? ui.Path();
     double shared(double a, double b, double first, double last) =>
         first + last == 0
         ? (a + b) / 2
@@ -149,6 +154,17 @@ abstract final class Squircle {
       bool back = false,
     }) {
       if (rx <= 0 || ry <= 0 || x == cx || y == cy) return line(x, y);
+      // The points of several curves in so small a corner would lie so close that the last digits of their places turn the outline back. This
+      // one bends to the box's own corner, and its middle is that of the round corner.
+      if (math.min(rx, ry) < _small) {
+        const reach = 4 * (1 - math.sqrt1_2);
+        final wide = math.min(reach * rx, (x - cx).abs()) * (x - cx).sign,
+            high = math.min(reach * ry, (y - cy).abs()) * (y - cy).sign;
+        back ? line(x, y - high) : line(x - wide, y);
+        return back
+            ? path.quadraticBezierTo(x, y, x - wide, y)
+            : path.quadraticBezierTo(x, y, x, y - high);
+      }
       // An oval corner is a round one, stretched.
       final r = math.min(rx, ry),
           wide = (x - cx).abs() * r / rx,

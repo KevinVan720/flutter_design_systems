@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' show PictureRecorder;
 
 import 'package:flutter/widgets.dart';
@@ -30,6 +31,57 @@ double _apart(Path path, Path other) {
     most = math.max(most, least);
   }
   return math.sqrt(most);
+}
+
+// The points written to it, with as many digits as Skia keeps.
+class _Points implements Path {
+  final points = <Offset>[];
+  final _kept = Float32List(1);
+
+  double _short(double x) => (_kept..[0] = x)[0];
+
+  @override
+  void moveTo(double x, double y) => points.add(Offset(_short(x), _short(y)));
+
+  @override
+  void lineTo(double x, double y) => moveTo(x, y);
+
+  @override
+  void quadraticBezierTo(double x1, double y1, double x2, double y2) => this
+    ..moveTo(x1, y1)
+    ..moveTo(x2, y2);
+
+  @override
+  void close() => points.add(points.first);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  /// Skia's own test, in its digits (`SkPathPriv::ComputeConvexity`): it neither turns back nor changes its mind about left and right, or up and
+  /// down, more than three times.
+  bool get turnsOneWay {
+    final ways = <Offset>[];
+    for (var i = 1; i < points.length; i++) {
+      final way = points[i] - points[i - 1];
+      if (way != Offset.zero) ways.add(Offset(_short(way.dx), _short(way.dy)));
+    }
+    int changes(double Function(Offset) of) => [
+      for (var i = 0; i < ways.length; i++)
+        if (i == 0 || of(ways[i]) < 0 != of(ways[i - 1]) < 0) i,
+    ].length;
+    if (changes((way) => way.dx) > 3 || changes((way) => way.dy) > 3) {
+      return false;
+    }
+    var last = ways.first;
+    double? turned;
+    for (final way in [...ways.skip(1), ways.first]) {
+      final turn = _short(_short(last.dx * way.dy) - _short(last.dy * way.dx));
+      if (turn == 0) continue;
+      if ((turned ??= turn.sign) != turn.sign) return false;
+      last = way;
+    }
+    return true;
+  }
 }
 
 RSuperellipse _box(double wide, double high, double corner) =>
@@ -111,6 +163,41 @@ void main() {
       expect(turned, moreOrLessEquals(2 * math.pi, epsilon: .02));
     });
   }
+
+  // As a page's or a sheet's do that comes to the screen's sides.
+  test(
+    'squircle: Skia finds it turns one way while corners shrink to none',
+    () {
+      final chance = math.Random(3);
+      double some(double least, double most) =>
+          least + (most - least) * chance.nextDouble();
+      for (var i = 0; i < 20000; i++) {
+        final corner = math.pow(10, some(-4, 1.7)).toDouble(),
+            foot = i.isEven ? corner : corner * some(0, 1);
+        final box = RSuperellipse.fromLTRBAndCorners(
+          some(0, 400),
+          some(0, 900),
+          some(520, 1400),
+          some(1020, 2000),
+          topLeft: Radius.circular(corner),
+          topRight: Radius.circular(corner),
+          bottomLeft: Radius.circular(foot),
+          bottomRight: Radius.circular(foot),
+        );
+        final it = _Points();
+        Squircle.outline(box, it);
+        expect(it.turnsOneWay, isTrue, reason: '$box');
+      }
+      for (final corner in [.05, .2, .4, .49, .51]) {
+        final box = _box(361, 140, corner);
+        expect(
+          _apart(Squircle.outline(box), Path()..addRSuperellipse(box)),
+          lessThan(.06),
+          reason: '$corner',
+        );
+      }
+    },
+  );
 
   test('squircle: what is cut comes little past the corner', () {
     for (final (wide, high, corner) in [
