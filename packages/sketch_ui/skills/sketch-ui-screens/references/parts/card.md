@@ -14,11 +14,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `SketchCard(…)`
 
-- `required Widget child`: What it holds.
-- `EdgeInsetsGeometry? padding`: The padding inside its line.
-- `VoidCallback? onTap`: Called on a press; it is a key when given.
-- `bool featured = false`: Whether it is the one to look at first.
-- `String? semanticLabel`: Its name for a screen reader, when it is a key.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space between the card's edge and `child`; null uses the style's, or else 16.
+- `VoidCallback? onTap`: Called when it is pressed; null for a card that isn't a button.
+- `bool featured = false`: Whether it stands out, with a stronger outline.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`SketchButton`](button.md).
 

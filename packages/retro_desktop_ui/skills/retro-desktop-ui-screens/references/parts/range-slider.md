@@ -13,13 +13,13 @@ A range slider sets a lowest and a highest value on one track.
 
 `RetroDesktopRangeSlider(…)`
 
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
+- `required RawRangeValues values`: The two values.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called with the new values; null disables it.
 - `double min = 0`: The least value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The greatest value.
 - `int? divisions`: Into how many steps it is divided; null for none.
-- `Widget? label`: Names the price range.
-- `String Function(double)? valueLabel`: Formats the selected price in dollars.
+- `Widget? label`: The label above it.
+- `String Function(double)? valueLabel`: Writes a value for a screen reader; null writes the number.
 - `String? startLabel`: The name of the first thumb for a screen reader; null takes one in the app's language.
 - `String? endLabel`: The name of the second thumb for a screen reader; null takes one in the app's language.
 

@@ -6,7 +6,6 @@
 // and settings choose the appearance and the finish, each finish a radio
 // with its StudioPaletteSwatch. Copy it, rename it, and grow it.
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(TakesApp());
 

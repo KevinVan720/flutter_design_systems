@@ -13,7 +13,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `RetroDesktopMenuBar(…)`
 
-- `required List<RawMenuEntry> menus`: Top-level menus and their ordered commands.
+- `required List<RawMenuEntry> menus`: The menus.
 - `String? semanticLabel`: The name for a screen reader; null takes one in the app's language.
 - `Widget? leading`: What is before the menus, such as the app's logo.
 - `Widget? trailing`: What is at the end, such as a button.

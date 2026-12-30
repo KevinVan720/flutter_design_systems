@@ -13,11 +13,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `NeumorphicSparkline(…)`
 
-- `required String semanticLabel`: Names the series and period.
-- `required List<double?> values`: Daily counts in chronological order.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<double?> values`: The values, oldest first.
 - `String? summary`: A sentence on what the data shows, for a screen reader; null reads the values.
-- `double width = 96`: Sets the width of the small plot.
-- `double height = 32`: Sets the height of the small plot.
+- `double width = 96`: The width.
+- `double height = 32`: The height.
 - `String Function(double)? format`: Writes a value for a screen reader; null reads the number in the user's language.
 
 Used with it: [`NeumorphicButton`](button.md).

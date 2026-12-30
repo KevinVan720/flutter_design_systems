@@ -2,32 +2,28 @@
 
 ### Added
 
-- `NothingStatGroup` round `NothingStat`s that stand side by side shows their numbers in one size. Each shrank to fit
-  its own tile, so the longer number was the smaller one.
-- The skill `nothing-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `NothingStatGroup`: put it round `NothingStat`s that are beside each other, and their numbers have the same size.
+- The skill `nothing-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`, `RawSheetEdge` and
+  `RawToastController` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar in every shell, one of `ui_core` too. In
-  `NothingScaffold` they did already.
+- On a phone a sheet and an action sheet cover the navigation bar of every app shell, also one of `ui_core`. In a
+  `NothingScaffold` they did so already.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
+- On a phone the bottom edge of the window has a soft shade under the floating bar, as in Nothing's own apps, so that
+  less of the page shows round the bar.
 
 ### Fixed
 
-- Scrolling is much less work for a phone's browser. The navigation bar blurred the page in every frame, even while
-  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
-  (`RawBackdropScope` of ui_core 3.22.0).
-- The arrows of a `NothingBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The slashes of a date are as close to a day or a month of one digit as to one of two. A press beside the digits goes
-  to the nearest.
-- The number of a step in a `NothingStepProgress` can be read as the step is reached, while its circle fills.
+- The space between the steps of a `NothingBreadcrumb` is even now, also beside a short one.
+- The space beside the slashes of a date is even now, also after a day or a month of one digit. A press beside the
+  digits goes to the nearest part.
+- The number of a step in a `NothingStepProgress` can be read all the time while its circle fills.
 - At 200 % text size a `NothingNumberField`, a `NothingDateField`, a `NothingTimeField` and a `NothingTagInput` are as
   high as a `NothingTextField`, 63. They were 56 to 80.
-- Under a phone's floating bar a soft shade lies along the window's bottom edge, as in Nothing's own apps, so that the
-  page shows less round the bar.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its bars and list edges
-  are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 1.0.2
 

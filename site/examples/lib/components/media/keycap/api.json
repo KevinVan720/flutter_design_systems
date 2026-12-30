@@ -1,8 +1,8 @@
 {
   "widget": "KeycapMedia",
-  "parameters": {
-    "semanticLabel": "What the picture shows, for a screen reader.",
-    "aspectRatio": "Its width over its height.",
-    "image": "The picture; the placeholder shows while it loads, if it fails and when there is none."
-  }
+  "parameters": [
+    "semanticLabel",
+    "aspectRatio",
+    "image"
+  ]
 }

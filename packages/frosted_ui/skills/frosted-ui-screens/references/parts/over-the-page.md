@@ -15,18 +15,18 @@ A sheet for a short form or a choice; it gives back what was chosen.
 `FrostedSheet.showSide<T>(context, …)` gives `Future<T?>`: Shows a side sheet at `edge` over the whole app and completes with its result, or null when it is dismissed.
 
 - `BuildContext context`
-- `required String title`
+- `required String title`: The title.
 - `required List<Widget> Function(BuildContext) builder`
-- `List<Widget> Function(BuildContext)? foot`
-- `RawSheetEdge edge = RawSheetEdge.end`
+- `List<Widget> Function(BuildContext)? foot`: The buttons at the bottom: one is as wide as the sheet, and two share the width.
+- `RawSheetEdge edge = RawSheetEdge.end`: The edge of the window: at the end, or at the start.
 - `double width = FrostedChromeMetrics.sideSheetWidth`
 
 `FrostedSheet.show<T>(context, …)` gives `Future<T?>`: Shows a sheet over the whole app and completes with its result, or null when it is dismissed.
 
 - `BuildContext context`
-- `required String title`
+- `required String title`: The title.
 - `required List<Widget> Function(BuildContext) builder`
-- `List<Widget> Function(BuildContext)? foot`
+- `List<Widget> Function(BuildContext)? foot`: The buttons at the bottom: one is as wide as the sheet, and two share the width.
 - `bool close = true`
 
 ## `FrostedContextMenu`

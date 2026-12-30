@@ -14,17 +14,17 @@ A tree view shows items within items, which open and close in place.
 
 `CarbonTree<T>(…)`
 
-- `required CarbonTreeController<T> controller`: Its nodes.
-- `required String Function(T) labelOf`: A node's label.
-- `Widget? Function(T)? iconOf`: A node's icon; null: none (an `Icon` is redrawn with square caps).
-- `ValueChanged<T>? onActivate`: Called when a node is opened.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required CarbonTreeController<T> controller`: Keeps the items, and which are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T)? iconOf`: The icon of an item; null for none.
+- `ValueChanged<T>? onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `CarbonTreeController<T>(…)`
 
-- `required List<T> roots`
+- `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
 

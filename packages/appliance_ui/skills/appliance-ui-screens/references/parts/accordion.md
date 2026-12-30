@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `ApplianceAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `ApplianceDisclosure`s each with a `value`, in reading order.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether more than one section may stand open; false here.
-- `bool collapsible = true`: Whether the open section may be shut again.
+- `required List<Widget> children`: The `ApplianceDisclosure`s, in order, each with a value.
+- `Set<T>? expanded`: The values of the open ones; null keeps them inside.
+- `Set<T> initiallyExpanded = const {}`: The values of those open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open ones after a press.
+- `bool multiple = true`: Whether several can be open at once.
+- `bool collapsible = true`: Whether the open one can be closed, so that none is open.
 
 Used with it: [`ApplianceDisclosure`](disclosure.md).
 

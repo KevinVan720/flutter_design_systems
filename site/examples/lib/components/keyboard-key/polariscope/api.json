@@ -1,4 +1,8 @@
 {
   "widget": "PolariscopeKbd",
-  "parameters": {}
+  "parameters": [
+    "label",
+    "semanticLabel",
+    "style"
+  ]
 }

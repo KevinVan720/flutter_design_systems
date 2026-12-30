@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `MinimalListSection(…)`
 
-- `required List<Widget> children`: Its rows.
-- `MinimalDividers? dividers`: Hairlines between the rows.
-- `bool gutter = true`: Applies the list’s horizontal gutter.
-- `bool inset = false`: Put the group in its own card rather than full bleed on the page.
+- `required List<Widget> children`: The rows.
+- `MinimalDividers? dividers`: What stands between the rows, lines or a gap; `MinimalThemeData.dividers` when null.
+- `bool gutter = true`: Whether the rows get the side padding of the page or the card.
+- `bool inset = false`: Whether it stands in a card.
 
 ## Its pieces
 

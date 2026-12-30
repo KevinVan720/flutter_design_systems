@@ -13,8 +13,8 @@ A pie or donut chart shows how a whole is divided.
 
 `LedgerPieChart(…)`
 
-- `required Widget label`: Names the budget and plan.
-- `required List<LedgerShare> shares`: Names each category and its share of the total.
+- `required Widget label`: What the whole is.
+- `required List<LedgerShare> shares`: The shares, the largest first.
 - `String Function(double)? format`: Writes a value, such as an amount; null writes only the number.
 - `Widget? totalLabel`: The text below the sum in the middle; null says "Total" in English, and nothing in another language.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.

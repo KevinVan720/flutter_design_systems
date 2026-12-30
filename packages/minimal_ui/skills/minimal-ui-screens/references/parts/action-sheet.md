@@ -14,10 +14,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showMinimalActionSheet(context, …)` gives `Future<void>`: Opens a `MinimalActionSheet` with a cancel button.
 
-- `BuildContext context`
-- `required List<MinimalActionSheetAction> actions`: Lists the choices in reading order.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<MinimalActionSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
 - `double? dialogFrom = 600`
 
 ## Its pieces

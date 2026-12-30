@@ -13,11 +13,11 @@ An icon button is a button with a symbol in place of words.
 
 `HologramIconButton(…)`
 
-- `required Widget icon`: The glyph.
-- `required String semanticLabel`: What the button does, for a screen reader.
-- `required VoidCallback? onPressed`: Called on a tap; null turns it off.
-- `bool? selected`: Whether a toggle is on; null when it is not a toggle.
-- `bool outlined = false`: Whether it shows a control's edge at rest.
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called on a tap; null disables the button.
+- `bool? selected`: Whether it is on, for a button that switches something; null for all others.
+- `bool outlined = false`: Whether it always shows a border.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

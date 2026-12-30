@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `StudioAvatar(…)`
 
-- `required String name`: Names the person and supplies the fallback initials where supported.
-- `ImageProvider<Object>? image`: Their picture.
-- `double size = 40`: Its diameter.
+- `required String name`: The person's name, for the initials and for a screen reader.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `double size = 40`: The diameter.
 
 Used with it: [`StudioButton`](button.md).
 

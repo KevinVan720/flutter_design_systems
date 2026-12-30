@@ -1,9 +1,9 @@
 {
   "widget": "KeycapStatusView",
-  "parameters": {
-    "title": "Its headline.",
-    "status": "What it shows.",
-    "message": "More text.",
-    "action": "The one thing to do about it: a key."
-  }
+  "parameters": [
+    "title",
+    "status",
+    "message",
+    "action"
+  ]
 }

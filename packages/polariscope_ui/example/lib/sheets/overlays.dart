@@ -1,5 +1,4 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'common.dart';
 

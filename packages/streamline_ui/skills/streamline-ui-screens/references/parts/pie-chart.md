@@ -14,12 +14,12 @@ A pie or donut chart shows how a whole is divided.
 `StreamlineDonutChart(…)`
 
 - `required List<RawPieSlice> slices`: The slices, the first from twelve o'clock.
-- `required String semanticLabel`: What a screen reader calls the chart.
-- `Widget? center`: What stands in the middle while no slice is picked: a total.
-- `double size = 200`: The dial's diameter.
+- `required String semanticLabel`: The name for a screen reader.
+- `Widget? center`: What stands in the middle while no slice is picked, as a total.
+- `double size = 200`: The width and height of the chart.
 - `String Function(double)? formatValue`: Writes a value.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked slice's index, or null.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the picked slice, or with null when none is picked any more.
 
 Used with it: [`StreamlineButton`](button.md).
 

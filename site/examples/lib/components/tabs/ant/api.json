@@ -1,13 +1,13 @@
 {
   "widget": "AntTabs",
-  "parameters": {
-    "tabs": "The tabs, in order.",
-    "selectedIndex": "Which one shows.",
-    "onChanged": "Called with the tab chosen; null turns them off.",
-    "type": "How they look.",
-    "size": "How large they are.",
-    "centered": "Whether they stand in the middle of the row.",
-    "extra": "What stands at the row's end.",
-    "semanticLabel": "What a screen reader calls them."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "type",
+    "size",
+    "centered",
+    "extra",
+    "semanticLabel"
+  ]
 }

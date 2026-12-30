@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `WeGauge(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The least of the scale.
-- `double max = 1`: The most of the scale.
-- `double? low`: Under this the reading is low.
-- `double? high`: Over this the reading is high.
-- `double? optimum`: The best reading: it says which end of the scale is the good one.
-- `Widget? label`: What stands under the reading.
-- `double size = 168`: How wide it is.
-- `WeChartValueFormat? valueFormat`: How the reading is written; null, as a share of the scale.
-- `String? semanticLabel`: Its name for a screen reader.
-- `String? semanticValue`: The reading for a screen reader, where the words on it are not enough.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value of the scale.
+- `double max = 1`: The highest value of the scale.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `Widget? label`: What is below the value.
+- `double size = 168`: The width.
+- `WeChartValueFormat? valueFormat`: How the value is written; when null, as a percentage of the scale.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The value for a screen reader, when the shown text isn't enough.
 
 `WeGauge.dial(…)`: A whole ring that is filled up to `value`, around `child`, such as for a timer. Also takes `Widget? child`. Without `low`, `high`, `optimum`, `label`, `valueFormat`.
 

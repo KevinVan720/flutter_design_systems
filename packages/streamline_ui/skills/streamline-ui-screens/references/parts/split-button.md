@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `StreamlineSplitButton(…)`
 
-- `required String label`: The main action's words.
-- `required VoidCallback? onPressed`: The main action; null turns the main key off.
-- `required List<RawSplitAction> actions`: The menu's actions.
-- `Widget? icon`: An icon before the words.
-- `String? menuLabel`: What a screen reader hears for the menu key.
+- `required String label`: The label of the first button.
+- `required VoidCallback? onPressed`: Called when the first button is pressed; null disables it.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `Widget? icon`: An icon before the label.
+- `String? menuLabel`: The name of the menu's button for a screen reader.
 
 `StreamlineSplitButton.primary(…)`: A button in the accent colour, for the main action of a screen, with a menu of `actions`.
 

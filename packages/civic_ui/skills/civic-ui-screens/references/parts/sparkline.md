@@ -13,11 +13,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `CivicSparkline(…)`
 
-- `required String label`: Names the trend for a screen reader.
+- `required String label`: What it shows, for a screen reader, which also says the first and the last value.
 - `required List<double> values`: The values, in order.
-- `String? valueLabel`: Says a value as text.
-- `double width = 96`: The line’s width.
-- `double height = 32`: The line’s height.
+- `String? valueLabel`: The text after the line, such as "31 this week"; the last value when null.
+- `double width = 96`: The width of the line.
+- `double height = 32`: The height of the line.
 
 ## Its pieces
 

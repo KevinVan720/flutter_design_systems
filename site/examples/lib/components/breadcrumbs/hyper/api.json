@@ -1,8 +1,8 @@
 {
   "widget": "HyperBreadcrumb",
-  "parameters": {
-    "crumbs": "The path from the top level to the current page. Each `HyperCrumb` has a label; a parent also has `onPressed`.",
-    "semanticLabel": "The name of the path, for a screen reader.",
-    "style": "The text style and the padding of the links."
-  }
+  "parameters": [
+    "crumbs",
+    "semanticLabel",
+    "style"
+  ]
 }

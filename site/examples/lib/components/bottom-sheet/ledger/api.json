@@ -1,9 +1,13 @@
 {
   "widget": "LedgerSheet.show",
-  "parameters": {
-    "title": "Heading at the top of the panel.",
-    "builder": "Builds the content inside the sheet.",
-    "close": "Shows the close button in the heading.",
-    "foot": "Builds actions below the scrolling body."
-  }
+  "parameters": [
+    "title",
+    "builder",
+    {
+      "close": "Whether the sheet has a close button."
+    },
+    {
+      "foot": "Builds the buttons at the bottom of the sheet."
+    }
+  ]
 }

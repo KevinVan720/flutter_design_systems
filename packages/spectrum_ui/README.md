@@ -5,12 +5,12 @@ buttons. Only the main button and what people make have colour. It suits an app 
 such as an editor or a library of pictures.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in light mode: a chat with an agent on a white sheet over a grey workspace, faint coloured light in the message field.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in dark mode: projects on near-black cards, each with a bar for its hours and the people and agents on it.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum) · [API reference](https://pub.dev/documentation/spectrum_ui/latest/)

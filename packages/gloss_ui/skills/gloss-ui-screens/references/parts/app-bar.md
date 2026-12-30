@@ -15,10 +15,10 @@ An app bar names the current page and holds its main actions.
 `GlossTopBar(…)`
 
 - `double? maxTextScale = 1.5`: The largest text scale in the bar; null sets no limit.
-- `required Widget title`: Identifies the current screen.
+- `required Widget title`: The page's name.
 - `VoidCallback? onBack`: Called by the back button; null leaves it out.
 - `Widget? leading`: What stands in place of the back button, usually `autoLeading`.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: Buttons at the end, usually `GlossIconButton.plain` and at most one `GlossButton.filled`.
 - `bool large = false`: Whether the title stands under the bar in a larger style, for an app's main pages.
 - `Widget? bottom`: Something under the title: a search field or tabs.
 

@@ -15,8 +15,8 @@ A text field takes an answer of a few words on one line.
 `ClayTextField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: The label above the field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -32,15 +32,15 @@ A text field takes an answer of a few words on one line.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capitals.
 - `Iterable<String>? autofillHints`: What the platform can fill in.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The largest number of lines; a longer text scrolls.
 - `int? minLines`: The number of lines while it is empty.
 - `int? maxLength`: The largest number of characters, with a counter below a field for free text; null sets no limit.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text that the user is probably typing, or null.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 Used with it: [`ClayButton`](button.md).

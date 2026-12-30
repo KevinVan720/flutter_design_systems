@@ -1,17 +1,17 @@
 {
   "widget": "ComicButton",
-  "parameters": {
-    "child": "The widget shown on the control.",
-    "onPressed": "Runs the action. Pass null to disable it.",
-    "size": "Selects a small, medium or large button.",
-    "expand": "Whether the button fills the width it is given.",
-    "icon": "Adds an icon to the component.",
-    "leading": "Places a widget before the label.",
-    "busy": "Suppresses activation while the action is in progress.",
-    "showBusy": "Overrides whether the busy indicator is visible.",
-    "focusNode": "Supplies the FocusNode owned by the caller.",
-    "autofocus": "Requests keyboard focus when the control first appears.",
-    "style": "Overrides the component’s themed appearance.",
-    "isDestructiveAction": "Applies the destructive action treatment."
-  }
+  "parameters": [
+    "child",
+    "onPressed",
+    "size",
+    "expand",
+    "icon",
+    "leading",
+    "busy",
+    "showBusy",
+    "focusNode",
+    "autofocus",
+    "style",
+    "isDestructiveAction"
+  ]
 }

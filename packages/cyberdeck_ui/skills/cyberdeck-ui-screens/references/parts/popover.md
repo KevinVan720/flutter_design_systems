@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `CyberdeckPopover(…)`
 
-- `required RawOverlayAnchorBuilder anchorBuilder`: Builds the anchor widget that opens the popover.
-- `required RawPopoverOverlayBuilder overlayBuilder`: Builds the content inside the cut popover panel.
-- `MenuController? controller`: Optional controller to open or close programmatically.
-- `RawPopoverPlacement placement`: Placement relative to the anchor.
-- `String? semanticLabel`: Semantic name for the popover surface.
+- `required RawOverlayAnchorBuilder anchorBuilder`: Builds the button that opens it.
+- `required RawPopoverOverlayBuilder overlayBuilder`: Builds what is in the panel.
+- `MenuController? controller`: Opens and closes it from outside.
+- `RawPopoverPlacement placement`: Where it is beside the button.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CyberdeckButton`](button.md).
 

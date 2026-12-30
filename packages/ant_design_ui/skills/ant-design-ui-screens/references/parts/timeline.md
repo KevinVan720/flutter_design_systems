@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `AntTimeline(…)`
 
-- `required List<AntTimelineItem> items`: What happens, from the top.
+- `required List<AntTimelineItem> items`: The events, from top to bottom.
 
 ## Its pieces
 

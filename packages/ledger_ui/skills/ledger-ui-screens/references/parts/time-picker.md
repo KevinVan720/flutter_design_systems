@@ -13,10 +13,10 @@ A time picker takes a time of day.
 
 `LedgerDatePicker(…)`
 
-- `required DateTime? value`: Hour and minute of the reminder.
-- `required ValueChanged<DateTime>? onChanged`: Receives the updated reminder time.
+- `required DateTime? value`: The day and the time; null for none yet.
+- `required ValueChanged<DateTime>? onChanged`: Called with the new value; null disables it.
 - `String? labelText`: The label, and the title of the sheet; null takes `LedgerLocalizations.date`.
-- `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Selects the time controls.
+- `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it picks a day, a time or both.
 - `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Its form.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.

@@ -13,19 +13,19 @@ A range slider sets a lowest and a highest value on one track.
 
 `AntRangeSlider(…)`
 
-- `required AntRangeValues values`: Where the two handles stand.
-- `required ValueChanged<AntRangeValues>? onChanged`: Called while one is dragged; null turns it off.
-- `double min = 0`: Its least value.
-- `double max = 100`: Its largest value.
-- `int? divisions`: How many steps it has; any value when null.
-- `double minGap = 0`: The least there is between the two.
-- `List<AntSliderMark> marks = const []`: Words under some of its values, each with a dot on the line.
+- `required AntRangeValues values`: The start and the end of the range.
+- `required ValueChanged<AntRangeValues>? onChanged`: Called with the new range while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 100`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `double minGap = 0`: The smallest distance between the start and the end.
+- `List<AntSliderMark> marks = const []`: Labels below some of the values, each with a dot on the line.
 - `bool showTicks = false`: Whether there is a dot on the line for each of the `divisions`.
-- `String Function(double)? tooltip`: What a handle's bubble says for a value; the number when null.
+- `String Function(double)? tooltip`: Returns the text above the handle for a value; the number when null.
 - `bool showTooltip = true`: Whether the value is shown above a handle under the pointer or while it is dragged; never on a phone.
-- `String? startLabel`: What a screen reader calls the first handle.
-- `String? endLabel`: What a screen reader calls the second one.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value; the bubble's words when null.
+- `String? startLabel`: The name of the first handle for a screen reader; "Range start" in the app's language when null.
+- `String? endLabel`: The name of the second handle for a screen reader; "Range end" in the app's language when null.
+- `String Function(double)? semanticFormatterCallback`: Returns what a screen reader says for a value; when null, the text above the handle.
 - `ValueChanged<AntRangeValues>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<AntRangeValues>? onChangeEnd`: Called when a drag ends.
 

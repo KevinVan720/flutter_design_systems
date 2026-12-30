@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 
 `WeMeter(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The least it can be.
-- `double max = 1`: The most it can be.
-- `double? low`: Under this the reading is low.
-- `double? high`: Over this the reading is high.
-- `double? optimum`: The best reading: it says which end of the scale is the good one.
-- `String? semanticLabel`: Its name for a screen reader.
-- `String? semanticValue`: The reading for a screen reader; null, its share of the scale.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The value for a screen reader; when null, a percentage of the scale.
 
 `WeMeter.parts(…)`: A bar that shows how several `parts` fill a whole, such as a disk, with their names below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 

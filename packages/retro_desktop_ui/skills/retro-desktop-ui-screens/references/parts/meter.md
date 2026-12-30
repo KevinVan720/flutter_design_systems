@@ -13,10 +13,10 @@ A meter shows how much of a limited amount is in use.
 
 `RetroDesktopMeter(…)`
 
-- `required Widget label`: Names the measured quantity.
-- `required double value`: Current number of occupants.
+- `required Widget label`: The label above it.
+- `required double value`: The value.
 - `double min = 0`: The least value.
-- `double max = 1`: The maximum value.
+- `double max = 1`: The greatest value.
 
 `RetroDesktopMeter.parts(…)`: A bar of several values, each with a colour and, below the bar, its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `Widget? valueText`. Without `value`, `min`, `max`.
 

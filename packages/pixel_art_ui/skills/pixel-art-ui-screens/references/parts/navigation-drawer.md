@@ -13,13 +13,13 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `PixelNavigationRail(…)`
 
-- `required List<PixelDestination> destinations`: The places, each a glyph and a name.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `bool extended = false`: True for the column of rows, each glyph beside its name.
-- `Widget? header`: The app's name over the rows.
+- `required List<PixelDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination the user pressed.
+- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
+- `Widget? header`: Something above the destinations, such as the name of the app.
 - `Widget? action`: A button above the destinations, for the app's main action.
-- `Widget? footer`: What stands under the rows.
+- `Widget? footer`: Shown at the bottom.
 
 Used with it: [`PixelDestination`](page.md), [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md).
 

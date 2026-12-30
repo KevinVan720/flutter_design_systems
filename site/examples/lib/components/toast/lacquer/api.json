@@ -1,11 +1,13 @@
 {
   "widget": "showLacquerToast",
-  "parameters": {
-    "context": "A context under the app’s `CyberdeckToaster`.",
-    "message": "What the notice says.",
-    "title": "A heading over the message, in capitals.",
-    "actionLabel": "The label on the notice’s one key.",
-    "onAction": "Called when that key is pressed.",
-    "duration": "How long the notice shows; null keeps it until it is closed."
-  }
+  "parameters": [
+    "context",
+    "message",
+    "title",
+    "actionLabel",
+    "onAction",
+    {
+      "duration": "How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed."
+    }
+  ]
 }

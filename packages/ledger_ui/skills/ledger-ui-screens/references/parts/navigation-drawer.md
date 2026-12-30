@@ -12,9 +12,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `LedgerSideBar(…)`
 
-- `required List<LedgerNavItem> items`: The destinations in reading order.
-- `required int? selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<LedgerNavItem> items`: The destinations.
+- `required int? selectedIndex`: The index of the selected destination; null for none.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
 - `bool raised = true`: Whether the middle one of five destinations is the main action, as a green button.
 - `LedgerShellAction? action`: The main action, when it isn't one of the `items`.
 - `Widget? brand`: The app's name beside its logo; null shows neither.

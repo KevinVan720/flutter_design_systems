@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `StudioDataTable<R>(…)`
 
-- `required StudioTableController<R> controller`: The rows, columns, sort, selection and page.
-- `required String Function(R, String) cell`: Supplies the display value for a row and column.
+- `required StudioTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required String Function(R, String) cell`: The text of a cell.
 - `Widget? Function(BuildContext, R, String)? cellBuilder`: Builds a cell in place of the text of `cell`, as a tag or a light; null keeps the text.
-- `bool selectable = true`: Whether rows can be chosen.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `ValueChanged<R>? onActivate`: Opens a row (Enter, a double press).
-- `String? emptyText`: What it says with no rows.
+- `bool selectable = true`: Whether rows can be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is opened, over the whole width; null for a row with nothing more.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or on a press when rows aren't `selectable`.
+- `String? emptyText`: The text of an empty table; null uses `StudioLocalizations.dataTableEmptyLabel`, "Nothing to show".
 
 ## Its pieces
 
@@ -33,10 +33,10 @@ A data table is a table whose rows people can sort.
 
 `StudioTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<StudioDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list

@@ -12,7 +12,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `LedgerBreadcrumb(crumbs)`
 
-- `List<LedgerCrumb> crumbs`: Path from the outermost folder to the current location.
+- `List<LedgerCrumb> crumbs`: The pages, the current one last.
 
 ## Its pieces
 

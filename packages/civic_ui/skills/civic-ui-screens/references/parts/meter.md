@@ -13,12 +13,12 @@ A meter shows how much of a limited amount is in use.
 
 `CivicMeter(…)`
 
-- `required Widget label`: Says what is measured, over the meter.
-- `required double value`: The amount.
-- `required double max`: The most there can be.
-- `double min = 0`: The least there can be.
-- `double? high`: From where the amount is drawn as high.
-- `String? valueLabel`: Says the amount as text (“6 of 8 places taken”).
+- `required Widget label`: The label.
+- `required double value`: The value.
+- `required double max`: The highest value.
+- `double min = 0`: The lowest value.
+- `double? high`: The value above which it is too high, marked on the bar; null for no such value.
+- `String? valueLabel`: The text for the value under the bar; when null, such as "38 of 60", and nothing with `parts`.
 - `String? highLabel`: A text that is added when the value is above `high`, such as "You have 6 days left".
 
 `CivicMeter.parts(…)`: A bar with several `parts`, and their names and amounts below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? semanticLabel`. Without `value`, `max`, `min`, `high`, `highLabel`.

@@ -14,13 +14,13 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `PixelChatBubble(…)`
 
-- `required PixelChatSide side`: Whose it is (PixelChatSide): outgoing at the end of the line in the fill colour, incoming at the start.
-- `required String text`: The message.
-- `PixelChatRunPosition position = PixelChatRunPosition.single`: Its place in a run from one sender (PixelChatRunPosition): single, first, middle or last.
-- `String? sender`: The sender's name, over the first incoming message of a run.
-- `DateTime? time`: When it was sent, under the last of a run.
-- `PixelChatStatus? status`: What became of yours (PixelChatStatus): sending, sent, delivered, read or failed.
-- `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
+- `required PixelChatSide side`: Whose message it is.
+- `required String text`: The text.
+- `PixelChatRunPosition position = PixelChatRunPosition.single`: Its place among the messages of one person in a row.
+- `String? sender`: The name of the other person, above the first message in a row.
+- `DateTime? time`: When it was sent.
+- `PixelChatStatus? status`: Whether the user's message was sent, delivered or read, or has failed.
+- `VoidCallback? onRetry`: Called to send a failed message again; null shows no link for it.
 - `bool? alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md), [`PixelIconButton`](icon-button.md), [`PixelText`](drawn-in-pixels.md).

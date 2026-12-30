@@ -2,42 +2,37 @@
 
 ### Added
 
-- `RawStatGroup` round `RetroDesktopStat`s that stand side by side shows their numbers in one size. Each shrank to fit
-  its own tile, so the longer number was the smaller one.
-- The skill `retro-desktop-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
-  like the package's.
+- `RawStatGroup`: put it round `RetroDesktopStat`s that are beside each other, and their numbers have the same size.
+- The skill `retro-desktop-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- The package exports `RawBranchBackBehavior`, `RawPopoverAlign` and `RawTimeOfDay` now, so you don't have to import
+  ui_core for them.
 
 ### Deprecated
 
-- `RetroDesktopRadioGroup.rowSegmentWidth`: it never had an effect.
+- `RetroDesktopRadioGroup.rowSegmentWidth`, which had no effect.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the strip of places, down to the bottom of the screen, under the home bar
-  too. They ended above the dimmed strip.
+- On a phone a sheet and an action sheet cover the navigation at the bottom of the screen. They ended above it before.
+- The first scroll over a page with cards has shorter pauses in a browser.
 
 ### Fixed
 
-- The marks of a `RetroDesktopBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The edge of a `RetroDesktopTabBar`'s panel goes on into the first tab while that is open. It had a gap of 2 px there.
-- The number in a `RetroDesktopNumberField` stands in the middle. It stood 1.5 px to the left.
-- The rows of a `RetroDesktopCombobox`'s list are a `RetroDesktopSelect`'s: as high, with their check at the same place.
-  They were 2 px lower each.
+- The space between the steps of a `RetroDesktopBreadcrumb` is even now, also beside a short one.
+- There was a gap of 2 px in the edge of a `RetroDesktopTabBar`'s panel at the first tab while that was open. Now the
+  edge has no gap.
+- The number in a `RetroDesktopNumberField` was 1.5 px left of the middle. Now it is in the middle.
+- The rows in the list of a `RetroDesktopCombobox` are as high as those of a `RetroDesktopSelect`, with the check in the
+  same place. They were 2 px shorter.
 - A press on the arrows of a `RetroDesktopCombobox` opens its list. It did nothing.
-- A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height. Under a pointer it made
-  the field 4 px higher. A `RetroDesktopDateTimePicker` is as high as the other fields, and so is a `RetroDesktopSelect`
-  under a finger.
-- The space after such a button is the same as above it, for a finger and for a mouse, right to left too: it stands
-  inside the field's sunken edge on three sides. There was a gap of 4 to 6 px behind it.
-- Under a pointer a `RetroDesktopDateField` and a `RetroDesktopTimeField` are drawn as high as a
-  `RetroDesktopTextField`. They were 2 px lower. At 200 % text size a `RetroDesktopSelect` is as high as the other
-  fields under a finger; it was 4 px higher.
-- In a browser the first swipe over a page with cards doesn't stand still any more. What stands in a card with square
-  corners was cut along a soft edge, and the browser had to prepare that for each kind of thing in it: words, boxes,
-  circles. The cut lies on whole pixels now, as the card does.
+- A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height, with the same space
+  after it as above it. With a mouse it made the field 4 px higher, and there was a gap of 4 to 6 px after it.
+- A `RetroDesktopDateField`, a `RetroDesktopTimeField`, a `RetroDesktopDateTimePicker` and a `RetroDesktopSelect` are as
+  high as a `RetroDesktopTextField`, also at 200 % text size. The difference was 2 to 4 px.
 - At a large text size a `RetroDesktopDateRangeField` shows its whole range, on a second line where it needs one. The
   last date was cut off.
+- A `RetroDesktopPieChart` with a single share shows it, as a whole ring. The chart stayed empty.
 
 ## 5.10.0
 

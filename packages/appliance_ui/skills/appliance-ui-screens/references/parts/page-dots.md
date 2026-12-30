@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `AppliancePageDots(…)`
 
-- `required int count`: Total number of pages.
-- `required int index`: Zero-based position of the current page.
-- `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
+- `required int count`: The number of pages.
+- `required int index`: The index of the current page.
+- `ValueChanged<int>? onChanged`: Called with the index of the page the user pressed; null only shows the lights.
 
 ## Browse three pages
 

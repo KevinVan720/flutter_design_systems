@@ -163,8 +163,8 @@
   },
   "frosted": {
     "desktop_light": {
-      "page": "project&id=guide",
-      "says": "Frosted Glass on a 1024 × 768 desktop in light mode: a project's chat with three pictures on panes of glass, over a canvas of rose, gold and violet."
+      "page": "chat&id=tally",
+      "says": "Frosted Glass on a 1024 × 768 desktop in light mode: a chat with an agent, its question on a pane of glass, over a canvas of rose, gold and violet."
     },
     "phone_light": {
       "page": "today",
@@ -225,8 +225,8 @@
       "says": "HyperOS on a 402 × 874 phone in light mode: the running timer on a blue sky, over clear cards and a floating bar."
     },
     "tablet_dark": {
-      "page": "project&id=guide",
-      "says": "HyperOS on a 1024 × 768 tablet in dark mode: a project's chat on black, with its stages and hours on dark cards at the side."
+      "page": "time",
+      "says": "HyperOS on a 1024 × 768 tablet in dark mode: the days of a week as lines with blocks of work, on dark cards on black."
     },
     "phone_dark": {
       "page": "projects",
@@ -258,7 +258,7 @@
     },
     "phone_light": {
       "page": "today",
-      "says": "Keycap on a 402 × 874 phone in light mode: the running timer in a recess, a wide Stop key lit in blue, and questions from agents."
+      "says": "Keycap on a 402 × 874 phone in light mode: the running timer in a recess, two buttons like keycaps under it, and a blue one to answer an agent."
     },
     "desktop_dark": {
       "page": "today",
@@ -343,8 +343,8 @@
   },
   "minimal": {
     "desktop_light": {
-      "page": "project&id=guide",
-      "says": "Minimal on a 1024 × 768 desktop in light mode: a project's chat with three pictures to choose a cover from, and a card that asks before it sends."
+      "page": "chat&id=tally",
+      "says": "Minimal on a 1024 × 768 desktop in light mode: a chat with an agent on plain white, its question on a card with thin lines and one blue button."
     },
     "phone_light": {
       "page": "today",
@@ -402,11 +402,11 @@
     },
     "phone_light": {
       "page": "today",
-      "says": "Nothing OS on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents."
+      "says": "Nothing OS on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow dot, over questions from agents."
     },
     "desktop_dark": {
       "page": "today",
-      "says": "Nothing OS on a 1024 × 768 desktop in dark mode: a dial with a yellow hand, the day's hours in numbers made of dots, and the day's plan."
+      "says": "Nothing OS on a 1024 × 768 desktop in dark mode: a dial with a yellow dot, the day's hours in numbers made of dots, and the day's plan."
     },
     "phone_dark": {
       "page": "projects",
@@ -415,7 +415,7 @@
   },
   "one_ui": {
     "desktop_light": {
-      "page": "project&id=guide",
+      "page": "project&id=studio",
       "says": "One UI on a 1024 × 768 desktop in light mode: projects with their hours on the left, the chat of the open one on the right, on pale grey."
     },
     "phone_light": {
@@ -505,8 +505,8 @@
   },
   "spectrum": {
     "desktop_light": {
-      "page": "project&id=guide",
-      "says": "Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field."
+      "page": "chat&id=tally",
+      "says": "Adobe Spectrum on a 1024 × 768 desktop in light mode: a chat with an agent on a white sheet over a grey workspace, faint coloured light in the message field."
     },
     "phone_light": {
       "page": "today",
@@ -517,8 +517,8 @@
       "says": "Adobe Spectrum on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
     },
     "phone_dark": {
-      "page": "chat&id=tally",
-      "says": "Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field."
+      "page": "projects",
+      "says": "Adobe Spectrum on a 402 × 874 phone in dark mode: projects on near-black cards, each with a bar for its hours and the people and agents on it."
     }
   },
   "streamline": {
@@ -550,11 +550,11 @@
     },
     "desktop_dark": {
       "page": "today",
-      "says": "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display."
+      "says": "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp on the main button of each, the running timer on a display."
     },
     "phone_dark": {
-      "page": "project&id=guide",
-      "says": "Studio on a 402 × 874 phone in dark mode: a project's chat on graphite metal, with three pictures to choose from and a lit Send now button."
+      "page": "chat&id=tally",
+      "says": "Studio on a 402 × 874 phone in dark mode: a chat with an agent on graphite metal, its question on a card with a lit Save both button."
     }
   },
   "terminal": {
@@ -577,8 +577,8 @@
   },
   "weui": {
     "desktop_light": {
-      "page": "project&id=guide",
-      "says": "WeUI on a 1024 × 768 desktop in light mode: a project's chat in white bubbles on pale grey, beside the list of projects."
+      "page": "chat&id=tally",
+      "says": "WeUI on a 1024 × 768 desktop in light mode: a chat with an agent in white bubbles on pale grey, beside the list of chats."
     },
     "phone_light": {
       "page": "today",
@@ -589,8 +589,8 @@
       "says": "WeUI on a 1024 × 768 desktop in dark mode: a board of tasks in four columns of near-black cards, and one green button."
     },
     "phone_dark": {
-      "page": "project&id=guide",
-      "says": "WeUI on a 402 × 874 phone in dark mode: a project's chat, a question with its answers on a card, and the message field at the bottom."
+      "page": "projects",
+      "says": "WeUI on a 402 × 874 phone in dark mode: projects on near-black cards, each with a coloured icon, a line for its hours, and its people and agents."
     }
   }
 }

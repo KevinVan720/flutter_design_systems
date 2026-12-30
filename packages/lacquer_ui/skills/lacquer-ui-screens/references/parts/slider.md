@@ -14,16 +14,16 @@ A slider sets a value by moving a handle along a track.
 
 `LacquerSlider(…)`
 
-- `required double value`: Where the knob is.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps; smooth when null.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `String Function(double)? valueText`: The value as text, for a screen reader.
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as it ends.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? valueText`: Writes the value for a screen reader; as a percentage when null.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a drag ends, such as to save it.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume

@@ -15,8 +15,8 @@ A table sets the same facts of several items side by side.
 `StreamlineTable(…)`
 
 - `required List<StreamlineTableColumn> columns`: The columns.
-- `required List<List<Widget>> rows`: The rows, a widget for each column, usually a `Text`.
-- `String? semanticLabel`: What a screen reader calls the table.
+- `required List<List<Widget>> rows`: The rows, each with a widget for every column, usually a `Text`.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `CyberdeckMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `Color Function(RawMention)? colorOf`: The colour of a mention in the text.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, and what each suggests.
+- `Color Function(RawMention)? colorOf`: The colour of a mention; null takes `CyberdeckColors.line`.
+- `required Widget child`: The widget with the text field.
 
 Used with it: [`CyberdeckTextField`](text-area.md).
 

@@ -1185,22 +1185,22 @@ class _DonutPainter extends CustomPainter {
           final inn = math.max(1.0, r - thickness / 2 - off);
           final from = s.startAngle + g / 2 - reach * sweep.sign;
           final through = sweep - g + 2 * reach * sweep.sign;
-          final c = rect.center;
+          final rim = Rect.fromCircle(center: rect.center, radius: out);
+          final hole = Rect.fromCircle(center: rect.center, radius: inn);
+          final path = Path();
+          if (through.abs() > 2 * math.pi - 1e-3) {
+            // Its ends would meet: all the way round.
+            path
+              ..addOval(rim)
+              ..addOval(hole);
+          } else {
+            path
+              ..arcTo(rim, from, through, true)
+              ..arcTo(hole, from + through, -through, false)
+              ..close();
+          }
           canvas.drawPath(
-            Path()
-              ..arcTo(
-                Rect.fromCircle(center: c, radius: out),
-                from,
-                through,
-                true,
-              )
-              ..arcTo(
-                Rect.fromCircle(center: c, radius: inn),
-                from + through,
-                -through,
-                false,
-              )
-              ..close(),
+            path,
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = width

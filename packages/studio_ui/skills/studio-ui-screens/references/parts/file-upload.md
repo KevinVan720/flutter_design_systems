@@ -8,10 +8,10 @@ A file upload takes a file from someone’s device.
 
 `StudioFileDrop(…)`
 
-- `required VoidCallback? onChoose`: Opens the browser’s file chooser.
-- `List<StudioFile> files = const []`: Files already selected.
-- `ValueChanged<StudioFile>? onRemove`: Removes the chosen file from this example.
-- `String? labelText`: Identifies the attachment field.
+- `required VoidCallback? onChoose`: Called by the button to choose files; null disables it.
+- `List<StudioFile> files = const []`: The files, in order.
+- `ValueChanged<StudioFile>? onRemove`: Called by a file's button to remove it; null has no such button.
+- `String? labelText`: The label above it.
 - `String? hintText`: The text in the area, as which files it takes.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.

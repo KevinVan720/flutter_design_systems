@@ -14,9 +14,9 @@ A wheel picker turns through a list of values, one step at a time.
 
 `GlossWheelPicker<T>(…)`
 
-- `required List<T> items`: Days available in order.
-- `required T value`: Currently selected day.
-- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<T> items`: What it offers.
+- `required T value`: The chosen one.
+- `required ValueChanged<T>? onChanged`: Called with the item chosen; null disables it.
 - `required String Function(T) labelOf`: An item's text.
 - `String? semanticLabel`: The name for a screen reader.
 - `int visibleRows = 5`: How many rows show.

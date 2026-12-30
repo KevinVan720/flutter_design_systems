@@ -1,8 +1,8 @@
 {
   "widget": "ComicBadge",
-  "parameters": {
-    "count": "Count displayed without clipping.",
-    "semanticLabel": "What is being counted.",
-    "style": "Appearance above the badge component theme."
-  }
+  "parameters": [
+    "count",
+    "semanticLabel",
+    "style"
+  ]
 }

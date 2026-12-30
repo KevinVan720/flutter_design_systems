@@ -14,17 +14,17 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `MinimalSelect<T>(…)`
 
-- `required String labelText`: Visible name of the selection field.
+- `required String labelText`: The label, also the title of the sheet.
 - `Widget? label`: Custom label content; a screen reader still reads `labelText`.
-- `required T? value`: Currently committed paper size.
-- `required List<MinimalSelectOption<T>> options`: Paper sizes in menu order.
-- `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
+- `required T? value`: The selected value; null shows `hintText`.
+- `required List<MinimalSelectOption<T>> options`: The options.
+- `ValueChanged<T>? onChanged`: Called with the value that is selected; null disables it, and so does an empty `options`.
 - `MinimalSelectPresentation presentation = MinimalSelectPresentation.menu`: Whether the options open in a menu or in a sheet.
 - `String? hintText`: Shown while nothing is selected; `MinimalLocalizations.choose` when null.
 - `Widget? hint`: Custom hint content; a screen reader still reads `hintText`.
 - `Widget? icon`: An icon before the label.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? errorText`: The error text under it.
 - `bool invalid = false`: Whether the row is red without an error text, for an app that shows the error elsewhere.
 

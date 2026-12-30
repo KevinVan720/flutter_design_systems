@@ -6,7 +6,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 **Use instead:**
 
-- [`LacquerRadio`](radio-group.md) for a few answers that can all be in view.
+- [`LacquerRadioGroup`](radio-group.md) for a few answers that can all be in view.
 - [`LacquerCombobox`](combobox.md) for a list long enough to search.
 - [`LacquerTagInput`](multi-select.md) for several answers.
 
@@ -14,19 +14,19 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `LacquerSelect<T>(…)`
 
-- `required List<LacquerSelectItem<T>> items`: The choices.
-- `required T? value`: The chosen value; null shows `hintText`.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the select off.
-- `String? labelText`: The text over the select.
-- `String? semanticLabel`: The select's name for a screen reader, when there is no `labelText`.
-- `String? hintText`: The text shown while nothing is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
+- `required List<LacquerSelectItem<T>> items`: The options, in order.
+- `required T? value`: The value of the chosen option; null when there is none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label above it.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `String? hintText`: Shown while nothing is selected.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? hint`: A widget in place of `hintText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

@@ -10,7 +10,6 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/kit_gallery/jotter/jotter.dart';
 import '../example/lib/presets/keycap_presets.dart';

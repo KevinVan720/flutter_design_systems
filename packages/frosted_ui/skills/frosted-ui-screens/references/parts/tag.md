@@ -14,10 +14,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `FrostedTag(label, …)`
 
-- `Widget label`: The visible tag text.
-- `Widget? icon`: Adds an icon to the tag.
-- `FrostedTone tone = FrostedTone.quiet`: Sets the semantic colour treatment.
-- `FrostedTagVariant variant = FrostedTagVariant.wash`: Selects the tag’s visual treatment.
+- `Widget label`: The label.
+- `Widget? icon`: The icon before the label; null for none.
+- `FrostedTone tone = FrostedTone.quiet`: What it means, which gives the colour.
+- `FrostedTagVariant variant = FrostedTagVariant.wash`: Its surface.
 - `String? figure`: The number after the label.
 - `String? lead`: The number before the label.
 

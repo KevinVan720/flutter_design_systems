@@ -14,13 +14,13 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `CarbonDialog(…)`
 
-- `Widget? title`: The modal's heading (Carbon's `modalHeading`), in `heading-03`.
-- `Widget? label`: Carbon's `modalLabel`: a few words over the heading in `label-01`.
-- `Widget? content`: What it says; longer than the modal, it scrolls between the heading and the foot. A `Text` keeps off the last fifth, as Carbon's text does.
-- `List<Widget> actions = const []`: Its keys, the main one last; they share the 64-high foot.
-- `CarbonModalSize size = CarbonModalSize.md`: Carbon's size.
-- `VoidCallback? onClose`: Called by the close key; null: the key closes the route.
-- `bool showClose = true`: Whether the close key shows.
+- `Widget? title`: The title, usually a `Text`.
+- `Widget? label`: A small text above the title, such as the name of the item.
+- `Widget? content`: The content; it scrolls when it is too high.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main action last.
+- `CarbonModalSize size = CarbonModalSize.md`: How wide it is.
+- `VoidCallback? onClose`: Called by the close button; null closes the dialog.
+- `bool showClose = true`: Whether it has a close button.
 
 ## Its pieces
 

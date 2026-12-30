@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `HologramWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: Its columns, each a `HologramWheelColumn`.
-- `required List<int> selection`: The chosen row of each column.
-- `required ValueChanged<List<int>>? onChanged`: Called with the new rows; null turns it off.
-- `String? semanticLabel`: What a screen reader calls it.
-- `int visibleItemCount = 5`: How many rows show.
+- `required List<RawPickerColumn> columns`: The columns, for the current `selection`.
+- `required List<int> selection`: The index of the chosen row in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new indices; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleItemCount = 5`: The number of rows to show.
 
 ## Choose a day with a wheel
 

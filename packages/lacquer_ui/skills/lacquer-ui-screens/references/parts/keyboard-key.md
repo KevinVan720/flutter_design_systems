@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `LacquerKbd(label, …)`
 
-- `Widget label`: What is printed on the cap.
-- `String? semanticLabel`: What a screen reader says for it; null, `label`.
+- `Widget label`: What is on the key.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 Used with it: [`LacquerButton`](button.md).
 

@@ -15,8 +15,8 @@ A grouped list puts rows that belong together under one name.
 `SketchListGroup(…)`
 
 - `required List<Widget> children`: The rows.
-- `Widget? header`: The group's name, as a section head over it.
-- `Widget? footer`: A note under it.
+- `Widget? header`: The heading above the group, usually a `Text`.
+- `Widget? footer`: A note below the group.
 
 Used with it: [`SketchListTile`](list-row.md).
 

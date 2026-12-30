@@ -14,17 +14,17 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `CivicCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The three city suggestions.
+- `Iterable<T> options = const []`: The options, in order.
 - `RawOptionSearch<T>? search`: Finds the options for the typed text, such as on a server.
 - `String Function(T)? displayStringForOption`: The text of an option; its `toString` when null.
 - `T? value`: The selected option.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String? labelText`: Names the field.
+- `ValueChanged<T>? onSelected`: Called with the option that was selected.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `String? hintText`: Shown while it is empty.
 - `TextEditingController? controller`: The controller of the text; null creates one.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
 
 ## Find a city

@@ -1,4 +1,4 @@
-# Radio group: `StudioRadio`
+# Radio group: `StudioRadioGroup`
 
 A radio group is one question with a few answers, one of which can be chosen.
 
@@ -12,15 +12,18 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## How it is made
 
-`StudioRadio<T>(…)`
+`StudioRadioGroup<T>(…)`
 
-- `required T value`: Value represented by this radio.
-- `required T? groupValue`: Value currently shared by the group.
-- `required ValueChanged<T>? onChanged`: Updates the current delivery method.
-- `String? semanticLabel`: Spoken name of this option.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `bool isError = false`: Whether it shows an error.
+- `required List<T> options`: The options, in order.
+- `required T? value`: The chosen option; null when none is.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the option the user chose; null disables the group.
+- `Widget? Function(T)? secondaryOf`: A widget after the label of an option, as a `StudioPaletteSwatch`; null for none.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
+- `Axis direction = Axis.vertical`: Whether it is a column or a row.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? errorText`: The error text below the group; all radio buttons show the error too.
+- `Widget? error`: A widget in place of `errorText`.
 
 ## Choose a delivery method
 
@@ -44,35 +47,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      StudioRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
-                      ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        StudioRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          value: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),

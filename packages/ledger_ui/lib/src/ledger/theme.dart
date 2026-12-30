@@ -9,11 +9,6 @@ import 'fonts.dart';
 import 'parts/narrow.dart';
 import 'style.dart';
 
-/// The theme: its colours, text styles, spacing, shapes and animations.
-///
-/// A [LedgerTheme] holds a [LedgerThemeData], and `context.ledgerTheme` reads
-/// it.
-
 /// The spaces of Ledger's layouts.
 abstract final class LedgerSpacing {
   /// 2: between a link and its chevron.
@@ -1536,8 +1531,6 @@ final class LedgerThemeData with Diagnosticable {
     footnote: _Slot(_Face.mono, 11, 12, 500, 0),
     search: _Slot(_Face.sans, 15, 15, 400, 0),
   );
-
-  /// The size each text style is measured against.
 
   /// [slot] as a text style in [color], with the fonts of [faces].
   static TextStyle _type(

@@ -9,10 +9,10 @@ A file upload takes a file from someone’s device.
 `GlossFileDrop(…)`
 
 - `String? errorText`: The error text under it.
-- `required VoidCallback? onChoose`: Opens the browser’s file chooser.
-- `List<GlossFile> files = const []`: Files already selected.
-- `ValueChanged<GlossFile>? onRemove`: Removes the chosen file from this example.
-- `String? labelText`: Identifies the attachment field.
+- `required VoidCallback? onChoose`: Opens your app's file picker; null disables it.
+- `List<GlossFile> files = const []`: The files chosen.
+- `ValueChanged<GlossFile>? onRemove`: Removes a file; null leaves out the button.
+- `String? labelText`: The label above it.
 - `String? hintText`: What the tray says.
 - `String? chooseLabel`: The button's label, such as "Add photos"; `GlossLocalizations.chooseFilesLabel` when null.
 - `bool dragging = false`: Whether a dragged file is over it.

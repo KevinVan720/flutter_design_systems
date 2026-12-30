@@ -14,11 +14,11 @@ A disclosure hides a detail under a line that opens it.
 `BrutalDisclosure(…)`
 
 - `required Widget title`: The heading.
-- `required Widget child`: What it shows when open.
-- `Widget? subtitle`: A line under the heading, in the muted colour.
-- `bool? expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `bool initiallyExpanded = false`: Where its own state starts.
-- `ValueChanged<bool>? onExpansionChanged`: Called with the state a press asks for.
+- `required Widget child`: The content that is shown when it is open.
+- `Widget? subtitle`: A second line below the heading, in the colour of secondary text.
+- `bool? expanded`: Whether it is open; null keeps its own state.
+- `bool initiallyExpanded = false`: Whether it is open at first, when it keeps its own state.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state on a tap.
 - `Object? value`: The value of this one in a `BrutalAccordion`; null keeps its own state there.
 - `int? headingLevel`: The level of the heading for a screen reader, 1 to 6.
 

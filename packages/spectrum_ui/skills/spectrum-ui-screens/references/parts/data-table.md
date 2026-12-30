@@ -13,15 +13,15 @@ A data table is a table whose rows people can sort.
 
 `SpectrumDataTable<R>(…)`
 
-- `required SpectrumDataTableController<R> controller`: Holds the rows, the columns, the sorting, the current page and the selection.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the content of a cell.
+- `required SpectrumDataTableController<R> controller`: The rows and the columns.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
 - `bool selectable = true`: Whether rows can be selected.
-- `ValueChanged<R>? onActivate`: Called when a row is opened with Enter or a double tap.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `int Function(RawDataColumn<R>)? flexOf`: The share of the width a column gets. By default 1.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is open; null for a row that can't be opened.
+- `int Function(RawDataColumn<R>)? flexOf`: The share of the width of a column; the same for all when null.
 - `SpectrumTableDensity density = SpectrumTableDensity.regular`: The height of the rows.
 - `bool quiet = false`: Whether it has no border at the sides.
-- `String? selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
+- `String? selectAllLabel`: The name of the checkbox for all rows, for a screen reader; "Select all" in the app's language when null.
 
 ## Its pieces
 

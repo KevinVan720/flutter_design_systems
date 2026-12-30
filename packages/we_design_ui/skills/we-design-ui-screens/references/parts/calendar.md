@@ -14,11 +14,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `required ValueChanged<DateTime>? onDateChanged`: Called with the day chosen; null turns the calendar off.
-- `DateTime? selectedDate`: The day chosen.
-- `DateTime? currentDate`: The day marked as today; the device's when null.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the selected day; null disables it.
+- `DateTime? selectedDate`: The selected day; null for none.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `bool autofocus = false`: Whether a day takes the focus when it opens.
+- `bool autofocus = false`: Whether a day takes the focus when it first appears.
 
 `WeCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `required ValueChanged<WeDateRange>? onRangeChanged`, `WeDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 

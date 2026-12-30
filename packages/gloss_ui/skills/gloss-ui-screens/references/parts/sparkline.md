@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `GlossSparkline(…)`
 
-- `required List<double> values`: Daily counts in chronological order.
-- `required String semanticLabel`: Names the series and period.
-- `double width = 96`: Sets the width of the small plot.
-- `double height = 28`: Sets the height of the small plot.
+- `required List<double> values`: The figures.
+- `required String semanticLabel`: What it shows, for a screen reader.
+- `double width = 96`: Its width.
+- `double height = 28`: Its height.
 - `Color? color`: The colour; the accent colour when null.
 
 Used with it: [`GlossButton`](button.md).

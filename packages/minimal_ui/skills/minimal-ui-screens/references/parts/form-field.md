@@ -14,9 +14,9 @@ A form field puts a label, a hint and an error message around one input.
 `MinimalFormField(…)`
 
 - `required Widget child`: The control.
-- `String? labelText`: Visible name for the entry.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
 - `bool enabled = true`: Whether it looks enabled.
 - `FocusNode? focusNode`: The control's focus node, so that pressing the label moves the focus to it.

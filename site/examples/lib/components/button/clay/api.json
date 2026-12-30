@@ -1,11 +1,11 @@
 {
   "widget": "ClayButton",
-  "parameters": {
-    "child": "The widget shown on the control.",
-    "onPressed": "Called on a press; null turns the key off.",
-    "icon": "An icon before the label.",
-    "onLongPress": "Called on a long press.",
-    "isDestructiveAction": "Whether the action destroys something: destructive text, or a destructive filled button under ClayButton.filled.",
-    "style": "This key's own style, over ClayThemeData's part theme for its kind."
-  }
+  "parameters": [
+    "child",
+    "onPressed",
+    "icon",
+    "onLongPress",
+    "isDestructiveAction",
+    "style"
+  ]
 }

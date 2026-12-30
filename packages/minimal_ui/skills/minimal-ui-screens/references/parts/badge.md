@@ -13,11 +13,11 @@ A count badge shows a small number beside a name or a symbol.
 
 `MinimalBadge(…)`
 
-- `int? count`: Sets the count displayed by the badge.
-- `Widget? child`: Supplies the content inside the component.
-- `int max = 99`: Above this the badge reads "max+".
-- `MinimalTone tone = MinimalTone.destructive`: Selects the colour treatment for the status.
-- `String? semanticLabel`: Names what the badge counts for a screen reader.
+- `int? count`: The number; null shows a dot.
+- `Widget? child`: What it stands on; null shows only the badge.
+- `int max = 99`: The largest number; above it the badge says "99+".
+- `MinimalTone tone = MinimalTone.destructive`: What it means, which gives it its colour.
+- `String? semanticLabel`: What a screen reader reads, such as "3 unread".
 
 ## Its pieces
 

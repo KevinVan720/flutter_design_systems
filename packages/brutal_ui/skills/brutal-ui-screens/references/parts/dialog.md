@@ -14,10 +14,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `BrutalDialog(…)`
 
-- `required Widget title`: Heading that names the dialog.
-- `Widget? icon`: Adds an icon to the component.
-- `Widget? content`: Widget below the title.
-- `List<Widget> actions = const []`: Footer cells, with the primary BrutalDialogAction last.
+- `required Widget title`: The title, a heading.
+- `Widget? icon`: An icon above the title.
+- `Widget? content`: The text below the title.
+- `List<Widget> actions = const []`: The actions, usually `BrutalDialogAction`s, with the main one last.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalDialogAction`](over-the-page.md).
 

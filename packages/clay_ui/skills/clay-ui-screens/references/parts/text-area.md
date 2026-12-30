@@ -15,8 +15,8 @@ A text area takes an answer of several lines.
 `ClayTextArea(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: The label above the field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -24,11 +24,11 @@ A text area takes an answer of several lines.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `ValueChanged<String>? onChanged`: Each change of the text.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
-- `int minLines = 3`: The lines it shows when empty.
-- `int? maxLines`: The most lines it grows to before it scrolls; null: any.
+- `int minLines = 3`: The number of lines while it is empty.
+- `int? maxLines`: The largest number of lines; a longer text scrolls.
 - `int? maxLength`: The largest number of characters, with a counter below the field; null sets no limit.
 - `String? suggestion`: The whole text that the user is probably typing, or null.
 

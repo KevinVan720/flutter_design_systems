@@ -15,13 +15,13 @@ A date picker takes one day, chosen from a calendar or typed.
 `MinimalDatePicker(…)`
 
 - `required String labelText`: The label.
-- `DateTime? value`: Selected due date.
+- `DateTime? value`: The date and time; null shows `hintText`.
 - `String? hintText`: Shown while `value` is null; `MinimalLocalizations.choose` when null.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `ValueChanged<DateTime>? onChanged`: Called with the new date and time; null disables it.
 - `MinimalDatePickerMode mode = MinimalDatePickerMode.dateAndTime`: Whether it is for a date, a time or both.
 - `MinimalDatePickerPresentation presentation = MinimalDatePickerPresentation.compact`: How it stands in the page.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? firstDate`: The earliest date and time; an earlier choice becomes this one.
+- `DateTime? lastDate`: The latest date and time; a later choice becomes this one.
 - `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
 - `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
 - `bool confirmSelection = false`: Whether the choice has to be confirmed with Done.

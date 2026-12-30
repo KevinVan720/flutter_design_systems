@@ -15,9 +15,9 @@ An app bar names the current page and holds its main actions.
 `SpectrumAppBar(…)`
 
 - `Widget? title`: The title of the page.
-- `Widget? leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
-- `List<Widget> actions = const []`: Buttons at the end of the bar.
-- `bool automaticallyImplyLeading = true`: Whether to show a Back button when there is a page to go back to.
+- `Widget? leading`: Something before the title, instead of the back button.
+- `List<Widget> actions = const []`: Buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button when there is a page to go back to.
 - `double maxWidth = spectrumPageWidth`: The greatest width of its content, which should be that of the page.
 
 Used with it: [`SpectrumButton`](button.md).

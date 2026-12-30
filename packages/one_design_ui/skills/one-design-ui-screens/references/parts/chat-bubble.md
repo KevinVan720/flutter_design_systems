@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `OneChatBubble(…)`
 
-- `required OneChatSide side`: Whether the message was received or sent.
+- `required OneChatSide side`: Who sent it.
 - `required String text`: The text of the message.
-- `OneChatRunPosition position = OneChatRunPosition.single`: The message's place among several from one sender: single, first, middle or last.
-- `String? sender`: The sender's name, above their first message.
-- `DateTime? time`: When it was sent, under the last message.
-- `OneChatStatus? status`: Whether your message is being sent, has arrived, was read or has failed.
-- `VoidCallback? onRetry`: Called when someone presses Try again on a failed message.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
+- `OneChatRunPosition position = OneChatRunPosition.single`: Where it is among several messages of one person.
+- `String? sender`: The name of the sender, above the first of several messages.
+- `DateTime? time`: When it was sent, below the last of several messages.
+- `OneChatStatus? status`: Whether a message of your own was sent, delivered or read, or failed.
+- `VoidCallback? onRetry`: Called to send it again, if it failed.
+- `bool? alwaysUse24HourFormat`: Whether the time is written with 24 hours; null follows the device.
 
 Used with it: [`OneButton`](button.md), [`OneIcon`](page.md), [`OneIconButton`](icon-button.md).
 

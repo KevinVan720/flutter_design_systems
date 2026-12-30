@@ -13,14 +13,14 @@ A date-time picker takes a day and a time as one answer.
 
 `ExpressiveDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time, or null while none is set.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
+- `required DateTime? value`: The date and time; null while a part of it is empty.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new date and time, or with null while a part of it is empty; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `String? label`: The field's name: Call starts.
+- `String? label`: The label; "Date" when null.
 - `String? supportingText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
+- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time that the calendar offers while `value` is null; null leaves it empty.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
 - `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.

@@ -5,15 +5,22 @@ library;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        RawBranchBackBehavior,
         RawCarouselController,
+        RawCorner,
+        RawCorners,
+        RawDataTableController,
         RawForm,
         RawMotion,
         RawNamedPalette,
+        RawPopoverSide,
         RawRadioGroupTraversal,
         RawStyle,
         RawTapTargetScope,
         RawTextField,
-        RawTypeface;
+        RawToastController,
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'brutal/actions.dart';
 export 'brutal/animated_rows.dart';

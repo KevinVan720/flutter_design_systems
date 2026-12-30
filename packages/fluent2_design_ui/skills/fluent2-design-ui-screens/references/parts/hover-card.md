@@ -13,14 +13,14 @@ A hover card previews what is behind a name while someone points at it.
 `Fluent2Popover(…)`
 
 - `required String semanticLabel`: The name of the panel for a screen reader.
-- `required Widget Function(BuildContext, void Function()) trigger`: Builds the link under the pointer.
-- `required Widget content`: Profile preview inside the flyout.
-- `RawPopoverSide side = RawPopoverSide.below`: Chooses the preferred side of the anchor.
+- `required Widget Function(BuildContext, void Function()) trigger`: Builds the button.
+- `required Widget content`: The content.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the button it opens on; the other side when there is no space.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which edges line up with the button.
 - `double width = 288`: The width; less in a narrow window.
 - `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: The colours: normal, the brand colour, or dark on light and light on dark.
 - `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: The space around the content.
-- `bool openOnHover = false`: Shows the flyout on pointer entry.
+- `bool openOnHover = false`: Whether it opens by hovering, by keyboard focus or by a long press, instead of a press.
 - `Duration mouseLeaveDelay = const Duration(milliseconds: 500)`: How long it stays open after the pointer has left, with `openOnHover`.
 
 ## Its pieces

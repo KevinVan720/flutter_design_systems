@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `ClayMeter(…)`
 
-- `required double value`: How much.
-- `required Widget label`: What it measures.
-- `double max = 1`: The whole.
-- `double? high`: Past this it turns to the danger red.
-- `String? valueText`: The value as text; null: a percentage.
+- `required double value`: The value.
+- `required Widget label`: What it measures, above the bar; usually a `Text`.
+- `double max = 1`: The value of a full bar.
+- `double? high`: The bar is red for a value above this; null for never.
+- `String? valueText`: A text for the value, at the end of the line of the `label`; null shows a percentage, or nothing for `ClayMeter.parts`.
 
 `ClayMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and the value of each. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 

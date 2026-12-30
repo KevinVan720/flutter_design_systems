@@ -15,13 +15,13 @@ Tabs switch between the sections of one page.
 `AntTabs(…)`
 
 - `required List<AntTab> tabs`: The tabs, in order.
-- `required int selectedIndex`: Which one shows.
-- `required ValueChanged<int>? onChanged`: Called with the tab chosen; null turns them off.
-- `AntTabsType type = AntTabsType.line`: How they look.
-- `AntSize size = AntSize.middle`: How large they are.
-- `bool centered = false`: Whether they stand in the middle of the row.
-- `Widget? extra`: What stands at the row's end.
-- `String? semanticLabel`: What a screen reader calls them.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `AntTabsType type = AntTabsType.line`: How they look on a desktop.
+- `AntSize size = AntSize.middle`: The size on a desktop.
+- `bool centered = false`: Whether they are in the middle of the row instead of at the start.
+- `Widget? extra`: What is at the end of the row, such as a button.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

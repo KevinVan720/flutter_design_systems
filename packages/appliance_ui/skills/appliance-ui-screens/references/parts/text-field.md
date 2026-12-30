@@ -14,10 +14,10 @@ A text field takes an answer of a few words on one line.
 `ApplianceTextField(…)`
 
 - `TextEditingController? controller`: The controller for the text; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Visible name of the editable field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty, as an example of the format.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text that the user may want to type, which stands fainter after the cursor.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
@@ -27,7 +27,7 @@ A text field takes an answer of a few words on one line.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: A widget at the start, as an icon.
 - `Widget? trailing`: A widget at the end, as a unit or a button.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, before `onSubmitted`; with one the field keeps the focus.
 - `TextInputType? keyboardType`: The kind of keyboard.
@@ -38,7 +38,7 @@ A text field takes an answer of a few words on one line.
 - `List<TextInputFormatter>? inputFormatters`: Formatters for the text, as in `TextField`.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The largest number of lines; null has no limit.
 - `int? minLines`: The least number of lines.
 

@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `CivicSplitButton(…)`
 
-- `required Widget label`: Says the main action.
-- `required VoidCallback? onPressed`: Runs the main action.
-- `required List<CivicSplitAction> actions`: The other actions, in the menu beside it.
-- `String? menuLabel`: Names the button that opens the menu.
-- `bool? expand`: Controls whether it fills its row.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the main action is pressed; null disables both halves.
+- `required List<CivicSplitAction> actions`: The entries of the menu, in order.
+- `String? menuLabel`: The name of the second half, for a screen reader and its tooltip; "More options" in the app's language when null.
+- `bool? expand`: Whether it fills the available width; when null, only in a window below 600 wide.
 - `MenuController? controller`: Opens and closes the menu; null creates one.
 
 `CivicSplitButton.secondary(…)`: Another action.

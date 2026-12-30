@@ -14,14 +14,14 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `LacquerScaffold(…)`
 
-- `required List<LacquerDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `required Widget body`: The app's own pages; null for `LacquerScaffold.branches`.
-- `Widget? header`: The side column's header (from 1024): the app's name.
-- `Widget? sideFooter`: The side column's foot.
-- `bool showNavigation = true`: Whether the navigation bar shows on a phone.
-- `RawNavigationModeForWidth modeForWidth = LacquerScaffold.modeFor`: How the destinations show at the shell's width.
+- `required List<LacquerDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
+- `required Widget body`: The current page; null with `LacquerScaffold.branches`.
+- `Widget? header`: Something at the top of the drawer, such as the name of the app.
+- `Widget? sideFooter`: Something at the bottom of the sidebar, such as the user's account.
+- `bool showNavigation = true`: Whether the bar at the bottom of a phone shows.
+- `RawNavigationModeForWidth modeForWidth = LacquerScaffold.modeFor`: Which navigation shows at which width.
 
 `LacquerScaffold.branches(…)`: Navigation that keeps a stack of pages for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

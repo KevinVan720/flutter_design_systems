@@ -13,10 +13,10 @@ A divider is a line between two parts of a page.
 
 `LedgerDivider(…)`
 
-- `Widget? label`: The text the rule breaks for.
-- `bool strong = false`: Whether it is the strong rule.
-- `bool total = false`: Whether it is the double rule over a sum.
-- `bool vertical = false`: Whether it is vertical, between columns.
+- `Widget? label`: The text in the line; it is shown in capitals.
+- `bool strong = false`: Whether it is dark.
+- `bool total = false`: Whether it is double, as above a total.
+- `bool vertical = false`: Whether it is vertical.
 
 Used with it: [`LedgerButton`](button.md).
 

@@ -14,10 +14,10 @@ A table sets the same facts of several items side by side.
 
 `ClayTable(…)`
 
-- `required List<ClayTableColumn> columns`: The columns.
-- `required List<List<String>> rows`: The rows, a cell's text per column.
+- `required List<ClayTableColumn> columns`: The columns, in order.
+- `required List<List<String>> rows`: The rows, each with a text for every column.
 - `Widget? Function(BuildContext, int, int)? cellBuilder`: Builds the content of a cell in place of its text; null shows the text.
-- `double minColumnWidth = 96`: The narrowest a column may be before the table scrolls.
+- `double minColumnWidth = 96`: The narrowest a column gets before the table scrolls.
 
 ## Its pieces
 

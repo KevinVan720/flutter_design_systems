@@ -15,8 +15,8 @@ An action sheet lists a few commands for one item, with a way to cancel.
 `GlassConfirmationDialog(…)`
 
 - `required bool open`: Whether it is there.
-- `ValueChanged<bool>? onOpenChanged`: Asks to open or close it: an answer, a tap beside it, Escape or the system's back close it.
-- `String? title`: What it asks, in bold.
+- `ValueChanged<bool>? onOpenChanged`: Asks to open or close it; an answer, a tap beside it, Escape or the system's back close it.
+- `String? title`: What it asks, in bold; none when null.
 - `String? message`: More about it, in grey.
 - `required List<GlassAlertAction> actions`: Its answers, from the top.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.

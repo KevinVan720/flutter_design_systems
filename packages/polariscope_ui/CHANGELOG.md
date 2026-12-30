@@ -2,39 +2,35 @@
 
 ### Added
 
-- `PolariscopeStatGroup` round `PolariscopeStat`s that stand side by side shows their numbers in one size. Each shrank
-  to fit its own tile, so the longer number was the smaller one.
-- The skill `polariscope-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
+- `PolariscopeStatGroup`: put it round `PolariscopeStat`s that are beside each other, and their numbers have the same
+  size.
+- The skill `polariscope-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- The package exports `RawBranchBackBehavior`, `RawOtpController`, `RawOverlayAnchor`, `RawPopoverSide`, `RawSheetEdge`,
+  `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On the web the first page comes sooner: what only a touch needs is drawn once soon after it. All of it was drawn before
-  it, some of it twice.
-- Drawing a page takes the graphics chip about half as long. A widget that nobody touches takes a short path through the
-  shader, and the long path skips what a widget doesn't show. It looks as before.
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- Pages are drawn faster and look the same. In a browser the first page of an app comes sooner.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The arrows of a `PolariscopeBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
-  from the minutes. A press beside them goes to the nearest.
+- The space between the steps of a `PolariscopeBreadcrumb` is even now, also beside a short one.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
 - A `PolariscopeTimeField` and a `PolariscopeDateField` are as high as a `PolariscopeTextField`. They were 2 px higher.
-- An arrow key goes on from the value in the list of a `PolariscopeSelect` that a click opened, as it does in one opened from the
-  keyboard. The first press landed on the value itself, as if it had done nothing.
-- A number too long for its place in a `PolariscopeStat` gets smaller as a whole, as in the other design systems. It
-  broke into two lines.
-- A button in a `PolariscopeTextField` takes the field's height, 46. A `PolariscopeIconButton` made it 54, and one with
-  several lines 62. A `PolariscopeNumberField` is 46 high, too; it was 48.
+- In the list of a `PolariscopeSelect` that a click opened, the first press of an arrow key seemed to do nothing. Now it
+  moves on from the selected row.
+- A number that is too long for a `PolariscopeStat` gets smaller. It broke into two lines.
+- A button in a `PolariscopeTextField` made the field higher. Now it takes the field's height, 46. A
+  `PolariscopeNumberField` is 46 high too; it was 48.
 - At 200 % text size a `PolariscopeSelect`, a `PolariscopeTagInput` and a `PolariscopeDateField` are as high as a
   `PolariscopeTextField`, 68. They were 46 to 70.
-- The gap round a point in a line, area or scatter chart, and round the end of a sparkline, shows the card or the colour
-  the chart stands on, where it had the page's colour.
-- In a compact density what a `PolariscopeAccordion` or a `PolariscopeDisclosure` shows begins under its heading, as in the
-  standard one, and so do the lines between. They began 4 px further in.
+- The gap round a point in a line, area or scatter chart, and round the end of a sparkline, had the page's colour, also
+  on a card. Now it shows what is behind the chart.
+- With compact density the content of a `PolariscopeAccordion` or a `PolariscopeDisclosure` and the lines between the
+  parts began 4 px further in than the heading. Now they begin under it.
 
 ## 5.8.0
 

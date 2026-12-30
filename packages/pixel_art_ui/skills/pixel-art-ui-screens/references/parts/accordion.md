@@ -13,13 +13,13 @@ An accordion is a stack of headings that each open their own text.
 
 `PixelAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `PixelDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
-- `bool collapsible = true`: Whether the open section of a one-open accordion shuts on its own press.
-- `bool framed = true`: Whether the sections stand in one frame.
+- `required List<Widget> children`: The disclosures, each with a value.
+- `Set<T>? expanded`: The values of the open rows; null keeps them inside, starting with `initiallyExpanded`.
+- `Set<T> initiallyExpanded = const {}`: The values of the rows that are open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open rows when one opens or closes.
+- `bool multiple = true`: Whether several sections can be open at once.
+- `bool collapsible = true`: Whether the last open one can be closed.
+- `bool framed = true`: Whether it has a background and an outline.
 
 Used with it: [`PixelDisclosure`](disclosure.md).
 

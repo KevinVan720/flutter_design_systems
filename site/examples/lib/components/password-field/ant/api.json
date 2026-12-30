@@ -1,15 +1,15 @@
 {
   "widget": "AntPassword",
-  "parameters": {
-    "controller": "Its text; its own when null.",
-    "labelText": "Its name, over it.",
-    "hintText": "What stands in it while it is empty.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "onChanged": "Called with the text at each change.",
-    "onSubmitted": "Called with the text when the reader is done with it.",
-    "enabled": "Whether it can be used.",
-    "hideOnBlur": "Whether the letters are dots again when the field loses the focus.",
-    "autofillHints": "What a password manager can fill in; take `AutofillHints.newPassword` where an account is made."
-  }
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "onChanged",
+    "onSubmitted",
+    "enabled",
+    "hideOnBlur",
+    "autofillHints"
+  ]
 }

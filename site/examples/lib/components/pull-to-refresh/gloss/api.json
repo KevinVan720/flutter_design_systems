@@ -1,7 +1,9 @@
 {
   "widget": "GlossPullToRefresh",
-  "parameters": {
-    "onRefresh": "Returns a future that completes when the list has finished updating.",
-    "child": "The scrollable."
-  }
+  "parameters": [
+    "onRefresh",
+    {
+      "child": "The scroll view."
+    }
+  ]
 }

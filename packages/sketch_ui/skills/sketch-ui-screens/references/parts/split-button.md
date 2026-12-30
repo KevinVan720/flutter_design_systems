@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `SketchSplitButton(…)`
 
-- `required Widget label`: The main action's label.
-- `required VoidCallback? onPressed`: The main action; null turns the main part off (the menu stays).
+- `required Widget label`: The label of the first button.
+- `required VoidCallback? onPressed`: Called when the first button is pressed; null disables it, but not the menu.
 - `required List<RawSplitAction> actions`: The menu's actions.
-- `String? menuLabel`: The menu part's name to a screen reader.
+- `String? menuLabel`: The name of the menu's button for a screen reader.
 - `String? semanticLabel`: The name of the first button for a screen reader; null uses the text of `label`.
 - `SketchStyle? menuStyle`: The style of the menu, as `SketchMenu.style`; it overrides `SketchThemeData.menuStyle`.
 

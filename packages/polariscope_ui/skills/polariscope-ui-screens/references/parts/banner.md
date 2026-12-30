@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `PolariscopeBanner(…)`
 
-- `required Widget message`: What the banner says.
-- `Widget? title`: A heading over the message.
-- `PolariscopeTone tone = PolariscopeTone.info`: The glyph's ink: info, success, warning or danger.
-- `Widget? icon`: A glyph in place of the tone's own.
-- `List<Widget> actions = const []`: Keys under the message.
-- `VoidCallback? onDismiss`: Shows a close key; called when it is pressed.
+- `required Widget message`: The message, usually a `Text`.
+- `Widget? title`: The title.
+- `PolariscopeTone tone = PolariscopeTone.info`: What it means, which gives it its colour.
+- `Widget? icon`: The icon; the tone's when null.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `VoidCallback? onDismiss`: Called when its close button is pressed; null shows none.
 
 ## Its pieces
 

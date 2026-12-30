@@ -835,6 +835,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     return RawOptionList<T>(
       keys: _keys,
       options: shown,
+      foundFor: widget.search == null ? _controller.text : _run.found,
       start: shown.indexWhere(_enabled),
       onSelected: (option) {
         if (!_enabled(option)) return;

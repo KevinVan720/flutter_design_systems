@@ -12,8 +12,6 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
 
-/// What a page shows while it loads, after an error and when it is empty.
-
 /// A page that is loading. A screen reader reads it when it appears.
 ///
 /// ```dart

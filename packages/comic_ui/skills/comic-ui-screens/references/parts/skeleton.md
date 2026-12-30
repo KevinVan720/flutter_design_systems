@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `ComicSkeleton(…)`
 
-- `double? width`: Width of one placeholder line.
-- `double height = 20`: Thickness of that line.
-- `String? semanticLabel`: Supplies a description of the loading state.
+- `double? width`: The width; null fills the space, or is 160 in a `Row`.
+- `double height = 20`: The height.
+- `String? semanticLabel`: The name for a screen reader; null when it doesn't have to be read.
 
 Used with it: [`ComicButton`](button.md).
 

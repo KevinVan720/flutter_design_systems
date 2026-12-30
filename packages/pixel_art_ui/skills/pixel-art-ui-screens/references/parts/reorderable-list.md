@@ -14,12 +14,12 @@ A reorderable list lets people put its rows in their own order.
 
 `PixelReorderableList<T>(…)`
 
-- `required List<T> items`: The rows.
-- `required void Function(int, int) onReorder`: Called to move a row from one place to another.
-- `required String Function(T) labelOf`: A row's label.
-- `Widget Function(BuildContext, T)? itemBuilder`: Builds a row's own content in place of its label.
+- `required List<T> items`: The items, in order.
+- `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`.
+- `required String Function(T) labelOf`: The name of an item.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row, without its handle.
 - `Object Function(T)? keyOf`: The key of an item, different for each; the item itself when null.
-- `bool longPressToDrag = true`: Whether a long press on the row lifts it, as well as its handle.
+- `bool longPressToDrag = true`: Whether a long press on a row moves it.
 - `bool shrinkWrap = true`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
 - `ScrollController? controller`: The scroll controller.
 

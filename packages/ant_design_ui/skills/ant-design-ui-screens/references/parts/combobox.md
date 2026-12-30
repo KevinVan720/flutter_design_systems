@@ -14,25 +14,25 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `AntAutoComplete<T>(…)`
 
-- `required ValueChanged<T>? onSelected`: Called with the choice made.
-- `Iterable<T> options = const []`: The choices.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `Duration? debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `String Function(T) displayStringForOption = _words`: A choice's words.
+- `required ValueChanged<T>? onSelected`: Called with the selected option.
+- `Iterable<T> options = const []`: The options, in order.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `String Function(T) displayStringForOption = _words`: The label of an option.
 - `String? Function(T)? descriptionOf`: A second line below an option; null for none.
 - `Widget? Function(T)? iconOf`: An icon before an option; null for none.
-- `T? value`: The one chosen.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `T? value`: The selected option.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? prefix`: What is before the text, such as an icon.
-- `bool allowClear = false`: Whether a cross empties it once there is something in it.
+- `bool allowClear = false`: Whether a button that deletes the text is shown when there is some.
 - `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `bool requireSelection = false`: Whether words that are no choice go again as the field is left.
-- `bool Function(T)? isOptionEnabled`: Whether a choice can be made; all can when null.
+- `bool requireSelection = false`: Whether the field goes back to the selected option when it loses the focus and its text is no option.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be selected; all can when null.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
 - `TextEditingController? controller`: The controller of the text; null creates one.

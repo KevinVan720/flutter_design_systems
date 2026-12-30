@@ -14,8 +14,8 @@ A button group joins a few buttons that act on the same thing.
 
 `NeumorphicButtonGroup(…)`
 
-- `required String semanticLabel`: Names the group for assistive technology.
-- `required List<NeumorphicButtonGroupItem> items`: Zoom commands in reading order.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<NeumorphicButtonGroupItem> items`: The buttons, in order.
 
 ## Its pieces
 

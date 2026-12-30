@@ -14,17 +14,17 @@ A multi-select is a field that holds several answers from a list.
 
 `Fluent2MultiSelect<T>(…)`
 
-- `required List<Fluent2Option<T>> options`: Labels available to attach.
-- `required List<T> selected`: Labels already on the draft.
-- `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
-- `String? semanticLabel`: Names the collection of selected tags.
+- `required List<Fluent2Option<T>> options`: The options, in order.
+- `required List<T> selected`: The values of the chosen options, in the order they were chosen.
+- `required ValueChanged<List<T>>? onChanged`: Called with the new values; null disables the field.
+- `String? semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
 - `String? hintText`: Shown while nothing is chosen; "Add people" in the app's language when null.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2MultiSelectSize size = Fluent2MultiSelectSize.medium`: The size.
-- `bool invalid = false`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool invalid = false`: Whether it has a red border for an error.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `FutureOr<Iterable<Fluent2Option<T>>> Function(String)? search`: Finds the options for the typed text, instead of filtering `options`.
 - `Duration? debounceDuration`: How long to wait after the last key before `search` runs; null runs it on every change.
 

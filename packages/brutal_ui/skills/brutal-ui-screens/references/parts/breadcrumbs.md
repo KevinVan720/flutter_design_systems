@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `BrutalBreadcrumb(…)`
 
-- `required List<BrutalCrumb> crumbs`: Path from the outermost folder to the current location.
+- `required List<BrutalCrumb> crumbs`: The pages, from the top.
 - `String? semanticLabel`: The name for a screen reader; null uses `BrutalLocalizations.breadcrumbLabel`.
 
 ## Its pieces

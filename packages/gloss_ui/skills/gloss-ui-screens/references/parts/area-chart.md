@@ -13,10 +13,10 @@ An area chart is a line chart with the space below the line filled.
 
 `GlossAreaChart(…)`
 
-- `required List<String> labels`: A label for each position along the horizontal axis.
-- `required List<GlossSeries> series`: The series name and ordered measurements.
-- `required String semanticLabel`: Names the chart and period.
-- `double height = 200`: Sets the plot height.
+- `required List<String> labels`: The x labels.
+- `required List<GlossSeries> series`: The lines.
+- `required String semanticLabel`: What the chart shows, for a screen reader, which also reads the values.
+- `double height = 200`: Its height.
 - `RawChartValueFormat? valueFormat`: How values are written on the axis and for a screen reader, with a unit if you like (`RawChartValueFormat(suffix: ' h')`).
 - `bool showTableToggle = false`: Whether a "Show data table" button stands under the chart.
 - `String? labelHeader`: The heading of the table's first column, such as "Month".

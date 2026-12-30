@@ -1,9 +1,9 @@
 {
   "widget": "HyperMenuBar",
-  "parameters": {
-    "menus": "The menus. Each is a `HyperMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.",
-    "semanticLabel": "The name of the bar, for a screen reader.",
-    "style": "The feel for its menus: `corners` is how round they are, `lift` how strong their shadow is, and `press` how dark a name in the bar gets under a finger."
-  },
+  "parameters": [
+    "menus",
+    "semanticLabel",
+    "style"
+  ],
   "keyboardNote": "The arrow keys move along the bar and through an open menu."
 }

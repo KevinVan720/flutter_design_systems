@@ -7,17 +7,17 @@ A switch turns one setting on or off, at once.
 **Use instead:**
 
 - [`GlossCheckbox`](checkbox.md) for a choice in a form that is sent later.
-- [`GlossRadio`](radio-group.md) for a setting with more than two answers.
+- [`GlossRadioGroup`](radio-group.md) for a setting with more than two answers.
 
 ## How it is made
 
 `GlossSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `String? semanticLabel`: Names the setting in both states.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the next value; null disables the switch.
+- `String? semanticLabel`: The name for a screen reader, where no text beside it gives one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

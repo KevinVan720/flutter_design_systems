@@ -1,9 +1,9 @@
 {
   "widget": "ClayCombobox",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "options": "The options, filtered by the text typed.",
-    "onSelected": "An option taken.",
-    "value": "The option taken."
-  }
+  "parameters": [
+    "labelText",
+    "options",
+    "onSelected",
+    "value"
+  ]
 }

@@ -13,13 +13,13 @@ A date range picker takes a first and a last day.
 
 `ExpressiveDateRangePicker(…)`
 
-- `DateTime? start`: First day of the stay.
-- `DateTime? end`: Last day of the stay.
-- `void Function(DateTime?, DateTime?)? onChanged`: Receives the endpoints as they are chosen.
+- `DateTime? start`: The first day of the range, or null.
+- `DateTime? end`: The last day of the range, or null.
+- `void Function(DateTime?, DateTime?)? onChanged`: Called with the range while the user chooses; the end is null until it is chosen.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 - `int? firstYear`: The first year; 1900 when null.
 - `int? lastYear`: The last year; 2100 when null.
 - `DateTime? initialMonth`: The month shown first; when null, the one of `start`, or else of today.

@@ -14,9 +14,9 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `CarbonToolbar(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
-- `Axis direction = Axis.horizontal`: Along a row, or down a column.
+- `required List<Widget> children`: The buttons.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether the buttons stand beside or below each other.
 
 Used with it: [`CarbonButton`](button.md), [`CarbonIconButton`](icon-button.md).
 

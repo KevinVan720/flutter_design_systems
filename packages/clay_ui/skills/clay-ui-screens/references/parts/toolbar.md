@@ -13,9 +13,9 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ClayButtonGroup(…)`
 
-- `required List<ClayButtonGroupItem> items`: Bold, Italic and Underline keys that stay pressed into the slab while `selected`, and Clear formatting.
-- `bool iconsOnly = false`: Keys show their glyphs only; their labels become the screen reader's names.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `required List<ClayButtonGroupItem> items`: The buttons, in order.
+- `bool iconsOnly = false`: Whether the buttons show only their icons.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

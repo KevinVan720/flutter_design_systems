@@ -1,9 +1,9 @@
 {
   "widget": "NothingAnimatedRows",
-  "parameters": {
-    "items": "The rows as they are now, in order.",
-    "itemBuilder": "Builds a row.",
-    "keyOf": "What identifies a row, when the items themselves do not.",
-    "spacing": "The space between rows."
-  }
+  "parameters": [
+    "items",
+    "itemBuilder",
+    "keyOf",
+    "spacing"
+  ]
 }

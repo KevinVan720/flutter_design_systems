@@ -14,12 +14,12 @@ A status view says what happened to a part of the page and what people can do ab
 
 `AntResult(…)`
 
-- `AntStatus status = AntStatus.processing`: How it ended; `AntStatus.processing` is only something to know, blue.
-- `Widget? icon`: A sign or a picture of its own, in place of the status's.
-- `required Widget title`: What happened.
-- `Widget? subtitle`: More about it.
-- `List<Widget> actions = const []`: Where to go from here: buttons.
-- `Widget? child`: More, on a grey ground under it all.
+- `AntStatus status = AntStatus.processing`: The status, which sets the icon and its colour.
+- `Widget? icon`: The icon or picture, instead of that of the `status`.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A text below the title.
+- `List<Widget> actions = const []`: The buttons.
+- `Widget? child`: More content at the bottom, on a grey background.
 
 ## Its pieces
 

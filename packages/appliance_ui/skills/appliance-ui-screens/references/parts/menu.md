@@ -14,9 +14,9 @@ A menu is a list of commands or choices that opens from a button.
 
 `ApplianceMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The commands available in the menu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the menu trigger.
-- `String? semanticLabel`: Names the open menu.
+- `required List<RawMenuEntry> entries`: The rows, in order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button; `anchor.toggle` opens and closes the menu.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`ApplianceButton`](button.md).
 

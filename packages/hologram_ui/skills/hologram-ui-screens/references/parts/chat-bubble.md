@@ -14,13 +14,13 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `HologramChatBubble(…)`
 
-- `required HologramChatSide side`: Whose it is: `HologramChatSide.incoming` or `outgoing`.
-- `required String text`: Its words.
-- `HologramChatRunPosition position = HologramChatRunPosition.single`: Where it stands in its sender's run; `RawChatMessage.runPositionsOf` works them out.
-- `String? sender`: Who sent it, over the first of their run.
-- `DateTime? time`: When it was sent, under the last of the run.
-- `HologramChatStatus? status`: How far it got: sent, delivered, read or failed.
-- `VoidCallback? onRetry`: Called by a failed message's try-again key.
+- `required HologramChatSide side`: Whether it was sent or received.
+- `required String text`: The text.
+- `HologramChatRunPosition position = HologramChatRunPosition.single`: Its position among several messages of the same person.
+- `String? sender`: The name of the person, shown above the first of several received messages.
+- `DateTime? time`: When it was sent.
+- `HologramChatStatus? status`: The status of a sent message.
+- `VoidCallback? onRetry`: Called by the button to try again, for a message that failed.
 - `bool? alwaysUse24HourFormat`: Whether the time has 24 hours; null follows the platform.
 
 ## Its pieces

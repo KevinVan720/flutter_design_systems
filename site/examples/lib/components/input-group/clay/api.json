@@ -1,9 +1,9 @@
 {
   "widget": "ClayInputGroup",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "suffixText": "Text at the field's end, behind a groove (ml, minutes).",
-    "onChanged": "Each change.",
-    "keyboardType": "The keyboard to show."
-  }
+  "parameters": [
+    "labelText",
+    "suffixText",
+    "onChanged",
+    "keyboardType"
+  ]
 }

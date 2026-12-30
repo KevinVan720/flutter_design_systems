@@ -1,10 +1,10 @@
 {
   "widget": "MinimalAvatar",
-  "parameters": {
-    "name": "Names the person and supplies the fallback initials where supported.",
-    "size": "Its diameter.",
-    "image": "A placeholder picture in place of the initials.",
-    "photo": "Their photograph, over the initials once it loads.",
-    "style": "This avatar's style, over components.avatar."
-  }
+  "parameters": [
+    "name",
+    "size",
+    "image",
+    "photo",
+    "style"
+  ]
 }

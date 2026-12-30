@@ -2,27 +2,23 @@
 
 ### Added
 
-- `RawStatGroup` round `CarbonStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- The skill `carbon-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `RawStatGroup`: put it round `CarbonStat`s that are beside each other, and their numbers have the same size.
+- The skill `carbon-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawDataTableController`, `RawOtpController`, `RawPopoverAlign`,
+  `RawPopoverSide` and `RawToastController` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- The first visit to an app in a browser has shorter pauses.
 
 ### Fixed
 
 - A press on the chevron of a `CarbonCombobox` opens its list. It did nothing.
-- What stands in a `CarbonTextField` takes the field's height. A `CarbonIconButton`, or the cross of a
-  `CarbonSearchField`, made a field of 40 one of 48. So are a `CarbonDateTimePicker` and a
-  `CarbonTagInput` in a line of 40.
-- The gap round a picked point in a line or area chart, and between the slices of a pie chart, shows the card or the
-  colour the chart stands on, where it had the page's colour.
-- In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page
-  stood still. The shadow of a menu, a popover, a dialog or a slider's handle is drawn without a blur now
-  (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- A `CarbonIconButton` in a `CarbonTextField`, or the cross of a `CarbonSearchField`, made a field of 40 one of 48. Now
+  it has the field's height. A `CarbonDateTimePicker` and a `CarbonTagInput` are 40 high too.
+- The gap round a picked point in a line or area chart, and between the slices of a pie chart, had the page's colour,
+  also on a card. Now it shows what is behind the chart.
 - At a large text size a `CarbonDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 

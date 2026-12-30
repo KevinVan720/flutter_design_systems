@@ -13,14 +13,14 @@ A disclosure hides a detail under a line that opens it.
 
 `HologramDisclosure(…)`
 
-- `required Widget title`: The heading's words.
-- `required Widget child`: What it opens to.
-- `Widget? leading`: A glyph before the title.
+- `required Widget title`: The title.
+- `required Widget child`: The content.
+- `Widget? leading`: An icon before the title.
 - `Widget? trailing`: What is at the end of the heading, such as a number.
 - `Object? value`: Its value in a `HologramAccordion`.
-- `bool? expanded`: Whether it is open, when the app keeps it; null keeps it here.
-- `bool initiallyExpanded = false`: Whether it starts open, when it keeps its own state.
-- `ValueChanged<bool>? onExpansionChanged`: Called with whether it is opening.
+- `bool? expanded`: Whether it is open, when the app remembers it; null leaves it to the component.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `ValueChanged<bool>? onExpansionChanged`: Called with whether it opens.
 - `bool enabled = true`: Whether it can be opened and closed.
 - `bool maintainState = false`: Whether the content keeps its state while it is closed.
 

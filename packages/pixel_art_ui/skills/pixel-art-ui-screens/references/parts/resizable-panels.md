@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `PixelSplitView(…)`
 
-- `required Widget first`: The first pane.
-- `required Widget second`: The second.
-- `Axis axis = Axis.horizontal`: Side by side (horizontal) or stacked.
-- `double? fraction`: The first pane's share, when the caller keeps it.
-- `double initialFraction = 0.5`: Its share to start.
-- `ValueChanged<double>? onChanged`: Called with the new share.
-- `double minFirst = 0`: The first pane's least extent.
-- `double minSecond = 0`: The second's.
-- `String? semanticLabel`: The seam's name, for a screen reader.
+- `required Widget first`: The pane at the start or at the top.
+- `required Widget second`: The second pane.
+- `Axis axis = Axis.horizontal`: Whether the panes are side by side or below each other.
+- `double? fraction`: The share of the first pane, from 0 to 1; when null, the widget keeps it itself.
+- `double initialFraction = 0.5`: The share of the first pane at the beginning, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
+- `double minFirst = 0`: The least width of the first pane, or its least height.
+- `double minSecond = 0`: The least width of the second pane, or its least height.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Resize the panes
 

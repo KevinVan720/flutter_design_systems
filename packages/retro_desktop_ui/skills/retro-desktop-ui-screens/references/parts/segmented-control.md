@@ -15,9 +15,9 @@ A segmented control is a row of short options, one of which is always on.
 `RetroDesktopSegmentedButton<T>(…)`
 
 - `required Widget label`: The label above it.
-- `required List<RetroDesktopButtonSegment<T>> segments`: Available reporting periods in reading order.
-- `T? value`: Period currently selected.
-- `ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<RetroDesktopButtonSegment<T>> segments`: The buttons.
+- `T? value`: The value of the chosen button; null for none.
+- `ValueChanged<T>? onChanged`: Called with the new value; null disables it.
 - `bool showLabel = true`: Whether the label is shown; a screen reader reads it always.
 - `double rowSegmentWidth = 120`: The least width of each button in a row with other controls.
 

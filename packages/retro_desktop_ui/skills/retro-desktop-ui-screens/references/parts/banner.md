@@ -14,11 +14,11 @@ A banner is a message in the page that stays while it matters.
 
 `RetroDesktopBanner(…)`
 
-- `required Widget title`: Heading that names the condition.
-- `Widget? message`: Explanation of what the connection change means.
-- `RetroDesktopTone tone = RetroDesktopTone.info`: Chooses the notice’s visual emphasis.
+- `required Widget title`: The title.
+- `Widget? message`: The text below the title.
+- `RetroDesktopTone tone = RetroDesktopTone.info`: Which icon it has.
 - `List<Widget> actions = const []`: The buttons.
-- `VoidCallback? onDismissed`: Handles the notice’s dismiss action.
+- `VoidCallback? onDismissed`: Called when the close button is pressed; null shows no such button.
 - `String? dismissLabel`: The name of the close button for a screen reader; null takes one in the app's language.
 - `bool live = true`: Whether a screen reader reads it when it appears.
 - `Widget? mark`: A picture in place of the icon.

@@ -14,11 +14,11 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `SpectrumCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file, above the code.
-- `bool lineNumbers = false`: Whether to show the numbers of the lines.
-- `bool wrap = false`: Whether long lines wrap. By default the block scrolls sideways, and a line fades out where it goes on.
-- `TextDirection? textDirection`: The direction of the lines. By default from left to right, as code runs.
-- `bool copyable = true`: Whether to show the copy button.
+- `String? label`: A title, such as the language or the name of the file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
+- `bool wrap = false`: Whether long lines wrap; when false, they scroll sideways.
+- `TextDirection? textDirection`: The reading direction; left to right when null.
+- `bool copyable = true`: Whether it has a button that copies the code.
 - `VoidCallback? onCopy`: Called after the code was copied.
 - `String? copyLabel`: The label of the button; "Copy" in the app's language when null.
 - `String? copiedLabel`: The label for a moment after copying; "Copied" in the app's language when null.

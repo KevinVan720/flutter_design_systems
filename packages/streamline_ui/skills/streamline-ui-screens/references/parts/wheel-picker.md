@@ -14,12 +14,12 @@ A wheel picker turns through a list of values, one step at a time.
 
 `StreamlineWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: The drums, each a `StreamlineWheelColumn`.
-- `required List<int> selection`: Each drum's chosen index.
-- `required ValueChanged<List<int>>? onChanged`: Called with each new choice; null disables it.
-- `String? semanticLabel`: What a screen reader calls it.
-- `int visibleItemCount = 5`: How many items each drum shows.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `required List<RawPickerColumn> columns`: The wheels.
+- `required List<int> selection`: The index each wheel is at.
+- `required ValueChanged<List<int>>? onChanged`: Called with each new selection; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleItemCount = 5`: How many items of a wheel show; 3 suits a small space.
+- `bool autofocus = false`: Whether the first wheel takes the focus when it first appears.
 
 ## Choose a day with a wheel
 

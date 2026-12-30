@@ -1,11 +1,11 @@
 {
   "widget": "HyperMedia",
-  "parameters": {
-    "child": "The picture, usually an `Image` with `fit: BoxFit.cover`.",
-    "aspectRatio": "The width divided by the height. By default the picture's own.",
-    "caption": "The text under the picture.",
-    "placeholderIcon": "The icon shown while there is no picture.",
-    "semanticLabel": "What the picture shows, for a screen reader.",
-    "style": "`corners` is how round the frame is, and `backgroundColor` its colour while it is empty."
-  }
+  "parameters": [
+    "child",
+    "aspectRatio",
+    "caption",
+    "placeholderIcon",
+    "semanticLabel",
+    "style"
+  ]
 }

@@ -13,9 +13,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `TermToggleGroup<T>(…)`
 
-- `required List<T> options`: Available reporting periods.
-- `required Set<T> selected`: A set containing the chosen period.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<T> options`: The options.
+- `required Set<T> selected`: The chosen options.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null disables them.
 - `required String Function(T) labelOf`: The label of an option; a screen reader reads it too.
 - `Widget Function(T)? labelBuilder`: Builds what is shown for an option in place of its label, such as an icon.
 - `bool multiSelectionEnabled = false`: Whether several can be chosen.

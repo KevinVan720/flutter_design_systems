@@ -13,10 +13,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `RetroDesktopSelect<T>(…)`
 
-- `required List<RetroDesktopOption<T>> options`: Paper sizes in menu order.
-- `T? value`: Currently committed paper size.
-- `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<RetroDesktopOption<T>> options`: The options.
+- `T? value`: The value of the chosen option; null shows `prompt`.
+- `ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? prompt`: Shown while nothing is chosen.
 - `Widget? hint`: A widget in place of `prompt`.
@@ -24,8 +24,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

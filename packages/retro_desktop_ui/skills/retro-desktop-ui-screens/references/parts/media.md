@@ -14,13 +14,13 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `RetroDesktopMedia(…)`
 
-- `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.
+- `ImageProvider<Object>? image`: The picture; null shows only the `placeholder`.
 - `Widget? placeholder`: What is shown until the picture has loaded; null takes a grey panel with Retro Desktop's logo.
-- `double aspect = 4 / 3`: The width-to-height ratio of the content.
-- `String? semanticLabel`: The visible or accessible name of this part.
-- `BoxFit fit = BoxFit.cover`: How the image fits inside its frame.
-- `double? width`: Sets the width of the media frame.
-- `bool bare = false`: Draws the image without its usual frame.
+- `double aspect = 4 / 3`: The width divided by the height.
+- `String? semanticLabel`: The name for a screen reader.
+- `BoxFit fit = BoxFit.cover`: How the picture fills its frame.
+- `double? width`: Its width, for a small one in a row; null takes the width it is given.
+- `bool bare = false`: Whether it has no frame.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSlider`](slider.md), [`RetroDesktopSurface`](page.md).
 

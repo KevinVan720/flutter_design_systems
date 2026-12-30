@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `StudioNavigationRail(…)`
 
-- `required List<StudioDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<StudioDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination the user pressed.
 - `Widget? leading`: A widget above the destinations, as a logo.
 
 Used with it: [`StudioDestination`](page.md).

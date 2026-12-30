@@ -13,15 +13,15 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `PolariscopeRating(…)`
 
-- `required double value`: The rating.
-- `required ValueChanged<double>? onChanged`: Called with each new rating; null disables it.
-- `int count = 5`: How many stars.
-- `bool allowHalf = false`: Whether a half star can be chosen.
-- `bool readOnly = false`: Whether it only shows the rating.
-- `double size = 28`: A star's size.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `required double value`: The number of filled stars.
+- `required ValueChanged<double>? onChanged`: Called with the new rating; null disables it.
+- `int count = 5`: The number of stars.
+- `bool allowHalf = false`: Whether half stars can be given.
+- `bool readOnly = false`: Whether it only shows `value`.
+- `double size = 28`: The width of a star.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Rate a guide
 

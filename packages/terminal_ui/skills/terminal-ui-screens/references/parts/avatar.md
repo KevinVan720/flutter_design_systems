@@ -13,8 +13,8 @@ An avatar stands for a person, with a photo or initials.
 
 `TermAvatar(…)`
 
-- `required String name`: The person identified by this avatar.
-- `int lines = 1`: The height in terminal text lines.
+- `required String name`: The person's name.
+- `int lines = 1`: Its height, in lines of the grid.
 
 Used with it: [`TermButton`](button.md).
 

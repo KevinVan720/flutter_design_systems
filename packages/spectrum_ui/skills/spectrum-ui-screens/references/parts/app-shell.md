@@ -14,15 +14,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `SpectrumScaffold(…)`
 
-- `required List<SpectrumDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
-- `required Widget body`: The content of the chosen page.
+- `required List<SpectrumDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
+- `required Widget body`: The current page.
 - `Widget? action`: A button at the bottom of the page, usually a `SpectrumFloatingActionButton`.
-- `Widget? header`: The app's name, above the rail or the sidebar.
+- `Widget? header`: Something above the destinations, such as the name of the app.
 - `Widget? footer`: Something at the bottom of the side navigation, such as the settings or an account.
 - `bool showNavigation = true`: Whether the navigation is shown.
-- `RawNavigationModeForWidth modeForWidth = modeFor`: Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.
+- `RawNavigationModeForWidth modeForWidth = modeFor`: Where the destinations are for a width of the window; `modeFor` unless you set it.
 
 `SpectrumScaffold.branches(…)`: A frame in which each destination keeps its own open pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `SpectrumBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `NeumorphicTabBar(…)`
 
-- `required List<Widget> tabs`: Section names in reading order.
-- `int selectedIndex = 0`: Index of the visible section.
-- `ValueChanged<int>? onChanged`: Receives the chosen index.
-- `String? semanticLabel`: Accessible name for the group.
+- `required List<Widget> tabs`: The labels of the tabs, in order, usually `Text`s.
+- `int selectedIndex = 0`: The index of the selected tab.
+- `ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables the tabs.
+- `String? semanticLabel`: The name for a screen reader.
 - `Map<int, NeumorphicBadge> badges = const {}`: A number after the label of a tab, such as for what is new there.
 
 Used with it: [`NeumorphicBadge`](badge.md).

@@ -13,8 +13,8 @@ A button group joins a few buttons that act on the same thing.
 
 `FrostedButtonGroup(…)`
 
-- `required List<FrostedButtonGroupItem> items`: Zoom commands in reading order.
-- `String? semanticLabel`: Names the group for assistive technology.
+- `required List<FrostedButtonGroupItem> items`: The buttons.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Its pieces
 

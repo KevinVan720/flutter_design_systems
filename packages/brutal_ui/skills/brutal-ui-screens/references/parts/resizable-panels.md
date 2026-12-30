@@ -13,14 +13,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `BrutalSplitView(…)`
 
-- `required Widget first`: Supplies the first pane in reading order.
-- `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: Which way the panes lie.
-- `double initialFraction = 0.5`: The first pane's share to start with.
-- `double minFirst = 120`: The minimum extent of the first pane.
-- `double minSecond = 120`: The minimum extent of the second pane.
-- `ValueChanged<double>? onChanged`: Called with the first pane's share as it moves.
-- `String? semanticLabel`: What a screen reader calls the divider.
+- `required Widget first`: The first area: at the start, or at the top.
+- `required Widget second`: The second area.
+- `Axis axis = Axis.horizontal`: Whether the areas are beside each other or one below the other.
+- `double initialFraction = 0.5`: The share of the first area at the start, 0 to 1.
+- `double minFirst = 120`: The least size of the first area.
+- `double minSecond = 120`: The least size of the second area.
+- `ValueChanged<double>? onChanged`: Called with the share of the first area while it changes.
+- `String? semanticLabel`: The name of the line for a screen reader; null uses "Resize" in the user's language.
 
 ## Resize the panes
 

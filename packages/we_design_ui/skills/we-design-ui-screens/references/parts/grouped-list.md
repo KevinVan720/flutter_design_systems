@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `WeListGroup(…)`
 
-- `required List<Widget> children`: The rows, from the top.
-- `Widget? header`: The group's name, over the rows.
-- `Widget? footer`: A note under the rows.
-- `bool? inset`: Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width.
+- `required List<Widget> children`: The rows, in order, usually `WeListTile`s.
+- `Widget? header`: The title above the rows.
+- `Widget? footer`: A note below the rows.
+- `bool? inset`: Whether it has space around it and round corners.
 
 Used with it: [`WeListTile`](list-row.md).
 

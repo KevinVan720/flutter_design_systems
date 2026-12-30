@@ -1,9 +1,9 @@
 {
   "widget": "KeycapTag",
-  "parameters": {
-    "label": "Its word.",
-    "tone": "Its colour; the muted colour when null.",
-    "icon": "An icon before the word.",
-    "style": "Overrides, over KeycapThemeData.tagStyle: RawStyle.foregroundColor its colour, RawStyle.backgroundColor its background."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "icon",
+    "style"
+  ]
 }

@@ -12,14 +12,14 @@ A link is text that takes people somewhere else.
 
 `Fluent2Link(text, …)`
 
-- `Widget text`: Destination name shown to the reader.
-- `required VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `Widget text`: The text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the link.
 - `Fluent2LinkAppearance appearance = Fluent2LinkAppearance.brand`: The colour: brand or subtle.
 - `bool inline = false`: Whether it is in a sentence.
 - `int? maxLines`: The most lines; no limit when null.
 - `String? semanticLabel`: The name for a screen reader; `text` when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

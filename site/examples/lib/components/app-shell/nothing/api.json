@@ -1,18 +1,18 @@
 {
   "widget": "NothingScaffold",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page.",
-    "header": "The app's name, above the rail or the sidebar.",
-    "modeForWidth": "Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.",
-    "body": "The content of the chosen page.",
-    "branches": "With `NothingScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.",
-    "backBehavior": "With `NothingScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.",
-    "hideBarOnPush": "With `NothingScaffold.branches`: whether the bar of a phone hides while a place has a second page open.",
-    "action": "The round button beside the bar of a phone, for the main action of a page. A wide window does not show it.",
-    "footer": "What stands at the foot of the sidebar, for example who is signed in.",
-    "showNavigation": "Whether the bar of a phone shows. It slides out of the window when this turns false.",
-    "navigatorKeys": "With `NothingScaffold.branches`: a key for the navigator of each place, to open a page in one from outside."
-  }
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "modeForWidth",
+    "body",
+    "branches",
+    "backBehavior",
+    "hideBarOnPush",
+    "action",
+    "footer",
+    "showNavigation",
+    "navigatorKeys"
+  ]
 }

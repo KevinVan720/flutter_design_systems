@@ -14,10 +14,10 @@ A status view says what happened to a part of the page and what people can do ab
 
 `RetroDesktopStatusView(…)`
 
-- `required RetroDesktopStatus status`: Selects the error presentation.
-- `Widget? title`: Heading that names the failure.
-- `Widget? message`: Explains the interruption.
-- `VoidCallback? onRetry`: Handles the retry action.
+- `required RetroDesktopStatus status`: What it shows.
+- `Widget? title`: The title; without one, a view that is loading says so in the app's language.
+- `Widget? message`: The text below the title.
+- `VoidCallback? onRetry`: Called when "Try again" is pressed; null shows no such button.
 - `Widget? action`: A button below the text.
 
 ## Its pieces

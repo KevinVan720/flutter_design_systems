@@ -242,7 +242,7 @@ class _SessionPageState extends State<SessionPage> {
 | One of 2 to 5 short values that change what is shown (week, month, year) | `StudioSegmentedButton` | `StudioTabBar`: each tab is a section of its own |
 | Two or more sections of one page | `StudioTabBar` | `StudioSegmentedButton` |
 | The app's 2 to 5 main places | `StudioAppShell` | `StudioTabBar`, or a `StudioNavigationBar` and a `StudioSideNavigation` joined by hand |
-| One of a few options in a form, each worth reading | `StudioRadio` | `StudioSelect`: it hides them |
+| One of a few options in a form, each worth reading | `StudioRadioGroup` | `StudioSelect`: it hides them |
 | One of about 5 to 15 fixed options in a form | `StudioSelect` | `StudioMenu`: it runs commands and keeps no value |
 | One of many options, or one that is looked up | `StudioCombobox` | `StudioSelect`: too long to scan |
 | Several options of a list | `StudioCheckboxGroup`, or `StudioTagInput` when there are many | a column of `StudioSwitch` |

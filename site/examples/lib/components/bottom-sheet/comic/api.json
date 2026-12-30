@@ -1,8 +1,8 @@
 {
   "widget": "ComicBottomSheet",
-  "parameters": {
-    "title": "Heading inside the sheet.",
-    "child": "Details shown below the heading.",
-    "onClose": "Handles the close button."
-  }
+  "parameters": [
+    "title",
+    "child",
+    "onClose"
+  ]
 }

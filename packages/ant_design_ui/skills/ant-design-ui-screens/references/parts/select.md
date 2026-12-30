@@ -14,18 +14,18 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `AntSelect<T>(…)`
 
-- `required List<AntSelectOption<T>> options`: The choices, in order.
-- `required T? value`: The one chosen; null for none yet.
-- `required ValueChanged<T>? onChanged`: Called with the choice made; null turns it off.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it while nothing is chosen.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `required List<AntSelectOption<T>> options`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while nothing is selected.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `Widget? prefix`: What stands before the choice: an icon, a word.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
-- `bool popupMatchesWidth = true`: Whether the list is as wide as the field; as wide as its longest row otherwise.
+- `Widget? prefix`: What is before the selected option, such as an icon.
+- `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
+- `bool popupMatchesWidth = true`: Whether the list is as wide as the field; when false, it is as wide as its longest option.
 - `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

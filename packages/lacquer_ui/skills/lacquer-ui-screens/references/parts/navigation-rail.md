@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `LacquerNavigationRail(…)`
 
-- `required List<LacquerDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<LacquerDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination the user pressed.
 
 ## Its pieces
 

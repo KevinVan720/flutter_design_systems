@@ -2,37 +2,32 @@
 
 ### Added
 
-- `RawStatGroup` round `CivicKeyFigure`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `civic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `RawStatGroup`: put it round `CivicKeyFigure`s that are beside each other, and their numbers have the same size.
+- The skill `civic-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawCorners`, `RawOverlayAnchor`,
+  `RawPopoverAlign`, `RawPopoverSide`, `RawSheetEdge`, `RawTapTargetScope` and `RawTapTargets` now, so you don't have to
+  import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- The first menu of a visit opens much faster in a browser.
 
 ### Fixed
 
-- The arrows of `CivicBreadcrumbs` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The page you are on stands on one line with the links before it in `CivicBreadcrumbs`, and the arrows are vertically
-  centred on the text. The page was 2 px lower.
-- With a finger the digits of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
-  them goes to the nearest.
-- A chosen `CivicIconButton` stays blue under a pointer and while it is pressed. The highlight took the blue's place,
-  and in dark mode the icon could not be seen.
-- In dark mode the part of a date or a time that takes the typing can be read as the yellow comes.
-- The examples of `CivicMentions` and `CivicToolbar` compile. Each gave a component an argument that it doesn't have.
-- The tabs of a `CivicTabBar` may go while the strip still runs from a fling. In a debug build that was the error "Build
-  scheduled during frame."
-- The gap round the marks of a line, area or scatter chart and of a sparkline, between the slices of a pie chart and
-  in the stripes of a pattern shows the card or the colour the chart stands on, where it had the page's colour.
-- A `CivicCard` with a `url` alone looks like the link it is, under the pointer and with the focus too.
-- A screen reader hears that a `CivicCheckbox` in a form field with an error is wrong.
-- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
-  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
-  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
+- The steps of `CivicBreadcrumbs` have even spaces between them now, also beside a short one, and all are on one line,
+  with the arrows vertically centred on the text. The page you are on was 2 px lower.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- A chosen `CivicIconButton` lost its blue under the mouse and while it was pressed, and in dark mode its icon couldn't
+  be seen. Now it stays blue.
+- In dark mode the part of a date or a time that you type in can be read all the time while it turns yellow.
+- Taking tabs out of a `CivicTabBar` while it was still scrolling threw "Build scheduled during frame." in a debug
+  build.
+- The gap round the marks of a line, area or scatter chart and of a sparkline, between the slices of a pie chart and in
+  the stripes of a pattern had the page's colour, also on a card. Now it shows what is behind the chart.
+- A `CivicCard` with only a `url` looks like a link now, also under the mouse and with the focus.
+- A screen reader now says that a `CivicCheckbox` in a form field with an error is invalid.
 
 ## 5.9.1
 

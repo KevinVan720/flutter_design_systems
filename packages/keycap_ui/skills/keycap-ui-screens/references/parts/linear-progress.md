@@ -14,8 +14,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `KeycapProgressBar(…)`
 
-- `double? value`: How far it has gone, 0 to 1; null while unknown.
-- `String? semanticLabel`: What the progress is for, for a screen reader.
+- `double? value`: How much is done, from 0 to 1; null if that isn't known.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`KeycapButton`](button.md).
 

@@ -21,12 +21,12 @@ A button runs an action on the current screen.
 - `GlassShape shape = const GlassShape.capsule()`: Its outline.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `Color? tint`: A colour to dye it in, for the one thing that matters most on a screen.
-- `Color? color`: The colour of what is on it; white on a tint when null. Give a dark one on yellow, mint and cyan, where white is hard to read.
+- `Color? color`: The colour of what is on it, while it is on; when null it goes by the glass and the `tint`.
 - `bool shown = true`: Whether it is there: see `Glass.shown`.
 - `Key? from`: The glass it comes out of and goes back into, by its key: see `Glass.from`.
 - `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader calls it; the words on it when null.
 - `bool? expanded`: Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
 - `Widget? icon`: Comes before the `child`.

@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `SketchAvatar(…)`
 
-- `required String name`: Whose it is.
-- `ImageProvider<Object>? image`: Their picture; null shows their initials.
-- `double? size`: Its side.
+- `required String name`: The person's name, for the initials and for a screen reader.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `double? size`: The width and height; null uses the style's, or else 40.
 
 Used with it: [`SketchButton`](button.md).
 

@@ -14,12 +14,12 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `FrostedMedia(…)`
 
-- `ImageProvider<Object>? image`: The image to show when available.
-- `String seed = ''`: A stable value for the fallback image treatment.
-- `double? aspect`: The ratio of width to height.
+- `ImageProvider<Object>? image`: The picture; null shows only the background.
+- `String seed = ''`: The text from which the background is made.
+- `double? aspect`: The width divided by the height; null uses the height that there is.
 - `double? radius`: The corner radius; null uses 14.
-- `BoxFit fit = BoxFit.cover`: Controls how the image fills the available space.
-- `String? label`: Describes the media to a screen reader.
+- `BoxFit fit = BoxFit.cover`: How the picture fills the space.
+- `String? label`: What a screen reader reads; null for nothing.
 - `Widget? child`: What is over the picture, in light text.
 
 Used with it: [`FrostedButton`](button.md), [`FrostedSlider`](slider.md).

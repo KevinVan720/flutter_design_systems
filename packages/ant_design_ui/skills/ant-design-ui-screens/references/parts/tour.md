@@ -13,11 +13,11 @@ A tour leads people through a screen, one part at a time.
 
 `AntTour(…)`
 
-- `required List<AntTourStep> steps`: The stops, in order.
-- `required int? step`: The stop that shows; null while there is no tour.
-- `required ValueChanged<int?> onStepChanged`: Called with the stop to show next, and with null at the end.
-- `VoidCallback? onFinish`: Called after the last stop.
-- `VoidCallback? onSkip`: Called where the reader leaves before.
+- `required List<AntTourStep> steps`: The steps, in order.
+- `required int? step`: The index of the current step; null while the tour is closed.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, and with null at the end.
+- `VoidCallback? onFinish`: Called after the last step.
+- `VoidCallback? onSkip`: Called when the user closes the tour before the end.
 - `required Widget child`: The page.
 
 ## Its pieces

@@ -21,15 +21,15 @@ A stat tile shows one figure with its name, and often its change.
 - `bool increaseIsPositive = true`: Whether a rise is good news, a green arrow; false for a figure where less is better.
 - `String? comparison`: What it is measured against, after `change` ("more than last week").
 - `List<double>? history`: Its recent values, oldest first and now last, drawn as a thin line at the end; null: none.
-- `String? historySummary`: The line of `history` in a few words, for a screen reader ("rising all week"); null: the line is not read.
+- `String? historySummary`: What `history` shows, in text for a screen reader, such as "rising all week".
 - `String? footnote`: A line under the rest ("Updated 5 min ago"); null: none.
 - `bool shadow = true`: Whether the soft shadow lies under its card.
 - `EdgeInsetsGeometry? padding`: The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
 - `VoidCallback? onPressed`: Called after a tap, Enter or Space; the stat is a button when it is set.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, and it takes no press.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Read the week's figures
 

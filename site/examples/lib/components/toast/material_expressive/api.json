@@ -1,9 +1,11 @@
 {
   "widget": "showExpressiveSnackBar",
-  "parameters": {
-    "message": "The confirmation shown after a save.",
-    "actionLabel": "Text for an optional action.",
-    "onAction": "Handles that action.",
-    "duration": "How long a confirmation remains visible."
-  }
+  "parameters": [
+    "message",
+    "actionLabel",
+    "onAction",
+    {
+      "duration": "How long the message stays: by default 4 seconds, or with a button until it is closed."
+    }
+  ]
 }

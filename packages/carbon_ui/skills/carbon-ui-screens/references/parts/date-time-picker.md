@@ -23,9 +23,9 @@ A date-time picker takes a day and a time as one answer.
 - `Widget? helper`: The help text under it, in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: The error text under it, in place of `errorText`.
-- `DateTime? currentDate`: Today, marked in the calendar.
-- `CarbonTime? initialTime = const CarbonTime(hour: 9, minute: 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
+- `CarbonTime? initialTime = const CarbonTime(hour: 9, minute: 0)`: The time the calendar offers while `value` is null; null leaves it empty.
+- `bool? alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
 
 ## Schedule a call
 

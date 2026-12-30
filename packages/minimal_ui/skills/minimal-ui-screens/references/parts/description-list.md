@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `MinimalDescriptionList(…)`
 
-- `required List<MinimalProperty> properties`: The rows, top to bottom.
+- `required List<MinimalProperty> properties`: The properties.
 
 ## Its pieces
 
@@ -31,8 +31,8 @@ A description list sets labels and their values in pairs.
 - `String? semanticValue`: What a screen reader reads in place of `value` or `child`.
 - `VoidCallback? onPressed`: Called when pressed.
 - `List<MinimalMenuItem>? items`: The values to choose from, in a menu.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`MinimalButton`](button.md).
 

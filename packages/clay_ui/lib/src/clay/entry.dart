@@ -1008,7 +1008,7 @@ class ClayNumberField extends StatelessWidget {
   /// The number of decimals.
   final int fractionDigits;
 
-  /// The width of the field between the two buttons.
+  /// The width of the field between the two buttons. It is wider if the number needs it.
   final double width;
 
   /// The text; null creates a controller.
@@ -1072,48 +1072,51 @@ class ClayNumberField extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onTap: enabled ? field.focusNode.requestFocus : null,
-              child: SizedBox(
-                width: box.width,
-                height: box.height,
-                child: ClayPointedWell(
-                  enabled: enabled,
-                  decoration: clayStyledDecoration(
-                    clayEntryDecoration(
-                      theme,
-                      field.states,
-                      fill: layered.backgroundColor,
-                      edge: layered.sideColor,
-                      radius: clayCornerRadius(
+              // Wider where the number needs it.
+              child: IntrinsicWidth(
+                child: Container(
+                  constraints: BoxConstraints(minWidth: box.width),
+                  height: box.height,
+                  child: ClayPointedWell(
+                    enabled: enabled,
+                    decoration: clayStyledDecoration(
+                      clayEntryDecoration(
                         theme,
-                        layered,
-                        RawCorner.medium,
-                      ),
-                    ),
-                    theme,
-                    layered,
-                    RawCorner.medium,
-                  ),
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: ClaySpacing.small,
+                        field.states,
+                        fill: layered.backgroundColor,
+                        edge: layered.sideColor,
+                        radius: clayCornerRadius(
+                          theme,
+                          layered,
+                          RawCorner.medium,
                         ),
-                    // The input joins the field's node, which takes its value from
-                    // it: the number is heard once, with its name and its steps.
-                    child: ClayEntryText(
-                      controller: field.controller,
-                      focusNode: field.focusNode,
-                      enabled: enabled,
-                      keyboardType: field.keyboardType,
-                      inputFormatters: field.inputFormatters,
-                      onEditingComplete: field.onEditingComplete,
-                      textAlign: TextAlign.center,
-                      minHeight: box.height,
-                      textStyle: const TextStyle(
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ).merge(layered.textStyle),
-                      mergeSemantics: false,
+                      ),
+                      theme,
+                      layered,
+                      RawCorner.medium,
+                    ),
+                    child: Padding(
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: ClaySpacing.small,
+                          ),
+                      // The input joins the field's node, which takes its value from
+                      // it: the number is heard once, with its name and its steps.
+                      child: ClayEntryText(
+                        controller: field.controller,
+                        focusNode: field.focusNode,
+                        enabled: enabled,
+                        keyboardType: field.keyboardType,
+                        inputFormatters: field.inputFormatters,
+                        onEditingComplete: field.onEditingComplete,
+                        textAlign: TextAlign.center,
+                        minHeight: box.height,
+                        textStyle: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ).merge(layered.textStyle),
+                        mergeSemantics: false,
+                      ),
                     ),
                   ),
                 ),

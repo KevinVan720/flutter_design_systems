@@ -12,11 +12,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `ApplianceCalendar(…)`
 
-- `RawCalendarController? controller`: Owns the date limits, visible month and selected day.
+- `RawCalendarController? controller`: The month and the chosen days.
 - `ValueChanged<DateTime>? onChanged`: Called with the day the user chose, after `controller` has it.
 - `int months = 1`: How many months stand side by side.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, as "Last 7 days", to choose beside or above the months; none by default.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether the days take the focus when it first appears.
 
 ## Choose a day on the calendar
@@ -25,7 +25,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

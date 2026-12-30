@@ -13,11 +13,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `MinimalSwipeActions(…)`
 
-- `required Widget child`: The row — usually a MinimalThemeData.rowHeight row with its own hairline.
-- `List<MinimalSwipeAction> leading = const []`: Actions revealed by a drag toward the trailing edge, first nearest the leading edge.
-- `List<MinimalSwipeAction> trailing = const []`: Actions revealed by a drag toward the leading edge, first nearest the trailing edge. Each is a MinimalSwipeAction: its label, onPressed, an optional icon, and destructive: true for a delete, drawn in the danger tone.
-- `bool allowsFullSwipe = false`: A long swipe past 60 % of the row performs the first action on that edge.
-- `bool initiallyOpen = false`: Starts the row with its actions revealed.
+- `required Widget child`: The row.
+- `List<MinimalSwipeAction> leading = const []`: The actions at the start of the row, the outermost first.
+- `List<MinimalSwipeAction> trailing = const []`: The actions at the end of the row, the outermost first.
+- `bool allowsFullSwipe = false`: Whether a long swipe calls the first action right away.
+- `bool initiallyOpen = false`: Whether the actions show at first, as a hint that the row can be swiped.
 
 ## Its pieces
 

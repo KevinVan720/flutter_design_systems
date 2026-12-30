@@ -1,11 +1,11 @@
 {
   "widget": "WeFloatingActionButton",
-  "parameters": {
-    "icon": "The icon.",
-    "onPressed": "Called on a press; null turns it off.",
-    "semanticLabel": "What a screen reader says for it.",
-    "label": "Words beside it.",
-    "accent": "Whether it is green: the one thing that matters."
-  },
+  "parameters": [
+    "icon",
+    "onPressed",
+    "semanticLabel",
+    "label",
+    "accent"
+  ],
   "keyboardNote": "This is the main action of the page."
 }

@@ -1,4 +1,8 @@
 {
   "widget": "CyberdeckBreadcrumb",
-  "parameters": {}
+  "parameters": [
+    "items",
+    "separator",
+    "style"
+  ]
 }

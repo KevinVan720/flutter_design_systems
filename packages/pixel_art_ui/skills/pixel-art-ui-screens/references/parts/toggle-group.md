@@ -14,13 +14,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `PixelToggleGroup<T>(…)`
 
-- `required List<PixelToggleOption<T>> options`: The keys.
-- `required Set<T> selected`: The keys that are latched down.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the keys now down; null turns the group off.
+- `required List<PixelToggleOption<T>> options`: The toggles, in order.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with all the values that are on after a press; null disables it.
 - `bool multiSelectionEnabled = true`: Whether several can be on; false allows one.
 - `bool emptySelectionAllowed = true`: Whether all of them can be off.
 - `bool iconsOnly = false`: Whether options with an icon show only the icon.
-- `String? semanticLabel`: The group's name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

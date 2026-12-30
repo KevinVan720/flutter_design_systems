@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `KeycapNavigationBar(…)`
 
-- `required List<KeycapDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<KeycapDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `double? maxTextScale = 1.3`: The most the labels grow with the user's text size, as a multiple; null has no limit.
 
 ## Its pieces

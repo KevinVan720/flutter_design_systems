@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `TermBreadcrumb(…)`
 
-- `required List<({String label, void Function()? onPressed})> crumbs`: Each path segment has a label and an optional ancestor action.
+- `required List<({String label, void Function()? onPressed})> crumbs`: The steps, the first page first.
 
 Used with it: [`TermButton`](button.md).
 

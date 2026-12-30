@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `PolariscopeStepProgress(…)`
 
-- `required List<String> steps`: The steps' names, in order.
-- `required int current`: The step under way, from 0; the length of `steps` when all are done.
+- `required List<String> steps`: The names of the steps, in order.
+- `required int current`: The index of the current step; the length of `steps` when all are done.
 
 Used with it: [`PolariscopeButton`](button.md).
 

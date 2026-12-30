@@ -13,10 +13,10 @@ An icon button is a button with a symbol in place of words.
 
 `AuroraIconButton(…)`
 
-- `required Widget icon`: The icon, usually an `AuroraIcon`.
-- `required String semanticLabel`: What the button does, for a screen reader.
-- `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
-- `bool? isSelected`: Whether a toggle is on. A toggle that is on lights up. Null makes it a plain button.
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool? isSelected`: Whether it is on; null for a button that is never on or off.
 - `bool loading = false`: Whether it is working.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

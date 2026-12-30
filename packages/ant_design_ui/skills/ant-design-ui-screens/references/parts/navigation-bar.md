@@ -14,11 +14,11 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `AntTabBar(…)`
 
-- `required List<AntTabBarItem> items`: The places, in order.
-- `required int selectedIndex`: Which one shows.
-- `required ValueChanged<int>? onChanged`: Called with the place chosen; null turns them off.
-- `bool line = true`: Whether a line is over it.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<AntTabBarItem> items`: The tabs, in order.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `bool line = true`: Whether there is a line above it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

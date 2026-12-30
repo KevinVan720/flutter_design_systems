@@ -14,15 +14,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `AntGauge(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The least it can be.
-- `double max = 1`: The most it can be.
-- `double? low`: Under this the reading is low.
-- `double? high`: Over this the reading is high.
-- `double? optimum`: The best reading: it says which end of the scale is the good one.
-- `Widget? label`: Words under the figure.
-- `double size = 200`: Its width.
-- `AntChartValueFormat? valueFormat`: How the value is written; its share of the scale when null.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `Widget? label`: The label under the value.
+- `double size = 200`: The width.
+- `AntChartValueFormat? valueFormat`: How the value is written; as a percentage of the scale when null.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: What a screen reader says for the value; the shown value when null.
 

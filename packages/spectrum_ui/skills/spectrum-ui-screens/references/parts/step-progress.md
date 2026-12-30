@@ -15,7 +15,7 @@ Step progress shows the steps of a task and which one people are at.
 `SpectrumStepProgress(…)`
 
 - `required List<String> steps`: The names of the steps, in order.
-- `required int currentStep`: The current step, counted from 0. Pass the number of steps when all are finished.
+- `required int currentStep`: The index of the current step; the number of steps when all are done.
 
 Used with it: [`SpectrumButton`](button.md).
 

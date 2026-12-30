@@ -13,17 +13,17 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `ComicResizable(…)`
 
-- `required Widget first`: The pane before the rule.
-- `required Widget second`: The pane after the rule.
-- `Axis axis = Axis.horizontal`: Chooses the horizontal or vertical axis.
-- `double? fraction`: first's share, when the caller holds it.
-- `double initialFraction = .5`: first's share to begin with, when the widget holds it.
-- `ValueChanged<double>? onChanged`: Told the new share as the rule moves.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
-- `String? semanticLabel`: What a screen reader calls the rule.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `required Widget first`: The first pane, at the start or at the top.
+- `required Widget second`: The second pane.
+- `Axis axis = Axis.horizontal`: Whether the panes stand side by side or below each other.
+- `double? fraction`: The first pane's share of the size, from 0 to 1; null keeps it inside, starting with `initialFraction`.
+- `double initialFraction = .5`: The first pane's share at first, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
+- `double minFirst = 0`: The least size of the first pane.
+- `double minSecond = 0`: The least size of the second pane.
+- `String? semanticLabel`: The divider's name for a screen reader; "Resize" in the app's language when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Resize the panes
 

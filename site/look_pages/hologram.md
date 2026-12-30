@@ -1,8 +1,16 @@
 Each pane is brightest at its lower edge. It suits an app with a scene of its own, such as science fiction, the night sky or a game.
 
+## Build an app
+
+`HologramApp` takes the place of `MaterialApp`; for a router there is `HologramApp.router`. To keep your `MaterialApp`, put a `HologramHost` in its `builder:`.
+
+`HologramScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. With `HologramScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+There is no component for a whole page: put a `HologramAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
+
 ## Change the colour
 
-Everything is cyan. Another hue makes a whole palette in which text can be read:
+Everything is cyan. `hue` (0 to 360) and `chroma`, which says how strong the colour is, make another palette. Text can be read in all of them:
 
 ```dart
 HologramApp(
@@ -41,7 +49,7 @@ Each value can also be set by itself, where 1 is as designed:
 | `fill` | How much of a pane shows. At 0 only its outline is left. |
 | `outline` | How much of the outline shows. At 0 only the corners are left. |
 
-`asStyle()` sets them for one component or, from the theme, for all of its kind:
+`asStyle()` makes a `style` of them, for one component or, in the theme, for all of its kind:
 
 ```dart
 HologramButton(
@@ -52,12 +60,6 @@ HologramButton(
 ```
 
 `HologramDensity.compact` as the theme's `density` makes controls lower.
-
-## Build an app
-
-`HologramScaffold` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 1024. With `HologramScaffold.branches` each keeps its own pages.
-
-There is no component for a whole page: put a `HologramAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
 
 ## On the web
 
@@ -78,10 +80,10 @@ _flutter.loader.load({
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
-- The focused control shines brighter. Tab and the arrow keys reach every control.
+- The focused control shines brighter.
 - Reduce Motion stops all movement.
-- The area that takes a tap is at least 32 by 32. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` round the app.
+- The area that takes a tap is at least 32 by 32. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` around the app.
 
 In a widget test that draws text, load the fonts first: `setUpAll(hologramLoadFonts)`.

@@ -13,8 +13,8 @@ A count badge shows a small number beside a name or a symbol.
 
 `ComicBadge(count, …)`
 
-- `int count`: Count displayed without clipping.
-- `String? semanticLabel`: What is being counted.
+- `int count`: The number.
+- `String? semanticLabel`: What a screen reader reads; the count when null.
 
 Used with it: [`ComicButton`](button.md).
 

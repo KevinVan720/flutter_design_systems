@@ -14,9 +14,9 @@ A menu is a list of commands or choices that opens from a button.
 
 `AuroraMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The items. Each `AuroraMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
-- `String? semanticLabel`: The name of the menu, for a screen reader.
+- `required List<RawMenuEntry> entries`: The entries in their order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `String? semanticLabel`: The name for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Whether it lines up with the start, the middle or the end of the button.
 
 Used with it: [`AuroraButton`](button.md).

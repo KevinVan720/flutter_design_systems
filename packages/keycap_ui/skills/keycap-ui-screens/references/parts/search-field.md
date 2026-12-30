@@ -16,10 +16,10 @@ A search field narrows a list to what matches the words typed into it.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? hintText`: The text in the empty field.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
-- `String? semanticLabel`: The field's name for a screen reader; "Search" when null.
-- `ValueChanged<String>? onChanged`: Called as the text change (and with '' when cleared).
+- `String? semanticLabel`: The name for a screen reader; null says "Search" in the user's language.
+- `ValueChanged<String>? onChanged`: Called as the text changes, also when it is cleared.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool enabled = true`: Whether it can be used.

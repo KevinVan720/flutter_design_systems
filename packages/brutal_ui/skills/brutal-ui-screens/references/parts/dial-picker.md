@@ -19,11 +19,11 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `double min = 0`: The least value.
 - `double max = 100`: The greatest value.
 - `double step = 1`: The step of the arrow keys and of dragging.
-- `double? pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `String Function(double, RawWidgetsLocalizations)? format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `String? label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
+- `double? pageStep`: The step of Page Up and Page Down; null uses a tenth of the scale.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes the value for the screen and a screen reader; null writes the number alone.
+- `String? label`: The label below the value.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
-- `double size = 220`: The dial's width and height. The slider bent round an arc: its ruled track on its hard shadow, inked in the text colour to the value, and its square thumb.
+- `double size = 220`: The width and height.
 - `ValueChanged<double>? onChangeStart`: Called when the user starts to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the user has finished changing the value.
 - `FocusNode? focusNode`: The focus node; null creates one.

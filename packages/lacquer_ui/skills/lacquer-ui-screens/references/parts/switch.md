@@ -7,16 +7,16 @@ A switch turns one setting on or off, at once.
 **Use instead:**
 
 - [`LacquerCheckbox`](checkbox.md) for a choice in a form that is sent later.
-- [`LacquerRadio`](radio-group.md) for a setting with more than two answers.
+- [`LacquerRadioGroup`](radio-group.md) for a setting with more than two answers.
 
 ## How it is made
 
 `LacquerSwitch(…)`
 
-- `required bool value`: On or off.
-- `required ValueChanged<bool>? onChanged`: Called with the next value; null turns it off.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Set reminders
 

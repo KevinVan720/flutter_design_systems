@@ -14,16 +14,16 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showWeBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the screen, or in the middle of a wide window.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required WidgetBuilder builder`: Builds the sheet's content.
-- `Widget? title`: The sheet's heading, with a close button beside it.
-- `List<Widget> actions = const []`: Buttons at the foot of the sheet.
-- `String? semanticLabel`: Names the sheet for a screen reader when it has no title.
-- `bool barrierDismissible = true`: Whether a tap outside closes it.
-- `bool showCloseButton = true`: Whether the close button stands beside the title.
-- `bool flush = false`: Whether the content reaches to its edges, as a list does.
-- `List<double>? snapSizes`: Heights the sheet rests at, as fractions of the screen.
-- `double maxWidth = 480`: The widest the sheet grows on a large screen.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `bool showCloseButton = true`: Whether the sheet has a close button.
+- `bool flush = false`: Whether the content reaches the edges, as a list does.
+- `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `double maxWidth = 480`: The largest width of the sheet, on a wide screen.
 
 Used with it: [`WeButton`](button.md).
 

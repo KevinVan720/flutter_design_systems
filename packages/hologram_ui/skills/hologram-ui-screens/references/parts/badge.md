@@ -13,11 +13,11 @@ A count badge shows a small number beside a name or a symbol.
 
 `HologramBadge(…)`
 
-- `String? label`: Its words or count; null for a dot.
-- `Widget? child`: What it is pinned to, at its top end corner.
-- `HologramTone? tone = HologramTone.danger`: Its light; null for the palette's own.
-- `Widget? icon`: A glyph before the words.
-- `String? semanticLabel`: What a screen reader hears; the label when null.
+- `String? label`: The text; null shows a dot.
+- `Widget? child`: What it is on, such as an icon.
+- `HologramTone? tone = HologramTone.danger`: The status whose colour it has: danger by default.
+- `Widget? icon`: An icon before the text.
+- `String? semanticLabel`: What a screen reader says; null uses `label`.
 
 ## Its pieces
 

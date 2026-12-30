@@ -14,9 +14,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `CivicDialog(…)`
 
-- `required Widget title`: Heading that names the dialog.
-- `Widget? content`: Widget beneath the heading.
-- `List<Widget> actions = const []`: Buttons below the message.
+- `required Widget title`: The title, such as a question.
+- `Widget? content`: The content.
+- `List<Widget> actions = const []`: The buttons, the most important first.
 
 Used with it: [`CivicButton`](button.md).
 

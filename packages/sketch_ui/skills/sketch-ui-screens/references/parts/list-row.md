@@ -14,15 +14,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `SketchListTile(…)`
 
-- `required Widget title`: What the row is.
-- `Widget? subtitle`: A line under it.
-- `Widget? leading`: An icon (or a small picture) at its start.
-- `Widget? trailing`: A widget at its end.
-- `String? value`: Text at its end, before the chevron ("Daily").
-- `VoidCallback? onTap`: Called on a press; the row is a key when given.
-- `bool selected = false`: Whether it is the chosen row.
-- `bool enabled = true`: Whether it takes presses.
-- `bool? showChevron`: Whether a chevron sits at its end; a row that opens a page shows one by default.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: An icon or a small picture at the start.
+- `Widget? trailing`: A widget at the end.
+- `String? value`: A short text at the end, such as "Daily".
+- `VoidCallback? onTap`: Called when the row is pressed; null for a row that isn't a button.
+- `bool selected = false`: Whether it is the selected row, such as the one whose details are beside the list.
+- `bool enabled = true`: Whether it can be used.
+- `bool? showChevron`: Whether an arrow at the end shows that the row opens something.
 
 ## Read a message
 

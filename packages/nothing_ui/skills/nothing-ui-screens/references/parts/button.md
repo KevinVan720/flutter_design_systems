@@ -14,16 +14,16 @@ A button runs an action on the current screen.
 
 `NothingButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
-- `required Widget child`: The label, usually a `Text`.
-- `VoidCallback? onLongPress`: Called when the button is held down.
-- `Widget? icon`: An icon before the label, usually a `NothingIcon`.
-- `bool isDestructiveAction = false`: Whether the action deletes or ends something. The label turns red.
-- `bool loading = false`: Whether the action is still running. Dots take the label's place, and presses are ignored.
-- `bool expand = false`: Whether the button fills the width, a little taller, for buttons under each other in a dialog.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: The icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: the label or, on a main button, the background is red.
+- `bool loading = false`: Whether the action is still running. Presses are then ignored.
+- `bool expand = false`: Whether it is as wide as its space, and a little higher, as in a dialog with buttons below each other.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader reads instead of the label.
+- `String? semanticLabel`: The name for a screen reader; null reads the label.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `NothingButton.primary(…)`: The main button of a page, which is filled.

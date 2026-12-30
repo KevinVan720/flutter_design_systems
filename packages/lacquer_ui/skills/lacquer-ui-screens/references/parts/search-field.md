@@ -14,14 +14,14 @@ A search field narrows a list to what matches the words typed into it.
 
 `LacquerSearchField(…)`
 
-- `TextEditingController? controller`: Its text; the field makes its own when null.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `String? hintText`: What the empty field says; null: "Search".
-- `ValueChanged<String>? onChanged`: Called as the query changes, and with '' when it is cleared.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's search key.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `String? semanticLabel`: Its name to a screen reader; null: `hintText`.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty; "Search" in the app's language when null.
+- `ValueChanged<String>? onChanged`: Called when the text changes, also with an empty text when it is cleared.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; `hintText` when null.
 
 ## Find a title
 

@@ -6,7 +6,7 @@ a few actions that people repeat, such as a counter, a calculator or a remote co
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="26%" alt="Keycap on a 402 × 874 phone in light mode: the running timer in a recess, a wide Stop key lit in blue, and questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="26%" alt="Keycap on a 402 × 874 phone in light mode: the running timer in a recess, two buttons like keycaps under it, and a blue one to answer an agent.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a recess, and a key for each answer.">

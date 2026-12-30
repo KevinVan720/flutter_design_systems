@@ -14,20 +14,20 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `ComicListTile(…)`
 
-- `required Widget title`: The primary heading.
-- `Widget? subtitle`: Adds a second line below the title.
-- `Widget? note`: Adds a short secondary note.
-- `Widget? leading`: Places a widget before the main label.
-- `Widget? trailing`: A figure or a ComicTag beside the title, or below when it needs more room.
-- `Widget? action`: Places a secondary action beside the row’s contents.
-- `VoidCallback? onTap`: The whole row opens something.
-- `bool? isFirst`: Applies the treatment for the first row in a group.
-- `String? semanticLabel`: Overrides the spoken row name.
-- `bool selected = false`: Marks the row as selected.
-- `bool isDestructiveAction = false`: Selection and destructive emphasis.
-- `bool enabled = true`: Controls whether the row accepts input.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second line.
+- `Widget? note`: A quieter text below the subtitle.
+- `Widget? leading`: Something before the title, such as an icon or an avatar.
+- `Widget? trailing`: Something at the end, such as a number, a `ComicTag` or a small control.
+- `Widget? action`: A button at the end, such as a `ComicButton` with one or two words.
+- `VoidCallback? onTap`: Called when pressed; null for a row that opens nothing.
+- `bool? isFirst`: Whether it is the first of a list and has no line above it.
+- `String? semanticLabel`: The name for a screen reader, in place of the title, the subtitle and the text at the end.
+- `bool selected = false`: Whether the row is the one shown beside its list.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Read a message
 

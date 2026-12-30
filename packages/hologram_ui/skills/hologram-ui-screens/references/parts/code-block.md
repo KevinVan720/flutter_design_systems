@@ -14,8 +14,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `HologramCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: The name above the code, such as the language or a file.
+- `bool lineNumbers = false`: Whether there are line numbers.
 - `bool wrap = false`: Whether long lines wrap instead of scrolling.
 - `TextDirection? textDirection`: The direction of the lines; null is from left to right, as for code.
 - `bool copyable = true`: Whether there is a button to copy the code.

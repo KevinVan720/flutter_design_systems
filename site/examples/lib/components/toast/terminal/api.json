@@ -1,7 +1,9 @@
 {
   "widget": "showTermToast",
-  "parameters": {
-    "message": "The confirmation announced after a save.",
-    "tone": "Selects the notice colour."
-  }
+  "parameters": [
+    "message",
+    {
+      "tone": "The tone, which sets the colour."
+    }
+  ]
 }

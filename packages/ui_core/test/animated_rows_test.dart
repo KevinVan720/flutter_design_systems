@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'behaviour_harness.dart' show globalRect;
+
 // The part in a bare app, moving or with Reduce Motion.
 Widget _host(Widget child, {bool still = false, TextDirection? direction}) =>
     MediaQuery(
@@ -50,6 +52,27 @@ double _top(WidgetTester tester, String item) =>
     tester.getTopLeft(find.byType(RawAnimatedRows<String>)).dy;
 
 void main() {
+  testWidgets('a screen reader finds a row that moves where it is drawn', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_rows(['a', 'b', 'c']));
+    await tester.pumpWidget(_rows(['c', 'a', 'b']));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      for (final item in ['a', 'b', 'c']) {
+        final node = tester.getSemantics(find.text(item));
+        expect(
+          globalRect(node, tester.view.devicePixelRatio).top,
+          closeTo(tester.getTopLeft(find.text(item)).dy, .5),
+          reason: '$item, frame $i',
+        );
+      }
+    }
+    expect(_top(tester, 'c'), 0);
+    semantics.dispose();
+  });
+
   testWidgets('a new row opens its room, a missing one closes it', (
     tester,
   ) async {

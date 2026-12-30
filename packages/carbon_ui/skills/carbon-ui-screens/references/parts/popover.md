@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `CarbonPopover(…)`
 
-- `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
-- `required Widget Function(BuildContext, void Function()) content`: What it holds, given a way to close it.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the key it floats on.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the button it opens on, when there is room.
 - `RawPopoverAlign align = RawPopoverAlign.center`: How it is aligned with the button.
-- `double? width`: Its width; null: the style's `RawStyle.fixedSize` width, else as wide as what it holds, up to Carbon's 368.
-- `String? semanticLabel`: What a screen reader calls it.
+- `double? width`: Its width; null uses the style's, or as much as the content needs, up to 368.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CarbonButton`](button.md).
 

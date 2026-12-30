@@ -15,15 +15,15 @@ A radio group is one question with a few answers, one of which can be chosen.
 `StreamlineRadioGroup<T>(…)`
 
 - `required List<T> options`: The options, in order.
-- `required String Function(T) labelOf`: An option's words.
-- `required T? groupValue`: The option chosen.
-- `required ValueChanged<T>? onChanged`: Called with the option chosen; null turns the group off.
-- `bool Function(T)? isEnabled`: Whether an option can be chosen.
-- `String? legendText`: The question, above the radios.
-- `String? helperText`: A line of help under them.
-- `String? errorText`: What is wrong, under them.
-- `Axis direction = Axis.vertical`: Whether the radios stand in a column or wrap along a row.
-- `String? semanticLabel`: What a screen reader calls the group when there is no `legendText`.
+- `required String Function(T) labelOf`: The label of an option.
+- `required T? groupValue`: The chosen option; null when none is.
+- `required ValueChanged<T>? onChanged`: Called with the option the user chose; null disables the group.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
+- `String? legendText`: The label above the group.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `Axis direction = Axis.vertical`: Whether it is a column, or a row that wraps.
+- `String? semanticLabel`: The name for a screen reader, when it has no `legendText`.
 
 ## Choose a delivery method
 

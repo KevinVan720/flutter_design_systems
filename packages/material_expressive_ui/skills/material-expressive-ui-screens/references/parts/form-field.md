@@ -14,9 +14,9 @@ A form field puts a label, a hint and an error message around one input.
 `ExpressiveFormField(…)`
 
 - `required Widget child`: The control.
-- `String? labelText`: Visible name for the entry.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The control's focus node, so that the label takes its colour for the focus.

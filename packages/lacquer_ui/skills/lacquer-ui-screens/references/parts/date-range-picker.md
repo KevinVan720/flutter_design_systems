@@ -13,16 +13,16 @@ A date range picker takes a first and a last day.
 
 `LacquerDateRangePicker(…)`
 
-- `required LacquerDateRange? value`: The chosen span; null shows `hintText`.
-- `required ValueChanged<LacquerDateRange>? onChanged`: Called with the span chosen; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while no span is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `required LacquerDateRange? value`: The chosen range; null shows `hintText`.
+- `required ValueChanged<LacquerDateRange>? onChanged`: Called with the range once both its ends are chosen; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 ## Its pieces
 
@@ -37,7 +37,6 @@ Choose the first and last days of a stay. Try another pair to replace the origin
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -87,7 +86,6 @@ A report asks for the same few periods again and again. Press Last 7 days: both 
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

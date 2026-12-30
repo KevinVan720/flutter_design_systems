@@ -14,8 +14,8 @@ An icon button is a button with a symbol in place of words.
 `KeycapIconButton(…)`
 
 - `required Widget icon`: The icon.
-- `required String semanticLabel`: What the key does, for a screen reader (and its tooltip's text).
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
 - `bool? isSelected`: Whether it is on; null for a button that isn't switched on and off.
 - `bool accent = false`: Whether it is in the accent colour, for the main action of a screen.
 - `FocusNode? focusNode`: The focus node; null creates one.

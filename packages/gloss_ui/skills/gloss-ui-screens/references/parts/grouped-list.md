@@ -15,9 +15,9 @@ A grouped list puts rows that belong together under one name.
 `GlossWell(…)`
 
 - `required List<Widget> children`: The rows.
-- `String? header`: A head above the field.
-- `String? footer`: A note under the field.
-- `double? dividerIndent`: Sets where dividers begin inside the group.
+- `String? header`: A heading above the panel.
+- `String? footer`: A note below the panel.
+- `double? dividerIndent`: Where the lines between rows start; at the rows' text when null.
 
 Used with it: [`GlossListTile`](list-row.md).
 

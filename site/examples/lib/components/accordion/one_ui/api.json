@@ -1,11 +1,11 @@
 {
   "widget": "OneAccordion",
-  "parameters": {
-    "children": "The sections. Each is an `OneDisclosure` with its own `value`.",
-    "expanded": "The values of the open sections, when your code keeps them. Null lets the accordion keep them.",
-    "initiallyExpanded": "The sections that are open at first.",
-    "onExpansionChanged": "Called with the values of the open sections after a press.",
-    "multiple": "Whether several sections can be open at once.",
-    "collapsible": "Whether the last open section can be closed."
-  }
+  "parameters": [
+    "children",
+    "expanded",
+    "initiallyExpanded",
+    "onExpansionChanged",
+    "multiple",
+    "collapsible"
+  ]
 }

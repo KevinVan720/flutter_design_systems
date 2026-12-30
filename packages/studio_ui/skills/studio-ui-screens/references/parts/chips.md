@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `StudioChip(…)`
 
-- `required Widget label`: Condition applied by the chip.
-- `bool selected = false`: Whether the saved-items filter is active.
-- `ValueChanged<bool>? onSelected`: Updates the filter when the reader activates the chip.
+- `required Widget label`: The label.
+- `bool selected = false`: Whether it is selected.
+- `ValueChanged<bool>? onSelected`: Called with the new state; null for a chip that can't be selected.
 - `VoidCallback? onDeleted`: Called by the button to remove it; null has no such button.
 - `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be used.

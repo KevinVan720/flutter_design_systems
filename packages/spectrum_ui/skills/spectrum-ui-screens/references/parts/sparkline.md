@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `SpectrumSparkline(…)`
 
-- `required List<double> values`: The values, oldest first. Null leaves a gap.
-- `String? semanticLabel`: What the line shows, for a screen reader, such as its trend.
-- `double? width = 96`: The width of the line.
-- `double height = 28`: The height of the line.
+- `required List<double> values`: The values, with the oldest first.
+- `String? semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `double? width = 96`: The width; all the available space when null.
+- `double height = 28`: The height.
 
 Used with it: [`SpectrumButton`](button.md).
 

@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `SketchStepProgress(…)`
 
-- `required List<Widget> steps`: The steps' names, in order.
-- `required int currentStep`: The step the reader is on, from 0; `steps`.length when all are done.
+- `required List<Widget> steps`: The names of the steps, in order, usually `Text`s.
+- `required int currentStep`: The index of the current step, or the length of `steps` when all are finished.
 
 Used with it: [`SketchButton`](button.md).
 

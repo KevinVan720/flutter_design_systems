@@ -14,14 +14,14 @@ A popover is a small panel beside the thing that opened it.
 
 `CivicPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds what opens the popover, given its anchor.
-- `required Widget content`: What the popover says.
-- `Widget? title`: Names the popover, as its heading.
-- `String? semanticLabel`: Names it for a screen reader where there is no title.
-- `double width = 320`: Its width where there is room.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `required Widget content`: The content.
+- `Widget? title`: The title.
+- `String? semanticLabel`: The name for a screen reader; `title` when null.
+- `double width = 320`: The width; less on a narrow screen.
 - `MenuController? controller`: Opens and closes the panel; null creates one.
 - `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the anchor it opens on.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the button where it opens; the opposite one when there is no space.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
 Used with it: [`CivicButton`](button.md).

@@ -2,33 +2,28 @@
 
 ### Added
 
-- `RawStatGroup` round `LacquerStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `lacquer-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `RawStatGroup`: put it round `LacquerStat`s that are beside each other, and their numbers have the same size.
+- The skill `lacquer-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawCorners`, `RawDataTableController`,
+  `RawDensity`, `RawOtpController`, `RawSheetEdge`, `RawTapTargetScope`, `RawToastController` and
+  `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
 
 ### Fixed
 
-- The lozenges of a `LacquerBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
-  from the minutes. A press beside them goes to the nearest.
-- The text on lacquer or brass can be read while the colour comes in: a calendar's day, a page number, a segment, a
-  chip, a menu bar's menu, the part of a date that is typed and the navigation's destinations. In light mode it faded
-  with the colour and couldn't be read half way.
-- The README gives `LacquerThemeData.from` its `background`. It said `ground`, which does not exist.
-- The shadow of a card, a menu, a sheet or a dialog, and the pool of polish round a focused key, cost a phone's
-  browser less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled.
-  They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
-- The gap round the points of a line or area chart, between the slices of a pie chart and round a sparkline's end shows
-  the card or the colour the chart stands on, where it had the page's colour.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its brass and lacquer are
-  drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- The space between the steps of a `LacquerBreadcrumb` is even now, also beside a short one.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- In light mode the text on something that turns to lacquer or brass couldn't be read for a moment: a calendar's day, a
+  page number, a segment, a chip, the menu of a menu bar, the part of a date that you type in and the destinations of
+  the navigation. Now it can be read all the time.
+- The gap round the points of a line or area chart, between the slices of a pie chart and round a sparkline's end had
+  the page's colour, also on a card. Now it shows what is behind the chart.
 
 ## 5.10.1
 

@@ -14,11 +14,11 @@ An app bar names the current page and holds its main actions.
 
 `WeAppBar(…)`
 
-- `Widget? title`: The page's name.
-- `Widget? leading`: What stands before it, in place of the button back.
-- `List<Widget> actions = const []`: Buttons at its end.
-- `bool automaticallyImplyLeading = true`: Whether a page that can be left gets a button back.
-- `double maxWidth = wePageWidth`: How far its name and its buttons stand apart at most: as wide as what the page holds, in the middle of the bar. `double.infinity` puts them at the bar's ends.
+- `Widget? title`: The title of the page.
+- `Widget? leading`: Something before the title, instead of the back button.
+- `List<Widget> actions = const []`: Buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button when there is a page to go back to.
+- `double maxWidth = wePageWidth`: The greatest width of its content, which should be that of the page.
 
 Used with it: [`WeButton`](button.md).
 

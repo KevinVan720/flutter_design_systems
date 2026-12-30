@@ -1,8 +1,8 @@
 {
   "widget": "CivicTag",
-  "parameters": {
-    "label": "The label text.",
-    "tone": "The tone.",
-    "style": "Overrides for this tag's look."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "style"
+  ]
 }

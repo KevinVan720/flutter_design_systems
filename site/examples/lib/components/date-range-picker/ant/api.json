@@ -1,16 +1,16 @@
 {
   "widget": "AntDateRangePicker",
-  "parameters": {
-    "value": "The span; null while there is none.",
-    "onChanged": "Called with the span once both its ends are there; null turns the field off.",
-    "firstDate": "The first day that can be chosen.",
-    "lastDate": "The last day that can be chosen.",
-    "labelText": "Its name, over it.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "currentDate": "The day marked as today; the device's when null.",
-    "selectableDayPredicate": "Whether a day can be chosen; all can when null.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "currentDate",
+    "selectableDayPredicate",
+    "namedRanges"
+  ],
   "keyboardNote": "Both days can be typed, or chosen in the calendar. On a phone the calendar rises from the foot of the window."
 }

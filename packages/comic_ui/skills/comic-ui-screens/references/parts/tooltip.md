@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `ComicTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
-- `Duration waitDuration = const Duration(milliseconds: 400)`: Delay before a resting pointer opens the hint.
+- `required String message`: The text.
+- `required Widget child`: The control.
+- `Duration waitDuration = const Duration(milliseconds: 400)`: How long the pointer rests on `child` before the tooltip appears.
 
 Used with it: [`ComicButton`](button.md).
 

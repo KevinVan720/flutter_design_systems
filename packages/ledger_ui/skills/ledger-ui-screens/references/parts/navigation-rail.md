@@ -13,14 +13,14 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `LedgerSideBar(…)`
 
-- `required List<LedgerNavItem> items`: The destinations in reading order.
-- `required int? selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<LedgerNavItem> items`: The destinations.
+- `required int? selectedIndex`: The index of the selected destination; null for none.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
 - `bool raised = true`: Whether the middle one of five destinations is the main action, as a green button.
 - `LedgerShellAction? action`: The main action, when it isn't one of the `items`.
 - `Widget? brand`: The app's name beside its logo; null shows neither.
 - `bool profileSelected = false`: Whether the profile is open, so that it is selected at the bottom.
-- `bool extended = true`: Set to false for the compact rail.
+- `bool extended = true`: Whether it is the sidebar; false for a rail with icons only.
 
 ## Its pieces
 

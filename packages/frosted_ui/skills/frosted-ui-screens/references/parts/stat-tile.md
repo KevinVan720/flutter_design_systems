@@ -14,18 +14,18 @@ A stat tile shows one figure with its name, and often its change.
 
 `FrostedStat(…)`
 
-- `required String label`: What the figure is: Revenue, Refunds, Focus time this week. Set as the tile's eyebrow.
-- `required String value`: The figure, written: $12,400.
-- `List<RawStatValuePart>? valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `String? change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow on a tag, green for good news and red for bad.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn as a sparkline in the design system's spectrum under the figure; the tile says the figure, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
+- `required String label`: The label, as "Revenue".
+- `required String value`: The value as text.
+- `List<RawStatValuePart>? valueParts`: The value in parts, with smaller units, as "15" "h"; null shows the whole `value`.
+- `String? change`: How much it changed, without a sign; null for none.
+- `RawStatTrend? trend`: The direction of the `change`.
+- `bool increaseIsPositive = true`: Whether an increase is good; false for a number that should fall.
+- `String? comparison`: What it is compared with, as "vs last month".
+- `List<double>? history`: Earlier values for a small chart, with the current one last; null for none.
+- `String? historySummary`: What a screen reader reads for the chart, as "rising for 6 months".
 - `String? footnote`: The text at the bottom, as "Updated 5 min ago".
 - `Widget? icon`: The icon before the label.
-- `VoidCallback? onPressed`: Opens what the figure counts: the tile becomes one link that says the same sentence.
+- `VoidCallback? onPressed`: Called when the card is pressed; null for a card without an action.
 
 ## Read the week's figures
 

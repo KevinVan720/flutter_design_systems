@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `LacquerSectionHeader(title, …)`
 
-- `Widget title`: Its text (set in capitals).
-- `Widget? trailing`: A part at its end (a text button).
+- `Widget title`: The title.
+- `Widget? trailing`: Something at the end, such as a button.
 
 Used with it: [`LacquerButton`](button.md).
 

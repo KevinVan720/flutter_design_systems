@@ -14,9 +14,9 @@ A multi-select is a field that holds several answers from a list.
 
 `ClayTagInput<T>(…)`
 
-- `required List<T> values`: The tags.
-- `required ValueChanged<List<T>> onChanged`: The new tags; a disabled input ignores it.
-- `Iterable<T> options = const []`: Suggestions, filtered by the text typed.
+- `required List<T> values`: The values, in order.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values.
+- `Iterable<T> options = const []`: The options to suggest.
 - `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
 - `T? Function(String)? onCreate`: Makes a new value from the text; null allows only `options`.
 - `String Function(T)? displayStringForOption`: The text of a value; null uses its `toString`.
@@ -24,8 +24,8 @@ A multi-select is a field that holds several answers from a list.
 - `int? maxTags`: How many values it can hold; null sets no limit.
 - `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: The label above the field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.

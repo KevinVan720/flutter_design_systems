@@ -1,17 +1,17 @@
 {
   "widget": "AntSelect",
-  "parameters": {
-    "options": "The choices, in order.",
-    "value": "The one chosen; null for none yet.",
-    "onChanged": "Called with the choice made; null turns it off.",
-    "labelText": "Its name, over it.",
-    "hintText": "What stands in it while nothing is chosen.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "prefix": "What stands before the choice: an icon, a word.",
-    "popupMatchesWidth": "Whether the list is as wide as the field; as wide as its longest row otherwise.",
-    "size": "How large it is; its form's size when null, and the middle one outside one.",
-    "variant": "How its box looks; as its form says when null."
-  },
+  "parameters": [
+    "options",
+    "value",
+    "onChanged",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "prefix",
+    "popupMatchesWidth",
+    "size",
+    "variant"
+  ],
   "keyboardNote": "On a computer the list opens at the field, on a phone the choices are on a wheel."
 }

@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `GlossCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
+- `required bool? value`: Whether it is checked; null is mixed, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the next value; null disables the checkbox.
 - `bool tristate = false`: Whether pressing goes through the mixed state too.
 - `bool isError = false`: Whether it has an error: the border is red, and a screen reader says so.
-- `String? semanticLabel`: Names the choice.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String? semanticLabel`: The name for a screen reader, where no text beside it gives one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Request a receipt
 

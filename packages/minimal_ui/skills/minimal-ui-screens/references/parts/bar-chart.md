@@ -14,12 +14,12 @@ A bar chart compares amounts by the length of their bars.
 
 `MinimalBarChart(values, …)`
 
-- `List<double> values`: Bar heights in reading order.
-- `List<String>? labels`: A month name for each bar.
-- `double? height`: Sets the plot height.
+- `List<double> values`: The values.
+- `List<String>? labels`: A short label for each bar.
+- `double? height`: The height of the bars, without the labels; null uses the style's size, or 120.
 - `int? highlight`: The index of the bar in the text colour; null is the highest.
 - `ValueChanged<int>? onBarPressed`: Called with the index of the bar that is pressed; null for a chart that can't be pressed.
-- `String? semanticLabel`: Names the chart and period.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? format`: The text of a value for a screen reader, with its unit; null reads the plain number.
 - `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.

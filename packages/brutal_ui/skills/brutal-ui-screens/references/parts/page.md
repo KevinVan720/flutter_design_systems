@@ -8,14 +8,14 @@ The app itself: theme, dark theme, paper, toasts, page motion.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages of the app by their names.
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
 - `InitialRouteListFactory? onGenerateInitialRoutes`
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds something around all pages, below the theme and the toasts.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The colour of the app in the list of open apps; null uses the accent colour of light mode.
@@ -25,10 +25,10 @@ The app itself: theme, dark theme, paper, toasts, page motion.
 - `Brightness? brightness`: Light or dark; null follows the device.
 - `BrutalDensity? density`: How close the controls are, for both themes; null keeps that of each theme.
 - `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own delegates, which come before Brutalism's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language from the first one of the device when `localeListResolutionCallback` is null or chooses none, as `WidgetsApp.localeResolutionCallback`.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: Whether Flutter's performance graphs are shown over the app, as with `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: Whether the app shows what a screen reader gets instead of itself, as with `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`
@@ -59,7 +59,7 @@ Pushes a page.
 `BrutalPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 
 ## `BrutalBrand`

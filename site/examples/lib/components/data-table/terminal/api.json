@@ -1,13 +1,13 @@
 {
   "widget": "TermDataTable",
-  "parameters": {
-    "controller": "Holds the records, columns, sort order, selection and current page.",
-    "cellBuilder": "Builds a cell from its row and column.",
-    "widths": "Sets each column’s width in terminal cells, keyed by column ID.",
-    "selectable": "Allows readers to select rows.",
-    "onActivate": "Runs when the reader opens a row or node.",
-    "detailBuilder": "Builds what opens below a row."
-  },
+  "parameters": [
+    "controller",
+    "cellBuilder",
+    "widths",
+    "selectable",
+    "onActivate",
+    "detailBuilder"
+  ],
   "keyboardNote": {
     "sort-stock": "TermPagination counts pages from one. This example converts its page number to the table controller’s zero-based index."
   }

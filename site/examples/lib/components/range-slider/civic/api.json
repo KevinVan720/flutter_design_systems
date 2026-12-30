@@ -1,13 +1,13 @@
 {
   "widget": "CivicRangeSlider",
-  "parameters": {
-    "values": "The range, from its start to its end.",
-    "onChanged": "Receives the range as either end moves.",
-    "min": "The track’s start.",
-    "max": "The track’s end.",
-    "divisions": "How many steps the track has.",
-    "labelText": "Asks for the range.",
-    "valueLabel": "Says a value as text, at each end and to a screen reader."
-  },
+  "parameters": [
+    "values",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "labelText",
+    "valueLabel"
+  ],
   "keyboardNote": "Tab reaches each end in turn; the arrow keys move it a step."
 }

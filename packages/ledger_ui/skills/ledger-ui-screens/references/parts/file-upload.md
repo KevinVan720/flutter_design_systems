@@ -8,12 +8,12 @@ A file upload takes a file from someone’s device.
 
 `LedgerFileUpload(…)`
 
-- `required VoidCallback? onPick`: Opens the browser’s file chooser.
-- `List<LedgerFile> files = const []`: Files already selected.
-- `ValueChanged<LedgerFile>? onRemove`: Removes the chosen file from this example.
-- `String? labelText`: Identifies the attachment field.
-- `String? hintText`: Text on the picker button.
-- `Widget? note`: Optional size or format guidance below the button.
+- `required VoidCallback? onPick`: Called when pressed; null disables it.
+- `List<LedgerFile> files = const []`: The attached files.
+- `ValueChanged<LedgerFile>? onRemove`: Called by a file's remove button; null shows none.
+- `String? labelText`: The label above it.
+- `String? hintText`: The text in the box; null takes `LedgerLocalizations.attachHint`.
+- `Widget? note`: A short text below `hintText`, such as the greatest size of a file.
 - `String? errorText`: The error text under it, for all files together.
 - `bool dragging = false`: Whether a file is being dragged over it.
 

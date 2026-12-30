@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `TermTree<T>(…)`
 
-- `required RawTreeController<T> controller`: Holds the tree, its expanded branches and its selection.
-- `required String Function(T) labelOf`: Returns a readable name for an item.
+- `required RawTreeController<T> controller`: The entries, and which are open and selected.
+- `required String Function(T) labelOf`: The name of an entry.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: Builds what is shown for an entry in place of its name, such as an icon with a text.
-- `ValueChanged<T>? onActivate`: Runs when the reader opens a row or node.
-- `String? semanticLabel`: Names the component for a screen reader.
+- `ValueChanged<T>? onActivate`: Called with an entry without children when it is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 
@@ -26,7 +26,6 @@ Expand Files to reveal Notes and Maps. Move to Maps, then return to Files and cl
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseFolders extends StatefulWidget {
   const BrowseFolders({super.key});

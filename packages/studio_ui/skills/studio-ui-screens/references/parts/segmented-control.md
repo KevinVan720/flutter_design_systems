@@ -7,16 +7,16 @@ A segmented control is a row of short options, one of which is always on.
 **Use instead:**
 
 - [`StudioTabBar`](tabs.md) for sections with content of their own.
-- [`StudioRadio`](radio-group.md) for an answer in a form.
+- [`StudioRadioGroup`](radio-group.md) for an answer in a form.
 - [`StudioToggleBank`](toggle-group.md) for options that can be on together.
 
 ## How it is made
 
 `StudioSegmentedButton<T>(…)`
 
-- `required List<StudioSegment<T>> segments`: Available reporting periods in reading order.
-- `required T value`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<StudioSegment<T>> segments`: The buttons, in order.
+- `required T value`: The chosen value.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 - `String? semanticLabel`: The name for a screen reader.
 

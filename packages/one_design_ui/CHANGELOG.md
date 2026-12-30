@@ -2,47 +2,38 @@
 
 ### Added
 
-- `OneStatGroup` round `OneStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- `OneSurface.builder` builds the content of the surface with the current foreground colour, for text on a surface that
-  goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
-- The skill `one-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
+- `OneStatGroup`: put it round `OneStat`s that are beside each other, and their numbers have the same size.
+- `OneSurface.builder` builds the content with the current foreground colour. Use it for text on a surface that changes
+  from light to dark, so that the text can be read all the time.
+- The skill `one-design-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- The package exports `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`, `RawSheetEdge` and
+  `RawToastController` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar in every shell, one of `ui_core` too. In `OneScaffold`
-  they did already.
+- On a phone a sheet and an action sheet cover the navigation bar of every app shell, also one of `ui_core`. In a
+  `OneScaffold` they did so already.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
 
 ### Fixed
 
-- Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
-  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
-  (`RawBackdropScope` of ui_core 3.22.0).
-- What stands at the bottom of an opened page, a message field for example, is as clear as the rest of the page. The
-  fade that belongs under the navigation bar covered it, although there was no bar.
-- The arrows of a `OneBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The slashes of a date are as close to a day or a month of one digit as to one of two, and the first digit starts where
-  the text of a `OneTextField` does. A press beside the digits goes to the nearest.
-- The colon of a time is as close to an hour of one digit as to one of two.
-- The numbers of a `OneRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
-- The number of a step in a `OneStepProgress` can be read as the step is reached, and the sign or the letter of a
-  `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
-- A `OneIconButton` in a `OneTextField` takes the field's height under a pointer, 36, and so does a tag in a
-  `OneTagInput`. They made the field 40.
-- A `OneIconButton` or a `OneButton` in a `OneTextField` leaves 4 px over and under it. It was as high as the field
-  under a pointer.
+- On a page without a navigation bar, a pale shade still covered what is at the bottom, such as a message field. Now it
+  is gone.
+- The space between the steps of a `OneBreadcrumb` is even now, also beside a short one.
+- The spaces beside the slashes of a date and the colon of a time are even now, also after one digit, and the first
+  digit of a date starts where the text of a `OneTextField` does. A press beside the digits goes to the nearest part.
+- In a browser the bottom of the "g" in "60 kg" was cut off in a `OneRulerPicker`.
+- In light mode the number of a step in a `OneStepProgress` and the icon of a `OneIconButton` couldn't be seen for a
+  moment while they turned blue. Now they can be read all the time.
+- With a mouse a `OneIconButton` in a `OneTextField` and a tag in a `OneTagInput` made the field 40 high. Now the field
+  stays 36.
+- With a mouse a `OneIconButton` or a `OneButton` in a `OneTextField` was as high as the field. Now it has 4 px above
+  and below it.
 - At 200 % text size a `OneNumberField` and a `OneTagInput` are as high as a `OneTextField`, 60. They were 48 to 68.
-- The part of an `OneSlider` past `warnFrom` is a quiet red in dark mode. It was the pale pink of light mode, the
-  brightest thing on the bar. It also fades with a slider that is off.
-- The documentation of `OneTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with a
-  cross for what went wrong.
-- The shadows a style gives cost a phone's browser less: the engine blurred each in passes of its own, again in every
-  frame, also while a page only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look
-  the same.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its glow and list edges
-  are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- In dark mode the part of a `OneSlider` past `warnFrom` was a pale pink, the brightest thing on the slider. Now it is a
+  darker red. It also fades when the slider is disabled.
 
 ## 1.0.2
 

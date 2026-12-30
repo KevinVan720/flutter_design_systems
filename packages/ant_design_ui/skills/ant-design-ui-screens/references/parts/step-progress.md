@@ -15,11 +15,11 @@ Step progress shows the steps of a task and which one people are at.
 `AntSteps(…)`
 
 - `required List<AntStep> steps`: The steps, in order.
-- `required int current`: The step under way; the first is 0. As many as there are steps: all are done.
-- `ValueChanged<int>? onChanged`: Called with a step that is pressed; null: they only show.
-- `Axis direction = Axis.horizontal`: Beside one another, or under one another.
-- `bool titleBelow = false`: Whether the names stand under the discs and not beside them; on a phone they always do.
-- `bool small = false`: Whether the discs and the names are small.
+- `required int current`: The index of the current step, from 0; the number of steps when all are done.
+- `ValueChanged<int>? onChanged`: Called with the index of a pressed step, other than the current one; null means they can't be pressed.
+- `Axis direction = Axis.horizontal`: Whether they are in a row or one below the other.
+- `bool titleBelow = false`: Whether the titles are below the numbers instead of beside them.
+- `bool small = false`: Whether it is smaller; only on a desktop.
 
 ## Its pieces
 

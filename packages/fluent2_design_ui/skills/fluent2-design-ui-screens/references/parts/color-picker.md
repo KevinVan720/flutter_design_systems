@@ -12,8 +12,8 @@ A colour picker takes a colour and shows its hex code.
 
 `Fluent2ColorPicker(…)`
 
-- `required RawColorController controller`: Owns the selected colour and notifies listeners when it changes.
-- `bool showAlpha = false`: Includes a control for opacity.
+- `required RawColorController controller`: The selected colour.
+- `bool showAlpha = false`: Whether the opacity can be chosen too.
 
 ## Choose a colour
 

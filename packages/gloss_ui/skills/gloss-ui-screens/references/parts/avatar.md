@@ -13,7 +13,7 @@ An avatar stands for a person, with a photo or initials.
 
 `GlossAvatar(…)`
 
-- `required String name`: Names the person and supplies the fallback initials where supported.
+- `required String name`: The person's name, for the initials and a screen reader.
 - `ImageProvider<Object>? image`: Their picture.
 - `Widget? child`: Your own content in place of the initials.
 - `double size = 40`: Its width and height.

@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `BrutalSkeleton(…)`
 
-- `double? width`: Width of one placeholder line.
-- `double height = 16`: Thickness of that line.
+- `double? width`: The width; null fills the space, or is 160 in a `Row`.
+- `double height = 16`: The height.
 
 Used with it: [`BrutalButton`](button.md).
 

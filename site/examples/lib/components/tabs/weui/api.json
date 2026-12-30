@@ -1,10 +1,10 @@
 {
   "widget": "WeTabBar",
-  "parameters": {
-    "tabs": "The tabs, in order.",
-    "selectedIndex": "Which is chosen.",
-    "onChanged": "Called with the tab chosen; null turns them off.",
-    "semanticLabel": "What a screen reader calls the row.",
-    "expand": "Whether they share the page's width; else each is as wide as the widest."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "expand"
+  ]
 }

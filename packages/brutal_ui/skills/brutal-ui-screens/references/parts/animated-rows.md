@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `BrutalAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What tells one row from another, when the items themselves do not.
-- `double spacing = 0`: Space between rows.
+- `required List<T> items`: The items, in their order.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds the row of an item.
+- `Object? Function(T)? keyOf`: The key of an item, which is the same in each list; null uses the item itself.
+- `double spacing = 0`: The space between two rows.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalListTile`](list-row.md).
 

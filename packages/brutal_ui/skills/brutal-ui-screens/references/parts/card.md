@@ -14,12 +14,12 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `BrutalBlock(…)`
 
-- `required Widget child`: What it holds.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `bool lead = false`: Whether it is the screen's lead block, raised on the hard shadow.
-- `Color? color`: Overrides the component’s colour.
-- `EdgeInsetsGeometry? padding`: Sets the space between the frame and its content.
-- `String? semanticLabel`: What a screen reader calls it when it is a button.
+- `required Widget child`: The content.
+- `VoidCallback? onTap`: Called on a tap; null for a card that can't be tapped.
+- `bool lead = false`: Whether it has the hard shadow although it can't be tapped, as the most important card of a page.
+- `Color? color`: The colour of the card; null uses that of the style, or `BrutalColors.surface`.
+- `EdgeInsetsGeometry? padding`: The space round `child`; null uses that of the style, or 16.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`BrutalButton`](button.md).
 

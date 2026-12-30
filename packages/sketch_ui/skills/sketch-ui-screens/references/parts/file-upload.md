@@ -8,16 +8,16 @@ A file upload takes a file from someone’s device.
 
 `SketchFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens the app's file chooser; null turns the box off.
-- `required Widget buttonLabel`: The button's label; "Choose a file" when null.
-- `List<String> files = const []`: The files chosen, by name.
-- `ValueChanged<int>? onRemoved`: Called with the index of a file to take away; null shows no keys.
+- `required VoidCallback? onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `required Widget buttonLabel`: The label of the button.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemoved`: Called with the index of the file to remove; null shows no buttons to remove files.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `Widget? message`: The text in the box; "Attach a file to this entry" when null.
-- `String? helperText`: Help under it.
+- `Widget? message`: A text above the button, such as which files it takes.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
 - `bool dragging = false`: Whether a dragged file is over it, which makes its outline stronger.
 

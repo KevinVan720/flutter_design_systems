@@ -1,8 +1,8 @@
 {
   "widget": "ApplianceSectionHeader",
-  "parameters": {
-    "text": "Supplies the displayed text.",
-    "trailing": "What sits at its end.",
-    "style": "Overrides the component’s themed appearance for this instance."
-  }
+  "parameters": [
+    "text",
+    "trailing",
+    "style"
+  ]
 }

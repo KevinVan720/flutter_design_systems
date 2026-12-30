@@ -14,15 +14,15 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showPixelBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the window, with the content of `builder`.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `Widget? title`: Heading at the top of the panel, beside its close key.
-- `String? semanticLabel`
-- `List<Widget> footer = const []`: Keys along the sheet's foot, the main one last.
-- `bool barrierDismissible = true`: Whether a press on the scrim closes it.
-- `List<double>? snapSizes`
-- `int maxWidth = 320`: Its widest on a wide screen, in art pixels.
-- `double? dialogFrom = 600`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `List<Widget> footer = const []`: The buttons at the bottom of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `int maxWidth = 320`: The largest width of the sheet on a wide screen, in art pixels.
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`PixelButton`](button.md), [`PixelText`](drawn-in-pixels.md).
 

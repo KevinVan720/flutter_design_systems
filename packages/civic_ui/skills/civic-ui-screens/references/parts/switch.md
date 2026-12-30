@@ -13,12 +13,12 @@ A switch turns one setting on or off, at once.
 
 `CivicSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `String? labelText`: Names the setting in both states.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label; without one, name the switch with a `Semantics` widget.
 - `String? helperText`: The help text under the label.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

@@ -17,7 +17,7 @@ A bar chart compares amounts by the length of their bars.
 - `required String semanticLabel`: What the chart shows ("Steps this week"), said first by a screen reader.
 - `required List<String> categories`: The categories along x, one bar each.
 - `required List<GlassChartSeries> series`: The values; more than one series stack.
-- `RawChartValueFormat? valueFormat`: How the values are written, on the axis, in the callout and to a screen reader; null: the reader's numbers.
+- `RawChartValueFormat? valueFormat`: How the values are written, on the axis, in the callout and for a screen reader; null: as the user's language writes numbers.
 - `int? visibleCount`: How many categories are in view at once; fewer than all, and the bars scroll sideways.
 - `int initialCategory = 0`: The first category in view when the bars scroll.
 - `ValueChanged<int?>? onSelected`: Called with the category picked, or null when the pick goes.

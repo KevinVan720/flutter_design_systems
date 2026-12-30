@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `TermDescriptionList(…)`
 
-- `required List<(String, String)> items`: Each label together with its corresponding value.
+- `required List<(String, String)> items`: Each name with its value.
 
 Used with it: [`TermButton`](button.md).
 

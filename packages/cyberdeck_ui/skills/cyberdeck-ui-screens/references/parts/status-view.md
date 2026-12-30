@@ -14,10 +14,10 @@ A status view says what happened to a part of the page and what people can do ab
 
 `CyberdeckStatusView(…)`
 
-- `required CyberdeckStatusKind kind`: Status variant controlling icon/spinner and accent colour.
-- `required Widget title`: Headline summarizing the state.
-- `Widget? message`: Optional detail line.
-- `Widget? action`: Optional recovery or next-step action.
+- `required CyberdeckStatusKind kind`: What it says; it decides the icon and the colour.
+- `required Widget title`: The title.
+- `Widget? message`: More text below the title.
+- `Widget? action`: A button, such as "Try again".
 
 ## Its pieces
 

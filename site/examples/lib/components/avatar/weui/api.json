@@ -1,10 +1,10 @@
 {
   "widget": "WeAvatar",
-  "parameters": {
-    "initials": "One or two letters.",
-    "size": "How wide it is.",
-    "semanticLabel": "Their name for a screen reader, where it does not stand beside it.",
-    "image": "Their picture, over the letters once it is there.",
-    "active": "Whether they are at something now. Say what in words beside it."
-  }
+  "parameters": [
+    "initials",
+    "size",
+    "semanticLabel",
+    "image",
+    "active"
+  ]
 }

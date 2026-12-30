@@ -13,10 +13,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `BrutalRating(…)`
 
-- `required int value`: Score currently shown by the marks.
-- `required ValueChanged<int>? onChanged`: Receives the new score.
+- `required int value`: The rating, 0 to `max`.
+- `required ValueChanged<int>? onChanged`: Called with the new rating; null disables it.
 - `int max = 5`: The greatest rating.
-- `String? semanticLabel`: Names what the reader is rating.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Rate a guide
 

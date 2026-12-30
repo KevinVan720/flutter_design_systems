@@ -13,10 +13,10 @@ A hover card previews what is behind a name while someone points at it.
 
 `MinimalHoverCard(…)`
 
-- `required Widget child`: The named link that anchors the preview.
-- `required Widget card`: Supplies the profile information shown on hover.
-- `MinimalSide side = MinimalSide.bottom`: Chooses the preferred side of the anchor.
-- `double width = 280`: Maximum width of the preview.
+- `required Widget child`: What the card is about: a link, a name or an avatar.
+- `required Widget card`: What the card holds.
+- `MinimalSide side = MinimalSide.bottom`: The side of `child` where the card opens.
+- `double width = 280`: The width of the card.
 
 ## Its pieces
 

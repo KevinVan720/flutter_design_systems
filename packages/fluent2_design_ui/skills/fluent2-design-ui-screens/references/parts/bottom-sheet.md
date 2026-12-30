@@ -14,10 +14,10 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `Fluent2BottomSheet(…)`
 
-- `required Widget child`: Details shown below the heading.
-- `Widget? title`: Heading inside the sheet.
+- `required Widget child`: The content.
+- `Widget? title`: The title.
 - `List<Widget> actions = const []`: The buttons at the bottom.
-- `VoidCallback? onClose`: Handles the close button.
+- `VoidCallback? onClose`: Called by a close button beside the title; null shows none.
 
 Used with it: [`Fluent2Button`](button.md).
 

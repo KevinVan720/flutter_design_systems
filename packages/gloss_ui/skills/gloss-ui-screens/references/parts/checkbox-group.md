@@ -6,7 +6,7 @@ A checkbox group is one question with several answers, any number of which can b
 
 **Use instead:**
 
-- [`GlossRadio`](radio-group.md) when only one answer can be chosen.
+- [`GlossRadioGroup`](radio-group.md) when only one answer can be chosen.
 - [`GlossTagInput`](multi-select.md) for a list too long to show.
 - [`GlossCheckbox`](checkbox.md) for a single yes or no.
 
@@ -14,17 +14,17 @@ A checkbox group is one question with several answers, any number of which can b
 
 `GlossCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options, in order.
+- `required String Function(T) labelOf`: The label of an option.
+- `Set<T>? value`: The checked options; null keeps them inside, from `initialValue`.
 - `Set<T> initialValue = const {}`: The options checked at first, while `value` is null.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables the group.
 - `bool Function(T)? isEnabled`: Whether an option can be changed; all can when null.
-- `String? labelText`: The question, over the boxes.
-- `String? helperText`: Says how to answer.
-- `String? errorText`: Says what to fix in ruby; each socket's border turns ruby.
+- `String? labelText`: The label above the checkboxes.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text below the checkboxes.
 - `bool isRequired = false`: Whether it must be answered, which the label shows.
-- `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `String? selectAllLabel`: The label of a checkbox for all options; null leaves it out.
 - `Axis direction = Axis.vertical`: Whether the options stand below each other or side by side.
 
 ## Choose alerts

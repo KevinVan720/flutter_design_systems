@@ -13,11 +13,11 @@ An avatar stands for a person, with a photo or initials.
 
 `RetroDesktopAvatar(initials, …)`
 
-- `String initials`: The letters displayed when an image is unavailable.
-- `ImageProvider<Object>? image`: The image to display, with the component's fallback when unavailable.
-- `double size = 40`: Selects the size of the component.
-- `bool selected = false`: Whether the part represents the current selection.
-- `String? name`: The name identifying this item.
+- `String initials`: The initials, shown without an image or if it can't be loaded.
+- `ImageProvider<Object>? image`: The image; null shows the `initials`.
+- `double size = 40`: Its width and height.
+- `bool selected = false`: Whether it is selected.
+- `String? name`: The name for a screen reader; null reads the `initials`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

@@ -13,10 +13,10 @@ A floating action button stays within reach while the page scrolls.
 
 `BrutalFloatingButton(…)`
 
-- `required VoidCallback? onPressed`: Creates a note and updates the count.
-- `required Widget icon`: Symbol on the floating action.
-- `required String tooltip`: Names the action on hover or a held press.
-- `Widget? label`: Text beside the plus.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables the button.
+- `required Widget icon`: The icon.
+- `required String tooltip`: Its name when it has no `label`, shown in a `BrutalTooltip` and read by a screen reader.
+- `Widget? label`: The label beside the icon: a `Text` or any widget.
 
 ## Create a note
 

@@ -12,11 +12,11 @@ A count badge shows a small number beside a name or a symbol.
 
 `PixelBadge(…)`
 
-- `String? label`: The figure or word; none for a pip.
-- `Widget? child`: What the badge sits on the corner of.
-- `PixelBadgeTone tone = PixelBadgeTone.danger`: What it says: danger for a count that wants attention, or fill, neutral, success, warning, info.
+- `String? label`: The label; null for a dot.
+- `Widget? child`: What it is at the corner of; null for a badge by itself.
+- `PixelBadgeTone tone = PixelBadgeTone.danger`: The colour.
 - `PixelIconData? icon`: An icon before the label.
-- `String? semanticLabel`: What a screen reader hears; the label when null.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Its pieces
 

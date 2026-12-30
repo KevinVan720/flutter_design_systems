@@ -14,7 +14,7 @@ A skeleton shows the shape of content that is still loading.
 
 `TermSkeleton(…)`
 
-- `int lines = 3`: Number of placeholder text lines.
+- `int lines = 3`: How many lines there are.
 - `int? cols`: Their width in cells; null takes the whole width.
 - `String? semanticLabel`: The name for a screen reader; null takes `TermLocalizations.loadingLabel`.
 

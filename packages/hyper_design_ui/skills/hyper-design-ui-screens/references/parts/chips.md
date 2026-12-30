@@ -14,10 +14,10 @@ Chips are small labels that each turn a filter on or off.
 
 `HyperChip(…)`
 
-- `required Widget label`: The text on the chip.
-- `bool selected = false`: Whether the chip is on. A chip that is on has the accent.
-- `ValueChanged<bool>? onSelected`: Called with the new value when the chip is pressed.
-- `Widget? icon`: An icon before the text.
+- `required Widget label`: The label.
+- `bool selected = false`: Whether it is on.
+- `ValueChanged<bool>? onSelected`: Called with the new value.
+- `Widget? icon`: The icon before the label.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

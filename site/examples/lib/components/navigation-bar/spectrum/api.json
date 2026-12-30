@@ -1,8 +1,8 @@
 {
   "widget": "SpectrumNavigationBar",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page."
-  }
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected"
+  ]
 }

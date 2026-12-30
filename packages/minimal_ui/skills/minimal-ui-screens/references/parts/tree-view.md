@@ -14,15 +14,15 @@ A tree view shows items within items, which open and close in place.
 
 `MinimalTreeView<T>(…)`
 
-- `required List<T> roots`: The top nodes.
-- `required List<T> Function(T) childrenOf`: Returns a node’s children. An empty list marks a leaf.
-- `required String Function(T) labelOf`: A node's label.
-- `Widget? Function(BuildContext, T, bool)? iconBuilder`: Builds the icon shown beside a tree node.
-- `List<T> initiallyExpanded = const []`: The nodes open at first.
+- `required List<T> roots`: The items at the top.
+- `required List<T> Function(T) childrenOf`: The items inside an item; an empty list when there are none.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(BuildContext, T, bool)? iconBuilder`: The icon of an item, which can be another one while it is open; null for none.
+- `List<T> initiallyExpanded = const []`: The items that are open at first.
 - `T? selected`: The selected item, for an app that selects one itself.
-- `ValueChanged<T>? onSelected`: Called with the node selected (a press, or Space).
-- `ValueChanged<T>? onActivate`: A node's Enter, or a press on a leaf.
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `ValueChanged<T>? onSelected`: Called with the item that is selected.
+- `ValueChanged<T>? onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

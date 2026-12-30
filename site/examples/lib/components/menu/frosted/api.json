@@ -1,8 +1,8 @@
 {
   "widget": "FrostedMenu",
-  "parameters": {
-    "items": "Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.",
-    "semanticLabel": "Accessible name for the menu.",
-    "title": "Optional heading above the commands."
-  }
+  "parameters": [
+    "items",
+    "semanticLabel",
+    "title"
+  ]
 }

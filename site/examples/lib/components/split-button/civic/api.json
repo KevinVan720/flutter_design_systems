@@ -1,10 +1,10 @@
 {
   "widget": "CivicSplitButton",
-  "parameters": {
-    "label": "Says the main action.",
-    "onPressed": "Runs the main action.",
-    "actions": "The other actions, in the menu beside it.",
-    "menuLabel": "Names the button that opens the menu.",
-    "expand": "Controls whether it fills its row."
-  }
+  "parameters": [
+    "label",
+    "onPressed",
+    "actions",
+    "menuLabel",
+    "expand"
+  ]
 }

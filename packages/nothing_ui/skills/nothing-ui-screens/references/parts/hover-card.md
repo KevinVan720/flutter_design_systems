@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `NothingHoverCard(…)`
 
-- `required WidgetBuilder card`: Builds the content of the card.
-- `double width = 300`: The width of the card.
-- `required Widget child`: The widget that opens the card when you point at it or give it the focus.
+- `required WidgetBuilder card`: Builds the card.
+- `double width = 300`: The greatest width of the card.
+- `required Widget child`: What the card is for.
 
 Used with it: [`NothingButton`](button.md).
 

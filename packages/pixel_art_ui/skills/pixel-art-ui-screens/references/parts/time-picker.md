@@ -13,13 +13,13 @@ A time picker takes a time of day.
 
 `PixelTimeField(…)`
 
-- `required PixelTime? value`: The time; null is empty.
-- `required ValueChanged<PixelTime?>? onChanged`: Called with the new time; null turns it off.
-- `String? labelText`: What it asks for, over it.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it, in place of the help.
+- `required PixelTime? value`: The time; null while the field is empty.
+- `required ValueChanged<PixelTime?>? onChanged`: Called with the new time; null disables it.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; as the platform says when null.
+- `bool? alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 Used with it: [`PixelGapY`](page.md).

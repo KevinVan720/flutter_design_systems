@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `BrutalListGroup(…)`
 
-- `required List<Widget> children`: The rows, usually BrutalListTiles.
-- `Widget? header`: A caption over the frame, as BrutalSectionHeader draws it.
-- `Widget? footer`: Help under the frame.
+- `required List<Widget> children`: The rows, usually `BrutalListTile`s.
+- `Widget? header`: A heading over the frame, as a `BrutalSectionHeader`.
+- `Widget? footer`: A help text below the frame.
 
 Used with it: [`BrutalListTile`](list-row.md).
 

@@ -14,12 +14,12 @@ A tree view shows items within items, which open and close in place.
 
 `HologramTreeView<T>(…)`
 
-- `required HologramTreeController<T> controller`: The nodes, the open branches and the choice: a `HologramTreeController`.
-- `required String Function(T) labelOf`: A node's words.
-- `Widget? Function(BuildContext, T)? leading`: A glyph before a node's words; null for none.
-- `ValueChanged<T>? onActivate`: Called when a node is chosen (Enter, or a press).
-- `String Function(int, int, int)? levelHint`: What a screen reader hears of a row's level and place.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required HologramTreeController<T> controller`: Holds the nodes, and which are open and selected.
+- `required String Function(T) labelOf`: The text of a node.
+- `Widget? Function(BuildContext, T)? leading`: An icon before the text of a node.
+- `ValueChanged<T>? onActivate`: Called with a node on Enter, or on a tap when it has no others inside.
+- `String Function(int, int, int)? levelHint`: What a screen reader says for the level of a row and its position.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

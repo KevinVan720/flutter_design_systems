@@ -14,12 +14,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `BrutalAppShell(…)`
 
-- `required List<BrutalDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<BrutalDestination> destinations`: The main pages, as in a `BrutalScaffold`.
+- `required int selectedIndex`: The index of the page shown.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of a page when it is chosen.
 - `required Widget child`: Your own pages; null with `BrutalAppShell.branches`.
 - `BrutalShellAction? action`: The main button of the app, over its main pages.
-- `Widget? brand`: Names the app beside its navigation on wider windows.
+- `Widget? brand`: The name of the app at the top of the rail or the sidebar, usually a `BrutalBrand` or a logo.
 - `bool showPlaces = true`: Whether the bar of a phone is shown, as when a page of your own covers a main page.
 - `RawNavigationModeForWidth modeForWidth = BrutalAppShell.modeFor`: Chooses the navigation for a width; `modeFor` by default.
 

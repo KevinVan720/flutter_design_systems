@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `BrutalMeter(…)`
 
-- `required double value`: Current number of occupants.
-- `required Widget label`: Names the measured quantity.
-- `double max = 1`: The maximum value.
-- `double? high`: Sets the threshold for a high reading.
-- `String? valueText`: Supplies the text used to describe the amount.
+- `required double value`: The value.
+- `required Widget label`: What is measured.
+- `double max = 1`: The greatest value.
+- `double? high`: From this value on, the cells have the danger colour; null for never.
+- `String? valueText`: The value as text; null shows a percentage, or nothing with `parts`.
 - `int cells = 10`: The number of cells.
 
 `BrutalMeter.parts(…)`: A meter with several `parts`, each in its own colour and with its name and value below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`, `cells`.

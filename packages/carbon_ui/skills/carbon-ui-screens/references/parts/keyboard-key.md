@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `CarbonKbd(label, …)`
 
-- `Widget label`: What is printed on the cap (a `Text` takes the small body text style with tabular figures).
-- `String? semanticLabel`: What a screen reader says for it; null, `label`.
+- `Widget label`: The key, usually a `Text`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 Used with it: [`CarbonButton`](button.md).
 

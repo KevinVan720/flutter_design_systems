@@ -14,15 +14,15 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showCivicSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the side of the page, such as for the filters of a list.
 
-- `required BuildContext context`: Where the sheet is raised from.
-- `required WidgetBuilder builder`: Builds what the sheet holds.
-- `Widget? title`: Names the sheet, as its heading.
-- `List<Widget> actions = const []`: Buttons at the sheet’s foot.
-- `RawSheetEdge edge = RawSheetEdge.end`: Which edge it comes from; the end is the reading direction’s.
-- `double width = 400`: Its width where there is room.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 400`: The width of the sheet.
 - `bool isDismissible = true`
 - `bool useRootNavigator = true`
-- `String? semanticLabel`
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 
 Used with it: [`CivicButton`](button.md).
 

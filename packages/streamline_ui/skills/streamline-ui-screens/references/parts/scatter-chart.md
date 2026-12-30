@@ -14,14 +14,14 @@ A scatter chart sets each item at the place of its two values, one across and on
 `StreamlineScatterChart(…)`
 
 - `required List<RawChartSeries> series`: The series.
-- `required String semanticLabel`: What a screen reader calls the chart.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(double)? formatX`: Writes an x value.
 - `String Function(double)? formatY`: Writes a y value.
-- `bool yIncludesZero = false`: Whether the y scale reaches zero.
-- `double height = 230`: The card's height.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Called with the picked point, or null.
-- `String? emptyLabel`: The words on an empty card; the reader's words for "No results" when null.
+- `bool yIncludesZero = false`: Whether the y scale starts at zero.
+- `double height = 230`: The height of the chart.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
+- `String? emptyLabel`: The text in a chart without values; null says "No results" in the user's language.
 
 ## Compare pets' age and weight
 

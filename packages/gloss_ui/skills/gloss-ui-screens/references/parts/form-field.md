@@ -15,11 +15,11 @@ A form field puts a label, a hint and an error message around one input.
 
 - `required Widget child`: The control.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Visible name for the entry.
+- `String? labelText`: The label above it.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Instruction displayed beside the entry.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? errorText`: The error text under it.
 - `bool isRequired = false`: Whether it must be filled in, which the label shows.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The control's focus node, which a press on the label focuses.

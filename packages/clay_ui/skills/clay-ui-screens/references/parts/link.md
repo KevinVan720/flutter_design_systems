@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `ClayLink(label, …)`
 
-- `Widget label`: The label text.
-- `required VoidCallback? onPressed`: What it does; null disables it.
+- `Widget label`: The text, usually a `Text`.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`ClayPageRoute`](page.md).

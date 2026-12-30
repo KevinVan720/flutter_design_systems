@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
@@ -23,7 +23,7 @@ A text area takes an answer of several lines.
 - `Widget? prefix`: Something before the text, such as an icon or a currency.
 - `Widget? suffix`: Something after the text, such as a unit, an icon or a `SpectrumFieldButton`.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
@@ -35,8 +35,8 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The largest number of lines before the text scrolls. The default, 1, is a single line.
-- `int? minLines`: The smallest number of lines to show.
+- `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
+- `int? minLines`: The least lines it shows.
 - `int? maxLength`: The most characters; null for no limit.
 - `String? suggestion`: The whole text as it could go on, starting with what is already typed.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.

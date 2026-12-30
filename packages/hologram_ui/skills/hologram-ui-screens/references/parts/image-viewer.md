@@ -13,11 +13,11 @@ An image viewer shows a picture over the whole window, opened from its small pic
 
 `HologramThumbnail(…)`
 
-- `required List<RawViewerImage> images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `required int index`: Which of them this small picture shows.
-- `Widget? child`: Your own small picture, in place of the image’s.
-- `VoidCallback? onPressed`: What a press does; null opens the viewer.
-- `String? semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `required List<RawViewerImage> images`: The pictures to look through in the viewer.
+- `required int index`: The index of this picture.
+- `Widget? child`: A widget to show instead of the picture.
+- `VoidCallback? onPressed`: Called on a tap; null opens the viewer.
+- `String? semanticLabel`: The name for a screen reader; null uses the title of the picture.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

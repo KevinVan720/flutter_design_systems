@@ -15,15 +15,15 @@ A date picker takes one day, chosen from a calendar or typed.
 `LacquerDatePicker(…)`
 
 - `required DateTime? value`: The chosen day; null shows `hintText`.
-- `required ValueChanged<DateTime>? onChanged`: Called with the day chosen; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while no day is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
+- `required ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null means that all can.
 
 ## Set a due date
 
@@ -31,7 +31,6 @@ Set a due date in November. Some design systems open a calendar from a field, ot
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

@@ -8,14 +8,14 @@ A file upload takes a file from someone’s device.
 
 `AuroraFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens your file picker. Null disables the box.
-- `required String buttonLabel`: The text of the button.
-- `List<String> files = const []`: The names of the added files.
-- `ValueChanged<int>? onRemoved`: Called with the index of the file to remove. Null hides the remove buttons.
-- `String? labelText`: The label above the box.
-- `String? message`: Which files are accepted, such as "PDF or PNG, up to 10 MB".
-- `String? helperText`: Help under the box.
-- `String? errorText`: An error message under the box.
+- `required VoidCallback? onPressed`: Called when the button is pressed, to open a file dialog; null disables it.
+- `required String buttonLabel`: The label of the button.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemoved`: Called with the number of the file whose remove button is pressed; null shows no such buttons.
+- `String? labelText`: The label above it.
+- `String? message`: The text before the button.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
 - `bool dragging = false`: Whether a file is being dragged over it.
 

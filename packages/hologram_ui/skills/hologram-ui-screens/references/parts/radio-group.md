@@ -14,12 +14,12 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `HologramRadioGroup<T>(…)`
 
-- `required List<HologramRadioOption<T>> options`: The options: `HologramRadioOption`s, each a value and its words.
-- `required T? groupValue`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns them all off.
-- `Axis direction = Axis.vertical`: Down a column or along a row.
-- `String? semanticLabel`: The question, for a screen reader.
-- `bool isError = false`: Whether the group is in error.
+- `required List<HologramRadioOption<T>> options`: The options.
+- `required T? groupValue`: The chosen value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables the group.
+- `Axis direction = Axis.vertical`: Whether the options are in a column or in a row.
+- `String? semanticLabel`: The name of the group for a screen reader.
+- `bool isError = false`: Whether the group shows an error.
 
 ## Its pieces
 

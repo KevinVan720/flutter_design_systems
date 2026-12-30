@@ -14,13 +14,13 @@ A line chart shows how a value rises and falls over time.
 
 `MinimalLineChart(…)`
 
-- `required List<MinimalChartSeries> series`: The series name and ordered measurements.
-- `List<String>? labels`: A label for each position along the horizontal axis.
-- `double? height`: Sets the plot height.
+- `required List<MinimalChartSeries> series`: The series.
+- `List<String>? labels`: A short label for each value.
+- `double? height`: The height of the chart without its labels; null uses the style's size, or 180.
 - `bool loading = false`: Whether the data is still loading: it shows a placeholder.
 - `String? emptyLabel`: Shown when there are no values; "No data" when null.
-- `String? semanticLabel`: Names the chart and period.
-- `String Function(double)? format`: Formats numeric readings.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? format`: The text of a value; null writes it short, such as `1.2k`.
 - `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

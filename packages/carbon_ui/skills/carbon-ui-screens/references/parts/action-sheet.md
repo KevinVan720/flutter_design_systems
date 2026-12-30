@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showCarbonActionSheet<T>(…)` gives `Future<T?>`: Shows a few actions to choose from at the bottom of the screen, with a "Cancel" button.
 
-- `required BuildContext context`: The context the sheet opens over.
-- `required List<CarbonSheetAction<T>> actions`: The choices, in reading order: each a `CarbonSheetAction` with its label, value and icon, a destructive one in the error colour.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel key under the rule; the locale’s Cancel by default.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<CarbonSheetAction<T>> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

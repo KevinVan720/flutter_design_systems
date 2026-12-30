@@ -14,19 +14,19 @@ Chips are small labels that each turn a filter on or off.
 
 `Fluent2InteractionTag(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `required VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
-- `bool? selected`: Whether the saved-items filter is active.
+- `Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed.
+- `bool? selected`: Whether it is selected; null when it can't be selected.
 - `VoidCallback? onDeleted`: Called when the remove button is pressed; null shows none.
 - `Widget? secondary`: A second line under the label, only at `Fluent2TagSize.medium`.
 - `Widget? icon`: An icon before `label`.
 - `String? avatar`: A person's name, to show their avatar before the label.
-- `Fluent2TagAppearance appearance = Fluent2TagAppearance.filled`
+- `Fluent2TagAppearance appearance = Fluent2TagAppearance.filled`: How strongly it stands out.
 - `Fluent2TagSize size = Fluent2TagSize.medium`: The size.
 - `Fluent2TagShape shape = Fluent2TagShape.rounded`: The corners.
 - `String? deleteLabel`: The name of the remove action for a screen reader; when null, made from the label.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -1,8 +1,8 @@
 {
   "widget": "OneColorPicker",
-  "parameters": {
-    "value": "The current colour.",
-    "onChanged": "Called with the new colour as it changes.",
-    "showAlpha": "Whether to show a strip for the opacity."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "showAlpha"
+  ]
 }

@@ -12,9 +12,9 @@ A link is text that takes people somewhere else.
 
 `CarbonLink(label, …)`
 
-- `Widget label`: The text (a `Text` takes the body text style in the link's colour).
-- `required VoidCallback? onPressed`: What a press does; null turns it off.
-- `FocusNode? focusNode`: Its focus node.
+- `Widget label`: The text of the link, usually a `Text`.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`CarbonPageRoute`](page.md).

@@ -14,12 +14,12 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 `GlossFollowEnd(…)`
 
-- `required ScrollController controller`: The scroll controller of the list.
-- `required Widget child`: The list.
+- `required ScrollController controller`: The controller of `child`.
+- `required Widget child`: A vertical scroll view on `controller`, its newest row last.
 - `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that stays in view, such as the last question in a chat; null always follows the end.
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list.
-- `int newCount = 0`: How many rows came while the reader was elsewhere.
-- `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
+- `int newCount = 0`: How many rows were added since the reader scrolled away; 0 shows no number.
+- `ValueChanged<bool>? onFollowingChanged`: Called when the list stops following its end, and when it starts again.
 - `String? semanticLabel`: The button's name for a screen reader; ui_core's when null.
 - `String Function(int)? newLabel`: The button's text for a number of new rows; ui_core's when null.
 

@@ -13,11 +13,11 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `AntTooltip(…)`
 
-- `String? message`: The words; a screen reader says them too.
-- `Widget? richMessage`: Other content, in place of the words.
-- `AntPlacement placement = AntPlacement.top`: Where it stands; across the control where there is no room.
-- `AntHue? hue`: Its colour; nearly black when null.
-- `Duration wait = const Duration(milliseconds: 100)`: How long a pointer has to rest on the control.
+- `String? message`: The text, which a screen reader says too.
+- `Widget? richMessage`: Shown instead of `message`.
+- `AntPlacement placement = AntPlacement.top`: The side of the control where it opens, or the other side without space there.
+- `AntHue? hue`: The colour; dark when null.
+- `Duration wait = const Duration(milliseconds: 100)`: How long the pointer must stay on the control.
 - `required Widget child`: The control.
 
 ## Its pieces

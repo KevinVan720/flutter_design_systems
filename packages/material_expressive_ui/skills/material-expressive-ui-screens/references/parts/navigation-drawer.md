@@ -13,17 +13,17 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `ExpressiveNavigationDrawer(…)`
 
-- `required List<ExpressiveNavItem> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<ExpressiveNavItem> destinations`: The destinations.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? header`: Something above the destinations, such as a title.
 
 `ExpressiveNavigationDrawer.show(context, …)` gives `Future<int?>`: Opens a drawer over the page, and returns the index of the chosen destination, or null when the user closes it.
 
 - `BuildContext context`
-- `required List<ExpressiveNavItem> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `Widget? header`
+- `required List<ExpressiveNavItem> destinations`: The destinations.
+- `required int selectedIndex`: The index of the selected destination.
+- `Widget? header`: Something above the destinations, such as a title.
 - `bool useRootNavigator = true`
 
 Used with it: [`ExpressiveNavItem`](page.md).

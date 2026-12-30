@@ -13,14 +13,14 @@ A data table is a table whose rows people can sort.
 
 `RetroDesktopDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: Holds the rows, columns, sorting, selection and current page.
-- `required String Function(R, RawDataColumn<R>) cellText`: A cell's text.
+- `required RawDataTableController<R> controller`: Holds the rows, the columns, the sorting, the page and what is selected.
+- `required String Function(R, RawDataColumn<R>) cellText`: Returns the text of a cell.
 - `Widget Function(BuildContext, R, RawDataColumn<R>)? cellBuilder`: Builds a widget for a cell.
-- `bool selectable = true`: Whether rows can be chosen with boxes.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `ValueChanged<R>? onActivate`: Called when a row is opened (Enter, or a double press).
-- `String? selectLabel`: Names an individual row’s selection control.
-- `String? selectAllLabel`: The boxes' names for a screen reader.
+- `bool selectable = true`: Whether each row has a checkbox.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows below it when it is opened; null for a row that can't be opened.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `String? selectLabel`: The name of a row's checkbox for a screen reader; null takes one in the app's language.
+- `String? selectAllLabel`: The name of the checkbox for all rows of the page, for a screen reader; null takes one in the app's language.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

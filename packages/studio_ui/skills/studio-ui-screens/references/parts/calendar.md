@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `StudioCalendar(…)`
 
-- `required DateTime firstDate`: First day available.
-- `required DateTime lastDate`: Last day available.
-- `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
-- `DateTime? selectedDate`: Day marked on the grid.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the day the user chose; null disables it.
+- `DateTime? selectedDate`: The chosen day.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `StudioCalendar.range(…)`: A calendar to choose the first and the last day of a range in, with `months` months side by side. Also takes `required ValueChanged<StudioDateRange>? onRangeChanged`, `StudioDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
@@ -35,7 +35,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

@@ -15,14 +15,14 @@ A number field takes a number, typed or changed in steps.
 `GlossStepper(…)`
 
 - `String? errorText`: The error text below the stepper.
-- `required int value`: Current number of copies.
-- `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `int min = 0`: Smallest quantity allowed.
-- `int max = 99`: Largest quantity allowed.
+- `required int value`: The count.
+- `required ValueChanged<int>? onChanged`: Called with the next number; null disables the stepper.
+- `int min = 0`: The least count.
+- `int max = 99`: The most count.
 - `int step = 1`: How much one press changes it.
-- `String? semanticLabel`: Identifies the quantity being adjusted.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(int)? format`: The number with its unit ("4 servings"); null shows the number alone.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Choose a quantity
 

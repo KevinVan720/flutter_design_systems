@@ -13,12 +13,12 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `GlassSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
+- `required List<double> levels`: How loud it is through its length, each from 0 to 1, as many as there are.
 - `required Duration position`: How far it has played.
 - `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `ValueChanged<Duration>? onSeek`: Told where to play from; it can't be moved through when null.
 - `double height = 32`: How high the loudest bar is.
-- `Color? color`: The colour of the bars heard; the accent when null.
+- `Color? color`: The colour of the bars that have played.
 - `Color? aheadColor`: The colour of the bars still to come.
 - `String? semanticLabel`: What a screen reader calls it; a voice message or a recording, in the app's language, when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.

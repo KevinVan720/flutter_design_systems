@@ -14,19 +14,19 @@ A stat tile shows one figure with its name, and often its change.
 
 `ClayStat(…)`
 
-- `required String label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `required String value`: The figure, written: $12,400.
-- `List<RawStatValuePart>? valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `String? change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
+- `required String label`: What the number is, such as "Revenue".
+- `required String value`: The number as a text.
+- `List<RawStatValuePart>? valueParts`: The number in pieces, so that its units can be smaller, such as `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`; null shows `value`.
+- `String? change`: How much the number changed, as text without a sign, such as "12%".
+- `RawStatTrend? trend`: Whether the number went up, went down or stayed; needed with a `change`.
+- `bool increaseIsPositive = true`: Whether a rise is good, as for sales, or bad, as for costs.
+- `String? comparison`: What the change is compared with, such as "vs last month".
+- `List<double>? history`: Earlier values for a small line chart, the oldest first.
+- `String? historySummary`: What the small chart shows, for a screen reader, such as "rising for 6 months".
 - `String? footnote`: A note at the bottom of the card, such as "Updated 5 min ago".
 - `Widget? icon`: An icon before the label.
 - `VoidCallback? onPressed`: Called when the card is pressed; null for one that can't be pressed.
-- `Color? color`: Its clay: a pastel from the palette; white clay by default.
+- `Color? color`: The colour of the card, such as a pastel colour; null uses that of the theme.
 
 ## Read the week's figures
 

@@ -1,18 +1,18 @@
 {
   "widget": "WeScatterChart",
-  "parameters": {
-    "series": "The groups: each a `WeChartSeries` of points at x and y.",
-    "semanticLabel": "What the chart shows, for a screen reader.",
-    "formatX": "Writes an x value; null, the reader's numbers.",
-    "valueFormat": "How a value is written on the axis and in the readout.",
-    "height": "The chart's height.",
-    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move.",
-    "highlighted": "The point with a mark while none is picked.",
-    "emptyLabel": "What stands in the chart while there is no data.",
-    "yIncludesZero": "Whether the scale of the values begins at 0.",
-    "semanticSummary": "What a screen reader hears of the data; null: a sentence built from it.",
-    "interaction": "What touches and clicks do: `WeChartInteraction.tapOnly` leaves drags to a list that scrolls.",
-    "onShowTable": "Called when a screen reader asks for the data as a table."
-  },
+  "parameters": [
+    "series",
+    "semanticLabel",
+    "formatX",
+    "valueFormat",
+    "height",
+    "onActivePointChanged",
+    "highlighted",
+    "emptyLabel",
+    "yIncludesZero",
+    "semanticSummary",
+    "interaction",
+    "onShowTable"
+  ],
   "keyboardNote": "Point at the chart to pick the nearest point and read its values."
 }

@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `LacquerAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `LacquerDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
-- `bool collapsible = true`: Whether the open section of a one-open accordion shuts on its own press.
+- `required List<Widget> children`: The sections.
+- `Set<T>? expanded`: The values of the open sections; when null, the accordion keeps them itself.
+- `Set<T> initiallyExpanded = const {}`: The values of the sections that are open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections when one opens or closes.
+- `bool multiple = true`: Whether several can be open at once.
+- `bool collapsible = true`: Whether the open section can be closed when `multiple` is false.
 - `int? headingLevel`: The level of the titles as headings, from 1 to 6.
 
 Used with it: [`LacquerDisclosure`](disclosure.md).

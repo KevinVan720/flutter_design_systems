@@ -1,10 +1,10 @@
 {
   "widget": "LedgerBadge",
-  "parameters": {
-    "child": "The control marked.",
-    "count": "Sets the count displayed by the badge.",
-    "urgent": "Whether the mark is the vermilion.",
-    "semanticLabel": "What the count counts, spoken after it (\"3 unread\").",
-    "style": "Overrides the component’s themed appearance for this instance."
-  }
+  "parameters": [
+    "child",
+    "count",
+    "urgent",
+    "semanticLabel",
+    "style"
+  ]
 }

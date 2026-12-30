@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `FrostedTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
-- `Duration waitDuration = const Duration(milliseconds: 500)`: Delay before a resting pointer opens the hint.
+- `required String message`: The text.
+- `required Widget child`: What it is about.
+- `Duration waitDuration = const Duration(milliseconds: 500)`: How long the pointer has to be over the child.
 - `Duration showDuration = const Duration(milliseconds: 1500)`: How long it stays after a long press.
 
 Used with it: [`FrostedButton`](button.md).

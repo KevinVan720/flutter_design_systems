@@ -14,12 +14,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `AntLayout(…)`
 
-- `Widget? header`: What stands over the page on a computer, 64 high or as high as it needs.
-- `Widget? sider`: What stands beside it on a computer: an `AntSider`.
-- `Widget? footer`: What stands under it on a computer.
-- `Widget? navBar`: What stands over the page on a phone: an `AntNavBar`.
-- `Widget? tabBar`: What stands under it on a phone: an `AntTabBar`.
-- `required Widget child`: The page.
+- `Widget? header`: What is above the page on a desktop, at least 64 high.
+- `Widget? sider`: The side menu on a desktop, usually an `AntSider`.
+- `Widget? footer`: What is below the page on a desktop.
+- `Widget? navBar`: The bar above the page on a phone, usually an `AntNavBar`.
+- `Widget? tabBar`: The bar below the page on a phone, usually an `AntTabBar`.
+- `required Widget child`: The current page; null with `branches`.
 
 `AntLayout.branches(…)`: A frame in which each destination keeps its own open pages. Also takes `required List<AntTabBarItem> items`, `required int selectedIndex`, `required ValueChanged<int>? onChanged`, `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `AntBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`, `bool showBack = true`. Without `navBar`, `tabBar`, `child`.
 

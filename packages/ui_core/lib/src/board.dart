@@ -1666,13 +1666,19 @@ class _RenderGlide extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _widget.away.addListener(markNeedsPaint);
+    _widget.away.addListener(_moved);
   }
 
   @override
   void detach() {
-    _widget.away.removeListener(markNeedsPaint);
+    _widget.away.removeListener(_moved);
     super.detach();
+  }
+
+  void _moved() {
+    markNeedsPaint();
+    // A screen reader finds the card where it is drawn.
+    markNeedsSemanticsUpdate();
   }
 
   @override

@@ -1,10 +1,10 @@
 {
   "widget": "HyperIconButton",
-  "parameters": {
-    "icon": "The icon, usually a `HyperIcon`.",
-    "semanticLabel": "What the button does, for a screen reader.",
-    "onPressed": "Called when the button is pressed. Null disables it.",
-    "isSelected": "Whether a toggle is on. A toggle that is on has the accent. Null makes it a plain button.",
-    "style": "The feel for this button: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger."
-  }
+  "parameters": [
+    "icon",
+    "semanticLabel",
+    "onPressed",
+    "isSelected",
+    "style"
+  ]
 }

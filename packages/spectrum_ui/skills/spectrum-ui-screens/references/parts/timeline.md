@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `SpectrumTimeline(…)`
 
-- `required List<SpectrumTimelineEntry> entries`: The events, from the top down. Each `SpectrumTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `SpectrumWorkMark`.
+- `required List<SpectrumTimelineEntry> entries`: The events, from top to bottom.
 
 ## Its pieces
 

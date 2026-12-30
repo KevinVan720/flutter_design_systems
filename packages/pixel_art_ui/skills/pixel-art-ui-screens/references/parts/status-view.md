@@ -13,12 +13,12 @@ A status view says what happened to a part of the page and what people can do ab
 
 `PixelStatusView(…)`
 
-- `required Widget title`: Its headline.
-- `Widget? message`: More text.
-- `PixelIconData? icon`: A glyph in place of the tone's own.
-- `PixelTone? tone`: What it shows: info, success, warning or danger; none for a plain state.
-- `List<Widget> actions = const []`: What to do about it: keys.
-- `bool compact = false`: Whether it sits in a row, for a narrow slot.
+- `required Widget title`: The title.
+- `Widget? message`: What to do about it.
+- `PixelIconData? icon`: The icon; that of the `tone` when null.
+- `PixelTone? tone`: What it means, which gives the icon its colour; null for grey.
+- `List<Widget> actions = const []`: The buttons, in order.
+- `bool compact = false`: Whether it is smaller, such as for a card.
 
 ## Its pieces
 

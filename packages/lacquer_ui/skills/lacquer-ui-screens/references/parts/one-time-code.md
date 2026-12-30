@@ -13,16 +13,16 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `LacquerOtpField(…)`
 
-- `int length = 6`: How many characters.
-- `RawOtpController? controller`: The code, for a caller that reads or sets it.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `ValueChanged<String>? onChanged`: Called as the code changes.
-- `ValueChanged<String>? onCompleted`: Called with the whole code once every box is filled.
-- `bool enabled = true`: Whether it takes input.
-- `bool error = false`: Marks the entered code as invalid.
+- `int length = 6`: The number of characters.
+- `RawOtpController? controller`: The code; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
+- `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
+- `bool enabled = true`: Whether it can be used.
+- `bool error = false`: Whether the code was wrong; it then has a red mark at its end.
 - `bool obscureText = false`: Whether the characters are hidden.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `String? semanticLabel`: Its name to a screen reader; null: "One-time code".
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; `RawWidgetsLocalizations.oneTimeCodeLabel` when null.
 
 ## Enter a code
 

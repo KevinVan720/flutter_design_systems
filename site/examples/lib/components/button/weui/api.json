@@ -1,15 +1,15 @@
 {
   "widget": "WeButton",
-  "parameters": {
-    "onPressed": "Called on a press; null turns the button off.",
-    "child": "The words.",
-    "icon": "An icon before them.",
-    "onLongPress": "Called on a long press.",
-    "isDestructiveAction": "Whether it destroys something: red words, or a red ground for the main action.",
-    "loading": "Whether its work goes on.",
-    "semanticLabel": "What a screen reader says in place of the words.",
-    "size": "How large it is.",
-    "expand": "Whether it takes the whole width of its place."
-  },
+  "parameters": [
+    "onPressed",
+    "child",
+    "icon",
+    "onLongPress",
+    "isDestructiveAction",
+    "loading",
+    "semanticLabel",
+    "size",
+    "expand"
+  ],
   "keyboardNote": "`WeButton.primary` is green and the one main action of a page; `WeButton.text` is words alone."
 }

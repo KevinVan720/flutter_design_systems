@@ -1,8 +1,16 @@
 Things move in steps, and nothing is round or faded. It suits a game, or an app that should look like one, such as a timer or a pet to care for.
 
+## Build an app
+
+`PixelApp` takes the place of `MaterialApp`; for a router there is `PixelApp.router`. To keep your `MaterialApp`, put a `PixelHost` in its `builder:`.
+
+`PixelScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a column of rows from 1024. With `PixelScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+There is no component for a whole page: put a `PixelAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form. Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
 ## Change the size of a pixel
 
-One pixel of the drawing is 2 wide. Lines, corners, icons, letters and gaps all follow `pixelSize`: 1.5 is fine, 3 is coarse and 4 is for a title screen. At 3 a phone has room for about 20 letters in a line.
+One pixel of the drawing is 2 wide. Lines, corners, icons, letters and gaps all follow `pixelSize`: 1.5 is finer, 3 is coarse and 4 is for the title screen of a game. At 3 a phone has room for about 20 letters in a line.
 
 ```dart
 PixelThemeData(
@@ -18,7 +26,7 @@ PixelThemeData(
 )
 ```
 
-`relief` holds the edge under a button, the shading, the light and the shadow of a window, and `density` adds pixels round a label.
+`relief` changes the edge under a button and the shading and shadow of a window, and `density` adds pixels around a label.
 
 ## Change the colours
 
@@ -38,7 +46,7 @@ PixelApp(
 
 ## Change the drawing
 
-`PixelEffects.full`, `quiet` and `plain` go from the most shading to none. `asStyle()` sets one of them for one component or, from the theme, for all of its kind:
+`PixelEffects.full`, `quiet` and `plain` go from the most shading to none. `asStyle()` makes a `style` of one of them, for one component or, in the theme, for all of its kind:
 
 ```dart
 PixelButton(
@@ -48,7 +56,7 @@ PixelButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:pixel_art_ui/pixel_art_parts.dart`, which has what it is drawn with.
+To change more, copy a component's source into your app. What it is drawn with is in `package:pixel_art_ui/pixel_art_parts.dart`.
 
 ## Other scripts
 
@@ -70,17 +78,11 @@ PixelApp(
 )
 ```
 
-## Build an app
-
-`PixelScaffold` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a column of rows from 1024. With `PixelScaffold.branches` each keeps its own pages.
-
-There is no component for a whole page: put a `PixelAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form. Fields take part in a `RawForm`, whose `submit()` checks them and shows each error under its field.
-
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
-- A frame of pixels round the control shows the focus. Tab and the arrow keys reach every control.
-- The area that takes a tap is at least 32 by 32. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` round the app.
+- A frame of pixels around the control shows the focus.
+- The area that takes a tap is at least 32 by 32. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` around the app.
 
 In a widget test that draws text, load the fonts first: `setUpAll(pixelLoadFonts)`.

@@ -1,10 +1,10 @@
 {
   "widget": "MinimalMenu",
-  "parameters": {
-    "icon": "Glyph on the built-in menu button.",
-    "text": "Shows the current sort order on the button.",
-    "semanticLabel": "Accessible name for the sort action.",
-    "items": "Commands in display order. `selected` marks the one in force."
-  },
+  "parameters": [
+    "icon",
+    "text",
+    "semanticLabel",
+    "items"
+  ],
   "keyboardNote": "The button shows the current order and carries the accessible name Sort files."
 }

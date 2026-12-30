@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `StudioGroove(…)`
 
-- `double indent = 0`: How far in from the start it begins.
-- `double endIndent = 0`: How far in from the end it stops.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
 
 Used with it: [`StudioButton`](button.md).
 

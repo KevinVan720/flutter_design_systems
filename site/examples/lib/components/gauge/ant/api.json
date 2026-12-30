@@ -1,14 +1,14 @@
 {
   "widget": "AntGauge",
-  "parameters": {
-    "value": "The reading.",
-    "min": "The least it can be.",
-    "max": "The most it can be.",
-    "low": "Under this the reading is low.",
-    "high": "Over this the reading is high.",
-    "optimum": "The best reading: it says which end of the scale is the good one.",
-    "label": "Words under the figure.",
-    "valueFormat": "How the value is written; its share of the scale when null.",
-    "size": "Its width."
-  }
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "label",
+    "valueFormat",
+    "size"
+  ]
 }

@@ -13,15 +13,15 @@ An area chart is a line chart with the space below the line filled.
 
 `SketchAreaChart(…)`
 
-- `required List<RawChartSeries> series`: Series to plot.
-- `required String semanticLabel`: Screen-reader summary label.
-- `SketchChartXAxis xAxis = RawChartXAxis.linear`: The labels along the horizontal axis.
-- `List<String>? categories`: Optional category labels along the x-axis.
-- `String Function(double)? formatX`: Writes a point’s horizontal value for its readout.
-- `String Function(double)? formatY`: Writes a point’s value for its readout and the axis.
-- `double height = 220`: Chart canvas height in logical pixels.
-- `String? semanticSummary`: What a screen reader hears of the whole chart; null, a summary from the data.
-- `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called with the point a pointer, a finger or the arrow keys pick; null when none.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `SketchChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
+- `List<String>? categories`: The names of whole x values, such as days or months.
+- `String Function(double)? formatX`: Writes an x value; null writes the category, the date or the number in the user's language.
+- `String Function(double)? formatY`: Writes a y value; null writes the number in the user's language.
+- `double height = 220`: Its height.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 

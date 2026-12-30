@@ -1,9 +1,9 @@
 {
   "widget": "GlossWell",
-  "parameters": {
-    "children": "The rows.",
-    "header": "A head above the field.",
-    "footer": "A note under the field.",
-    "dividerIndent": "Sets where dividers begin inside the group."
-  }
+  "parameters": [
+    "children",
+    "header",
+    "footer",
+    "dividerIndent"
+  ]
 }

@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `CivicPagination(…)`
 
-- `required int pageCount`: Total number of result pages.
-- `required int selectedIndex`: Current page, counted from 0.
-- `required ValueChanged<int>? onPageChanged`: Receives the requested page.
+- `required int pageCount`: The number of pages.
+- `required int selectedIndex`: The index of the current page.
+- `required ValueChanged<int>? onPageChanged`: Called with the index of the page to show; null disables it.
 - `Uri Function(int)? urlOf`: The address of a page, such as `(i) => Uri.parse('/streets?page=${i + 1}')`.
 - `String? previousLabel`: The label of the link back; "Previous page" in the app's language when null.
 - `String? nextLabel`: The label of the link forward; "Next page" in the app's language when null.

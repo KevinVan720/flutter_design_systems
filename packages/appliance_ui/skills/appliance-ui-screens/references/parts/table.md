@@ -14,8 +14,8 @@ A table sets the same facts of several items side by side.
 
 `ApplianceTable(…)`
 
-- `required List<ApplianceTableColumn> columns`: The columns.
-- `required List<List<String>> rows`: The rows, a text for each column.
+- `required List<ApplianceTableColumn> columns`: The columns, in order.
+- `required List<List<String>> rows`: The rows, each with a text for every column.
 - `Widget Function(BuildContext, int, int)? cellBuilder`: Builds the content of a cell in place of its text; null shows the text.
 
 ## Its pieces

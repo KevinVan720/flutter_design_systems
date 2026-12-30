@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showPixelActionSheet(…)` gives `Future<void>`: Opens a `PixelActionSheet` at the bottom of the window, or in the middle from a window width of `dialogFrom`.
 
-- `required BuildContext context`
-- `required List<PixelSheetAction> actions`: Lists the choices in reading order: each a `PixelSheetAction` with its label, a glyph if it has one, and the danger colour for one that destroys.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `Widget? cancelLabel`: The words on the Cancel key under the window; the locale's Cancel by default.
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<PixelSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `StreamlinePageDots(…)`
 
-- `required int pageCount`: How many pages: one jewel lamp each.
-- `required int page`: The current page, from 0: its lamp is lit.
-- `ValueChanged<int>? onPageChanged`: Called with the page a lamp goes to; null leaves the lamps to show the page alone.
-- `String Function(int, int)? pageLabel`: What a screen reader calls a page's lamp ('Slide 2 of 5' by default).
+- `required int pageCount`: The number of pages.
+- `required int page`: The index of the open page.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the pressed page; null only shows the dots.
+- `String Function(int, int)? pageLabel`: The name of a page for a screen reader; null says "Slide 2 of 4" in the user's language.
 
 ## Browse three pages
 

@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `NeumorphicNavigationBar(…)`
 
-- `required List<NeumorphicNavItem> items`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<NeumorphicNavItem> items`: The destinations, in order.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination.
 - `NeumorphicShellAction? action`: The main action of the app, as a button in the middle of the bar.
 - `Widget? header`: A widget above the destinations in the same bar, such as the total of a cart with its button.
 

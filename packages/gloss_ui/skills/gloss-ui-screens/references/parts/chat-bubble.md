@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `GlossMessageBubble(…)`
 
-- `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `required String text`: The words.
+- `required RawChatSide side`: Who sent it; `RawChatSide.outgoing` is the user.
+- `required String text`: The text, shown and read by a screen reader.
 - `Widget? child`: Content in place of the text, such as a photo; a screen reader still reads `text`.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `String? sender`: Who sent an incoming message, over the first of a run.
-- `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
-- `RawChatStatus? status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `VoidCallback? onRetry`: Called by Try again on a message that failed.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Its place among the messages by the same sender.
+- `String? sender`: The sender's name, shown above the first of their messages.
+- `DateTime? time`: When it was sent, shown below the last of a sender's messages.
+- `RawChatStatus? status`: Whether the user's own message was sent, read or failed.
+- `VoidCallback? onRetry`: Sends a failed message again; null leaves out the button.
 
 ## Its pieces
 

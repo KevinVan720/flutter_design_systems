@@ -67,8 +67,8 @@ A box to tick with its words.
 - `required bool value`: Whether it is checked.
 - `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `bool isError = false`: Whether it shows an error.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool mixed = false`: Whether it shows a dash instead of `value`, as `StudioCheckbox.mixed`.
 
 ## `StudioHoldToConfirm`
@@ -85,5 +85,5 @@ A key that sinks as it is held, for what can't be undone.
 - `Widget? icon`: An icon before the text; null shows none.
 - `bool isDestructiveAction = false`: Whether it destroys something; its text and lights are then in the danger colour.
 - `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

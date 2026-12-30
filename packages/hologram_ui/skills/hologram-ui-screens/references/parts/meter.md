@@ -13,15 +13,15 @@ A meter shows how much of a limited amount is in use.
 
 `HologramMeter(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The least it can be.
-- `double max = 1`: The most it can be.
-- `double? low`: Under this the reading is low.
-- `double? high`: Over this the reading is high.
-- `double? optimum`: Where the reading is best; the middle of the range when null.
-- `double height = 12`: Its height.
-- `String? semanticLabel`: What a screen reader calls it.
-- `String? semanticValue`: The reading's words for a screen reader; its percentage when null.
+- `required double value`: The value.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `double? low`: Values below this are low.
+- `double? high`: Values above this are high.
+- `double? optimum`: The best value; null uses the middle of the range.
+- `double height = 12`: The height.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: What a screen reader says for the value; null uses the percentage.
 
 `HologramMeter.parts(…)`: A meter for the `parts` of a whole, such as what fills a disk, with a line for each below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 

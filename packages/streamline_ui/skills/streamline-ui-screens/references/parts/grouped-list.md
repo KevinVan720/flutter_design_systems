@@ -15,8 +15,8 @@ A grouped list puts rows that belong together under one name.
 `StreamlineListGroup(…)`
 
 - `required List<Widget> children`: The rows, usually `StreamlineListTile`s.
-- `Widget? header`: The section's name, above the plate.
-- `Widget? footer`: A note under the plate.
+- `Widget? header`: What stands above the card, usually a `StreamlineSectionHeader`.
+- `Widget? footer`: A note below the card.
 
 Used with it: [`StreamlineListTile`](list-row.md), [`StreamlineSectionHeader`](section-header.md).
 

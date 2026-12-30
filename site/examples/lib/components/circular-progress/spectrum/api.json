@@ -1,9 +1,9 @@
 {
   "widget": "SpectrumProgressCircle",
-  "parameters": {
-    "value": "How much is done, from 0 to 1. Null while that is not known: the ring turns.",
-    "size": "Small, medium or large.",
-    "semanticLabel": "What is in progress, for a screen reader."
-  },
+  "parameters": [
+    "value",
+    "size",
+    "semanticLabel"
+  ],
   "keyboardNote": "With Reduce Motion the ring stands still."
 }

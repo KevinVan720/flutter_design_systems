@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `BrutalDataTable<R>(…)`
 
-- `required BrutalTableController<R> controller`: The rows, the columns and the view of them.
-- `required String Function(R, String) cell`: Supplies the display value for a row and column.
+- `required BrutalTableController<R> controller`: The rows, the columns and what is shown of them.
+- `required String Function(R, String) cell`: The text of a cell, for a row and the id of a column.
 - `Widget Function(BuildContext, R, String)? cellBuilder`: Builds the content of a cell, instead of the text of `cell`.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether a press and Space select rows.
-- `ValueChanged<R>? onActivate`: A row's Enter, or its press when the table does not select.
-- `String? emptyText`: What it says when no row matches.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is open; null for a row that can't open.
+- `bool selectable = true`: Whether rows can be selected with a tap or Space.
+- `ValueChanged<R>? onActivate`: Called for a row on Enter, or on a tap when rows can't be selected.
+- `String? emptyText`: The text when there are no rows; null uses "No results" in the user's language.
 
 ## Its pieces
 
@@ -33,10 +33,10 @@ A data table is a table whose rows people can sort.
 
 `BrutalTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<BrutalDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list

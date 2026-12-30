@@ -14,14 +14,14 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `AntListItem(…)`
 
-- `required Widget title`: Its first line.
-- `Widget? description`: Its second line, quiet.
-- `Widget? leading`: What stands before the words: an icon, a picture, a check box.
-- `Widget? extra`: What stands at its end: quiet words, a switch, buttons.
-- `bool? arrow`: Whether an arrow at its end says that it leads on; on a phone, a row that can be pressed has one when null.
-- `VoidCallback? onPressed`: Called on a press; null for a row that is not pressed.
+- `required Widget title`: The title.
+- `Widget? description`: A second line below the title.
+- `Widget? leading`: What is before the text, such as an icon, a picture or a checkbox.
+- `Widget? extra`: What is at the end, such as a short text, a switch or a button.
+- `bool? arrow`: Whether it has an arrow at the end, for a row that opens a page.
+- `VoidCallback? onPressed`: Called when pressed; null for a row that only shows something.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool isSelected = false`: Whether it is the one that shows beside the list.
+- `bool isSelected = false`: Whether it is the item shown beside the list.
 - `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: The name for a screen reader; the texts when null.
 - `FocusNode? focusNode`: The focus node of a row that can be pressed; null creates one.

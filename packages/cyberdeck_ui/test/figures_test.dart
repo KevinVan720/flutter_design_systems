@@ -1,6 +1,5 @@
 // Cyberdeck's own figures, in a language with digits of its own.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/figures.dart';
 
 void main() {

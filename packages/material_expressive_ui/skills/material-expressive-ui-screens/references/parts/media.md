@@ -14,13 +14,13 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `ExpressiveMedia(…)`
 
-- `ImageProvider<Object>? image`: The picture: an asset, a file, the network or bytes in memory, as Image.image takes it. the placeholder shows while it loads, when it fails, and when this is null.
-- `double? aspectRatio`: Sets the ratio of frame width to height.
-- `BoxFit fit = BoxFit.cover`: How the picture fills its box.
-- `AlignmentGeometry alignment = Alignment.center`: Positions the image inside its frame.
-- `ExpressiveCorner corner = ExpressiveCorner.none`: The corner the box is rounded by, on the theme's corner scale.
-- `Widget? placeholder`: What shows while the picture is loading or missing.
-- `String? semanticLabel`: Describes the picture independently of its fallback.
+- `ImageProvider<Object>? image`: The picture; null shows the `placeholder`.
+- `double? aspectRatio`: The width divided by the height; when null, it fills the space.
+- `BoxFit fit = BoxFit.cover`: How the picture fills its frame.
+- `AlignmentGeometry alignment = Alignment.center`: What stays in view when the picture is cropped.
+- `ExpressiveCorner corner = ExpressiveCorner.none`: The corners.
+- `Widget? placeholder`: What shows while the picture loads and when it fails; an `ExpressiveImagePlaceholder` when null.
+- `String? semanticLabel`: What the picture shows, for a screen reader.
 
 `ExpressiveMedia.shaped(…)`: A picture in one of Material's shapes, such as a flower. Also takes `required ExpressiveMaterialShape shape`. Without `corner`.
 

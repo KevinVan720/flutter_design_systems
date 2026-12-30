@@ -14,17 +14,17 @@ A tree view shows items within items, which open and close in place.
 
 `BrutalTree<T>(…)`
 
-- `required BrutalTreeController<T> controller`: The nodes, and which are open and selected.
-- `required String Function(T) labelOf`: A node's label.
-- `Widget? Function(T)? iconOf`: Returns the icon for a tree node.
-- `ValueChanged<T>? onActivate`: Called when a node is chosen.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required BrutalTreeController<T> controller`: The items, and which are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T)? iconOf`: The icon of an item; null shows none.
+- `ValueChanged<T>? onActivate`: Called for an item on Enter, or on a tap when it has no others inside.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `BrutalTreeController<T>(…)`
 
-- `required List<T> roots`
+- `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
 - `bool multiSelectionEnabled = false`: Whether several nodes can be selected.

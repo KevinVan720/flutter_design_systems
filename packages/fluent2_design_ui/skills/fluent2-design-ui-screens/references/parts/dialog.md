@@ -14,16 +14,16 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `Fluent2Dialog(…)`
 
-- `required Widget title`: Heading that names the dialog.
-- `Widget? message`: Body text below the heading.
-- `Widget? content`: Places custom content below the heading.
-- `List<Widget> actions = const []`: Widgets in the action row.
+- `required Widget title`: The title.
+- `Widget? message`: The text under the title.
+- `Widget? content`: Any other content, under `message`.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 
 `Fluent2Dialog.show<T>(context, dialog, …)` gives `Future<T?>`: Opens `dialog` over the whole app and returns the value it was closed with; null when the user taps outside or presses Escape.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app, below its navigator.
 - `Widget Function(BuildContext) dialog`
-- `bool isAlert = false`
+- `bool isAlert = false`: Whether the dialog needs an answer before the user can go on.
 
 ## Its pieces
 

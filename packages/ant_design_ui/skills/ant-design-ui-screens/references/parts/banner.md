@@ -14,14 +14,14 @@ A banner is a message in the page that stays while it matters.
 
 `AntAlert(…)`
 
-- `required Widget title`: What it says.
-- `Widget? description`: More about it, under the `title`.
-- `AntStatus status = AntStatus.processing`: What its colour and its sign say; `AntStatus.processing` is only something to know, blue.
-- `bool showIcon = true`: Whether a sign stands before it.
-- `Widget? icon`: A sign of its own, in place of the status's.
-- `bool banner = false`: Whether it goes from edge to edge at the top of a page, without a line and without corners.
-- `Widget? action`: What stands at its end: a small button.
-- `VoidCallback? onClose`: Called by a cross at its end; no cross when null.
+- `required Widget title`: The text.
+- `Widget? description`: More text below the `title`.
+- `AntStatus status = AntStatus.processing`: The status, which sets the colour and the icon.
+- `bool showIcon = true`: Whether an icon is shown before the text.
+- `Widget? icon`: The icon, instead of that of the `status`.
+- `bool banner = false`: Whether it is a banner at the top of a page: on a desktop it then has no border and no round corners.
+- `Widget? action`: A widget at the end, such as a small button.
+- `VoidCallback? onClose`: Called when the close button is pressed; null shows no button.
 
 ## Its pieces
 

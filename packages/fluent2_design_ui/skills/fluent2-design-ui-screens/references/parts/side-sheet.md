@@ -14,16 +14,16 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `Fluent2Sheet(…)`
 
-- `required Widget title`: Heading inside the sheet.
-- `required Widget child`: Details shown below the heading.
+- `required Widget title`: The title.
+- `required Widget child`: The content.
 - `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
-- `VoidCallback? onClose`: Handles the close button.
+- `VoidCallback? onClose`: Called when the close button is pressed; when null, it closes the panel.
 
 `Fluent2Sheet.show<T>(context, …)` gives `Future<T?>`: Opens a sheet over the whole app: from the bottom on a phone, as a dialog from a window width of 600.
 
-- `BuildContext context`
-- `required String title`: Heading inside the sheet.
-- `required List<Widget> Function(BuildContext) builder`
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title.
+- `required List<Widget> Function(BuildContext) builder`: Builds the content of the sheet.
 - `List<Widget> Function(BuildContext)? foot`
 - `bool close = true`
 

@@ -14,11 +14,11 @@ An app bar names the current page and holds its main actions.
 
 `SketchAppBar(…)`
 
-- `Widget? title`: The page's name.
-- `VoidCallback? onBack`: Called by the back key; shows one when given.
-- `Widget? leading`: A key at the bar's start, when there is no back key.
-- `List<Widget> actions = const []`: Keys at the bar's end.
-- `Widget? bottom`: A row under the bar (tabs, a search field).
+- `Widget? title`: The title of the page, on one line.
+- `VoidCallback? onBack`: Called by the back button; null shows no back button.
+- `Widget? leading`: A widget at the start.
+- `List<Widget> actions = const []`: Buttons at the end.
+- `Widget? bottom`: A widget below the title, such as tabs or a search field.
 
 Used with it: [`SketchButton`](button.md).
 

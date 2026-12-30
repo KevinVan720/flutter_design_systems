@@ -1,8 +1,8 @@
 {
   "widget": "ComicArrivingText",
-  "parameters": {
-    "text": "All the text so far.",
-    "done": "Whether that is all of it.",
-    "isNew": "Whether the words it starts with come in as well."
-  }
+  "parameters": [
+    "text",
+    "done",
+    "isNew"
+  ]
 }

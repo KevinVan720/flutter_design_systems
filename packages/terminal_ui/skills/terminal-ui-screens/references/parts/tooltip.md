@@ -13,8 +13,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `TermTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
+- `required String message`: The text; a screen reader reads it too.
+- `required Widget child`: The control.
 - `Widget? content`: What is shown in place of `message`, such as a shortcut with a text.
 
 Used with it: [`TermButton`](button.md).

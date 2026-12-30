@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `RetroDesktopAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What tells one row from another, when the items themselves do not.
-- `double spacing = 0`: Space between rows.
+- `required List<T> items`: The items.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds the row of an item.
+- `Object? Function(T)? keyOf`: What identifies an item from list to list, such as its id; null takes the item itself.
+- `double spacing = 0`: The space between two rows.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopListTile`](list-row.md).
 

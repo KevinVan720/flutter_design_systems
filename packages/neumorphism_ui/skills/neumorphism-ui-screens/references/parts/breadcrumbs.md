@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `NeumorphicBreadcrumb(…)`
 
-- `required List<NeumorphicCrumb> crumbs`: Path from the outermost folder to the current location.
+- `required List<NeumorphicCrumb> crumbs`: The pages, from the first to this one.
 
 ## Its pieces
 

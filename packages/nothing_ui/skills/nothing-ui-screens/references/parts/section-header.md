@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `NothingSectionHeader(…)`
 
-- `required Widget title`: The name of the section.
-- `Widget? trailing`: What stands at the end of the line: a number, a small button.
+- `required Widget title`: The title.
+- `Widget? trailing`: What is at the end.
 
 Used with it: [`NothingButton`](button.md).
 

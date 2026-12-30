@@ -13,12 +13,12 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `PixelRating(…)`
 
-- `required double value`: How many stars are filled.
-- `required ValueChanged<double>? onChanged`: Called with the new value; null turns it off.
-- `int count = 5`: How many stars.
-- `bool allowHalf = false`: Whether a half star can be given.
+- `required double value`: The number of filled stars.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `int count = 5`: The number of all stars.
+- `bool allowHalf = false`: Whether half stars can be given.
 - `bool readOnly = false`: Whether it only shows `value`.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

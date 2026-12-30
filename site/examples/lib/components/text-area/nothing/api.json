@@ -1,9 +1,9 @@
 {
   "widget": "NothingTextField",
-  "parameters": {
-    "minLines": "The smallest number of lines to show.",
-    "maxLines": "The largest number of lines before the text scrolls. The default, 1, is a single line.",
-    "labelText": "The label above the field.",
-    "onChanged": "Called with the text as it changes."
-  }
+  "parameters": [
+    "minLines",
+    "maxLines",
+    "labelText",
+    "onChanged"
+  ]
 }

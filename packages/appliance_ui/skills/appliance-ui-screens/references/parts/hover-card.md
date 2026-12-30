@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `ApplianceHoverCard(…)`
 
-- `required Widget child`: The named link that anchors the preview.
-- `required WidgetBuilder card`: Supplies the profile information shown on hover.
-- `double width = 280`: Maximum width of the preview.
+- `required Widget child`: The widget that it is about.
+- `required WidgetBuilder card`: Builds the content of the card.
+- `double width = 280`: The width of the card.
 - `MenuController? controller`: Opens and closes the card, as with a tap on a phone; null creates one.
 
 Used with it: [`ApplianceLink`](link.md).

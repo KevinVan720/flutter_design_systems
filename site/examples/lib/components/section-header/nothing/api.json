@@ -1,7 +1,7 @@
 {
   "widget": "NothingSectionHeader",
-  "parameters": {
-    "title": "The name of the section.",
-    "trailing": "What stands at the end of the line: a number, a small button."
-  }
+  "parameters": [
+    "title",
+    "trailing"
+  ]
 }

@@ -1,11 +1,11 @@
 {
   "widget": "WeIconButton",
-  "parameters": {
-    "icon": "The icon.",
-    "semanticLabel": "What it does, for a screen reader.",
-    "onPressed": "Called on a press; null turns it off.",
-    "isSelected": "Whether it is on, for one that toggles; null for one that acts.",
-    "loading": "Whether its work goes on."
-  },
+  "parameters": [
+    "icon",
+    "semanticLabel",
+    "onPressed",
+    "isSelected",
+    "loading"
+  ],
   "keyboardNote": "`WeIconButton.filled` stands on grey, `WeIconButton.primary` on green."
 }

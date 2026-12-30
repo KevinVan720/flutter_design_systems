@@ -14,11 +14,11 @@ A banner is a message in the page that stays while it matters.
 
 `ComicBanner(message, …)`
 
-- `Widget message`: Explanation of what the connection change means.
-- `Widget? title`: Heading that names the condition.
-- `ComicTone tone = ComicTone.info`: Chooses the notice’s visual emphasis.
+- `Widget message`: The message.
+- `Widget? title`: A title above the message; null for none.
+- `ComicTone tone = ComicTone.info`: What it means, which gives it its colour and its icon.
 - `Widget? action`: A button to act on it.
-- `VoidCallback? onDismiss`: Handles the notice’s dismiss action.
+- `VoidCallback? onDismiss`: Called when its close button is pressed; null shows no button.
 - `String? dismissLabel`: The close button's name for a screen reader; "Dismiss" in the app's language when null.
 - `bool live = false`: Whether a screen reader reads it when it appears or changes.
 - `Widget? leading`: Something in place of the icon.

@@ -884,8 +884,7 @@ class KeycapStepper extends StatelessWidget {
         final focused = d.states.contains(WidgetState.focused);
         // The whole well takes a tap into the number, as a text field's
         // does: the words alone are a sliver of a finger's reach.
-        return SizedBox(
-          width: box.width,
+        final well = SizedBox(
           height: h,
           child: MouseRegion(
             cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
@@ -955,6 +954,13 @@ class KeycapStepper extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        );
+        // Wider where the number needs it.
+        return IntrinsicWidth(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: box.width),
+            child: well,
           ),
         );
       },

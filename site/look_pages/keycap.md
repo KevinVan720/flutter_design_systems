@@ -1,5 +1,15 @@
 The main button has another colour, as Enter has on many keyboards. It suits an app with a few actions that people repeat, such as a counter, a calculator or a remote control.
 
+## Build an app
+
+`KeycapApp` takes the place of `MaterialApp`; for a router there is `KeycapApp.router`. To keep your `MaterialApp`, put a `KeycapHost` in its `builder:`.
+
+`KeycapScaffold` is the frame of an app. It shows the main pages in a row of keys at the bottom of a phone, in a rail from 600 logical pixels wide and in a column at the side from 1024. With `KeycapScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `KeycapScreen`: a top bar, the content and a `footer` for its main action. It is at most 1040 wide; give a page with two columns `maxWidth: 1200` and a form 760. Its body scrolls by itself.
+
+Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
 ## Change the colours
 
 `accent` is the coloured key and `alpha` the plain ones; `modifier` and `background` change the darker keys and the case:
@@ -31,16 +41,16 @@ KeycapApp(
 | `legend` | Where a label is: `KeycapLegendPlacement.centred`, `topStart` or `bottomStart`. |
 | `finish` | The plastic: `KeycapFinish.smooth`, `pbt` with a fine grain, or `abs` with a shine. |
 | `backlight` | What shines: the accent key in dark mode, every key, every label or nothing. |
-| `wellDepth` | How deep fields and lists are in the case. |
+| `wellDepth` | How deep the recesses for fields and lists are. |
 | `tabTray` | Whether tabs share one recess and only the chosen one is a key. |
 | `sockets` | Whether a key on a card is in a recess of its own. |
-| `shapeScheme` | The corners. |
+| `shapeScheme` | How round the corners are. |
 | `glyphs` | Your own icons. |
-| `motion` | How things move. |
+| `motion` | The animations. `KeycapMotion.off` turns them off. |
 
 Keys side by side take the `strength` of the strongest one. `KeycapKeyLine` does that for a row of your own.
 
-`density` makes keys lower: `RawDensity.comfortable` or `compact`. A `style` changes one component or, from the theme, all of its kind:
+`density` makes keys lower: `RawDensity.comfortable` or `compact`. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 KeycapButton(
@@ -50,27 +60,19 @@ KeycapButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:keycap_ui/keycap_parts.dart`, which has what it is drawn with.
+To change more, copy a component's source into your app. What it is drawn with is in `package:keycap_ui/keycap_parts.dart`.
 
 ## Choose the key
 
 `KeycapButton.accent` is for the main action of a page, `KeycapButton` for others and `KeycapButton.modifier` for the less important. `KeycapButton.text` is a label without a key.
 
-Keys don't change under a mouse, as real ones don't: the pointer shows what can be pressed.
-
-## Build an app
-
-`KeycapScaffold` shows an app's main pages in a row of keys at the bottom of a phone, in a rail from 600 wide and in a column at the side from 1024. With `KeycapScaffold.branches` each keeps its own pages.
-
-Each page is a `KeycapScreen`: a top bar, the content and a `footer` for its main action. It is at most 1040 wide; give a page with two columns `maxWidth: 1200` and a form 760. Its body scrolls by itself.
-
-Fields take part in a `RawForm`, whose `submit()` checks them and shows each error under its field.
+Keys don't change under the mouse, as real ones don't. Only the cursor shows what can be pressed.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
-- A light under the key, or inside a field, shows the focus. Tab and the arrow keys reach every control.
+- A light under the key, or inside a field, shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(keycapLoadFonts)`.

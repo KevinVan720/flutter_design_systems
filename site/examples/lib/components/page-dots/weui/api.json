@@ -1,9 +1,9 @@
 {
   "widget": "WePageDots",
-  "parameters": {
-    "pageCount": "How many pages there are.",
-    "page": "The open page; the first is 0.",
-    "onPageChanged": "Called with the page of a dot that is pressed; null: they only show.",
-    "pageLabel": "What a screen reader says for a dot, given its page and how many there are."
-  }
+  "parameters": [
+    "pageCount",
+    "page",
+    "onPageChanged",
+    "pageLabel"
+  ]
 }

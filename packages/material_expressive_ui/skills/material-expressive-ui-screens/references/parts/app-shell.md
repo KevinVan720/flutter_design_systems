@@ -14,9 +14,9 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `ExpressiveAppShell(…)`
 
-- `required List<ExpressiveNavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<ExpressiveNavItem> destinations`: The destinations, in order: three to five on a phone.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination pressed, also when it is the selected one, which then goes back to its first page.
 - `required Widget body`: The current page; null with `branches`.
 - `bool showNavigation = true`: Whether the bar of a phone is shown, with a `body`.
 - `Widget? action`: The app's most important action, usually an `ExpressiveFloatingActionButton`.

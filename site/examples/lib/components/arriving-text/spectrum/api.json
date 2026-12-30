@@ -1,10 +1,10 @@
 {
   "widget": "SpectrumArrivingText",
-  "parameters": {
-    "text": "All the text so far.",
-    "done": "Whether that is all of it.",
-    "isNew": "Whether the words it starts with come in as well.",
-    "textStyle": "The style of the text. By default the body text."
-  },
+  "parameters": [
+    "text",
+    "done",
+    "isNew",
+    "textStyle"
+  ],
   "keyboardNote": "New words fade in where they stand."
 }

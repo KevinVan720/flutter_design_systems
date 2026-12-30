@@ -14,17 +14,17 @@ A bar chart compares amounts by the length of their bars.
 
 `OneBarChart(…)`
 
-- `required List<RawChartSeries> series`: The data. Each `OneChartSeries` has a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `required List<String> categories`: The labels along the horizontal axis, one for each column.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `required List<String> categories`: The names of the categories.
 - `bool horizontal = false`: Whether the bars are rows, for long names or many categories.
-- `double? height`: The height of the chart.
-- `OneChartValueFormat? valueFormat`: How values are written on the axis and above the picked column.
+- `double? height`: The height, without the names of the series below; null is 200, or what the rows of a `OneBarChart` need.
+- `OneChartValueFormat? valueFormat`: How the values are written.
 - `OneChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
 - `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
-- `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the picked column as the pointer or the arrow keys move.
+- `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

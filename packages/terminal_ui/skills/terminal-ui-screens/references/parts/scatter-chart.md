@@ -13,19 +13,19 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `TermScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `required String semanticLabel`: What a screen reader calls the chart.
-- `double height = 220`: The chart's height.
-- `RawChartFormat? formatX`: Writes an x value ("4 y").
-- `RawChartFormat? formatY`: Writes a y value; or valueFormat.
-- `RawChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
+- `required List<RawChartSeries> series`: The points, in groups with a name.
+- `required String semanticLabel`: The name for a screen reader.
+- `double height = 220`: The height with the labels, without the legend.
+- `RawChartFormat? formatX`: Writes a value of the horizontal scale.
+- `RawChartFormat? formatY`: Writes a value of the vertical scale, in place of `valueFormat`.
+- `RawChartValueFormat? valueFormat`: How a value of the vertical scale is written, with its unit.
 - `String? semanticSummary`: What a screen reader says about the values; null makes a sentence of them.
 - `String? emptyLabel`: Shown when there are no points.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the point that is picked, or with null when none is.
-- `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; show them in one yourself.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Whether a finger picks a point by a tap, by dragging or not at all.
 
 ## Compare pets' age and weight
 

@@ -1,16 +1,16 @@
 {
   "widget": "CyberdeckMeter",
-  "parameters": {
-    "value": "Current meter level from 0 to 1.",
-    "label": "Optional condensed label above the bar.",
-    "valueText": "Optional right-aligned mono readout; defaults to percentage.",
-    "warningAt": "Threshold above which the gauge turns to `CyberdeckColors.warning`.",
-    "dangerAt": "Threshold above which the gauge turns to `CyberdeckColors.danger`.",
-    "style": "Overrides, over `CyberdeckThemeData.progressStyle`.",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    "value",
+    "label",
+    "valueText",
+    "warningAt",
+    "dangerAt",
+    "style",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

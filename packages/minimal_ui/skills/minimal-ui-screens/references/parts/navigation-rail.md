@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `MinimalNavigationRail(…)`
 
-- `required List<MinimalNavItem> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<MinimalNavItem> destinations`: The pages.
+- `required int selectedIndex`: The index of the current page.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the page that is pressed.
 - `Widget? leading`: Something above the pages, such as a button that creates something.
 - `Widget? trailing`: Something at the bottom, such as the account.
 

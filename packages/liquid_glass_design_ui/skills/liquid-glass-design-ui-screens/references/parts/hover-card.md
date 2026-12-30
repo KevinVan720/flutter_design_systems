@@ -13,8 +13,8 @@ A hover card previews what is behind a name while someone points at it.
 
 `GlassHoverCard(…)`
 
-- `required WidgetBuilder content`: What lies on the card.
-- `required Widget child`: The link's words, semibold.
+- `required WidgetBuilder content`: The content of the card.
+- `required Widget child`: The text of the link, in semibold.
 - `VoidCallback? onPressed`: What following the link does; nothing when null.
 - `Duration openDelay = const Duration(milliseconds: 500)`: How long a pointer rests on the link before the card comes; then `feel`'s `GlassPopoverFeel.delay` passes before it moves.
 - `Duration closeDelay = const Duration(milliseconds: 300)`: How long after the pointer has left the link and the card the card goes; then `feel`'s `GlassPopoverFeel.closeDelay` passes before it moves.
@@ -24,8 +24,8 @@ A hover card previews what is behind a name while someone points at it.
 - `double margin = 7`: How far the card stays away from the sides of the overlay and from what covers those, such as a notch.
 - `GlassPopoverFeel feel = const GlassPopoverFeel()`: How the card comes and goes.
 - `String? semanticLabel`: What a screen reader calls the card.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

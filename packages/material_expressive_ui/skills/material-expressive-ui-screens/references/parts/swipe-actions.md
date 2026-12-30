@@ -13,9 +13,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 `ExpressiveSwipeActions(…)`
 
 - `required Widget child`: The row.
-- `List<ExpressiveSwipeAction> leading = const <ExpressiveSwipeAction>[]`: Actions at the start edge, outermost first.
-- `List<ExpressiveSwipeAction> trailing = const <ExpressiveSwipeAction>[]`: Actions at the end edge, outermost first.
-- `bool allowsFullSwipe = false`: Whether a swipe across the whole row runs the outermost action.
+- `List<ExpressiveSwipeAction> leading = const <ExpressiveSwipeAction>[]`: The actions at the start of the row, the outermost first.
+- `List<ExpressiveSwipeAction> trailing = const <ExpressiveSwipeAction>[]`: The actions at the end of the row, the outermost first.
+- `bool allowsFullSwipe = false`: Whether a swipe across the whole row calls the outermost action at once.
 
 ## Its pieces
 

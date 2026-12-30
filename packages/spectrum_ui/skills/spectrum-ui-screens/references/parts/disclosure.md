@@ -13,19 +13,19 @@ A disclosure hides a detail under a line that opens it.
 
 `SpectrumDisclosure(…)`
 
-- `required Widget title`: The heading, usually a `Text`.
-- `required Widget child`: The content that shows when it is open.
-- `Widget? trailing`: A count or a status after the heading.
-- `Object? value`: Identifies the section inside a `SpectrumAccordion`.
-- `bool? expanded`: Whether it is open, when your code keeps that. Null lets the disclosure keep it.
-- `bool initiallyExpanded = false`: Whether it is open at first.
-- `ValueChanged<bool>? onExpansionChanged`: Called with true when it opens and false when it closes.
-- `bool enabled = true`: Whether the heading can be pressed.
+- `required Widget title`: The title.
+- `required Widget child`: The content.
+- `Widget? trailing`: A button at the end of the title, which has its own press.
+- `Object? value`: The value it stands for in the `SpectrumAccordion.expanded` of its group.
+- `bool? expanded`: Whether it is open; when null, it keeps this itself.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new value when the title is pressed.
+- `bool enabled = true`: Whether it can be opened and closed.
 - `SpectrumSize? size`: The size of the title; when null, that of its accordion, or medium without one.
-- `SpectrumDisclosureDensity? density`: How much room the heading has.
-- `bool? quiet`: Whether there are no lines above and below.
-- `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
-- `bool maintainState = false`: Whether the content keeps its state while it is closed.
+- `SpectrumDisclosureDensity? density`: The height of the title; when null, that of its accordion.
+- `bool? quiet`: Whether it has no lines above and below; when null, as in its accordion.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
+- `bool maintainState = false`: Whether `child` keeps its state while it is hidden.
 
 ## Its pieces
 

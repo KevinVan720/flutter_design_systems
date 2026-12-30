@@ -14,8 +14,8 @@ A time picker takes a time of day.
 `GlossTimePicker(…)`
 
 - `String? errorText`: The error text under it.
-- `required GlossTime value`: Hour and minute of the reminder.
-- `required ValueChanged<GlossTime>? onChanged`: Receives the updated reminder time.
+- `required GlossTime value`: The chosen time.
+- `required ValueChanged<GlossTime>? onChanged`: Called with the time chosen; null disables it.
 - `int minuteInterval = 5`: The step between minutes.
 - `String? semanticLabel`: The name for a screen reader.
 

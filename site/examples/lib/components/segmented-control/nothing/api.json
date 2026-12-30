@@ -1,11 +1,11 @@
 {
   "widget": "NothingSegmentedButton",
-  "parameters": {
-    "value": "The chosen value.",
-    "onChanged": "Called with the chosen value. Null disables the control.",
-    "expand": "Whether the segments share the whole width.",
-    "semanticLabel": "The name of the group, for a screen reader.",
-    "segments": "The choices. Each `NothingSegment` has a value and a label."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "expand",
+    "semanticLabel",
+    "segments"
+  ],
   "keyboardNote": "The chosen segment is black, or white on a dark page, and glides to the next one you choose."
 }

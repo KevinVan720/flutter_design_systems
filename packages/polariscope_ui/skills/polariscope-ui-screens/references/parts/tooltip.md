@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `PolariscopeTooltip(…)`
 
-- `String? message`: The tip's words.
-- `Widget? richMessage`: A tip with styled content, in place of `message`.
-- `required Widget child`: What the tip explains: on hover, focus or a long press.
+- `String? message`: The text.
+- `Widget? richMessage`: A widget in place of `message`.
+- `required Widget child`: The control.
 
 Used with it: [`PolariscopeButton`](button.md).
 

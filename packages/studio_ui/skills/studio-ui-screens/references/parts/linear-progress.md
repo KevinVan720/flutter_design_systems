@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `StudioProgressBar(…)`
 
-- `double? value`: Completed files divided by the total.
-- `String? semanticLabel`: Names the task the bar measures.
-- `int segments = 24`: Number of cells in the track.
+- `double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader.
+- `int segments = 24`: How many lights it has.
 - `Color? color`: The colour of the lights; null uses the theme's.
 
 Used with it: [`StudioButton`](button.md).

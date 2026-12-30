@@ -1,15 +1,15 @@
 {
   "widget": "SpectrumRadioGroup",
-  "parameters": {
-    "options": "The options, in order.",
-    "labelOf": "The label of an option.",
-    "groupValue": "The chosen option.",
-    "onChanged": "Called with the chosen option. Null disables the group.",
-    "isEnabled": "Decides which options can be chosen.",
-    "labelText": "The question above the options.",
-    "helperText": "Help under the options.",
-    "errorText": "An error message under the options.",
-    "direction": "Whether the options are in a column, or in a row that wraps.",
-    "semanticLabel": "The name of the group for a screen reader, when there is no `labelText`."
-  }
+  "parameters": [
+    "options",
+    "labelOf",
+    "groupValue",
+    "onChanged",
+    "isEnabled",
+    "labelText",
+    "helperText",
+    "errorText",
+    "direction",
+    "semanticLabel"
+  ]
 }

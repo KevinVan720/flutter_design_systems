@@ -1,10 +1,10 @@
 {
   "widget": "FrostedCard",
-  "keyboardNote": "Change a page that has glass on it at once, or slide it. Under a fade of your own (`FadeTransition`, `AnimatedSwitcher`, `Opacity`) the glass is a grey plate until the fade ends.",
-  "parameters": {
-    "child": "Supplies the contents of the component.",
-    "padding": "Sets the space inside the component.",
-    "onPressed": "Runs when the reader activates the component.",
-    "semanticLabel": "The label exposed to a screen reader."
-  }
+  "keyboardNote": "Under a fade of your own, such as a `FadeTransition` or an `Opacity`, glass is thin and doesn’t blur what is behind it. Change a page that has glass on it at once, or slide it.",
+  "parameters": [
+    "child",
+    "padding",
+    "onPressed",
+    "semanticLabel"
+  ]
 }

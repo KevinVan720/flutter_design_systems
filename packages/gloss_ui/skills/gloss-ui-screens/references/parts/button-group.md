@@ -13,7 +13,7 @@ A button group joins a few buttons that act on the same thing.
 
 `GlossButtonGroup(…)`
 
-- `required List<GlossButtonGroupItem> items`: Zoom commands in reading order.
+- `required List<GlossButtonGroupItem> items`: The buttons, in order.
 - `bool iconsOnly = false`: Whether only icons show; each item then needs one.
 - `String? semanticLabel`: The toolbar's name for a screen reader.
 

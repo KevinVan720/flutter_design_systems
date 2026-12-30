@@ -1,8 +1,8 @@
 {
   "widget": "CarbonSwap",
-  "parameters": {
-    "value": "What it shows now. A new value changes what stands here.",
-    "builder": "Builds what a value looks like.",
-    "alignment": "Where the old and the new meet while the size changes."
-  }
+  "parameters": [
+    "value",
+    "builder",
+    "alignment"
+  ]
 }

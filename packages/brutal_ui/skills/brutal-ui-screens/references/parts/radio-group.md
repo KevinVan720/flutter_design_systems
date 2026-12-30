@@ -14,13 +14,13 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `BrutalRadio<T>(…)`
 
-- `required T value`: Value represented by this radio.
-- `T? groupValue`: Value currently shared by the group.
-- `ValueChanged<T?>? onChanged`: Updates the current delivery method.
+- `required T value`: The value it stands for.
+- `T? groupValue`: The selected value, outside of a `RadioGroup`.
+- `ValueChanged<T?>? onChanged`: Called with `value` when it is selected, outside of a `RadioGroup`, where null disables it.
 - `bool? enabled`: Whether it can be selected; null means yes in a `RadioGroup`, and outside of one when `onChanged` is set.
-- `String? semanticLabel`: Spoken name of this option.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String? semanticLabel`: The name for a screen reader, when no label beside it says it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a delivery method
 
@@ -37,7 +37,7 @@ class ChooseDelivery extends StatefulWidget {
 }
 
 class _ChooseDeliveryState extends State<ChooseDelivery> {
-  String? delivery = 'Pickup';
+  String delivery = 'Pickup';
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -50,27 +50,28 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           children: [
             const Text('Delivery method'),
             const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      BrutalRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
+            RadioGroup<String>(
+              groupValue: delivery,
+              onChanged: (value) => setState(() => delivery = value!),
+              child: RawRadioGroupTraversal<String>(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final name in const ['Pickup', 'Courier'])
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          BrutalRadio<String>(value: name, semanticLabel: name),
+                          // The radio already announces this visible label.
+                          ExcludeSemantics(child: Text(name)),
+                        ],
                       ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ],
         ),

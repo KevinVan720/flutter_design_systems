@@ -13,11 +13,11 @@ Page dots show how many pages a short series has, and which is in view.
 
 `AntPageIndicator(…)`
 
-- `required int pageCount`: How many pages there are.
-- `required int page`: The open page; the first is 0.
-- `ValueChanged<int>? onPageChanged`: Called with the page of a dot that is pressed; null: they only show.
-- `bool onPicture = false`: Whether it lies on a picture: its dots are white then.
-- `String Function(int, int)? pageLabel`: What a screen reader says for a dot, given its page and how many there are.
+- `required int pageCount`: The number of pages.
+- `required int page`: The current page; the first is 0.
+- `ValueChanged<int>? onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
+- `bool onPicture = false`: Whether it is over a picture.
+- `String Function(int, int)? pageLabel`: The name of a dot for a screen reader; such as "Page 2 of 5" in the app's language when null.
 
 ## Browse three pages
 

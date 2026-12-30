@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `CarbonWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: Its columns, for the current `selection`.
-- `required List<int> selection`: The chosen row of each column.
-- `required ValueChanged<List<int>>? onChanged`: Called with the new rows; null turns it off.
-- `String? semanticLabel`: What a screen reader calls it.
-- `int visibleItemCount = 5`: How many rows show.
+- `required List<RawPickerColumn> columns`: The columns.
+- `required List<int> selection`: The index of the chosen value in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new indexes; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleItemCount = 5`: How many values of a column show at once.
 
 ## Choose a day with a wheel
 

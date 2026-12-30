@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `SpectrumTree<T>(…)`
 
-- `required SpectrumTreeController<T> controller`: Holds the items and which of them are open.
-- `required String Function(T) labelOf`: The text of an item.
-- `Widget? Function(T, {required bool expanded})? iconOf`: The icon of an item. Null shows none.
-- `ValueChanged<T>? onActivate`: Called when an item is opened with Enter, or when an item without children is tapped.
-- `String? semanticLabel`: The name of the tree, for a screen reader.
+- `required SpectrumTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T, {required bool expanded})? iconOf`: The icon of an item; null for none.
+- `ValueChanged<T>? onActivate`: Called when an item without items inside it is pressed, and for any item with Enter.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

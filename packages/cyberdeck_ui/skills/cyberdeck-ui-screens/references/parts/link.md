@@ -12,12 +12,12 @@ A link is text that takes people somewhere else.
 
 `CyberdeckLink(…)`
 
-- `required Widget label`: Visible link text.
-- `required VoidCallback? onPressed`: Called when activated; null disables the link.
-- `Widget? icon`: Optional trailing icon.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: The icon after the label.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
-- `FocusNode? focusNode`: Optional focus node.
-- `bool autofocus = false`: Whether to take focus when mounted.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`CyberdeckPageRoute`](page.md).
 

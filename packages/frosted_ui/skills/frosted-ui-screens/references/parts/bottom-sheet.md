@@ -14,10 +14,10 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `FrostedBottomSheet(…)`
 
-- `required Widget child`: Details shown below the heading.
-- `Widget? title`: Heading inside the sheet.
+- `required Widget child`: The content.
+- `Widget? title`: The title; null shows only the close button.
 - `List<Widget> actions = const []`: The buttons at the bottom: one is as wide as the sheet, and two share the width.
-- `VoidCallback? onClose`: Handles the close button.
+- `VoidCallback? onClose`: Called by the close button; null closes the sheet.
 
 Used with it: [`FrostedButton`](button.md).
 

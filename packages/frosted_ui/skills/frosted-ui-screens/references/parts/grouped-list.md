@@ -14,14 +14,14 @@ A grouped list puts rows that belong together under one name.
 
 `FrostedListSection(…)`
 
-- `required List<Widget> rows`: The tiles grouped beneath the section heading.
-- `Widget? title`: The main heading or row label.
+- `required List<Widget> rows`: The rows.
+- `Widget? title`: The title; null for a card without a header.
 - `Widget? aside`: The text at the end of the header, as "3 people".
 - `Widget? trailing`: The button at the end of the header, as "See all".
 - `bool tile = true`: Whether the header is in the card; false puts it above the card.
 - `bool timeline = false`: Whether a line connects the rows, as in a timeline.
 - `bool hairlines = false`: Whether there are thin lines between the rows.
-- `String? label`: The label exposed to a screen reader.
+- `String? label`: Its name for a screen reader; null for none.
 
 Used with it: [`FrostedListTile`](list-row.md).
 

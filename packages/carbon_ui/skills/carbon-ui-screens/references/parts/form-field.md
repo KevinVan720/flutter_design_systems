@@ -13,37 +13,37 @@ A form field puts a label, a hint and an error message around one input.
 
 `CarbonTextField(…)`
 
-- `TextEditingController? controller`: Controls the text; the field keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
-- `String? labelText`: The label above the field.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? hintText`: The hint shown while the field is empty.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? hintText`: Shown while it is empty.
 - `String? suggestion`: How the text could go on, given whole, from its first letter.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under the field.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under the field.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `String? semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
-- `Widget? leading`: An icon at the field's start (a search field's).
-- `Widget? trailing`: An icon or a short word at the field's end, 16 in; a `CarbonIconButton` sits flush at the end, as Carbon's password toggle.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
-- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
-- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`; the error it returns shows under the field.
-- `FormFieldSetter<String>? onSaved`: Called with the text when the form saves.
-- `AutovalidateMode? autovalidateMode`: When the `validator` runs by itself.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `Widget? leading`: Something at the start, such as an icon.
+- `Widget? trailing`: Something at the end: an icon, a short text or a `CarbonIconButton`.
+- `ValueChanged<String>? onChanged`: Called with the new text.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When the `validator` runs by itself; null leaves it to the form.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
-- `bool obscureText = false`: Whether the text is hidden (a password).
-- `Iterable<String>? autofillHints`: What autofill may offer.
-- `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
-- `bool enabled = true`: Whether the field is on.
+- `TextInputAction? textInputAction`: The keyboard's action button.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`: Whether the field takes focus when it first appears.
-- `int? maxLines = 1`: The most lines the field grows to; null for no limit.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int? maxLines = 1`: The most lines it grows to before it scrolls; null for no limit.
 - `int? minLines`: The fewest lines it shows.
-- `int? maxLength`: The most characters it takes (as `TextField.maxLength`): given, the field takes no more and Carbon's counter ("12/100") sits at the end of its label row; a screen reader hears the count from the field.
+- `int? maxLength`: The most characters it takes; the label's line then shows a count, such as "12/100".
 
 ## Name a project
 

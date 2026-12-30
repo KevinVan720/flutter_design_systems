@@ -14,25 +14,25 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `FrostedDialog(…)`
 
-- `required Widget title`: Heading that identifies the dialog.
-- `Widget? message`: Text below the heading.
-- `Widget? content`: Places a widget in the body.
+- `required Widget title`: The title.
+- `Widget? message`: The text below the title.
+- `Widget? content`: What is between the text and the buttons.
 - `List<Widget>? actions`: The buttons, instead of `cancelLabel` and `confirmLabel`, with the confirming one last.
-- `Widget? confirmLabel`: Label for the confirming action.
-- `Widget? cancelLabel`: Adds a separate cancel action.
+- `Widget? confirmLabel`: The label of the confirming button.
+- `Widget? cancelLabel`: The label of the button that cancels; null leaves it out.
 - `VoidCallback? onConfirm`: Called by the confirming button.
 - `VoidCallback? onCancel`: Called by the button that cancels.
-- `bool isDestructiveAction = false`: Applies the destructive treatment to confirmation.
+- `bool isDestructiveAction = false`: Whether confirming loses something, which makes the button red.
 
 `FrostedDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the whole app.
 
-- `BuildContext context`
-- `required String title`: Heading that identifies the dialog.
-- `String? message`: Text below the heading.
-- `Widget? content`: Places a widget in the body.
-- `String? confirmLabel`: Label for the confirming action.
-- `String? cancelLabel`: Adds a separate cancel action.
-- `bool isDestructiveAction = false`: Applies the destructive treatment to confirmation.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title.
+- `String? message`: The text below the title.
+- `Widget? content`: What is between the text and the buttons.
+- `String? confirmLabel`: The label of the confirming button.
+- `String? cancelLabel`: The label of the button that cancels; null leaves it out.
+- `bool isDestructiveAction = false`: Whether confirming loses something, which makes the button red.
 
 Used with it: [`FrostedButton`](button.md).
 

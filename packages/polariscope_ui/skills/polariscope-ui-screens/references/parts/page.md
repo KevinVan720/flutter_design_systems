@@ -36,8 +36,8 @@ Pushes a page.
 `PolariscopePageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
-- `bool maintainState = true`
+- `RouteSettings? settings`: The settings for this route.
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 
 ## `PolariscopeDestination`
 

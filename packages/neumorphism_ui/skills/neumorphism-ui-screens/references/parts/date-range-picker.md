@@ -13,11 +13,11 @@ A date range picker takes a first and a last day.
 
 `NeumorphicDateRangePicker(…)`
 
-- `RawCalendarController? controller`: Tracks the visible month, available dates and selected interval.
+- `RawCalendarController? controller`: Holds the chosen range, the month and the limits.
 - `DateTime? firstDate`: The first day that can be chosen, without a `controller`.
 - `DateTime? lastDate`: The last day that can be chosen, without a `controller`.
 - `RawDateRange? initialDateRange`: The range that is chosen at first, without a `controller`.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
 - `ValueChanged<RawDateRange?>? onChanged`: Called with the new range.
 - `String Function(int)? nightsLabel`: Writes the number of nights after the dates; null uses `NeumorphicLocalizations.nights`.
 - `String? errorText`: The error text under it.

@@ -13,11 +13,11 @@ An avatar stands for a person, with a photo or initials.
 
 `PixelAvatar(…)`
 
-- `String? initials`: The person's initials, printed on the tile.
-- `Widget? child`: A picture in place of the initials.
-- `int size = 20`: Its side, in art pixels.
-- `int tone = 0`: Which of the design system's tile colours it takes.
-- `String? semanticLabel`: The person's name, for a screen reader.
+- `String? initials`: One or two letters.
+- `Widget? child`: The picture, which fills the circle.
+- `int size = 20`: The width and height in art pixels.
+- `int tone = 0`: The colour, as a number: 0 is the main colour, then come those of information, success, warning and danger.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

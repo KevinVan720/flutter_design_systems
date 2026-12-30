@@ -279,8 +279,6 @@ class ExpressiveMenuSurface extends StatelessWidget {
   /// Whether it has stronger colours.
   final bool vibrant;
 
-  /// Whether it is in a menu that opened.
-
   /// Whether it is the list of a field, which has other corners.
   final bool _exposed;
 

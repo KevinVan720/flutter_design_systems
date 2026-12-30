@@ -13,10 +13,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `ComicRating(…)`
 
-- `String? semanticLabel`: Names what the reader is rating.
-- `required int value`: Score currently shown by the marks.
+- `String? semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
+- `required int value`: The number of filled stars; 0 for none.
 - `int of = 5`: The number of all stars.
-- `ValueChanged<int>? onChanged`: Receives the new score.
+- `ValueChanged<int>? onChanged`: Called with the new rating; null only shows it.
 - `double size = 28`: The width of a star.
 - `bool clearable = true`: Whether a press on the chosen star removes the rating.
 

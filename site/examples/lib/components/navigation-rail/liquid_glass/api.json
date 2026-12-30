@@ -1,14 +1,20 @@
 {
   "widget": "GlassTabBar.rail",
   "apiPath": "liquid_glass_design_ui/GlassTabBar/GlassTabBar.rail.html",
-  "parameters": {
-    "tabs": "The places, each a name with an icon above it.",
-    "index": "The place chosen.",
-    "onChanged": "Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.",
-    "leading": "What lies on the rail above its tabs, as an app’s mark.",
-    "trailing": "What lies at its foot, as a button or a picture of the person.",
-    "tint": "The colour of its glass; plain glass when null. The names are white or black, whichever reads better on it.",
-    "shape": "Its outline. When null, its ends are round about its first and last tab; with something at both ends and up to three tabs it is a capsule, and in a place that makes it higher it has a card’s corners.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "tabs",
+    "index",
+    "onChanged",
+    {
+      "leading": "What is above the tabs, such as the app's logo."
+    },
+    {
+      "trailing": "What is at the bottom, such as a button or a picture of the user."
+    },
+    "tint",
+    {
+      "shape": "The outline of the rail."
+    },
+    "semanticLabel"
+  ]
 }

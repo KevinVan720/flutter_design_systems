@@ -13,16 +13,16 @@ A disclosure hides a detail under a line that opens it.
 
 `NeumorphicDisclosure(…)`
 
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
-- `required Widget title`: The primary heading.
-- `Widget? subtitle`: Supporting text displayed with the primary content.
-- `required Widget child`: The content placed inside this component.
-- `bool initiallyExpanded = false`: The initial open state when expanded is not controlled.
-- `bool? expanded`: The controlled open state, or null to keep local state.
-- `ValueChanged<bool>? onExpansionChanged`: Reports when the user requests a different open state.
-- `bool enabled = true`: Whether the control accepts user interaction.
-- `bool isFirst = false`: Whether this is the first row, without a preceding separator.
-- `FocusNode? focusNode`: An optional externally owned focus node.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? subtitle`: A second text below the title.
+- `required Widget child`: The content shown while it is open.
+- `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
+- `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `ValueChanged<bool>? onExpansionChanged`: Called when it opens or closes.
+- `bool enabled = true`: Whether it can be used.
+- `bool isFirst = false`: Whether it has no line above it.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Object? value`: What stands for it in a `NeumorphicAccordion`.
 - `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 

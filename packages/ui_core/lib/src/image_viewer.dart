@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/announce.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/route_spring.dart';
+import 'internal/taken_pointer.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -297,6 +298,32 @@ class _RawThumbnailState extends State<RawThumbnail> {
   }
 }
 
+// Fills the room there is. In a row without a width, or a column without a
+// height, it is as large there as its picture is for the other side.
+class _Filling extends SingleChildRenderObjectWidget {
+  const _Filling({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFilling();
+}
+
+class _RenderFilling extends RenderProxyBox {
+  static BoxConstraints _filled(BoxConstraints room) => room.copyWith(
+    minWidth: room.hasBoundedWidth ? room.maxWidth : null,
+    minHeight: room.hasBoundedHeight ? room.maxHeight : null,
+  );
+
+  @override
+  void performLayout() {
+    child!.layout(_filled(constraints), parentUsesSize: true);
+    size = child!.size;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      child!.getDryLayout(_filled(constraints));
+}
+
 // A picture small, cut to the box it is given.
 class _SmallPicture extends StatelessWidget {
   const _SmallPicture(this.image);
@@ -317,15 +344,15 @@ class _SmallPicture extends StatelessWidget {
         ),
       );
     }
-    return Image(
-      image: provider,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      gaplessPlayback: true,
-      excludeFromSemantics: true,
-      // The place stays empty; the viewer says what is wrong.
-      errorBuilder: (_, _, _) => const SizedBox.expand(),
+    return _Filling(
+      child: Image(
+        image: provider,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+        // The place stays empty; the viewer says what is wrong.
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      ),
     );
   }
 }
@@ -1253,12 +1280,15 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
   }
 
   Offset _last = Offset.zero;
+  final TakenPointer _finger = TakenPointer();
 
   void _dragEnds(ScaleEndDetails details) {
     final drag = _drag;
     _drag = null;
     if (drag == null || _closing) return;
-    final velocity = details.velocity.pixelsPerSecond;
+    // A call that takes the finger turns no page and closes nothing.
+    final isTaken = _finger.isTaken;
+    final velocity = isTaken ? Offset.zero : details.velocity.pixelsPerSecond;
     switch (drag) {
       case _Drag.pinch:
         final scale = _scale.value;
@@ -1279,7 +1309,8 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
         final by = _page.value - _index;
         final speed = _isRtl ? velocity.dx : -velocity.dx;
         final turns =
-            by.abs() > _turnsPast || speed.abs() > _turnsAt && by * speed > 0;
+            !isTaken &&
+            (by.abs() > _turnsPast || speed.abs() > _turnsAt && by * speed > 0);
         _goTo(
           turns ? _index + (by == 0 ? speed : by).sign.toInt() : _index,
           velocity: speed / (_screen.width + _route.spacing),
@@ -1287,7 +1318,8 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
       case _Drag.pull:
         // Under a route that came over it meanwhile it stays: that one is on
         // top.
-        if (_route.isCurrent &&
+        if (!isTaken &&
+            _route.isCurrent &&
             ((_last.dy - _from.dy).abs() > _screen.height * _route.closesPast ||
                 velocity.dy.abs() > _closesAt)) {
           unawaited(_close());
@@ -1485,6 +1517,7 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
   Widget _buildPictures(BuildContext context) => Positioned.fill(
     child: Listener(
       onPointerSignal: _signal,
+      onPointerCancel: _finger.onCancel,
       child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,

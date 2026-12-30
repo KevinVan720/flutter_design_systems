@@ -14,22 +14,22 @@ A multi-select is a field that holds several answers from a list.
 
 `AntMultiSelect<T>(…)`
 
-- `required List<T> values`: What it holds.
-- `required ValueChanged<List<T>>? onChanged`: Called with what it holds as a tag comes or goes; null turns it off.
-- `Iterable<T> options = const []`: The choices.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `Duration? debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `String Function(T) displayStringForOption = _words`: A choice's words; typing is matched with them.
+- `required List<T> values`: The values.
+- `required ValueChanged<List<T>>? onChanged`: Called with the new values when a tag is added or deleted; null disables it.
+- `Iterable<T> options = const []`: The options, in order.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `String Function(T) displayStringForOption = _words`: The label of an option.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be selected; all can when null.
-- `T? Function(String)? onCreate`: Makes a choice of what was typed, or null to refuse it; without it only `options` can be taken.
-- `int? maxCount`: The most it holds; any number when null.
-- `List<String> separators = const [',']`: The letters that end a tag, besides Enter.
+- `T? Function(String)? onCreate`: Makes a value from the typed text; null when the text isn't good.
+- `int? maxCount`: How many values it can have; null for no limit.
+- `List<String> separators = const [',']`: The characters that end a tag, besides Enter.
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `bool required = false`: Whether it must be filled in.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.

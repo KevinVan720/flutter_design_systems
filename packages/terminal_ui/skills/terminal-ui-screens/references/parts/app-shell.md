@@ -17,10 +17,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required Widget body`: The content; null with `branches`.
 - `Widget? topBar`: What is above the content, usually a `TermTopBar`.
 - `Widget? statusLine`: What is below the content, usually a `TermStatusLine`.
-- `List<TermNavigationDestination> destinations = const []`: The destinations, each an icon and a label, in reading order.
-- `int selectedIndex = 0`: The place on screen.
-- `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `Widget? title`: Names the app beside its navigation on wider windows.
+- `List<TermNavigationDestination> destinations = const []`: The app's pages; without any there is no navigation bar.
+- `int selectedIndex = 0`: The open page.
+- `ValueChanged<int>? onDestinationSelected`: Called with the page that is chosen.
+- `Widget? title`: The title of the side bar on a wide window.
 
 `TermScaffold.branches(…)`: A frame whose `destinations` each keep their own pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

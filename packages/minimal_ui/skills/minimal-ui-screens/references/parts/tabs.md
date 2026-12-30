@@ -14,13 +14,13 @@ Tabs switch between the sections of one page.
 
 `MinimalTabBar(…)`
 
-- `required List<Widget> tabs`: Ordered list of tab labels.
-- `int? selectedIndex`: Index of the current tab.
-- `ValueChanged<int>? onChanged`: Receives the chosen index.
+- `required List<Widget> tabs`: The labels of the tabs.
+- `int? selectedIndex`: The index of the selected tab, when there is no `controller`.
+- `ValueChanged<int>? onChanged`: Called with the index of the tab that is chosen.
 - `RawTabController? controller`: Keeps the selected tab, shared with a `RawTabBarView`.
 - `List<Widget?>? icons`: An icon before the label of each tab; null for a tab without one.
-- `List<int?>? counts`: Optional count alongside each label.
-- `EdgeInsetsGeometry? padding`: Insets the tab bar.
+- `List<int?>? counts`: A number after the label of each tab; null for a tab without one.
+- `EdgeInsetsGeometry? padding`: The space around the tabs, but not around the line below them; null uses the style's, or none.
 
 ## Switch sections
 

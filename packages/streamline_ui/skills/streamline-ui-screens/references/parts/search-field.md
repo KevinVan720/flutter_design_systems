@@ -14,16 +14,16 @@ A search field narrows a list to what matches the words typed into it.
 
 `StreamlineSearchField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? label`: Its name, above it.
-- `String? hintText`: What shows while it is empty.
-- `String? semanticLabel`: What a screen reader calls it; "Search" when there is no `label`.
-- `ValueChanged<String>? onChanged`: Called as the text changes (with '' when cleared).
-- `VoidCallback? onEditingComplete`: Called on the keyboard's search key, before `onSubmitted`; given, the field keeps the focus.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's search key.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? semanticLabel`: The name for a screen reader.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `VoidCallback? onEditingComplete`: Called with Enter, before `onSubmitted`.
+- `ValueChanged<String>? onSubmitted`: Called with Enter.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Find a title
 

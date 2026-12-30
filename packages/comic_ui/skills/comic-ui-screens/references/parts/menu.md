@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `ComicMenuAnchor<T>(…)`
 
-- `required List<ComicMenuItem<T>> items`: Typed values and visible names. `selected` marks the one in force.
-- `required Widget Function(BuildContext, void Function()) builder`: Builds the trigger around the supplied open callback.
-- `ValueChanged<T>? onSelected`: Receives the chosen sort order.
-- `bool matchAnchorWidth = false`: Matches the panel to the trigger width.
+- `required List<ComicMenuItem<T>> items`: The choices, in order.
+- `required Widget Function(BuildContext, void Function()) builder`: Builds the button.
+- `ValueChanged<T>? onSelected`: Called with the value that was chosen, but not when the menu is closed without a choice.
+- `bool matchAnchorWidth = false`: Whether the menu is as wide as the button, as for a field.
 
 ## Its pieces
 

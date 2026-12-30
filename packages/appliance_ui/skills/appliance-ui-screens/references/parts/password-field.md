@@ -14,14 +14,14 @@ A password field hides what is typed into it, and shows it when asked.
 `AppliancePasswordField(…)`
 
 - `TextEditingController? controller`: The controller for the text; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it; null uses `ApplianceLocalizations.passwordLabel`, "Password", when there is no `label`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`; with one the field has an error.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `TextInputAction? textInputAction`: What the Enter key of the keyboard does.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What the password manager can fill in.

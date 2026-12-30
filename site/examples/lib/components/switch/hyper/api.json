@@ -1,11 +1,11 @@
 {
   "widget": "HyperSwitch",
-  "parameters": {
-    "value": "Whether the switch is on.",
-    "onChanged": "Called with the new value. Null disables the switch.",
-    "label": "The text beside the switch. Pressing it turns the switch as well.",
-    "semanticLabel": "The name of the switch for a screen reader, when there is no label.",
-    "style": "The feel for this switch: `accent` colours the track when it is on, and `corners: 0` makes track and knob square."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "semanticLabel",
+    "style"
+  ],
   "keyboardNote": "A switch that is on has the accent. A finger can also drag the knob."
 }

@@ -7,7 +7,6 @@
 /// so every screen shows them as they are set.
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';

@@ -14,9 +14,9 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `RetroDesktopCard(…)`
 
-- `Widget? title`: The heading displayed above the content.
-- `Widget? child`: The widget displayed inside this part.
-- `List<Widget>? children`: The child widgets in reading order.
+- `Widget? title`: The title.
+- `Widget? child`: What is in it.
+- `List<Widget>? children`: Widgets below each other, in place of `child`.
 
 Used with it: [`RetroDesktopButton`](button.md).
 

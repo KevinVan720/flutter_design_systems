@@ -52,6 +52,6 @@
 - `warning`: Needs attention, in amber.
 - `danger`: Failed, or about to destroy something, in red.
 
-## `StreamlineIcons`: `StreamlineIcon(StreamlineIcons.add)`
+## `StreamlineIcons`: `StreamlineIcon(StreamlineIcons.plus)`
 
 `sun`, `moon`, `check`, `plus`, `minus`, `close`, `chevronEnd`, `chevronStart`, `chevronDown`, `chevronUp`, `back`, `forward`, `arrowUp`, `arrowDown`, `clock`, `repeat`, `calendar`, `info`, `success`, `warning`, `error`, `search`, `more`, `menu`, `bookmark`, `book`, `trash`, `settings`, `list`, `home`, `work`, `edit`, `grid`, `bell`, `star`, `send`, `chart`, `filter`, `user`, `timer`, `play`, `pause`, `stop`, `copy`, `archive`, `reveal`, `conceal`, `dragHandle`, `upload`, `save`, `logOut`, `comment`, `refresh`, `offline`, `hash`, `folder`, `file`, `image`, `document`, `command`, `busy`, `sortable`, `clear`

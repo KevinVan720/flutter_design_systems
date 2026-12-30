@@ -14,19 +14,19 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
-- `Widget? leading`: An icon or text before the input.
-- `Widget? trailing`: The unit after the number, here `kg`.
+- `Widget? leading`: What is before the text, such as an icon.
+- `Widget? trailing`: What is after the text, such as an icon or a `NothingFieldButton`.
 - `String? prefixText`: Text before the value that isn't part of it, such as a currency.
 - `String? suffixText`: Text after the value that isn't part of it, such as a unit.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
-- `TextInputType? keyboardType`: The keyboard a phone shows, here numbers with a decimal point.
+- `TextInputType? keyboardType`: The kind of keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard makes capitals.
 - `bool obscureText = false`: Whether dots replace the characters, as in a password.

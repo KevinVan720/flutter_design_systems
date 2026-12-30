@@ -1,13 +1,13 @@
 {
   "widget": "OneTextField",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "hintText": "The hint in an empty field.",
-    "onChanged": "Called with the text as it changes.",
-    "controller": "The controller of the text. By default the field has its own.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The line under the field turns red.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows fainter."
-  },
+  "parameters": [
+    "labelText",
+    "hintText",
+    "onChanged",
+    "controller",
+    "helperText",
+    "errorText",
+    "suggestion"
+  ],
   "keyboardNote": "While you type, the line under the field is darker."
 }

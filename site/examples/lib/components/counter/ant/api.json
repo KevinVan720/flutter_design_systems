@@ -1,8 +1,8 @@
 {
   "widget": "AntCounter",
-  "parameters": {
-    "value": "The number.",
-    "format": "Its words; the reader's own way to write it when null.",
-    "textStyle": "The digits' style over the one round it."
-  }
+  "parameters": [
+    "value",
+    "format",
+    "textStyle"
+  ]
 }

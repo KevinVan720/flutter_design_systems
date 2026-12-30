@@ -1,8 +1,8 @@
 {
   "widget": "WeTable",
-  "parameters": {
-    "columns": "The columns, in reading order.",
-    "rows": "The rows, from the top, each with a cell for every column.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "semanticLabel"
+  ]
 }

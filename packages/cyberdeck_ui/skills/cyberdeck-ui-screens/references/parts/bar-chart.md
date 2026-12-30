@@ -14,10 +14,10 @@ A bar chart compares amounts by the length of their bars.
 
 `CyberdeckBarChart(…)`
 
-- `required List<RawChartSeries> series`: Series to plot.
-- `required String semanticLabel`: Screen-reader summary label.
-- `double height = 180`: Chart canvas height in logical pixels.
-- `List<String>? categories`: Optional category labels along the x-axis.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double height = 180`: The height.
+- `List<String>? categories`: The names of the categories along the x axis.
 - `String Function(double)? formatY`: Writes a value, for the axis, the table and a screen reader, such as "$1,200".
 - `bool showTableToggle = false`: Whether a button below opens the values as a table.
 - `String? labelHeader`: The title of the table's first column, such as "Month"; null for none.

@@ -14,8 +14,8 @@ A counter rolls from one number to the next, digit by digit.
 `AntCounter(…)`
 
 - `required num value`: The number.
-- `String Function(num)? format`: Its words; the reader's own way to write it when null.
-- `TextStyle? textStyle`: The digits' style over the one round it.
+- `String Function(num)? format`: Writes the number, such as with a unit; as the app's language does when null.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 Used with it: [`AntButton`](icon-button.md).
 

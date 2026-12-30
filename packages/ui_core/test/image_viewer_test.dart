@@ -143,6 +143,78 @@ void main() {
     ),
   );
 
+  testWidgets('a small picture in a row without a width is as wide as it is '
+      'for its height', (tester) async {
+    final late = _TestImage('late'), broken = _TestImage('broken');
+    Widget row(RawViewerImage image, {Key? key}) => harness(
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          height: 80,
+          child: Row(
+            children: [
+              RawThumbnail(
+                key: key,
+                images: [image],
+                index: 0,
+                onPressed: () {},
+                builder: (context, states, picture) => picture,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final small = find.byType(RawThumbnail);
+    await tester.pumpWidget(row(RawViewerImage(late)));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(small), const Size(0, 80));
+    late.finish(wide);
+    await tester.pump();
+    expect(tester.getSize(small), const Size(160, 80));
+    await tester.pumpWidget(row(RawViewerImage(broken), key: UniqueKey()));
+    broken.fail();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(small), const Size(0, 80));
+  });
+
+  testWidgets('a small picture fills the box it is given', (tester) async {
+    for (final image in [
+      images[0],
+      RawViewerImage(_TestImage('late')),
+      RawViewerImage.builder(
+        (context) => const SizedBox.expand(),
+        size: const Size(200, 100),
+      ),
+    ]) {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 90,
+              height: 80,
+              child: Center(
+                child: RawThumbnail(
+                  key: UniqueKey(),
+                  images: [image],
+                  index: 0,
+                  onPressed: () {},
+                  builder: (context, states, picture) => picture,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      if (image.builder != null) continue;
+      expect(tester.getSize(find.byType(RawThumbnail)), const Size(90, 80));
+    }
+  });
+
   // Where the large picture shows.
   Rect picture(WidgetTester tester) {
     final view = find.descendant(
@@ -343,6 +415,27 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(RawImage), findsNWidgets(5));
+    });
+
+    testWidgets('a finger that the system takes away neither closes it nor '
+        'turns it', (tester) async {
+      await tester.pumpWidget(page());
+      await open(tester, 1);
+      final at = tester.getCenter(find.byType(RawGestureDetector).last);
+      for (final by in const [Offset(0, 20), Offset(-40, 0)]) {
+        final finger = await tester.startGesture(at);
+        for (var i = 0; i < 12; i++) {
+          await finger.moveBy(by);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(picture(tester), isNot(whole));
+        await finger.cancel();
+        await tester.pumpAndSettle();
+        expect(picture(tester), whole);
+        expect(details.presence.value, 1);
+        expect(details.showsControls, isTrue);
+        expect(turned, isEmpty);
+      }
     });
 
     testWidgets('pulled as a route comes over it, that route stays', (

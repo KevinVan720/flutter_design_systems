@@ -6,7 +6,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 **Use instead:**
 
-- [`GlossRadio`](radio-group.md) for a few answers that can all be in view.
+- [`GlossRadioGroup`](radio-group.md) for a few answers that can all be in view.
 - [`GlossCombobox`](combobox.md) for a list long enough to search.
 - [`GlossTagInput`](multi-select.md) for several answers.
 
@@ -14,18 +14,18 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `GlossSelect<T>(…)`
 
-- `required List<GlossSelectItem<T>> items`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
+- `required List<GlossSelectItem<T>> items`: The choices.
+- `required T? value`: The chosen value; null shows `hintText`.
+- `required ValueChanged<T>? onChanged`: Called with the value chosen; null disables the select.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Visible name of the selection field.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Shown while nothing is chosen.
 - `Widget? helper`: Custom helper content.
 - `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
 - `String? errorText`: The error text under it.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

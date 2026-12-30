@@ -14,14 +14,14 @@ An area chart is a line chart with the space below the line filled.
 `CarbonAreaChart(…)`
 
 - `required List<RawChartSeries> series`: The series.
-- `required String semanticLabel`: The chart's name, for a screen reader.
-- `CarbonChartXAxis xAxis = RawChartXAxis.linear`: How x reads.
-- `List<String>? categories`: The categories' names, with `RawChartXAxis.band`.
-- `String Function(double)? formatX`: An x value as text.
-- `String Function(double)? formatY`: A y value as text.
-- `double height = 220`: Its height.
-- `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `ValueChanged<CarbonChartPointRef?>? onActivePointChanged`: Called as a point is picked (null when none is).
+- `required String semanticLabel`: The name for a screen reader.
+- `CarbonChartXAxis xAxis = RawChartXAxis.linear`: What the x of the points is.
+- `List<String>? categories`: The names of the categories, for `RawChartXAxis.band`.
+- `String Function(double)? formatX`: The text of an x value; null writes it as `xAxis` says.
+- `String Function(double)? formatY`: The text of a y value; null writes the plain number.
+- `double height = 220`: The height of the chart with its labels, but without the legend.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<CarbonChartPointRef?>? onActivePointChanged`: Called with the point that is picked, or with null when none is.
 - `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

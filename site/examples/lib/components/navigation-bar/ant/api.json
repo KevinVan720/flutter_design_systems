@@ -1,10 +1,10 @@
 {
   "widget": "AntTabBar",
-  "parameters": {
-    "items": "The places, in order.",
-    "selectedIndex": "Which one shows.",
-    "onChanged": "Called with the place chosen; null turns them off.",
-    "line": "Whether a line is over it.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "items",
+    "selectedIndex",
+    "onChanged",
+    "line",
+    "semanticLabel"
+  ]
 }

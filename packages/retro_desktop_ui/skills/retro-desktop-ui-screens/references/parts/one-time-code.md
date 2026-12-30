@@ -13,12 +13,12 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `RetroDesktopInputOtp(…)`
 
-- `required String labelText`: Names the single code entry.
+- `required String labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: How many characters the code has.
 - `TextEditingController? controller`: The text controller, which holds the code; null creates one.
-- `FocusNode? focusNode`
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the code after each character.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action button is pressed.
 - `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.

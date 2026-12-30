@@ -13,9 +13,9 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `TermSparkline(…)`
 
-- `required List<double> values`: Daily counts in chronological order.
-- `int? cols`: Width in character cells. By default each value gets one cell.
-- `String? semanticLabel`: Names the series and period.
+- `required List<double> values`: The values, the oldest first.
+- `int? cols`: Its width in cells; null gives each value a cell.
+- `String? semanticLabel`: What it shows, as the name for a screen reader, which reads the values after it.
 
 Used with it: [`TermButton`](button.md).
 

@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `TermChip(…)`
 
-- `required Widget label`: Condition applied by the chip.
-- `required bool selected`: Whether the saved-items filter is active.
-- `required ValueChanged<bool>? onSelected`: Updates the filter when the reader activates the chip.
+- `required Widget label`: Its text.
+- `required bool selected`: Whether it is chosen.
+- `required ValueChanged<bool>? onSelected`: Called with the new value; null disables it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items

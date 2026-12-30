@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `LedgerPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) anchor`: Builds the control that opens the popover.
-- `required Widget child`: Supplies the note inside the open panel.
-- `required String semanticLabel`: Names the panel for assistive technology.
+- `required Widget Function(BuildContext, RawOverlayAnchor) anchor`: Builds the button that opens it.
+- `required Widget child`: What is in the card.
+- `required String semanticLabel`: The name of the card for a screen reader.
 - `Widget? title`: The title of the card.
-- `double width = 320`: Sets the preferred width of the open panel.
+- `double width = 320`: Its greatest width.
 - `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
 
 Used with it: [`LedgerButton`](button.md).

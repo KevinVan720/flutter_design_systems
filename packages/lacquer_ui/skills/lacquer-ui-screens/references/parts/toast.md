@@ -14,12 +14,12 @@ A toast says that something is done, and goes away by itself.
 
 `showLacquerToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the screen, with an optional `title` and a button `actionLabel` that calls `onAction`.
 
-- `BuildContext context`: A context under the app’s `CyberdeckToaster`.
-- `String message`: What the notice says.
-- `String? title`: A heading over the message, in capitals.
-- `String? actionLabel`: The label on the notice’s one key.
-- `VoidCallback? onAction`: Called when that key is pressed.
-- `Duration? duration = const Duration(seconds: 4)`: How long the notice shows; null keeps it until it is closed.
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? title`: A title above the text.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration = const Duration(seconds: 4)`: How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed.
 
 ## Its pieces
 

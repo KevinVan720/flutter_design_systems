@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `AuroraSwap<T>(…)`
 
-- `required T value`: What to show now. A new value starts the change.
-- `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new line up while the size changes. By default the old one stays where it stands.
+- `required T value`: What is shown.
+- `required RawSwapBuilder<T> builder`: Builds the widget for a value.
+- `AlignmentGeometry? alignment`: Where the widgets are while the size changes; null keeps them where the old one was.
 
 Used with it: [`AuroraButton`](button.md).
 

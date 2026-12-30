@@ -1,11 +1,11 @@
 {
   "widget": "AntInput",
-  "parameters": {
-    "minLines": "The least lines it shows.",
-    "maxLines": "The most lines it shows; null grows with the text.",
-    "maxLength": "The most characters it takes.",
-    "showCount": "Whether it shows how many characters are in it.",
-    "labelText": "Its name, over it.",
-    "onChanged": "Called with the text at each change."
-  }
+  "parameters": [
+    "minLines",
+    "maxLines",
+    "maxLength",
+    "showCount",
+    "labelText",
+    "onChanged"
+  ]
 }

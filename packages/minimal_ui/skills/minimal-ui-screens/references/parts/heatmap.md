@@ -13,23 +13,23 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `MinimalHeatmap.grid(…)`
 
-- `required List<List<double?>> values`: A list of values per row; null is a cell with no data, passed over.
-- `required List<String> rowLabels`: The rows' names, at their start.
-- `required List<String> columnLabels`: The columns' names, under the grid.
-- `required String semanticLabel`: What a screen reader calls the grid.
+- `required List<List<double?>> values`: The values of `MinimalHeatmap.grid`, a list for each row; null for an empty cell.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader; when null, how many days have something, such as "71 of 81 days kept".
 - `double? min`: The value of the lightest cell; null uses the lowest value.
 - `double? max`: The value of the darkest cell; null uses the highest value.
-- `RawChartValueFormat? valueFormat`: Writes each value with its unit.
+- `RawChartValueFormat? valueFormat`: How a value is written, such as with a unit; null writes only the number.
 - `RawChartFormat? formatValue`: The text of a value, in place of `valueFormat`.
-- `RawHeatmapCell? highlight`: The app's own cell (now), marked as the picked one is.
-- `bool legend = true`: Whether the scale's key stands under the grid.
+- `RawHeatmapCell? highlight`: A cell with a ring around it, such as today's.
+- `bool legend = true`: Whether the colours are explained below it.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
 - `String? emptyLabel`: Shown when there are no values; "No data" when null.
 - `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called with the cell that is picked, or with null when none is.
-- `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
+- `VoidCallback? onShowTable`: Called when somebody asks a screen reader for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches pick a cell.
 
 ## Read a week of activity
 

@@ -14,18 +14,18 @@ A tag is a word or two that says what state or kind an item is.
 
 `Fluent2Tag(label, …)`
 
-- `Widget label`: The tag's label.
-- `Widget? secondary`: A second line under the label (the medium size only).
+- `Widget label`: The label.
+- `Widget? secondary`: A second line under the label, only at `Fluent2TagSize.medium`.
 - `Widget? icon`: An icon before the label.
-- `String? avatar`: Places an avatar alongside the tag’s label.
-- `Fluent2TagAppearance appearance = Fluent2TagAppearance.filled`: Selects the component’s visual treatment.
-- `Fluent2TagSize size = Fluent2TagSize.medium`: Selects the size of the component.
-- `Fluent2TagShape shape = Fluent2TagShape.rounded`: Chooses the outline of the component.
-- `VoidCallback? onDeleted`: Runs when the reader removes the tag.
-- `bool enabled = true`: False draws the disabled style (a dismissible tag goes inert).
-- `String? deleteLabel`: Names the remove action for assistive technology.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `String? avatar`: A person's name, to show their avatar before the label.
+- `Fluent2TagAppearance appearance = Fluent2TagAppearance.filled`: How strongly it stands out.
+- `Fluent2TagSize size = Fluent2TagSize.medium`: The size.
+- `Fluent2TagShape shape = Fluent2TagShape.rounded`: The corners.
+- `VoidCallback? onDeleted`: Called when the tag is pressed to remove it; null shows no remove mark.
+- `bool enabled = true`: Whether it can be used; false shows it as disabled.
+- `String? deleteLabel`: The name of the remove action for a screen reader; when null, made from the label.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

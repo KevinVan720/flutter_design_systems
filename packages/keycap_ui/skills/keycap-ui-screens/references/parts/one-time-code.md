@@ -13,12 +13,12 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `KeycapOtpField(…)`
 
-- `int length = 6`: How many characters the code has.
+- `int length = 6`: The number of characters.
 - `RawOtpController? controller`: The controller of the code; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `ValueChanged<String>? onChanged`: Called as the code changes.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
 - `ValueChanged<String>? onCompleted`: Called with the complete code.
-- `String? semanticLabel`: The field's name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
 - `bool invalid = false`: Whether the code is wrong.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `MinimalCheckbox(…)`
 
-- `required bool value`: Whether a receipt is requested.
-- `required ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
+- `required bool value`: Whether it is checked.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `double size = 16`: Its width and height.
-- `String? semanticLabel`: Names the choice.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool invalid = false`: Whether its value is wrong: the border is red.
 - `bool mixed = false`: Whether it is partly checked, as for "Select all" with some selected.
 

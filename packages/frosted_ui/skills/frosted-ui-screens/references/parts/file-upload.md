@@ -8,11 +8,11 @@ A file upload takes a file from someone’s device.
 
 `FrostedFileUpload(…)`
 
-- `String? labelText`: Identifies the attachment field.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
-- `VoidCallback? onPressed`: Opens the browser’s file chooser.
-- `List<FrostedUploadFile> files = const []`: Files already selected.
-- `ValueChanged<FrostedUploadFile>? onRemoved`: Removes the chosen file from this example.
+- `VoidCallback? onPressed`: Called by the button to choose a file; null disables it.
+- `List<FrostedUploadFile> files = const []`: The files so far.
+- `ValueChanged<FrostedUploadFile>? onRemoved`: Called with a file to remove; null leaves the remove buttons out.
 - `String? hintText`: What it takes, as "PDF or images, up to 10 MB".
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `bool dragging = false`: Whether a file is being dragged over it.

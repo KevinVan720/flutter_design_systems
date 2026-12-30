@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `WeStepProgress(…)`
 
-- `required List<String> steps`: The steps' names.
-- `required int currentStep`: The step under way; the first is 0. As many as there are steps: all are done.
+- `required List<String> steps`: The names of the steps, in order.
+- `required int currentStep`: The index of the current step; the number of steps when all are done.
 
 Used with it: [`WeButton`](button.md).
 

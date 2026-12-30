@@ -13,15 +13,15 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `RetroDesktopSlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: What sliding it does.
+- `required RawConfirmCallback? onConfirm`: Called at its end; null disables it.
+- `String? workingLabel`: The text while `onConfirm` is working; null says "Working".
+- `String? doneLabel`: The text when it is done; null says "Done".
 - `Widget? icon`: The icon on the thumb; null takes a grip.
-- `bool isDestructiveAction = false`: Puts the stop sign before the words.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool isDestructiveAction = false`: Whether it deletes something: a stop sign is before the text.
+- `RawConfirmErrorCallback? onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopHoldToConfirm`](rows-and-forms.md), [`RetroDesktopSurface`](page.md).
 

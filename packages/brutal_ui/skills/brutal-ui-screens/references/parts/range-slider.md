@@ -13,14 +13,14 @@ A range slider sets a lowest and a highest value on one track.
 
 `BrutalRangeSlider(…)`
 
-- `required BrutalRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<BrutalRangeValues>? onChanged`: Receives the updated bounds.
+- `required BrutalRangeValues values`: The two values.
+- `required ValueChanged<BrutalRangeValues>? onChanged`: Called with the new values when one of them changes; null disables the slider.
 - `double min = 0`: The least value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The greatest value.
 - `int? divisions`: The number of steps; null for any value.
-- `String? startLabel`: Names the lower price.
-- `String? endLabel`: Names the upper price.
-- `String Function(double)? semanticFormatterCallback`: Formats the selected price in dollars.
+- `String? startLabel`: The name of the lower knob for a screen reader.
+- `String? endLabel`: The name of the higher knob for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader.
 
 ## Its pieces
 

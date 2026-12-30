@@ -1,13 +1,13 @@
 {
   "widget": "AntAlert",
-  "parameters": {
-    "title": "What it says.",
-    "description": "More about it, under the `title`.",
-    "status": "What its colour and its sign say; `AntStatus.processing` is only something to know, blue.",
-    "showIcon": "Whether a sign stands before it.",
-    "icon": "A sign of its own, in place of the status's.",
-    "banner": "Whether it goes from edge to edge at the top of a page, without a line and without corners.",
-    "action": "What stands at its end: a small button.",
-    "onClose": "Called by a cross at its end; no cross when null."
-  }
+  "parameters": [
+    "title",
+    "description",
+    "status",
+    "showIcon",
+    "icon",
+    "banner",
+    "action",
+    "onClose"
+  ]
 }

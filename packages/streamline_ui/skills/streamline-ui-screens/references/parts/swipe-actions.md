@@ -14,11 +14,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 `StreamlineSwipeActions(…)`
 
 - `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: The actions a swipe towards the end shows, at the start.
-- `List<RawSwipeAction> endActions = const []`: The actions a swipe towards the start shows, at the end.
-- `bool fullSwipe = true`: Whether a long swipe runs the outermost action.
-- `StreamlineSwipeActionsController? controller`: Opens and closes it from outside.
-- `ValueChanged<bool>? onOpenChanged`: Called when it opens or closes.
+- `List<RawSwipeAction> startActions = const []`: The actions that a swipe toward the end shows.
+- `List<RawSwipeAction> endActions = const []`: The actions that a swipe toward the start shows.
+- `bool fullSwipe = true`: Whether a swipe all the way does the outermost action.
+- `StreamlineSwipeActionsController? controller`: Opens and closes it.
+- `ValueChanged<bool>? onOpenChanged`: Called when the actions show or hide.
 
 Used with it: [`StreamlineButton`](button.md), [`StreamlineListTile`](list-row.md).
 

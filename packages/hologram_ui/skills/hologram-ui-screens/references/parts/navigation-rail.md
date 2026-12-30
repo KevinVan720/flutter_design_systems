@@ -13,12 +13,12 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `HologramNavigationRail(…)`
 
-- `required List<HologramDestination> destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `bool extended = false`: Whether the places are rows of glyph and name, in a sidebar.
+- `required List<HologramDestination> destinations`: The sections.
+- `required int selectedIndex`: The index of the current section.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen section.
+- `bool extended = false`: Whether it is a sidebar.
 - `Widget? header`: What is at the top of the sidebar, such as the name of the app.
-- `Widget? action`: A key over the places: the screen's main action.
+- `Widget? action`: A button above the sections, for the main action.
 - `Widget? footer`: What is at the bottom.
 
 ## Its pieces

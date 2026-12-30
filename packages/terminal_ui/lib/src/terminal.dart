@@ -9,14 +9,27 @@ library;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        RawBranchBackBehavior,
+        RawCalendarController,
+        RawColorController,
         RawCommand,
         RawCommandShortcut,
+        RawDataColumn,
+        RawDataTableController,
+        RawDateRange,
         RawMenuEntry,
         RawNamedPalette,
+        RawOtpController,
         RawRadioGroupTraversal,
         RawRangeValues,
+        RawScrollbarVisibility,
         RawSplitAction,
+        RawTapTargetScope,
+        RawTapTargets,
         RawTextField,
+        RawTimeOfDay,
+        RawToastController,
+        RawTreeController,
         RawWidgetsLocalizations;
 
 export 'terminal/box_set.dart';

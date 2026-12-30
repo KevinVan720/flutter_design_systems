@@ -1,12 +1,12 @@
 {
   "widget": "showHyperActionSheet",
-  "parameters": {
-    "context": "A context inside the app, below its navigator.",
-    "actions": "The choices. Each `HyperSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.",
-    "title": "A heading above the choices.",
-    "message": "A line of text under the heading.",
-    "cancelLabel": "The text of the Cancel button.",
-    "style": "The feel for this sheet: `corners` is how round it is, and `accent` colours Cancel."
-  },
+  "parameters": [
+    "context",
+    "actions",
+    "title",
+    "message",
+    "cancelLabel",
+    "style"
+  ],
   "keyboardNote": "The sheet closes first, then the chosen action runs."
 }

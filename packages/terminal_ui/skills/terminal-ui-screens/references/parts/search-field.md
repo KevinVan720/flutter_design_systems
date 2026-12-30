@@ -14,9 +14,9 @@ A search field narrows a list to what matches the words typed into it.
 `TermTextField(…)`
 
 - `TextEditingController? controller`: The text controller; null creates one.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label, in the top of the frame.
-- `String? hintText`: Prompt shown before a query is entered.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? label`: A widget in place of `labelText`.
@@ -24,13 +24,13 @@ A search field narrows a list to what matches the words typed into it.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `Widget? prompt`: What is before the text, such as a "$" or an icon.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `VoidCallback? onEditingComplete`: Called when Enter is pressed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool autocorrect = true`: Whether the device corrects the spelling.
 - `TextInputType? keyboardType`: The kind of keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button.

@@ -1,16 +1,16 @@
 {
   "widget": "WeCheckboxGroup",
-  "parameters": {
-    "options": "The choices.",
-    "labelOf": "The words of a choice.",
-    "value": "What is on.",
-    "onChanged": "Called with what is on after a press; null turns the group off.",
-    "isEnabled": "Whether a choice can be used; all can when null.",
-    "labelText": "The group's name.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "required": "Whether at least one has to be on.",
-    "selectAllLabel": "The words of a checkbox over the others that turns all on or off.",
-    "direction": "Under each other, or in lines."
-  }
+  "parameters": [
+    "options",
+    "labelOf",
+    "value",
+    "onChanged",
+    "isEnabled",
+    "labelText",
+    "helperText",
+    "errorText",
+    "required",
+    "selectAllLabel",
+    "direction"
+  ]
 }

@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `MinimalSegmentedButton<T>(…)`
 
-- `required List<MinimalButtonSegment<T>> segments`: Available reporting periods in reading order.
-- `required T value`: Period currently selected.
-- `ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<MinimalButtonSegment<T>> segments`: The segments, two to four.
+- `required T value`: The value of the selected segment.
+- `ValueChanged<T>? onChanged`: Called with the value of the segment pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 - `bool small = false`: Whether it is 28 high instead of 32, for a toolbar.
 - `bool expand = true`: Whether it fills the width, up to `MinimalLayout.controlMax` on a window wider than a phone; otherwise it is as wide as its labels.

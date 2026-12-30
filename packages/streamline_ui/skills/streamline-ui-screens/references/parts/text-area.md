@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? label`: The field's name, over its window.
+- `String? label`: The label above it.
 - `String? hintText`: Printed on the dial while the field is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, shown instead of `helperText`.
@@ -26,11 +26,11 @@ A text area takes an answer of several lines.
 - `TextInputType? keyboardType`: The keyboard to show; null suits the number of lines.
 - `TextInputAction? textInputAction`: The action button of the keyboard.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard sets capitals.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `VoidCallback? onEditingComplete`: Called when the action button of the keyboard is pressed, before `onSubmitted`.
 - `ValueChanged<String>? onSubmitted`: Called when the action button of the keyboard is pressed, or Enter.
-- `int? maxLines = 1`: The most lines the window grows to; 1, the default, is one line.
-- `int? minLines`: The fewest lines the window shows.
+- `int? maxLines = 1`: The most lines it shows; null sets no limit.
+- `int? minLines`: The least lines it shows.
 - `int? maxLength`: The most characters it takes.
 - `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 - `List<TextInputFormatter>? inputFormatters`: Formatters that change or limit what is typed.

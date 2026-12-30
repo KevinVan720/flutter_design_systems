@@ -14,16 +14,16 @@ A search field narrows a list to what matches the words typed into it.
 
 `CyberdeckSearchField(…)`
 
-- `TextEditingController? controller`: Optional external editing controller.
-- `FocusNode? focusNode`: Optional external focus node.
-- `String? labelText`: Optional label above the field.
-- `String? hintText`: Placeholder text; defaults to localized search hint.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty; null says "Search" in the app's language.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.
-- `ValueChanged<String>? onChanged`: Called as the query changes.
-- `ValueChanged<String>? onSubmitted`: Called when the user submits.
-- `bool enabled = true`: Whether input is enabled.
-- `bool autofocus = false`: Whether to take focus immediately.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called on Enter.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Find a title
 

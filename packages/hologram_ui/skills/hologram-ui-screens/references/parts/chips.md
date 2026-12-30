@@ -13,11 +13,11 @@ Chips are small labels that each turn a filter on or off.
 
 `HologramChip(…)`
 
-- `required Widget label`: The words.
-- `Widget? icon`: A glyph before the words.
-- `bool selected = false`: Whether a filter chip is on.
-- `ValueChanged<bool>? onSelected`: Called with the next value; null for a tag.
-- `HologramTone? tone`: A status a tag speaks in.
+- `required Widget label`: The text.
+- `Widget? icon`: An icon before the text.
+- `bool selected = false`: Whether the filter is on.
+- `ValueChanged<bool>? onSelected`: Called with the new value; null for a tag.
+- `HologramTone? tone`: The status whose colour the tag has.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces

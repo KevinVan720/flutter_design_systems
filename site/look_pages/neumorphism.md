@@ -1,8 +1,16 @@
 What can be pressed is raised, what holds something or is chosen is pressed in, and the accent colour shows what is on. It suits an app with a few large controls, such as a timer, a player or a heating control.
 
+## Build an app
+
+`NeumorphicApp` takes the place of `MaterialApp`; for a router there is `NeumorphicApp.router`. To keep your `MaterialApp`, put a `NeumorphicHost` in its `builder:`.
+
+`NeumorphicAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone and in a sidebar from 1024 logical pixels wide. With `branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `NeumorphicScaffold`: a top bar, the content, at most 1264 wide, and a `footer` for its main action. Its body scrolls by itself. Put what is on it in `NeumorphicSections`, one below the other, or in a `NeumorphicRow`, beside each other: both leave the space that a soft shadow needs. `NeumorphicTextFormField` takes part in Flutter's `Form`.
+
 ## Change the colours
 
-Two colours make a theme: the background, which every component has, and the accent. Take a pale, slightly tinted grey for the background, as no light shows on white or black:
+Two colours make a theme: `background`, which every component has, and `pigment`, the accent. Take a pale, slightly tinted grey for the background, as light doesn't show on white or black. The dark theme makes a dark colour from the same one:
 
 ```dart
 NeumorphicApp(
@@ -32,7 +40,7 @@ NeumorphicThemeData.light().copyWith(
 )
 ```
 
-At 0 a thin outline takes the place of the shadow, so every control can still be seen. The light comes from the top left, and from the top right in a language that reads from right to left.
+Without light and shadow a thin outline takes the place of the shadow, so every control can still be seen. The light comes from the top left, and from the top right in a language that reads from right to left.
 
 A card on a card has no second shadow. To draw it as if it stood alone, give the `NeumorphicCard` `merge: NeumorphicMerge.separate`.
 
@@ -42,10 +50,10 @@ A card on a card has no second shadow. To draw it as if it stood alone, give the
 
 | Value | What it changes |
 | --- | --- |
-| `shapeScheme` | The corners. |
+| `shapeScheme` | How round the corners are. |
 | `density` | How tall controls and rows are. |
 | `typeface`, `glyphs` | Your own typefaces and icons. |
-| `motion` | How things move. |
+| `motion` | The animations. `NeumorphicMotion.off` turns them off. |
 | `buttonStyle`, `cardStyle` and more | Every component of one kind. |
 
 A component's own `style` changes that one, and wins over the theme:
@@ -60,19 +68,13 @@ NeumorphicButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:neumorphism_ui/neumorphism_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`NeumorphicAppShell` shows an app's main pages in a bar at the bottom of a phone and in a sidebar from 1024 wide. With `branches` each keeps its own pages.
-
-Each page is a `NeumorphicScaffold`: a top bar, the content, at most 1264 wide, and a `footer` for its main action. Its body scrolls by itself. Put what is on it in `NeumorphicSections`, one under the other, or in a `NeumorphicRow`, side by side: both leave the room that a soft shadow needs.
+To change more, copy a component's source into your app. What it is drawn with is in `package:neumorphism_ui/neumorphism_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give every control without text a `semanticLabel`.
-- A focused control stands out further, or is pressed in deeper, instead of having an outline. Tab and the arrow keys reach every control.
+- A focused control stands out further, or is pressed in deeper, instead of having an outline.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(neumorphicLoadFonts)`.

@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `StreamlineKbd(label, …)`
 
-- `String label`: What the cap reads, as written.
-- `String? semanticLabel`: What a screen reader hears ("Control" for "Ctrl").
+- `String label`: The label, shown as given.
+- `String? semanticLabel`: The name for a screen reader, as "Control"; null uses `label`.
 
 Used with it: [`StreamlineButton`](button.md).
 

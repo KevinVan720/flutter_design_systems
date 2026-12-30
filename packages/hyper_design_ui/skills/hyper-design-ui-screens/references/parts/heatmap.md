@@ -13,14 +13,14 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `HyperHeatmap(…)`
 
-- `required List<List<double?>> values`: The values, one list for each row. Null marks a missing value.
-- `required List<String> rowLabels`: The labels of the rows.
-- `required List<String> columnLabels`: The labels of the columns.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double? min`: The low end of the scale. By default the smallest value.
-- `double? max`: The high end of the scale. By default the largest value.
+- `required List<List<double?>> values`: The values by row and then by column; null for a missing one.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double? min`: The value of the faintest colour; null takes the lowest one.
+- `double? max`: The value of the strongest colour; null takes the highest one.
 - `double cellHeight = 28`: The height of a row.
-- `HyperChartValueFormat? valueFormat`: How the value of the picked cell is written.
+- `HyperChartValueFormat? valueFormat`: How the values are written.
 - `HyperHeatmapCell? highlighted`: The cell that has a ring while no other is chosen, such as today.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `HyperChartInteraction interaction = HyperChartInteraction.tapAndDrag`: Which touches and clicks choose a cell.

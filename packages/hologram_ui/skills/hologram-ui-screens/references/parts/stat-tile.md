@@ -14,16 +14,16 @@ A stat tile shows one figure with its name, and often its change.
 
 `HologramStat(…)`
 
-- `required String label`: What the figure measures.
-- `required String value`: The figure, as written.
-- `String? change`: How far it moved ("8%"), with `trend`.
-- `HologramStatTrend? trend`: Which way it moved; needed with `change`.
-- `bool increaseIsPositive = true`: Whether a rise is good news; false for costs and errors.
-- `String? comparison`: What the change is against ("vs last week").
-- `String? footnote`: Small print under it.
-- `List<double>? history`: Its past values, oldest first, drawn as a sparkline.
-- `String? historySummary`: The history in words, for a screen reader ("rising for five days").
-- `VoidCallback? onPressed`: Called on a tap: the tile opens what it sums up. Null, not a target.
+- `required String label`: What the number is.
+- `required String value`: The number, as text.
+- `String? change`: How much it changed, such as "8%".
+- `HologramStatTrend? trend`: Whether it went up or down.
+- `bool increaseIsPositive = true`: Whether going up is good, in green; use false for costs or errors.
+- `String? comparison`: What the change is compared with, such as "vs last week".
+- `String? footnote`: A small text below.
+- `List<double>? history`: The earlier values, the oldest first, shown as a small line.
+- `String? historySummary`: What a screen reader says for the `history`, such as "rising for five days".
+- `VoidCallback? onPressed`: Called on a tap; null for one that can't be tapped.
 
 ## Read the week's figures
 

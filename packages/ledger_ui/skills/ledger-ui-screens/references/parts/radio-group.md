@@ -14,15 +14,15 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `LedgerRadio<T>(…)`
 
-- `required T value`: Value represented by this radio.
-- `T? groupValue`: Value currently shared by the group.
-- `ValueChanged<T?>? onChanged`: Updates the current delivery method.
+- `required T value`: The value it stands for.
+- `T? groupValue`: The chosen value, without a `RadioGroup`.
+- `ValueChanged<T?>? onChanged`: Called with `value` when it is chosen, without a `RadioGroup`; null disables it.
 - `bool? enabled`: Whether it can be chosen; null: always in a `RadioGroup`, and otherwise with `onChanged`.
 - `bool toggleable = false`: Whether pressing the chosen one clears the choice.
-- `Widget? label`: Spoken name of this option.
+- `Widget? label`: The text beside it.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? leading`: What is between the button and the label, such as a colour; a screen reader doesn't read it.
 - `bool isError = false`: Whether the choice is wrong: it is red.
 
@@ -41,7 +41,7 @@ class ChooseDelivery extends StatefulWidget {
 }
 
 class _ChooseDeliveryState extends State<ChooseDelivery> {
-  String? delivery = 'Pickup';
+  String delivery = 'Pickup';
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -54,18 +54,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           children: [
             const Text('Delivery method'),
             const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  LedgerRadio<String>(
-                    value: name,
-                    groupValue: delivery,
-                    label: Text(name),
-                    onChanged: (value) => setState(() => delivery = value),
-                  ),
-              ],
+            RadioGroup<String>(
+              groupValue: delivery,
+              onChanged: (value) => setState(() => delivery = value!),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final name in const ['Pickup', 'Courier'])
+                    LedgerRadio<String>(value: name, label: Text(name)),
+                ],
+              ),
             ),
           ],
         ),

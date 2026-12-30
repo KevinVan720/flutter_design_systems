@@ -14,18 +14,18 @@ A stat tile shows one figure with its name, and often its change.
 
 `Fluent2Stat(…)`
 
-- `required Widget label`: What the figure is: Revenue, Refunds, Focus time this week; a Text is what a screen reader names it.
-- `required Widget value`: The figure, written: $12,400. It shrinks to fit a narrow tile, its baseline with it.
-- `Widget? unit`: A unit after the figure, set smaller in body1: h, GB.
-- `Fluent2StatDelta? delta`: The change: its words with their sign (+12%), up or down, and whether that is good (good: true for Refunds' fall). A tint badge in success's green or danger's red with its arrow; a screen reader hears up or down.
-- `Widget? caption`: A quiet line under the figure: vs last month, Goal 20 h.
+- `required Widget label`: What the number is.
+- `required Widget value`: The number as text, such as "1,284".
+- `Widget? unit`: The unit after the number, such as "GB".
+- `Fluent2StatDelta? delta`: How the number has changed.
+- `Widget? caption`: A small text under the number.
 - `Widget? icon`: An icon before the label.
-- `List<double>? trend`: Recent values, drawn as a sparkline at the foot; the tile says the figure, not the trend.
-- `Fluent2StatSize size = Fluent2StatSize.medium`: medium (title1) for a tile in a row, large (largeTitle) for the one lead figure of a view.
+- `List<double>? trend`: The last values, for a small chart.
+- `Fluent2StatSize size = Fluent2StatSize.medium`: The size of the number.
 - `bool framed = true`: Whether it is on a card.
-- `VoidCallback? onPressed`: Opens what it counts: the card is a button that says the same sentence.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `VoidCallback? onPressed`: Called when the card is pressed; null makes it a plain card.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

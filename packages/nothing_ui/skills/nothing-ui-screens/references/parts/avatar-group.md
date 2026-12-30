@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `NothingAvatarGroup(…)`
 
-- `required List<Widget> children`: The avatars.
-- `int? max`: How many avatars show before a `+n`. Null shows them all.
-- `double size = 36`: The diameter of each avatar.
-- `double? overlap`: How far each avatar covers the next one.
-- `String? semanticLabel`: What a screen reader says for the group, such as "4 people".
+- `required List<Widget> children`: The pictures, each `size` wide.
+- `int? max`: How many are shown; a last one says how many more there are.
+- `double size = 36`: The width of each.
+- `double? overlap`: How much of each is covered by the one before it.
+- `String? semanticLabel`: The name for a screen reader; null reads each of them.
 
 Used with it: [`NothingAvatar`](avatar.md), [`NothingButton`](button.md).
 

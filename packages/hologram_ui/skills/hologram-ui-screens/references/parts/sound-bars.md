@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `HologramSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud the sound is over its length, each from 0 to 1.
+- `required Duration position`: The position of the player.
+- `required Duration duration`: The length of the sound.
+- `ValueChanged<Duration>? onSeek`: Called with the new position; null doesn't let it be changed.
 - `String? semanticLabel`: The name for a screen reader; null uses "Voice message" or "Recording" in the user's language.
 
 `HologramSoundBars.recording(…)`: A sound that is being recorded, at the current `level` from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

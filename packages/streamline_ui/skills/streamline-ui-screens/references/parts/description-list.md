@@ -14,10 +14,10 @@ A description list sets labels and their values in pairs.
 
 `StreamlineDescriptionList(…)`
 
-- `required List<StreamlineDescription> items`: The terms and their details.
-- `bool? stacked`: Whether each detail goes under its term; by the width when null (under it below 360 wide or at large text).
-- `int termFlex = 2`: The terms' share of the width, side by side.
-- `int detailsFlex = 3`: The details' share of the width, side by side.
+- `required List<StreamlineDescription> items`: The lines.
+- `bool? stacked`: Whether the details stand below their name; null does so in less than 360 width and with large text.
+- `int termFlex = 2`: The names' share of the width, when side by side.
+- `int detailsFlex = 3`: The details' share of the width, when side by side.
 
 ## Its pieces
 

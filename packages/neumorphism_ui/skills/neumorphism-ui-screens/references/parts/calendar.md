@@ -12,7 +12,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `NeumorphicCalendar(…)`
 
-- `RawCalendarController? controller`: Owns the date limits, visible month and selected day.
+- `RawCalendarController? controller`: Holds the chosen days, the month and the limits.
 - `DateTime? firstDate`: The first day that can be chosen, without a `controller`.
 - `DateTime? lastDate`: The last day that can be chosen, without a `controller`.
 - `DateTime? initialDate`: The day that is chosen at first, without a `controller`.

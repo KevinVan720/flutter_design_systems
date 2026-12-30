@@ -14,14 +14,14 @@ A stat tile shows one figure with its name, and often its change.
 
 `SketchStat(…)`
 
-- `required Widget value`: The figure, as a widget.
-- `required Widget label`: What the figure is, as a widget.
-- `Widget? note`: What it is measured against ("vs last month").
-- `String? change`: How much it moved, without a sign ("12%").
-- `RawStatTrend? trend`: Which way it moved: RawStatTrend.up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false where lower is better (refunds, errors).
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `required Widget value`: The number, usually a `Text`.
+- `required Widget label`: What the number is.
+- `Widget? note`: A note below the number, such as "4 more than last year".
+- `String? change`: How much the number changed, as text without a sign, such as "12%".
+- `RawStatTrend? trend`: Whether the number went up, went down or stayed.
+- `bool increaseIsPositive = true`: Whether a rise is good, as for sales, or bad, as for costs.
+- `String? footnote`: A note at the bottom of the card, such as "Updated 5 min ago".
+- `List<double>? history`: Earlier values for a small line chart, the oldest first.
 - `String? historySummary`: What the line chart shows, for a screen reader, such as "rising all week"; null says nothing.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: The number for a screen reader.

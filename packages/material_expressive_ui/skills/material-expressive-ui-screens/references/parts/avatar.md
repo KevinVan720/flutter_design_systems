@@ -13,12 +13,12 @@ An avatar stands for a person, with a photo or initials.
 
 `ExpressiveAvatar(…)`
 
-- `required String name`: Names the person and supplies the fallback initials where supported.
-- `ImageProvider<Object>? image`: Their photo, as Image.image takes it; the initials show while it loads and when it fails.
-- `Widget? icon`: An icon in place of the initials (an entity, an unknown person).
-- `ExpressiveAvatarSize size = ExpressiveAvatarSize.medium`: The avatar's size.
-- `ExpressiveMediaTone? tone`: Selects the colour treatment for the avatar.
-- `ExpressiveMaterialShape? shape`: A library shape mask in place of the circle (a hero moment).
+- `required String name`: The person's name, for the initials, the colour and a screen reader.
+- `ImageProvider<Object>? image`: The picture.
+- `Widget? icon`: An icon in place of the initials.
+- `ExpressiveAvatarSize size = ExpressiveAvatarSize.medium`: The size.
+- `ExpressiveMediaTone? tone`: The colour; when null, it comes from `name`.
+- `ExpressiveMaterialShape? shape`: One of Material's shapes; a circle when null.
 
 ## Its pieces
 

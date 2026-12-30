@@ -14,8 +14,8 @@ A table sets the same facts of several items side by side.
 
 `CyberdeckTable(…)`
 
-- `required List<Widget> columns`: Column header labels.
-- `required List<List<Widget>> rows`: Row cell strings matching `columns`.
+- `required List<Widget> columns`: The titles of the columns.
+- `required List<List<Widget>> rows`: The rows, each with a cell for every column.
 
 Used with it: [`CyberdeckButton`](button.md).
 

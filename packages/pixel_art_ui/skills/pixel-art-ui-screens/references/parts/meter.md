@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 
 `PixelMeter(…)`
 
-- `required double value`: How full, from min to max (0 to 1 by default).
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `double? low`: Under this the bar warns; never when null.
-- `double? high`: Past this the bar turns to the danger colour; never when null.
-- `double? optimum`: Where the reading is best: it decides which side of low and high is good.
-- `String? semanticLabel`: What it measures, for a screen reader.
-- `String? semanticValue`: The reading as words.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The value for a screen reader; when null, a percentage of the scale.
 
 `PixelMeter.parts(…)`: A meter of several `parts`, each in its own colour, with a name and an amount below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 

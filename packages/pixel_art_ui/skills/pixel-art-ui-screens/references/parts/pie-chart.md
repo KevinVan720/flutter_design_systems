@@ -13,15 +13,15 @@ A pie or donut chart shows how a whole is divided.
 
 `PixelDonutChart(…)`
 
-- `required List<PixelChartSlice> slices`: The shares: a label and a value each.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `int size = 64`: The ring's size, in art pixels.
-- `String? centerLabel`: A word under the total in the ring.
-- `PixelChartValueFormat? valueFormat`: Writes the values with their unit.
+- `required List<PixelChartSlice> slices`: The slices, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `int size = 64`: The width in art pixels.
+- `String? centerLabel`: The label under the total in the middle.
+- `PixelChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: Which touches and clicks pick a slice.
 - `String? emptyLabel`: Shown when there are no values; "No results" in the app's language when null.
-- `bool legend = true`: Whether the shares are named under the ring.
+- `bool legend = true`: Whether the names and values of the slices are below the ring.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

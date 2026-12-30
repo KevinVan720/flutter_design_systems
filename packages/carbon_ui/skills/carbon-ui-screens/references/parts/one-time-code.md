@@ -13,17 +13,17 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `CarbonOtpField(…)`
 
-- `int length = 6`: How many figures.
-- `RawOtpController? controller`: Holds the figures; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `ValueChanged<String>? onChanged`: Called as the figures change.
-- `ValueChanged<String>? onCompleted`: Called once every box holds a figure.
-- `String? errorText`: What is wrong with the code, under the boxes, each drawn in the error colour; null: nothing.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `bool obscureText = false`: Whether the figures show as dots.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `String? semanticLabel`: What a screen reader calls it; null reads `RawWidgetsLocalizations.oneTimeCodeLabel`, "One-time code" in English, in the app's language.
+- `int length = 6`: How many digits the code has.
+- `RawOtpController? controller`: The controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the digits typed so far.
+- `ValueChanged<String>? onCompleted`: Called with the code once every box is filled.
+- `String? errorText`: The error text under it; the boxes get a red border.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `bool obscureText = false`: Whether the digits are hidden, as a password is.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; `RawWidgetsLocalizations.oneTimeCodeLabel` when null.
 
 ## Enter a code
 

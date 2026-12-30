@@ -2,39 +2,36 @@
 
 ### Added
 
-- `PixelStatGroup` round `PixelStat`s that stand side by side shows their numbers in one size. Each took the largest that
-  fits its own tile, so the longer number was half as high as the others.
-- The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
+- `PixelStatGroup`: put it round `PixelStat`s that are beside each other, and their numbers have the same size.
+- The skill `pixel-art-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawOtpController`, `RawPopoverAlign`, `RawToastController` and
+  `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The arrows of a `PixelBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of `PixelBreadcrumb` are vertically centred on the text. They were one art pixel too high.
-- The digits of a time stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
+- The steps of a `PixelBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were one art pixel too high.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
 - On a phone a `PixelTimeField` is as high as a `PixelTextField`. It was two pixels higher.
-- An arrow key goes on from the value in the list of a `PixelSelect` that a click opened, as it does in one opened from the
-  keyboard. The first press landed on the value itself, as if it had done nothing.
-- The lists of a `PixelCombobox` and a `PixelTagInput` mark their rows as a `PixelSelect`'s: one row is lit at a time.
-  The value was lit as the list opened and stayed so beside the row under the pointer.
-- The list of a `PixelSelect` stands clear of the brackets round a select that has the focus, and a list that opens
-  upwards keeps the same gap.
-- A `PixelIconButton` in a `PixelTextField` stands 2 art pixels from the field's edge. It was joined to its lines.
-- A screen reader hears what a `PixelDialog` is called as it opens: its `semanticLabel`, or its title.
-- `PixelIcons.sliders` shows sliders. It was drawn as a clock.
-- An `IntrinsicHeight` round a row of `PixelStat`s makes them equally high, and a `PixelText` with `fit` can stand in one.
-  Both threw an error.
-- What a `PixelDisclosure` shows, in a `PixelAccordion` too, begins under its heading in every density. In a compact one it
-  began 4 px further in.
-- The space after a `PixelIconButton` or a `PixelButton` at the end of a `PixelTextField` is the same as above it, 2 art
-  pixels, for a finger and for a mouse, right to left too. It was 4 to 5.
-- A `PixelButton` in a `PixelTextField` stands clear of the field's lines. It filled the field from edge to edge.
+- In the list of a `PixelSelect` that a click opened, the first press of an arrow key seemed to do nothing. Now it moves
+  on from the selected row.
+- The lists of a `PixelCombobox` and a `PixelTagInput` mark their rows as that of a `PixelSelect` does: one row at a
+  time. Before, the selected row and the row under the mouse were both highlighted.
+- The list of a `PixelSelect` covered the brackets round a select that has the focus. Now there is a gap, also for a
+  list that opens upwards.
+- A `PixelIconButton` or a `PixelButton` in a `PixelTextField` leaves the field's lines free now, with 2 art pixels
+  after it. An icon button touched them, a button with a text filled the field, and the space after both was larger.
+- A screen reader now reads the `semanticLabel` or the title of a `PixelDialog` as it opens.
+- `PixelIcons.sliders` showed a clock. Now it shows sliders.
+- An `IntrinsicHeight` round a row of `PixelStat`s threw an error, and so did a `PixelText` with `fit` in one. Now both
+  work.
+- What a `PixelDisclosure` shows, in a `PixelAccordion` too, begins under its heading in every density. In a compact one
+  it began 4 px further in.
 
 ## 5.7.2
 

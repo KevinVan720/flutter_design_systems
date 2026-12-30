@@ -13,18 +13,18 @@ An icon button is a button with a symbol in place of words.
 
 `Fluent2IconButton(icon, …)`
 
-- `Widget icon`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.subtle`
+- `Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.subtle`: How strongly it stands out.
 - `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
 - `Fluent2ButtonShape? shape`: The corners; when null, those of `style` or the theme, or else `Fluent2ButtonShape.rounded`.
 - `bool? selected`: Whether a toggle button is on; null when it isn't one.
 - `Widget? filled`: The icon while `selected`; when null, `icon` is drawn filled.
 - `Color? color`: The icon's colour, over the style's and the theme's.
 - `Widget? badge`: Shown at the top end corner, such as a counter badge.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -184,6 +184,54 @@ void main() {
       expect(columns.values.any((c) => c.isTarget), isFalse);
     });
 
+    testWidgets('a finger that the system takes away moves nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board());
+      for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+        final finger = await drag(
+          tester,
+          'a',
+          const Offset(210, 0),
+          kind: kind,
+        );
+        expect(columns['doing']!.isTarget, isTrue);
+        await finger.cancel();
+        await tester.pumpAndSettle();
+        expect(moves, isEmpty);
+        expect(tester.getTopLeft(card('a')), const Offset(0, 20));
+        expect(columns['doing']!.isTarget, isFalse);
+      }
+    });
+
+    testWidgets('a screen reader finds a card that glides where it is drawn', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      void compare(String when) {
+        for (final item in ['a', 'b', 'c']) {
+          final node = tester.getSemantics(card(item));
+          final heard = globalRect(node, tester.view.devicePixelRatio).top;
+          final drawn = tester.getTopLeft(card(item)).dy;
+          expect(heard, closeTo(drawn, .5), reason: '$item, $when');
+        }
+      }
+
+      await tester.pumpWidget(board());
+      compare('at first');
+      // The app moves one, and then the keys do.
+      lists['todo'] = ['c', 'a', 'b'];
+      await tester.pumpWidget(board());
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        compare('frame $i');
+      }
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(card('c')).dy, 20);
+      compare('there');
+      semantics.dispose();
+    });
+
     testWidgets('the copy goes with the pointer and lands on its place', (
       tester,
     ) async {

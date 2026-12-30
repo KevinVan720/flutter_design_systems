@@ -13,12 +13,12 @@ A pie or donut chart shows how a whole is divided.
 
 `ClayPieChart(…)`
 
-- `required List<RawPieSlice> slices`: The slices, clockwise from twelve o'clock.
-- `required String semanticLabel`: The chart's name, said first.
+- `required List<RawPieSlice> slices`: The slices, clockwise from the top.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(double)? formatValue`: Writes a value; null writes the number in the user's language.
 - `String? centerLabel`: The text in the hole while no slice is picked, such as the total; null shows none.
 - `String? centerCaption`: A smaller text under `centerLabel`.
-- `double size = 200`: The donut's side.
+- `double size = 200`: The width and height.
 - `double holeRadius = 0.58`: The size of the hole, from 0 for none to 1.
 - `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
 - `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the slice that is picked, or with null when none is.

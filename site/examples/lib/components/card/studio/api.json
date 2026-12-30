@@ -1,8 +1,8 @@
 {
   "widget": "StudioPanel",
-  "parameters": {
-    "child": "What sits on it.",
-    "padding": "Sets the space between the frame and its content.",
-    "style": "Its style, over StudioThemeData.panelStyle."
-  }
+  "parameters": [
+    "child",
+    "padding",
+    "style"
+  ]
 }

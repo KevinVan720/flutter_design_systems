@@ -1,10 +1,10 @@
 {
   "widget": "LacquerStatusView",
-  "parameters": {
-    "status": "The state it shows.",
-    "title": "What it says first.",
-    "message": "More text under it.",
-    "icon": "Its icon; null: the state's own.",
-    "actions": "Buttons under it."
-  }
+  "parameters": [
+    "status",
+    "title",
+    "message",
+    "icon",
+    "actions"
+  ]
 }

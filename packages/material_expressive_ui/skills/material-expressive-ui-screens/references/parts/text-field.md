@@ -25,7 +25,7 @@ A text field takes an answer of a few words on one line.
 - `bool alwaysMinimizeLabel = false`: Whether the label is always small, also while the field is empty.
 - `String? hintText`: Shown while the field is empty and its label is small.
 - `Widget? hint`: A widget in place of `hintText`.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 - `Widget? leading`: An icon at the start.
 - `Widget? trailing`: An icon or a small button at the end.
 - `Widget? prefix`: A text before the input, such as "$".
@@ -45,11 +45,11 @@ A text field takes an answer of a few words on one line.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capital.
 - `Iterable<String>? autofillHints`: What autofill can offer.
 - `List<TextInputFormatter>? inputFormatters`: Rules that change the text while it is typed.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `GestureTapCallback? onTap`: Called when the field is pressed.
-- `String? semanticLabel`: Visible name of the editable field.
+- `String? semanticLabel`: The name for a screen reader; when null, `labelText` or else `hintText`.
 - `Widget Function(Widget)? decorate`: Wraps only the input, to give a screen reader your own name for it.
 - `TextStyle? textStyle`: The style of the text.
 - `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns the error text, or null when the text is right.

@@ -14,11 +14,11 @@ An app bar names the current page and holds its main actions.
 
 `FrostedAppBar(…)`
 
-- `Widget? title`: Identifies the current screen.
+- `Widget? title`: The title of the page.
 - `Widget? caption`: The text above the title on a first page, such as the month.
 - `Widget? leading`: Replaces the back or close button of the route.
 - `String? backLabel`: The page to which the back button goes, as "Home".
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: The buttons of the page, before the bell and the avatar: two at most.
 - `Key? bellKey`: The key of the bell.
 - `Key? avatarKey`: The key of the avatar.
 

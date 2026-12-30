@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `CarbonMessageBubble(…)`
 
-- `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `required String text`: The words.
+- `required RawChatSide side`: Whose message it is; `RawChatSide.outgoing` for your own.
+- `required String text`: The message.
 - `Widget? child`: Shown in place of `text`, such as a picture.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `String? sender`: Who sent an incoming message, over the first of a run.
-- `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
-- `RawChatStatus? status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `VoidCallback? onRetry`: Called by Try again on a message that failed.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Its place among several in a row from one person.
+- `String? sender`: Who sent it, shown above the first of several in a row; not for your own.
+- `DateTime? time`: When it was sent, shown under the last of several in a row.
+- `RawChatStatus? status`: What became of your own message, such as sent or read, shown under the last of several in a row.
+- `VoidCallback? onRetry`: Called by a button that sends a failed message again; null leaves the button out.
 
 ## Its pieces
 

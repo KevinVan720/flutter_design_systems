@@ -1,7 +1,7 @@
 {
   "widget": "CarbonTimeline",
-  "parameters": {
-    "entries": "Its entries.",
-    "style": "Overrides, over `CarbonThemeData.timelineStyle`: the filled dots (`RawStyle.backgroundColor`), the line and the rings of what is to come (`RawStyle.side`, else `RawStyle.sideColor`; the side's width is the stroke's), each title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round it and its size."
-  }
+  "parameters": [
+    "entries",
+    "style"
+  ]
 }

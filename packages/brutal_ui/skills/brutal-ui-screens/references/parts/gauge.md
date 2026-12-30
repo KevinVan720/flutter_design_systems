@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `BrutalGauge(…)`
 
-- `required double value`: The reading, held between min and max: 72.
+- `required double value`: The value, kept between `min` and `max`.
 - `double min = 0`: The least value.
 - `double max = 1`: The greatest value.
 - `double? low`: Where the low zone ends; null for none.
 - `double? high`: Where the high zone starts; null for none.
 - `double? optimum`: The best value, which says which zone is good; null uses the middle.
-- `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
+- `String? label`: The label below the value.
+- `RawChartValueFormat? valueFormat`: How the value and the ends of the scale are written.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `String? semanticValue`: What a screen reader reads instead of the value.
-- `double size = 168`: The gauge's width. A heavy band on the surface, ruled in the text colour at the theme's rule width, on the theme's hard shadow, filled to the reading with a rule across the band where the fill ends.
+- `double size = 168`: The width.
 
 Used with it: [`BrutalButton`](button.md).
 

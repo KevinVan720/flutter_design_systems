@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `KeycapSkeleton(…)`
 
-- `double? width`: Its width.
-- `double height = 16`: Its height.
+- `double? width`: The width; null fills the width, or is 160 in a `Row`, which sets no limit.
+- `double height = 16`: The height.
 - `double? radius`: The corner radius; null uses one that fits the `height`.
 
 Used with it: [`KeycapButton`](button.md).

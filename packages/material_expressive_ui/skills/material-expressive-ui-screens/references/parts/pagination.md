@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `ExpressivePagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pageCount`: Total number of result pages.
-- `required ValueChanged<int> onChanged`: Receives the requested page.
+- `required int page`: The current page, counted from 1.
+- `required int pageCount`: The number of pages.
+- `required ValueChanged<int> onChanged`: Called with the page to open.
 - `int siblings = 1`: How many pages it shows on each side of the current one.
 - `String? semanticLabel`: The name for a screen reader; "Pagination" in the app's language when null.
 

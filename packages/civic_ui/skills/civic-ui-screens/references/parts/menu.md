@@ -14,13 +14,13 @@ A menu is a list of commands or choices that opens from a button.
 
 `CivicMenu<T>(…)`
 
-- `required List<CivicMenuItem<T>> items`: The choices, each with the value it returns and its text. `checked` marks the one in force.
-- `required ValueChanged<T> onSelected`: Receives the value chosen.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu, given the menu’s anchor.
-- `String? semanticLabel`: Names the list of choices.
+- `required List<CivicMenuItem<T>> items`: The rows, in order.
+- `required ValueChanged<T> onSelected`: Called with the value of the pressed row, after the menu has closed.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `String? semanticLabel`: The name of the menu for a screen reader.
 - `MenuController? controller`: Opens and closes the menu; null creates one.
 - `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Which edge of the button the menu lines up with.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with; the start unless you set it.
 
 ## Its pieces
 

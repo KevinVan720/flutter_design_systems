@@ -1,11 +1,11 @@
 {
   "widget": "showNothingActionSheet",
-  "parameters": {
-    "context": "A context inside the app, below its navigator.",
-    "actions": "The choices. Each `NothingSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.",
-    "title": "A heading above the choices.",
-    "message": "A line of text under the heading.",
-    "cancelLabel": "The text of the Cancel button."
-  },
+  "parameters": [
+    "context",
+    "actions",
+    "title",
+    "message",
+    "cancelLabel"
+  ],
   "keyboardNote": "The sheet closes first, then the chosen action runs."
 }

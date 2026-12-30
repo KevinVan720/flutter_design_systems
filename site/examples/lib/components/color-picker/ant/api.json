@@ -1,12 +1,12 @@
 {
   "widget": "AntColorPicker",
-  "parameters": {
-    "value": "The colour.",
-    "onChanged": "Called with the colour as it changes; null turns it off.",
-    "semanticLabel": "What a screen reader calls it.",
-    "showAlpha": "Whether it can be made clear.",
-    "showText": "Whether its number stands beside the square.",
-    "presets": "Colours to choose from, by their names, under the panel.",
-    "size": "How high it is."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "semanticLabel",
+    "showAlpha",
+    "showText",
+    "presets",
+    "size"
+  ]
 }

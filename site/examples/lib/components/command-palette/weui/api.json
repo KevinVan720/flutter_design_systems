@@ -1,9 +1,9 @@
 {
   "widget": "showWeCommandPalette",
-  "parameters": {
-    "context": "A context under the app's navigator.",
-    "commands": "The commands: each a `WeCommand` with a label and `onPressed`, an optional group, keywords and shortcut.",
-    "hintText": "The field's hint."
-  },
+  "parameters": [
+    "context",
+    "commands",
+    "hintText"
+  ],
   "keyboardNote": "Type to filter the commands, move with the arrow keys and press Enter to run one. The palette closes first."
 }

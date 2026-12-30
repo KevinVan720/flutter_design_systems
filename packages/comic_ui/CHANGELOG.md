@@ -2,52 +2,45 @@
 
 ### Added
 
-- `RawStatGroup` round `ComicStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
+- `RawStatGroup`: put it round `ComicStat`s that are beside each other, and their numbers have the same size.
 - `ComicSelectField.maxLines`: how many lines the value can take, for one that must not be cut off, such as a range of
   dates.
-- The skill `comic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- The skill `comic-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior` now, so you don't have to import ui_core for it.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- Pages with pen lines and halftone dots scroll more smoothly in a phone's browser: `ComicPen`, `ComicLines`,
+  `ComicCrosshatch`, `ComicDots` and `ComicStipple`. They look the same, but the grains of a `ComicStipple` are in other
+  places.
 
 ### Fixed
 
-- The arrows of a `ComicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The digits of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
-- An arrow key goes on from the value in the list of a `ComicSelect` that a click opened, as it does in one opened from the
-  keyboard. The first press landed on the value itself, as if it had done nothing.
-- In a `ComicMenu` with a chosen item the arrow keys go on from that item, too.
-- Right to left the hint of an empty `ComicTextField` moves in by a letter's space as the caret shows, as left to right.
-  The caret stands at the field's edge there, and the text begins where the hint did.
+- The space between the steps of a `ComicBreadcrumb` is even now, also beside a short one.
+- A time in a `ComicDateTimePicker` has no gaps between its digits any more: 8:30, not 8 : 30. A press beside them goes
+  to the nearest part.
+- In the list of a `ComicSelect` that a click opened, the first press of an arrow key seemed to do nothing. Now it moves
+  on from the selected row, and in a `ComicMenu` from the chosen item.
+- From right to left the hint of an empty `ComicTextField` moves in a little as the caret shows, as it does from left to
+  right.
 - The numbers of a `ComicPagination` and the labels of a `ComicSegmentedButton` change colour as the yellow comes to
   them. They changed before it was there, dark on the dark background in dark mode.
-- The lists of a `ComicCombobox` and a `ComicMultiSelect` are a `ComicSelect`'s: the row under the pointer is shaded,
-  and the row the arrow keys are on has a print inside its outline. Both had a bar at their start. A list that opens
-  upwards keeps the same gap of paper from its field as one that opens downwards.
-- A press beside the tags of a `ComicMultiSelect` goes to its field. Only the row one types in took it.
+- The lists of a `ComicCombobox` and a `ComicMultiSelect` look and work like that of a `ComicSelect`: the row under the
+  mouse is shaded, and the row that the arrow keys are on has a pattern inside its outline. A list that opens upwards
+  has the same gap to its field as one that opens downwards.
+- A press beside the tags of a `ComicMultiSelect` goes to its field. Only the row that you type in took it before.
 - With compact density a `ComicInputGroup`, a `ComicNumberField` and a `ComicMultiSelect` are as high as a
-  `ComicTextField`, 40. They were 44. Inside a thick line a button makes an input group no higher.
-- A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` stands clear of the field's thick line, with its
-  print. It is smaller there, and so is its icon.
-- The space after a `ComicIconButton` or a `ComicButton` at the end of a `ComicTextField` or a `ComicInputGroup` is the
-  same as above it, for a finger and for a mouse, right to left too. It was 11 to 21 px where the button had 7 above it.
-- A `ComicButton` in a `ComicTextField` stands clear of the field's thick line, 35 high. It filled the field from edge
-  to edge.
-- A `ComicTextField` of several lines shows its `leading` and its `prefixText`, on the first line, and its `trailing`,
-  on the last. They were missing.
-- All of a `ComicInputGroup` and of a `ComicMultiSelect` is the target that a screen reader outlines, its thick line too,
-  as a `ComicTextField` is. It was 40 in the middle of 48.
+  `ComicTextField`, 40. They were 44.
+- A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup`, and a `ComicButton` in a `ComicTextField`, covered
+  the field's thick line. Now they are smaller there and leave it free, and the space after them is the same as above
+  them. It was larger.
+- A `ComicTextField` of several lines didn't show its `leading`, `prefixText` and `trailing`. Now the first two are on
+  its first line and `trailing` is on its last.
+- A screen reader outlines the whole of a `ComicInputGroup` and of a `ComicMultiSelect`, with the thick line. It
+  outlined only the inside.
 - At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.
-- A page in pen and halftone scrolls in a phone's browser. The outlines a `ComicPen` swells and shakes, the lines of
-  `ComicLines` and `ComicCrosshatch`, the dots of `ComicDots` and the grains of `ComicStipple` were drawn one by one
-  in every frame, most of the time a frame has. An outline and a tone are one draw each now and look the same.
-  Only the grains of a stipple lie elsewhere, as many of them.
-- An `IntrinsicHeight` round a row of `ComicStat`s makes them equally high. It threw an error.
+- An `IntrinsicHeight` round a row of `ComicStat`s threw an error. Now it makes them equally high.
 
 ## 5.11.1
 

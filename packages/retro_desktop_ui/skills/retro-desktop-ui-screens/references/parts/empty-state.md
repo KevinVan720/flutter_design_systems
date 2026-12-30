@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `RetroDesktopEmptyState(…)`
 
-- `required Widget title`: The heading displayed above the content.
-- `Widget? message`: The message displayed to the user.
-- `Widget? art`: Optional caller-supplied illustration or decoration.
-- `Widget? action`: An optional action shown beside the content.
+- `required Widget title`: The title.
+- `Widget? message`: The text below the title.
+- `Widget? art`: A picture above the title.
+- `Widget? action`: A button below the text.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

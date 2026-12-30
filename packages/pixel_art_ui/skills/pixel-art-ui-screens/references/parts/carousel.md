@@ -14,16 +14,16 @@ A carousel shows a short series of items that people move through sideways.
 
 `PixelCarousel(…)`
 
-- `required int itemCount`: How many slides.
+- `required int itemCount`: The number of slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `PixelCarouselController? controller`: Turns the carousel from your own keys and reads the slide in view, as a PageController does for a PageView.
+- `PixelCarouselController? controller`: Turns the pages from outside; null creates one.
 - `int initialPage = 0`: The page shown at first.
-- `double aspectRatio = 16 / 9`: The frame's width over its height.
-- `bool loop = false`: Whether the last slide turns to the first.
+- `double aspectRatio = 16 / 9`: The width divided by the height.
+- `bool loop = false`: Whether the first page follows the last.
 - `Duration? autoplayInterval`: The time after which it turns by itself; null for never.
-- `ValueChanged<int>? onPageChanged`: Called with each new slide.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `bool showControls = true`: Whether the arrow keys and pips show under it.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page when it changes.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether the buttons and dots are shown below it.
 
 Used with it: [`PixelButton`](button.md).
 

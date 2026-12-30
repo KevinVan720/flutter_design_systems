@@ -2,39 +2,34 @@
 
 ### Added
 
-- `StreamlineStatGroup` round `StreamlineStat`s that stand side by side shows their numbers in one size. Each shrank to
-  fit its own tile, so the longer number was the smaller one.
-- The skill `streamline-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
-- `StreamlinePaint` and `StreamlineCanvas` paint a widget of your own in Streamline's style: boxes, circles and lines in
-  a colour or a gradient, shadows and shades. On the web they use the shader that the package's own widgets use, so a
-  dial or a lamp of yours doesn't hold up the first page.
-- `StreamlineMedia.clipBehavior`: `Clip.none` for a picture that is round by itself.
+- `StreamlineStatGroup`: put it round `StreamlineStat`s that are beside each other, and their numbers have the same
+  size.
+- The skill `streamline-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- `StreamlinePaint` and `StreamlineCanvas` paint a widget of your own in Streamline's style, such as a dial or a lamp:
+  boxes, circles and lines in a colour or a gradient, with shadows.
+- `StreamlineMedia.clipBehavior`: use `Clip.none` for a picture that is round already.
+- The package exports `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`, `RawSheetEdge`,
+  `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On the web the components take the graphics chip about a third of the time they took: a line, a shade and what another
-  layer hides are drawn round their edge alone. They look as before.
-- On the web the light on the glass of a `StreamlineAvatar` and a `StreamlineStatusView` needs no shader of its own.
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- Pages are drawn faster in a browser. They look the same.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The arrows of a `StreamlineBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of `StreamlineBreadcrumb` are vertically centred on the text. They were 1 px too low.
-- The number of a day in a `StreamlineCalendar` can be read as its key comes. It faded together with the key.
-- The example of `StreamlineMergeScope` compiles, and the README says how a `StreamlineFinish` becomes a style.
-- A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` is as high as
-  the field's own keys, 34, and clear of its rim. It was 3 px from the edge.
-- The space after such a button is the same as above it, 8 px, for a finger and for a mouse, right to left too. It was
-  15 to 23.
+- The steps of a `StreamlineBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were 1 px too low.
+- The number of a day in a `StreamlineCalendar` can be read all the time while the day is chosen.
+- A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` was only 3 px
+  from the field's edge, with a larger space after it. Now it is 34 high, as the field's own buttons are, with 8 px
+  above, below and after it.
 - At 200 % text size a `StreamlineTextField` that grows with its lines is as high with one of them as the other fields,
   67. It stayed 50.
-- Numbers that you draw smaller to fit a `StreamlineReadout`, in a `FittedBox` say, stand in the middle of its window.
-  They stood up to 7 px too high.
-- A page without a navigation bar has no shade along the bottom edge of the window any more.
+- Numbers that you make smaller to fit a `StreamlineReadout`, such as with a `FittedBox`, were up to 7 px too high. Now
+  they are in the middle.
+- A page without a navigation bar has no shade along its bottom edge any more.
 
 ## 5.8.0
 

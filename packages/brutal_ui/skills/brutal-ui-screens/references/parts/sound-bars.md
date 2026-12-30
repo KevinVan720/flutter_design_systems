@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `BrutalSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: The loudness from the start to the end, 0 to 1, with as many values as you like.
+- `required Duration position`: The position of the player.
+- `required Duration duration`: The length.
+- `ValueChanged<Duration>? onSeek`: Called with a new position; null when it can't be changed.
 - `String? semanticLabel`: The name for a screen reader; null uses "Voice message" or "Recording" in the user's language.
 
 `BrutalSoundBars.recording(…)`: A sound that is being recorded, with the current `level`, 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

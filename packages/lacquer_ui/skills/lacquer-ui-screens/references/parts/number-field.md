@@ -14,17 +14,17 @@ A number field takes a number, typed or changed in steps.
 
 `LacquerNumberField(…)`
 
-- `required double? value`: The number; null for none yet.
-- `required ValueChanged<double?>? onChanged`: Called with the new number; null turns the field off.
-- `double? min`: The least it may be.
-- `double? max`: The most it may be.
-- `double step = 1`: How far a plate or an arrow moves it.
-- `int fractionDigits = 0`: How many digits it keeps after the decimal point.
-- `double width = 96`: The field's width between the buttons.
-- `TextEditingController? controller`: Its text, when the caller reads or sets them.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `String? semanticLabel`: Its name to a screen reader.
+- `required double? value`: The number; null when there is none yet.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The lowest number; null has no limit.
+- `double? max`: The highest number; null has no limit.
+- `double step = 1`: How much a button or an arrow key changes it.
+- `int fractionDigits = 0`: How many decimals it keeps.
+- `double width = 96`: The width of the field between the buttons.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it; null when there is no error.
 
 ## Choose a quantity

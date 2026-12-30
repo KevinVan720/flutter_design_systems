@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `ClayArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether no more text will come.
+- `bool isNew = false`: Whether the text it starts with fades in too, such as for the next paragraph of an answer.
 - `TextStyle? textStyle`: The style of the text, over the `DefaultTextStyle`.
 
 `ClayArrivingText.rich(…)`: Shows `span`, all of it so far, with several styles, links or widgets in it. Also takes `InlineSpan span`. Without `text`.

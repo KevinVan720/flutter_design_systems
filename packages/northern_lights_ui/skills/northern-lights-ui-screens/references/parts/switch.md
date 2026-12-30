@@ -13,10 +13,10 @@ A switch turns one setting on or off, at once.
 
 `AuroraSwitch(…)`
 
-- `required bool value`: Whether the switch is on.
-- `required ValueChanged<bool>? onChanged`: Called with the new value. Null disables the switch.
-- `Widget? label`: The text beside the switch. Pressing it turns the switch as well.
-- `String? semanticLabel`: The name of the switch for a screen reader, when there is no label.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: The label beside it, which can be pressed too.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

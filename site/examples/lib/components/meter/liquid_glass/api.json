@@ -3,33 +3,49 @@
   "keyboardNote": {
     "split-storage": "Here a bubble over the part gives its name and its size, in place of a line above."
   },
-  "parameters": {
-    "value": "The level, from `min` to `max` (held between them).",
-    "min": "The least level.",
-    "max": "The most level.",
-    "warningValue": "Where it turns yellow; never when null.",
-    "criticalValue": "Where it turns red; never when null.",
-    "label": "What it measures, above the bar at the start, in semibold.",
-    "valueLabel": "The level in words, above the bar at the end, smaller and grey.",
-    "caption": "What the level means, under the bar, smaller and grey: \"Plenty of room\", \"Almost full\".",
-    "semanticLabel": "What a screen reader says for it, before the words.",
-    "semanticValue": "What a screen reader hears as its level; the share of the scale when null."
-  },
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "warningValue",
+    "criticalValue",
+    "label",
+    {
+      "valueLabel": "The level as text, above the bar at the end, smaller and grey."
+    },
+    "caption",
+    "semanticLabel",
+    "semanticValue"
+  ],
   "also": [
     {
       "widget": "GlassMeter.parts",
       "apiPath": "liquid_glass_design_ui/GlassMeter/GlassMeter.parts.html",
-      "parameters": {
-        "parts": "The parts of a meter with several colours: a name and an amount each.",
-        "total": "The whole the parts belong to.",
-        "freeLabel": "Names what is left of the whole.",
-        "formatValue": "Writes an amount in words.",
-        "legend": "What stands under the bar: the names, the names with their amounts, or nothing.",
-        "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys.",
-        "label": "What it measures, above the bar at the start.",
-        "valueLabel": "The level in words, above the bar at the end.",
-        "semanticLabel": "What a screen reader calls it."
-      }
+      "parameters": [
+        {
+          "parts": "The parts of the meter, each with a name and an amount."
+        },
+        {
+          "total": "The whole that the parts belong to."
+        },
+        {
+          "freeLabel": "The name of what is left of the whole."
+        },
+        {
+          "formatValue": "Writes an amount as text."
+        },
+        {
+          "legend": "What is below the bar: the names, the names with their amounts, or nothing."
+        },
+        {
+          "onActivePartChanged": "Called with the part the user points at, taps or reaches with the arrow keys."
+        },
+        "label",
+        {
+          "valueLabel": "The level as text, above the bar at the end, smaller and grey."
+        },
+        "semanticLabel"
+      ]
     }
   ]
 }

@@ -13,15 +13,15 @@ A pie or donut chart shows how a whole is divided.
 
 `CivicPieChart(…)`
 
-- `required Widget title`: Names the chart, as its heading and its table’s caption.
-- `required List<CivicPieSlice> slices`: Each share’s name and amount.
-- `Widget? summary`: What the chart shows, as text, above it.
+- `required Widget title`: The title, also for a screen reader.
+- `required List<CivicPieSlice> slices`: The slices, in order from the top.
+- `Widget? summary`: A sentence below the title about what the chart shows.
 - `String Function(double)? valueLabel`: Writes a value, such as "€1,240"; a number in the app's language when null.
 - `String? labelHeader`: The heading of the table's first column, such as "Month".
-- `String? valueHeader`: Names the table’s amount column.
-- `String? shareHeader`: Names the table’s percentage column.
+- `String? valueHeader`: The heading of the table's column with the values.
+- `String? shareHeader`: The heading of the table's column with the percentages.
 - `double size = 200`: The width and height of the pie.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

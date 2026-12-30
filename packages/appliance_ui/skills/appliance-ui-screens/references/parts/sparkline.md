@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `ApplianceSparkline(…)`
 
-- `required List<double> values`: Daily counts in chronological order.
-- `required String semanticLabel`: Names the series and period.
-- `double width = 72`: Sets the width of the small plot.
-- `double height = 24`: Sets the height of the small plot.
+- `required List<double> values`: The values, the oldest first.
+- `required String semanticLabel`: The name for a screen reader, as what the line shows and whether it rises or falls.
+- `double width = 72`: The width.
+- `double height = 24`: The height.
 
 Used with it: [`ApplianceButton`](button.md).
 

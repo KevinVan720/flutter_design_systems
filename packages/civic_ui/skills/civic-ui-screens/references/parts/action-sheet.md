@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showCivicActionSheet<T>(…)` gives `Future<T?>`: Opens a sheet with `actions` for one thing, such as a document, and a cancel button.
 
-- `required BuildContext context`: Where the sheet is raised from.
-- `required List<CivicActionSheetAction<T>> actions`: The choices, each with the value it returns and its text.
-- `Widget? title`: Names the sheet over its choices.
-- `Widget? message`: Says more under the title.
-- `String? cancelLabel`: The label on the cancel button; null says Cancel in the reader’s language.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<CivicActionSheetAction<T>> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `bool useRootNavigator = true`
 - `double? dialogFrom = 600`
 

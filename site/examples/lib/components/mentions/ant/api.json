@@ -1,7 +1,7 @@
 {
   "widget": "AntMentions",
-  "parameters": {
-    "triggers": "The signs, and what each offers.",
-    "child": "Holds the field."
-  }
+  "parameters": [
+    "triggers",
+    "child"
+  ]
 }

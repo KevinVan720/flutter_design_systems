@@ -1,11 +1,11 @@
 {
   "widget": "CivicTooltip",
-  "parameters": {
-    "message": "What the tip says.",
-    "child": "What the tip belongs to.",
-    "side": "Which side of it the tip opens on.",
-    "triggerMode": "What opens the tip on a touch screen.",
-    "excludeFromSemantics": "Leaves the tip out for a screen reader, where the control already says it."
-  },
+  "parameters": [
+    "message",
+    "child",
+    "side",
+    "triggerMode",
+    "excludeFromSemantics"
+  ],
   "keyboardNote": "The tip opens on hover, on a long press and while the button has the keyboard focus; the button’s own label says what it does."
 }

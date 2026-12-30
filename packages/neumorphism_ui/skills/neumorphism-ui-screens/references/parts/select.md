@@ -16,10 +16,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `required List<NeumorphicMenuItem<T>> options`: Paper sizes in menu order.
-- `T? value`: Currently committed paper size.
-- `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<NeumorphicMenuItem<T>> options`: The options, in order.
+- `T? value`: The chosen value; null shows `hintText`.
+- `ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.

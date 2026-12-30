@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `ApplianceSideNavigation(…)`
 
-- `required List<ApplianceDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onSelected`: Receives the index of the chosen destination.
+- `required List<ApplianceDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onSelected`: Called with the index of the destination the user pressed.
 - `Widget? header`: A widget at the top, as a logo.
 - `Widget? footer`: A widget at the bottom.
 - `String? legend`: A small heading in capitals above the destinations.

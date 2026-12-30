@@ -1,9 +1,9 @@
 {
   "widget": "ComicAvatarGroup",
-  "parameters": {
-    "members": "People in reading order.",
-    "max": "Maximum visible avatars before the remaining count.",
-    "size": "Preferred frame size. Custom marks and the avatar theme may enlarge it.",
-    "semanticLabel": "Overrides the joined names or initials."
-  }
+  "parameters": [
+    "members",
+    "max",
+    "size",
+    "semanticLabel"
+  ]
 }

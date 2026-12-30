@@ -13,18 +13,18 @@ A disclosure hides a detail under a line that opens it.
 
 `ExpressiveDisclosure(…)`
 
-- `required Widget title`: The header's main line.
-- `required Widget child`: What opens beneath the header.
-- `Widget? overline`: The header's overline.
-- `Widget? subtitle`: The header's supporting text.
-- `Widget? leading`: The header's leading content.
-- `bool? expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `bool initiallyExpanded = false`: Whether it starts open, uncontrolled.
-- `ValueChanged<bool>? onExpansionChanged`: Told the next open state on a tap.
-- `bool enabled = true`: Whether the header takes input.
-- `EdgeInsetsGeometry? contentPadding`: Overrides the space around the row’s contents.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the header takes focus when first built.
+- `required Widget title`: The title.
+- `required Widget child`: What it shows when it is open.
+- `Widget? overline`: A small text above the title.
+- `Widget? subtitle`: A text below the title.
+- `Widget? leading`: Something before the title, such as an icon.
+- `bool? expanded`: Whether it is open, when you keep that yourself.
+- `bool initiallyExpanded = false`: Whether it is open at first, when it keeps that itself.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new value when the user opens or closes it.
+- `bool enabled = true`: Whether it can be opened and closed.
+- `EdgeInsetsGeometry? contentPadding`: The space around `child`; that of a row when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Object? value`: What identifies it in an `ExpressiveAccordion`, which then keeps whether it is open.
 - `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 

@@ -1,7 +1,7 @@
 {
   "widget": "NeumorphicDescriptionList",
-  "parameters": {
-    "items": "The terms and their details, in order.",
-    "semanticLabel": "What a screen reader calls the whole."
-  }
+  "parameters": [
+    "items",
+    "semanticLabel"
+  ]
 }

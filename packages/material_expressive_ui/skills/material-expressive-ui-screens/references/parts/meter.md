@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `ExpressiveMeter(…)`
 
-- `required Widget label`: Names the measured quantity.
-- `required double value`: Current number of occupants.
-- `required double limit`: The maximum value.
-- `Widget? note`: Adds explanatory text below the meter.
-- `String Function(double)? format`: Writes an amount in words.
+- `required Widget label`: What it measures.
+- `required double value`: The value.
+- `required double limit`: The highest value.
+- `Widget? note`: A text below the bar; null for none.
+- `String Function(double)? format`: Writes a value, such as with a unit; as a whole number when null.
 - `bool wavy = false`: Whether the bar is a wave.
 
 `ExpressiveMeter.parts(…)`: A bar with several `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? valueLabel`, `String? semanticLabel`. Without `value`, `limit`, `wavy`.

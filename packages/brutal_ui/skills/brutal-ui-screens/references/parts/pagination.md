@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `BrutalPagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pageCount`: Total number of result pages.
-- `required ValueChanged<int>? onPageChanged`: Receives the requested page.
+- `required int page`: The current page, counted from 1.
+- `required int pageCount`: The number of pages.
+- `required ValueChanged<int>? onPageChanged`: Called with the chosen page; null disables the buttons.
 - `String? semanticLabel`: The name for a screen reader; null uses `BrutalLocalizations.paginationLabel`.
 
 ## Browse result pages

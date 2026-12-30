@@ -1,11 +1,11 @@
 {
   "widget": "showOneSideSheet",
-  "parameters": {
-    "context": "A context inside the app, below its navigator.",
-    "builder": "Builds the content of the sheet.",
-    "title": "The heading. What the sheet holds lines up with it.",
-    "edge": "The side the sheet slides in from. By default the left, or the right in a right-to-left language.",
-    "width": "The width of the sheet.",
-    "actions": "Buttons at the bottom of the sheet."
-  }
+  "parameters": [
+    "context",
+    "builder",
+    "title",
+    "edge",
+    "width",
+    "actions"
+  ]
 }

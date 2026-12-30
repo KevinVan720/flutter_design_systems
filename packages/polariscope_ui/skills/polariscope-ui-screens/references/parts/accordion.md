@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `PolariscopeAccordion<T>(…)`
 
-- `required List<Widget> children`: The disclosures, each given a `PolariscopeDisclosure.value`.
-- `Set<T>? expanded`: The values open, for a caller that keeps them; null: it keeps its own.
-- `Set<T> initiallyExpanded = const {}`: The values open at first, when it keeps its own.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values open after a press.
+- `required List<Widget> children`: The rows, each with its own `PolariscopeDisclosure.value`.
+- `Set<T>? expanded`: The values of the open rows; when null, it keeps them itself.
+- `Set<T> initiallyExpanded = const {}`: The values of the rows that are open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open rows, after one was opened or closed.
 - `bool multiple = false`: Whether more than one can be open.
-- `bool collapsible = true`: Whether the last open one can close.
+- `bool collapsible = true`: Whether the last open row can be closed.
 
 Used with it: [`PolariscopeDisclosure`](disclosure.md).
 

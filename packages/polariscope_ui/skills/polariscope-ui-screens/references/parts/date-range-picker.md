@@ -13,17 +13,17 @@ A date range picker takes a first and a last day.
 
 `PolariscopeDateRangePicker(…)`
 
-- `required PolariscopeDateRange? value`: The chosen span.
-- `required ValueChanged<PolariscopeDateRange>? onChanged`: Called with the span chosen; null disables it.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? label`: The words over it.
-- `String? hintText`: Shown while no span is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it.
-- `DateTime? currentDate`: Today; the clock's day when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `FocusNode? focusNode`: Its focus.
+- `required PolariscopeDateRange? value`: The chosen range.
+- `required ValueChanged<PolariscopeDateRange>? onChanged`: Called with the chosen range; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 
@@ -37,7 +37,6 @@ A date range picker takes a first and a last day.
 Choose the first and last days of a stay. Try another pair to replace the original booking.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -85,7 +84,6 @@ class _BookDatesState extends State<BookDates> {
 A report asks for the same few periods again and again. Press Last 7 days: both days are chosen at once. Choose other days by hand, and no name is marked. In a narrow window the names stand in a row over the days.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class NamedRanges extends StatefulWidget {

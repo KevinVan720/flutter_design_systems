@@ -14,12 +14,12 @@ An avatar group shows several people in little room.
 `Fluent2AvatarGroup(…)`
 
 - `required List<Fluent2AvatarPerson> people`: The people, in order.
-- `int max = 4`: Limits the number of visible avatars before the overflow count.
-- `double size = 32`: Each avatar's side, in pixels.
-- `Fluent2AvatarGroupLayout layout = Fluent2AvatarGroupLayout.stack`: Stacked or spread.
-- `VoidCallback? onPressed`: Handles activation when the component is interactive.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `int max = 4`: The most avatars to show.
+- `double size = 32`: The size of each avatar.
+- `Fluent2AvatarGroupLayout layout = Fluent2AvatarGroupLayout.stack`: Whether the avatars overlap.
+- `VoidCallback? onPressed`: Called when pressed, to list everyone for example; without it the group is only a picture.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -1,7 +1,7 @@
 {
   "widget": "OneCard",
-  "parameters": {
-    "child": "The content of the card.",
-    "onTap": "Called when the card is tapped. Without it the card is not a button."
-  }
+  "parameters": [
+    "child",
+    "onTap"
+  ]
 }

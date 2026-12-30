@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `showPolariscopeCommandPalette(context, …)` gives `Future<void>`: Opens a `PolariscopeCommandPalette` with `commands` over the page.
 
-- `BuildContext context`: A context under the app's navigator.
-- `required List<PolariscopeCommand> commands`: The commands: each a `PolariscopeCommand` with a label and `onPressed`, an optional group, keywords and shortcut.
-- `String? hintText`: The field's hint.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<PolariscopeCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
 
 ## Its pieces
 

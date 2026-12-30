@@ -13,10 +13,10 @@ A password field hides what is typed into it, and shows it when asked.
 
 `RetroDesktopPasswordField(…)`
 
-- `TextEditingController? controller`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -25,7 +25,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `bool enabled = true`: Whether it can be used.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
 - `bool newPassword = false`: Whether it is for a new password: autofill then offers one, and not a saved one.
 

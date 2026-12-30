@@ -14,11 +14,11 @@ A number field takes a number, typed or changed in steps.
 
 `PixelNumberField(…)`
 
-- `required double? value`: The number; null when empty.
-- `required ValueChanged<double?>? onChanged`: Called with the new number, or null when cleared; null turns the field off.
-- `double? min`: The least it may be.
-- `double? max`: The most it may be.
-- `double step = 1`: What the minus and plus keys move it by.
+- `required double? value`: The number; null for none.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, or with null when the field is cleared; null disables it.
+- `double? min`: The lowest number; no limit when null.
+- `double? max`: The highest number; no limit when null.
+- `double step = 1`: How much a button or an arrow key changes the number.
 - `double? pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
 - `int? fractionDigits`: How many decimals a typed number keeps; as many as `step` has when null.
 - `TextEditingController? controller`: The controller of the text; null creates one.
@@ -28,7 +28,7 @@ A number field takes a number, typed or changed in steps.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: Its name, for a screen reader, when there is no labelText.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `String Function(double)? semanticFormatterCallback`: Writes the number for a screen reader, such as "3 copies"; null reads only the number.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).

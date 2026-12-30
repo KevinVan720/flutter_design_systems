@@ -14,14 +14,14 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `NeumorphicMedia(…)`
 
-- `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage. child takes precedence when both are given.
-- `Widget? child`: Custom picture content, using the same frame as a photo.
-- `Widget? glyph`: The piece's sign, drawn in place of a photograph.
-- `double aspect = 4 / 3`: The width divided by the height of the media or placeholder.
-- `String? semanticLabel`: The text identifying this item or control.
-- `BoxFit fit = BoxFit.cover`: How the image is fitted into its allotted area.
-- `AlignmentGeometry alignment = Alignment.center`: Which part of the image remains visible when cropped.
-- `double? width`: Sets the width of the media frame.
+- `ImageProvider<Object>? image`: The picture, such as an `AssetImage` or a `NetworkImage`.
+- `Widget? child`: A picture of your own, such as an `Image`.
+- `Widget? glyph`: An icon in place of a picture.
+- `double aspect = 4 / 3`: The width divided by the height.
+- `String? semanticLabel`: What the picture shows, for a screen reader.
+- `BoxFit fit = BoxFit.cover`: How the picture fills the frame.
+- `AlignmentGeometry alignment = Alignment.center`: What stays in view when the picture is cropped.
+- `double? width`: The width, for a small picture in a row; null takes the width it is given.
 
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicSlider`](slider.md).
 

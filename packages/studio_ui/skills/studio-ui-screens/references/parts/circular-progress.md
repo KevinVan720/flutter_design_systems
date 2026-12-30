@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `StudioSpinner(…)`
 
-- `double size = 32`: Sets the spinner size.
-- `String? semanticLabel`: Names the operation while it is running.
+- `double size = 32`: The diameter.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`StudioButton`](button.md).
 

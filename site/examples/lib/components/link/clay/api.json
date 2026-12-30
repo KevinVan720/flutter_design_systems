@@ -1,7 +1,7 @@
 {
   "widget": "ClayLink",
-  "parameters": {
-    "label": "The label text.",
-    "onPressed": "What it does; null disables it."
-  }
+  "parameters": [
+    "label",
+    "onPressed"
+  ]
 }

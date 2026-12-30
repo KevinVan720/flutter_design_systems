@@ -14,14 +14,14 @@ A section header names the part of the page below it.
 
 `LedgerHead(label, …)`
 
-- `Widget label`: The rubric, set in capitals.
-- `Widget? note`: Adds a short secondary note.
-- `VoidCallback? onTap`: Makes the note a link to where the section goes on.
-- `String? linkLabel`: The link's spoken name when the note alone says too little.
-- `Widget? footnote`: A footnote's mark after the label (1), its note under the page.
-- `Widget? trailing`: A control at the head's end in place of the note.
-- `bool faintRule = false`: Ruled in the hairline's colour rather than the colour.
-- `Key? linkKey`: Identifies the section header’s link.
+- `Widget label`: Its text; it is shown in capitals.
+- `Widget? note`: The text at its end; with `onTap` it is a link.
+- `VoidCallback? onTap`: Called when the `note` is pressed; null makes it only text.
+- `String? linkLabel`: The name of the link for a screen reader; null reads the `note`.
+- `Widget? footnote`: The mark of a footnote after the label.
+- `Widget? trailing`: A control at its end, in place of the `note`.
+- `bool faintRule = false`: Whether the line above it is light instead of dark.
+- `Key? linkKey`: The key of the link.
 
 `LedgerHead.hero(…)`: A centred heading, for the first one of a page.
 

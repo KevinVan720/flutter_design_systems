@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `CyberdeckTooltip(…)`
 
-- `String? message`: Tooltip copy.
+- `String? message`: The text.
 - `InlineSpan? richMessage`: The text with its own styles, in place of `message`.
-- `required Widget child`: Target widget.
+- `required Widget child`: What it explains.
 
 Used with it: [`CyberdeckButton`](button.md).
 

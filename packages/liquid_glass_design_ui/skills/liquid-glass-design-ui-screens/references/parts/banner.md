@@ -15,12 +15,12 @@ A banner is a message in the page that stays while it matters.
 `GlassBanner(…)`
 
 - `bool visible = true`: Whether it is there.
-- `Widget? icon`: A picture before the message, 22 points in the accent.
-- `required Widget message`: What it says, in 15 points.
-- `Widget? actionLabel`: The words of its one action, after the message in the accent; no action when null.
+- `Widget? icon`: A picture before the message, 22 points in the accent (17 with a Mac's sizes).
+- `required Widget message`: The message.
+- `Widget? actionLabel`: The label of the one action, after the message; no action when null.
 - `VoidCallback? onAction`: Called when its action is chosen.
 - `VoidCallback? onClose`: Called by its close button; it has none when null.
-- `EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(16, 4, 16, 8)`: The room round it: 16 points at the sides, as the page's words have.
+- `EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(16, 4, 16, 8)`: The space around it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).

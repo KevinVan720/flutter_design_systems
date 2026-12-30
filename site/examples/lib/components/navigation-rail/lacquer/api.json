@@ -1,8 +1,8 @@
 {
   "widget": "LacquerNavigationRail",
-  "parameters": {
-    "destinations": "The destinations.",
-    "selectedIndex": "The current place.",
-    "onDestinationSelected": "Called with the place chosen."
-  }
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected"
+  ]
 }

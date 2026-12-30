@@ -14,9 +14,9 @@ A button group joins a few buttons that act on the same thing.
 
 `HologramButtonGroup(…)`
 
-- `required List<HologramButtonGroupItem> items`: The keys: `HologramButtonGroupItem`s, each with a label, a glyph and a press.
-- `bool iconsOnly = false`: Whether the keys show their glyphs only; their labels go to a screen reader.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required List<HologramButtonGroupItem> items`: The buttons.
+- `bool iconsOnly = false`: Whether only the icons are shown.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

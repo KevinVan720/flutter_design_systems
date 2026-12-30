@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `MinimalSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud it is from start to end, each from 0 to 1.
+- `required Duration position`: How far it was heard.
+- `required Duration duration`: The whole length.
+- `ValueChanged<Duration>? onSeek`: Called with the place to play from; null for bars that can't be moved through.
 - `String? semanticLabel`: The name for a screen reader; null says that it is a voice message or a recording.
 
 `MinimalSoundBars.recording(…)`: The bars of a recording. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

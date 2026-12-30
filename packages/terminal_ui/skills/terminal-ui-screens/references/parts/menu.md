@@ -14,11 +14,11 @@ A menu is a list of commands or choices that opens from a button.
 
 `TermMenu(…)`
 
-- `required RawOverlayAnchorBuilder anchorBuilder`: Builds the open button.
-- `required List<TermMenuItem> items`: Commands shown inside the menu. `checked` marks the one in force.
+- `required RawOverlayAnchorBuilder anchorBuilder`: Builds the button that opens it; call the anchor's `toggle` when it is pressed.
+- `required List<TermMenuItem> items`: The entries.
 - `int cols = 28`: Its width, in cells.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
-- `String? semanticLabel`: Names the menu.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

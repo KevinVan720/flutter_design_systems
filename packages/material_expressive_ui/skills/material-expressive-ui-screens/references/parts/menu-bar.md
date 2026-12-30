@@ -13,7 +13,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `ExpressiveMenuBar(…)`
 
-- `required List<ExpressiveMenuBarEntry> menus`: Top-level menus and their ordered commands.
+- `required List<ExpressiveMenuBarEntry> menus`: The menus, from the start to the end.
 
 ## Its pieces
 

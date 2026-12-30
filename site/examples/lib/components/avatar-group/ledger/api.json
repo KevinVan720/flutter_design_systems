@@ -1,10 +1,10 @@
 {
   "widget": "LedgerAvatarStack",
-  "parameters": {
-    "names": "The people, in display order.",
-    "max": "The most discs shown before the count.",
-    "total": "Sets the total number of people, including those without a visible avatar.",
-    "size": "Each disc's width.",
-    "semanticLabel": "Names the group for a screen reader."
-  }
+  "parameters": [
+    "names",
+    "max",
+    "total",
+    "size",
+    "semanticLabel"
+  ]
 }

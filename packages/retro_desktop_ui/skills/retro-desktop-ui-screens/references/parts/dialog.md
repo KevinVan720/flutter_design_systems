@@ -14,11 +14,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `RetroDesktopDialog(…)`
 
-- `required Widget title`: Heading that identifies the dialog.
-- `Widget? message`: Explanatory text below the heading.
-- `List<Widget> content = const []`: Additional widgets below the message.
-- `List<Widget> actions = const []`: Controls at the foot of the window.
-- `RetroDesktopTone? tone`: Selects the alert illustration.
+- `required Widget title`: The title.
+- `Widget? message`: The text below the title.
+- `List<Widget> content = const []`: What is below the text, such as fields.
+- `List<Widget> actions = const []`: The buttons, the main one last.
+- `RetroDesktopTone? tone`: Which icon it has: information, a warning or an error.
 - `BoxConstraints constraints = const BoxConstraints(maxWidth: 520)`: Its least and greatest size; it is at most 520 wide unless you set it.
 
 ## Its pieces

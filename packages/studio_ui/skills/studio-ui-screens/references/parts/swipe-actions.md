@@ -14,8 +14,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 `StudioSwipeRow(…)`
 
 - `required Widget child`: The row.
-- `List<StudioSwipeAction> startActions = const []`: What a drag toward the end shows, at the start.
-- `List<StudioSwipeAction> endActions = const []`: What a drag toward the start shows, at the end.
+- `List<StudioSwipeAction> startActions = const []`: The actions that a swipe toward the end shows.
+- `List<StudioSwipeAction> endActions = const []`: The actions that a swipe toward the start shows.
 
 ## Its pieces
 

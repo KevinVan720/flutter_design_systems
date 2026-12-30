@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `ExpressiveCounter(value, …)`
 
-- `num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `num value`: The number.
+- `String Function(num)? format`: Writes the number, such as with a unit; in the user's language when null.
 - `int fractionDigits = 0`: The number of decimals.
 - `String? semanticsLabel`: What a screen reader reads; the number when null.
 

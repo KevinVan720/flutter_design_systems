@@ -2,48 +2,36 @@
 
 ### Added
 
-- `RawStatGroup` round `StudioStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- The skill `studio-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `RawStatGroup`: put it round `StudioStat`s that are beside each other, and their numbers have the same size.
+- The skill `studio-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawDataTableController`, `RawOtpController`, `RawTimeOfDay`,
+  `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- Pages scroll more smoothly in a browser, and the first visit to an app has shorter pauses, also at the first change of
+  page. This doesn't change how your app looks.
 
 ### Fixed
 
-- The arrows of a `StudioBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of `StudioBreadcrumb` are vertically centred on the text. They were 1 px too high.
-- The digits of a time and a date stand together: 8:30, not 8 : 30.
-- The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
-- The shadows of keys and pills, the shade in a recess and the light round a lamp cost a phone's browser less: the
-  engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
-  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
-- The lamp of the row the pointer or the keys are on burns in the lists of a `StudioCombobox` and a `StudioTagInput` as
-  in a `StudioSelect`'s. It was brighter.
-- The arrow of a `StudioCombobox` is lit while its list is open, as a `StudioSelect`'s is.
-- A `StudioTagInput` is as high as a `StudioTextField`, with a tag as without one: 44 under a finger, 36 under a
-  pointer. It was 8 px higher.
-- What is lit can be read on every kind of display. The text of a lit `StudioTag` on an LCD was green on its pale glass
-  in dark mode; it has the LCD's dark colour now. On the dark glass of a fluorescent, an LED or an OLED display it was
-  hard to read in light mode; it has the display's own light, and the red of a failure is dark mode's. The quieter text
-  on an LCD is darker.
-- A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` leaves the window's edge free,
-  4 px over and under it. It filled the window from edge to edge.
-- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
-  12 to 14.
-- The third line of a chart can be told from the glass of every display, an LCD's too.
+- The steps of a `StudioBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were 1 px too high.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- The lamp of the highlighted row in the lists of a `StudioCombobox` and a `StudioTagInput` was brighter than in that of
+  a `StudioSelect`. Now both are the same.
+- The arrow of a `StudioCombobox` is lit while its list is open, like that of a `StudioSelect`.
+- A `StudioTagInput` is as high as a `StudioTextField`, with a tag as without one: 44 on a touch screen, 36 with a
+  mouse. It was 8 px higher.
+- Lit text can be read on every kind of display. In dark mode the text of a lit `StudioTag` on an LCD was green on pale
+  green; now it is dark. In light mode lit text was hard to read on a fluorescent, an LED or an OLED display; now it has
+  the display's own bright colour. Secondary text on an LCD is darker.
+- A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` filled the field from edge to
+  edge, with a larger space after it. Now it has 4 px above, below and after it.
+- The third line of a chart was hard to see on some displays, such as an LCD. Now it can be seen on all of them.
 - A `StudioPaletteSwatch` shows a palette's second colour as the metal. It showed the last one, which is another in a
   palette of three or four colours.
-- In a browser the first change of page of a visit no longer stops while a program is compiled for what is drawn in a
-  rounded clip: every clip takes the same one now (`RawClipRRect` of ui_core 3.22.0).
-- In a browser the gradients of keys, wells and displays are compiled sooner when a visit begins (`RawGradient` of
-  ui_core 3.22.0). They look the same.
-- The thin light along the edge of a key, a panel or a card costs a browser less. It was a path, which the browser made
-  a picture of, again in every frame of a scroll. It looks the same, a little smoother round the corners.
 
 ## 5.8.1
 

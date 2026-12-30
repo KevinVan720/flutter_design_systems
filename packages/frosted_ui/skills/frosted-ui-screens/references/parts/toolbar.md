@@ -13,8 +13,8 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `FrostedButtonGroup(…)`
 
-- `required List<FrostedButtonGroupItem> items`: Bold, Italic and Underline glyph acts that stand on the tint while `selected` (`showLabel: false` keeps their names spoken), and Clear formatting.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `required List<FrostedButtonGroupItem> items`: The buttons.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Its pieces
 

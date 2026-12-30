@@ -14,11 +14,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `ExpressiveDialog(…)`
 
-- `Widget? title`: Heading that names the decision.
-- `Widget? text`: Plain body text, as an alternative to the content widget.
-- `Widget? content`: Supplies a body widget in place of plain text.
-- `Widget? icon`: Adds an icon to the component.
-- `List<ExpressiveDialogAction> actions = const <ExpressiveDialogAction>[]`: ExpressiveDialogAction entries with labels and results.
+- `Widget? title`: The title.
+- `Widget? text`: The text below the title.
+- `Widget? content`: Other content in place of `text`.
+- `Widget? icon`: An icon above the title.
+- `List<ExpressiveDialogAction> actions = const <ExpressiveDialogAction>[]`: The buttons, with the one that confirms last.
 
 Used with it: [`ExpressiveDialogAction`](over-the-page.md), [`ExpressiveFilledButton`](button.md).
 

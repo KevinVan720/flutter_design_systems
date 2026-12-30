@@ -1,14 +1,14 @@
 {
   "widget": "AntRadioGroup.buttons",
-  "parameters": {
-    "options": "The choices, in order.",
-    "groupValue": "The one chosen.",
-    "labelOf": "Each choice's words.",
-    "onChanged": "Called with the choice made; null turns the group off.",
-    "isEnabled": "Whether a choice can be made; all can when null.",
-    "solid": "Whether the chosen button is blue as a whole.",
-    "size": "How large the buttons are; their form's size when null, and the middle one outside one.",
-    "semanticLabel": "What a screen reader calls it; `labelText` when null."
-  },
+  "parameters": [
+    "options",
+    "groupValue",
+    "labelOf",
+    "onChanged",
+    "isEnabled",
+    "solid",
+    "size",
+    "semanticLabel"
+  ],
   "keyboardNote": "One of them is on. Where several can be on, use `AntCheckableTag`s."
 }

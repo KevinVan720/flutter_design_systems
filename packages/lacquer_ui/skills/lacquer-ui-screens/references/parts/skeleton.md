@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `LacquerSkeleton(…)`
 
-- `double? width`: Its width; null: as wide as it may.
-- `double height = 16`: Its height.
+- `double? width`: The width; null fills the space, or is 160 in a `Row`.
+- `double height = 16`: The height.
 
 Used with it: [`LacquerButton`](button.md).
 

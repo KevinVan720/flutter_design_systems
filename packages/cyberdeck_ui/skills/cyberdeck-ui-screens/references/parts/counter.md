@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `CyberdeckCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, for example with a currency; null writes it as Dart does.
 - `Duration stagger = Duration.zero`: How long each digit waits after the one before it; zero changes all at once.
 - `TextStyle? textStyle`: The style of the digits, over the `DefaultTextStyle`.
 

@@ -15,20 +15,20 @@ A number field takes a number, typed or changed in steps.
 `GlassNumberField(…)`
 
 - `required double? value`: The number shown; null while the field is empty.
-- `required ValueChanged<double?>? onChanged`: Called with the number as it is taken: on Enter, when the field is left, or on a step; null when it is emptied.
-- `Widget? label`: What the number is, in front of it.
-- `double? width`: How wide the field is, without the stepper; as wide as its widest number when null.
+- `required ValueChanged<double?>? onChanged`: Called with the number as it is taken (Enter, the field left, a step), or null when the field is emptied.
+- `Widget? label`: What the number is, in front of it, as "Guests".
+- `double? width`: How wide the field is, without the stepper.
 - `double? min`: The least number; null for none.
 - `double? max`: The greatest number; null for none.
-- `double step = 1`: How far a step goes; one by default.
+- `double step = 1`: How far a step goes: to the next multiple of it, counted from `min` or 0.
 - `double? pageStep`: How far Page Up and Page Down go; ten steps when null.
-- `int? fractionDigits`: The decimals a typed number keeps.
+- `int? fractionDigits`: The decimals a typed number keeps; as many as `step` and `min` have when null.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? hintText`: Shown while it is empty, in a faint grey.
 - `GlassTextFieldStyle? fieldStyle`: The field's look: with a Mac's sizes a white box with a line (`GlassTextFieldStyle.bordered`), elsewhere a grey capsule (`GlassTextFieldStyle.filled`), when null.
-- `String? semanticLabel`: What a screen reader calls it; the label's words when null.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the numbers a step goes to ("3 guests"); the number when null.
 - `String? errorText`: What is wrong with the number, in words under it, or null.
 - `Brightness? brightness`: Light or dark; null follows the platform.

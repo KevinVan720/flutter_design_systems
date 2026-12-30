@@ -12,7 +12,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `StudioPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
+- `required Future<void> Function() onRefresh`: Refreshes the list.
 - `required Widget child`: The scrolling list.
 
 Used with it: [`StudioButton`](button.md), [`StudioListTile`](list-row.md).

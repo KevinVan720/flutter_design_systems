@@ -14,15 +14,15 @@ A button runs an action on the current screen.
 
 `MinimalButton(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `MinimalButtonVariant variant = MinimalButtonVariant.primary`: Primary, secondary, ghost or destructive.
-- `MinimalButtonSize size = MinimalButtonSize.medium`: Selects the small, medium or large size.
-- `Widget? icon`: Adds an icon to the component.
-- `bool expand = false`: Allows the control to fill the available width.
-- `bool busy = false`: Suppresses activation while the action is in progress.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
+- `required Widget child`: The label, usually a `Text`.
+- `VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `MinimalButtonVariant variant = MinimalButtonVariant.primary`: What the button is for.
+- `MinimalButtonSize size = MinimalButtonSize.medium`: Its height.
+- `Widget? icon`: An icon before the label.
+- `bool expand = false`: Whether it fills the width, up to `MinimalLayout.controlMax` on a window wider than a phone.
+- `bool busy = false`: Whether its action is running: it shows a spinner and can't be pressed.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

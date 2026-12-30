@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `RetroDesktopStat(…)`
 
-- `required String label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `required String value`: The figure as it is read ("$12,400").
-- `List<RawStatValuePart>? valueParts`: The figure as runs of digits and units, so the units are set smaller ("15", "h", " 45", "m").
-- `String? delta`: How much it moved, without a sign ("12%").
+- `required String label`: What the number is.
+- `required String value`: The number as text, such as "7h 45m".
+- `List<RawStatValuePart>? valueParts`: The number in pieces, to make a unit smaller; null writes `value`.
+- `String? delta`: How much it changed, such as "12%".
 - `bool deltaUp = true`: Whether it went up.
-- `bool? deltaGood`: Whether the move is good; null, a rise is good. True for a fall where lower is better.
-- `String? detail`: What it is measured against ("vs last month").
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `bool? deltaGood`: Whether the change is a good one; null takes `deltaUp`.
+- `String? detail`: What the change is compared with, such as "vs last month".
+- `String? footnote`: A small text at the bottom, such as "Updated 5 min ago".
+- `List<double>? history`: Earlier values, the oldest first, for a small line chart.
 - `String? historySummary`: What `history` shows, such as "rising for 6 weeks", for a screen reader.
 
 ## Read the week's figures

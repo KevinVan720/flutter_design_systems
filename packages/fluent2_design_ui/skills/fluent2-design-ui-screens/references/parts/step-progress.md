@@ -14,9 +14,9 @@ Step progress shows the steps of a task and which one people are at.
 
 `Fluent2StepProgress(…)`
 
-- `required int count`: Total number of steps.
-- `required int currentStep`: Zero-based index of the current step.
-- `required String name`: Accessible name for the sequence.
+- `required int count`: The number of steps.
+- `required int currentStep`: The index of the current step.
+- `required String name`: The name of the current step.
 - `Widget? phase`: A short text beside the name, such as "Optional".
 
 Used with it: [`Fluent2Button`](button.md).

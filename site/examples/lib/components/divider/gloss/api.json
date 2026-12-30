@@ -1,7 +1,7 @@
 {
   "widget": "GlossDivider",
-  "parameters": {
-    "indent": "Space before the line.",
-    "endIndent": "Space after the line."
-  }
+  "parameters": [
+    "indent",
+    "endIndent"
+  ]
 }

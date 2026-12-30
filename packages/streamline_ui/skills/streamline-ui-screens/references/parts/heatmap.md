@@ -13,16 +13,16 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `StreamlineHeatmap(…)`
 
-- `required List<List<double?>> values`: The values, by row, then column; null where one is missing.
-- `required List<String> rowLabels`: The rows' names.
-- `required List<String> columnLabels`: The columns' names; where they stand too close, every other is printed, or every third.
-- `required String semanticLabel`: What a screen reader calls the chart.
-- `double? min`: The value of the palest glass; the least of `values` when null.
-- `double? max`: The value of the strongest glass; the greatest of `values` when null.
+- `required List<List<double?>> values`: The values, by row and then by column; null where one is missing.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? min`: The value of the faintest step; null uses the least of `values`.
+- `double? max`: The value of the strongest step; null uses the largest of `values`.
 - `String Function(double)? formatValue`: Writes a value.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `ValueChanged<StreamlineHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null.
-- `String? emptyLabel`: The words on a card with no values; the reader's words for "No results" when null.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<StreamlineHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or with null when none is picked any more.
+- `String? emptyLabel`: The text in a heatmap without values; null says "No results" in the user's language.
 
 ## Read a week of activity
 

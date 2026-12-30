@@ -8,12 +8,12 @@ A file upload takes a file from someone’s device.
 
 `RetroDesktopFileUpload(…)`
 
-- `required String semanticLabel`: Identifies the attachment field.
+- `required String semanticLabel`: The name for a screen reader, such as what the files are for.
 - `String? hint`: The text below the title, such as which files can be used.
-- `VoidCallback? onChoose`: Opens the browser’s file chooser.
+- `VoidCallback? onChoose`: Called when the button is pressed; null shows no button.
 - `bool active = false`: Whether a file is held over it.
-- `List<String> files = const []`: Files already selected.
-- `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemove`: Called with the place in `files` of the one to remove; null shows no buttons for it.
 - `String? errorText`: The error text under it.
 
 Used with it: [`RetroDesktopSurface`](page.md).

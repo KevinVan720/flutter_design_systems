@@ -1,22 +1,22 @@
 {
   "widget": "LacquerCombobox",
-  "parameters": {
-    "options": "The options, filtered by the text typed.",
-    "search": "Finds the options for a query itself (a server's search), in place of filtering `options`.",
-    "value": "The option taken.",
-    "onSelected": "Called with the option taken.",
-    "displayStringForOption": "An option's label; null: its `toString`.",
-    "isOptionEnabled": "Whether an option can be taken; null: all can.",
-    "requireSelection": "Whether the field must hold an option's text when it loses the focus.",
-    "debounceDuration": "How long the typing rests before `search` runs; null runs it at once.",
-    "controller": "Its text, when the caller reads or sets them.",
-    "focusNode": "Supplies a focus node owned and disposed by the caller.",
-    "labelText": "What it asks for, over it.",
-    "hintText": "Text shown while it is empty.",
-    "helperText": "Help under it.",
-    "errorText": "What is wrong, under it.",
-    "enabled": "Whether it takes input.",
-    "semanticLabel": "Its name to a screen reader; null: `labelText`.",
-    "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
-  }
+  "parameters": [
+    "options",
+    "search",
+    "value",
+    "onSelected",
+    "displayStringForOption",
+    "isOptionEnabled",
+    "requireSelection",
+    "debounceDuration",
+    "controller",
+    "focusNode",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "enabled",
+    "semanticLabel",
+    "style"
+  ]
 }

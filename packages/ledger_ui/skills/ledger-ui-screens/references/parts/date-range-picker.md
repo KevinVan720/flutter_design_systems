@@ -13,13 +13,13 @@ A date range picker takes a first and a last day.
 
 `LedgerDateRangePicker(…)`
 
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
-- `required ValueChanged<LedgerDateRange>? onChanged`: Receives the chosen interval.
-- `LedgerDateRange? value`: Selected arrival and departure dates.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<LedgerDateRange>? onChanged`: Called with the range as each of its days is chosen; null disables it.
+- `LedgerDateRange? value`: The range; its end is null while only its first day is chosen.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `int months = 1`: How many months are shown.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
 - `String unit = 'nights'`: The word after the number of nights, such as "nights"; it isn't translated.
 - `String Function(int)? spanLabel`: Writes the number of nights in the range, in place of `unit`.
 - `String? errorText`: The error text under it.
@@ -42,7 +42,7 @@ A date range picker takes a first and a last day.
 - `String unit = 'nights'`: As `LedgerDateRangePicker.unit`.
 - `String Function(int)? spanLabel`: As `LedgerDateRangePicker.spanLabel`.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Book a date range
 

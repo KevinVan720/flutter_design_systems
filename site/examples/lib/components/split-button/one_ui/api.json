@@ -1,10 +1,10 @@
 {
   "widget": "OneSplitButton",
-  "parameters": {
-    "label": "The text of the main button.",
-    "onPressed": "Called when the main button is pressed. Null disables it.",
-    "actions": "The other actions, shown in the menu.",
-    "icon": "An icon before the text.",
-    "menuLabel": "The name of the menu button, for a screen reader."
-  }
+  "parameters": [
+    "label",
+    "onPressed",
+    "actions",
+    "icon",
+    "menuLabel"
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "widget": "RetroDesktopMenuAnchor",
-  "parameters": {
-    "items": "Typed values and visible names. `selected` marks the one in force.",
-    "builder": "Builds the trigger around the supplied open callback.",
-    "onSelected": "Receives the chosen sort order."
-  }
+  "parameters": [
+    "items",
+    "builder",
+    "onSelected"
+  ]
 }

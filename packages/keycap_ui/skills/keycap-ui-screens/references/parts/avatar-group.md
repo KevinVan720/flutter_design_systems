@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `KeycapAvatarGroup(…)`
 
-- `required List<String> names`: The people.
-- `int max = 4`: The most tiles shown before the count.
-- `double size = 32`: A tile's side.
+- `required List<String> names`: The names of the people, in order.
+- `int max = 4`: How many avatars show at most.
+- `double size = 32`: The width and height of an avatar.
 - `double? maxTextScale = 2`: The most the avatars grow with the user's text size, as a multiple; null has no limit.
 
 Used with it: [`KeycapButton`](button.md).

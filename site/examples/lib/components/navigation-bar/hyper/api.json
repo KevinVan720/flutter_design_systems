@@ -1,10 +1,10 @@
 {
   "widget": "HyperNavigationBar",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page.",
-    "style": "The feel for this bar: `corners: 0` makes it square, `lift` is how strong its shadow is, and `glass` what shows through it. `backgroundColor` for the selected state is the colour of the pill."
-  },
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "style"
+  ],
   "keyboardNote": "The bar is glass over a page with a picture and frosted over a plain one. A pill lies under the chosen item: it glides along when you choose another, and a finger can carry it."
 }

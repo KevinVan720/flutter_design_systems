@@ -13,19 +13,19 @@ A password field hides what is typed into it, and shows it when asked.
 
 `PolariscopePasswordField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? label`: Its name, above it.
-- `String? hintText`: What shows while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, under it; puts it in error.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it; null when there is no error.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it appears.
-- `bool hideOnBlur = true`: Whether a shown password hides when focus leaves the field.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill may put in it (`AutofillHints.newPassword` for a new one).
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool hideOnBlur = true`: Whether the password is hidden again when the field loses the focus.
+- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager can fill in.
 
 ## Check your typing
 

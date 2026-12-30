@@ -13,12 +13,12 @@ A disclosure hides a detail under a line that opens it.
 
 `LacquerDisclosure(…)`
 
-- `required Widget title`: Its heading.
-- `required Widget child`: What it holds.
-- `Widget? subtitle`: A line under the heading.
+- `required Widget title`: The title.
+- `required Widget child`: What it shows when it is open.
+- `Widget? subtitle`: A second line below the title.
 - `bool? expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
-- `bool initiallyExpanded = false`: Whether it starts open when it keeps its own.
-- `ValueChanged<bool>? onExpansionChanged`: It opened (true) or closed.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `ValueChanged<bool>? onExpansionChanged`: Called with true when it opens, and with false when it closes.
 - `Object? value`: The value that a `LacquerAccordion` knows it by; without one, it keeps for itself whether it is open.
 - `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6; null uses that of the `LacquerAccordion`.
 

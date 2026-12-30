@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `OneMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `Color Function(RawMention)? colorOf`: The colour of a mention’s words.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, and what is offered after each.
+- `Color Function(RawMention)? colorOf`: The colour of a mention's text; null takes the accent colour.
+- `required Widget child`: What has the text field in it.
 
 Used with it: [`OneTextField`](form-field.md).
 

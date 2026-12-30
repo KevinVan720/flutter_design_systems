@@ -14,15 +14,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `NothingScaffold(…)`
 
-- `required List<NothingDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
-- `required Widget body`: The content of the chosen page.
-- `Widget? action`: The round button beside the bar of a phone, for the main action of a page. A wide window does not show it.
-- `Widget? header`: The app's name, above the rail or the sidebar.
-- `Widget? footer`: What stands at the foot of the sidebar, for example who is signed in.
-- `bool showNavigation = true`: Whether the bar of a phone shows. It slides out of the window when this turns false.
-- `RawNavigationModeForWidth modeForWidth = modeFor`: Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.
+- `required List<NothingDestination> destinations`: The destinations in their order.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required Widget body`: The open page.
+- `Widget? action`: The button beside the bar of a phone.
+- `Widget? header`: What is above the destinations in the sidebar, such as the app's name.
+- `Widget? footer`: What is at the bottom of the sidebar, such as the account.
+- `bool showNavigation = true`: Whether the bar of a phone is shown.
+- `RawNavigationModeForWidth modeForWidth = modeFor`: Decides which navigation is shown at a width.
 
 `NothingScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `NothingBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

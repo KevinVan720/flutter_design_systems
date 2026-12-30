@@ -15,12 +15,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 `TermMessageBubble(…)`
 
 - `required String text`: The message.
-- `bool outgoing = false`: Whether it is yours: at the end of the line, in your colour.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.
-- `String? sender`: The sender's name, over the first incoming message of a run.
-- `DateTime? time`: When it was sent, under the last of a run.
-- `RawChatStatus? status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
-- `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
+- `bool outgoing = false`: Whether it was sent by the user: it is at the end, on the accent colour.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Where it is in a group of messages from one sender.
+- `String? sender`: Who sent it; it isn't shown on a message of the user.
+- `DateTime? time`: When it was sent.
+- `RawChatStatus? status`: What became of a message of the user, such as delivered or failed.
+- `VoidCallback? onRetry`: Called when "Try again" is pressed on a message that failed; null shows no button.
 - `bool? alwaysUse24HourFormat`: Whether the time is shown with 24 hours; null follows the device.
 
 Used with it: [`TermButton`](button.md), [`TermIconButton`](icon-button.md).

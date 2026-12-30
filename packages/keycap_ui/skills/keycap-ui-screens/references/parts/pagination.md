@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `KeycapPagination(…)`
 
-- `required int page`: The current page, from 1.
+- `required int page`: The current page; the first one is 1.
 - `required int pageCount`: How many pages.
-- `required ValueChanged<int>? onPageChanged`: Called with the page to go to; null turns it off.
+- `required ValueChanged<int>? onPageChanged`: Called with the page to show; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Browse result pages

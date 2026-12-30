@@ -15,7 +15,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 `GlassChatBubble(…)`
 
 - `required RawChatSide side`: Who sent it: someone else, or the app's user.
-- `required String text`: Its words, shown in 15 points unless there is a `child`, and what a screen reader says of it.
+- `required String text`: The text, which a screen reader reads; `child` can show something else in its place.
 - `Widget? child`: What the bubble holds instead of `text`, such as a photograph's description with a picture.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it sits in a run of one sender's messages.
 - `String? sender`: Who sent a message that came in, for a screen reader.

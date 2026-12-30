@@ -14,10 +14,10 @@ A wheel picker turns through a list of values, one step at a time.
 
 `FrostedWheelPicker<T>(…)`
 
-- `required List<FrostedSelectOption<T>> options`: Days available in order.
-- `required T value`: Currently selected day.
-- `required String semanticLabel`: Names the wheel.
-- `ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<FrostedSelectOption<T>> options`: The options.
+- `required T value`: The selected value.
+- `required String semanticLabel`: Its name for a screen reader.
+- `ValueChanged<T>? onChanged`: Called with the value at which the wheel stops; null disables it.
 - `bool looping = false`: Whether the first option follows the last.
 - `double? width`: Its width; null uses the whole width.
 

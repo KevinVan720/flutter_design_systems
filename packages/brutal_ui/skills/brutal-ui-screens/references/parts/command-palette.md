@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 
 `BrutalCommandPalette(…)`
 
-- `required List<BrutalCommand> commands`: Searchable action names and callbacks.
+- `required List<BrutalCommand> commands`: The commands.
 - `ValueChanged<BrutalCommand>? onSelected`: Called with the chosen command; null calls its `onPressed`.
-- `String? hintText`: Prompt in the search field.
+- `String? hintText`: The text in the empty field; null uses "Search" in the user's language.
 - `String? emptyText`: The text when nothing matches; null uses "No results" in the user's language.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

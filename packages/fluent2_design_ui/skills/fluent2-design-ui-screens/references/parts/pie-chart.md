@@ -13,10 +13,10 @@ A pie or donut chart shows how a whole is divided.
 
 `Fluent2PieChart(…)`
 
-- `required List<Fluent2PieSlice> slices`: Names each category and its share of the total.
-- `String? semanticLabel`: Names the budget and plan.
-- `double size = 160`: Sets the diameter of the chart.
-- `double thickness = 24`: Sets the ring thickness.
+- `required List<Fluent2PieSlice> slices`: The slices.
+- `String? semanticLabel`: What the chart shows, for a screen reader.
+- `double size = 160`: The width and height of the ring.
+- `double thickness = 24`: The thickness of the ring.
 - `Widget? center`: Shown in the middle while no slice is picked.
 - `Color? background`: Has no effect: what the chart is on shows through the gaps between the slices.
 - `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.

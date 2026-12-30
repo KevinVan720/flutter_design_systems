@@ -14,10 +14,10 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `WeCard(…)`
 
-- `required Widget child`: What stands on it.
-- `VoidCallback? onTap`: Called on a press on the card; null for one that is not pressed.
-- `bool? inset`: Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width.
-- `String? semanticLabel`: What a screen reader says in place of what is on it.
+- `required Widget child`: The content.
+- `VoidCallback? onTap`: Called when the card is pressed; null for one that can't be.
+- `bool? inset`: Whether it has space around it and round corners.
+- `String? semanticLabel`: The name for a screen reader, instead of the content.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 

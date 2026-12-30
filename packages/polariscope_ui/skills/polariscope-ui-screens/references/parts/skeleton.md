@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `PolariscopeSkeleton(…)`
 
-- `double? width`: The bar's width; null fills the row.
-- `double height = 12`: The bar's height; `PolariscopeSkeleton.circle` gives a disc.
-- `String? semanticLabel`: What is loading, for a screen reader.
+- `double? width`: The width; null fills the space, or is 160 in a `Row`.
+- `double height = 12`: The height.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 `PolariscopeSkeleton.circle(…)`: A round placeholder, `height` across, such as for an avatar. Without `width`.
 

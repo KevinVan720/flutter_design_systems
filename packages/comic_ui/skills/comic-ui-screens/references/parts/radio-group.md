@@ -14,10 +14,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `ComicRadioGroup<T>(…)`
 
-- `required String labelText`: Names the choice the group represents.
-- `required List<ComicRadio<T>> options`: Pickup and Courier in reading order.
-- `T? groupValue`: The single chosen delivery method.
-- `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
+- `required String labelText`: The label.
+- `required List<ComicRadio<T>> options`: The options, in order.
+- `T? groupValue`: The selected option; null for none.
+- `ValueChanged<T>? onChanged`: Called with the new value; null disables all of them.
 - `String? errorText`: The error text below the options; null when there is no error.
 
 ## Its pieces

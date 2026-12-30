@@ -14,12 +14,12 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showClaySideSheet<T>(…)` gives `Future<T?>`: Shows a sheet at the side of the window, the `edge`, with a `title`, a close button, the content from `builder` and buttons from `footerBuilder`.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `String? title`: Heading at the top of the panel.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `String? title`: The title of the sheet.
 - `WidgetBuilder? footerBuilder`
-- `RawSheetEdge edge = RawSheetEdge.end`: Places the panel at the reading start or end.
-- `double width = 400`: Requested width of the open panel.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 400`: The width of the sheet.
 
 Used with it: [`ClayButton`](button.md).
 

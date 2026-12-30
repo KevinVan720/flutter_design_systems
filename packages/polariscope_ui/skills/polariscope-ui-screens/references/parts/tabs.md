@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `PolariscopeTabBar(…)`
 
-- `required List<PolariscopeTab> tabs`: The sections, each a `PolariscopeTab` with a label.
-- `required int selectedIndex`: The section shown.
-- `required ValueChanged<int> onChanged`: Receives the chosen section's index.
-- `String? semanticLabel`: Names the tab list for a screen reader.
+- `required List<PolariscopeTab> tabs`: The tabs, in order.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int> onChanged`: Called with the index of the pressed tab.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

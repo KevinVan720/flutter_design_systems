@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `ExpressiveAvatarGroup(…)`
 
-- `required List<ExpressiveAvatarGroupMember> members`: The members, in order; the first at the start.
-- `int? total`: Sets the total number of people, including those without a visible avatar.
-- `int max = 4`: How many avatars show before the count.
-- `ExpressiveAvatarSize size = ExpressiveAvatarSize.small`: The avatars' size.
-- `String? semanticLabel`: What a screen reader says for the pile.
+- `required List<ExpressiveAvatarGroupMember> members`: The people, in order.
+- `int? total`: The number of all people; when null, the number of `members`.
+- `int max = 4`: How many are shown before the others are counted.
+- `ExpressiveAvatarSize size = ExpressiveAvatarSize.small`: The size of an avatar.
+- `String? semanticLabel`: The name for a screen reader; when null, it reads the names.
 
 ## Its pieces
 

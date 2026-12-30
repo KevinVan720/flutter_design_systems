@@ -16,20 +16,20 @@ A multi-select is a field that holds several answers from a list.
 
 - `required List<T> values`: The tags.
 - `required ValueChanged<List<T>> onChanged`: Called with the new tags.
-- `Iterable<T> options = const []`: What it offers.
-- `T? Function(String)? onCreate`: Makes a tag of typed text; null takes options only.
-- `String Function(T) displayStringForOption = _defaultLabel`: A tag's label.
+- `Iterable<T> options = const []`: The options to suggest.
+- `T? Function(String)? onCreate`: Makes a new value from the text; null allows only `options`.
+- `String Function(T) displayStringForOption = _defaultLabel`: The text of a value.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds the row of an option in the list, in place of its text.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? hintText`: Text shown while no text is typed.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `int? maxTags`: The most tags it takes.
-- `FocusNode? focusNode`: Its focus node.
+- `int? maxTags`: How many values it can hold; null sets no limit.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `SketchStyle? menuStyle`: The style of the list; it overrides `SketchThemeData.menuStyle`.
 
 ## Tag a draft

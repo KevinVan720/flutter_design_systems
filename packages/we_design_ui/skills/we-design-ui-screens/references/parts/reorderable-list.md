@@ -14,14 +14,14 @@ A reorderable list lets people put its rows in their own order.
 
 `WeReorderableList<T>(…)`
 
-- `required List<T> items`: The rows' items, in order.
-- `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`, counted once it has left.
-- `required String Function(T) labelOf`: An item's words, for its row and for a screen reader.
-- `Widget Function(BuildContext, T)? itemBuilder`: What stands in a row; its `labelOf` when null.
-- `Object Function(T)? keyOf`: What names an item for good; the item itself when null.
-- `bool longPressToDrag = true`: Whether a long press anywhere on a row picks it up.
-- `bool shrinkWrap = true`: Whether the list is as tall as its rows; else it fills its place and scrolls.
-- `ScrollController? controller`: Its scroll position.
+- `required List<T> items`: The items, in order.
+- `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`.
+- `required String Function(T) labelOf`: The label of an item, for its row and for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; the label when null.
+- `Object Function(T)? keyOf`: The key of an item, different for each; the item itself when null.
+- `bool longPressToDrag = true`: Whether a long press on a row moves it, not only a drag of its handle.
+- `bool shrinkWrap = true`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
+- `ScrollController? controller`: The controller for scrolling; null creates one.
 
 Used with it: [`WeButton`](button.md), [`WeListGroup`](grouped-list.md).
 

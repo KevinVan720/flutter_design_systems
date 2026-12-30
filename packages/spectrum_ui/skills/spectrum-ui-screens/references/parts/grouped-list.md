@@ -15,8 +15,8 @@ A grouped list puts rows that belong together under one name.
 `SpectrumList(…)`
 
 - `required List<Widget> children`: The rows, usually `SpectrumListTile`s.
-- `bool quiet = false`: Whether there is no frame round the rows.
-- `String? semanticLabel`: The name of the list, for a screen reader.
+- `bool quiet = false`: Whether it has no background and no border.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`SpectrumListTile`](list-row.md), [`SpectrumSectionHeader`](section-header.md).
 

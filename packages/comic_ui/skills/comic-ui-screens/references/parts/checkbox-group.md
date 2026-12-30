@@ -14,17 +14,17 @@ A checkbox group is one question with several answers, any number of which can b
 
 `ComicCheckboxGroup<T>(…)`
 
-- `required Widget label`: The question, over the boxes.
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
+- `required Widget label`: The label, also the name for a screen reader.
+- `required List<T> options`: The options, in order.
+- `required String Function(T) labelOf`: The label of an option.
 - `Set<T>? value`: The checked options.
 - `Set<T> initialValue = const {}`: The options checked at first, when `value` is null.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables all of them.
 - `bool Function(T)? isEnabled`: Whether an option can be changed; all can when null.
-- `String? helperText`: Says how to answer.
-- `String? errorText`: Says what to fix in the danger tone; each box takes the danger rim.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether at least one must be checked.
-- `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `String? selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
 - `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
 
 ## Choose alerts

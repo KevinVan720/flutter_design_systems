@@ -14,15 +14,15 @@ A toast says that something is done, and goes away by itself.
 
 `showKeycapToast(context, message, …)` gives `RawToastController`: Shows a toast with `message` at the bottom of the screen, and with a button if you give `actionLabel` and `onAction`.
 
-- `BuildContext context`
-- `Widget message`
-- `Widget? title`
-- `Widget? actionLabel`
-- `String? semanticLabel`
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `String? actionSemanticLabel`
-- `VoidCallback? onAction`
-- `Duration? duration`
-- `bool persist = false`
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

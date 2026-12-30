@@ -13,12 +13,12 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 `RetroDesktopFollowEnd(…)`
 
-- `required ScrollController controller`: The scroll controller of the list.
-- `required Widget child`: The list.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: The list, with its newest row last.
 - `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that stays in view, such as the last question of a chat; null always follows the end.
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button is.
-- `int newCount = 0`: How many rows came while the reader was elsewhere.
-- `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
+- `int newCount = 0`: How many rows are new since the list stopped following, on the button; 0 shows no number.
+- `ValueChanged<bool>? onFollowingChanged`: Called when the list stops following its end, and when it follows again.
 - `String? semanticLabel`: The name of the button for a screen reader; null takes one in the app's language.
 - `String Function(int)? newLabel`: Writes the number of new rows on the button; null writes it in the app's language.
 

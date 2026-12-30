@@ -58,7 +58,7 @@ A drawing of your own in whole pixels.
 - `(int, int)? size`: The width and height in art pixels; null takes the size of the child.
 - `(int, int)? minSize`: The smallest width and height in art pixels, when `size` is null.
 - `Listenable? repaint`: Draws again when this notifies, such as an animation.
-- `Widget? child`
+- `Widget? child`: The widget below this widget in the tree.
 
 ## `PixelFrames`
 
@@ -79,7 +79,7 @@ Shows and hides something row by row.
 
 - `required double fraction`: How much shows, from 0 to 1.
 - `Axis axis = Axis.vertical`: The direction it opens in.
-- `Widget? child`
+- `Widget? child`: The widget below this widget in the tree.
 
 ## Its pieces
 

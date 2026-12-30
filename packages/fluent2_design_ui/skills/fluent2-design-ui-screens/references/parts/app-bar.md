@@ -13,11 +13,11 @@ An app bar names the current page and holds its main actions.
 
 `Fluent2AppBar(…)`
 
-- `Widget? title`: Identifies the current screen.
+- `Widget? title`: The title.
 - `Widget? caption`: A small line above the title, only on the first page of a destination.
 - `Widget? leading`: Replaces the back or close button, which appears by itself.
 - `String? backLabel`: The name of the page that back goes to, for the back button.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: Buttons at the end, at most three, usually `Fluent2IconButton`s.
 - `Key? bellKey`: The key of the notifications button, for tests and tours.
 - `Key? avatarKey`: The key of the account's avatar, for tests and tours.
 

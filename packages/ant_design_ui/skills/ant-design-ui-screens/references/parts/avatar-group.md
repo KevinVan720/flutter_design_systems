@@ -13,12 +13,12 @@ An avatar group shows several people in little room.
 
 `AntAvatarGroup(…)`
 
-- `required List<Widget> children`: The avatars; the group gives them their size and their shape.
-- `int? max`: The most that show; the rest become a number after them.
-- `AntSize size = AntSize.middle`: How wide each is, as an `AntAvatar.size`.
-- `double? dimension`: How wide each is, where `size` does not fit.
-- `bool square = false`: Whether they are rounded squares.
-- `String? semanticLabel`: What a screen reader says in place of them all.
+- `required List<Widget> children`: The avatars.
+- `int? max`: How many are shown; a number stands for the rest.
+- `AntSize size = AntSize.middle`: The size of each avatar, as `AntAvatar.size`.
+- `double? dimension`: The width of each avatar, instead of that of `size`.
+- `bool square = false`: Whether the avatars are rounded squares.
+- `String? semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 ## Its pieces
 

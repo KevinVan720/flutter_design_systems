@@ -14,17 +14,17 @@ A search field narrows a list to what matches the words typed into it.
 
 `MinimalSearchField(…)`
 
-- `String? hintText`: Prompt shown before a query is entered.
+- `String? hintText`: Shown while it is empty; `MinimalLocalizations.search` when null.
 - `MinimalSearchPresentation presentation = MinimalSearchPresentation.inline`: Whether it stands in the page or over it.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed, before `onSubmitted`; the field keeps the focus.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
 - `bool showCancel = false`: Whether a cancel button shows while the field has the focus.
-- `bool clearable = false`: Includes the action that clears a nonempty query.
+- `bool clearable = false`: Whether it has a clear button while it holds text.
 - `VoidCallback? onCancel`: Called by the cancel button, after the text is cleared.
 - `ValueChanged<bool>? onFocusChange`: Called when it gains or loses the focus.
 - `List<String> scopes = const <String>[]`: What can be searched, such as `All`, `Open` and `Done`.

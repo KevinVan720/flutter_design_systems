@@ -13,14 +13,14 @@ A board shows cards in columns, and people drag a card to another place or anoth
 
 `RetroDesktopBoard<T>(…)`
 
-- `required List<RawBoardColumn<T>> columns`: The columns with their cards.
-- `required String Function(T) labelOf`: A card’s name for a screen reader.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds what stands on a card.
-- `ValueChanged<RawBoardMove<T>>? onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `bool Function(RawBoardMove<T>)? canMove`: Whether a card may go to a place.
-- `Object Function(T)? keyOf`: Provides a stable identity for a card whose content changes.
-- `ValueChanged<T>? onActivate`: Runs when the reader opens a card.
-- `double columnWidth = 264`: A column’s width.
+- `required List<RawBoardColumn<T>> columns`: The columns.
+- `required String Function(T) labelOf`: The name of a card for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds what is on a card.
+- `ValueChanged<RawBoardMove<T>>? onMove`: Called with where a card was put; null: cards can't be moved.
+- `bool Function(RawBoardMove<T>)? canMove`: Whether a card can go to a place; null allows all.
+- `Object Function(T)? keyOf`: What identifies a card, such as its id; null takes the card itself.
+- `ValueChanged<T>? onActivate`: Called when a card is pressed; null does nothing.
+- `double columnWidth = 264`: The width of a column where they don't all fit; otherwise they share the board's width.
 - `EdgeInsets padding = EdgeInsets.zero`: The space around the columns.
 - `ScrollController? controller`: Scrolls the board sideways; dispose it yourself.
 - `String? semanticLabel`: The name for a screen reader.

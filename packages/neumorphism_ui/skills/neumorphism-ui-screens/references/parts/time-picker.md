@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `NeumorphicTimePicker(…)`
 
-- `NeumorphicTime? value`: Hour and minute of the reminder.
-- `ValueChanged<NeumorphicTime>? onChanged`: Receives the updated reminder time.
+- `NeumorphicTime? value`: The chosen time; null for none.
+- `ValueChanged<NeumorphicTime>? onChanged`: Called with the new time; null disables it.
 - `int minuteStep = 5`: The minutes between two choices, such as 5.
 - `bool? twentyFour`: Whether it uses a 24-hour clock; null follows the device.
 - `String? hourLabel`: The label above the hours; null uses a text in the user's language.

@@ -19,13 +19,13 @@ A date-time picker takes a day and a time as one answer.
 - `required DateTime lastDate`: The last day that can be selected.
 - `String? labelText`: The label above the field, which is also the title of the calendar.
 - `Widget? label`: The label as a widget, instead of `labelText`.
-- `String? helperText`
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
-- `String? errorText`
+- `String? errorText`: The error message below it, instead of `helperText`.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
-- `DateTime? currentDate`: Today, marked in the calendar.
-- `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `DateTime? currentDate`: Today; null uses the clock.
+- `RawTimeOfDay? initialTime`: The time in the calendar while `value` is null; null leaves it empty, and OK needs one.
+- `bool? alwaysUse24HourFormat`: Whether the time has 24 hours; null uses the setting of the platform.
 
 ## Schedule a call
 

@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `StudioMenu(…)`
 
-- `required List<StudioMenuItem> items`: The commands available in the menu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the menu trigger.
-- `String? semanticLabel`: Names the open menu.
-- `bool alignEnd = false`: Aligns the menu to the trigger’s reading end.
+- `required List<StudioMenuItem> items`: The actions, in order.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button that opens the menu, with a function to open and close it and whether it is open.
+- `String? semanticLabel`: The name of the menu for a screen reader.
+- `bool alignEnd = false`: Whether the menu stands at the end of the button instead of its start.
 
 ## Its pieces
 

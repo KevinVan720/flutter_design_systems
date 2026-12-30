@@ -13,12 +13,12 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `WeNavigationRail(…)`
 
-- `required List<WeDestination> destinations`: The places.
-- `required int selectedIndex`: The open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the place that is pressed; null turns the rail off.
-- `bool extended = false`: Whether the names stand beside the icons, as in a sidebar.
-- `Widget? header`: What stands over the places.
-- `Widget? footer`: What stands at the rail's foot.
+- `required List<WeDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
+- `Widget? header`: What is above the destinations.
+- `Widget? footer`: What is at the bottom.
 
 Used with it: [`WeDestination`](page.md), [`WeIcon`](page.md).
 

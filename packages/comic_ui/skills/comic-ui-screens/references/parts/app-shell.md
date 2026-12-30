@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `ComicAppShell(…)`
 
-- `required List<ComicNavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<ComicNavItem> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `required Widget body`: The page; null with `ComicAppShell.branches`.
-- `String? brand`: Names the app beside its navigation on wider windows.
+- `String? brand`: The name of the app, at the start of the top bar on a desktop.
 - `ComicAppAction? action`: The app's main action.
 - `RawNavigationModeForWidth modeForWidth = ComicAppShell.modeFor`: Chooses the navigation for the width; `modeFor` by default.
 - `bool showNavigation = true`: Whether the navigation bar of a phone shows.

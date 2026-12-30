@@ -12,6 +12,9 @@
       "default": "Default",
       "picture_book": "Picture book"
     },
+    "styleLines": {
+      "picture_book": "Everything is drawn with one thick pen and has a hard shadow, on cream paper in light mode and as chalk in dark mode."
+    },
     "styleCredits": {
       "picture_book": {
         "after": "Ant Design’s Illustration theme",
@@ -135,15 +138,6 @@
       "AntStyle": "ant_design_ui/AntStyle-class.html",
       "AntUploadPictures": "ant_design_ui/AntUploadPictures-class.html"
     },
-    "partLines": {
-      "AntActionBar": "A bar over the foot of a table that says how many rows are chosen and what can be done with them.",
-      "AntForm": "Fields one under another, with one size and one place for their names.",
-      "AntLayout": "The frame of an app: a side, a header, the page and a footer.",
-      "AntMenu": "The places of an app, down its side or along its top.",
-      "AntSender": "Where people write to an agent, with a round button that sends.",
-      "AntStyle": "How one part looks: its fill, corners, padding and text, state by state.",
-      "AntUploadPictures": "The pictures an app has taken in, in small squares, and a square for more."
-    },
     "recipeSources": {
       "picture_book": "ant_presets.dart#pictureBook"
     }
@@ -163,6 +157,13 @@
       "desk": "Mixing desk",
       "calculator": "Pocket calculator",
       "bakelite": "Bakelite"
+    },
+    "styleLines": {
+      "lab": "Like a laboratory instrument: smooth white plastic with cobalt blue as the accent, small corners, lamps like rings and compact controls.",
+      "toy": "Like a child’s radio: yellow plastic with a rough surface, violet as the accent, the roundest corners and smooth knobs.",
+      "desk": "Like a mixing desk: dark grey plastic with holes, red as the accent, lamps like bars and compact controls.",
+      "calculator": "Like a pocket calculator: grey-beige plastic, round buttons, square lamps and an e-ink display.",
+      "bakelite": "Like a radio of the 1940s: polished plastic, golden brown in light mode and dark brown in dark mode, with brass and round corners."
     },
     "styleCredits": {
       "bakelite": {
@@ -266,11 +267,6 @@
       "ApplianceKnob": "appliance_ui/ApplianceKnob-class.html",
       "ApplianceControlLamp": "appliance_parts/ApplianceControlLamp-class.html"
     },
-    "partLines": {
-      "ApplianceHousing": "The ground that every bar and page stands on.",
-      "ApplianceKnob": "A knurled knob that turns through named stops, as an oven’s does.",
-      "ApplianceControlLamp": "A small lamp that says whether something is on."
-    },
     "recipeSources": {
       "lab": "appliance_presets.dart#labStyle",
       "toy": "appliance_presets.dart#toyStyle",
@@ -294,6 +290,13 @@
       "newsprint": "Newsprint",
       "sticker": "Pop sticker",
       "building_blocks": "Building blocks"
+    },
+    "styleLines": {
+      "ledger": "For work: a short blue shadow, compact controls that don’t move when pressed, and an outline for the focus.",
+      "billboard": "Louder than the default: wide capital letters, thicker lines and a large striped shadow.",
+      "newsprint": "Like a newspaper: only the colours of ink and paper, with double lines and a shadow of printed dots.",
+      "sticker": "Round corners, buttons and chips with round ends, a heavy hatched shadow, and buttons that rise when pressed.",
+      "building_blocks": "Like toy bricks: small round corners and a short black shadow, on a page in a pale colour."
     },
     "styleCredits": {
       "building_blocks": {
@@ -423,10 +426,6 @@
     "parts": {
       "BrutalBlock": "brutal_ui/BrutalBlock-class.html",
       "BrutalRule": "brutal_ui/BrutalRule-class.html"
-    },
-    "partLines": {
-      "BrutalBlock": "A square panel with a thick rule: the card.",
-      "BrutalRule": "A line in the design system’s own thickness, across or down."
     },
     "recipeSources": {
       "ledger": "brutal_presets.dart#ledgerStyle",
@@ -565,10 +564,6 @@
       "CarbonLayer": "carbon_ui/CarbonLayer-class.html",
       "CarbonFocusBorder": "carbon_ui/CarbonFocusBorder-class.html"
     },
-    "partLines": {
-      "CarbonLayer": "Says how many layers up from the page a part stands, so that its fill is one step apart.",
-      "CarbonFocusBorder": "Carbon’s focus border, for a part of your own."
-    },
     "recipeSources": {
       "g10": "carbon_presets.dart#g10Palette",
       "g90": "carbon_presets.dart#g10Palette",
@@ -591,6 +586,13 @@
       "wayfinding": "Wayfinding",
       "portal": "Portal",
       "kiosk": "Kiosk"
+    },
+    "styleLines": {
+      "quayside": "Sea green and soft: round fields and buttons, rounded checkboxes and lighter headings.",
+      "archive": "Like an archive: serif headings, square corners, large checkboxes, and thin lines around cards and under links.",
+      "wayfinding": "Like the signs in an airport: black text on yellow, square black and yellow buttons, and the letters of road signs.",
+      "portal": "For people who come back often: compact controls, small checkboxes, thin lines around cards and a light header.",
+      "kiosk": "For a touch screen in a public place: large text, very large controls and checkboxes, and thick borders around fields."
     },
     "renamedStyles": {
       "transit": "wayfinding"
@@ -671,10 +673,6 @@
       "CivicConfirmationPanel": "civic_ui/CivicConfirmationPanel-class.html",
       "CivicWell": "civic_ui/CivicWell-class.html"
     },
-    "partLines": {
-      "CivicConfirmationPanel": "The page that says it is done, with what the reader keeps.",
-      "CivicWell": "A field’s box, for a part of your own."
-    },
     "recipeSources": {
       "quayside": "quayside.dart",
       "archive": "archive.dart",
@@ -699,6 +697,14 @@
       "candy": "Glossy candy",
       "paper": "Paper cut",
       "cushion": "Cushion"
+    },
+    "styleLines": {
+      "stone": "Calm and matt: flatter shapes with grey shadows, smaller corners and compact controls.",
+      "toy": "The roundest and thickest clay, with strong light, a soft shadow and buttons that are squashed when pressed.",
+      "studio": "For a design tool: light straight from above, a lighter shadow and wider buttons.",
+      "candy": "Like sweets: glossy shapes with a bright reflection, shadows in the button’s own colour and buttons with round ends.",
+      "paper": "Like layers of card: thin shapes with sharp dark shadows, light from above, small corners and a thin line around everything.",
+      "cushion": "Like a stitched cushion: a seam at the top and the bottom of everything, a wide soft shadow, very round corners and pale colours."
     },
     "styleCredits": {
       "cushion": {
@@ -813,10 +819,6 @@
       "ClaySurface": "clay_ui/ClaySurface-class.html",
       "ClayWell": "clay_ui/ClayWell-class.html"
     },
-    "partLines": {
-      "ClaySurface": "A volume of clay with something on it.",
-      "ClayWell": "A hollow pressed into the page: what fields and tracks are made of."
-    },
     "recipeSources": {
       "stone": "clay_presets.dart#stoneStyle",
       "toy": "clay_presets.dart#toyStyle",
@@ -841,6 +843,13 @@
       "studio_press": "Studio press",
       "manga_screentone": "Manga screentone",
       "noir_pulp": "Noir pulp"
+    },
+    "styleLines": {
+      "daily_strip": "Thin lines, shade drawn with lines, a small shadow, small corners and compact controls.",
+      "saturday_adventure": "Thick marker lines, flat colours, a deep shadow straight down, jagged balloons and hand-lettered titles.",
+      "studio_press": "Shade in fine dots, light lines, balloons like clouds, and a main button whose colour is printed slightly beside its outline.",
+      "manga_screentone": "Like manga: black on white, fine dots, brush lines, square panels and oval balloons.",
+      "noir_pulp": "Like an old crime comic: crossed lines for shade, heavy brush lines and deep shadows, on aged paper."
     },
     "paletteOptions": [
       {
@@ -944,10 +953,6 @@
       "ComicStamp": "comic_ui/ComicStamp-class.html",
       "ComicChapterPanel": "comic_ui/ComicChapterPanel-class.html"
     },
-    "partLines": {
-      "ComicStamp": "A rubber stamp with a word or two, for a status such as Paid.",
-      "ComicChapterPanel": "A band of art with a caption and a heading, and its rows under it."
-    },
     "recipeSources": {
       "daily_strip": "daily_strip.dart",
       "saturday_adventure": "saturday_adventure.dart",
@@ -970,6 +975,11 @@
       "quiet_ops": "Quiet ops",
       "neon_line": "Neon line",
       "clean_room": "Clean room"
+    },
+    "styleLines": {
+      "quiet_ops": "Calm: small cut corners, a faint grid of dots, and labels that aren’t in capitals.",
+      "neon_line": "Like neon tubes in dark mode: glowing edges, brackets at the corners of cards, and a grid of hexagons under thin lines.",
+      "clean_room": "Square corners, thicker lines and no patterns over the page."
     },
     "paletteOptions": [
       {
@@ -1061,10 +1071,6 @@
       "CyberdeckDataFrame": "cyberdeck_ui/CyberdeckDataFrame-class.html",
       "CyberdeckCutBorder": "cyberdeck_ui/CyberdeckCutBorder-class.html"
     },
-    "partLines": {
-      "CyberdeckDataFrame": "A frame with clamped corners round a group of rows.",
-      "CyberdeckCutBorder": "The cut corners of every part, as a border you can use anywhere."
-    },
     "recipeSources": {
       "quiet_ops": "cyberdeck_presets.dart#quietOpsStyle",
       "neon_line": "cyberdeck_presets.dart#neonLineStyle",
@@ -1106,12 +1112,12 @@
       ]
     },
     "styleLines": {
-      "desktop": "At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.",
-      "portal": "A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.",
-      "desk": "Tables all day: indigo, compact controls, small corners, a flat page and no motion.",
-      "editorial": "For long reading: larger type, more space, smooth corners and one deep red.",
-      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.",
-      "high_contrast": "For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow."
+      "desktop": "Like a Windows app: the Windows typeface, a deeper blue, smaller corners and compact controls.",
+      "portal": "For a company’s customers, in green: very round corners, tall controls and filled icons.",
+      "desk": "For work with tables all day: indigo, compact controls, small corners, a flat page and no animation.",
+      "editorial": "For long texts: larger letters, more space, smooth corners and a deep red.",
+      "square": "Square corners, thicker lines, plum as the accent and filled icons.",
+      "high_contrast": "For people with low vision: white lines and text on black, bright blue for what is selected, yellow links and no shadows."
     },
     "stylePalettes": {
       "high_contrast": []
@@ -1194,10 +1200,6 @@
       "Fluent2Plate": "fluent2_design_ui/Fluent2Plate-class.html",
       "Fluent2WinSurface": "fluent2_design_parts/Fluent2WinSurface-class.html"
     },
-    "partLines": {
-      "Fluent2Plate": "The surface that cards, menus and dialogs are made of.",
-      "Fluent2WinSurface": "What floats over a page on Windows, in acrylic."
-    },
     "recipeSources": {
       "desktop": "fluent2_presets.dart#desktopTheme",
       "portal": "fluent2_presets.dart#portalTheme",
@@ -1224,6 +1226,13 @@
       "porcelain": "Porcelain",
       "thick": "Thick glass",
       "clear": "Clear"
+    },
+    "styleLines": {
+      "studio": "For work: a plain background, compact controls, smaller corners, one typeface and fast animations.",
+      "wallpaper": "The thickest glass over a picture, with tall controls, rounder corners and the typeface Bricolage.",
+      "porcelain": "Solid panels on a plain background, in porcelain blue, with smaller corners and outlined fields and chips.",
+      "thick": "Thick glass with a fine grain and a soft edge, and tall controls that stand out more.",
+      "clear": "The thinnest glass with a bright edge over soft colours, with small checkboxes and slim controls."
     },
     "paletteOptions": [
       {
@@ -1303,10 +1312,6 @@
       "FrostedBackdropView": "frosted_ui/FrostedBackdropView-class.html",
       "FrostedPanel": "frosted_parts/FrostedPanel-class.html"
     },
-    "partLines": {
-      "FrostedBackdropView": "The light behind the glass, laid over its box.",
-      "FrostedPanel": "The floating glass panel that menus stand on."
-    },
     "recipeSources": {
       "studio": "frosted_presets.dart#studioStyle",
       "wallpaper": "frosted_presets.dart#wallpaperStyle",
@@ -1333,12 +1338,12 @@
       "grand_piano": "Grand piano"
     },
     "styleLines": {
-      "parlour": "A front parlour: plum on cream, smaller corners and a deeper relief.",
-      "toybox": "A toy box: raspberry candy, the tallest and roundest keys, heavy words.",
-      "instrument": "A measuring instrument: steel blue on brushed metal, low keys and tight corners.",
-      "tidepool": "A tide pool: clear blue candy with full corners on a pinstriped page.",
-      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words.",
-      "grand_piano": "A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes."
+      "parlour": "Plum on cream, with smaller corners and shapes that stand out more.",
+      "toybox": "Raspberry red, with the tallest and roundest buttons and heavy text.",
+      "instrument": "Steel blue on brushed metal, with low buttons and small corners.",
+      "tidepool": "Clear blue buttons with fully round corners, on a page with thin stripes.",
+      "matte": "Without gloss: a warm brown on linen, flatter shapes and lighter text.",
+      "grand_piano": "Like a grand piano: glossy black, ivory and brass, small corners, and red for what deletes."
     },
     "stylePalettes": {
       "grand_piano": []
@@ -1427,10 +1432,6 @@
       "GlossDialBead": "gloss_parts/GlossDialBead-class.html",
       "GlossWell": "gloss_ui/GlossWell-class.html"
     },
-    "partLines": {
-      "GlossDialBead": "The pearl knob at the end of a field that opens a list.",
-      "GlossWell": "Rows in a hollow pressed into the porcelain."
-    },
     "recipeSources": {
       "parlour": "porcelain.dart#parlourEdition",
       "toybox": "porcelain.dart#toyboxEdition",
@@ -1455,7 +1456,9 @@
       "head_up": "Head-up display"
     },
     "styleLines": {
-      "head_up": "A pilot’s instruments on the windscreen: one thin green line, square corners and nothing filled."
+      "head_up": "Like the display in a pilot’s windscreen: one thin green line, square corners and nothing filled.",
+      "full_projection": "All effects turned up: strong scan lines, light under every panel, split edges and more depth.",
+      "plain": "Only bright edges on faint panels, without scan lines or flicker."
     },
     "styleFonts": {
       "head_up": [
@@ -1561,10 +1564,6 @@
       "HologramSurface": "hologram_ui/HologramSurface-class.html",
       "HologramLight": "hologram_ui/HologramLight-class.html"
     },
-    "partLines": {
-      "HologramSurface": "A surface of light behind its child.",
-      "HologramLight": "The light a surface gives off: its colour, edge, glow and fine lines."
-    },
     "recipeSources": {
       "full_projection": "hologram_presets.dart",
       "plain": "hologram_presets.dart",
@@ -1589,9 +1588,9 @@
       "tint": "Tint"
     },
     "styleLines": {
-      "compact": "Corners half as round, compact controls and a bar that stays in its place.",
-      "square": "Black and white with no corner rounded, solid bars and no glass.",
-      "tint": "The page in the accent’s own colour, under white cards with rounder corners."
+      "compact": "Corners half as round, lower controls and a bar that is fixed to the bottom edge.",
+      "square": "Black and white, with square corners, solid bars and no glass.",
+      "tint": "A page in a tint of the accent colour, under white cards with rounder corners."
     },
     "paletteOptions": [
       {
@@ -1702,6 +1701,13 @@
       "low_profile": "Low profile",
       "typewriter": "Typewriter"
     },
+    "styleLines": {
+      "studio": "A dark grey main key among warm white ones in a stone-grey case, with wide low keys and no light.",
+      "arcade": "Like a gaming keyboard: dark, also in light mode, with a magenta key and magenta light through the labels.",
+      "retro": "Like an early computer: tall beige keys with round tops in a grey-beige case, and labels at the top of a key.",
+      "low_profile": "Like a laptop: flat keys in a silver case, a green main key and, in dark mode, white light through every label.",
+      "typewriter": "Like a typewriter: round cream keys with nickel rings in a sand-coloured case, and a red main key."
+    },
     "stylesDark": [
       "arcade"
     ],
@@ -1795,10 +1801,6 @@
       "KeycapCap": "keycap_ui/KeycapCap-class.html",
       "KeycapValueCap": "keycap_parts/KeycapValueCap-class.html"
     },
-    "partLines": {
-      "KeycapCap": "A sculpted keycap with its legend.",
-      "KeycapValueCap": "The small cap at a row’s end that shows the value the row holds."
-    },
     "recipeSources": {
       "studio": "keycap_presets.dart#studioStyle",
       "arcade": "keycap_presets.dart#arcadeStyle",
@@ -1825,7 +1827,11 @@
       "ocean_drive": "Ocean Drive"
     },
     "styleLines": {
-      "ocean_drive": "The hotels at the beach of Miami: pastel walls and awnings in light mode, their stepped lines in neon in dark mode."
+      "ocean_drive": "Like the hotels at Miami Beach: pastel colours in light mode and neon lines in dark mode.",
+      "salon": "The richest one: dark red lacquer and gold, a pattern around every panel, and everything a little larger.",
+      "brand_house": "Dark green lacquer and gold, with other typefaces, another pattern along the edges and a wider main button.",
+      "deco_office": "For work, with the least ornament: dark grey and silver-grey, plain lines, square corners and no animation.",
+      "silver": "Silver in place of brass. In light mode the paper is cool and the main button black, and red is only for what stops or deletes."
     },
     "stylePalettes": {
       "ocean_drive": [
@@ -1987,10 +1993,6 @@
       "LacquerMonogram": "lacquer_ui/LacquerMonogram-class.html",
       "LacquerSeal": "lacquer_ui/LacquerSeal-class.html"
     },
-    "partLines": {
-      "LacquerMonogram": "A tile with one letter, at the start of a row.",
-      "LacquerSeal": "The red seal at the end of a field with an error."
-    },
     "recipeSources": {
       "salon": "lacquer_presets.dart#salon",
       "brand_house": "lacquer_presets.dart#brandHouse",
@@ -2014,6 +2016,13 @@
       "banknote": "Banknote",
       "plain": "Plain finance",
       "parcel": "Parcel"
+    },
+    "styleLines": {
+      "accountant": "Like a bound account book: beige paper with thin lines and a red margin, two lines under every total, and square corners.",
+      "till": "Like a shop receipt: a monospaced typeface, dashes in place of dots, torn edges and compact square buttons.",
+      "banknote": "Like a banknote: fine wave patterns, an oval stamp, the roundest corners, tall controls and deeper shadows.",
+      "plain": "For a finance app without the account book: white, a sans-serif typeface, no dots from name to amount, and taller round buttons.",
+      "parcel": "Like a parcel in brown paper: typewriter text under serif headings, dashes in place of dots, torn edges and square corners."
     },
     "styleCredits": {
       "parcel": {
@@ -2128,10 +2137,6 @@
       "LedgerSeal": "ledger_ui/LedgerSeal-class.html",
       "LedgerMonthRule": "ledger_ui/LedgerMonthRule-class.html"
     },
-    "partLines": {
-      "LedgerSeal": "A milled stamp, pressed slightly off square.",
-      "LedgerMonthRule": "The dark rule where a register runs back into an earlier month."
-    },
     "recipeSources": {
       "accountant": "ledger_presets.dart#accountantStyle",
       "till": "ledger_presets.dart#tillRollStyle",
@@ -2155,8 +2160,8 @@
       "soap": "Soap bubble"
     },
     "styleLines": {
-      "ice": "Milky and matt, so that nothing behind the glass keeps an edge.",
-      "soap": "Thin and clear, with a film’s colours along the rim while it is pressed."
+      "ice": "Milky glass: nothing behind it has a sharp edge.",
+      "soap": "Thin, clear glass, with the colours of a soap bubble along its edge while it is pressed."
     },
     "presetView": "page=chats&photo=1",
     "presetTouch": "Chats",
@@ -2251,10 +2256,6 @@
       "Glass": "liquid_glass_design_ui/Glass-class.html",
       "GlassGroup": "liquid_glass_design_ui/GlassGroup-class.html"
     },
-    "partLines": {
-      "Glass": "One pane of glass under its child.",
-      "GlassGroup": "Lets the glass inside it flow together where it comes close."
-    },
     "recipeSources": {}
   },
   "material_expressive": {
@@ -2274,6 +2275,13 @@
       "reader": "Reader",
       "monochrome": "Monochrome",
       "vivid": "Vivid"
+    },
+    "styleLines": {
+      "ledger": "For work: small corners, thin outlines on cards and rows, less space between rows and calm animations.",
+      "playground": "The largest corners, more space between rows, the typeface Jost, and avatars in the shape of a clover.",
+      "reader": "For long texts: smaller corners, calm animations, light headings and more space between lines.",
+      "monochrome": "Only black, white and greys, with small square corners, headings in Jost and black for what is selected.",
+      "vivid": "Strong orange, rounder corners, heavy headings, and buttons and avatars in the shape of a cookie."
     },
     "paletteOptions": [
       {
@@ -2353,10 +2361,6 @@
       "ExpressiveMaterialShapeBorder": "material_expressive_ui/ExpressiveMaterialShapeBorder-class.html",
       "ExpressiveShapes": "material_expressive_ui/ExpressiveShapes-class.html"
     },
-    "partLines": {
-      "ExpressiveMaterialShapeBorder": "One of Material’s shapes as a border, to clip a picture with.",
-      "ExpressiveShapes": "The corners of a theme, from none to full."
-    },
     "recipeSources": {
       "ledger": "expressive_presets.dart#ledgerStyle",
       "playground": "expressive_presets.dart#playgroundStyle",
@@ -2389,6 +2393,21 @@
       "control_room": "Control room",
       "data_centre": "Data centre",
       "e_reader": "E-reader"
+    },
+    "styleLines": {
+      "console": "Like a developer’s tool: cyan on blue-grey, the typeface Geist Mono, square corners and small controls.",
+      "paper": "A cream page with terracotta as the accent, round corners, tall controls, and space in place of lines between rows.",
+      "bento": "White boxes on a grey page, one for each group of rows, without lines, and buttons with round ends.",
+      "magazine": "Like a printed page: large headings in Bodoni Moda, square corners, a lot of space, and fields that are only a line.",
+      "flip_phone": "Like a phone’s menu from 2003: white square boxes with thin dark outlines on lavender, and lime for the second button.",
+      "dairy": "Like a milk carton: headings, labels and buttons in blue on butter yellow, or in butter yellow on dark brown in dark mode.",
+      "merge": "Like a code review: lists in boxes with a grey header, an orange line under the selected tab, blue links and one green button.",
+      "swiss_poster": "Like a concert poster: very large, heavy letters, the navigation at the side on solid red, and thick lines in place of boxes.",
+      "metro_map": "Like a map of the metro: a thick coloured line runs along every page, and an option looks like a stop on it.",
+      "pinboard": "Soft boxes the colour of sand on white, without lines, black for the page you are on and a single red.",
+      "control_room": "For screens that people watch all day: a dark side, white panels with small corners on grey, and a lot on each page.",
+      "data_centre": "Like the console of a cloud service: a dark bar at the top, white panels with round corners, and blue buttons with round ends.",
+      "e_reader": "Like an e-reader: a book typeface, dark outlines, no shadows, no animation, and light on dark for what is selected."
     },
     "styleCredits": {
       "bento": {
@@ -2900,10 +2919,6 @@
       "MinimalKitPanel": "minimal_parts/MinimalKitPanel-class.html",
       "MinimalCodeBlock": "minimal_ui/MinimalCodeBlock-class.html"
     },
-    "partLines": {
-      "MinimalKitPanel": "The floating panel that menus and popovers stand on.",
-      "MinimalCodeBlock": "A block of code, a command or a key, with a button that copies it."
-    },
     "recipeSources": {
       "console": "minimal_presets.dart#consoleStyle",
       "paper": "minimal_presets.dart#paperStyle",
@@ -2936,6 +2951,14 @@
       "linen": "Linen",
       "moonstone": "Moonstone",
       "hairline": "Hairline"
+    },
+    "styleLines": {
+      "pillow": "Soft and round: buttons, chips and fields with round ends, wide soft shadows, tall controls and slow animations.",
+      "console": "For work: compact controls, small corners, short sharp shadows and fast animations.",
+      "pebble": "Like smooth stones: round checkboxes, tall rounded buttons and deep shadows.",
+      "linen": "Calm and roomy: tall controls, small corners, low soft shadows, and slim checkboxes and switches.",
+      "moonstone": "Made for dark mode first: buttons and fields that curve inwards, with a cool blue accent.",
+      "hairline": "Almost no shadows, and a thin line around everything in their place."
     },
     "paletteOptions": [
       {
@@ -3015,10 +3038,6 @@
       "NeumorphicSurface": "neumorphism_ui/NeumorphicSurface-class.html",
       "NeumorphicKnob": "neumorphism_ui/NeumorphicKnob-class.html"
     },
-    "partLines": {
-      "NeumorphicSurface": "The soft surface that slabs and wells are made of.",
-      "NeumorphicKnob": "A round knob for a level, on a scale of ticks that light up."
-    },
     "recipeSources": {
       "pillow": "neumorphic_presets.dart#pillowStyle",
       "console": "neumorphic_presets.dart#consoleStyle",
@@ -3048,9 +3067,9 @@
       "quiet"
     ],
     "styleLines": {
-      "quiet": "A hazy night: half the light, no curtains and little drift.",
-      "line": "Light in the line alone, with nothing rising from it.",
-      "plain": "A night without lights."
+      "quiet": "The coloured light on the edges is half as strong and moves less.",
+      "line": "Only the thin bright line on the edges, without the colours that rise from it.",
+      "plain": "No coloured light at all."
     },
     "paletteOptions": [
       {
@@ -3169,8 +3188,8 @@
       "square": "Square"
     },
     "styleLines": {
-      "plain": "One plain typeface for the titles and the figures too.",
-      "square": "Corners of 4 px on every part, the buttons too."
+      "plain": "Titles and numbers in one plain typeface, without dots.",
+      "square": "Small corners everywhere, also on buttons."
     },
     "paletteOptions": [
       {
@@ -3286,12 +3305,6 @@
       "NothingSliverPage": "nothing_ui/NothingSliverPage-class.html",
       "NothingStyle": "nothing_ui/NothingStyle-class.html"
     },
-    "partLines": {
-      "NothingDotPicture": "A small picture made of dots, for an empty page.",
-      "NothingSliverAppBar": "A page’s large name, which shrinks into the bar as the page scrolls.",
-      "NothingSliverPage": "What a page holds under that bar, in a column in the middle.",
-      "NothingStyle": "How one part looks: its fill, corners, padding and text, state by state."
-    },
     "recipeSources": {}
   },
   "one_ui": {
@@ -3309,7 +3322,7 @@
       "compact": "Compact"
     },
     "styleLines": {
-      "compact": "Smaller corners, titles without the room over them, and a bar that stays in its place."
+      "compact": "Smaller corners, no empty space above the titles, and a bar that is fixed to the bottom edge."
     },
     "paletteOptions": [
       {
@@ -3415,6 +3428,13 @@
       "chunky": "Chunky",
       "handheld": "Handheld",
       "one_ink": "One ink"
+    },
+    "styleLines": {
+      "quiet": "Buttons keep their shading. Windows are flat, without light or shadow.",
+      "plain": "Flat shapes and outlines, without shading or light.",
+      "chunky": "Larger pixels: lines, letters, icons and gaps are 1.5 times as large.",
+      "handheld": "The four greens of an old handheld console, with flat windows.",
+      "one_ink": "Like a receipt: one colour on plain paper. What is selected is filled, and everything else is an outline."
     },
     "stylesAlike": [
       "quiet",
@@ -3570,6 +3590,12 @@
       "plain": "Plain",
       "amber": "Amber"
     },
+    "styleLines": {
+      "vivid": "The most colour: a press goes through many bands, from yellow to pale green and pink.",
+      "quiet": "Fewer and softer bands of colour.",
+      "plain": "Greys in place of the rainbow colours. Outlines and a press still show.",
+      "amber": "Amber for the main button, what is selected and the focus, with calm bands."
+    },
     "stylesAlike": [
       "quiet"
     ],
@@ -3683,6 +3709,13 @@
       "workstation": "Workstation",
       "paper": "Paper"
     },
+    "styleLines": {
+      "teal-desk": "Like a PC of the 1990s: square buttons with a double bevel on a teal desktop, and compact controls.",
+      "graphite": "Only greys, with thin bevels, sharper buttons, compact controls and a hatched desktop.",
+      "one-bit": "Only black and white: square corners on a checkered desktop, solid title bars, thick outlines and a dotted frame for the focus.",
+      "workstation": "Like a Unix workstation of the 1990s: clay-coloured panels with a hard bevel, orange around the active window and a teal desktop.",
+      "paper": "Softer: warm paper colours with terracotta, rounder corners, plain title bars, one typeface for everything and taller controls."
+    },
     "styleCredits": {
       "workstation": {
         "after": "CDE",
@@ -3780,10 +3813,6 @@
       "RetroDesktopWindow": "retro_desktop_ui/RetroDesktopWindow-class.html",
       "RetroDesktopDesktop": "retro_desktop_ui/RetroDesktopDesktop-class.html"
     },
-    "partLines": {
-      "RetroDesktopWindow": "A window with a title bar: every section of a page is one.",
-      "RetroDesktopDesktop": "The desktop behind the windows; it says which one is in use."
-    },
     "recipeSources": {
       "teal-desk": "presets.dart#tealDesk",
       "graphite": "presets.dart#graphite",
@@ -3810,6 +3839,15 @@
       "blueprint": "Blueprint",
       "charcoal": "Charcoal",
       "screen_print": "Screen print"
+    },
+    "styleLines": {
+      "marker": "Like a felt marker on white paper: broad lines that you can see through, flat fills, round corners and large controls.",
+      "draftsman": "Like a technical drawing: thin steady lines on squared paper, square corners, crossed lines for shade and compact controls.",
+      "print_hand": "Neat printed letters in ballpoint on dotted paper, with round corners and dotted fills.",
+      "notebook": "Like a school notebook: lined paper with a margin, ballpoint, and cards with a hatched shadow.",
+      "blueprint": "Like a building plan: on white in light mode and on blue in dark mode, with a grid and lines that run past the corners.",
+      "charcoal": "Charcoal on tinted paper, or white chalk on black in dark mode, with soft broad lines.",
+      "screen_print": "Like a poster in three colours: blue lines and text, yellow buttons, mint tags, and a solid shadow slightly out of place."
     },
     "styleCredits": {
       "screen_print": {
@@ -3940,10 +3978,6 @@
       "SketchDecoration": "sketch_ui/SketchDecoration-class.html",
       "SketchFrame": "sketch_ui/SketchFrame-class.html"
     },
-    "partLines": {
-      "SketchDecoration": "What the pencil draws for one part: paper, hatching and line.",
-      "SketchFrame": "A pencil frame round its child."
-    },
     "recipeSources": {
       "marker": "sketch_presets.dart#markerStyle",
       "draftsman": "sketch_presets.dart#draftsmanStyle",
@@ -3967,6 +4001,9 @@
     "styles": {
       "default": "Default",
       "editing_suite": "Editing suite"
+    },
+    "styleLines": {
+      "editing_suite": "For an app that edits pictures: grey square panels with gaps between them, sunken lists and a dark background on the selected tool."
     },
     "styleCredits": {
       "editing_suite": {
@@ -4082,17 +4119,6 @@
       "SpectrumStatusLight": "spectrum_ui/SpectrumStatusLight-class.html",
       "SpectrumStyle": "spectrum_ui/SpectrumStyle-class.html"
     },
-    "partLines": {
-      "SpectrumActionBar": "A bar over the foot of a table that says how many rows are chosen and what can be done with them.",
-      "SpectrumContextualHelp": "A small sign beside a name that opens a few words about it.",
-      "SpectrumIllustratedMessage": "A picture, a title and a line, for a page with nothing on it yet.",
-      "SpectrumPixelLoader": "A small picture of squares that says something is thinking or writing.",
-      "SpectrumPromptField": "Where people write to an agent.",
-      "SpectrumSelectBoxes": "Large boxes with a picture, to choose one or several of a few things.",
-      "SpectrumSliverPage": "What a page holds under its large name, in a column in the middle.",
-      "SpectrumStatusLight": "A coloured dot before a word that says how something stands.",
-      "SpectrumStyle": "How one part looks: its fill, corners, padding and text, state by state."
-    },
     "recipeSources": {
       "editing_suite": "spectrum_presets.dart#editingSuite"
     }
@@ -4111,6 +4137,12 @@
       "quiet": "Quiet",
       "plain": "Plain",
       "brushed": "Brushed"
+    },
+    "styleLines": {
+      "vivid": "Brighter reflections on the chrome and a stronger lamp.",
+      "quiet": "Satin chrome with soft reflections.",
+      "plain": "Brushed chrome without reflections or ornament.",
+      "brushed": "Brushed aluminium: grey panels, small corners, no ornament and one accent colour."
     },
     "stylesAlike": [
       "vivid",
@@ -4228,6 +4260,14 @@
       "hi-fi": "Hi-fi",
       "field-recorder": "Field recorder"
     },
+    "styleLines": {
+      "broadcast-desk": "Like a desk in a radio station: blue-grey metal, amber light, a glowing display, small knobs and compact buttons.",
+      "valve-amp": "Like a valve amplifier: cream metal between wooden sides, large knobs and switches, and a warm red lamp.",
+      "synth": "Like a synthesizer: dark plastic, red digits, small knobs and large rubber buttons with lit labels.",
+      "lab-bench": "Like a measuring instrument: beige metal, a grey-green display, knobs with a scale and a green light.",
+      "hi-fi": "Like a hi-fi system: brushed silver metal between wooden sides, a cyan display, a large volume knob and small buttons.",
+      "field-recorder": "Like a portable recorder: black metal, violet light, small smooth knobs and rubber buttons with lit labels."
+    },
     "paletteOptions": [
       {
         "id": "anodised",
@@ -4308,12 +4348,6 @@
       "StudioDisplay": "studio_ui/StudioDisplay-class.html",
       "StudioControlLamp": "studio_parts/StudioControlLamp-class.html"
     },
-    "partLines": {
-      "StudioKnob": "A knurled knob for a level, with ticks round it.",
-      "StudioTransportKey": "A large round key to play, pause or record.",
-      "StudioDisplay": "A pane of glass set into the metal, to read content on.",
-      "StudioControlLamp": "A small lamp that says whether something is on."
-    },
     "recipeSources": {
       "broadcast-desk": "presets.dart#broadcastDesk",
       "valve-amp": "presets.dart#valveAmp",
@@ -4338,6 +4372,13 @@
       "operator": "Operator",
       "bbs": "BBS",
       "modern_tui": "Modern TUI"
+    },
+    "styleLines": {
+      "soft_shell": "Rounded frames, round brackets, a cursor like a bar and more space between lines.",
+      "phosphor": "Like an old monitor: one glowing colour on black in dark mode, and printer paper with green stripes in light mode.",
+      "operator": "For a lot of information on a page: double frames, small letters, little space between lines and an underline as the cursor.",
+      "bbs": "Drawn with plain keyboard characters (ASCII): angle brackets, bars made of # and larger letters.",
+      "modern_tui": "Like today’s terminal apps: solid buttons without brackets, round switches and chips, and a cursor like a bar."
     },
     "renamedStyles": {
       "mainframe": "phosphor"
@@ -4436,10 +4477,6 @@
       "TermPane": "terminal_ui/TermPane-class.html",
       "TermFramePainter": "terminal_parts/TermFramePainter-class.html"
     },
-    "partLines": {
-      "TermPane": "A box-drawn frame with a title in its top line: the card and the window.",
-      "TermFramePainter": "Paints that frame, for a part of your own."
-    },
     "recipeSources": {
       "soft_shell": "soft_shell.dart",
       "phosphor": "phosphor.dart",
@@ -4485,7 +4522,7 @@
       "care": "Care mode"
     },
     "styleLines": {
-      "care": "WeUI’s care mode: stronger colours and heavier words, for people who read with difficulty."
+      "care": "WeUI’s care mode: stronger colours and heavier text, for people who read with difficulty."
     },
     "shipsPalettes": true,
     "paletteOptions": [
@@ -4591,16 +4628,6 @@
       "WeSliverListGroup": "we_design_ui/WeSliverListGroup-class.html",
       "WeSliverPage": "we_design_ui/WeSliverPage-class.html",
       "WeStyle": "we_design_ui/WeStyle-class.html"
-    },
-    "partLines": {
-      "WeHost": "Gives an app with an app widget of its own what WeApp gives its pages.",
-      "WeIcon": "One of WeUI’s icons in the size and colour of the words round it.",
-      "WePage": "A page for a router’s list of pages.",
-      "WeRadio": "One of a group of choices, with a green tick when it is chosen.",
-      "WeSliverAppBar": "A bar that stays while the page scrolls under it.",
-      "WeSliverListGroup": "A long list on a white card that builds only the rows in view.",
-      "WeSliverPage": "What a page holds under its bar, in a column in the middle.",
-      "WeStyle": "How one part looks: its fill, corners, padding and text, state by state."
     },
     "recipeSources": {}
   },

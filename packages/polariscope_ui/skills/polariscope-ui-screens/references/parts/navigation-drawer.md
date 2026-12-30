@@ -13,13 +13,13 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `PolariscopeNavigationRail(…)`
 
-- `required List<PolariscopeDestination> destinations`: The places, each a glyph and a label.
-- `required int selectedIndex`: The place shown.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the chosen place's index.
-- `bool extended = false`: True: the rail as a sidebar, with labels beside the glyphs.
-- `Widget? header`: Above the places: the app's name.
+- `required List<PolariscopeDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
+- `Widget? header`: Something above the destinations, such as the name of the app.
 - `Widget? action`: Something between `header` and the destinations, such as a button for the app's main action.
-- `Widget? footer`: At the foot of the sidebar.
+- `Widget? footer`: Something at the bottom, such as an account.
 
 Used with it: [`PolariscopeDestination`](page.md), [`PolariscopeIcon`](plastic.md).
 

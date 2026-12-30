@@ -14,10 +14,10 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `CyberdeckCard(…)`
 
-- `required Widget child`: What the card holds.
-- `bool hero = false`: Whether it is the screen's lead panel.
-- `VoidCallback? onTap`: Called when the card is pressed; null for a card that is not a button.
-- `String? semanticLabel`: What a screen reader calls the card, when it is a button.
+- `required Widget child`: What is on the card.
+- `bool hero = false`: Whether it is the most important card of a page, with stripes and a stronger line.
+- `VoidCallback? onTap`: Called when the card is pressed; null for a card that can't be.
+- `String? semanticLabel`: The name for a screen reader, if the card can be pressed.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`CyberdeckButton`](button.md).

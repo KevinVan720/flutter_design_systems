@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import 'internal/gesture_focus.dart';
 import 'internal/route_spring.dart';
+import 'internal/taken_pointer.dart';
 import 'motion.dart';
 import 'platform.dart';
 
@@ -140,6 +141,7 @@ class _SwipeBackState<T> extends State<_SwipeBack<T>>
   NavigatorState? _gesture;
   // A swipe takes the focus out of the page; left there, it has it back.
   final GestureFocus _gestureFocus = GestureFocus();
+  final TakenPointer _finger = TakenPointer();
   bool _dragging = false;
 
   PageRoute<T> get _route => widget.route;
@@ -193,6 +195,8 @@ class _SwipeBackState<T> extends State<_SwipeBack<T>>
   }
 
   void _end(DragEndDetails details) {
+    // A call that takes the finger closes no page.
+    if (_finger.isTaken) return _cancel();
     if (!_dragging) return;
     _dragging = false;
     final width = context.size?.width ?? 0;
@@ -278,6 +282,7 @@ class _SwipeBackState<T> extends State<_SwipeBack<T>>
           bottom: 0,
           child: Listener(
             onPointerDown: _down,
+            onPointerCancel: _finger.onCancel,
             behavior: HitTestBehavior.translucent,
           ),
         ),

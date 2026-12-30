@@ -2,43 +2,35 @@
 
 ### Added
 
-- `RawStatGroup` round `ApplianceStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `appliance-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
+- `RawStatGroup`: put it round `ApplianceStat`s that are beside each other, and their numbers have the same size.
+- The skill `appliance-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCorners`, `RawHct`, `RawOtpController`,
+  `RawPopoverSide`, `RawSheetEdge`, `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import
+  ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, also with a perforated background
+  (`ApplianceTextureKind.perforated`), and the first visit to an app has shorter pauses. This doesn't change how your
+  app looks.
 
 ### Fixed
 
-- The arrows of an `ApplianceBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of `ApplianceBreadcrumb` are vertically centred on the text. They were 1 px too high.
-- The last step of an `ApplianceBreadcrumb` is as far from its arrow as the others. It was 2 px nearer.
-- The shade of raised and sunken plastic, the light under a focused key and the glow of a lamp cost a phone's browser
-  less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
-  drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
-- The lists of an `ApplianceCombobox` and an `ApplianceTagInput` are an `ApplianceSelect`'s: rows as high, the lamp as
-  bright, and the value's row not held down as the list opens.
-- An `ApplianceTagInput` and an `ApplianceDateTimePicker` are as high as an `ApplianceTextField` under a pointer, 40.
-  They were 44.
-- An `ApplianceIconButton` or an `ApplianceButton` in an `ApplianceTextField` leaves the field's edge free, 4 px over
-  and under it. It filled the field from edge to edge.
-- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
-  12.
-- The holes of a perforated housing (`ApplianceTextureKind.perforated`) cost no more than a plain one while a page scrolls
-  in a browser, which drew each of them anew in every frame.
-- An `IntrinsicHeight` round a row of `ApplianceStat`s with a `history` makes them equally high. It was an error in
-  Flutter.
+- The steps of an `ApplianceBreadcrumb` have even spaces between them now, also beside a short one and before the last.
+  The arrows are vertically centred on the text; they were 1 px too high.
+- The lists of an `ApplianceCombobox` and an `ApplianceTagInput` look and work like the list of an `ApplianceSelect`:
+  rows as high, the lamp as bright, and the selected row not held down as the list opens.
+- With a mouse an `ApplianceTagInput` and an `ApplianceDateTimePicker` are 40 high, as an `ApplianceTextField` is. They
+  were 44.
+- An `ApplianceIconButton` or an `ApplianceButton` in an `ApplianceTextField` filled the field from edge to edge, with a
+  larger space after it. Now it has 4 px above, below and after it.
+- The space after the button that clears an `ApplianceSearchField`, or that shows the text of an
+  `AppliancePasswordField`, is 10 px on a touch screen and 6 with a mouse now, the same as above it. It was 18 and 12.
+- An `IntrinsicHeight` round a row of `ApplianceStat`s with a `history` threw an error. Now it makes them equally high.
 - An `AppliancePaletteSwatch` shows a palette's second colour as the plastic, as the theme of
   `ApplianceThemeData.fromPalette` has it. It showed the last one, which is another in a palette of three or four
   colours. A palette of one colour is shown on Appliance's own plastic.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its housing, keys and
-  lamps are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the
-  same.
 
 ## 5.9.2
 

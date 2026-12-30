@@ -13,8 +13,8 @@ A button group joins a few buttons that act on the same thing.
 
 `KeycapToolbar(…)`
 
-- `required List<Widget> children`: The keys.
-- `required String semanticLabel`: The cluster's name, for a screen reader.
+- `required List<Widget> children`: The controls, in order.
+- `required String semanticLabel`: The name for a screen reader, such as "Text formatting".
 - `bool? expand`: Whether the controls share the width of the toolbar; null does this in a window under 600 wide.
 - `Widget? trailing`: A widget at the end, such as a number of words.
 - `RawToolbarOverflowBuilder? overflowBuilder`: Builds a button for the controls that don't fit, such as a `KeycapMenu`, from the indexes of the hidden `children`.

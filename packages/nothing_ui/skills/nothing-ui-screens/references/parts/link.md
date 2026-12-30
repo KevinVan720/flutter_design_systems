@@ -12,12 +12,12 @@ A link is text that takes people somewhere else.
 
 `NothingLink(…)`
 
-- `required VoidCallback? onPressed`: Called when the link is pressed. Null disables it.
-- `FocusNode? focusNode`: The focus node of the link.
-- `bool autofocus = false`: Whether it takes the focus when it appears.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null reads the text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
-- `required Widget child`: The text of the link, usually a `Text`.
+- `required Widget child`: The text.
 
 Used with it: [`NothingPageRoute`](page.md).
 

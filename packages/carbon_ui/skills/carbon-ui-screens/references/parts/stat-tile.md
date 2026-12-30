@@ -14,18 +14,18 @@ A stat tile shows one figure with its name, and often its change.
 
 `CarbonStat(…)`
 
-- `required Widget value`: The figure: a Text ($12,400); units smaller in a Text.rich (15h 45m).
-- `required Widget label`: What the figure is: a Text (Revenue, Refunds, Focus time this week).
-- `Widget? note`: A line under all.
-- `String? semanticLabel`: The name a screen reader hears when label is not a Text.
-- `String? semanticValue`: The figure a screen reader hears when value is not a Text.
-- `String? change`: How much it moved, without a sign: 12%. The card draws the sign and Carbon's arrow.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows in support-success.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn as a sparkline under the change; the card says the figure, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
-- `VoidCallback? onPressed`: Makes the card a clickable tile.
+- `required Widget value`: The number, usually a `Text`.
+- `required Widget label`: What the number is, usually a `Text`.
+- `Widget? note`: A line below everything, such as "4 more than last year".
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `String? semanticValue`: The number for a screen reader; null uses the text of `value`.
+- `String? change`: How much it changed, without a sign, such as "12%".
+- `RawStatTrend? trend`: Whether it went up, down or stayed the same.
+- `bool increaseIsPositive = true`: Whether going up is good.
+- `String? comparison`: What it is compared to, such as "vs last month".
+- `List<double>? history`: Earlier values for a small chart, the oldest first; null for no chart.
+- `String? historySummary`: What a screen reader reads for the chart, such as "rising for 6 weeks".
+- `VoidCallback? onPressed`: Called when pressed; null for a card that isn't a button.
 
 ## Read the week's figures
 

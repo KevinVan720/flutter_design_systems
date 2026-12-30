@@ -1,17 +1,17 @@
 {
   "widget": "SpectrumSlider",
-  "parameters": {
-    "value": "The current value.",
-    "onChanged": "Called with the new value as the knob moves. Null disables the slider.",
-    "min": "The lowest value.",
-    "max": "The highest value.",
-    "divisions": "The number of steps. Null allows any value.",
-    "semanticLabel": "The name of the slider, for a screen reader.",
-    "semanticFormatterCallback": "How a screen reader says a value. By default as a percentage.",
-    "valueText": "The value in words, at the end of that line.",
-    "labelText": "The name of the value, above the slider.",
-    "emphasized": "Whether the filled part is blue and not black.",
-    "isThick": "Whether the track is thick."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "semanticLabel",
+    "semanticFormatterCallback",
+    "valueText",
+    "labelText",
+    "emphasized",
+    "isThick"
+  ],
   "keyboardNote": "The track is coloured up to the knob."
 }

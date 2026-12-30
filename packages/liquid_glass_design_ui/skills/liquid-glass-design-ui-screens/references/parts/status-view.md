@@ -16,7 +16,7 @@ A status view says what happened to a part of the page and what people can do ab
 - `Widget? icon`: A picture over the title, drawn 48 points large in grey: an `Icon`, mostly.
 - `required Widget title`: What is missing, in bold.
 - `Widget? description`: More about it, or what to do, in grey.
-- `List<Widget> actions = const []`: What can be done about it, under the words, one under the other: `GlassEmptyStateAction`s, mostly.
+- `List<Widget> actions = const []`: What the user can do, under the text: usually `GlassEmptyStateAction`s.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassEmptyState.search(…)`: Apple's for a search that found nothing: a magnifying glass, "No Results for “`text`”" (or "No Results" when `text` is empty) and "Check the spelling or try a new search." in smaller words, in the app's language, as ContentUnavailableView.search. Also takes `String text = ''`, `GlassEmptyStateWords words = const GlassEmptyStateWords()`. Without `icon`, `title`, `description`.

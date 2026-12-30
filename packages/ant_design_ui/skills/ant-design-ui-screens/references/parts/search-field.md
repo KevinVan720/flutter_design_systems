@@ -14,17 +14,17 @@ A search field narrows a list to what matches the words typed into it.
 
 `AntSearch(…)`
 
-- `TextEditingController? controller`: Its text; its own when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: Words in the empty field.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one; "Search" in the reader's language when null.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`; "Search" in the app's language when null.
 - `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
-- `bool allowClear = true`: Whether a cross empties it.
-- `bool showButton = true`: Whether a computer's has a button at its end; without one a glass stands before the words.
-- `bool enterButton = false`: Whether that button is filled with the main colour.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
-- `ValueChanged<String>? onSubmitted`: Called with the text on Enter and by the button.
+- `bool allowClear = true`: Whether a button that deletes the text is shown when there is some.
+- `bool showButton = true`: Whether it has a button at its end on a desktop.
+- `bool enterButton = false`: Whether that button is in the main colour.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when Enter or the button is pressed.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

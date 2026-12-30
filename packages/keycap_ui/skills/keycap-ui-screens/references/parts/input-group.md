@@ -15,7 +15,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
@@ -25,8 +25,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? errorText`: The error text under it.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `String? prefixText`: A text before the field, such as "https://".
-- `String? suffixText`: Text printed after it.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `String? suffixText`: A text after the field, such as "ml".
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `TextInputType? keyboardType`: The keyboard to show.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.

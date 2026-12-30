@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `FrostedAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `FrostedDisclosure`s each with a `value`, in reading order.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether more than one section may stand open; false here.
-- `bool collapsible = true`: Whether the open section may be shut again.
+- `required List<Widget> children`: The `FrostedDisclosure`s, each with a value.
+- `Set<T>? expanded`: The values that are open, when your app keeps them.
+- `Set<T> initiallyExpanded = const {}`: The values that are open at first, when your app doesn't keep them.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open values after a press.
+- `bool multiple = true`: Whether several can be open.
+- `bool collapsible = true`: Whether the open one can be closed.
 
 Used with it: [`FrostedDisclosure`](disclosure.md).
 

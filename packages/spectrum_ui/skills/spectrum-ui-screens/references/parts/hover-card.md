@@ -14,8 +14,8 @@ A hover card previews what is behind a name while someone points at it.
 `SpectrumHoverCard(…)`
 
 - `required WidgetBuilder card`: Builds the content of the card.
-- `double width = 300`: The width of the card.
-- `required Widget child`: The widget that opens the card when you point at it or give it the focus.
+- `double width = 300`: The greatest width of the card; a quarter more for touch.
+- `required Widget child`: The widget that the card is about.
 
 Used with it: [`SpectrumLink`](link.md).
 

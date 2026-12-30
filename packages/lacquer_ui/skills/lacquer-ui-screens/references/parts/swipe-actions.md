@@ -14,8 +14,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 `LacquerSwipeRow(…)`
 
 - `required Widget child`: The row.
-- `List<LacquerSwipeAction> startActions = const []`: The actions a swipe toward the end shows.
-- `List<LacquerSwipeAction> endActions = const []`: The actions a swipe toward the start shows.
+- `List<LacquerSwipeAction> startActions = const []`: The actions that a swipe toward the end shows.
+- `List<LacquerSwipeAction> endActions = const []`: The actions that a swipe toward the start shows.
 
 ## Its pieces
 

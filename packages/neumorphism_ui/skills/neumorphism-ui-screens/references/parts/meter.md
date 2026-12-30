@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 
 `NeumorphicMeter(…)`
 
-- `required Widget label`: Names the measured quantity.
-- `required double value`: Current number of occupants.
+- `required Widget label`: What it measures, above the bar; usually a `Text`.
+- `required double value`: The value.
 - `double min = 0`: The value of an empty bar and that of a full one.
-- `double max = 1`: The maximum value.
+- `double max = 1`: The value of an empty bar and that of a full one.
 - `double? low`: Values below this are low; null if none is.
-- `double? high`: Sets the threshold for a high reading.
+- `double? high`: Values above this are high; null if none is.
 - `double? optimum`: The best value, which decides which of the ranges is good; null is halfway between `low` and `high`.
-- `Widget? valueLabel`: Supplies the text used to describe the amount.
+- `Widget? valueLabel`: The text for the value; null shows a percentage, or nothing with `parts`.
 
 `NeumorphicMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and the value of each. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`.
 

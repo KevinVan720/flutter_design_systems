@@ -14,11 +14,11 @@ A table sets the same facts of several items side by side.
 
 `LedgerRegister(…)`
 
-- `required List<Widget> children`: Its day groups and month rules, or its rows (showDay).
-- `LedgerRegisterColumns columns = LedgerRegisterColumns.full`: Which of the desktop's columns show.
-- `List<String>? heads`: The desktop's column heads, in order.
-- `bool searchResults = false`: Uses the register’s search-result column layout.
-- `bool showDay = false`: Whether each row carries its day, the first column widened (no day groups).
+- `required List<Widget> children`: The days, or the rows if `showDay` is true.
+- `LedgerRegisterColumns columns = LedgerRegisterColumns.full`: The columns on a desktop.
+- `List<String>? heads`: The headings of the columns on a desktop; null shows none.
+- `bool searchResults = false`: Whether it shows what a search found; its columns are narrower then.
+- `bool showDay = false`: Whether each row says its day, for a list without `LedgerDayGroup`s.
 
 ## Its pieces
 
@@ -36,8 +36,8 @@ A table sets the same facts of several items side by side.
 - `bool pending = false`: Whether it isn't booked yet: it has a tag.
 - `Widget? pendingLabel`: The text of that tag; null takes `LedgerLocalizations.pending`.
 - `VoidCallback? onTap`: Called when pressed.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`LedgerButton`](button.md).
 

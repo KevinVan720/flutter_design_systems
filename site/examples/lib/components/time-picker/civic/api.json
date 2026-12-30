@@ -1,11 +1,11 @@
 {
   "widget": "CivicTimeInput",
-  "parameters": {
-    "value": "The time; null while it is not given.",
-    "onChanged": "Receives the time typed.",
-    "labelText": "Asks for the time.",
-    "helperText": "Gives an example (“For example, 9:30 AM”).",
-    "alwaysUse24HourFormat": "Asks for the hour from 0 to 23, with no AM or PM."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "labelText",
+    "helperText",
+    "alwaysUse24HourFormat"
+  ],
   "keyboardNote": "{civic} asks for the time in boxes, the hour and the minutes, typed as the reader knows it."
 }

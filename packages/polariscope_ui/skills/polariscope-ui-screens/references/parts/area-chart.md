@@ -13,15 +13,15 @@ An area chart is a line chart with the space below the line filled.
 
 `PolariscopeAreaChart(…)`
 
-- `required List<RawChartSeries> series`: The series: each a `PolariscopeChartSeries` with a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
 - `PolariscopeChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
-- `List<String>? categories`: The names along the x axis, one per point.
+- `List<String>? categories`: The names of whole x values, as days or months.
 - `String Function(double)? formatX`: Writes an x value.
-- `String Function(double)? formatY`: How a value is written on the axis and in the readout.
-- `double height = 220`: The chart's height.
+- `String Function(double)? formatY`: Writes a y value.
+- `double height = 220`: Its height.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
-- `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
+- `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `String? emptyLabel`: Shown when there are no values; a text in the app's language when null.
 
 Used with it: [`PolariscopeButton`](button.md).

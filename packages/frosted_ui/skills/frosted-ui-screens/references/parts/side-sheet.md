@@ -14,12 +14,12 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `FrostedSheet.showSide<T>(context, …)` gives `Future<T?>`: Shows a side sheet at `edge` over the whole app and completes with its result, or null when it is dismissed.
 
-- `BuildContext context`
-- `required String title`: Heading in the side sheet.
-- `required List<Widget> Function(BuildContext) builder`: Builds the list of file details.
-- `List<Widget> Function(BuildContext)? foot`
-- `RawSheetEdge edge = RawSheetEdge.end`
-- `double width = FrostedChromeMetrics.sideSheetWidth`: Preferred width for the sheet.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title.
+- `required List<Widget> Function(BuildContext) builder`: Builds the content of the sheet.
+- `List<Widget> Function(BuildContext)? foot`: The buttons at the bottom: one is as wide as the sheet, and two share the width.
+- `RawSheetEdge edge = RawSheetEdge.end`: The edge of the window: at the end, or at the start.
+- `double width = FrostedChromeMetrics.sideSheetWidth`: The width of the sheet.
 
 Used with it: [`FrostedButton`](button.md).
 

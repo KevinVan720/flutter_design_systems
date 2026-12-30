@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `CivicProgressBar(…)`
 
-- `required Widget label`: Says what is in progress, over the bar.
-- `double? value`: How far along it is, from 0 to 1; null while it is not known.
-- `String? valueLabel`: Says how far along as text (“2 of 5 pages”).
+- `required Widget label`: The label, such as "Uploading proof of address".
+- `double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `String? valueLabel`: The text under the bar; when null, a percentage, or nothing when `value` is null.
 
 Used with it: [`CivicButton`](button.md).
 

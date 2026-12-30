@@ -63,8 +63,8 @@ const TYPED_IN = {passes: 5};
 const COSTLY = {
   // The two blurs in its head and those of its round buttons are of different widths, and share no picture.
   hyper: {scrolled: {passes: 20}},
-  // Flutter's own bars, which blur what is behind each by itself.
-  cupertino: {scrolled: {screens: 3}, 'typed in': {passes: 12}},
+  // A strip of its chat as wide as the window is blurred for each frame; which part does it isn't known yet.
+  cupertino: {'typed in': {passes: 12}},
   // Its glass bends what is behind it. An iPhone Air draws 60 frames a second at 12 passes.
   liquid_glass: {'typed in': {passes: 9}},
   // The glow of its screen, which is the point of it: the whole window is blurred for each frame.
@@ -92,41 +92,41 @@ const MOST = {
 // The most programs that read a texture, by look: [to open Today, to open and scroll it]. One more than each took when
 // this was written: a run ends with the lines that can come down. Five to open and one more for the scroll are the aim.
 const PROGRAMS = {
-  ant: [4, 4],
-  appliance: [9, 13],
+  ant: [3, 3],
+  appliance: [4, 5],
   brutal: [3, 3],
   carbon: [3, 5],
   civic: [2, 3],
-  clay: [21, 23],
+  clay: [5, 5],
   comic: [7, 11],
-  cupertino: [10, 10],
+  cupertino: [4, 4],
   cyberdeck: [4, 5],
   fluent2: [3, 3],
-  frosted: [27, 36],
-  gloss: [14, 17],
+  frosted: [14, 16],
+  gloss: [3, 3],
   hologram: [4, 4],
-  hyper: [24, 42],
-  keycap: [8, 10],
-  lacquer: [5, 6],
-  ledger: [6, 6],
+  hyper: [11, 27],
+  keycap: [2, 2],
+  lacquer: [3, 3],
+  ledger: [5, 5],
   // A finger stops what it draws ahead, which may have begun by then: 5 to 16 and 10 to 17 are counted.
   liquid_glass: [20, 22],
   material: [3, 3],
-  material_expressive: [12, 12],
+  material_expressive: [5, 5],
   minimal: [3, 4],
-  neumorphism: [9, 10],
-  northern_lights: [12, 12],
-  nothing: [9, 14],
-  one_ui: [5, 6],
+  neumorphism: [5, 6],
+  northern_lights: [4, 4],
+  nothing: [5, 9],
+  one_ui: [4, 5],
   pixel_art: [3, 3],
   polariscope: [7, 7],
-  retro_desktop: [4, 7],
+  retro_desktop: [4, 4],
   sketch: [5, 5],
   spectrum: [4, 4],
   streamline: [5, 6],
-  studio: [13, 14],
+  studio: [4, 4],
   terminal: [3, 4],
-  weui: [4, 5],
+  weui: [3, 4],
 };
 const LOAD_MS = 90000;
 // How long a step of the wheel or a letter may take to be drawn. None is, at the page's end.
@@ -144,7 +144,7 @@ async function open(look, size, page, held = false) {
   const tab = await browser.newPage(WINDOWS[size]);
   await tab.addInitScript(held => {
     const seen = window.drawing = {pictures: 0, frames: 0, passes: 0, area: 0, at: 0, still: false, programs: 0,
-      builtAt: 0};
+      builtAt: 0, quiet: 0};
     // Dart's periodic timers are the browser's.
     const every = window.setInterval;
     window.setInterval = (call, ...rest) => every((...values) => {
@@ -154,6 +154,7 @@ async function open(look, size, page, held = false) {
     let frame = true, pass = true;
     const tick = () => {
       frame = true;
+      seen.quiet++;
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -216,6 +217,7 @@ async function open(look, size, page, held = false) {
       gl[name] = function () {
         if (frame) {
           seen.frames++;
+          seen.quiet = 0;
           seen.at = performance.now();
           pass = true;
           frame = false;
@@ -263,7 +265,10 @@ async function open(look, size, page, held = false) {
     });
   }, held);
   await tab.goto(address(look, page));
-  await tab.waitForFunction(() => window.drawing.frames > 3, null, {timeout: LOAD_MS});
+  // A page may stand after three frames, and on a slow machine after two: then it is there once it has drawn none for
+  // three seconds in which it could.
+  await tab.waitForFunction(() => window.drawing.frames > 3 || window.drawing.frames > 0 && window.drawing.quiet > 180,
+    null, {timeout: LOAD_MS});
   await tab.waitForTimeout(3000);
   // From here on Stint's day stands still, whatever is asked of the page and however long it takes.
   await tab.evaluate(() => {
@@ -373,8 +378,12 @@ async function chatField(look) {
 
 // Ten letters in a chat, whose [field] is there, the page's clocks held or [running].
 async function write(tab, field, running) {
-  await tab.touchscreen.tap(...field);
-  await tab.waitForTimeout(800);
+  // Again where a slow page took no touch yet.
+  for (let presses = 0; presses < 5; presses++) {
+    await tab.touchscreen.tap(...field);
+    await tab.waitForTimeout(800);
+    if (await tab.evaluate(() => document.activeElement?.matches('input, textarea'))) break;
+  }
   if (running) await letClocksRun(tab);
   await tab.keyboard.type('T');
   await tab.waitForTimeout(300);

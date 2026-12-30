@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `CivicSkeleton(…)`
 
-- `required Widget child`: The shapes standing in for what is loading (CivicSkeletonBlock, CivicSkeletonText).
-- `String? semanticLabel`: Says what is loading, to a screen reader.
+- `required Widget child`: The shapes, in the layout of the content.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 ## Its pieces
 

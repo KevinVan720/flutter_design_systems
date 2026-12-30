@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `HologramHoverCard(…)`
 
-- `required WidgetBuilder card`: Builds what the card shows.
-- `required Widget child`: What it is about: a link or a name.
-- `double width = 280`: Its widest.
+- `required WidgetBuilder card`: Builds what is in the panel.
+- `required Widget child`: The widget it is about.
+- `double width = 280`: Its greatest width.
 
 Used with it: [`HologramLink`](link.md).
 

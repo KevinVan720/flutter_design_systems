@@ -9,6 +9,8 @@ import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+// ignore: implementation_imports
+import 'package:frosted_ui/src/frosted/parts/plain_web.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -56,6 +58,9 @@ void main() {
         ..physicalSize = const Size(402, 874)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      // Frosted Glass draws its shadows without a blur in a browser only.
+      frostedOnWeb = true;
+      addTearDown(() => frostedOnWeb = false);
       final found = <String>{};
       for (final theme in ['light', 'dark']) {
         for (final (page, press) in [

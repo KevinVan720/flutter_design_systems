@@ -14,11 +14,11 @@ Tabs switch between the sections of one page.
 
 `ApplianceTabBar<T>(…)`
 
-- `required List<ApplianceSegment<T>> tabs`: ApplianceSegment entries with a value and label.
-- `required T value`: Value of the selected segment.
-- `required ValueChanged<T>? onChanged`: Receives the chosen value.
-- `bool? expand`: Controls how the tabs fill their row.
-- `String? semanticLabel`: Supplies an accessible name.
+- `required List<ApplianceSegment<T>> tabs`: The tabs, in order.
+- `required T value`: The value of the selected tab.
+- `required ValueChanged<T>? onChanged`: Called with the value of the tab the user chose; null disables it.
+- `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
+- `String? semanticLabel`: What a screen reader calls the tabs.
 
 ## Its pieces
 

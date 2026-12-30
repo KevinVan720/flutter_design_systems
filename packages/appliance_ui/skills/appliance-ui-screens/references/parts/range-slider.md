@@ -13,15 +13,15 @@ A range slider sets a lowest and a highest value on one track.
 
 `ApplianceRangeSlider(…)`
 
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
+- `required RawRangeValues values`: The range.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called with the new range; null disables it.
 - `double min = 0`: The least value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The largest value.
 - `int? divisions`: The number of steps; null has none.
 - `double minGap = 0`: The least distance between the two values.
-- `String? startLabel`: Names the lower price.
-- `String? endLabel`: Names the upper price.
-- `String Function(double)? semanticFormatterCallback`: Announces each price in dollars.
+- `String? startLabel`: The name of the lower knob for a screen reader.
+- `String? endLabel`: The name of the upper knob for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader, as with its currency; null reads the number.
 - `ValueChanged<RawRangeValues>? onChangeStart`: Called when the user begins to drag.
 - `ValueChanged<RawRangeValues>? onChangeEnd`: Called when the user ends to drag.
 

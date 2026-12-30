@@ -13,12 +13,12 @@ A split button joins an action with a menu of its variants.
 
 `CyberdeckSplitButton(…)`
 
-- `required Widget label`: Primary action label.
-- `required VoidCallback? onPressed`: Called when the primary half is pressed; null disables it.
-- `required List<RawSplitAction> actions`: Secondary menu actions opened by the chevron half.
-- `String? menuLabel`: Semantic label for the menu button.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the label is pressed; null disables that side.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `String? menuLabel`: The name of the arrow for a screen reader.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
-- `MenuController? controller`: Optional controller for opening/closing the menu programmatically.
+- `MenuController? controller`: Opens and closes the menu from outside.
 
 ## Choose how to save
 

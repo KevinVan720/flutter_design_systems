@@ -1,8 +1,8 @@
 {
   "widget": "CivicStepIndicator",
-  "parameters": {
-    "steps": "The steps’ names, in order.",
-    "currentStep": "The step the reader is on, from 0.",
-    "countLabel": "Says where the reader is; null says “Step 2 of 3”."
-  }
+  "parameters": [
+    "steps",
+    "currentStep",
+    "countLabel"
+  ]
 }

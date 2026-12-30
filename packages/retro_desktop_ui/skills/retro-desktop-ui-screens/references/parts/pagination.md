@@ -13,15 +13,15 @@ Pagination divides a long list into numbered pages.
 
 `RetroDesktopPagination(…)`
 
-- `required int count`: Total number of result pages.
-- `required int page`: Current page, counted from 0.
-- `ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int count`: How many pages there are.
+- `required int page`: The open page; the first is 0.
+- `ValueChanged<int>? onChanged`: Called with the page that is pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader; null says "Pages" in the app's language.
 
 `RetroDesktopPagination.shown(count, page, …)` gives `List<int?>`: The pages that get a button, with null where some are left out.
 
-- `int count`: Total number of result pages.
-- `int page`: Current page, counted from 0.
+- `int count`: How many pages there are.
+- `int page`: The open page; the first is 0.
 - `int most = 7`
 
 Used with it: [`RetroDesktopSurface`](page.md).

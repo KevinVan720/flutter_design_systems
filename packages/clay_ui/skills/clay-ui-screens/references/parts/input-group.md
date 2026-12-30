@@ -14,8 +14,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 `ClayInputGroup(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: The label above the field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -24,12 +24,12 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
 - `String? prefixText`: A text before the field, such as "https://".
-- `String? suffixText`: Text at the field's end, behind a groove (ml, minutes).
+- `String? suffixText`: A text after the field, such as "ml".
 - `Widget? leading`: A widget inside the field at its start, usually an icon.
 - `Widget? trailing`: A widget inside the field at its end, such as a small button.
 - `TextInputType? keyboardType`: The keyboard to show.
 - `List<TextInputFormatter>? inputFormatters`: What can be typed.
-- `ValueChanged<String>? onChanged`: Each change.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `bool enabled = true`: Whether it can be used.
 

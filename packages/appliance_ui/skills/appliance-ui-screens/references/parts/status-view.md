@@ -14,10 +14,10 @@ A status view says what happened to a part of the page and what people can do ab
 
 `ApplianceStatusView(…)`
 
-- `required ApplianceStatus status`: Chooses the error presentation.
-- `required Widget title`: Heading that describes the failure.
+- `required ApplianceStatus status`: What it shows.
+- `required Widget title`: The title: a `Text` or any widget.
 - `Widget? message`: A text below the title, as what happened.
-- `List<Widget> actions = const []`: Controls offered below the explanation.
+- `List<Widget> actions = const []`: Buttons below, the main one first.
 
 ## Its pieces
 

@@ -14,13 +14,13 @@ A toast says that something is done, and goes away by itself.
 
 `showTermToast(context, …)` gives `RawToastController`: Shows a toast with `message`, and a button if `actionLabel` and `onAction` are given.
 
-- `BuildContext context`
-- `required String message`: The confirmation announced after a save.
-- `String? title`
-- `TermTone tone = TermTone.neutral`: Selects the notice colour.
-- `String? actionLabel`
-- `VoidCallback? onAction`
-- `Duration? duration = const Duration(seconds: 4)`
+- `BuildContext context`: A context inside the app.
+- `required String message`: The text of the toast.
+- `String? title`: A title above the text.
+- `TermTone tone = TermTone.neutral`: The tone, which sets the colour.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration = const Duration(seconds: 4)`: How long the toast stays: by default 4 seconds, or 10 with a button.
 
 ## Its pieces
 

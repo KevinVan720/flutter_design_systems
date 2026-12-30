@@ -1,7 +1,7 @@
 {
   "widget": "AntKbd",
-  "parameters": {
-    "label": "What is on the key.",
-    "semanticLabel": "What a screen reader says in its place."
-  }
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
 }

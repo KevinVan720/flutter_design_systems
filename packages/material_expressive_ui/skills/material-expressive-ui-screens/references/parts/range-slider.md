@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `ExpressiveRangeSlider(…)`
 
-- `required double start`: Lower price.
-- `required double end`: Upper price.
-- `required void Function(double, double)? onChanged`: Receives the updated bounds.
+- `required double start`: The lower value of the range.
+- `required double end`: The higher value of the range.
+- `required void Function(double, double)? onChanged`: Called with both values while they change; null disables it.
 - `void Function(double, double)? onChangeEnd`: Called with both values when the user is done.
 - `double min = 0`: The value at the start.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The value at the end.
 - `int steps = 0`: How many fixed values there are between `min` and `max`, without these two; 0 allows every value.
 - `ExpressiveSliderSize size = ExpressiveSliderSize.extraSmall`: How thick it is.
-- `String Function(double)? valueLabel`: Formats the selected price in dollars.
-- `String? startSemanticLabel`: Names the lower price.
-- `String? endSemanticLabel`: Names the upper price.
+- `String Function(double)? valueLabel`: Writes a value, for a screen reader and above its handle while it moves.
+- `String? startSemanticLabel`: The name of the lower handle for a screen reader.
+- `String? endSemanticLabel`: The name of the higher handle for a screen reader.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Its pieces

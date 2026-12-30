@@ -13,15 +13,15 @@ A range slider sets a lowest and a highest value on one track.
 
 `NeumorphicRangeSlider(…)`
 
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
-- `Widget? label`: Names the price range.
+- `required RawRangeValues values`: The two values.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called when a knob moves; null disables the slider.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? labelText`: The label above it, with the two values beside it.
 - `double min = 0`: The smallest and the largest value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The smallest and the largest value.
 - `int? divisions`: How many steps it has; null moves freely.
 - `double minGap = 0`: The smallest distance between the two values.
-- `String Function(double)? valueLabel`: Formats the selected price in dollars.
+- `String Function(double)? valueLabel`: Writes a value, also for a screen reader; null writes the number in the user's language.
 
 ## Choose a price range
 

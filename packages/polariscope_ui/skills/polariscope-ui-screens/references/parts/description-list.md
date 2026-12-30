@@ -14,10 +14,10 @@ A description list sets labels and their values in pairs.
 
 `PolariscopeDescriptionList(…)`
 
-- `required List<PolariscopeDescription> items`: The terms and descriptions.
-- `bool? stacked`: Whether each description goes under its term; by the width when null (under it below 360 wide or at large text).
-- `int termFlex = 2`: The term column's share of the width, side by side.
-- `int detailsFlex = 3`: The description column's share of the width, side by side.
+- `required List<PolariscopeDescription> items`: The entries, in order.
+- `bool? stacked`: Whether the details are below their terms; when null, only in a narrow space or with large text.
+- `int termFlex = 2`: The terms' share of the width, when side by side.
+- `int detailsFlex = 3`: The details' share of the width, when side by side.
 
 ## Its pieces
 

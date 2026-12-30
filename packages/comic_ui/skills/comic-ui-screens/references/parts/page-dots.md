@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `ComicPageDots(…)`
 
-- `required int pageCount`: Total number of pages.
-- `required int selectedIndex`: Zero-based position of the current page.
+- `required int pageCount`: The number of pages.
+- `required int selectedIndex`: The index of the current page.
 - `required String semanticLabel`: The name for a screen reader.
-- `ValueChanged<int>? onPageChanged`: Receives the position requested by a dot.
+- `ValueChanged<int>? onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
 
 ## Browse three pages
 

@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `SketchProgressBar(…)`
 
-- `required double value`: How far, 0 to 1.
-- `String? semanticLabel`: What it measures, for a screen reader.
-- `Color? color`: The hatching's colour; the accent when null.
+- `required double value`: How much is done, from 0 to 1.
+- `String? semanticLabel`: The name for a screen reader.
+- `Color? color`: The colour of the bar; null uses the style's `foregroundColor`, or else the accent colour.
 
 Used with it: [`SketchButton`](button.md).
 

@@ -13,10 +13,10 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `SpectrumBreadcrumbs(…)`
 
-- `required List<SpectrumCrumb> crumbs`: The path from the top level to the current page. Each `SpectrumCrumb` has a label; a parent also has `onPressed`.
-- `SpectrumSize size = SpectrumSize.m`: Medium or large.
+- `required List<SpectrumCrumb> crumbs`: The pages, from the first page down to the current one.
+- `SpectrumSize size = SpectrumSize.m`: The size of the text.
 - `bool enabled = true`: Whether the links can be pressed.
-- `String? semanticLabel`: The name of the path, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

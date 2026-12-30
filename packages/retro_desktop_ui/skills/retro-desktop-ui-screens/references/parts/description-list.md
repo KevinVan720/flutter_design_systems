@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `RetroDesktopDescriptionList(facts, …)`
 
-- `List<RetroDesktopFact> facts`: The labelled facts displayed in order.
-- `bool leaders = false`: Whether dotted leaders connect labels and values.
+- `List<RetroDesktopFact> facts`: The labels and their values.
+- `bool leaders = false`: Whether a dotted line leads from each label to its value at the end, for numbers to compare.
 
 ## Its pieces
 

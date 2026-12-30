@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `CyberdeckSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
+- `required List<double> levels`: How loud the sound is along its length, from 0 to 1.
+- `required Duration position`: How far it has been played.
 - `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `ValueChanged<Duration>? onSeek`: Called with the place somebody chose; null: it can't be moved.
 - `String? semanticLabel`: The name for a screen reader; null says that it is a voice message or a recording, in the app's language.
 
 `CyberdeckSoundBars.recording(…)`: A sound that is being recorded, which has the loudness `level` now. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

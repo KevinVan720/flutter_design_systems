@@ -1,11 +1,11 @@
 {
   "widget": "showAntPopup",
-  "parameters": {
-    "context": "The context of the page it opens over.",
-    "builder": "Builds what is in it.",
-    "semanticLabel": "Its name for a screen reader.",
-    "barrierDismissible": "Whether a tap outside or a drag down closes it.",
-    "showCloseButton": "Whether a cross closes it."
-  },
+  "parameters": [
+    "context",
+    "builder",
+    "semanticLabel",
+    "barrierDismissible",
+    "showCloseButton"
+  ],
   "keyboardNote": "Drag the sheet down, press Escape or tap outside it to close it."
 }

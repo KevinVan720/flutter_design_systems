@@ -665,18 +665,37 @@ class _DayBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.comicTheme, c = t.colors, w = context.words;
     final most = math.max(1, minutes.reduce(math.max));
+    // Where one number or name needs to be smaller, all of them are.
+    double widestOf(Iterable<String> texts, TextStyle style) => [
+      for (final text in texts)
+        widthOfAll(context, [TextSpan(text: text)], style),
+    ].reduce(math.max).ceilToDouble();
+    Widget fitted(String text, double width, TextStyle style) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: width,
+        child: Text(
+          text,
+          maxLines: 1,
+          softWrap: false,
+          textAlign: TextAlign.center,
+          style: style,
+        ),
+      ),
+    );
+    final number = t.type.label.copyWith(letterSpacing: 0);
+    final today = t.type.small.copyWith(
+      color: c.text,
+      fontWeight: FontWeight.w800,
+    );
+    final hours = [for (final day in minutes) day == 0 ? '' : w.hours(day)];
+    final hoursWidth = widestOf(hours, number);
+    final namesWidth = widestOf(names, today);
     Widget column(int i) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            minutes[i] == 0 ? '' : w.duration(minutes[i]),
-            maxLines: 1,
-            style: t.type.label.copyWith(letterSpacing: 0),
-          ),
-        ),
+        fitted(hours[i], hoursWidth, number),
         const SizedBox(height: ComicSpace.tight),
         if (minutes[i] == 0)
           SizedBox(
@@ -693,17 +712,7 @@ class _DayBars extends StatelessWidget {
             child: i == lit ? null : ComicBenDay(color: c.dotTint, radius: 1.6),
           ),
         const SizedBox(height: ComicSpace.tight),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            names[i],
-            maxLines: 1,
-            style: t.type.small.copyWith(
-              color: i == lit ? c.text : null,
-              fontWeight: i == lit ? FontWeight.w800 : null,
-            ),
-          ),
-        ),
+        fitted(names[i], namesWidth, i == lit ? today : t.type.small),
       ],
     );
     String said(int i) => '${names[i]} ${w.duration(minutes[i])}';

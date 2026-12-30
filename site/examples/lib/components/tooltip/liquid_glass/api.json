@@ -1,9 +1,9 @@
 {
   "widget": "GlassTooltip",
   "keyboardNote": "Under Phone it never opens: an iPhone has no pointer to rest on a control. Choose Desktop to see it, a moment after the pointer rests on the button or when the keyboard reaches it.",
-  "parameters": {
-    "message": "What it says: a few words, wrapped past 300 points.",
-    "child": "The control it tells of.",
-    "enabled": "Whether the control is on; when not, it shows nothing, and a screen reader still hears `message`."
-  }
+  "parameters": [
+    "message",
+    "child",
+    "enabled"
+  ]
 }

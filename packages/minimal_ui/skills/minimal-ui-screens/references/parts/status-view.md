@@ -14,7 +14,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 `MinimalStatusView.loading(…)`
 
-- `Widget? title`: Heading that describes the failure.
+- `Widget? title`: The title; only `MinimalStatusView.loading` can leave it out, and then says `MinimalLocalizations.loading`.
 
 `MinimalStatusView.error(…)`: A page that failed. Also takes `Widget? message`, `Widget? actionLabel`, `VoidCallback? onAction`.
 

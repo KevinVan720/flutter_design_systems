@@ -13,11 +13,11 @@ A tour leads people through a screen, one part at a time.
 
 `WeTour(…)`
 
-- `required List<WeTourStep> steps`: The stops, in order.
-- `required int? step`: The stop that is shown; null when no tour runs.
-- `required ValueChanged<int?> onStepChanged`: Called with the next stop, or null when the tour ends.
-- `VoidCallback? onFinish`: Called when Done is pressed on the last stop.
-- `VoidCallback? onSkip`: Called when Skip is pressed.
+- `required List<WeTourStep> steps`: The steps, in order.
+- `required int? step`: The index of the current step; null when the tour isn't running.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `VoidCallback? onFinish`: Called when the user finishes the last step.
+- `VoidCallback? onSkip`: Called when the user skips the rest.
 - `required Widget child`: The page.
 
 ## Its pieces

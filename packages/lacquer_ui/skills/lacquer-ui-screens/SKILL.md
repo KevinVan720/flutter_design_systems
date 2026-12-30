@@ -201,7 +201,7 @@ class _TonightPageState extends State<TonightPage> {
 | One of 2 to 5 short values that change what is shown (week, month, year) | `LacquerSegmentedButton` | `LacquerTabBar`: each tab is a section of its own |
 | Two or more sections of one page | `LacquerTabBar` | `LacquerSegmentedButton` |
 | The app's 2 to 5 main places | `LacquerScaffold` | `LacquerTabBar`, or a `LacquerNavigationBar` and a `LacquerScaffold` joined by hand |
-| One of a few options in a form, each worth reading | `LacquerRadio` | `LacquerSelect`: it hides them |
+| One of a few options in a form, each worth reading | `LacquerRadioGroup` | `LacquerSelect`: it hides them |
 | One of about 5 to 15 fixed options in a form | `LacquerSelect` | `LacquerMenu`: it runs commands and keeps no value |
 | One of many options, or one that is looked up | `LacquerCombobox` | `LacquerSelect`: too long to scan |
 | Several options of a list | `LacquerCheckboxGroup`, or `LacquerTagInput` when there are many | a column of `LacquerSwitch` |

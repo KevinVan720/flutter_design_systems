@@ -14,13 +14,13 @@ A popover is a small panel beside the thing that opened it.
 
 `ExpressivePopover(…)`
 
-- `required WidgetBuilder content`: Supplies the note inside the open panel.
+- `required WidgetBuilder content`: Builds the content.
 - `Widget? child`: What the popover opens from.
-- `Widget Function(BuildContext, ExpressiveMenuController)? builder`: Builds the control that opens the popover.
+- `Widget Function(BuildContext, ExpressiveMenuController)? builder`: Builds the button, which opens the popover with `popover.toggle`.
 - `ExpressiveMenuTrigger trigger = ExpressiveMenuTrigger.tap`: What opens the popover from `child`.
-- `ExpressiveMenuPosition position = ExpressiveMenuPosition.below`: Places the popover relative to its anchor.
+- `ExpressiveMenuPosition position = ExpressiveMenuPosition.below`: Where the popover opens.
 - `EdgeInsetsGeometry padding = const EdgeInsets.all(ExpressiveSpacing.s16)`: The space around the content.
-- `String? label`: Names the panel for assistive technology.
+- `String? label`: The name for a screen reader.
 - `ExpressiveMenuController? controller`: Opens and closes the popover; null creates one.
 
 ## Its pieces

@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `SketchPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: What a pull does; the circle turns until it completes.
-- `required Widget child`: A scroll view.
+- `required Future<void> Function() onRefresh`: Refreshes the list.
+- `required Widget child`: The scrolling list.
 
 Used with it: [`SketchButton`](button.md), [`SketchListTile`](list-row.md).
 

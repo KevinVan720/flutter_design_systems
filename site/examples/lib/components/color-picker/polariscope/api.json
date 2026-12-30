@@ -1,8 +1,8 @@
 {
   "widget": "PolariscopeColorPicker",
-  "parameters": {
-    "value": "The colour.",
-    "onChanged": "Called with each new colour.",
-    "showAlpha": "Whether it offers an opacity strip."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "showAlpha"
+  ]
 }

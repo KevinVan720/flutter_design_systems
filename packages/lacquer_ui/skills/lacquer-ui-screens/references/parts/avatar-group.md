@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `LacquerAvatarGroup(…)`
 
-- `required List<LacquerAvatar> avatars`: The people.
-- `int max = 4`: How many show before a disc counts the rest.
-- `double size = 36`: Each disc's width and height.
+- `required List<LacquerAvatar> avatars`: The avatars.
+- `int max = 4`: How many are shown before the rest are counted.
+- `double size = 36`: The width and height of an avatar.
 
 Used with it: [`LacquerAvatar`](avatar.md), [`LacquerButton`](button.md).
 

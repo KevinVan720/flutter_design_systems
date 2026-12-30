@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `GlossBadge(…)`
 
-- `required int count`: Sets the count displayed by the badge.
+- `required int count`: The number; 0 hides the badge.
 - `Widget? child`: What it sits on.
 - `int maxCount = 99`: The most it shows.
-- `String? semanticLabel`: Names what the badge counts for a screen reader.
+- `String? semanticLabel`: What a screen reader reads; the count when null.
 
 Used with it: [`GlossButton`](button.md).
 

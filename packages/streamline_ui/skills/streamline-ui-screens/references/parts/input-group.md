@@ -15,17 +15,17 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? label`: The engraved label above it.
-- `String? hintText`: Shown while the line is empty.
-- `String? helperText`: Help below it.
-- `String? errorText`: What is wrong, below it; the red jewel lights.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `String? semanticLabel`: The name for a screen reader, when it has no `label`.
-- `String? prefix`: Words on a nameplate before the line, such as a currency.
-- `String? suffix`: Words on a nameplate after the line, such as a unit.
-- `Widget? trailing`: A key at the window's end, such as a `StreamlineFieldButton`.
-- `ValueChanged<String>? onChanged`: Called with the text after each change.
+- `String? prefix`: The fixed text before it, as a currency.
+- `String? suffix`: The fixed text after it, as a unit.
+- `Widget? trailing`: A widget at the end of the field, as a `StreamlineFieldButton`.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with Enter.
-- `TextInputType keyboardType = TextInputType.text`: The keyboard a phone shows.
+- `TextInputType keyboardType = TextInputType.text`: The keyboard to show.
 - `List<TextInputFormatter>? inputFormatters`: Formatters that change or limit what is typed.
 - `bool enabled = true`: Whether it can be used.
 

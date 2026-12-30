@@ -6,17 +6,17 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 **Use instead:**
 
-- [`StudioRadio`](radio-group.md) for answers that have names.
+- [`StudioRadioGroup`](radio-group.md) for answers that have names.
 - [`StudioFader`](slider.md) for a value anywhere between two ends.
 
 ## How it is made
 
 `StudioRating(…)`
 
-- `required int value`: Score currently shown by the marks.
-- `required ValueChanged<int>? onChanged`: Receives the new score.
+- `required int value`: The number of lit stars, from 0 to `max`.
+- `required ValueChanged<int>? onChanged`: Called with the new rating; null only shows it.
 - `int max = 5`: How many stars there are.
-- `String? semanticLabel`: Names what the reader is rating.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Rate a guide
 

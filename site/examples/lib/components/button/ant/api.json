@@ -1,17 +1,17 @@
 {
   "widget": "AntButton",
-  "parameters": {
-    "onPressed": "Called on a press; null turns the button off.",
-    "child": "The words; null for one that holds an icon alone.",
-    "icon": "An icon beside them.",
-    "iconAtEnd": "Whether the icon stands after the words.",
-    "type": "How much it stands out.",
-    "danger": "Whether it destroys something.",
-    "ghost": "Whether it has no ground of its own, for a picture or a coloured one.",
-    "shape": "Its outline.",
-    "size": "How large it is.",
-    "loading": "Whether its work goes on.",
-    "block": "Whether it is as wide as its place.",
-    "onLongPress": "Called on a long press."
-  }
+  "parameters": [
+    "onPressed",
+    "child",
+    "icon",
+    "iconAtEnd",
+    "type",
+    "danger",
+    "ghost",
+    "shape",
+    "size",
+    "loading",
+    "block",
+    "onLongPress"
+  ]
 }

@@ -2,62 +2,43 @@
 
 ### Added
 
-- `RawStatGroup` round `FrostedStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `frosted-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `RawStatGroup`: put it round `FrostedStat`s that are beside each other, and their numbers have the same size.
+- The skill `frosted-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawCornerStyle`, `RawOtpController`, `RawPopoverPlacement`, `RawPopoverSide`, `RawShapeScheme`,
+  `RawTapTargetScope` and `RawTimeOfDay` now, so you don't have to import ui_core for them.
+- `FrostedGlass.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
-- In a browser a page of glass takes a fraction of the work. Each pane was blurred for itself in every frame, also while
-  only a caret blinked. The cards of a page now show one kept picture of its light, and a bar, a menu or a sheet blurs a
-  drawing a few pixels across, and only while something moves under it. A scrolled page of twenty panes went from some 40
-  steps for the graphics card over 8 times the window to 5 steps over 1.1 times. It looks as before. `FrostedApp` and
-  `FrostedHost` bring it with them; everywhere but on the web nothing changed.
-- In a browser the first scroll of a visit, the first menu and the first change of page no longer wait for the graphics
-  card to prepare what they show. Once the first page stands, each kind of glass and what lies on it is drawn once,
-  unseen, while nobody touches the page (`RawDrawAhead`).
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. `FrostedGlass.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
-  it.
+- Pages with glass scroll much more smoothly in a browser: what is behind the glass is blurred only when it changes.
+  They look the same. `FrostedApp` and `FrostedHost` do this for you.
+- The first visit to an app in a browser has shorter pauses: as a page opens, at the first scroll, at the first menu and
+  at the first change of page.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The arrows of a `FrostedBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `FrostedComposer` is in view. One whose buttons stand under the
-  text had them out of sight near the bottom of a window.
-- The list of a `FrostedCombobox` and a `FrostedMultiSelect` stands 4 clear of its field, under it and over it, as a
-  `FrostedSelect`'s, and the help under the field makes way for it. A multi-select's list touched its field; a combobox's
-  stood under the help, or over the name.
-- The example of `FrostedSlideToConfirm` compiles.
-- The lists of a `FrostedCombobox` and a `FrostedMultiSelect` are a `FrostedSelect`'s: rows as high and as far apart,
-  their text on the same line, and the value's row doesn't look pressed as the list opens.
+- The space between the steps of a `FrostedBreadcrumb` is even now, also beside a short one.
+- As the message in a `FrostedComposer` grew, its buttons could go out of sight at the bottom of a window. Now the page
+  scrolls until all of it is in view.
+- The list of a `FrostedCombobox` and a `FrostedMultiSelect` has a gap of 4 px to its field, like that of a
+  `FrostedSelect`, and the help below the field makes room for it. A multi-select's list touched its field, and a
+  combobox's list was below the help or over the label.
+- The lists of a `FrostedCombobox` and a `FrostedMultiSelect` look and work like the list of a `FrostedSelect`: rows as
+  high and as far apart, their text on the same line, and the selected row doesn't look pressed as the list opens.
 - The text of a row in a `FrostedMenuBar`, a `FrostedContextMenu`, a `FrostedSplitButton`'s menu and a `FrostedCommand`
   is vertically centred by its capitals, as in a `FrostedMenu`.
-- A press at the edge of a `FrostedMultiSelect` goes to its field, as in a `FrostedTextField`. It did nothing.
-- A `FrostedMultiSelect` is as high as a `FrostedTextField` under a pointer, 36, with a tag as without one. It was 40,
-  and 44 with a tag.
-- A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` leaves the field's edge free, 4 px over and
-  under it. It was 1 px from it.
-- An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` makes them equally high. It was an error in
-  Flutter.
-- The space after a `FrostedIconButton` or a `FrostedButton` at the end of a `FrostedTextField` or a `FrostedInputGroup`
-  is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was 14 to 16.
-- A `FrostedButton` in a field leaves the field's edge free, 4 px over and under it. It filled the field from edge to
-  edge.
+- A press at the edge of a `FrostedMultiSelect` did nothing. Now it goes to the field.
+- With a mouse a `FrostedMultiSelect` is 36 high, as a `FrostedTextField` is, with a tag as without one. It was 40, and
+  44 with a tag.
+- A `FrostedIconButton` or a `FrostedButton` in a `FrostedTextField` or a `FrostedInputGroup` has 4 px above, below and
+  after it now. It was too near the field's edge, or filled the field from edge to edge, and the space after it was
+  larger.
+- An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` threw an error. Now it makes them equally high.
 - With a style for text fields that has a `minimumSize`, a `FrostedInputGroup` is as high as a `FrostedTextField`; with
   one that has a `side`, so is a `FrostedTextField` that grows with its lines. They were 4 and 2 px higher.
-- In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
-  stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, and the glow of the
-  lights behind a page, of a heatmap's chosen day and of a meter's bar are drawn without a blur now (`paintBoxShadow` of
-  ui_core 3.22.0) and look the same.
-- In a browser a page of glass opens with half as many programs of the graphics chip to compile, and the first scroll,
-  the first menu and the first change of page of a visit need almost none. The page stands still while one is compiled. A
-  rim is drawn as a line and the light along an edge without a clip, every pane is cut and blurred in one way wherever it
-  lies, and what was drawn ahead for the other ways is no longer.
-- In a browser the gradients of glass, rims and charts are compiled sooner when a visit begins (`RawGradient` of ui_core
-  3.22.0). They look the same.
+- With a single share, `FrostedPieChart` didn't show the keyboard's focus. Now the share lights up, as it does among
+  others.
 
 ## 5.11.1
 

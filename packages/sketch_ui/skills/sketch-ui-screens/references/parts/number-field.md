@@ -14,20 +14,20 @@ A number field takes a number, typed or changed in steps.
 
 `SketchNumberField(…)`
 
-- `required double? value`: The number; null is empty.
-- `required ValueChanged<double?>? onChanged`: Called with the new number; null turns it off.
-- `double? min`: The least it may be.
-- `double? max`: The most it may be.
-- `double step = 1`: How far a key steps it.
-- `int? fractionDigits`: How many figures after the point it shows.
+- `required double? value`: The number; null if it is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
+- `double? min`: The smallest number.
+- `double? max`: The largest number.
+- `double step = 1`: How much a button or an arrow key changes it.
+- `int? fractionDigits`: The number of decimals; null shows as many as `step` needs.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `FocusNode? focusNode`: Its focus node.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Choose a quantity
 

@@ -1,7 +1,7 @@
 {
   "widget": "KeycapCommandPalette",
-  "parameters": {
-    "commands": "What can be run.",
-    "hintText": "What the empty field says; \"Search\" when null."
-  }
+  "parameters": [
+    "commands",
+    "hintText"
+  ]
 }

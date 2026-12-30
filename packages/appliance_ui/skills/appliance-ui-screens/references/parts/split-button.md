@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `ApplianceSplitButton(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<RawSplitAction> actions`: Supplies the alternate save action.
+- `required Widget label`: The label: a `Text` or any widget.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `required List<RawSplitAction> actions`: The actions in the menu.
 - `bool filled = false`: Whether both look as the main button of a page.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The name of the button that opens the menu, for a screen reader.
 
 ## Choose how to save
 

@@ -14,9 +14,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `StudioDialog(…)`
 
-- `required Widget title`: Heading on the panel.
-- `Widget? content`: Widget below the heading.
-- `List<Widget> actions = const []`: Action keys at the foot of the panel.
+- `required Widget title`: The title.
+- `Widget? content`: The content below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 
 Used with it: [`StudioButton`](button.md).
 

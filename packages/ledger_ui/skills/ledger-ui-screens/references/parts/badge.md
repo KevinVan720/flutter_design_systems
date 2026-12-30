@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `LedgerBadge(…)`
 
-- `required Widget child`: The control marked.
-- `int? count`: Sets the count displayed by the badge.
-- `bool urgent = false`: Whether the mark is the vermilion.
-- `String semanticLabel = 'unread'`: What the count counts, spoken after it ("3 unread").
+- `required Widget child`: What has the badge.
+- `int? count`: The number; null shows a dot, 0 nothing.
+- `bool urgent = false`: Whether it is red.
+- `String semanticLabel = 'unread'`: What is counted, for a screen reader.
 
 ## Its pieces
 

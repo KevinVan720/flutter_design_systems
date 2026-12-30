@@ -14,15 +14,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `TermGauge(…)`
 
-- `required double value`: The reading, held between min and max.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low part of the scale ends.
-- `double? high`: Where the high part of the scale starts.
-- `double? optimum`: The best reading, which says which part of the scale is good.
-- `String? label`: What it measures; also its screen reader name.
-- `RawChartValueFormat? valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
-- `int cols = 20`: The bar's length in cells.
+- `required double value`: The value.
+- `double min = 0`: The start of the scale.
+- `double max = 1`: The end of the scale.
+- `double? low`: Below it a value is low; null for no such limit.
+- `double? high`: Above it a value is high; null for no such limit.
+- `double? optimum`: The best value, which says whether low, middle or high is good; null takes the middle of the scale.
+- `String? label`: What is measured, before the value.
+- `RawChartValueFormat? valueFormat`: How the value and the ends of the scale are written, with their unit; null writes a percentage.
+- `int cols = 20`: The length of the bar in cells, if there is room.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `String? semanticValue`: The value for a screen reader; null reads it as it is written.
 

@@ -1,5 +1,15 @@
 It suits an app that people work in for hours, with lists, tables and forms. Order and weight show what matters most, not frames or colours.
 
+## Build an app
+
+`MinimalApp` takes the place of `MaterialApp`; for a router there is `MinimalApp.router`. To keep your `MaterialApp`, put a `MinimalHost` in its `builder:`.
+
+`MinimalAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 960. With `branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `MinimalScaffold`: a top bar, the content and a `footer` for its main action. Give the content of a wide window the width of `MinimalLayout.contentWidth(context)`, and a form that of `MinimalLayout.formWidth(context)`.
+
+In a `MinimalForm`, `MinimalForm.submit(context)` checks every `MinimalTextFormField`, shows each error under its field and moves the focus to the first.
+
 ## Change the colours
 
 The accent is blue. For your own, make a theme for light and one for dark mode:
@@ -23,15 +33,15 @@ MinimalApp(
 
 | Value | What it changes |
 | --- | --- |
-| `density` | How tall controls and rows are: `MinimalDensity.standard`, `comfortable` or `compact`, which a desktop has. |
+| `density` | How tall controls and rows are: `MinimalDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
 | `shapeScheme` | The corners, such as `MinimalShapes(radius: 12).scheme`. |
 | `cardTreatment` | Cards: `MinimalCardTreatment.outlined`, `flat`, `inset`, `raised` or `tinted`. |
 | `hairline`, `borderWidth`, `focusWidth` | How thick the lines, the borders and the focus ring are. |
 | `elevation` | The shadow under menus, dialogs and toasts. `MinimalElevation.none` has none. |
 | `typeface`, `glyphs` | Your own typefaces and icons. |
-| `motion` | How things move. |
+| `motion` | The animations. `MinimalMotion.off` turns them off. |
 
-Every component also has a `style`. It changes one of them or, from the theme, all of its kind:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 const round = MinimalStyle(
@@ -55,21 +65,13 @@ MinimalThemeData.standard().copyWith(
 )
 ```
 
-To change more, copy a component into your app and import `package:minimal_ui/minimal_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`MinimalAppShell` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 960. With `branches` each keeps its own pages.
-
-Each page is a `MinimalScaffold`: a top bar, the content and a `footer` for its main action. Give the content of a wide window the width of `MinimalLayout.contentWidth(context)`, and a form that of `MinimalLayout.formWidth(context)`.
-
-In a `MinimalForm`, `MinimalForm.submit(context)` checks every `MinimalTextFormField`, shows each error under its field and moves the focus to the first.
+To change more, copy a component's source into your app. What it is drawn with is in `package:minimal_ui/minimal_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
 - Give a button that only has an icon, and any other control without text, a `semanticLabel`.
-- A ring in the accent colour shows the focus. Tab and the arrow keys reach every control.
+- A ring in the accent colour shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(minimalLoadFonts)`.

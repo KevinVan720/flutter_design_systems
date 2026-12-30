@@ -14,10 +14,10 @@ A section header names the part of the page below it.
 
 `RetroDesktopSectionHeader(title, …)`
 
-- `Widget title`: The heading displayed above the content.
-- `Widget? subtitle`: Supporting text shown with the main content.
-- `Widget? trailing`: Optional content after the main content in reading order.
-- `Widget? leading`: Places a widget before the main label.
+- `Widget title`: The title.
+- `Widget? subtitle`: The text below the title.
+- `Widget? trailing`: What is at the end, such as a button.
+- `Widget? leading`: What is before the title, about 40 wide and high, such as a `RetroDesktopDeskArt`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

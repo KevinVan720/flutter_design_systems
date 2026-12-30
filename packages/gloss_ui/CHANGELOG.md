@@ -2,48 +2,38 @@
 
 ### Added
 
-- `RawStatGroup` round `GlossStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- `AnimatedGlossSurface.builder` builds the content of the surface with the current foreground colour, for text on a
-  surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
-- The skill `gloss-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
+- `RawStatGroup`: put it round `GlossStat`s that are beside each other, and their numbers have the same size.
+- `AnimatedGlossSurface.builder` builds the content with the current foreground colour. Use it for text on a surface
+  that changes from light to dark, so that the text can be read all the time.
+- The skill `gloss-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawCorner`, `RawCorners`, `RawDataTableController`, `RawOtpController`, `RawPopoverSide`,
+  `RawSheetEdge`, `RawTimeOfDay` and `RawToastController` now, so you don't have to import ui_core for them.
+- `GlossSurface.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. `GlossSurface.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
-  it.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, also those of brushed metal, linen or pinstripes
+  (`GlossPageTexture`), and the first visit to an app has shorter pauses. This doesn't change how your app looks.
 
 ### Fixed
 
-- A sheet and an action sheet stay solid while a finger drags them on a phone, and as they open and close. The page's
-  text showed through them.
-- The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of `GlossBreadcrumb` are vertically centred on the text. They were 1 px too high.
-- The digits of a time and a date stand together: 8:30, not 8 : 30.
-- The number of a day in a `GlossCalendar` can be read as the day is chosen. In light mode it was gone while the day
-  filled.
-- `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They kept four of their own, so
-  a series had one colour in a bar chart and another in a scatter chart.
-- In dark mode the first colour of a chart, the app's own, is as light as the others. The first line, the end of a
-  `GlossSparkline`, a small slice and their marks in the legend were hard to see, most with a dark accent colour.
-- A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
-  name.
-- The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
-- The shadows of buttons and pills and the shade along the edge of a glossy button cost a phone's browser less: the
-  engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
-  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
-- Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
-  The texture's lines, up to a few thousand, were drawn one by one in every frame.
-- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It threw an error.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its controls are drawn with
-  shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
-- The space after a `GlossIconButton` or a `GlossButton` at the end of a `GlossTextField` is the same as above it, 4 px,
-  for a finger and for a mouse, right to left too. It was 12.
-- A `GlossButton` in a `GlossTextField` leaves the field's edge free, 4 px over and under it. It filled the field from
-  edge to edge.
+- On a phone the page's text showed through a sheet and an action sheet while they opened, closed or were dragged. Now
+  they stay solid.
+- The steps of a `GlossBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were 1 px too high.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- In light mode the number of a day in a `GlossCalendar` couldn't be seen for a moment as the day was chosen. Now it can
+  be read all the time.
+- `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They had four of their own, so a
+  series had different colours in different charts.
+- In dark mode the first colour of a chart was hard to see, most of all with a dark accent colour. Now it is as light as
+  the others.
+- A screen reader read text beside a `GlossSearchField` as part of the field's name. Now it reads the field on its own.
+- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` threw an error. Now it makes them equally high.
+- A `GlossButton` in a `GlossTextField` filled the field from edge to edge. Now it has 4 px above, below and after it.
+  After a `GlossIconButton` there are 4 px too; it was more.
 
 ## 5.8.1
 

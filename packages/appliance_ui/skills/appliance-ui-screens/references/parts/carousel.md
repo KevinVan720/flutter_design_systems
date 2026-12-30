@@ -14,13 +14,13 @@ A carousel shows a short series of items that people move through sideways.
 
 `ApplianceCarousel(…)`
 
-- `required int itemCount`: How many slides.
+- `required int itemCount`: The number of slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `double height = 200`: The window's height.
-- `bool loop = false`: Whether the last slide turns to the first.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called with the slide turned to.
-- `String? semanticLabel`: Its name for a screen reader.
+- `double height = 200`: The height of the slides.
+- `bool loop = false`: Whether the first slide follows the last.
+- `RawCarouselController? controller`: Controls the carousel from outside, as a `PageController` does a `PageView`: `RawCarouselController.nextPage` and `RawCarouselController.animateToPage` change the slide, and `RawCarouselController.page` is the current one.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the new slide.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`ApplianceButton`](button.md).
 

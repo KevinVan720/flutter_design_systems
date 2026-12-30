@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
+import 'helpers/inner_shade.dart';
 import 'helpers/moulded.dart';
 
 /// A small preview of a colour palette, such as beside its name in a list of
@@ -139,15 +140,16 @@ class _Well extends CustomPainter {
     // light, and the far edge catches the light.
     final band = lerpDouble(2, 5, (d - 16) / 32)!.clamp(2.0, 5.0);
     final shift = away * (band * .6);
-    void edge(Offset by, Color color) => canvas.drawCircle(
-      centre + by,
-      r + band / 2,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = band
-        ..color = color
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, band * .5),
+    final wall = neumorphicShape(
+      ('ring', band),
+      Rect.fromCircle(center: centre, radius: r + band),
+      (outer) => Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(outer)
+        ..addOval(outer.deflate(band)),
     );
+    void edge(Offset by, Color color) =>
+        neumorphicPaintSoft(canvas, wall, by, color, blur: band * .5);
     edge(shift, Color.fromRGBO(0, 0, 0, night ? .5 : .2));
     edge(-shift, Color.fromRGBO(255, 255, 255, night ? .08 : .6));
     canvas.restore();

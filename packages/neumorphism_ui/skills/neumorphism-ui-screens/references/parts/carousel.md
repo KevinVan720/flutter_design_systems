@@ -14,14 +14,14 @@ A carousel shows a short series of items that people move through sideways.
 
 `NeumorphicCarouselView(…)`
 
-- `required String semanticLabel`: The accessible name of the strip and its dots.
-- `required List<Widget> children`: The items, one to a page.
-- `double height = 220`: The items' height.
-- `int initialPage = 0`: Selects the page shown initially.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onChanged`: Reports the item that settled in view.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the strip takes focus when it first shows.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<Widget> children`: The slides.
+- `double height = 220`: The height of the slides.
+- `int initialPage = 0`: The index of the first slide.
+- `RawCarouselController? controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `ValueChanged<int>? onChanged`: Called with the index of the slide that has come to a stop.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool stepsBesideDots = false`: Whether the two buttons are beside the dots, at any width.
 
 Used with it: [`NeumorphicButton`](button.md).

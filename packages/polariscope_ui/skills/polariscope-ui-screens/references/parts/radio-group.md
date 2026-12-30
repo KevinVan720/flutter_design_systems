@@ -15,16 +15,16 @@ A radio group is one question with a few answers, one of which can be chosen.
 `PolariscopeRadioGroup<T>(…)`
 
 - `required List<T> options`: The options, in order.
-- `required String Function(T) labelOf`: An option's words.
-- `required T? groupValue`: The option chosen.
-- `required ValueChanged<T>? onChanged`: Called with the option chosen; null turns the group off.
-- `bool Function(T)? isEnabled`: Whether an option can be chosen.
-- `String? legendText`: The question, above the radios.
-- `String? helperText`: A line of help under them.
-- `String? errorText`: What is wrong, under them.
-- `bool required = false`: Whether a choice must be made (the legend says so to a screen reader).
-- `Axis direction = Axis.vertical`: Whether the radios stand in a column or wrap along a row.
-- `String? semanticLabel`: What a screen reader calls the group when there is no `legendText`.
+- `required String Function(T) labelOf`: The label of an option.
+- `required T? groupValue`: The chosen option; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables all of them.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null for all.
+- `String? legendText`: The question above the options.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool required = false`: Whether one must be chosen.
+- `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
+- `String? semanticLabel`: The name for a screen reader, when there is no `legendText`.
 
 ## Choose a delivery method
 

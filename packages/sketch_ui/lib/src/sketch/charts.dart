@@ -1614,14 +1614,17 @@ class _PiePainter extends CustomPainter {
     final d = details;
     final outer = Rect.fromCircle(center: centre, radius: d.radius);
     if (wobble <= 0) {
+      final hole = Rect.fromCircle(center: centre, radius: d.holeRadius);
+      if (sweep.abs() > 2 * math.pi - 1e-3) {
+        // One share alone: an arc of a whole turn would be empty.
+        return Path()
+          ..fillType = PathFillType.evenOdd
+          ..addOval(outer)
+          ..addOval(hole);
+      }
       final path = Path()..arcTo(outer, start, sweep, true);
       if (d.holeRadius > 0) {
-        path.arcTo(
-          Rect.fromCircle(center: centre, radius: d.holeRadius),
-          start + sweep,
-          -sweep,
-          false,
-        );
+        path.arcTo(hole, start + sweep, -sweep, false);
       } else {
         path.lineTo(centre.dx, centre.dy);
       }

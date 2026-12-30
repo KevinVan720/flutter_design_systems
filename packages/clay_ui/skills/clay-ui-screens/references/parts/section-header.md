@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `ClaySectionHeader(label, …)`
 
-- `Widget label`: The label text.
-- `Widget? trailing`: An action at its end.
+- `Widget label`: The heading.
+- `Widget? trailing`: A widget at the end, such as a "See all" button.
 
 Used with it: [`ClayButton`](button.md).
 

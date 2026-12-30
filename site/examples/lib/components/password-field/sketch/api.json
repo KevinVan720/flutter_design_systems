@@ -1,16 +1,16 @@
 {
   "widget": "SketchPasswordField",
-  "parameters": {
-    "controller": "Controls the text; the field keeps its own when null.",
-    "focusNode": "Its focus node.",
-    "labelText": "The label above the field.",
-    "hintText": "The hint shown while the field is empty.",
-    "helperText": "Help under it.",
-    "errorText": "What is wrong, under it.",
-    "onChanged": "Called when the text changes.",
-    "onSubmitted": "Called when the reader submits.",
-    "validator": "Checks the text in a `RawForm`.",
-    "enabled": "Whether it takes input.",
-    "autofillHints": "What autofill may offer."
-  }
+  "parameters": [
+    "controller",
+    "focusNode",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "onChanged",
+    "onSubmitted",
+    "validator",
+    "enabled",
+    "autofillHints"
+  ]
 }

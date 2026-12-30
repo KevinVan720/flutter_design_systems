@@ -9,8 +9,8 @@ live. It suits an app for sound or film, such as a recorder, a mixer or a player
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="26%" alt="Studio on a 402 × 874 phone in light mode: the running timer on an amber display, over buttons to stop and switch, and a row of them for the main pages.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="26%" alt="Studio on a 402 × 874 phone in dark mode: a project's chat on graphite metal, with three pictures to choose from and a lit Send now button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp on the main button of each, the running timer on a display.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="26%" alt="Studio on a 402 × 874 phone in dark mode: a chat with an agent on graphite metal, its question on a card with a lit Save both button.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio) · [API reference](https://pub.dev/documentation/studio_ui/latest/)

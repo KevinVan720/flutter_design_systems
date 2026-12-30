@@ -15,9 +15,9 @@ An app bar names the current page and holds its main actions.
 `TermTopBar(…)`
 
 - `Widget? leading`: What is before the title, usually a back button.
-- `required Widget title`: Identifies the current screen.
+- `required Widget title`: The title.
 - `Widget? subtitle`: A second text after the title, such as a path.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: The buttons at its end.
 
 Used with it: [`TermButton`](button.md).
 

@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `WeDivider(…)`
 
-- `double indent = 0`: How far it stands in from both ends.
+- `double indent = 0`: The space before and after the line.
 
 Used with it: [`WeButton`](button.md).
 

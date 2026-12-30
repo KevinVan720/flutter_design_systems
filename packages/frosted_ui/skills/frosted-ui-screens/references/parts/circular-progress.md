@@ -14,11 +14,11 @@ Circular progress shows in a small space that a task is running.
 
 `FrostedCircularProgressIndicator(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `String? label`: Names the operation while it is running.
+- `double? value`: How much is done, from 0 to 1; null when it isn't known.
+- `String? label`: Its name for a screen reader; null reads "Loading".
 - `String? valueLabel`: What a screen reader reads as the value; null reads the percentage.
-- `double size = FrostedChromeMetrics.loadingRing`: Sets the spinner size.
-- `double strokeWidth = FrostedChromeMetrics.loadingStroke`: Width of the progress ring.
+- `double size = FrostedChromeMetrics.loadingRing`: The width of the ring.
+- `double strokeWidth = FrostedChromeMetrics.loadingStroke`: The width of its line.
 
 Used with it: [`FrostedButton`](button.md).
 

@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `CyberdeckCheckbox(…)`
 
-- `required bool? value`: Whether it is checked; null for a mixed value when `tristate`.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns it off.
-- `bool tristate = false`: Whether a press passes through a mixed value.
-- `bool isError = false`: Whether it is in error: its line in the error colour.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `required bool? value`: Whether it is on; null is the third value of `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether it can be null.
+- `bool isError = false`: Whether it is marked as an error.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Request a receipt

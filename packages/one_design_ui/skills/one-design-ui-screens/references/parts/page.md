@@ -95,11 +95,11 @@ Opens a page with the `Navigator`.
 `OnePageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool allowSnapshotting = true`
-- `bool? requestFocus`
-- `bool maintainState = true`
+- `bool allowSnapshotting = true`: Whether the route transition will prefer to animate a snapshot of the entering/exiting routes.
+- `bool? requestFocus`: When the route state is updated, request focus if the current route is at the top.
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 
 `OnePageRoute<T>.fade(…)`: A page that fades in above the one before, which doesn't move. Without `fullscreenDialog`.
 

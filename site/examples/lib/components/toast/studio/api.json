@@ -1,10 +1,12 @@
 {
   "widget": "showStudioToast",
-  "parameters": {
-    "message": "The confirmation shown after a save.",
-    "actionLabel": "Text for an optional action.",
-    "onAction": "Handles that action.",
-    "duration": "How long a confirmation remains visible.",
-    "title": "Optional heading for the notice."
-  }
+  "parameters": [
+    "message",
+    "actionLabel",
+    "onAction",
+    {
+      "duration": "How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed."
+    },
+    "title"
+  ]
 }

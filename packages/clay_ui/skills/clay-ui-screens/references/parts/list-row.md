@@ -14,20 +14,20 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `ClayListTile(…)`
 
-- `required Widget title`: The row's text.
-- `Widget? subtitle`: A second line under the title.
-- `Widget? leading`: An icon or a badge before them.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: An icon, an avatar or a small picture at the start.
 - `double leadingSize = 36`: The width of `leading`: 36 by default, or more for a picture.
-- `Widget? trailing`: A control at the row's end (a switch, a checkbox).
-- `String? trailingText`: A value at the row's end.
-- `VoidCallback? onTap`: Called when the row is pressed; null: the row is not a control.
-- `bool selected = false`: Whether the row is the one shown beside the list (a list beside its detail).
+- `Widget? trailing`: A widget at the end, such as a switch or a button.
+- `String? trailingText`: A value as text at the end.
+- `VoidCallback? onTap`: Called when the row is pressed; null for a row that isn't a button.
+- `bool selected = false`: Whether it is the selected row, such as the one whose details are beside the list.
 - `bool? checked`: Whether the row is a checkbox that is checked; null for an ordinary row.
 - `bool? toggled`: Whether the row is a switch that is on; null for an ordinary row.
-- `bool? showChevron`: Whether a chevron shows at the end; by default when onTap is set and no trailing control is.
-- `bool isDestructiveAction = false`: Whether the row destroys something: its text in the error colour.
-- `bool enabled = true`: Whether the row is on.
-- `String? semanticLabel`: What a screen reader says for the row, when not its text.
+- `bool? showChevron`: Whether an arrow at the end shows that the row opens something.
+- `bool isDestructiveAction = false`: Whether the row destroys something.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader; null reads the texts of the row.
 
 ## Read a message
 

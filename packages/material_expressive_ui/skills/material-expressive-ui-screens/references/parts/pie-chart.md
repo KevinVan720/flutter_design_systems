@@ -13,11 +13,11 @@ A pie or donut chart shows how a whole is divided.
 
 `ExpressivePieChart(…)`
 
-- `required List<ExpressiveChartPoint> points`: Names each category and its share of the total.
+- `required List<ExpressiveChartPoint> points`: The points, in order.
 - `String? centerValue`: The number in the middle; null for none.
 - `String? centerLabel`: The text below `centerValue`; null for none.
-- `double aspectRatio = 1`: Controls the width relative to the plot height.
-- `String? semanticLabel`: Overrides the spoken description that the chart builds from its labelled values.
+- `double aspectRatio = 1`: The width of the chart divided by its height.
+- `String? semanticLabel`: The name for a screen reader; when null, it reads all values.
 - `bool loading = false`: Whether the values are still loading.
 - `RawChartInteraction? interaction`: What a tap and a drag on the chart do; when null, this depends on what is around it.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.

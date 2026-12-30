@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `StreamlineStat(…)`
 
-- `required String label`: What it counts, printed above in capitals.
-- `required String value`: The figure, lit behind an instrument's glass; a unit after it is set smaller. Too wide for its tile, it steps down to fit.
-- `String? change`: How much it moved, unsigned.
-- `StreamlineStatTrend? trend`: Which way it moved: up, down or flat; up and down bring an arrow.
-- `bool increaseIsPositive = true`: Whether a rise is good news: it picks the change's ink, jade for good and red for bad.
-- `String? comparison`: What it moved against ("vs last week").
-- `String? footnote`: A note under it.
-- `List<double>? history`: Its recent values, oldest first, traced in ink under it.
-- `String? historySummary`: What the trace says, for a screen reader.
+- `required String label`: The label.
+- `required String value`: The number, as text.
+- `String? change`: How much it changed, as text without a sign.
+- `StreamlineStatTrend? trend`: Whether it went up, went down or stayed.
+- `bool increaseIsPositive = true`: Whether a rise is good, as for seats sold, or bad, as for minutes late.
+- `String? comparison`: What the change is compared with, as "vs last week".
+- `String? footnote`: A note below it.
+- `List<double>? history`: The past values, the oldest first, drawn as a line below it.
+- `String? historySummary`: What the line shows, for a screen reader.
 
 ## Read the week's figures
 

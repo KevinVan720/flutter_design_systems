@@ -14,13 +14,13 @@ A bar chart compares amounts by the length of their bars.
 
 `SketchBarChart(…)`
 
-- `required List<RawChartSeries> series`: The series; a point's x is its category's index.
-- `required List<String> categories`: The categories' names.
-- `required String semanticLabel`: The chart's name, for a screen reader.
-- `String Function(double)? formatY`: A value as text.
+- `required List<RawChartSeries> series`: The series.
+- `required List<String> categories`: The names of the categories, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatY`: Writes a value; null writes the number in the user's language.
 - `double height = 220`: Its height.
-- `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called as a category is picked (null when none is).
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 

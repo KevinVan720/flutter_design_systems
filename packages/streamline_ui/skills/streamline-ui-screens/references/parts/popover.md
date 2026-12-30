@@ -14,10 +14,10 @@ A popover is a small panel beside the thing that opened it.
 
 `StreamlinePopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the popover.
-- `required Widget Function(BuildContext, void Function()) content`: Builds the popover's content, given a callback that closes it.
-- `String? semanticLabel`: Names the popover for a screen reader.
-- `double width = 320`: The plate's width.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button; call `anchor.toggle` to open and close the popover.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content; call `close` to close the popover.
+- `String? semanticLabel`: The name for a screen reader.
+- `double width = 320`: The largest width.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The edge of the button that the popover lines up with.
 
 Used with it: [`StreamlineButton`](button.md).

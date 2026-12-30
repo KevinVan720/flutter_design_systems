@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `GlossSectionHeader(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `Widget? trailing`: Something at the end of the head.
+- `required Widget child`: The text.
+- `Widget? trailing`: Something at the end: a number or a button.
 
 Used with it: [`GlossButton`](button.md).
 

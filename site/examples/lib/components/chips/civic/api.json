@@ -1,9 +1,9 @@
 {
   "widget": "CivicChip",
-  "parameters": {
-    "label": "Says what the chip filters by.",
-    "selected": "Whether the filter is on.",
-    "onSelected": "Receives the filter turned on or off.",
-    "icon": "An icon before the label."
-  }
+  "parameters": [
+    "label",
+    "selected",
+    "onSelected",
+    "icon"
+  ]
 }

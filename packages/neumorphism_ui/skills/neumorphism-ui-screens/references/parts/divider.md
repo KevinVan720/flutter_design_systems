@@ -13,9 +13,9 @@ A divider is a line between two parts of a page.
 
 `NeumorphicDivider(…)`
 
-- `double space = 16`: The total vertical space occupied by the divider.
-- `double indent = 0`: The logical start inset of the line.
-- `double endIndent = 0`: The logical end inset of the line.
+- `double space = 16`: The height of the line with the space round it.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
 
 Used with it: [`NeumorphicButton`](button.md).
 

@@ -1,7 +1,7 @@
 {
   "widget": "KeycapLink",
-  "parameters": {
-    "onPressed": "Follows the link; null turns it off.",
-    "child": "The text: usually a `Text`."
-  }
+  "parameters": [
+    "onPressed",
+    "child"
+  ]
 }

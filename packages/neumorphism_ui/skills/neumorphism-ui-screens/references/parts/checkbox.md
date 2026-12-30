@@ -15,9 +15,9 @@ A checkbox answers one question with yes or no.
 
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `required bool? value`: Whether a receipt is requested.
-- `required String? semanticLabel`: Names the choice.
-- `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
+- `required bool? value`: Whether it is checked; null for partly checked, with `tristate`.
+- `required String? semanticLabel`: The name for a screen reader; null for a round one in a row that has the name.
+- `ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
 - `bool tristate = false`: Whether a press can also set it to null, for partly checked.
 - `bool isError = false`: Whether it shows an error.
 

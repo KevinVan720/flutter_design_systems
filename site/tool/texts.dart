@@ -35,6 +35,18 @@ String? lookLine(String look) {
   return quoted?[2] ?? line;
 }
 
+/// The Flutter version a look's package needs and the platforms it runs on, as its README says.
+String? lookNeeds(String look) {
+  final root = packageRoots[looks[look]!['package']];
+  if (root == null) return null;
+  final readme = File.fromUri(root.resolve('README.md'));
+  if (!readme.existsSync()) return null;
+  return RegExp(r'^It needs Flutter (?:.+\n)+', multiLine: true)
+      .firstMatch('${readme.readAsStringSync()}\n')?[0]
+      ?.trim()
+      .replaceAll('\n', ' ');
+}
+
 /// When to use a part, and what to use in its place, each a link to that part's text in the same [look].
 String useText(PageWords words, String? look) => [
   '**${words.useIt}** ${words.use}',
@@ -89,7 +101,7 @@ void componentText(
       for (final (i, part) in apiParts(entry).indexed) ...[
         i == 0 ? '## Parameters' : '## Parameters of ${part['widget']}',
         [
-          for (final p in (part['parameters'] as Json).entries)
+          for (final p in parametersOf(id, component, part).entries)
             '- `${p.key}`: ${p.value}',
         ].join('\n'),
         'API: [${part['widget']}](${apiReference(look, part)})',
@@ -164,6 +176,7 @@ void lookText(String id) {
     ].join('\n'),
     '## Add the package',
     codeBlock('flutter pub add $package', 'sh'),
+    lookNeeds(id),
     ...skillText(id),
     '## First app',
     lookSetups[id] == null
@@ -172,18 +185,18 @@ void lookText(String id) {
     lookWordsText(id),
     if (preset != null) ...[
       '## Style presets',
-      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
+      '${styles.values.first} is how the package looks without a preset.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
       [
         for (final style in styles.keys.cast<String>())
           if (Preset(id, style) case final own)
-            '- ${textLink(own.name, '${own.path}.md')}: ${own.line}',
+            '- ${textLink(own.name, '${own.path}.md')}${own.isDefault ? '' : ': ${own.line}'}',
       ].join('\n'),
       '${styles[preset]}, as an example:',
       codeBlock(presetSamples['$id/$preset/preset']!),
       if (look['styleCredits'] case final Json credits)
         [
           for (final MapEntry(key: style, value: credit) in credits.entries)
-            '- ${styles[style]}, after [${credit['after']}](${credit['url']}) (${credit['licence']})',
+            '- ${styles[style]}, based on [${credit['after']}](${credit['url']}) (${credit['licence']})',
         ].join('\n'),
       if (look['styleFonts'] case final Json fonts)
         [
@@ -211,7 +224,7 @@ void lookText(String id) {
       '## More in $name',
       [
         for (final part in (look['parts'] as Json).entries)
-          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${(look['partLines'] as Json)[part.key]}',
+          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${ownLine(id, part.key)}',
       ].join('\n'),
     ],
   ]);

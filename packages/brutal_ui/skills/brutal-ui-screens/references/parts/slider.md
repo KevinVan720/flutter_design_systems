@@ -14,14 +14,14 @@ A slider sets a value by moving a handle along a track.
 
 `BrutalSlider(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables the slider.
 - `double min = 0`: The least value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
+- `double max = 1`: The greatest value.
+- `int? divisions`: The number of steps; null for any value.
 - `ValueChanged<double>? onChangeEnd`: Called when the user lets go.
-- `String? semanticLabel`: Names the volume control.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value ((v) => '${v.round()} km').
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader.
 - `MouseCursor? mouseCursor`: The mouse cursor, which can depend on the state as a `WidgetStateMouseCursor`; null uses a pointing hand on the track, an open hand on the knob and a closed one while it is dragged.
 
 ## Set the volume

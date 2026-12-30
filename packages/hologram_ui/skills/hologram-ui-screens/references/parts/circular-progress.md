@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `HologramSpinner(…)`
 
-- `double? value`: The amount done, 0 to 1; null while it is not known.
-- `double? size`: Its size; 20, grown with the text, when null.
-- `HologramTone? tone`: A status its light speaks in.
-- `String? semanticLabel`: What a screen reader calls it.
+- `double? value`: How much is done, 0 to 1; null while it isn't known.
+- `double? size`: The width; null uses 20, or more with a larger text size of the user.
+- `HologramTone? tone`: The status whose colour it has.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

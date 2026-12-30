@@ -15,11 +15,11 @@ A panel in ink, with a caption in its corner.
 - `EdgeInsetsGeometry? padding`: The space inside; when null, `comicPanelInset`.
 - `bool compact = false`: Whether a picture chart inside has its short form on a phone.
 - `bool shrinkWrap = false`: Whether it is only as large as `child`, for a panel without a caption.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader, when the panel can be pressed.
 - `bool? selected`: Whether it is selected; null when it can't be.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `ComicSplash`
 

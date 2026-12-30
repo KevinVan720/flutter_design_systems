@@ -12,10 +12,10 @@ A link is text that takes people somewhere else.
 
 `LacquerLink(label, …)`
 
-- `Widget label`: The label text.
-- `required VoidCallback? onPressed`: What a press does; null turns it off.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `Widget label`: The text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`LacquerPageRoute`](page.md).
 

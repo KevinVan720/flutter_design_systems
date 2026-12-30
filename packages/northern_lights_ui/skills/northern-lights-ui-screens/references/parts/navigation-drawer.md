@@ -13,12 +13,12 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `AuroraNavigationRail(…)`
 
-- `required List<AuroraDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
-- `bool extended = false`: Set to true to show the labels beside the icons.
-- `Widget? header`: The app's name, above the items.
-- `Widget? footer`: Content at the bottom of the drawer.
+- `required List<AuroraDestination> destinations`: The destinations.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar, and not below them.
+- `Widget? header`: What is above the destinations.
+- `Widget? footer`: What is at the bottom.
 
 Used with it: [`AuroraDestination`](page.md), [`AuroraIcon`](light.md).
 

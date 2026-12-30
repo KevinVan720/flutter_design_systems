@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `LacquerRangeSlider(…)`
 
-- `required LacquerRangeValues values`: The range's two ends.
-- `required ValueChanged<LacquerRangeValues>? onChanged`: Called with the new range as a thumb moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps; smooth when null.
-- `double minGap = 0`: How near the two ends may come.
-- `ValueChanged<LacquerRangeValues>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<LacquerRangeValues>? onChangeEnd`: Called as it ends.
-- `String Function(double)? valueText`: How a screen reader says each end; by default a whole percentage of the range.
-- `String? startLabel`: The lower thumb's name to a screen reader; null: the text's own.
-- `String? endLabel`: The upper thumb's name to a screen reader.
+- `required LacquerRangeValues values`: The start and the end of the range.
+- `required ValueChanged<LacquerRangeValues>? onChanged`: Called with the new range while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `double minGap = 0`: The least distance between the two values.
+- `ValueChanged<LacquerRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
+- `ValueChanged<LacquerRangeValues>? onChangeEnd`: Called with the range when a drag ends, such as to save it.
+- `String Function(double)? valueText`: Writes a value for a screen reader; as a percentage of the range when null.
+- `String? startLabel`: The name of the lower knob for a screen reader; one in the app's language when null.
+- `String? endLabel`: The name of the upper knob for a screen reader; one in the app's language when null.
 
 ## Choose a price range
 
