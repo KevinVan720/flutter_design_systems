@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-// A tap on an iPhone's status bar takes the list in front to its top.
+// A tap on an iPhone's status bar takes the list in front to its top. On an iPad it opens the menus of the app, and no list moves.
 void main() {
   // As the engine tells it.
   Future<void> tapStatusBar(WidgetTester t) async {
