@@ -163,8 +163,10 @@ class _Picture {
   }
 
   /// How high the face of a key in [box] is drawn: its first and its last edge. A
-  /// line that goes on beside the key, clear of the row's [others], is its row's;
-  /// where a [sign] is all that is its own, it has no face and only fills its bar.
+  /// line that goes on beside the key, clear of the row's [others], is its row's,
+  /// unless it looks another there: the key's own edge may lie on a line of the
+  /// page's ground. Where a [sign] is all that is its own, it has no face and only
+  /// fills its bar.
   (double, double)? faceOf(
     Rect box, {
     bool sign = false,
@@ -184,7 +186,11 @@ class _Picture {
       if (!changes(at, y)) continue;
       first ??= y + 1;
       end = y + 1;
-      if (changes(beside, y)) continue;
+      if (changes(beside, y) &&
+          alike(at, beside, y.toDouble()) &&
+          alike(at, beside, y + 1)) {
+        continue;
+      }
       ownFirst ??= y + 1;
       ownEnd = y + 1;
     }
