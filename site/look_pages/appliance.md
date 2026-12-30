@@ -42,7 +42,7 @@ For any other colour change `ApplianceColors.light` or `ApplianceColors.dark` wi
 | `moulding` | How far a button goes down, how wide the gaps are and how strong light and shade are. |
 | `lamp` | The lamps: a dot, a pill, a ring, a square or a bar, their size and how far they glow. |
 | `display` | The displays: `ApplianceDisplayKind.lcd`, `vfd`, whose numbers glow, or `eInk`. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `typeface` | Your own typeface. |
 | `motion` | The animations. `ApplianceMotion.off` turns them off. |
 

@@ -38,7 +38,7 @@ For any other colour change `ClayColors.light()` or `ClayColors.dark()` with `co
 | `sheen` | The surface: `ClaySheen.satin`, `matte` or `gloss`. |
 | `light` | Where the light comes from: `ClayLight.topStart`, `top` or `topEnd`. |
 | `press` | What a button does: `ClayPress.sink`, `squash` or `none`. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `typeface` | Your own typeface. |
 | `motion` | The animations. `ClayMotion.off` turns them off. |
 

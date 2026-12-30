@@ -50,7 +50,7 @@ A card on a card has no second shadow. To draw it as if it stood alone, give the
 
 | Value | What it changes |
 | --- | --- |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `density` | How tall controls and rows are. |
 | `typeface`, `glyphs` | Your own typefaces and icons. |
 | `motion` | The animations. `NeumorphicMotion.off` turns them off. |

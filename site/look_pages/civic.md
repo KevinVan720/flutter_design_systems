@@ -69,7 +69,7 @@ CivicApp(
 | `noticeRule` | How thick the line beside a hint, a warning or an error is. |
 | `underline` | The line under a link, and when it shows. |
 | `tabForm`, `tagForm` | Tabs with a line or a box, tags tinted or solid. |
-| `shapeScheme` | How around the corners are. Fields and checkboxes stay square unless the scheme's `small` corner is over 4. |
+| `shapeScheme` | How round the corners are. Fields and checkboxes stay square unless the scheme's `small` corner is over 4. |
 | `density` | How tall controls and rows are. |
 | `glyphs` | Your own icons. |
 

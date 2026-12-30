@@ -53,7 +53,7 @@ Fluent2App(
 
 | Value | What it changes |
 | --- | --- |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `strokes` | How thick lines, borders and the focus ring are. |
 | `shadows`, `brandShadows` | The shadows. `Fluent2Shadows.flat` has none. |
 | `typeface`, `monoTypeface` | Your own typefaces. |

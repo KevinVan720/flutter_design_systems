@@ -610,7 +610,7 @@
       "kiosk": "Kiosk"
     },
     "styleLines": {
-      "quayside": "Sea green and soft: around fields and buttons, rounded checkboxes and lighter headings.",
+      "quayside": "Sea green and soft: round fields and buttons, rounded checkboxes and lighter headings.",
       "archive": "Like an archive: serif headings, square corners, large checkboxes, and thin lines around cards and under links.",
       "wayfinding": "Like the signs in an airport: black text on yellow, square black and yellow buttons, and the letters of road signs.",
       "portal": "For people who come back often: compact controls, small checkboxes, thin lines around cards and a light header.",

@@ -45,7 +45,7 @@ RetroDesktopApp(
 | `scrollArrows` | Where the arrows of a scroll bar are. |
 | `strokes` | How thick the lines are. |
 | `focus` | How the focus shows. |
-| `shapes` | How around the corners are. |
+| `shapes` | How round the corners are. |
 | `typeface` | Your own typefaces. |
 
 A component's `style` changes only that component. In the theme, a style changes all components of its kind.

@@ -44,7 +44,7 @@ KeycapApp(
 | `wellDepth` | How deep the recesses for fields and lists are. |
 | `tabTray` | Whether tabs share one recess and only the chosen one is a key. |
 | `sockets` | Whether a key on a card is in a recess of its own. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `glyphs` | Your own icons. |
 | `motion` | The animations. `KeycapMotion.off` turns them off. |
 

@@ -40,7 +40,7 @@ ComicApp(
 | `screen` | The shade: `ComicDots`, `ComicLines`, `ComicCrosshatch`, `ComicStipple` or `ComicScreen.flat`. |
 | `print` | Where the shadow falls, how deep it is and its colour. |
 | `focusForm` | How the focus shows: the control pops up, or has a ring. |
-| `shapeScheme` | How around the corners, how thick the lines and how deep the shadows are. |
+| `shapeScheme` | How round the corners, how thick the lines and how deep the shadows are. |
 | `typeface` | `ComicTypeface`, one for titles and one for text. |
 | `density` | How tall controls are: `ComicDensity.standard`, `comfortable` or `compact`. |
 | `motion` | The animations. `ComicMotion.none` turns them off. |

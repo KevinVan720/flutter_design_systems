@@ -94,7 +94,7 @@ HyperCard(
 | Value | What it changes |
 | --- | --- |
 | `accent`, `onAccent` | The colour of the main button, of what is on and of what is chosen, and the text on it. |
-| `corners` | How around the corners are: 1 as designed, 0.5 half as round, 0 square. |
+| `corners` | How round the corners are: 1 as designed, 0.5 half as round, 0 square. |
 | `smooth` | How softly a corner runs into the sides: 1 as designed, 0 a plain quarter circle. |
 | `give` | What a card does when it is pressed: `both` sinks and tilts, `sink` and `tilt` do one of them, `none` only gets darker. |
 | `press` | How much darker something gets when it is pressed or under the mouse: 2 is twice as much, 0 not at all. |

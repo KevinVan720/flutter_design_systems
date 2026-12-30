@@ -37,7 +37,7 @@ StudioApp(
 | Value | What it changes |
 | --- | --- |
 | `textureStrength` | How brushed the metal is: 0 smooth, 1 as designed. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `typeface` | Your own typeface. |
 | `density` | How tall controls and rows are. |
 | `glyphs` | Your own icons. |

@@ -34,7 +34,7 @@ GlossApp(
 | `glaze` | How glossy buttons are: `GlossGlaze.glossy`, `candy`, `satin` or `matte`. |
 | `pageTexture` | The page: `GlossPageTexture.plain`, `brushed`, `linen`, `pinstripes()`, or a picture with `decoration()`. |
 | `wellDepth` | How deep lists and fields are pressed in. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `density` | How tall controls are. |
 | `typeface`, `glyphs` | Your own typeface and icons. |
 | `motion` | The animations. `GlossMotion.none` turns them off. |

@@ -36,7 +36,7 @@ FrostedApp(
 | --- | --- |
 | `thickness` | How much the glass blurs and how milky it is, from `FrostedGlassThickness.ultraThin` to `ultraThick`. |
 | `backdrop` | What is behind the glass: `FrostedBackdrop.dawn()`, `night()`, `plain(color)`, `image(provider)` or `decoration(decoration)`. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `density` | How tall controls are: `FrostedDensity.standard`, `comfortable` or `compact`. |
 | `typeface`, `displayTypeface` | Your own typefaces, for text and for titles. |
 | `motion` | The animations. `FrostedMotion.still` turns them off. |

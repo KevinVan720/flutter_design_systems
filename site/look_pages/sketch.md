@@ -39,7 +39,7 @@ SketchApp(
 | `paper` | The page: `SketchPaper.plain`, `ruled(gap:, margin:)`, `grid(gap:)`, `dots(gap:)` or `image(picture)`. |
 | `effects` | The decoration. Its `hatch` changes the hatching: the pattern, the space between the lines, their thickness and their angle. |
 | `shadow` | A drawn shadow under cards and dialogs. There is none at first. |
-| `shapes` | How around the corners are. They are square at first. |
+| `shapes` | How round the corners are. They are square at first. |
 | `metrics` | The sizes of buttons, fields, checkboxes and switches. |
 | `density` | How tall controls and rows are. |
 

@@ -46,7 +46,7 @@ LedgerApp(
 | `marks` | What makes the page an account book: its lines, dots and margins. |
 | `density` | How tall buttons and rows are: `RawDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
 | `typeface` | `LedgerTypeface(sans:, serif:, mono:)`, your own typefaces. |
-| `shapeScheme` | How around the corners are. |
+| `shapeScheme` | How round the corners are. |
 | `glyphs` | Your own icons. |
 | `motion` | The animations. `LedgerMotion.off` turns them off. |
 | `components` | A style for every component of one kind. |

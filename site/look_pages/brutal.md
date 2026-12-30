@@ -37,7 +37,7 @@ BrutalApp(
 | `shadow` | The hard shadow, with `BrutalShadow`: how far it falls and its colour. |
 | `press` | What a button does: `BrutalPress.sink`, `lift` or `none`. |
 | `focusStyle` | How the focus shows: a bar in the control, an outline around it or nothing. |
-| `shape` | How around the corners are. They are square at first. |
+| `shape` | How round the corners are. They are square at first. |
 | `typeface` | Your own typeface. |
 | `motion` | The animations. `BrutalMotion.off` turns them off. |
 
