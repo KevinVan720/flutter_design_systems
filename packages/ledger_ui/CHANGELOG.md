@@ -15,6 +15,8 @@
   stand under the words, had them out of sight near the bottom of a window.
 - The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
 - At 200 % text size a `LedgerMultiSelect` with a tag is as high as the other fields. It was 4 px higher.
+- The hint of a `LedgerCommandPalette` is "Type a command or search", where it was "Type an act or a place". In another
+  language it is ui_core's word for searching, where it was the English one.
 - The thin gap between the shares of a `LedgerPieChart` and beside the pace of a `LedgerGauge` shows what the chart
   stands on, where it had the page's colour.
 
