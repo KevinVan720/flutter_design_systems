@@ -38,7 +38,6 @@ A date range picker takes a first and a last day.
 Choose the first and last days of a stay. Try another pair to replace the original booking.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -86,7 +85,6 @@ class _BookDatesState extends State<BookDates> {
 A report asks for the same few periods again and again. Press Last 7 days: both days are chosen at once. Choose other days by hand, and no name is marked. In a narrow window the names stand in a row over the days.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class NamedRanges extends StatefulWidget {
