@@ -1,14 +1,13 @@
 // A chart of one share shows it, as a whole ring.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 void main() {
   testWidgets('one share is a whole ring', (tester) async {
     await tester.pumpWidget(
-      RetroDesktopApp(
-        home: const Center(
+      const RetroDesktopApp(
+        home: Center(
           child: SizedBox(
             width: 320,
             child: RetroDesktopPieChart(
