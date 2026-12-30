@@ -14,6 +14,7 @@
 - The list of a `FrostedCombobox` and a `FrostedMultiSelect` stands 4 clear of its field, under it and over it, as a
   `FrostedSelect`'s, and the help under the field makes way for it. A multi-select's list touched its field; a combobox's
   stood under the help, or over the name.
+- The example of `FrostedSlideToConfirm` compiles.
 
 ## 5.11.1
 

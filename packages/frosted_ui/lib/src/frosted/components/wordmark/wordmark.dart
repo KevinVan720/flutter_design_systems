@@ -25,7 +25,7 @@ enum FrostedWordmarkForm {
 
 /// The app's name as its mark: in the wordmark type as it is given, with
 /// its form's company: the ink mark, or the app's own [logo] in its place. The sidebar heads itself with it, and a nav root's head
-/// takes it where its title would stand (`FrostedPageHeader.wordmark`). It
+/// takes it where its title would stand (`FrostedAppBar(title:)`). It
 /// shrinks to the space it is given rather than overflowing. Read aloud as
 /// the name alone. One to a page; the page's title still says where it is.
 ///

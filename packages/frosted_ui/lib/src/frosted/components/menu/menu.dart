@@ -66,7 +66,7 @@ class FrostedOption extends StatelessWidget {
   /// A mark before the name in place of the swatch (a category's token).
   final Widget? lead;
 
-  /// The quiet note at the end (an amount: `FrostedAmount(v, quiet: true)`).
+  /// The quiet note at the end (an amount: `FrostedAmount(v, signed: false)`).
   final Widget? trailing;
 
   /// Whether it is the chosen one.
