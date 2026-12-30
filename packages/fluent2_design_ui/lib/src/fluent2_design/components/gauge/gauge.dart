@@ -103,9 +103,13 @@ class Fluent2Gauge extends StatelessWidget {
         final fill = !zoned
             ? c.compoundBrandBackground
             : switch (d.zone) {
-                RawMeterZone.optimum => c.statusSuccessBackground3,
+                // In dark mode the lighter green and red of Fluent's own chart
+                // palette; its orange is as light in both.
+                RawMeterZone.optimum =>
+                  t.isDark ? t.success : c.statusSuccessBackground3,
                 RawMeterZone.suboptimal => c.statusWarningBackground3,
-                RawMeterZone.critical => c.statusDangerBackground3,
+                RawMeterZone.critical =>
+                  t.isDark ? t.danger : c.statusDangerBackground3,
               };
         // The arc's thickness, its radius and where its ends stand: the
         // scale's ends are written under them.

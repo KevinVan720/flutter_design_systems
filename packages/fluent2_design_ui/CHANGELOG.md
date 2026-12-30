@@ -10,6 +10,11 @@
 - `Fluent2Composer` stays in view as it grows with ui_core's `RawWholeInView`, in place of a part of its own. It
   needs ui_core 3.22.0. Nothing looks or acts otherwise.
 
+### Fixed
+
+- `Fluent2Gauge` shows success and danger in the lighter colours in dark mode, as Fluent's own charts and
+  `Fluent2ProgressBar` do. The deep ones were hard to see on the dark track.
+
 ## 5.9.2
 
 ### Fixed
