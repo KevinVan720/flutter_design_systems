@@ -329,8 +329,9 @@ class _CalendarView extends StatelessWidget {
                       style: theme.textTheme.body,
                       color: c.text,
                       // Whole in large pixels too, where a month and its
-                      // year are wider than the room beside the arrows.
-                      maxLines: 2,
+                      // year are wider than the room beside the arrows. Months
+                      // side by side keep one line, so that they stand level.
+                      maxLines: months == 1 ? 2 : 1,
                     ),
                   ),
                 ),
