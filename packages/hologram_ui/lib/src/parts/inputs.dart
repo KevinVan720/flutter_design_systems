@@ -790,6 +790,8 @@ class _HologramComboboxState<T extends Object>
         onSelected: widget.onSelected,
         displayStringForOption: widget.displayStringForOption,
         requireSelection: widget.requireSelection,
+        highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         focusNode: _focus,
         semanticLabel: widget.labelText,
         fieldBuilder: (context, field) => HologramTextField(
@@ -811,7 +813,8 @@ class _HologramComboboxState<T extends Object>
           style: widget.menuStyle,
         ),
         surfaceBuilder: (context, list) => Padding(
-          padding: const EdgeInsets.only(top: 6),
+          // On both sides: the list may open upwards.
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: HologramPanel(
             buildDown: true,
             style: widget.menuStyle,

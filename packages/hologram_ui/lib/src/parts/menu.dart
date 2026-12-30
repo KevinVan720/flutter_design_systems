@@ -396,6 +396,8 @@ class HologramSelect<T extends Object> extends StatelessWidget {
       options: [for (final item in items) item.value],
       value: value,
       onChanged: onChanged,
+      // The arrow keys go on from the value, as in a combobox's list.
+      pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
       focusNode: focusNode,
       semanticLabel: labelText,
       displayStringForOption: _label,
