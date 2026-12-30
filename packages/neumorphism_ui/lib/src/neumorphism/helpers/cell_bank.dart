@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawStyleOf;
+import 'package:ui_core/ui_core.dart' show RawCorners, RawStyleOf;
 
 import '../chrome_metrics.dart';
 import '../frames.dart';
@@ -112,12 +112,32 @@ class NeumorphicCellBank extends StatelessWidget {
     this.count,
     this.strip,
     this.look,
+    @Deprecated(
+      'Give look, a style with these corners. This was deprecated after neumorphism_ui 5.10.0.',
+    )
+    this.corners,
+    @Deprecated(
+      'Give look, a style with this shape. This was deprecated after neumorphism_ui 5.10.0.',
+    )
+    this.shape,
     this.cell,
   }) : assert(strip == null || (scroll && count != null));
 
   /// The style whose `shape`, `borderRadius` or `corners` the bank's outline takes, its cells nested in it, concentric; the
   /// seams between cells stay. Null, or with none of them: the look's capsule, or its rounded frame when the bank wraps.
   final RawStyleOf? look;
+
+  /// The steps of the bank's outer corners; [look] says them in a style.
+  @Deprecated(
+    'Give look, a style with these corners. This was deprecated after neumorphism_ui 5.10.0.',
+  )
+  final RawCorners? corners;
+
+  /// The bank's outline; [look] says it in a style.
+  @Deprecated(
+    'Give look, a style with this shape. This was deprecated after neumorphism_ui 5.10.0.',
+  )
+  final OutlinedBorder? shape;
 
   /// A cell's size an app gives, from a style's `fixedSize`, `minimumSize` and `maximumSize`
   /// (neumorphicSizeConstraints), as Material's segmented button gives each segment its button style's sizes. A row
@@ -238,7 +258,7 @@ class NeumorphicCellBank extends StatelessWidget {
             : t.shapes.capsule;
         final bankShape = switch (look) {
           final look? => neumorphicCut(context, look, own),
-          null => own,
+          null => neumorphicCornered(context, shape ?? own, corners),
         };
         // The rim the bank prints inside its outline: the cells' faces start inside it.
         final rim =
