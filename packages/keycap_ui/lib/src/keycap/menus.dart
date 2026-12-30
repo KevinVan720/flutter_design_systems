@@ -1066,7 +1066,7 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
                       vertical: KeycapSpacing.tight + 2,
                     ),
                 decoration: outline == null && layered.side == null
-                    ? BoxDecoration(
+                    ? RawBoxDecoration(
                         color: layered.backgroundColor ?? c.toast,
                         borderRadius: BorderRadius.circular(
                           theme.radius(RawCorner.extraSmall),

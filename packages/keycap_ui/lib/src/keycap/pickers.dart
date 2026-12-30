@@ -1310,7 +1310,7 @@ class KeycapColorPicker extends StatelessWidget {
       areaThumbBuilder: (context, area) => Container(
         width: 20,
         height: 20,
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: area.color.toColor(),
           border: Border.all(color: const Color(0xFFFFFFFF), width: 2),

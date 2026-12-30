@@ -66,7 +66,7 @@ class KeycapMentions extends StatelessWidget {
         fontWeight: FontWeight.w500,
       ),
       // A small light key, its front edge under it.
-      pieceDecoration: (mention) => BoxDecoration(
+      pieceDecoration: (mention) => RawBoxDecoration(
         color: c.alpha.top,
         borderRadius: BorderRadius.circular(keycapSmallCorner(theme, 16)),
         boxShadow: [

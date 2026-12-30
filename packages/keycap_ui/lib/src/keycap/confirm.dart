@@ -663,14 +663,13 @@ class _LightPainter extends CustomPainter {
       ),
       Radius.circular(size.height / 2),
     );
-    canvas
-      ..drawRRect(
-        lit.inflate(2),
-        Paint()
-          ..color = light.withValues(alpha: .5)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      )
-      ..drawRRect(lit, Paint()..color = light);
+    paintSoftShadow(
+      canvas,
+      lit.inflate(2),
+      color: light.withValues(alpha: .5),
+      sigma: 3,
+    );
+    canvas.drawRRect(lit, Paint()..color = light);
   }
 
   @override

@@ -627,16 +627,6 @@ class _AnimatedKeycapCapState extends State<AnimatedKeycapCap>
   );
 }
 
-// Whether [box] has one round corner all four ways: the only kind whose soft
-// edge the engine works out without a picture.
-bool _oneCorner(RRect box) {
-  final r = box.tlRadius;
-  return r.x == r.y &&
-      r == box.trRadius &&
-      r == box.brRadius &&
-      r == box.blRadius;
-}
-
 // How wide the light lies along the front of a cut of [depth]: a pixel, less
 // in a cut shallower than one.
 double _lipOf(double depth) => math.min(1, depth);
@@ -716,15 +706,16 @@ class _CapPainter extends CustomPainter {
   // high: away from the light, which comes from the top at the reading start,
   // by a third or so of its front wall. It draws in as the cap goes down, and
   // under one pressed home little more is left than the dark along its foot.
-  void _cast(
-    Canvas canvas,
-    RRect foot,
-    void Function(RRect rect, Paint paint) draw,
-  ) {
+  void _cast(Canvas canvas, RRect foot) {
     final given = face.shadows;
     if (given != null) {
       for (final s in given) {
-        draw(foot.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+        final cast = foot.shift(s.offset).inflate(s.spreadRadius);
+        if (s.blurStyle == BlurStyle.normal) {
+          _soft(canvas, cast, s.color, s.blurSigma);
+        } else {
+          _draw(canvas, cast, s.toPaint());
+        }
       }
       return;
     }
@@ -735,19 +726,34 @@ class _CapPainter extends CustomPainter {
         (2 + 0.9 * walls.front) * (1 - 0.85 * face.travel.clamp(0.0, 1.0));
     final long = 0.6 + 0.38 * high;
     final away = direction == TextDirection.ltr ? 0.4 : -0.4;
-    draw(
+    _soft(
+      canvas,
       foot.shift(Offset(long * away, long)),
-      Paint()
-        ..color = shadow
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.8 + 0.32 * high),
+      shadow,
+      0.8 + 0.32 * high,
     );
-    draw(
-      foot.shift(const Offset(0, 0.6)),
-      Paint()
-        ..color = shadow
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.9),
-    );
+    _soft(canvas, foot.shift(const Offset(0, 0.6)), shadow, 0.9);
   }
+
+  // A shaped cap (a bevel, a notch) draws each outline as its shape's path over
+  // the rounded rectangle's box; a round one draws the rectangle.
+  Path _outline(RRect box) =>
+      face.shape!.getOuterPath(box.outerRect, textDirection: direction);
+
+  void _draw(Canvas canvas, RRect box, Paint paint) => face.shape == null
+      ? canvas.drawRRect(box, paint)
+      : canvas.drawPath(_outline(box), paint);
+
+  // The same in [color] with a soft edge.
+  void _soft(Canvas canvas, RRect box, Color color, double sigma) =>
+      paintSoftShadow(
+        canvas,
+        box,
+        color: color,
+        sigma: sigma,
+        shape: face.shape,
+        textDirection: direction,
+      );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -756,18 +762,9 @@ class _CapPainter extends CustomPainter {
     final travel = f.travel.clamp(0.0, 1.0);
     final dy = f.travel * KeycapCap.depth(walls);
     final r = math.min(f.radius, math.min(size.width, size.height) / 2);
-    // A shaped cap (a bevel, a notch) draws each outline as its shape's path
-    // over the rounded rectangle's box; a round one draws the rectangle.
     final shape = f.shape;
-    Path outline(RRect rr) =>
-        shape!.getOuterPath(rr.outerRect, textDirection: direction);
-    void draw(RRect rr, Paint paint) {
-      if (shape == null) {
-        canvas.drawRRect(rr, paint);
-      } else {
-        canvas.drawPath(outline(rr), paint);
-      }
-    }
+    Path outline(RRect box) => _outline(box);
+    void draw(RRect box, Paint paint) => _draw(canvas, box, paint);
 
     // The cap sinks into the case as it travels: its foot's top comes down
     // with its top face, so the front wall shortens by as much, and the side
@@ -777,13 +774,6 @@ class _CapPainter extends CustomPainter {
       Rect.fromLTRB(0, dy, size.width, size.height),
       Radius.circular(r),
     );
-    // Light that reaches past the foot keeps its corners' distance.
-    void light(RRect rr, Paint paint) => shape == null
-        ? canvas.drawRRect(rr, paint)
-        : canvas.drawPath(
-            keycapLightOutline(shape, foot.outerRect, rr.outerRect, direction),
-            paint,
-          );
     final faceRect = Rect.fromLTRB(
       side,
       walls.back + dy,
@@ -797,7 +787,7 @@ class _CapPainter extends CustomPainter {
     final seat = this.seat;
     if (seat != null) {
       // Its shadow runs on over the cut's edge onto the host.
-      _cast(canvas, foot, draw);
+      _cast(canvas, foot);
       const g = _Seat.gap;
       final cut = RRect.fromRectAndRadius(
         Rect.fromLTRB(-g, -g, size.width + g, size.height + g + 0.5),
@@ -870,33 +860,25 @@ class _CapPainter extends CustomPainter {
     // The backlight, under a lit cap in dark mode: a soft spill on the case
     // under the cap's shadow.
     if (f.backlight.a > 0 && f.glow == KeycapGlow.halo) {
-      lamp(
-        () => draw(
-          foot.inflate(1),
-          Paint()
-            ..color = f.backlight
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-        ),
-      );
+      lamp(() => _soft(canvas, foot.inflate(1), f.backlight, 7));
     }
-    _cast(canvas, foot, draw);
+    _cast(canvas, foot);
     // Or the light in the seam round the foot, over the shadow: a thin line
     // along the sides, deepest along the front where the cap stands off the
     // plate, sinking with the cap.
     if (f.backlight.a > 0 && f.glow == KeycapGlow.seam) {
       lamp(() {
-        draw(
+        _soft(
+          canvas,
           foot.inflate(1.2).shift(const Offset(0, 1.4)),
-          Paint()
-            ..color = f.backlight
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1),
+          f.backlight,
+          1.1,
         );
-        draw(
+        _soft(
+          canvas,
           foot.inflate(0.6).shift(const Offset(0, 0.6)),
-          Paint()
-            ..color = Color.lerp(f.backlight, const Color(0xFFFFFFFF), 0.35)!
-            // Of 0.5 or less it would be blurred the long way, in every frame.
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.51),
+          Color.lerp(f.backlight, const Color(0xFFFFFFFF), 0.35)!,
+          0.5,
         );
       });
     }
@@ -960,16 +942,29 @@ class _CapPainter extends CustomPainter {
             ).createShader(cut),
         );
       }
-      paintKeycapFootLight(canvas, foot, f.focus, draw: light);
+      paintKeycapFootLight(
+        canvas,
+        foot,
+        f.focus,
+        outline: shape,
+        direction: direction,
+      );
     }
     if (seat != null) canvas.restore();
     // And comes up over the socket's front lip onto the host.
     if (seat != null && f.focus.a > 0) {
-      light(
-        RawCornerBorder.outsetRRect(foot, 2).shift(const Offset(0, 5)),
-        Paint()
-          ..color = f.focus.withValues(alpha: f.focus.a * 0.9)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      final color = f.focus.withValues(alpha: f.focus.a * 0.9);
+      final box = RawCornerBorder.outsetRRect(
+        foot,
+        2,
+      ).shift(const Offset(0, 5));
+      paintSoftShadow(
+        canvas,
+        box,
+        color: color,
+        sigma: 2,
+        shape: shape == null ? null : keycapAround(shape, 2),
+        textDirection: direction,
       );
     }
 
@@ -1063,52 +1058,21 @@ class _CapPainter extends CustomPainter {
     if (f.dish != KeycapDish.flat && f.top.a > 0 && f.sculpt > 0) {
       final shade = const Color(0xFF000000)
           .withValues(alpha: (dark ? 0.16 : 0.10) * f.top.a * f.sculpt);
-      const soft = MaskFilter.blur(BlurStyle.normal, 2.2);
-      if (shape == null && _oneCorner(top)) {
-        // The shade over the dish, a soft box taken out of it. Blurred as one
-        // outline with a hole, the web's engine draws a picture of it for every
-        // place a scroll takes the key to, and keeps them all. The shade is laid
-        // down opaque and thinned with the whole layer: thinned first, its soft
-        // edge would be rounded twice and step. It is the face itself that is filled,
-        // not a canvas clipped to it: a clip within the clip of what the key lies
-        // on costs a picture, too, while the key is half in view.
-        canvas
-          ..saveLayer(
-            faceRect,
-            Paint()
-              ..color = Color.from(alpha: shade.a, red: 0, green: 0, blue: 0),
-          )
-          ..drawRRect(top, Paint()..color = shade.withValues(alpha: 1))
-          ..drawRRect(
-            top,
-            Paint()
-              ..blendMode = BlendMode.dstOut
-              ..maskFilter = soft,
-          )
-          ..restore();
+      canvas.save();
+      if (shape == null) {
+        canvas.clipRRect(top);
       } else {
-        canvas.save();
-        if (shape == null) {
-          canvas.clipRRect(top);
-        } else {
-          canvas.clipPath(outline(top));
-        }
-        final hole = Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(faceRect.inflate(12));
-        if (shape == null) {
-          hole.addRRect(top);
-        } else {
-          hole.addPath(outline(top), Offset.zero);
-        }
-        canvas.drawPath(
-          hole,
-          Paint()
-            ..color = shade
-            ..maskFilter = soft,
-        );
-        canvas.restore();
+        canvas.clipPath(outline(top));
       }
+      paintInnerShadow(
+        canvas,
+        top,
+        color: shade,
+        sigma: 2.2,
+        shape: shape,
+        textDirection: direction,
+      );
+      canvas.restore();
     }
     // The finish: a gloss across the top of the face, a matte grain.
     final finish = f.finish;
@@ -1646,12 +1610,8 @@ class _WellPainter extends CustomPainter {
         canvas,
         well,
         look.light,
-        draw: (rr, paint) => shape == null
-            ? canvas.drawRRect(rr, paint)
-            : canvas.drawPath(
-                keycapLightOutline(shape, rect, rr.outerRect, direction),
-                paint,
-              ),
+        outline: shape,
+        direction: direction,
       );
       draw(well, Paint()..color = look.floor);
       return;
@@ -1806,7 +1766,7 @@ class KeycapPanel extends StatelessWidget {
       );
     }
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: color ?? c.panel,
         borderRadius: corners,
         border: Border.all(color: c.edge, width: 0.5),
