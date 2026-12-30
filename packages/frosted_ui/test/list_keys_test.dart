@@ -166,14 +166,14 @@ void main() {
   ]) {
     final night = t.isDark ? 'night' : 'day';
 
-    testWidgets("$night: a combobox opens on every option, its value held on "
-        'the plate; the arrows go round; on a closed list they only open it; '
+    testWidgets('$night: a combobox opens on every option, its value on the '
+        'plate; the arrows go round; on a closed list they only open it; '
         'edited words filter', (tester) async {
       await tester.pumpWidget(_host(t, const _City()));
       await tester.tap(find.byType(EditableText));
       await tester.pumpAndSettle();
       expect(_listed(tester), _cities, reason: 'every option, not "Lisbon"');
-      expect(_held(tester), 'Lisbon');
+      expect(_held(tester), isNull, reason: "as in a select's list");
       expect(_plate('Lisbon'), findsOneWidget);
 
       await _key(tester, LogicalKeyboardKey.arrowDown);
@@ -234,7 +234,7 @@ void main() {
       expect(list.bottom, lessThanOrEqualTo(field.top), reason: 'above');
       expect(list.height, greaterThan(200), reason: 'not one row');
       expect(_listed(tester), _cities);
-      expect(_held(tester), 'Lisbon');
+      expect(_plate('Lisbon'), findsOneWidget);
     });
 
     testWidgets('$night: a combobox with nothing chosen opens at the first', (
@@ -253,7 +253,8 @@ void main() {
       await tester.pumpWidget(_host(t, const _City()));
       await tester.tap(find.byType(EditableText));
       await tester.pumpAndSettle();
-      expect(_held(tester), 'Lisbon', reason: 'held on its plate');
+      expect(_plate('Lisbon'), findsOneWidget);
+      expect(_held(tester), isNull, reason: 'its plate says it');
       expect(_washed(tester), isEmpty);
       final mouse = await _hover(tester, 'Berlin');
       expect(_held(tester), 'Berlin');

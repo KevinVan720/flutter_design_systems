@@ -15,6 +15,10 @@
   `FrostedSelect`'s, and the help under the field makes way for it. A multi-select's list touched its field; a combobox's
   stood under the help, or over the name.
 - The example of `FrostedSlideToConfirm` compiles.
+- The lists of a `FrostedCombobox` and a `FrostedMultiSelect` are a `FrostedSelect`'s: rows as high and as far apart,
+  their words on the same line, and the value's row not held as the list opens.
+- The words of a row in a `FrostedMenuBar`, a `FrostedContextMenu`, a `FrostedSplitButton`'s menu and a `FrostedCommand`
+  stand in the middle of the row by their capitals, as in a `FrostedMenu`.
 
 ## 5.11.1
 

@@ -300,6 +300,7 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
         // The pointer's row and the keys' row are the same wash in Frosted:
         // one place, so the list never shows two held rows.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         displayStringForOption: widget.displayStringForOption,
         requireSelection: widget.requireSelection,
         controller: widget.controller,
@@ -339,10 +340,8 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
             ),
           );
         },
-        optionBuilder: (context, option, states) => FrostedPanelRow(
-          label: Text(widget.displayStringForOption(option)),
-          states: states,
-        ),
+        optionBuilder: (context, option, states) =>
+            _option(Text(widget.displayStringForOption(option)), states),
         surfaceBuilder: _hungList,
         emptyBuilder: (context) => Padding(
           padding: const EdgeInsets.all(FrostedSpacing.s24),
@@ -361,7 +360,30 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
 // under it.
 Widget _hungList(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
-  child: FrostedPanel(child: list),
+  child: FrostedPanel(
+    // Half a gap less: each row brings its own.
+    padding: const EdgeInsets.symmetric(
+      horizontal: FrostedChromeMetrics.menuInset,
+      vertical: FrostedChromeMetrics.menuInset - _halfGap,
+    ),
+    child: list,
+  ),
+);
+
+const double _halfGap = FrostedChromeMetrics.menuItemsGap / 2;
+
+// An option of a field's list, as a select's: as tall as a control, the menu's
+// gap to the next, and one row held, the pointer's or the keys'.
+Widget _option(Widget label, Set<WidgetState> states) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: _halfGap),
+  child: FrostedPanelRow(
+    label: label,
+    height: 0,
+    states: {
+      ...states,
+      if (states.contains(WidgetState.hovered)) WidgetState.focused,
+    },
+  ),
 );
 
 // A field's words round it. The line under the well fades out while the list
@@ -636,6 +658,7 @@ class _FrostedMultiSelectState<T extends Object>
         isOptionEnabled: widget.isOptionEnabled,
         // One held row, as the combobox's.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         displayStringForOption: widget.displayStringForOption,
         onCreate: widget.onCreate,
         maxTags: widget.maxTags,
@@ -738,10 +761,8 @@ class _FrostedMultiSelectState<T extends Object>
             ),
           );
         },
-        optionBuilder: (context, option, states) => FrostedPanelRow(
-          label: Text(widget.displayStringForOption(option)),
-          states: states,
-        ),
+        optionBuilder: (context, option, states) =>
+            _option(Text(widget.displayStringForOption(option)), states),
         surfaceBuilder: _hungList,
       ),
     );

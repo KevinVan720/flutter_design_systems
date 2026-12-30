@@ -248,8 +248,8 @@ class FrostedPanelRow extends StatelessWidget {
   final bool checkable;
 
   /// The row's least height: the theme's medium control height
-  /// ([FrostedControlHeights]) when that is taller, and never under a
-  /// finger's target ([FrostedBreakpoints.touchTargetOf]).
+  /// ([FrostedControlHeights]) when that is taller, and never under the
+  /// target of what presses it ([FrostedBreakpoints.hitTargetOf]).
   final double height;
 
   @override
@@ -324,6 +324,7 @@ class FrostedPanelRow extends StatelessWidget {
                   ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            cap: true,
           ),
         ),
         if (trailing case final trailing?)
@@ -336,7 +337,7 @@ class FrostedPanelRow extends StatelessWidget {
     final row = SizedBox(
       height: math.max(
         math.max(height, t.controlHeights.atDensity(t.density).medium),
-        FrostedBreakpoints.touchTargetOf(context),
+        FrostedBreakpoints.hitTargetOf(context),
       ),
       // The keyboard's row catches the light along its rim; one the pointer
       // holds only clears.
