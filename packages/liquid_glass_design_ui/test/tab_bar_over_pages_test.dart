@@ -207,7 +207,7 @@ void main() {
         await t.pump(beat);
       }
       expect(over(), 1);
-      await t.tapAt(t.getCenter(tab('Friends')), pointer: 7);
+      await t.tapAt(t.getCenter(tab('Friends')));
       expect(chosen, isEmpty, reason: 'the page under a finger is not back');
       // It rests before it lets go, so that nothing is thrown.
       await t.pump(const Duration(milliseconds: 300));

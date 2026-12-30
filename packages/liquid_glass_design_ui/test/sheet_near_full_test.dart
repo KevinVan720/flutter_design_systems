@@ -115,8 +115,11 @@ void main() {
     (790.0, 111.4, false),
     (800.0, 78.0, true),
     (808.0, 70.0, true),
+    // A share of the 810 points above the safe area.
+    (.3, 637.6, false),
+    (.56, 434.9, false),
   ]) {
-    testWidgets('at rest with $height points', (t) async {
+    testWidgets('at rest with a height of $height', (t) async {
       await show(t, [height]);
       isAt(t, top, full: full);
       expect(await opaque(t), full);

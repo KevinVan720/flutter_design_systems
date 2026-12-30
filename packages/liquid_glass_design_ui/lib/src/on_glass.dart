@@ -147,7 +147,8 @@ class OnSheet extends InheritedNotifier<SheetGround> {
     Color(0x3ABBBBBB),
   );
 
-  /// The separators of an opaque card, on a sheet and on the page.
+  /// The separators of an opaque card, on a sheet and on the page: a tint, so that a row on a colour of its own shows through (232, 131, 43
+  /// on 255, 141, 40; in the dark 169, 115, 68 on 255, 146, 48).
   static const line = Tones(
     Color(0x1E3C3C3C),
     Color(0x80545458),
