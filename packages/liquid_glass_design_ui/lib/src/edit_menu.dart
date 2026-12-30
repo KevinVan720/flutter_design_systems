@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show GestureBinding;
 import 'package:flutter/physics.dart';
@@ -31,6 +30,7 @@ import 'sizes.dart' show GlassSizes;
 import 'tone.dart' show ColourOnGlass;
 import 'tones.dart';
 import 'squircle.dart';
+import 'soft.dart';
 
 /// One entry of a [GlassEditMenu]: one of Flutter's ([GlassEditMenuItem.button]), one of the app's, or a submenu of more of them.
 ///
@@ -945,19 +945,12 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     if (tau != null) {
       final t = tau - _born,
           words = ((tau - .08) / .09).clamp(0.0, 1.0),
-          blur = 5 * (1 - ((tau - .08) / .11).clamp(0.0, 1.0));
+          blur = Soft.points(5 * (1 - ((tau - .08) / .11).clamp(0.0, 1.0)));
       final size = _seen.drop?.size ?? Size.zero,
           radius = math.min(34.0, size.shortestSide / 2);
       Widget content = _Fit(natural: _seen.menuSize, child: menu);
       if (blur > .05) {
-        content = ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(
-            sigmaX: blur,
-            sigmaY: blur,
-            tileMode: TileMode.decal,
-          ),
-          child: content,
-        );
+        content = ImageFiltered(imageFilter: Soft.filter(blur), child: content);
       }
       return Visibility.maintain(
         visible: t > 0,

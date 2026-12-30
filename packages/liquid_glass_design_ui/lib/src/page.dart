@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
 import 'programs.dart';
+import 'soft.dart';
 import 'strips.dart';
 
 /// One thing the page drew: how to draw it again, and what makes it the same thing next frame.
@@ -543,6 +544,9 @@ class PageLayer extends ContainerLayer {
     super.dispose();
   }
 
+  // How many pixels a point has in the strip that is being drawn.
+  double _scale = 1;
+
   /// Draws [passes], each some of what was drawn, how many layers it leaves open and where it goes, again into a picture of [w] by [h] pixels:
   /// strips of the page, each of a part of it so many times smaller, and at a place.
   ui.Image _replay(
@@ -557,6 +561,7 @@ class PageLayer extends ContainerLayer {
     // below, or the pictures in it would keep the page drawn in them until the browser next collects its garbage.
     final layers = <ui.EngineLayer>[];
     for (final (part, by, at) in strips) {
+      _scale = dpr / by;
       layers.add(b.pushClipRect(at, clipBehavior: ui.Clip.hardEdge));
       for (final (ops, depth, to) in passes) {
         layers.add(
@@ -1034,6 +1039,7 @@ class PageRecorder implements ui.SceneBuilder {
     List<Object?> key,
     T? oldLayer,
     T Function(ui.SceneBuilder b, {bool real, T? old}) f, {
+    ui.EngineLayer Function(ui.SceneBuilder b)? again,
     Matrix4? move,
     bool spreads = false,
     bool mixes = false,
@@ -1043,7 +1049,7 @@ class PageRecorder implements ui.SceneBuilder {
     final around = _spaces.last, known = clip != null && !around.spread;
     _record(
       _Op(
-        (b) => f(b, real: false),
+        again ?? (b) => f(b, real: false),
         key,
         glass: _glass > 0,
         kind: _Op.begins,
@@ -1324,6 +1330,10 @@ class PageRecorder implements ui.SceneBuilder {
     oldLayer,
     (b, {real = false, old}) =>
         b.pushImageFilter(filter, offset: offset, oldLayer: old),
+    again: (b) => switch (Soft.on(page._scale, filter)) {
+      final its? => b.pushImageFilter(its, offset: offset),
+      null => b.pushOffset(offset.dx, offset.dy),
+    },
     move: Matrix4.translationValues(offset.dx, offset.dy, 0),
     spreads: true,
   );

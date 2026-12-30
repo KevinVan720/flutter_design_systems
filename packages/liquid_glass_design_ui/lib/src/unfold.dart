@@ -39,6 +39,7 @@ import 'shade.dart';
 import 'source.dart';
 import 'squircle.dart';
 import 'tone.dart';
+import 'soft.dart';
 
 /// How what lies on a moving piece of glass looks.
 typedef WordsLook = ({
@@ -1619,7 +1620,8 @@ class _RenderHoming extends RenderProxyBox {
         turn = Matrix4.translationValues(to.dx, to.dy, 0)
           ..scaleByDouble(scale, scale, 1, 1)
           ..translateByDouble(-middle.dx, -middle.dy, 0, 1),
-        share = look.share * (_motion.sourceShare?.words ?? 1);
+        share = look.share * (_motion.sourceShare?.words ?? 1),
+        blur = Soft.points(look.blur, scale);
     context.pushTransform(
       true,
       offset,
@@ -1632,14 +1634,10 @@ class _RenderHoming extends RenderProxyBox {
           true,
           offset,
           (Offset.zero & size).inflate(3 * look.blur + 1),
-          (context, offset) => look.blur > .05
+          (context, offset) => blur > .05
               ? context.pushLayer(
                   ImageFilterLayer(
-                    imageFilter: ui.ImageFilter.blur(
-                      sigmaX: look.blur,
-                      sigmaY: look.blur,
-                      tileMode: TileMode.decal,
-                    ),
+                    imageFilter: Soft.filter(blur, scale),
                     offset: offset,
                   ),
                   super.paint,
@@ -2053,7 +2051,8 @@ class _WordsLayer extends OwnWordsLayer {
           ColourOnGlass.apart = false;
         });
     var picture = sharp;
-    if (l.blur > .05) {
+    final soft = Soft.pixels(l.blur * dpr);
+    if (soft > .05 * dpr) {
       final rec = ui.PictureRecorder();
       ui.Canvas(rec).drawImage(
         sharp,
@@ -2061,10 +2060,7 @@ class _WordsLayer extends OwnWordsLayer {
         ui.Paint()
           // Nothing lies at its edge, which is as far away as the blur reaches: any tile mode looks the same, and this one has the browser
           // compile no programs of its own.
-          ..imageFilter = ui.ImageFilter.blur(
-            sigmaX: l.blur * dpr,
-            sigmaY: l.blur * dpr,
-          ),
+          ..imageFilter = ui.ImageFilter.blur(sigmaX: soft, sigmaY: soft),
       );
       final p = rec.endRecording();
       picture = p.toImageSync(sharp.width, sharp.height);

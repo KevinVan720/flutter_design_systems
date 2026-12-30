@@ -1,8 +1,8 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'soft.dart';
 
 /// Text that is still being written: an answer that comes in pieces, live captions, a translation while someone speaks. New words clear out
 /// of a blur, one after another, and the rest stands still.
@@ -87,15 +87,9 @@ class _Clearing extends RawArrivalPainter {
   @override
   void paintArrival(Canvas canvas, RawArrival arrival) {
     final there = arrival.presence.clamp(0.0, 1.0),
-        blur = arrival.box.height / 6 * (1 - there),
+        blur = Soft.points(arrival.box.height / 6 * (1 - there)),
         paint = Paint()..color = Color.fromRGBO(0, 0, 0, there);
-    if (blur > .1) {
-      paint.imageFilter = ui.ImageFilter.blur(
-        sigmaX: blur,
-        sigmaY: blur,
-        tileMode: TileMode.decal,
-      );
-    }
+    if (blur > .1) paint.imageFilter = Soft.filter(blur);
     canvas.saveLayer(arrival.box.inflate(3 * blur + 2), paint);
     arrival.paint();
     canvas.restore();

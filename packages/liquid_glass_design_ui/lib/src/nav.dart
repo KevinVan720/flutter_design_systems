@@ -72,6 +72,7 @@ import 'row_picture.dart';
 import 'run.dart';
 import 'sheet.dart';
 import 'sizes.dart';
+import 'soft.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'traversal.dart';
@@ -1596,7 +1597,8 @@ class _Platter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = _lift.light.base + (_lift.dark.base - _lift.light.base) * dark,
-        keep = _lift.light.keep + (_lift.dark.keep - _lift.light.keep) * dark;
+        keep = _lift.light.keep + (_lift.dark.keep - _lift.light.keep) * dark,
+        blur = Soft.points(_blur * shown);
     const w = [.2126, .7152, .0722];
     final m = <double>[];
     for (var r = 0; r < 3; r++) {
@@ -1616,8 +1618,8 @@ class _Platter extends StatelessWidget {
         filter: ImageFilter.compose(
           outer: ColorFilter.matrix(m),
           inner: ImageFilter.blur(
-            sigmaX: _blur * shown,
-            sigmaY: _blur * shown,
+            sigmaX: blur,
+            sigmaY: blur,
             tileMode: TileMode.mirror,
           ),
         ),
@@ -2818,11 +2820,7 @@ class GlassSidebar<T> extends StatelessWidget {
                             opacity: morph.named,
                             child: ImageFiltered(
                               enabled: morph.namesBlur > .05,
-                              imageFilter: ImageFilter.blur(
-                                sigmaX: morph.namesBlur,
-                                sigmaY: morph.namesBlur,
-                                tileMode: TileMode.decal,
-                              ),
+                              imageFilter: Soft.filter(morph.namesBlur),
                               child: RawImage(
                                 image: words.image,
                                 fit: BoxFit.fill,
@@ -4592,7 +4590,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
       places: places,
       blur: 8 * (1 - places),
       named: named,
-      namesBlur: 8 * (1 - named),
+      namesBlur: Soft.points(8 * (1 - named)),
       page: page,
     );
   }
@@ -5349,16 +5347,12 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final morph = _SideMorph.of(context)?.morph;
-    final blur = head ? 0.0 : morph?.blur ?? 0;
+    final blur = head ? 0.0 : Soft.points(morph?.blur ?? 0);
     return Opacity(
       opacity: morph == null ? 1 : (head ? morph.head : morph.places),
       child: ImageFiltered(
         enabled: blur > .05,
-        imageFilter: ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-          tileMode: TileMode.decal,
-        ),
+        imageFilter: Soft.filter(blur),
         child: child,
       ),
     );

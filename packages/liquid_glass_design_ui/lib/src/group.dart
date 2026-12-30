@@ -16,6 +16,7 @@ import 'slab.dart';
 import 'style.dart';
 import 'tone.dart' show GlassToneLayer;
 import 'squircle.dart';
+import 'soft.dart';
 
 /// Lets the glass inside it flow together where it comes close, like drops.
 ///
@@ -1229,7 +1230,7 @@ class GlassGroupLayer extends PaneLayer {
   void _drawContent(ui.SceneBuilder builder, _Piece piece) {
     final alpha = (255 * piece.strength).round();
     if (alpha == 0) return;
-    final blur = piece.soft,
+    final blur = Soft.points(piece.soft),
         a = piece.rest,
         b = piece.now,
         by = math.min(b.width / a.width, b.height / a.height),
@@ -1283,13 +1284,7 @@ class GlassGroupLayer extends PaneLayer {
 
     final blurred = blur > .05, apart = toned && (faded || blurred);
     if (blurred) {
-      builder.pushImageFilter(
-        ui.ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-          tileMode: ui.TileMode.decal,
-        ),
-      );
+      builder.pushImageFilter(Soft.filter(blur));
     }
     moved(() => piece.layer.addContent(builder, withToned: !apart));
     if (blurred) builder.pop();
