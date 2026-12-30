@@ -1551,7 +1551,7 @@ class RetroDesktopBalancedText extends StatelessWidget {
   /// The text.
   final String text;
 
-  /// {@macro retro_desktop.style}
+  /// The style of the text.
   final TextStyle style;
 
   /// How it is aligned.
