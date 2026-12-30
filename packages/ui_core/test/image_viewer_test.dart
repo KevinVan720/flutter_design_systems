@@ -143,6 +143,78 @@ void main() {
     ),
   );
 
+  testWidgets('a small picture in a row without a width is as wide as it is '
+      'for its height', (tester) async {
+    final late = _TestImage('late'), broken = _TestImage('broken');
+    Widget row(RawViewerImage image, {Key? key}) => harness(
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          height: 80,
+          child: Row(
+            children: [
+              RawThumbnail(
+                key: key,
+                images: [image],
+                index: 0,
+                onPressed: () {},
+                builder: (context, states, picture) => picture,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final small = find.byType(RawThumbnail);
+    await tester.pumpWidget(row(RawViewerImage(late)));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(small), const Size(0, 80));
+    late.finish(wide);
+    await tester.pump();
+    expect(tester.getSize(small), const Size(160, 80));
+    await tester.pumpWidget(row(RawViewerImage(broken), key: UniqueKey()));
+    broken.fail();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(small), const Size(0, 80));
+  });
+
+  testWidgets('a small picture fills the box it is given', (tester) async {
+    for (final image in [
+      images[0],
+      RawViewerImage(_TestImage('late')),
+      RawViewerImage.builder(
+        (context) => const SizedBox.expand(),
+        size: const Size(200, 100),
+      ),
+    ]) {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 90,
+              height: 80,
+              child: Center(
+                child: RawThumbnail(
+                  key: UniqueKey(),
+                  images: [image],
+                  index: 0,
+                  onPressed: () {},
+                  builder: (context, states, picture) => picture,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      if (image.builder != null) continue;
+      expect(tester.getSize(find.byType(RawThumbnail)), const Size(90, 80));
+    }
+  });
+
   // Where the large picture shows.
   Rect picture(WidgetTester tester) {
     final view = find.descendant(

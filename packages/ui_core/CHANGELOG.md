@@ -93,6 +93,8 @@
   takes. Nothing was marked there.
 - A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
   paper, To do, 2 of 5".
+- A `RawThumbnail` in a row without a width is as wide as its image is at that height. It threw an error unless the
+  image came from `RawViewerImage.builder`.
 - A `RawCornerBorder` with a side that is wider than the box, such as the bar of a progress bar that has just started,
   stopped a debug build with an assertion.
 

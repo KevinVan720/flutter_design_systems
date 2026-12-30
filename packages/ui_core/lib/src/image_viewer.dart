@@ -297,6 +297,32 @@ class _RawThumbnailState extends State<RawThumbnail> {
   }
 }
 
+// Fills the room there is. In a row without a width, or a column without a
+// height, it is as large there as its picture is for the other side.
+class _Filling extends SingleChildRenderObjectWidget {
+  const _Filling({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFilling();
+}
+
+class _RenderFilling extends RenderProxyBox {
+  static BoxConstraints _filled(BoxConstraints room) => room.copyWith(
+    minWidth: room.hasBoundedWidth ? room.maxWidth : null,
+    minHeight: room.hasBoundedHeight ? room.maxHeight : null,
+  );
+
+  @override
+  void performLayout() {
+    child!.layout(_filled(constraints), parentUsesSize: true);
+    size = child!.size;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      child!.getDryLayout(_filled(constraints));
+}
+
 // A picture small, cut to the box it is given.
 class _SmallPicture extends StatelessWidget {
   const _SmallPicture(this.image);
@@ -317,15 +343,15 @@ class _SmallPicture extends StatelessWidget {
         ),
       );
     }
-    return Image(
-      image: provider,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      gaplessPlayback: true,
-      excludeFromSemantics: true,
-      // The place stays empty; the viewer says what is wrong.
-      errorBuilder: (_, _, _) => const SizedBox.expand(),
+    return _Filling(
+      child: Image(
+        image: provider,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+        // The place stays empty; the viewer says what is wrong.
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      ),
     );
   }
 }
