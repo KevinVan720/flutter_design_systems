@@ -12,7 +12,7 @@ import 'package:ui_core/ui_core.dart' show paintSoftShadow, RawGradient;
 
 import 'theme.dart';
 
-/// The brass fill: lit at its top, shaded at its foot.
+/// The brass fill: lighter at the top, darker at the bottom.
 Shader lacquerBrassShader(LacquerColors c, Rect rect) => RawGradient.linear(
   rect.topCenter,
   rect.bottomCenter,
@@ -20,9 +20,9 @@ Shader lacquerBrassShader(LacquerColors c, Rect rect) => RawGradient.linear(
   lacquerBrassStops(c),
 );
 
-/// Where the brass fill's lit top, its metal and its shaded foot fall, top
-/// to foot. In light mode the light text sits on the metal or darker, never on the
-/// lit top, so they read across the middle where text stands.
+/// Where the light top, the metal and the dark bottom of the brass fill are,
+/// from the top down. In light mode the metal starts higher, so that light text
+/// never lies on the light top.
 List<double> lacquerBrassStops(LacquerColors c) =>
     c.brightness == ui.Brightness.dark ? const [0, 0.5, 1] : const [0, 0.3, 1];
 
