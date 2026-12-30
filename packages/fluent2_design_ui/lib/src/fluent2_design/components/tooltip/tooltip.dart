@@ -96,12 +96,13 @@ class Fluent2TooltipBubble extends StatelessWidget {
             : t.colors.neutralForeground1);
     final p = placement;
     final shadows = fluent2Shadows(look, t.shadows.shadow8);
-    // Inverted, its fill parts it from the page.
-    final flat = !inverted && (shadows == null || shadows.isEmpty);
+    // A line only where no shadow sets the bubble apart.
     final side = fluent2Border(
       t,
       look,
-      flat ? t.colors.neutralStroke1 : t.colors.transparentStroke,
+      inverted || (shadows?.isNotEmpty ?? false)
+          ? t.colors.transparentStroke
+          : fluent2FloatingLine(t, shadows),
     );
     final bubble = ConstrainedBox(
       constraints: fluent2Constraints(look, maxWidth: 240),
@@ -120,7 +121,7 @@ class Fluent2TooltipBubble extends StatelessWidget {
       foregroundPainter: _ArrowPainter(
         placement: p,
         fill: fill,
-        edge: flat ? side.color : null,
+        line: side.color,
         height: arrow,
         corner: t.radiusMedium,
         // A placement that notifies repaints the arrow as it moves.
@@ -165,7 +166,7 @@ class _ArrowPainter extends CustomPainter {
   _ArrowPainter({
     required this.placement,
     required this.fill,
-    required this.edge,
+    required this.line,
     required this.height,
     required this.corner,
     super.repaint,
@@ -173,7 +174,7 @@ class _ArrowPainter extends CustomPainter {
 
   final Fluent2ArrowPlacement placement;
   final Color fill;
-  final Color? edge;
+  final Color line;
   final double height;
   final double corner;
 
@@ -183,9 +184,9 @@ class _ArrowPainter extends CustomPainter {
     size,
     placement: placement,
     fill: fill,
-    edge: edge,
     height: height,
     corner: corner,
+    line: line,
   );
 
   // The placement is written during layout, after this painter was made.

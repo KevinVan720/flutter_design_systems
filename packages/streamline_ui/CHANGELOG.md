@@ -9,6 +9,7 @@
   keeps to the middle of the last one.
 - The first arrow key in an open `StreamlineSelect` goes on from its value, as in a `StreamlineCombobox`.
 - A list or a sheet that scrolls can get less room while it is open without an error in the log.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.7.0
 

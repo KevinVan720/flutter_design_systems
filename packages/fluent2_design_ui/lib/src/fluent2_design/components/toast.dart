@@ -384,7 +384,7 @@ class Fluent2Toast extends StatelessWidget {
         side: fluent2Border(
           t,
           look,
-          fluent2FloatStroke(t, fluent2Shadows(look, t.shadows.shadow8)),
+          fluent2FloatingLine(t, fluent2Shadows(look, t.shadows.shadow8)),
         ),
         radius: BorderRadius.circular(t.radiusMedium),
         shape: look.outline(t, RawCorner.small),

@@ -1706,6 +1706,7 @@ class LacquerTag extends StatelessWidget {
               ? 0
               : side.width,
           c.metal,
+          most: theme.shapeScheme.corners.fullMaxRadius ?? double.infinity,
           outline: given
               ? lacquerShape(
                   theme,
@@ -1770,6 +1771,7 @@ class _CartouchePainter extends CustomPainter {
     this.fill,
     this.stroke,
     this.pins, {
+    required this.most,
     this.outline,
     this.direction = TextDirection.ltr,
   });
@@ -1778,6 +1780,9 @@ class _CartouchePainter extends CustomPainter {
   final Color fill;
   final double stroke;
   final Color pins;
+
+  /// The most its ends are cut.
+  final double most;
 
   /// The style's outline in place of the cartouche; null, the cartouche.
   final ShapeBorder? outline;
@@ -1804,15 +1809,21 @@ class _CartouchePainter extends CustomPainter {
       return;
     }
     final r = (Offset.zero & size).deflate(stroke / 2);
-    final tip = (r.height / 2).clamp(0.0, 8.0);
+    // Two cuts meet in a point at each end; shorter ones leave a straight edge
+    // between them.
+    final half = r.height / 2, cut = math.min(half, most);
+    final tip = half.clamp(0.0, 8.0) * (half == 0 ? 0 : cut / half);
     final path = Path()
-      ..moveTo(r.left, r.center.dy)
+      ..moveTo(r.left, r.top + cut)
       ..lineTo(r.left + tip, r.top)
       ..lineTo(r.right - tip, r.top)
-      ..lineTo(r.right, r.center.dy)
+      ..lineTo(r.right, r.top + cut);
+    if (cut < half) path.lineTo(r.right, r.bottom - cut);
+    path
       ..lineTo(r.right - tip, r.bottom)
-      ..lineTo(r.left + tip, r.bottom)
-      ..close();
+      ..lineTo(r.left + tip, r.bottom);
+    if (cut < half) path.lineTo(r.left, r.bottom - cut);
+    path.close();
     canvas.drawPath(path, Paint()..color = fill);
     canvas.drawPath(
       path,
@@ -1835,6 +1846,7 @@ class _CartouchePainter extends CustomPainter {
       old.fill != fill ||
       old.stroke != stroke ||
       old.pins != pins ||
+      old.most != most ||
       old.outline != outline ||
       old.direction != direction;
 }

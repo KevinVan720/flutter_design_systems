@@ -621,7 +621,7 @@ class StudioScreen extends StatelessWidget {
     context,
     style: style,
     component: StudioTheme.of(context).components.screen,
-    child: _build(context),
+    child: RawStatusBarScrollToTop(child: _build(context)),
   );
 
   Widget _build(BuildContext context) {

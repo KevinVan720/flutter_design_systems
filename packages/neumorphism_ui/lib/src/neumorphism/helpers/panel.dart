@@ -14,6 +14,7 @@ import '../frames.dart';
 import '../shapes.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
+import 'corners.dart';
 import 'icon_slot.dart';
 import 'cap_label.dart';
 import 'cell_bank.dart' show NeumorphicChosenBand;
@@ -25,14 +26,18 @@ import 'slot.dart';
 OutlinedBorder _panelShape(NeumorphicThemeData t) =>
     t.shapes.corner(t.shapes.slab);
 
-/// A row's outline inside the panel: the panel's moved in by its 12 px padding, so a highlighted row is concentric
-/// with the panel.
+/// A row's outline inside the panel: the panel's moved in by the panel's [inset] and the room its shape keeps, so a
+/// highlighted row is concentric with the panel.
 OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
   final t = NeumorphicTheme.of(context);
-  final outer = _panelShape(t);
+  final look = neumorphicStyleOf([t.menuStyle], const {});
+  final slab = _panelShape(t);
   return NeumorphicShapes.inset(
-    outer,
-    inset + outer.dimensions.resolve(Directionality.of(context)).left,
+    neumorphicCut(context, look, slab),
+    inset +
+        (look.shape ?? slab).dimensions
+            .resolve(Directionality.of(context))
+            .left,
   );
 }
 
@@ -40,31 +45,57 @@ OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
 /// menu's), so the one sunk row stands concentric in it, the same distance from every edge.
 const double neumorphicMenuInset = 6;
 
+/// The room a field's open list keeps round its rows: a tight one, so the chosen row's well keeps the most of the
+/// field's inset round its words.
+const double _fieldListInset = 3;
+
 /// A field's open list (a select's, a combobox's, a multi-select's) starts its options' text where the field starts
-/// its value, [textStart] in from the field's edge: the panel's inset, its shape's own [frame]
-/// (the content-safe inset a surface adds for a shape it is given) and its rows' make up [textStart], the rows keeping 4 to
-/// 10 of their own round their text, and the chosen row, pressed in, carries its check at its end.
+/// its value, [textStart] in from the field's edge: the list keeps 3 round its rows, or the [frame] of a shape it is
+/// given (the room a surface adds inside it) where that is more, and the rows keep the rest round their text. The chosen
+/// row, pressed in, carries its check as far from its end.
 ({double panel, double row}) neumorphicFieldListInsets(
   double textStart, {
   double frame = 0,
 }) {
-  // The rows take most of the textStart' inset, so a sunk row keeps room round its textStart, and the panel a tight one.
-  final row = (textStart - 5).clamp(4.0, 10.0);
-  return (panel: math.max(0.0, textStart - row - frame), row: row);
+  final panel = math.max(0.0, _fieldListInset - frame);
+  return (panel: panel, row: math.max(4.0, textStart - panel - frame));
 }
 
-/// [neumorphicFieldListInsets] for a [NeumorphicPanel], whose shape keeps its own inset.
-({double panel, double row}) neumorphicFieldPanelInsets(BuildContext context) {
+/// [neumorphicFieldListInsets] for a [NeumorphicPanel] under a field with [style]. The panel adds the room of its own
+/// shape, given or not: its own corners are no more than a row's well nests in, so what they add is taken off again.
+({double panel, double row}) neumorphicFieldPanelInsets(
+  BuildContext context,
+  NeumorphicStyle? style,
+) {
   final t = NeumorphicTheme.of(context);
-  return neumorphicFieldListInsets(
-    neumorphicFieldTextStart(t),
-    frame: _panelShape(t).dimensions.resolve(Directionality.of(context)).left,
+  final direction = Directionality.of(context);
+  final textStart = neumorphicFieldTextStart(context, style);
+  final given = neumorphicStyleOf([t.menuStyle], const {}).shape;
+  if (given != null) {
+    return neumorphicFieldListInsets(
+      textStart,
+      frame: given.dimensions.resolve(direction).left,
+    );
+  }
+  final list = neumorphicFieldListInsets(textStart);
+  return (
+    panel: list.panel - _panelShape(t).dimensions.resolve(direction).left,
+    row: list.row,
   );
 }
 
-/// Where a field (a text field's groove, a select's surface) starts its value at [t]'s density.
-double neumorphicFieldTextStart(NeumorphicThemeData t) =>
-    t.density.padding(const EdgeInsets.symmetric(horizontal: 14)).left;
+/// Where a field with [style] (a text field's groove, a select's surface) starts its value: its padding and the room its
+/// shape keeps.
+double neumorphicFieldTextStart(BuildContext context, NeumorphicStyle? style) {
+  final t = NeumorphicTheme.of(context);
+  final direction = Directionality.of(context);
+  final look = neumorphicStyleOf([style, t.textFieldStyle], const {});
+  final inset =
+      (look.padding(direction) ??
+          t.density.padding(const EdgeInsets.symmetric(horizontal: 14))) +
+      (look.shape?.dimensions.resolve(direction) ?? EdgeInsets.zero);
+  return direction == TextDirection.rtl ? inset.right : inset.left;
+}
 
 /// Keyboard focus on a part shaped [border] that draws its own surface: it rises off the wall, its paired shadows deeper
 /// and crisper ([neumorphicPaintFocusLift]). [reach] scales it to a small part among others.

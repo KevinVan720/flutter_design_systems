@@ -88,8 +88,11 @@ IconData _signOf(BuildContext context, String project) => switch (context.crew
 
 /// The corners of a small square: none, or in a style whose pieces have them, a
 /// little of them.
-BorderRadius? _cornerOf(BuildContext context, double size) =>
-    context.sheet.cut ? BorderRadius.circular(size * .2) : null;
+BorderRadius? _cornerOf(BuildContext context, double size) => context.sheet.cut
+    ? BorderRadius.circular(
+        cornerWith(context.brutalTheme.cornerScale, size * .2),
+      )
+    : null;
 
 /// The room between two buttons, whose shadows keep off each other.
 double _apart(BuildContext context) => math.max(

@@ -7,6 +7,30 @@ import 'package:ui_core/ui_core.dart' show RawPopoverSide;
 import 'support/host.dart';
 
 void main() {
+  testWidgets('in a low window a date with a time keeps its keys in view', (
+    tester,
+  ) async {
+    await pumpCarbon(
+      tester,
+      Padding(
+        padding: const EdgeInsets.only(top: 220),
+        child: CarbonDateTimePicker(
+          labelText: 'Call at',
+          value: DateTime(2026, 11, 20, 9),
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          onChanged: (_) {},
+        ),
+      ),
+      width: 900,
+      height: 620,
+    );
+    await tester.tap(find.byType(CarbonIconButton));
+    await tester.pumpAndSettle();
+    expect(find.text('OK').hitTestable(), findsOneWidget);
+    expect(tester.getRect(find.text('OK')).bottom, lessThan(620));
+  });
+
   for (final side in const [RawPopoverSide.below, RawPopoverSide.end]) {
     testWidgets('a popover ${side.name} its key, taller than its room, '
         'scrolls in its card', (tester) async {

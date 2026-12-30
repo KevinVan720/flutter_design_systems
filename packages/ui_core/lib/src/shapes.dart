@@ -83,15 +83,33 @@ _Fullness _lerpFullness(_Fullness a, _Fullness b, double t) => (
 // leaves the sides, it goes on growing with the outset).
 //
 // Further out than its radius, a corner keeps a part of that alone
-// ([_shareOutside]).
-double _concentric(RawCornerStyle style, double r, double d) {
+// ([_shareOutside]), but for one at an [end] that is round all across.
+double _concentric(
+  RawCornerStyle style,
+  double r,
+  double d, {
+  bool end = false,
+}) {
   final to = switch (style) {
     RawCornerStyle.round || RawCornerStyle.continuous => r - d,
     RawCornerStyle.bevel => r - (2 - math.sqrt2) * d,
     RawCornerStyle.notch || RawCornerStyle.step => r,
     RawCornerStyle.concave => math.sqrt(math.max(r * r + 2 * r * d, 0)) - d,
   };
-  return d < 0 ? r + (to - r) * _shareOutside(r, -d) : to;
+  return d < 0 && !end ? r + (to - r) * _shareOutside(r, -d) : to;
+}
+
+// Which corners of a [box] with the corners [r] (top left, top right, bottom right,
+// bottom left) stand at a side they take up whole: the round ends of a bar or a dot,
+// however thin it is. A line round one is round there too.
+List<bool> _atRoundEnd(Rect box, List<Radius> r) {
+  bool whole(double a, double b, double side) =>
+      a > 0 && b > 0 && a + b > side - .01;
+  final left = whole(r[0].y, r[3].y, box.height);
+  final right = whole(r[1].y, r[2].y, box.height);
+  final top = whole(r[0].x, r[1].x, box.width);
+  final bottom = whole(r[3].x, r[2].x, box.width);
+  return [left || top, right || top, right || bottom, left || bottom];
 }
 
 // How much of its way outwards a corner of [r] takes at a distance of [d]: all of
@@ -538,7 +556,9 @@ class RawCornerBorder extends OutlinedBorder {
   /// spread does: [radius] less that, and no less than 0.
   ///
   /// A [RawCornerBorder] does it by itself in [outset], and [outsetRRect] for the
-  /// four corners of an [RRect].
+  /// four corners of an [RRect]. Both know the part's size too: round the end of a
+  /// thin bar or a dot that is round all across, the line is round as well, where this
+  /// would square it.
   static double outsetRadius(double radius, double by) => radius <= 0
       ? 0
       : by <= 0
@@ -549,14 +569,25 @@ class RawCornerBorder extends OutlinedBorder {
   /// [outsetRadius] has it. [RRect.inflate] adds [by] to all of them, and rounds a
   /// square one.
   static RRect outsetRRect(RRect rrect, double by) {
-    Radius out(Radius r) =>
-        Radius.elliptical(outsetRadius(r.x, by), outsetRadius(r.y, by));
+    final corners = [
+      rrect.tlRadius,
+      rrect.trRadius,
+      rrect.brRadius,
+      rrect.blRadius,
+    ];
+    final ends = _atRoundEnd(rrect.outerRect, corners);
+    Radius out(int c) => by > 0 && ends[c]
+        ? corners[c] + Radius.circular(by)
+        : Radius.elliptical(
+            outsetRadius(corners[c].x, by),
+            outsetRadius(corners[c].y, by),
+          );
     return RRect.fromRectAndCorners(
       rrect.outerRect.inflate(by),
-      topLeft: out(rrect.tlRadius),
-      topRight: out(rrect.trRadius),
-      bottomRight: out(rrect.brRadius),
-      bottomLeft: out(rrect.blRadius),
+      topLeft: out(0),
+      topRight: out(1),
+      bottomRight: out(2),
+      bottomLeft: out(3),
     );
   }
 
@@ -713,24 +744,42 @@ class RawCornerBorder extends OutlinedBorder {
     final r = borderRadius.resolve(textDirection);
     final pending = _inset?.resolve(textDirection) ?? EdgeInsets.zero;
     final box = rect.deflate(extra);
+    // What this border was given, before [inset] or [outset] moved its sides.
+    final part = pending.inflateRect(rect);
+    final ends = _atRoundEnd(part, [
+      r.topLeft,
+      r.topRight,
+      r.bottomRight,
+      r.bottomLeft,
+    ]);
     // Between styles, each style's concentric radius by its share.
-    double moved(List<double> weights, double radius, double inset) {
+    double moved(
+      List<double> weights,
+      double radius,
+      double inset, {
+      bool end = false,
+    }) {
       var out = 0.0;
       for (final style in RawCornerStyle.values) {
         final w = weights[style.index];
-        if (w != 0) out += w * _concentric(style, radius, inset);
+        if (w != 0) out += w * _concentric(style, radius, inset, end: end);
       }
       return out;
     }
 
-    double along(List<double> weights, double radius, double inset) {
+    double along(List<double> weights, double radius, double inset, bool end) {
       if (radius <= 0) return 0;
-      final to = moved(weights, radius, inset);
+      final to = moved(weights, radius, inset, end: end);
       return math.max(math.max(to, math.min(radius, _floor)), 0);
     }
 
     final half = math.max(box.shortestSide / 2, 0.0);
-    double fullAlong(List<double> weights, double inset) => maxRadius == null
+    // Whether a full corner makes the part's end round all across.
+    final roundEnd =
+        maxRadius == null ||
+        (maxRadius! > 0 && maxRadius! > part.shortestSide / 2 - .01);
+    double fullAlong(List<double> weights, double inset) =>
+        maxRadius == null || (roundEnd && inset < 0)
         ? half
         : math.min(half, math.max(moved(weights, maxRadius!, inset), 0.0));
     Radius corner(
@@ -739,10 +788,11 @@ class RawCornerBorder extends OutlinedBorder {
       double dy,
       double fullness,
       List<double> weights,
+      bool end,
     ) {
       final own = Radius.elliptical(
-        along(weights, base.x, dx),
-        along(weights, base.y, dy),
+        along(weights, base.x, dx, end),
+        along(weights, base.y, dy, end),
       );
       fullness = fullness.clamp(0.0, 1.0);
       if (fullness == 0) return own;
@@ -780,10 +830,10 @@ class RawCornerBorder extends OutlinedBorder {
     final left = pending.left + extra, right = pending.right + extra;
     final top = pending.top + extra, bottom = pending.bottom + extra;
     final radii = [
-      corner(r.topLeft, left, top, f[0], w[0]),
-      corner(r.topRight, right, top, f[1], w[1]),
-      corner(r.bottomRight, right, bottom, f[2], w[2]),
-      corner(r.bottomLeft, left, bottom, f[3], w[3]),
+      corner(r.topLeft, left, top, f[0], w[0], ends[0]),
+      corner(r.topRight, right, top, f[1], w[1], ends[1]),
+      corner(r.bottomRight, right, bottom, f[2], w[2], ends[2]),
+      corner(r.bottomLeft, left, bottom, f[3], w[3], ends[3]),
     ];
     // Corners that would overlap shrink together, as an RRect's do.
     final rrect = RRect.fromRectAndCorners(

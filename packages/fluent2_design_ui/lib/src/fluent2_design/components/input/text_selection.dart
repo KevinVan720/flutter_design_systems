@@ -103,7 +103,7 @@ class Fluent2TextMagnifier extends StatelessWidget {
       decoration: MagnifierDecoration(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(t.radiusMedium),
-          side: BorderSide(color: fluent2FloatStroke(t, t.shadows.shadow16)),
+          side: BorderSide(color: fluent2FloatingLine(t, t.shadows.shadow16)),
         ),
         shadows: t.shadows.shadow16,
       ),

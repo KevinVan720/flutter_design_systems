@@ -1,5 +1,5 @@
 // On a page without shadows (Fluent2Shadows.flat) what opens over it has a line
-// round it, a field's own; with its shadows it has none in light mode.
+// round it: a field's own in light mode, the one it always has in the dark.
 import 'dart:typed_data';
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -125,9 +125,10 @@ void main() {
       ) async {
         final theme = Fluent2ThemeData.lapis(brightness)
             .copyWith(shadows: Fluent2Shadows.flat);
-        expect(await _edge(tester, theme, part()), {
-          _rgba(theme.colors.neutralStroke1),
-        });
+        final line = brightness == Brightness.dark
+            ? theme.colors.neutralStroke2
+            : theme.colors.neutralStroke1;
+        expect(await _edge(tester, theme, part()), {_rgba(line)});
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 1));
       });

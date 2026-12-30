@@ -9,8 +9,8 @@
 ### Fixed
 
 - A corner scale's `fullMaxRadius` is the most a round end reaches, in buttons, icon buttons, chips, tags, counts,
-  segments, toggles, tabs, search fields, checkboxes, days and rows. It did nothing in Frosted. A switch, a slider, a
-  progress bar, a radio button and a person's picture stay round.
+  segments, toggles, tabs, search fields, composers, checkboxes, days and rows. It did nothing in Frosted. A switch, a
+  slider, a progress bar, a radio button and a person's picture stay round.
 - The cards of a `FrostedBoard` and a `FrostedThumbnail` take their corners from the theme's scale. They had a corner of
   18 in every theme.
 - What a shadow draws outside a square corner is square. It was rounded by the shadow's spread.
@@ -23,6 +23,7 @@
   on a page that still slides in or in a window that gets another size. They kept the place it had at the press.
 - The month in a date picker's card grows by a week without an error in a theme that has no motion, and under Reduce
   Motion.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.11.0
 

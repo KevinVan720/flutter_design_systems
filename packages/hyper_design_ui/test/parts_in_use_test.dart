@@ -485,6 +485,83 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('a select and a combobox have one sign', (tester) async {
+    await show(
+      tester,
+      Column(
+        children: [
+          HyperSelect<String>(
+            labelText: 'Stage',
+            value: 'Draft',
+            items: const [HyperSelectItem(value: 'Draft', label: 'Draft')],
+            onChanged: (_) {},
+          ),
+          HyperCombobox<String>(
+            labelText: 'Assignee',
+            options: const ['Ana'],
+            displayStringForOption: (name) => name,
+            onSelected: (_) {},
+          ),
+        ],
+      ),
+    );
+    final signs = [
+      for (final field in [HyperSelect<String>, HyperCombobox<String>])
+        tester.element(
+          find.descendant(
+            of: find.byType(field),
+            matching: find.byType(HyperIcon),
+          ),
+        ),
+    ];
+    final (select, combobox) = (
+      signs.first.widget as HyperIcon,
+      signs.last.widget as HyperIcon,
+    );
+    expect(combobox.icon, select.icon);
+    expect((combobox.size, combobox.weight), (select.size, select.weight));
+    expect(
+      combobox.color ?? IconTheme.of(signs.last).color,
+      select.color ?? IconTheme.of(signs.first).color,
+    );
+    expect(
+      tester.getRect(find.byWidget(combobox)).right,
+      closeTo(tester.getRect(find.byWidget(select)).right, 0.5),
+    );
+    await clear(tester);
+  });
+
+  testWidgets('a switch keeps its round ends in a theme of small corners', (
+    tester,
+  ) async {
+    double corner(double corners) {
+      final face = tester
+          .widget<HyperSurface>(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey(corners)),
+                  matching: find.byType(HyperSurface),
+                )
+                .first,
+          )
+          .face;
+      return face.radius;
+    }
+
+    for (final corners in [1.0, 0.5, 0.25]) {
+      await show(
+        tester,
+        KeyedSubtree(
+          key: ValueKey(corners),
+          child: HyperSwitch(value: true, onChanged: (_) {}),
+        ),
+        theme: HyperThemeData.light(feel: HyperFeel(corners: corners)),
+      );
+      expect(corner(corners), greaterThanOrEqualTo(14), reason: '$corners');
+    }
+    await clear(tester);
+  });
+
   testWidgets('a button in a field has the one line round it', (tester) async {
     final at = find.byType(HyperTimeField);
     await show(

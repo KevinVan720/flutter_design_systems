@@ -1178,78 +1178,81 @@ class ComicScaffold extends StatelessWidget {
     // ground so its fields, status and focus are the visual hierarchy.
     final page = ColoredBox(color: ground, child: content);
     // A snack bar raised from the page stands above its footer.
-    return comicSized(
-      look,
-      _FooterHost(
-        builder: (footerKey) => ComicBurstLedger(
-          child: ColoredBox(
-            color: ground,
-            child: RawAboveKeyboard(
-              child: Column(
-                mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (bar != null && head == null)
-                    _PageMeasure(measure: measure, child: bar),
-                  sheet ? Flexible(child: page) : Expanded(child: page),
-                  // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
-                  // stand above the footer.
-                  if (footer is ComicNavigationBar)
-                    RawToasterKeepClear(
-                      child: KeyedSubtree(key: footerKey, child: footer!),
-                    )
-                  else if (footer != null)
-                    RawToasterKeepClear(
-                      child: DecoratedBox(
-                        key: footerKey,
-                        decoration: comicBarDecoration(
-                          look,
-                          t,
-                          BoxDecoration(
-                            color: c.card,
-                            border: Border(
-                              top:
-                                  look.side ??
-                                  BorderSide(
-                                    color: look.sideColor ?? c.darkModeLine,
-                                    width: t.borderWidth(3),
-                                  ),
+    return RawStatusBarScrollToTop(
+      child: comicSized(
+        look,
+        _FooterHost(
+          builder: (footerKey) => ComicBurstLedger(
+            child: ColoredBox(
+              color: ground,
+              child: RawAboveKeyboard(
+                child: Column(
+                  mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (bar != null && head == null)
+                      _PageMeasure(measure: measure, child: bar),
+                    sheet ? Flexible(child: page) : Expanded(child: page),
+                    // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
+                    // stand above the footer.
+                    if (footer is ComicNavigationBar)
+                      RawToasterKeepClear(
+                        child: KeyedSubtree(key: footerKey, child: footer!),
+                      )
+                    else if (footer != null)
+                      RawToasterKeepClear(
+                        child: DecoratedBox(
+                          key: footerKey,
+                          decoration: comicBarDecoration(
+                            look,
+                            t,
+                            BoxDecoration(
+                              color: c.card,
+                              border: Border(
+                                top:
+                                    look.side ??
+                                    BorderSide(
+                                      color: look.sideColor ?? c.darkModeLine,
+                                      width: t.borderWidth(3),
+                                    ),
+                              ),
                             ),
                           ),
-                        ),
-                        child: SafeArea(
-                          top: false,
-                          // From 600 wide the act is as wide as its words and ends where the page's column ends. What fills a
-                          // width, a field, fills the column, on a desktop 360 of it.
-                          child: _OnMeasure(
-                            measure: sheet ? double.infinity : measure,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: t.desk && !sheet
-                                    ? ComicSpace.tier
-                                    : ComicSpace.near,
-                                vertical: ComicSpace.near,
-                              ),
-                              child: t.width >= 600 && !sheet
-                                  ? Align(
-                                      alignment: AlignmentDirectional.centerEnd,
-                                      heightFactor: 1,
-                                      child: ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          maxWidth: t.desk
-                                              ? 360
-                                              : double.infinity,
+                          child: SafeArea(
+                            top: false,
+                            // From 600 wide the act is as wide as its words and ends where the page's column ends. What fills a
+                            // width, a field, fills the column, on a desktop 360 of it.
+                            child: _OnMeasure(
+                              measure: sheet ? double.infinity : measure,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: t.desk && !sheet
+                                      ? ComicSpace.tier
+                                      : ComicSpace.near,
+                                  vertical: ComicSpace.near,
+                                ),
+                                child: t.width >= 600 && !sheet
+                                    ? Align(
+                                        alignment:
+                                            AlignmentDirectional.centerEnd,
+                                        heightFactor: 1,
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxWidth: t.desk
+                                                ? 360
+                                                : double.infinity,
+                                          ),
+                                          child: footer!,
                                         ),
-                                        child: footer!,
-                                      ),
-                                    )
-                                  : footer!,
+                                      )
+                                    : footer!,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

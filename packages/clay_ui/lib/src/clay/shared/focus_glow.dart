@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'sprites.dart';
 
@@ -80,6 +81,11 @@ void clayPaintFocusGlow(
       ..isAntiAlias = true
       ..color = color.withValues(alpha: color.a * (dark ? 0.95 : 0.75) * t)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, dark ? 3 : 5);
+    final box = rect.inflate(reach).shift(Offset(0, dark ? 2 * t : 0));
+    // It has the face's corners as far out as it reaches, square ones round a
+    // square face.
+    final round = RawCornerBorder.maybeFrom(outline)
+        ?.outset(EdgeInsets.all(reach));
     canvas
       ..clipPath(
         Path()
@@ -88,10 +94,8 @@ void clayPaintFocusGlow(
           ..addPath(face, Offset.zero),
       )
       ..drawPath(
-        shapeAt(
-          rect.inflate(reach).shift(Offset(0, dark ? 2 * t : 0)),
-          radius + reach,
-        ),
+        round?.getOuterPath(box, textDirection: textDirection) ??
+            shapeAt(box, RawCornerBorder.outsetRadius(radius, reach)),
         glow,
       );
   }

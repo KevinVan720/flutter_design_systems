@@ -14,6 +14,7 @@
   It was square in every theme.
 - The focus ring of a card and a code block is square round a square corner; it was rounded there. Round a field, a
   select and a box with a `shape` of their own it reaches as far out at the corners as along the sides.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0
 

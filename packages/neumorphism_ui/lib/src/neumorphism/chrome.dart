@@ -1876,67 +1876,71 @@ class NeumorphicScaffold extends StatelessWidget {
       );
     }
     page = RawAboveKeyboard(child: page);
-    return ColoredBox(
-      color: ground,
-      // The pilaster and the page are two traversal groups: Tab walks the pilaster, then the page from its top, and never
-      // jumps across between rows that happen to stand level (a page's second field beside a pilaster's place).
-      child: showRail
-          ? Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 272),
-                  child: FocusTraversalGroup(
-                    policy: ReadingOrderTraversalPolicy(
-                      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                          ?.requestFocusCallback,
-                    ),
-                    child: page,
-                  ),
-                ),
-                // Second in the tree, so its shadow falls over the page's wall.
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 272,
-                  child: FocusTraversalGroup(
-                    policy: ReadingOrderTraversalPolicy(
-                      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                          ?.requestFocusCallback,
-                    ),
-                    child: _Rail(
-                      head: switch (chrome.brand) {
-                        NeumorphicBrand(:final name?, :final mark) =>
-                          NeumorphicBrandRow(name: name, mark: mark),
-                        final brand =>
-                          brand.mark ?? const NeumorphicBrandMark(),
-                      },
-                      places: [
-                        for (var i = 0; i < chrome.nav.length; i++)
-                          _NavRow(
-                            item: chrome.nav[i],
-                            on: i == chrome.selectedIndex,
-                          ),
-                      ],
-                      action:
-                          railAction ??
-                          (chrome.action == null
-                              ? null
-                              : _WideAct(action: chrome.action!)),
-                      rail: rail,
-                      foot: railFoot,
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: ground,
+        // The pilaster and the page are two traversal groups: Tab walks the pilaster, then the page from its top, and never
+        // jumps across between rows that happen to stand level (a page's second field beside a pilaster's place).
+        child: showRail
+            ? Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 272),
+                    child: FocusTraversalGroup(
+                      policy: ReadingOrderTraversalPolicy(
+                        requestFocusCallback: FocusTraversalGroup.maybeOf(
+                          context,
+                        )?.requestFocusCallback,
+                      ),
+                      child: page,
                     ),
                   ),
-                ),
-              ],
-            )
-          // On a phone or a tablet the page is a group of its own too, beside the app's tab bar or rail: Tab walks
-          // it to its end, its rows scrolled below the bar's top included, before the bar's places, and never steps
-          // out to the bar between rows.
-          : FocusTraversalGroup(
-              policy: FocusTraversalGroup.maybeOf(context),
-              child: page,
-            ),
+                  // Second in the tree, so its shadow falls over the page's wall.
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 272,
+                    child: FocusTraversalGroup(
+                      policy: ReadingOrderTraversalPolicy(
+                        requestFocusCallback: FocusTraversalGroup.maybeOf(
+                          context,
+                        )?.requestFocusCallback,
+                      ),
+                      child: _Rail(
+                        head: switch (chrome.brand) {
+                          NeumorphicBrand(:final name?, :final mark) =>
+                            NeumorphicBrandRow(name: name, mark: mark),
+                          final brand =>
+                            brand.mark ?? const NeumorphicBrandMark(),
+                        },
+                        places: [
+                          for (var i = 0; i < chrome.nav.length; i++)
+                            _NavRow(
+                              item: chrome.nav[i],
+                              on: i == chrome.selectedIndex,
+                            ),
+                        ],
+                        action:
+                            railAction ??
+                            (chrome.action == null
+                                ? null
+                                : _WideAct(action: chrome.action!)),
+                        rail: rail,
+                        foot: railFoot,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            // On a phone or a tablet the page is a group of its own too, beside the app's tab bar or rail: Tab walks
+            // it to its end, its rows scrolled below the bar's top included, before the bar's places, and never steps
+            // out to the bar between rows.
+            : FocusTraversalGroup(
+                policy: FocusTraversalGroup.maybeOf(context),
+                child: page,
+              ),
+      ),
     );
   }
 

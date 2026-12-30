@@ -14,6 +14,7 @@
   initials, a sign in a colour of the palette, in a `TermListTile` and in a `TermTree`. They kept their colours, which
   couldn't be read on the accent. A sign in a colour of your own follows where it reads `TermTheme.of` in the row.
 - The cursor on a row whose `padding` leaves no cell before its words has no brackets. They ran through the first letter.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.10.1
 

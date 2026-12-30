@@ -561,7 +561,9 @@ class _Readout extends StatelessWidget {
           decoration: BoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
-            border: Border.all(color: fluent2FloatStroke(t, t.shadows.shadow8)),
+            border: Border.all(
+              color: fluent2FloatingLine(t, t.shadows.shadow8),
+            ),
             boxShadow: t.shadows.shadow8,
           ),
           child: Column(

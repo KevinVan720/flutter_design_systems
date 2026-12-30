@@ -388,7 +388,7 @@ class _Card extends StatelessWidget {
           decoration: BoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
-            border: Border.all(color: fluent2FloatStroke(t, shadows)),
+            border: Border.all(color: fluent2FloatingLine(t, shadows)),
             boxShadow: shadows,
           ),
           child: Column(

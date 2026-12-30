@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../surface.dart' show GlossSurfaceDecoration;
 import '../theme.dart';
 import 'corners.dart';
 
@@ -151,4 +152,23 @@ Widget glossPartBody(
     );
   }
   return child;
+}
+
+/// The corners and the cut [styles] give a part's own face, one of the scale's
+/// medium step: its rim, light and shade then follow the outline it is clipped to.
+GlossSurfaceDecoration glossCutLike(
+  BuildContext context,
+  GlossSurfaceDecoration face,
+  RawStyleOf styles,
+) {
+  final theme = GlossTheme.of(context);
+  return face.copyWith(
+    shape: glossMould(styles, theme),
+    corners: glossCornersOf(
+      theme,
+      styles,
+      RawCorner.medium,
+      Directionality.of(context),
+    ),
+  );
 }

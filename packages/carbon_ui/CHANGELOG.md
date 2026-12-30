@@ -17,6 +17,9 @@
   and so has the place that opens for a card in a `CarbonBoard`. They were square in a round field, and round a square
   switch the ring was a pill. `CarbonFocusBorder` and `CarbonChoiceFocus` take the corners of a `CarbonFrame` they
   hold, or of the `decoration` you give.
+- In a low window the calendar of a date field, and of a `CarbonDateTimePicker`, stays whole, over its field where it
+  has to. It shrank and scrolled, and the keys at its foot were cut off.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0
 

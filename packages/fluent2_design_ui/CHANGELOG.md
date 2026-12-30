@@ -2,8 +2,6 @@
 
 ### Fixed
 
-- What floats has an edge in a theme without shadows (`Fluent2Shadows.flat`): a popover, a menu, a list, a tooltip, a
-  toast and a chart's callout. White on white, nothing told one from the page. An edge goes round the arrow too.
 - The list of a `Fluent2Combobox`, a `Fluent2MultiSelect` and a `Fluent2TagPicker` marks one row, as a `Fluent2Select`'s
   does: the pointer's row and the keys' look alike, and the focus ring comes with the first arrow key. It was there as
   soon as the list opened.
@@ -15,6 +13,12 @@
   `Fluent2FloatingActionButton` and of a `Fluent2SegmentedButton` under a finger are at most the theme's corner
   scale's `fullMaxRadius`, and so is a part whose style names full corners. They were half the part's height,
   whatever the scale.
+- In a low window the calendar of a `Fluent2DatePicker` and a `Fluent2DateTimePicker` stays whole, over its field where it
+  has to. It shrank and scrolled, and the buttons at its foot were cut off.
+- In a theme without shadows (`Fluent2Shadows.flat`) what floats over the page has a line round it in light mode: menus,
+  lists, calendars, popovers, tooltips, toasts and a chart's card. Nothing showed where it ended. The arrow of a popover
+  has the line of its popover.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1
 

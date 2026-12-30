@@ -48,7 +48,7 @@ class _Piece extends StatelessWidget {
   /// From 0, and clear, to 1; null for what stands for no work.
   final double? load;
 
-  /// Whether the keyboard is on it: its bands calm down under the tint.
+  /// Whether the keyboard is on it.
   final bool focused;
   final EdgeInsetsGeometry padding;
   final double? radius;
@@ -56,22 +56,17 @@ class _Piece extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.polar.colors;
     return TweenAnimationBuilder<double>(
-      tween: Tween(end: focused ? 0 : load?.clamp(0, 1) ?? 0),
+      tween: Tween(end: load?.clamp(0, 1) ?? 0),
       duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 500),
       curve: Curves.easeOutCubic,
       builder: (context, now, child) => PolariscopeCard(
-        bands: load == null && !focused ? null : _bandsOf(context, now),
+        bands: load == null ? null : _bandsOf(context, now),
+        focused: focused,
         padding: EdgeInsets.zero,
         style: PolariscopeStyle(
-          backgroundColor: focused
-              ? WidgetStatePropertyAll(
-                  Color.alphaBlend(c.key.withValues(alpha: .14), c.plate),
-                )
-              : null,
           borderRadius: switch (radius) {
             final radius? => WidgetStatePropertyAll(
               BorderRadius.circular(radius),

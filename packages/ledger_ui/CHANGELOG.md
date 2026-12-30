@@ -12,6 +12,7 @@
 - What is typed in a `LedgerSearchField` stands in the middle in every typeface. In Plex Mono it was 0.7 px low.
 - A `LedgerIconButton` can turn from a round one into one with corners as the theme changes, and back. In debug mode it
   threw "A circle cannot have a border radius" for each frame between the two.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.8.0
 

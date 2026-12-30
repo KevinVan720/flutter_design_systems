@@ -812,6 +812,19 @@ void _statusBar() {
   );
 }
 
+/// [testStatusBarTap]'s example.
+void _statusBarTap() {
+  testStatusBarTap(
+    app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+    pages: {
+      'a page': (context) => const PlannerPage(
+        topBar: PlannerTopBar(title: Text('Today')),
+        body: SizedBox(height: 2000),
+      ),
+    },
+  );
+}
+
 /// A page over the app's tab bar.
 class PlannerShell extends StatelessWidget {
   /// A shell.
@@ -1409,6 +1422,7 @@ void main() {
     expect(_avatarGroup, isNotNull);
     expect(_namedDateRanges, isNotNull);
     expect(_statusBar, isNotNull);
+    expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);

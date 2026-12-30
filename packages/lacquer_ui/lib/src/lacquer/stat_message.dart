@@ -355,7 +355,7 @@ class LacquerMessageBubble extends StatelessWidget {
     final round = Radius.circular(
       theme.shapeScheme.corners.radius(RawCorner.medium),
     );
-    final tight = const Radius.circular(2);
+    final tight = Radius.circular(math.min(2, round.x));
     // The sender's side tightens where the run goes on.
     final top = d.opensRun ? round : tight;
     final bottom = d.closesRun ? round : tight;

@@ -943,7 +943,7 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
       anchor: box.localToGlobal(Offset.zero) & box.size,
       label: widget.labelText,
       matchWidth: true,
-      textStart: neumorphicFieldTextStart(NeumorphicTheme.of(context)),
+      textStart: neumorphicFieldTextStart(context, widget.style),
       items: [
         for (final item in widget.options)
           if (item.divider)
@@ -1115,8 +1115,11 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
               child: Padding(
                 padding: neumorphicGivenSize(look) != null
                     ? EdgeInsets.zero
-                    : t.density.padding(
-                        const EdgeInsets.symmetric(vertical: 10),
+                    // Its air above and below alone: the box has the sides, as every field's.
+                    : EdgeInsets.symmetric(
+                        vertical: t.density
+                            .padding(const EdgeInsets.symmetric(vertical: 10))
+                            .top,
                       ),
                 child: Row(
                   children: [

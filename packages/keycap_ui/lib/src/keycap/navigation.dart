@@ -1339,71 +1339,74 @@ class KeycapScreen extends StatelessWidget {
             child: column,
           )
         : column;
-    return ColoredBox(
-      color: layered.backgroundColor ?? theme.colors.background,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: _UnderBar(
-          rule: layered.sideColor ?? theme.colors.hairline,
-          // The bar's title and keys stand over the content's column.
-          bar: bar == null
-              ? null
-              : fullBleed
-              ? bar
-              : Align(
-                  alignment: alignment,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: maxWidth + 2 * margin,
-                    ),
-                    child: bar,
-                  ),
-                ),
-          content: content,
-          // The foot, ruled along its top. A toast stands above it, as a
-          // Scaffold keeps a snackbar above its persistent footer buttons.
-          foot: foot == null
-              ? null
-              : RawToasterKeepClear(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colors.background,
-                      border: Border(
-                        top:
-                            layered.side ??
-                            BorderSide(
-                              color: layered.sideColor ?? theme.colors.hairline,
-                            ),
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: layered.backgroundColor ?? theme.colors.background,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: _UnderBar(
+            rule: layered.sideColor ?? theme.colors.hairline,
+            // The bar's title and keys stand over the content's column.
+            bar: bar == null
+                ? null
+                : fullBleed
+                ? bar
+                : Align(
+                    alignment: alignment,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: maxWidth + 2 * margin,
                       ),
+                      child: bar,
                     ),
-                    // Its keys stand on the content's column: from 600 wide at
-                    // the column's end, under the last field, not the window's.
-                    child: Align(
-                      alignment: alignment,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: fullBleed
-                              ? double.infinity
-                              : maxWidth + 2 * margin,
+                  ),
+            content: content,
+            // The foot, ruled along its top. A toast stands above it, as a
+            // Scaffold keeps a snackbar above its persistent footer buttons.
+            foot: foot == null
+                ? null
+                : RawToasterKeepClear(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colors.background,
+                        border: Border(
+                          top:
+                              layered.side ??
+                              BorderSide(
+                                color:
+                                    layered.sideColor ?? theme.colors.hairline,
+                              ),
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            margin,
-                            KeycapSpacing.medium,
-                            margin,
-                            KeycapSpacing.medium + media.padding.bottom,
+                      ),
+                      // Its keys stand on the content's column: from 600 wide at
+                      // the column's end, under the last field, not the window's.
+                      child: Align(
+                        alignment: alignment,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: fullBleed
+                                ? double.infinity
+                                : maxWidth + 2 * margin,
                           ),
-                          child: media.size.width >= 600
-                              ? Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: foot,
-                                )
-                              : SizedBox(width: double.infinity, child: foot),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              margin,
+                              KeycapSpacing.medium,
+                              margin,
+                              KeycapSpacing.medium + media.padding.bottom,
+                            ),
+                            child: media.size.width >= 600
+                                ? Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: foot,
+                                  )
+                                : SizedBox(width: double.infinity, child: foot),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+          ),
         ),
       ),
     );

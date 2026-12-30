@@ -203,6 +203,18 @@ class DesignOverlayCheck implements DesignCheck {
       Offset.zero & media.size,
     );
     final whole = shown.height + hidden;
+    // Over its anchor it has the screen's height, as neither side held it
+    // whole. It shrinks where the screen doesn't either.
+    if (shown.top < anchor.bottom - tolerance &&
+        shown.bottom > anchor.top + tolerance) {
+      final above = anchor.top - screen.top;
+      final under = screen.bottom - anchor.bottom;
+      if (math.max(above, under) < whole - tolerance) return null;
+      return 'shrinks a grid to ${_px(shown.height)} of its ${_px(whole)} px '
+          'high over its anchor and scrolls it, where '
+          '${under >= above ? 'below' : 'above'} its anchor holds it whole: '
+          'a grid opens where it fits whole';
+    }
     final below = shown.top >= anchor.center.dy;
     // The gap to the anchor and the margin to the screen's edge, as the
     // overlay stands, kept on the other side.

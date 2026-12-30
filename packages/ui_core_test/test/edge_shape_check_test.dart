@@ -60,6 +60,23 @@ class _Painter extends CustomPainter {
   bool shouldRepaint(_Painter oldDelegate) => true;
 }
 
+class _Frame extends CustomPainter {
+  const _Frame(this.width);
+
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width,
+  );
+
+  @override
+  bool shouldRepaint(_Frame oldDelegate) => false;
+}
+
 void main() {
   Future<List<String>> read(WidgetTester tester, List<Widget> buttons) async {
     await tester.pumpWidget(
@@ -135,6 +152,21 @@ void main() {
     );
     expect(await read(tester, [clipped('Mine', 16)]), isEmpty);
     expect(await read(tester, [clipped('Mine', 8)]), hasLength(1));
+  });
+
+  testWidgets('a corner of a fill that stays under an opaque line', (
+    tester,
+  ) async {
+    Widget framed(double width) => CustomPaint(
+      foregroundPainter: _Frame(width),
+      child: const _Button('Mine', corner: 12, ring: 16, veil: 12),
+    );
+    // The corners differ by 4, and so by 1.7 at the most.
+    expect(await read(tester, [framed(4)]), isEmpty);
+    expect(await read(tester, [framed(2)]), [
+      'a line on a button "Mine" has corners of 8 at the top left, on a shape of '
+          '12: 12 is right',
+    ]);
   });
 
   testWidgets('a page without a control', (tester) async {

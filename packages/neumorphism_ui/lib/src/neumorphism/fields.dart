@@ -775,7 +775,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
     final words = displayStringForOption ?? (T option) => option.toString();
     final t = NeumorphicTheme.of(context);
     // Its open list starts its options' words where the field starts its value.
-    final list = neumorphicFieldPanelInsets(context);
+    final list = neumorphicFieldPanelInsets(context, style);
     // The list hangs from the groove, so the label and the words under it stand outside what it is anchored to. It
     // stands clear of the groove, and while it is up the groove rests.
     return NeumorphicFieldListOwner(
@@ -788,7 +788,8 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
             options: options,
             search: search,
             debounceDuration: debounceDuration,
-            loadingBuilder: neumorphicSearching,
+            loadingBuilder: (context) =>
+                neumorphicSearching(context, inset: list.row),
             errorBuilder: (context, failure) =>
                 neumorphicSearchFailed(failure, list: list),
             value: value,
@@ -840,7 +841,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
               NeumorphicPanel(padding: EdgeInsets.all(list.panel), child: rows),
             ),
             emptyBuilder: (context) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: list.row, vertical: 10),
               child: Text(
                 NeumorphicLocalizations.of(context).noResults,
                 style: t.textTheme.caption,
@@ -1043,7 +1044,7 @@ class _NeumorphicMultiSelectState<T extends Object>
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     // Its open list starts its options' words where the field starts its value.
-    final list = neumorphicFieldPanelInsets(context);
+    final list = neumorphicFieldPanelInsets(context, widget.style);
     final local = NeumorphicLocalizations.of(context);
     final words =
         widget.displayStringForOption ?? (T value) => value.toString();
@@ -1075,7 +1076,8 @@ class _NeumorphicMultiSelectState<T extends Object>
               options: widget.options,
               search: widget.search,
               debounceDuration: widget.debounceDuration,
-              loadingBuilder: neumorphicSearching,
+              loadingBuilder: (context) =>
+                  neumorphicSearching(context, inset: list.row),
               errorBuilder: (context, failure) =>
                   neumorphicSearchFailed(failure, list: list),
               displayStringForOption: words,

@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -97,6 +99,11 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
+    final part = HyperPart(
+      context,
+      [style, theme.textFieldStyle],
+      {if (!enabled) WidgetState.disabled},
+    );
     return RawCombobox<T>(
       options: options,
       value: value,
@@ -120,13 +127,19 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
         style: style,
-        // It ends where the arrows of a select do.
+        // As a select's, and where that one stands: 2 nearer to the edge than
+        // another icon.
         trailing: Align(
-          widthFactor: 0.6,
+          alignment: AlignmentDirectional.centerStart,
+          // The sign is 11 wide.
+          widthFactor: 9 / 11,
           heightFactor: 1,
-          child: HyperTheme.glyph(
-            context,
-            field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+          child: HyperIcon(
+            HyperIcons.updown,
+            size: 17,
+            weight: 1.5,
+            color: part.iconInk(theme.colors.mark),
+            applyTextScaling: false,
           ),
         ),
       ),

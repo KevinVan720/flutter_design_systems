@@ -541,6 +541,28 @@ void main() {
     expect(_apart(corner, line), lessThan(0.2));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets("the line of focus on a wheel keeps to the band's edge", (
+    tester,
+  ) async {
+    await show(
+      tester,
+      WeWheelPicker(
+        columns: [WeWheelColumn(itemCount: 9, itemLabel: (index) => '$index')],
+        selection: const [1],
+        autofocus: true,
+        onChanged: (_) {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    final wheel = find.byType(WeWheelPicker);
+    final band = tester.getRect(
+      find.descendant(of: wheel, matching: find.byType(WeSurface)).first,
+    );
+    final line = _ring(tester, wheel);
+    expect(line.left - band.left, closeTo(line.top - band.top, 0.5));
+    expect(band.right - line.right, closeTo(line.top - band.top, 0.5));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a button in a field has the one line of focus', (tester) async {
     await show(
       tester,

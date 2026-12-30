@@ -17,15 +17,16 @@ List<BoxShadow>? fluent2Shadows(Fluent2StyleOf look, List<BoxShadow>? own) {
   return [for (final s in own) s.scale(depth)];
 }
 
-/// The line round what lies over the page (a list, a menu, a tip, a popover)
-/// casting [shadows]: none in light mode, where the shadow is its edge, and
-/// `neutralStroke2` in dark. Without a shadow it is a field's own,
-/// `neutralStroke1`, or nothing would part it from the page.
-Color fluent2FloatStroke(Fluent2ThemeData t, List<BoxShadow>? shadows) =>
-    shadows == null || shadows.isEmpty
-    ? t.colors.neutralStroke1
-    : t.isDark
+/// The colour of the line round what floats over the page (a menu, a list, a
+/// popover, a toast) and casts [shadows]: a hairline in the dark, and in light
+/// mode none, as the shadow sets it apart. Without a shadow
+/// ([Fluent2Shadows.flat]) it is a field's line there: nothing else would show
+/// where the surface ends.
+Color fluent2FloatingLine(Fluent2ThemeData t, List<BoxShadow>? shadows) =>
+    t.isDark
     ? t.colors.neutralStroke2
+    : shadows == null || shadows.isEmpty
+    ? t.colors.neutralStroke1
     : t.colors.transparentStroke;
 
 /// [child] over [shadows] cast in [radius]; [child] alone when there are

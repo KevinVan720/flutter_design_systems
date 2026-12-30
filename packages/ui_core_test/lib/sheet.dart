@@ -44,7 +44,8 @@ import 'package:ui_core/ui_core.dart' show RawButton;
 /// From 600 wide the sheet stands in the middle of the window, under that at its
 /// foot. It goes with Escape and with a press beside it, and gives the keyboard's
 /// focus back to what opened it. With the reader's wish for less motion it
-/// appears where it stands. More than a phone on its side has room for scrolls.
+/// appears where it stands. More than a phone on its side has room for scrolls,
+/// and a tap on an iPhone's status bar leads it back to its top.
 /// As the window becomes narrower or wider a text field in it keeps its words,
 /// its cursor and the keyboard, and a sheet that a finger has dragged half down
 /// stands open in the middle.
@@ -161,6 +162,34 @@ void testSheetPlace({
     expect(last.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets("a tap on an iPhone's status bar leads what $name holds to its "
+      'top', (tester) async {
+    tester.view
+      ..padding = const FakeViewPadding(top: 48)
+      ..viewPadding = const FakeViewPadding(top: 48);
+    await show(
+      tester,
+      _phone,
+      body: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 1; i <= 40; i++)
+            SizedBox(height: 40, child: Text('Line $i')),
+        ],
+      ),
+    );
+    final list = Scrollable.of(
+      tester.element(find.text('Line 1')),
+      axis: Axis.vertical,
+    ).position;
+    list.jumpTo(200);
+    await tester.pump();
+    tester.simulateStatusBarTap();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(list.pixels, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a text field in $name keeps its words, its cursor and the '
       "keyboard as the window's width changes", (tester) async {

@@ -17,7 +17,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// told by the same figure as a round one.
 class DrawnShape {
   /// An outline round [box] with [corners].
-  const DrawnShape(this.box, this.corners, {required this.isLine});
+  const DrawnShape(
+    this.box,
+    this.corners, {
+    required this.isLine,
+    this.covers = 0,
+  });
 
   /// Its box, in the screen's logical pixels.
   final Rect box;
@@ -27,6 +32,10 @@ class DrawnShape {
 
   /// Whether it is a line round the box, and not a fill.
   final bool isLine;
+
+  /// How far an opaque line reaches to either side of the outline; 0 for a fill
+  /// and for a line one sees through.
+  final double covers;
 
   /// How far [other]'s sides lie outside its own, where it is the same all round;
   /// null where it isn't.
@@ -212,7 +221,13 @@ class _ShapeCanvas implements Canvas {
 
   void _add(Rect rect, List<double> corners, Paint paint) {
     if (paint.color.a < 0.02 && paint.shader == null) return;
-    var shape = _placed(rect, corners, paint.style == PaintingStyle.stroke);
+    final isLine = paint.style == PaintingStyle.stroke;
+    var shape = _placed(
+      rect,
+      corners,
+      isLine: isLine,
+      covers: isLine && paint.color.a > 0.98 ? paint.strokeWidth / 2 : 0,
+    );
     if (shape == null) return;
     // A fill has the corners of what cuts it.
     if (!shape.isLine) {
@@ -229,20 +244,28 @@ class _ShapeCanvas implements Canvas {
     found.add(shape!);
   }
 
-  DrawnShape? _placed(Rect rect, List<double> corners, bool isLine) {
+  DrawnShape? _placed(
+    Rect rect,
+    List<double> corners, {
+    bool isLine = false,
+    double covers = 0,
+  }) {
     if (!rect.isFinite || rect.shortestSide < _least) return null;
     final box = MatrixUtils.transformRect(_at, rect);
     final scale = box.width / rect.width;
     if ((box.height / rect.height - scale).abs() > 0.01) return null;
     final half = box.shortestSide / 2;
-    return DrawnShape(box, [
-      for (final corner in corners) math.min(corner * scale, half),
-    ], isLine: isLine);
+    return DrawnShape(
+      box,
+      [for (final corner in corners) math.min(corner * scale, half)],
+      isLine: isLine,
+      covers: covers * scale,
+    );
   }
 
   void _cut(Rect rect, List<double>? corners) {
     if (corners == null) return;
-    if (_placed(rect, corners, false) case final cut?) _cuts = [..._cuts, cut];
+    if (_placed(rect, corners) case final cut?) _cuts = [..._cuts, cut];
   }
 
   static bool _holds(Rect all, Rect part) =>
@@ -391,7 +414,8 @@ class _ShapeCanvas implements Canvas {
       line,
       Paint()
         ..color = paint.color
-        ..style = PaintingStyle.stroke,
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = inner.left - outer.left,
     );
   }
 

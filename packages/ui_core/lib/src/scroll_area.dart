@@ -269,6 +269,13 @@ class _RawScrollAreaState extends State<RawScrollArea> {
   // from then on, the key that brings the focus too.
   bool _focused = false;
   late final RawFocusShown _focus;
+  FocusNode? _own;
+
+  FocusNode get _node =>
+      widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'RawScrollArea'));
+
+  // What is in the area shows its own focus.
+  void _focusMoved() => _focus.onFocusChange(_node.hasPrimaryFocus);
   Timer? _hide;
 
   ScrollPosition? get _position =>
@@ -278,11 +285,22 @@ class _RawScrollAreaState extends State<RawScrollArea> {
   void initState() {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _focused = on));
+    _node.addListener(_focusMoved);
+  }
+
+  @override
+  void didUpdateWidget(RawScrollArea old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode == widget.focusNode) return;
+    (old.focusNode ?? _own)?.removeListener(_focusMoved);
+    _node.addListener(_focusMoved);
   }
 
   @override
   void dispose() {
     _hide?.cancel();
+    _node.removeListener(_focusMoved);
+    _own?.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -504,14 +522,13 @@ class _RawScrollAreaState extends State<RawScrollArea> {
       container: widget.semanticLabel != null,
       label: widget.semanticLabel,
       child: Focus(
-        focusNode: widget.focusNode,
+        focusNode: _node,
         autofocus: widget.autofocus && widget.focusable,
         canRequestFocus: widget.focusable,
         skipTraversal: !widget.focusable,
         // The named area says it is a tab stop, and when it has the focus.
         includeSemantics: widget.focusable,
         onKeyEvent: _key,
-        onFocusChange: _focus.onFocusChange,
         child: Builder(
           builder: (context) =>
               widget.frameBuilder?.call(context, {

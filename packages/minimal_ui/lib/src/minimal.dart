@@ -59,7 +59,7 @@ export 'minimal/components/link.dart';
 export 'minimal/components/list_behaviours.dart';
 export 'minimal/components/list_row.dart';
 export 'minimal/components/mentions.dart';
-export 'minimal/components/menu.dart';
+export 'minimal/components/menu.dart' hide minimalPopover;
 export 'minimal/components/menu_bar.dart';
 export 'minimal/components/meta_row.dart';
 export 'minimal/components/nav_bar.dart';
