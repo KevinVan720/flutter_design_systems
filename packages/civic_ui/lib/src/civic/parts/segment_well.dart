@@ -54,7 +54,16 @@ class CivicDateSegment extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s2),
               child: Text(
                 details.text,
-                style: style.copyWith(color: Color.lerp(ink, t.onFocus, f)),
+                style: style.copyWith(
+                  color: RawPalette.lerpForeground(
+                    ink,
+                    t.onFocus,
+                    f,
+                    onA: t.focus.withValues(alpha: 0),
+                    onB: t.focus,
+                    page: t.background,
+                  ),
+                ),
               ),
             ),
           ),

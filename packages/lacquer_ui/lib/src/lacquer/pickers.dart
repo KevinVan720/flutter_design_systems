@@ -405,7 +405,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                     builder: (context, v, _) {
                       final ink =
                           look.foregroundColor ??
-                          Color.lerp(rest, c.onLacquer, v.select)!;
+                          lacquerInkOnPlaque(c, rest, v.select);
                       return Padding(
                         padding:
                             look.padding(Directionality.of(context)) ??
@@ -1455,11 +1455,11 @@ _segmentWell(
                 builder: (context, t, child) {
                   final ink = !enabled
                       ? c.textDisabled
-                      : Color.lerp(
+                      : lacquerInkOnPlaque(
+                          c,
                           segment.isPlaceholder ? c.textMuted : c.text,
-                          c.onLacquer,
                           t,
-                        )!;
+                        );
                   return CustomPaint(
                     painter: LacquerPlatePainter(
                       lacquerPlaque(

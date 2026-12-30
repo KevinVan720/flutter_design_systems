@@ -169,15 +169,15 @@ class CivicIconButton extends StatelessWidget {
                 CustomPaint(
                   painter: CivicSurfacePainter(
                     // The veil is the glyph's colour, so it shows on the page
-                    // and on the top bar's band alike.
-                    fill: Color.lerp(
+                    // and on the top bar's band alike. It lies over the face:
+                    // a chosen one keeps its own under it, for its glyph.
+                    fill: Color.alphaBlend(
+                      ink.withValues(alpha: 0.16 * press.clamp(0.0, 1.0)),
                       so.backgroundColor ??
                           (on && !disabled
                               ? t.action
                               : ink.withValues(alpha: 0)),
-                      ink.withValues(alpha: 0.16),
-                      press,
-                    )!,
+                    ),
                     edgeColor: depth > 0
                         ? (so.sideColor ?? t.border)
                         : t.onFocus,

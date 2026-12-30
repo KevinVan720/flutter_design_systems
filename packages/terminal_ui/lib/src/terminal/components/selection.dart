@@ -78,7 +78,7 @@ class _ChoiceFace extends StatelessWidget {
             ? theme.rule
             : termCursorTextColor(
                 theme,
-                Color.lerp(theme.accent, theme.background, press)!,
+                termInverseTextColor(theme, theme.accent, press),
                 cursor,
               );
         // The box: three cells on a line, or the app's size; its brackets,

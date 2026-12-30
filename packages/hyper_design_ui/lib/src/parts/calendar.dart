@@ -611,7 +611,8 @@ class _HyperMonthsState extends State<HyperMonths> {
               child: part.surface(
                 face,
                 rim: false,
-                child: Center(
+                foreground: ink,
+                builder: (context, ink) => Center(
                   child: Text(
                     day.label,
                     style: part.text(

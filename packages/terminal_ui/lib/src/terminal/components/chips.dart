@@ -289,7 +289,7 @@ class TermChip extends StatelessWidget {
                     theme,
                     selected
                         ? theme.background
-                        : Color.lerp(rest, theme.background, press)!,
+                        : termInverseTextColor(theme, rest, press),
                     focus,
                     hollow: selected,
                   );

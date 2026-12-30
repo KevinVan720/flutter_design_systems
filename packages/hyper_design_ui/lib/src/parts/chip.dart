@@ -103,7 +103,8 @@ class HyperChip extends StatelessWidget {
                     radius: 100,
                   ),
             wash: selected ? const Color(0xFF000000) : null,
-            child: ConstrainedBox(
+            foreground: ink,
+            builder: (context, ink) => ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: least?.width ?? 0,
                 minHeight: least?.height ?? part.height(40),
@@ -116,6 +117,7 @@ class HyperChip extends StatelessWidget {
                   widthFactor: 1,
                   heightFactor: 1,
                   child: HyperWords(
+                    fades: false,
                     // Only the chosen one is firm.
                     style: part
                         .text(

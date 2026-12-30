@@ -15,6 +15,8 @@
 - In a `ComicMenu` with a chosen item the arrow keys go on from that item, too.
 - Right to left the hint of an empty `ComicTextField` moves in by a letter's space as the caret shows, as left to right.
   The caret stands at the field's edge there, and the words begin where the hint did.
+- The numbers of a `ComicPagination` and the words of a `ComicSegmentedButton` turn as the yellow comes to them. They
+  turned before it was there, dark on the dark ground in dark mode.
 
 ## 5.11.1
 

@@ -5,7 +5,7 @@ import 'dart:async' show unawaited;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPressTimeout;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -109,7 +109,8 @@ void main() {
         await probe(tester, 'pressing a row', () async {
           press = await tester.startGesture(row);
           await tester.pump();
-        }, into: const Duration(milliseconds: 140));
+          await tester.pump(kPressTimeout);
+        });
         // On a desk a row opens its book beside the list; there a book's page
         // pushed over the desk moves in as a row's does on a phone.
         final beside = find.byType(BookForm).evaluate().isNotEmpty;

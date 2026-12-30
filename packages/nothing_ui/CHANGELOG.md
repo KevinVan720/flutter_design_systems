@@ -11,6 +11,7 @@
   width of a tap target round it, which moved them away. It is as high to press as before.
 - The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
   to the nearest.
+- The number of a step in a `NothingStepProgress` can be read as the step is reached, while its circle fills.
 
 ## 1.0.2
 

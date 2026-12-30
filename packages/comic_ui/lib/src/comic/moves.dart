@@ -1297,7 +1297,8 @@ class ComicPagination extends StatelessWidget {
         ),
       ),
     );
-    Widget number(int i) {
+    // [place] is the cell's own among them all.
+    Widget number(int i, int place) {
       final on = i == page;
       return cell(
         label: words.page(i + 1, pageCount),
@@ -1307,17 +1308,21 @@ class ComicPagination extends StatelessWidget {
             ? null
             : () => on ? null : onPageChanged!(i),
         // Its capitals on the cell's middle, as the arrows' glyphs are (ui_core's checks read them 0.2 px apart).
-        child: ComicCapLabel(
-          child: Text(
-            RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
-            style: t.type
-                .text(
-                  15,
-                  1.2,
-                  weight: FontWeight.w700,
-                  color: on ? c.onCaption : ink,
-                )
-                .merge(look.textStyle),
+        child: Builder(
+          builder: (context) => ComicCapLabel(
+            child: Text(
+              RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
+              style: t.type
+                  .text(
+                    15,
+                    1.2,
+                    weight: FontWeight.w700,
+                    color: ComicTrack.hasThumb(context, place)
+                        ? c.onCaption
+                        : ink,
+                  )
+                  .merge(look.textStyle),
+            ),
           ),
         ),
       );
@@ -1370,7 +1375,7 @@ class ComicPagination extends StatelessWidget {
               for (var k = 0; k < shown.length; k++) {
                 if (k > 0 && shown[k] - shown[k - 1] > 1) cells.add(gap());
                 if (shown[k] == page) lit = cells.length;
-                cells.add(number(shown[k]));
+                cells.add(number(shown[k], cells.length));
               }
               cells.add(step(false));
               return (cells, lit);

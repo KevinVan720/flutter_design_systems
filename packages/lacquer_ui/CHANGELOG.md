@@ -11,6 +11,9 @@
   the width of a tap target round it, which moved them away. It is as high to press as before.
 - The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
   than from the minutes. A press beside them goes to the nearest.
+- The words on lacquer or brass can be read while it comes: a calendar's day, a page number, a segment, a chip, a menu
+  bar's menu, the part of a date that is typed and the navigation's places. In light mode they faded with it and were
+  gone half way.
 
 ## 5.10.1
 

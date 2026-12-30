@@ -370,15 +370,14 @@ class BrutalListTile extends StatelessWidget {
       [style, theme.listTileStyle],
       {if (selected) WidgetState.selected},
     );
+    BrutalThemeData look({required bool turned}) =>
+        turned && enabled && given.backgroundColor == null
+        ? _turnedOver(theme)
+        : theme;
     Widget dressed(Set<WidgetState> states, Widget end) => BrutalInkScope(
       page: theme,
       child: AnimatedBrutalTheme(
-        data:
-            (selected || states.contains(WidgetState.pressed)) &&
-                enabled &&
-                given.backgroundColor == null
-            ? _turnedOver(theme)
-            : theme,
+        data: look(turned: selected || states.contains(WidgetState.pressed)),
         child: end,
       ),
     );
@@ -401,13 +400,6 @@ class BrutalListTile extends StatelessWidget {
               : isDestructiveAction
               ? c.danger
               : c.foreground);
-      final muted = disabled
-          ? c.disabled
-          : layered.backgroundColor != null
-          ? c.onColor(layered.backgroundColor!)
-          : lit
-          ? c.paper
-          : c.textMuted;
       final chevron = showChevron ?? (onTap != null && trailing == null);
       return AnimatedBrutalSurface(
         motion: BrutalTheme.of(context).motion.color,
@@ -425,127 +417,147 @@ class BrutalListTile extends StatelessWidget {
         ),
         // In a group the face runs on under the group's rule at each side;
         // the words and the focus keep inside it.
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: BrutalRowInset.of(context)),
-          child: BrutalCellMark(
-            states,
-            focus: theme.focusColorOn(
-              layered.backgroundColor ?? (lit ? c.foreground : c.surface),
+        builder: (context, now) {
+          // Whether the words have turned: with the face, not before it.
+          final turned = (now == ink) == lit;
+          final muted = disabled
+              ? c.disabled
+              : layered.backgroundColor != null
+              ? c.onColor(layered.backgroundColor!)
+              : turned
+              ? c.paper
+              : c.textMuted;
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: BrutalRowInset.of(context),
             ),
-            ink: ink,
-            child: ConstrainedBox(
-              constraints: layered.boxOf(
-                BoxConstraints(
-                  minHeight:
-                      layered.minimumSize?.height ??
-                      (subtitle == null ? 56 : 72),
-                ),
+            child: BrutalCellMark(
+              states,
+              focus: theme.focusColorOn(
+                layered.backgroundColor ?? (lit ? c.foreground : c.surface),
               ),
-              child: Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(
-                      horizontal: BrutalSpacing.regular,
-                      vertical: BrutalSpacing.medium,
-                    ),
-                child: Row(
-                  children: [
-                    if (leading != null) ...[
-                      IconTheme.merge(
-                        data: IconThemeData(
-                          size: layered.iconSize ?? 24,
-                          color: ink,
-                        ),
-                        child: SizedBox.square(
-                          dimension: leadingSize,
-                          // Decoration: the title names the row (a monogram
-                          // would say its title again).
-                          child: ExcludeSemantics(
-                            child: Center(child: leading),
+              ink: now,
+              child: ConstrainedBox(
+                constraints: layered.boxOf(
+                  BoxConstraints(
+                    minHeight:
+                        layered.minimumSize?.height ??
+                        (subtitle == null ? 56 : 72),
+                  ),
+                ),
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: BrutalSpacing.regular,
+                        vertical: BrutalSpacing.medium,
+                      ),
+                  child: Row(
+                    children: [
+                      if (leading != null) ...[
+                        IconTheme.merge(
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 24,
+                            color: now,
+                          ),
+                          child: SizedBox.square(
+                            dimension: leadingSize,
+                            // Decoration: the title names the row (a monogram
+                            // would say its title again).
+                            child: ExcludeSemantics(
+                              child: Center(child: leading),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: BrutalSpacing.medium),
-                    ],
-                    Expanded(
-                      child: ExcludeSemantics(
-                        excluding: named,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            brutalSlot(
-                              title,
-                              layered.text(
-                                theme.textTheme.label.copyWith(color: ink),
-                              ),
-                              (w, s) => RawCapCenter(
-                                capHeightFactor: BrutalTheme.of(context)
-                                    .capHeightFactor,
-                                child: Text(w, style: s),
-                              ),
-                            ),
-                            if (subtitle != null)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  top: BrutalSpacing.tight,
+                        const SizedBox(width: BrutalSpacing.medium),
+                      ],
+                      Expanded(
+                        child: ExcludeSemantics(
+                          excluding: named,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              brutalSlot(
+                                title,
+                                layered.text(
+                                  theme.textTheme.label.copyWith(color: now),
                                 ),
-                                child: brutalSlot(
-                                  subtitle!,
-                                  theme.textTheme.secondary.copyWith(
-                                    color: muted,
+                                (w, s) => RawCapCenter(
+                                  capHeightFactor: BrutalTheme.of(context)
+                                      .capHeightFactor,
+                                  child: Text(w, style: s),
+                                ),
+                              ),
+                              if (subtitle != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: BrutalSpacing.tight,
                                   ),
-                                  (w, s) => Text(w, style: s),
+                                  child: brutalSlot(
+                                    subtitle!,
+                                    theme.textTheme.secondary.copyWith(
+                                      color: muted,
+                                    ),
+                                    (w, s) => Text(w, style: s),
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    if (trailingText != null) ...[
-                      const SizedBox(width: BrutalSpacing.medium),
-                      // The value at the row's end, taking at most half the
-                      // row before it ends in an ellipsis.
-                      Flexible(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: ExcludeSemantics(
-                            excluding: named,
-                            child: Text(
-                              trailingText!,
-                              textAlign: TextAlign.end,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.body.copyWith(
-                                color: muted,
+                      if (trailingText != null) ...[
+                        const SizedBox(width: BrutalSpacing.medium),
+                        // The value at the row's end, taking at most half the
+                        // row before it ends in an ellipsis.
+                        Flexible(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: ExcludeSemantics(
+                              excluding: named,
+                              child: Text(
+                                trailingText!,
+                                textAlign: TextAlign.end,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.body.copyWith(
+                                  color: muted,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                    if (end != null) ...[
-                      const SizedBox(width: BrutalSpacing.medium),
-                      dressed(states, end),
-                    ],
-                    if (chevron) ...[
-                      const SizedBox(width: BrutalSpacing.small),
-                      Transform.flip(
-                        flipX: Directionality.of(context) == TextDirection.rtl,
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: CustomPaint(
-                            painter: _ArrowPainter(ink, theme.borderWidth),
+                      ],
+                      if (end != null) ...[
+                        const SizedBox(width: BrutalSpacing.medium),
+                        BrutalInkScope(
+                          page: theme,
+                          child: BrutalTheme(
+                            data: look(turned: turned),
+                            child: end,
                           ),
                         ),
-                      ),
+                      ],
+                      if (chevron) ...[
+                        const SizedBox(width: BrutalSpacing.small),
+                        Transform.flip(
+                          flipX:
+                              Directionality.of(context) == TextDirection.rtl,
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CustomPaint(
+                              painter: _ArrowPainter(now, theme.borderWidth),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       );
     }
 

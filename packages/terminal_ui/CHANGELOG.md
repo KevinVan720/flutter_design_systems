@@ -12,6 +12,8 @@
 - A title in a border keeps the same gap behind it in Chinese, Japanese and Korean. `TermGrid.widthOf` counted two cells
   for each of their signs, which are drawn narrower than that: it measures them as they are drawn, as it does Arabic.
 - A long line of Arabic in a `TermListTile` breaks between its words. It broke inside a word, at a wide letter.
+- The words of a row, a button, a chip and a menu's button can be read as they go to inverse video under a press, and
+  back. They faded with the bar and were gone for some 70 ms.
 
 ## 5.11.0
 

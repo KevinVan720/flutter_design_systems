@@ -264,7 +264,7 @@ Widget _stacked(
       final rest =
           layered.foregroundColor ?? Color.lerp(c.textMuted, c.text, v.hover)!;
       final ink = off ? c.textDisabled : Color.lerp(rest, c.accent, t)!;
-      final glyph = off ? c.textDisabled : Color.lerp(rest, c.onLacquer, t)!;
+      final glyph = off ? c.textDisabled : lacquerInkOnPlaque(c, rest, t);
       final dir = Directionality.of(context);
       return lacquerTarget(
         layered,
@@ -397,7 +397,7 @@ Widget _row(
       final layered = RawStyleOf([style, theme.navigationStyle], states);
       final ink = off
           ? c.textDisabled
-          : Color.lerp(layered.foregroundColor ?? c.text, c.onLacquer, t)!;
+          : lacquerInkOnPlaque(c, layered.foregroundColor ?? c.text, t);
       return lacquerTarget(
         layered,
         CustomPaint(

@@ -590,7 +590,7 @@ class TermBracketLabel extends StatelessWidget {
       amount = press;
       words = termCursorTextColor(
         theme,
-        Color.lerp(foreground ?? base, theme.background, press)!,
+        termInverseTextColor(theme, foreground ?? base, press, fill: ground),
         focus,
       );
       brackets = edge ?? theme.rule;

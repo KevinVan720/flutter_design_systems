@@ -138,6 +138,37 @@ Color termCursorTextColor(
         focus.clamp(0, 1),
       )!;
 
+/// The colour of words in [rest] on cells going to inverse video ([amount], 0 to
+/// 1): the background's from the moment it reads better on the [fill] as it
+/// comes (the text's colour when null) out of [from] (the same, clear, when
+/// null). Fading with the fill, the words would be the same colour as it half
+/// way.
+Color termInverseTextColor(
+  TermThemeData theme,
+  Color rest,
+  double amount, {
+  Color? fill,
+  Color? from,
+}) {
+  final to = fill ?? theme.foreground;
+  return RawPalette.lerpForeground(
+    rest,
+    theme.background,
+    amount,
+    onA: from ?? to.withValues(alpha: 0),
+    onB: to,
+    page: theme.background,
+  );
+}
+
+/// [amount] for what turns with such words, a tag or a tick beside them: 0 until
+/// they do ([termInverseTextColor]), then 1.
+double termInverseTurned(TermThemeData theme, double amount, {Color? from}) =>
+    termInverseTextColor(theme, theme.foreground, amount, from: from) ==
+        theme.foreground
+    ? 0
+    : 1;
+
 // The themes under the block of the cursor already worked out
 // ([termUnderCursor]), each with the block's colour.
 final _underCursor = Expando<(Color, TermThemeData)>();

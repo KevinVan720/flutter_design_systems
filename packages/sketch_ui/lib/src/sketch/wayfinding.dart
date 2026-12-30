@@ -549,7 +549,10 @@ class SketchStepProgress extends StatelessWidget {
                                         ),
                                         size: own,
                                       ),
-                                      child: Center(
+                                      foreground: i == currentStep
+                                          ? c.onAccent
+                                          : c.textMuted,
+                                      builder: (context, ink) => Center(
                                         child: i < currentStep
                                             ? CustomPaint(
                                                 size: const Size(13, 11),
@@ -566,11 +569,7 @@ class SketchStepProgress extends StatelessWidget {
                                                 style: theme
                                                     .textTheme
                                                     .labelSmall
-                                                    .copyWith(
-                                                      color: i == currentStep
-                                                          ? c.onAccent
-                                                          : c.textMuted,
-                                                    ),
+                                                    .copyWith(color: ink),
                                               ),
                                       ),
                                     ),

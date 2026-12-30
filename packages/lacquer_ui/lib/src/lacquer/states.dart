@@ -161,6 +161,18 @@ class _LacquerStateSpringsState extends State<LacquerStateSprings>
   );
 }
 
+/// The colour of words on [lacquerPlaque] at [t]: [rest] off it, light on it.
+/// They change as the lacquer comes, at the moment both can be read.
+Color lacquerInkOnPlaque(LacquerColors colors, Color rest, double t) =>
+    RawPalette.lerpForeground(
+      rest,
+      colors.onLacquer,
+      t,
+      onA: colors.lacquer.withValues(alpha: 0),
+      onB: colors.lacquer,
+      page: colors.background,
+    );
+
 /// A part that a choice turns to a lacquer plaque strung with brass (a day,
 /// a time's segment, a wheel's row, a page): bare at rest, a faint polish
 /// under the pointer, the keys' two brass lines inside it; [chosen] from 0

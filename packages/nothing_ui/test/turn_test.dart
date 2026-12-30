@@ -81,6 +81,13 @@ final Map<String, (Widget Function(bool on), Finder)> _pieces = {
     ),
     find.text('18'),
   ),
+  'a step': (
+    (on) => NothingStepProgress(
+      steps: const ['Route', 'Pay'],
+      currentStep: on ? 1 : 0,
+    ),
+    find.text('2'),
+  ),
   'a tree row': (
     (on) {
       _folders.select(on ? 'Harbour' : 'Studio');

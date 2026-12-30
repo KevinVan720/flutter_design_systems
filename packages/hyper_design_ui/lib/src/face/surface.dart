@@ -55,7 +55,13 @@ class HyperSurface extends StatefulWidget {
     this.overhang = EdgeInsets.zero,
     this.opacity,
     this.child,
-  });
+    this.foreground,
+    this.builder,
+  }) : assert(child == null || builder == null, 'child or builder, not both'),
+       assert(
+         (foreground == null) == (builder == null),
+         'builder is given the foreground',
+       );
 
   /// How it looks in its [states].
   final HyperFace face;
@@ -99,6 +105,14 @@ class HyperSurface extends StatefulWidget {
 
   /// What stands on it.
   final Widget? child;
+
+  /// The colour of the words that [builder] builds.
+  final Color? foreground;
+
+  /// Builds what stands on it, in place of [child], with the [foreground] of
+  /// the moment: where the box goes from light to dark it changes on the way,
+  /// when both colours can be read, not before.
+  final Widget Function(BuildContext context, Color foreground)? builder;
 
   @override
   State<HyperSurface> createState() => _HyperSurfaceState();
@@ -191,6 +205,21 @@ class _HyperSurfaceState extends State<HyperSurface>
   HyperPointer? _pointer;
   HyperColors? _colors;
   late HyperFeel _feel;
+
+  // The colour of the words by now, and the one they come from; null at rest.
+  Color? _ink, _fromInk;
+
+  Color? get _inkNow => switch ((_fromInk, widget.foreground)) {
+    (final from?, final to?) => RawPalette.lerpForeground(
+      from,
+      to,
+      _n.mix.x,
+      onA: _n.from,
+      onB: _n.fill,
+      page: _colors!.card,
+    ),
+    (_, final to) => to,
+  };
   HyperLightState? _light;
   bool _lights = false;
 
@@ -285,10 +314,13 @@ class _HyperSurfaceState extends State<HyperSurface>
         ..edge.land(face.edge == null ? 0 : face.edgeWidth)
         ..radius.land(face.radius);
       _give(mode, land: true);
+      _fromInk = null;
+      _ink = widget.foreground;
       if (!first) _n.changed();
       return;
     }
     if (face.fill != _n.fill) {
+      _fromInk = turned ? null : _ink;
       if (turned) {
         // From light to dark the page turns at once, and its pieces with it.
         _n
@@ -302,6 +334,7 @@ class _HyperSurfaceState extends State<HyperSurface>
           ..mix.aim(1, effect(HyperMotion.colour), _now);
       }
     }
+    _ink = _inkNow;
     _n
       ..wash.aim(
         wash,
@@ -422,6 +455,7 @@ class _HyperSurfaceState extends State<HyperSurface>
       value.step(_now);
     }
     _n.changed();
+    if (_inkNow case final ink when ink != _ink) setState(() => _ink = ink);
     if (!_n.moves) _ticker.stop();
   }
 
@@ -431,7 +465,7 @@ class _HyperSurfaceState extends State<HyperSurface>
     // The first piece of what fades in fades by itself, and what is on it as
     // one picture.
     final fading = HyperFading.maybeOf(context);
-    final child = widget.child;
+    final child = widget.builder?.call(context, _ink!) ?? widget.child;
     final material = widget.face.material;
     final glass =
         material == HyperMaterial.glass ||

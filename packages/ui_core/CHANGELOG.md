@@ -2,8 +2,11 @@
 
 ### Added
 
-- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever and
-  no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+- `RawPalette.lerpForeground`: `Color.lerp` for words whose background changes with them, a chip's as it is chosen
+  say. Fading together, dark words on a light part that turns dark are the same colour as it half way; they change at
+  the moment the background is as far from the one colour as from the other.
+- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever
+  and no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the window's foot the send button under the words stayed out of sight.
 - `RawStatGroup` draws the figures of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as

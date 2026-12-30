@@ -203,11 +203,12 @@ class TermButton extends StatelessWidget {
                 fillAmount = press;
                 words = termCursorTextColor(
                   theme,
-                  Color.lerp(
+                  termInverseTextColor(
+                    theme,
                     isDestructiveAction ? theme.danger : theme.foreground,
-                    theme.background,
                     press,
-                  )!,
+                    fill: fill,
+                  ),
                   focus,
                 );
                 brackets = termHoverTextColor(
@@ -420,7 +421,7 @@ class TermIconButton extends StatelessWidget {
                   ? theme.rule
                   : termCursorTextColor(
                       theme,
-                      Color.lerp(theme.foreground, theme.background, amount)!,
+                      termInverseTextColor(theme, theme.foreground, amount),
                       focus,
                       hollow: on,
                     );

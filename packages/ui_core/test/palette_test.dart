@@ -367,4 +367,82 @@ void main() {
       throwsAssertionError,
     );
   });
+
+  group('lerpForeground', () {
+    List<double> read(Color a, Color b, Color onA, Color onB, {Color? page}) =>
+        [
+          for (var i = 0; i <= 50; i++)
+            RawPalette.contrastRatio(
+              RawPalette.lerpForeground(
+                a,
+                b,
+                i / 50,
+                onA: onA,
+                onB: onB,
+                page: page,
+              ),
+              Color.alphaBlend(
+                Color.lerp(onA, onB, i / 50)!,
+                page ?? const Color(0xFFFFFFFF),
+              ),
+            ),
+        ];
+
+    test('words that pass their background can be read all the way', () {
+      for (final (a, b, onA, onB) in const [
+        (black, white, white, black),
+        (white, black, black, white),
+        (darkInk, white, cream, navy),
+        (cream, darkInk, nightPanel, gold),
+      ]) {
+        final least = read(a, b, onA, onB).reduce((x, y) => x < y ? x : y);
+        expect(least, greaterThan(4), reason: '$a on $onA to $b on $onB');
+        // Fading with it, they are gone half way.
+        expect(
+          [
+            for (var i = 0; i <= 50; i++)
+              RawPalette.contrastRatio(
+                Color.lerp(a, b, i / 50)!,
+                Color.lerp(onA, onB, i / 50)!,
+              ),
+          ].reduce((x, y) => x < y ? x : y),
+          lessThan(1.5),
+        );
+      }
+    });
+
+    test('they change once, and are what they should be at both ends', () {
+      Color at(double t) =>
+          RawPalette.lerpForeground(black, white, t, onA: white, onB: black);
+      expect(at(0), black);
+      expect(at(1), white);
+      expect(at(-0.1), black);
+      expect(at(1.1), white);
+      final all = [for (var i = 0; i <= 100; i++) at(i / 100)];
+      expect(all.toSet(), {black, white});
+      expect(all.lastIndexOf(black), all.indexOf(white) - 1);
+    });
+
+    test('words that stay darker, or lighter, than it fade', () {
+      const grey = Color(0xFF666666);
+      expect(
+        RawPalette.lerpForeground(grey, black, 0.5, onA: white, onB: cream),
+        Color.lerp(grey, black, 0.5),
+      );
+    });
+
+    test('a background that comes out of nothing is read on its page', () {
+      const none = Color(0x00000000);
+      expect(
+        read(
+          black,
+          white,
+          none,
+          black,
+          page: white,
+        ).reduce((x, y) => x < y ? x : y),
+        greaterThan(4),
+      );
+    });
+  });
 }

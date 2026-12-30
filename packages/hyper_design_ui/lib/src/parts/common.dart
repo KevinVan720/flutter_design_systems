@@ -199,6 +199,8 @@ class HyperPart {
     double hoverBy = 1,
     EdgeInsets overhang = EdgeInsets.zero,
     Widget? child,
+    Color? foreground,
+    Widget Function(BuildContext context, Color foreground)? builder,
   }) => HyperSurface(
     face: face(own, rim: rim),
     states: states,
@@ -209,6 +211,8 @@ class HyperPart {
     wash: wash,
     hoverBy: hoverBy,
     overhang: overhang,
+    foreground: foreground,
+    builder: builder,
     child: child,
   );
 }
@@ -442,8 +446,13 @@ class HyperWords extends StatefulWidget {
     this.maxLines,
     this.textAlign,
     this.iconSize,
+    this.fades = true,
     required this.child,
   });
+
+  /// Whether a new colour fades in; not where [HyperSurface.builder] says when
+  /// it comes.
+  final bool fades;
 
   /// The words' style; its colour is the icons' too.
   final TextStyle style;
@@ -481,7 +490,7 @@ class _HyperWordsState extends State<HyperWords> {
       effects: true,
     );
     return AnimatedDefaultTextStyle(
-      duration: turned ? Duration.zero : time.duration,
+      duration: turned || !widget.fades ? Duration.zero : time.duration,
       curve: time.curve,
       style: widget.style,
       maxLines: maxLines,

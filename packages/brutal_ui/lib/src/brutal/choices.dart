@@ -1402,7 +1402,8 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
               borderWidth: 0,
             ),
           ),
-          child: BrutalCellMark(
+          ground: fill,
+          builder: (context, words) => BrutalCellMark(
             states,
             focus: theme.focusColorOn(lit ? c.foreground : c.surface),
             ink: words,

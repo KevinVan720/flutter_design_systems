@@ -473,10 +473,11 @@ class _ClayCalendarState extends State<ClayCalendar> {
                               layered,
                               RawCorner.full,
                             ),
+                            foreground: ink,
                             // At a large text size the figures shrink to keep
                             // inside their ball, all of them alike, so a row's
                             // days never run together on a phone.
-                            child: Padding(
+                            builder: (context, ink) => Padding(
                               padding:
                                   layered.padding(Directionality.of(context)) ??
                                   const EdgeInsets.symmetric(horizontal: 8),

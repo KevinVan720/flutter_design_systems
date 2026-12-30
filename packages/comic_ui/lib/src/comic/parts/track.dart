@@ -97,6 +97,11 @@ class ComicTrack extends StatelessWidget {
     double gap = inset,
   ]) => comicInsetShape(shape, rim.width + gap);
 
+  /// Whether the thumb is under the cell at [index], for the ink of its words: while the thumb slides, the cell it has
+  /// more of. Called in the cell; a trough without a thumb has it under none.
+  static bool hasThumb(BuildContext context, int index) =>
+      context.dependOnInheritedWidgetOfExactType<_ThumbPlace>()?.index == index;
+
   /// A field's height at [context]: the trough stands as tall as the fields beside it, and under large text as tall
   /// as a field's words need ([comicOneLineHeight]).
   static double fieldHeight(BuildContext context) {
@@ -128,26 +133,39 @@ class ComicTrack extends StatelessWidget {
         tween: Tween(end: selected?.toDouble() ?? -1),
         duration: still || selected == null ? Duration.zero : motion.state,
         curve: motion.standard,
-        builder: (context, at, _) => _Cells(
-          thumbAt: selected == null ? null : at,
-          thumbShape: inner,
-          thumb: thumb,
-          gap: gap,
-          equal: equal,
-          stackWhenNarrow: stackWhenNarrow,
-          expand: expand,
-          cellWidth: cellWidth == null
-              ? null
-              : math.max(0, cellWidth! - 2 * side.width / cells.length),
-          grow: grow,
-          height: math.max(0, height),
-          rim: side.width,
-          direction: Directionality.of(context),
-          children: cells,
+        builder: (context, at, _) => _ThumbPlace(
+          index: selected == null ? null : at.round(),
+          child: _Cells(
+            thumbAt: selected == null ? null : at,
+            thumbShape: inner,
+            thumb: thumb,
+            gap: gap,
+            equal: equal,
+            stackWhenNarrow: stackWhenNarrow,
+            expand: expand,
+            cellWidth: cellWidth == null
+                ? null
+                : math.max(0, cellWidth! - 2 * side.width / cells.length),
+            grow: grow,
+            height: math.max(0, height),
+            rim: side.width,
+            direction: Directionality.of(context),
+            children: cells,
+          ),
         ),
       ),
     );
   }
+}
+
+/// The cell the thumb is under as it slides.
+class _ThumbPlace extends InheritedWidget {
+  const _ThumbPlace({required this.index, required super.child});
+
+  final int? index;
+
+  @override
+  bool updateShouldNotify(_ThumbPlace old) => index != old.index;
 }
 
 /// A trough round cells it does not lay out: [shape] filled with [fill] and ringed by [side] over [child], which stands
