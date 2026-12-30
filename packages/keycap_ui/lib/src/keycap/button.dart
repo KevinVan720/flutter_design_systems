@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'in_field.dart';
 import 'parts/backlight.dart';
 import 'parts/spring_value.dart';
 import 'parts/words_room.dart';
@@ -218,7 +219,8 @@ class KeycapButton extends StatelessWidget {
         final strength = row ?? keycapStrengthOf(theme, layered);
         final height = KeycapMetrics.grown(
           context,
-          layered.minimumSize?.height ?? keycapHeight(theme, strength),
+          layered.minimumSize?.height ??
+              KeycapInField.heightOf(context, keycapHeight(theme, strength)),
           theme.textTheme.label,
         );
         final walls = keycapWalls(theme, theme.controlHeight, strength);
@@ -667,7 +669,8 @@ class KeycapIconButton extends StatelessWidget {
         );
         face = layered.on(face, theme.shapeScheme.corners);
         final side =
-            layered.minimumSize?.height ?? keycapHeight(theme, strength);
+            layered.minimumSize?.height ??
+            KeycapInField.heightOf(context, keycapHeight(theme, strength));
         final fixed = layered.fixedSize;
         final most = layered.maximumSize;
         double sized(double? given, double? limit) => math.min(

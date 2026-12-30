@@ -579,7 +579,11 @@ class _PickerKeyState extends State<_PickerKey> {
     final style = widget.style;
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final h = theme.controlHeight;
+    final h = KeycapMetrics.grown(
+      context,
+      theme.controlHeight,
+      theme.textTheme.body,
+    );
     Widget key({VoidCallback? onPressed, bool open = false}) {
       return RawButton(
         mouseCursor: keycapCursor([style, theme.selectStyle]),
@@ -636,7 +640,7 @@ class _PickerKeyState extends State<_PickerKey> {
               child: AnimatedKeycapCap(
                 motion: layered.motion,
                 decoration: face,
-                walls: keycapWalls(theme, h, strength),
+                walls: keycapWalls(theme, theme.controlHeight, strength),
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??

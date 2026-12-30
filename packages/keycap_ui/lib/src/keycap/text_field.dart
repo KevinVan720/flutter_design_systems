@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'in_field.dart';
 import 'parts/backlight.dart';
 import 'fields.dart' show KeycapField;
 import 'parts/small_key.dart';
@@ -509,12 +510,15 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
         final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
         // Over several lines what stands at the start is on the first line and what
         // stands at the end on the last: each has the middle of a field of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        Widget beside(Widget child) => KeycapInField(
+          most: height - 8,
+          child: oneLine
+              ? child
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                ),
+        );
         final Widget well = MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text
