@@ -112,9 +112,9 @@ StreamlineThemeData.light().copyWith(
 What you put in a part (a card's content, a dialog's keys, a row's switch) keeps the app's own theme; plain words take the
 part's ink.
 
-`StreamlineFinish.asStyle()` sets how a part's chrome is polished, `StreamlineEffects.asStyle()` all of its light. On
-catalin of your own the legend takes the palette's ink or page, whichever reads, and so do the words on a plate or a field
-of your own that the theme's don't read on; give a `foregroundColor` to choose them yourself.
+The `asStyle()` of a `StreamlineFinish` sets how a part's chrome is polished, that of a `StreamlineEffects` all of its
+light. On catalin of your own the legend takes the palette's ink or page, whichever reads, and so do the words on a plate
+or a field of your own that the theme's don't read on; give a `foregroundColor` to choose them yourself.
 
 `StreamlineColors.chrome` is the metal itself: `copyWith(chrome: const Color(0xFFB87333))` on a palette casts every bezel
 and chrome key in copper.

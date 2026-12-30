@@ -1363,7 +1363,7 @@ class StreamlineTheme extends InheritedTheme
   /// guideline round its app:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: StreamlineApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: StreamlineApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(36));
 
