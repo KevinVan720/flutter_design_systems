@@ -73,8 +73,6 @@ class _ChevronPainter extends CustomPainter {
 Color glossBeadColor(GlossColors c) =>
     c.brightness == Brightness.dark ? c.text : c.textSecondary;
 
-/// The options on their panel; the highlighted row stands 4 px inside it.
-
 /// The round button with an arrow at the end of a select or a combobox, down
 /// while [pressed] or [open].
 class GlossDialBead extends StatelessWidget {

@@ -1441,10 +1441,6 @@ class ComicTextTheme {
   /// Whether the styles are for a desktop.
   final bool desk;
 
-  /// The styles in Bangers, for titles and buttons.
-
-  /// The styles in Shantell Sans, for everything that is read.
-
   /// A style of any size in the font for titles.
   TextStyle letter(
     double size, {
