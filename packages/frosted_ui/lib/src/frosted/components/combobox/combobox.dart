@@ -20,7 +20,6 @@ import '../../parts/well.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
 import '../../parts/styled.dart';
-import '../../parts/words.dart';
 
 String _plain(Object option) => '$option';
 
@@ -46,7 +45,7 @@ String _plain(Object option) => '$option';
 /// ```dart
 /// FrostedCombobox<String>(labelText: 'Country', options: countries, value: country, onSelected: (v) => setState(() => country = v))
 /// ```
-class FrostedCombobox<T extends Object> extends StatelessWidget {
+class FrostedCombobox<T extends Object> extends StatefulWidget {
   /// A combobox named [labelText] over [options].
   const FrostedCombobox({
     this.labelText,
@@ -167,81 +166,7 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled(
-    layers: [style, FrostedTheme.of(context).components.combobox],
-    child: _buildPart(context),
-  );
-
-  Widget _buildPart(BuildContext context) {
-    final t = context.frostedTheme;
-    // Like a text field, it takes its column's width at every size.
-    return RawCombobox<T>(
-      options: options,
-      search: search,
-      debounceDuration: debounceDuration,
-      loadingBuilder: frostedSearching,
-      errorBuilder: frostedSearchFailed,
-      value: value,
-      onSelected: onSelected,
-      isOptionEnabled: isOptionEnabled,
-      // The pointer's row and the keys' row are the same wash in Frosted:
-      // one place, so the list never shows two held rows.
-      highlightFollowsPointer: true,
-      displayStringForOption: displayStringForOption,
-      requireSelection: requireSelection,
-      controller: controller,
-      focusNode: focusNode,
-      optionsMaxHeight: maxListHeight,
-      semanticLabel: labelText ?? frostedPlainText(label),
-      // The entry says whether its list stands open, and the chevron
-      // turns with it.
-      fieldBuilder: (context, field) => FrostedEntryOpen(
-        open: field.isOpen,
-        child: FrostedTextField(
-          autofocus: autofocus,
-          labelText: labelText,
-          label: label,
-          controller: field.controller,
-          focusNode: field.focusNode,
-          // Enter takes the option and the field keeps the focus: through
-          // onEditingComplete, never onSubmitted, or in a browser the
-          // typing after it goes nowhere.
-          onEditingComplete: field.submit,
-          hintText: hintText,
-          hint: hint,
-          helperText: helperText,
-          helper: helper,
-          errorText: errorText,
-          error: error,
-          trailing: ExcludeSemantics(
-            child: AnimatedRotation(
-              turns: field.isOpen ? .5 : 0,
-              duration: FrostedMotion.of(context).base,
-              curve: FrostedMotion.of(context).curve,
-              child: FrostedGlyph(
-                RawGlyph.dropdown,
-                size: FrostedIconSize.i18,
-                color: t.colorScheme.textTertiary,
-              ),
-            ),
-          ),
-        ),
-      ),
-      optionBuilder: (context, option, states) => FrostedPanelRow(
-        label: Text(displayStringForOption(option)),
-        states: states,
-      ),
-      surfaceBuilder: (context, list) => FrostedPanel(child: list),
-      emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.all(FrostedSpacing.s24),
-        child: Text(
-          RawWidgetsLocalizations.of(context).noResultsLabel,
-          textAlign: TextAlign.center,
-          style: t.textTheme.titleMedium.c(t.colorScheme.textTertiary),
-        ),
-      ),
-    );
-  }
+  State<FrostedCombobox<T>> createState() => _FrostedComboboxState<T>();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -311,6 +236,149 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
       ..add(DoubleProperty('maxListHeight', maxListHeight, defaultValue: 300));
   }
 }
+
+// Whether the list of a field stands open, for the words round the field.
+mixin _ListOpen<W extends StatefulWidget> on State<W> {
+  bool _open = false;
+
+  // The list says so as the field builds: what is round it follows once the
+  // frame is done.
+  void _tell({required bool open}) {
+    if (open == _open) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && open != _open) setState(() => _open = open);
+    });
+  }
+}
+
+class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
+    with _ListOpen {
+  FocusNode? _own;
+  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.combobox],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = context.frostedTheme;
+    final fw = FrostedFieldLabels(
+      label: widget.label,
+      labelText: widget.labelText,
+      helper: widget.helper,
+      helperText: widget.helperText,
+      error: widget.error,
+      errorText: widget.errorText,
+    );
+    // Like a text field, it takes its column's width at every size. Its words
+    // stand round it, so the list hangs from the well alone.
+    return RawInputDecorator(
+      labelText: fw.labelPlainText,
+      helperText: fw.helperPlainText,
+      errorText: fw.errorPlainText,
+      isError: fw.hasError,
+      focusNode: _focus,
+      builder: (context, parts) =>
+          _wordsRound(context, fw.drawn(parts), open: _open),
+      child: RawCombobox<T>(
+        options: widget.options,
+        search: widget.search,
+        debounceDuration: widget.debounceDuration,
+        loadingBuilder: frostedSearching,
+        errorBuilder: frostedSearchFailed,
+        value: widget.value,
+        onSelected: widget.onSelected,
+        isOptionEnabled: widget.isOptionEnabled,
+        // The pointer's row and the keys' row are the same wash in Frosted:
+        // one place, so the list never shows two held rows.
+        highlightFollowsPointer: true,
+        displayStringForOption: widget.displayStringForOption,
+        requireSelection: widget.requireSelection,
+        controller: widget.controller,
+        focusNode: _focus,
+        optionsMaxHeight: widget.maxListHeight,
+        semanticLabel: fw.labelPlainText,
+        // The entry says whether its list stands open, and the chevron
+        // turns with it.
+        fieldBuilder: (context, field) {
+          _tell(open: field.isOpen);
+          return FrostedEntryOpen(
+            open: field.isOpen,
+            child: FrostedTextField(
+              autofocus: widget.autofocus,
+              labelText: widget.labelText,
+              label: widget.label,
+              controller: field.controller,
+              focusNode: field.focusNode,
+              // Enter takes the option and the field keeps the focus: through
+              // onEditingComplete, never onSubmitted, or in a browser the
+              // typing after it goes nowhere.
+              onEditingComplete: field.submit,
+              hintText: widget.hintText,
+              hint: widget.hint,
+              trailing: ExcludeSemantics(
+                child: AnimatedRotation(
+                  turns: field.isOpen ? .5 : 0,
+                  duration: FrostedMotion.of(context).base,
+                  curve: FrostedMotion.of(context).curve,
+                  child: FrostedGlyph(
+                    RawGlyph.dropdown,
+                    size: FrostedIconSize.i18,
+                    color: t.colorScheme.textTertiary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+        optionBuilder: (context, option, states) => FrostedPanelRow(
+          label: Text(widget.displayStringForOption(option)),
+          states: states,
+        ),
+        surfaceBuilder: _hungList,
+        emptyBuilder: (context) => Padding(
+          padding: const EdgeInsets.all(FrostedSpacing.s24),
+          child: Text(
+            RawWidgetsLocalizations.of(context).noResultsLabel,
+            textAlign: TextAlign.center,
+            style: t.textTheme.titleMedium.c(t.colorScheme.textTertiary),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The panel of a field's list, as far from its well as a select's, over it and
+// under it.
+Widget _hungList(BuildContext context, Widget list) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
+  child: FrostedPanel(child: list),
+);
+
+// A field's words round it. The line under the well fades out while the list
+// hangs over it, as a select's does.
+Widget _wordsRound(
+  BuildContext context,
+  RawInputDecoratorDetails parts, {
+  required bool open,
+}) => frostedFieldColumn(
+  context,
+  parts,
+  hintBuilder: (hint) => AnimatedOpacity(
+    opacity: open ? 0 : 1,
+    duration: FrostedMotion.of(context).fast,
+    child: hint,
+  ),
+);
 
 // ---------------------------------------------------------------------------
 // Multi-select
@@ -500,7 +568,8 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
 }
 
 class _FrostedMultiSelectState<T extends Object>
-    extends State<FrostedMultiSelect<T>> {
+    extends State<FrostedMultiSelect<T>>
+    with _ListOpen {
   FocusNode? _own;
   FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
 
@@ -554,7 +623,8 @@ class _FrostedMultiSelectState<T extends Object>
       errorText: fw.errorPlainText,
       isError: fw.hasError,
       focusNode: _focus,
-      builder: fw.builder(frostedFieldColumn),
+      builder: (context, parts) =>
+          _wordsRound(context, fw.drawn(parts), open: _open),
       child: RawTagInput<T>(
         values: widget.values,
         onChanged: widget.onChanged,
@@ -578,30 +648,33 @@ class _FrostedMultiSelectState<T extends Object>
         // tall, its line in the middle, so the node a screen reader
         // outlines is the lane a tap reaches. The line names nothing
         // itself, so the name is read once.
-        fieldBuilder: (context, field) => ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: 96,
-            minHeight: FrostedBreakpoints.hitTargetOf(context),
-          ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            heightFactor: 1,
-            child: FrostedEntryOpen(
-              open: field.isOpen,
-              child: FrostedBareField(
-                controller: field.controller,
-                focusNode: field.focusNode,
-                autofocus: widget.autofocus,
-                ownNode: false,
-                hintText: widget.values.isEmpty ? widget.hintText : null,
-                hint: widget.values.isEmpty ? widget.hint : null,
-                // Enter adds the tag and the field keeps the focus for
-                // the next, as the combobox's.
-                onEditingComplete: field.submit,
+        fieldBuilder: (context, field) {
+          _tell(open: field.isOpen);
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: 96,
+              minHeight: FrostedBreakpoints.hitTargetOf(context),
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: FrostedEntryOpen(
+                open: field.isOpen,
+                child: FrostedBareField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                  autofocus: widget.autofocus,
+                  ownNode: false,
+                  hintText: widget.values.isEmpty ? widget.hintText : null,
+                  hint: widget.values.isEmpty ? widget.hint : null,
+                  // Enter adds the tag and the field keeps the focus for
+                  // the next, as the combobox's.
+                  onEditingComplete: field.submit,
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
         layoutBuilder: (context, tags, field) {
           // A tag stands in its touch target's lane (the floor, 40);
           // the lane takes what it reaches past the tag from
@@ -669,7 +742,7 @@ class _FrostedMultiSelectState<T extends Object>
           label: Text(widget.displayStringForOption(option)),
           states: states,
         ),
-        surfaceBuilder: (context, list) => FrostedPanel(child: list),
+        surfaceBuilder: _hungList,
       ),
     );
   }
