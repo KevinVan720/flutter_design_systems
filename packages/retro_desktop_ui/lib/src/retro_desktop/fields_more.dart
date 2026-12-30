@@ -1115,57 +1115,63 @@ class _ListField extends StatelessWidget {
             states: states,
           ),
           focused: focusNode.hasFocus,
-          child: Opacity(
-            opacity: enabled ? 1 : .5,
-            child: t.chisel
-                // The PC's combo box: the select's bevelled drop button at
-                // its end, two pixels in from the well.
-                ? retroDesktopSunkenBox(
-                    context,
-                    states: states,
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      RetroDesktopSpacing.s8,
-                      0,
-                      RetroDesktopSpacing.s2,
-                      0,
-                    ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: Center(child: child)),
-                          const SizedBox(width: RetroDesktopSpacing.s6),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: RetroDesktopSpacing.s2,
-                            ),
-                            child: SizedBox(
-                              width: 18,
-                              child: RetroDesktopPixelPaint(
-                                painter: RetroDesktopArrowButtonPainter(
-                                  t.colors,
-                                  false,
-                                  t.strokes.regular,
-                                  t.strokes.hairline,
+          // A press on the arrows, or beside the words, is the field's.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: enabled ? focusNode.requestFocus : null,
+            child: Opacity(
+              opacity: enabled ? 1 : .5,
+              child: t.chisel
+                  // The PC's combo box: the select's bevelled drop button at
+                  // its end, two pixels in from the well.
+                  ? retroDesktopSunkenBox(
+                      context,
+                      states: states,
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        RetroDesktopSpacing.s8,
+                        0,
+                        RetroDesktopSpacing.s2,
+                        0,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: Center(child: child)),
+                            const SizedBox(width: RetroDesktopSpacing.s6),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: RetroDesktopSpacing.s2,
+                              ),
+                              child: SizedBox(
+                                width: 18,
+                                child: RetroDesktopPixelPaint(
+                                  painter: RetroDesktopArrowButtonPainter(
+                                    t.colors,
+                                    false,
+                                    t.strokes.regular,
+                                    t.strokes.hairline,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : retroDesktopSunkenBox(
+                      context,
+                      states: states,
+                      child: Row(
+                        children: [
+                          Expanded(child: child),
+                          const SizedBox(width: RetroDesktopSpacing.s6),
+                          _listMark,
                         ],
                       ),
                     ),
-                  )
-                : retroDesktopSunkenBox(
-                    context,
-                    states: states,
-                    child: Row(
-                      children: [
-                        Expanded(child: child),
-                        const SizedBox(width: RetroDesktopSpacing.s6),
-                        _listMark,
-                      ],
-                    ),
-                  ),
+            ),
           ),
         );
       },

@@ -13,6 +13,7 @@
 - The figure of a `RetroDesktopNumberField` stands in the middle. It stood 1.5 px to the left.
 - The rows of a `RetroDesktopCombobox`'s list are a `RetroDesktopSelect`'s: as high, with their check at the same place.
   They were 2 px lower each.
+- A press on the arrows of a `RetroDesktopCombobox` opens its list. It did nothing.
 
 ## 5.10.0
 
