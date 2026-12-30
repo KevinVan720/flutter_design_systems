@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/on_glass.dart' show OnGlass;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 
@@ -137,30 +138,43 @@ void main() {
     }
   });
 
-  testWidgets("a sidebar's headings", (t) async {
+  testWidgets("a sidebar's headings on a Mac, not in an iPad's split view", (
+    t,
+  ) async {
     await ready(t, size: const Size(834, 600));
-    await t.pumpWidget(
-      stage(
-        GlassSidebar<int>(
-          value: 0,
-          onChanged: (_) {},
-          sections: const [
-            GlassSidebarSection(
-              title: Text('Library'),
-              items: [
-                GlassSidebarItem(
-                  value: 0,
-                  icon: SizedBox.square(dimension: 20),
-                  label: Text('Walks'),
+    for (final mac in [true, false]) {
+      await t.pumpWidget(
+        stage(
+          RawPlatformScope(
+            key: ValueKey(mac),
+            platform: mac ? TargetPlatform.macOS : TargetPlatform.iOS,
+            child: GlassSidebar<int>(
+              value: 0,
+              onChanged: (_) {},
+              sections: const [
+                GlassSidebarSection(
+                  title: Text('Library'),
+                  items: [
+                    GlassSidebarItem(
+                      value: 0,
+                      icon: SizedBox.square(dimension: 20),
+                      label: Text('Walks'),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
-      ),
-    );
-    await t.pumpAndSettle();
-    secondary(toneOf(t, 'Library'));
+      );
+      await t.pumpAndSettle();
+      if (mac) {
+        secondary(toneOf(t, 'Library'));
+      } else {
+        expect(toneOf(t, 'Library'), isNull);
+        expect(colourOf(t, 'Library'), const Color(0x993C3C43));
+      }
+    }
   });
 
   testWidgets("a calendar's weekdays in its popover, not on the page", (
