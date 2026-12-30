@@ -1,6 +1,5 @@
 // A component copied from the package before 5.10.1 gives its cell bank a shape or corners by themselves: they hold
 // beside the style that says both now.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_parts.dart';
 
@@ -16,8 +15,7 @@ Future<OutlinedBorder> _outline(
   late OutlinedBorder bank;
   Widget cell() => Builder(
     builder: (context) {
-      bank =
-          (NeumorphicCellScope.of(context).border as NeumorphicCellBorder).bank;
+      bank = NeumorphicCellScope.of(context).border.bank;
       return const SizedBox();
     },
   );
