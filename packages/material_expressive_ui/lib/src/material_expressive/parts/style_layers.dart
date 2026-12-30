@@ -1,14 +1,12 @@
-/// How a part lays its own `style:` over its component theme: state by
-/// state, the style first, as [ExpressiveComponentThemeData.layered] does.
-/// Internal; `merge` keeps a property whole, as `ButtonStyle.merge` does.
+/// Puts the style of a component over that of the theme.
 library;
 
 import '../component_themes.dart';
 
-/// A component theme under a part's own style.
+/// Puts one style over another.
 extension ExpressiveStyleLayers on ExpressiveComponentThemeData {
-  /// [top] over this style, state by state: each property is [top]'s where it
-  /// resolves to a value for the states at hand, else this style's.
+  /// The style [top] over this one. For each state, a value that is null in
+  /// [top] comes from this style.
   ExpressiveComponentThemeData layeredUnder(
     ExpressiveComponentThemeData? top,
   ) => top == null ? this : ExpressiveComponentThemeData.layered([top, this]);

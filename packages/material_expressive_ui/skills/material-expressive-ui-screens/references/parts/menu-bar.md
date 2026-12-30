@@ -19,14 +19,14 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `ExpressiveMenuBarEntry(label, …)`
 
-- `String label`: What it says.
-- `VoidCallback? onPressed`: What choosing it does.
-- `List<ExpressiveMenuBarEntry>? children`: Its menu's entries: a menu on the bar, or a submenu.
-- `String? shortcut`: Its shortcut, after it (`Ctrl S`).
-- `bool? checked`: A check item's state; null for a plain item.
-- `bool isDestructiveAction = false`: Whether it destroys something (Delete, Remove): its label and icons take the `error` role, as an `ExpressiveMenuItem`'s do.
+- `String label`: The label.
+- `VoidCallback? onPressed`: Called when it is chosen.
+- `List<ExpressiveMenuBarEntry>? children`: The entries of its menu.
+- `String? shortcut`: Its shortcut as text, such as `Ctrl S`.
+- `bool? checked`: Whether it has a check mark; null for an entry that is never checked.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
-`ExpressiveMenuBarEntry.divider(…)`: A hairline between groups of items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `isDestructiveAction`.
+`ExpressiveMenuBarEntry.divider(…)`: A line between two groups. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `isDestructiveAction`.
 
 ## Run an editing command
 

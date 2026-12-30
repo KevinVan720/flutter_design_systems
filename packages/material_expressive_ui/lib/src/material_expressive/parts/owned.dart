@@ -1,25 +1,23 @@
-/// A notifier made for one subtree and disposed with it, a parts helper: what a
-/// dialog or a specimen makes for itself (a time picker's controller, a
-/// scroll area's controller) rather than takes from its caller.
+/// Makes a controller for a part of the page.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Makes a [T] with [create] when first built, hands it to [builder] on
-/// every build, and disposes it when the subtree goes.
+/// Makes a [ChangeNotifier] with [create] once, gives it to [builder], and
+/// disposes it at the end.
 class ExpressiveOwned<T extends ChangeNotifier> extends StatefulWidget {
-  /// Owns what [create] makes for [builder].
+  /// Makes one with [create] for [builder].
   const ExpressiveOwned({
     required this.create,
     required this.builder,
     super.key,
   });
 
-  /// Makes the notifier, once.
+  /// Makes it, once.
   final T Function() create;
 
-  /// The subtree, given the notifier.
+  /// Builds the child with it.
   final Widget Function(BuildContext context, T value) builder;
 
   @override

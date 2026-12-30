@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +12,7 @@ import '../surface/surface.dart';
 import '../theme/scale.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'action_button.dart';
 import 'common.dart';
 import 'field.dart';
 import 'in_field.dart';
@@ -319,9 +322,14 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
       style: aside,
       icon: part.iconInk(aside.color!),
       iconSize: part.look.iconSize ?? part.line,
-      child: RawCapCenter(child: child),
+      // A button with a surface centres its own text.
+      child: spectrumHasFace(child) ? child : RawCapCenter(child: child),
     );
     final suffix = widget.suffix;
+    final high =
+        MediaQuery.textScalerOf(context).scale(part.line) +
+        part.height -
+        part.line;
     return SpectrumFieldBox(
       layers: layers,
       states: details.states,
@@ -332,6 +340,11 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
         SpectrumFieldKeySlot() => EdgeInsetsDirectional.only(
           start: part.edge,
           end: spectrumFieldKeysEnd(part),
+        ),
+        // The same space after it as above it; the field's border has 2 of it.
+        _ when spectrumHasFace(suffix) => EdgeInsetsDirectional.only(
+          start: part.edge,
+          end: math.max(0, SpectrumInField.endOf(high, part.height) - 2),
         ),
         _ => null,
       },
@@ -347,14 +360,7 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
         SpectrumFieldButton() || SpectrumFieldKeySlot() => suffix,
         _ => Padding(
           padding: EdgeInsetsDirectional.only(start: part.gap),
-          child: SpectrumInField(
-            most:
-                MediaQuery.textScalerOf(context).scale(part.line) +
-                part.height -
-                part.line -
-                8,
-            child: beside(suffix),
-          ),
+          child: SpectrumInField(most: high - 8, child: beside(suffix)),
         ),
       },
       child: Padding(

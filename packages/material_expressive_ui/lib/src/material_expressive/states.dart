@@ -1,4 +1,4 @@
-/// Press, hover, focus and selection feedback for Expressive controls.
+/// How a control answers a pointer, a finger and the keyboard.
 library;
 
 import 'dart:math' as math;
@@ -33,13 +33,11 @@ import 'shape.dart';
 import 'theme.dart';
 import 'parts/style_layers.dart';
 
-/// A pressable's shapes (Compose's `ButtonShapes`, plus a toggle's
-/// `checkedShape`): at rest, while pressed, and while selected. Pressed
-/// wins over selected, selected over rest.
+/// The shapes of a control in each state. Pressed counts most, then selected,
+/// focused and hovered.
 @immutable
 class ExpressivePressShapes with Diagnosticable {
-  /// Shapes of a pressable: [shape] at rest, with [pressed], [selected],
-  /// [focused] and [hovered] variants.
+  /// The shape [shape], with others for some of the states.
   const ExpressivePressShapes({
     required this.shape,
     this.pressed,
@@ -48,31 +46,29 @@ class ExpressivePressShapes with Diagnosticable {
     this.hovered,
   });
 
-  /// One shape in every state: no morph.
+  /// The same shape in every state.
   const ExpressivePressShapes.all(this.shape)
     : pressed = null,
       selected = null,
       focused = null,
       hovered = null;
 
-  /// The shape at rest.
+  /// The usual shape.
   final OutlinedBorder shape;
 
   /// The shape while pressed; [shape] when null.
   final OutlinedBorder? pressed;
 
-  /// The shape while selected (checked); [shape] when null.
+  /// The shape while selected; [shape] when null.
   final OutlinedBorder? selected;
 
-  /// The shape while focused from the keyboard; [shape] when null.
+  /// The shape while it has the keyboard's focus; [shape] when null.
   final OutlinedBorder? focused;
 
-  /// The shape while a pointer hovers it; [shape] when null.
+  /// The shape while hovered; [shape] when null.
   final OutlinedBorder? hovered;
 
-  /// The shape for the interaction (Compose's `shapeByInteraction`, as
-  /// `ListItemShapes.shapeForInteraction` orders it): pressed, then
-  /// selected, then focused, then hovered, then [shape].
+  /// The shape for these states.
   OutlinedBorder resolve({
     required bool pressed,
     bool selected = false,
@@ -134,43 +130,37 @@ class ExpressivePressShapes with Diagnosticable {
   }
 }
 
-/// What a pressable is to assistive technology.
+/// What a control is for a screen reader.
 enum ExpressivePressRole {
-  /// A button (Compose `Role.Button`).
+  /// A button.
   button,
 
-  /// A toggle button: a button that is selected or not (Compose's
-  /// toggleable buttons). It is announced as a selected button, as Flutter's
-  /// `IconButton(isSelected:)` is, not as a switch.
+  /// A button that is on or off.
   toggle,
 
-  /// A tab: one of a set, selected or not (`Role.Tab`). Its node holds its
-  /// tap, so its label is the control's (a navigation item, whose pill,
-  /// icon and label stand beside its pressable, states its own).
+  /// A tab.
   tab,
 
-  /// A checkbox (`Role.Checkbox`).
+  /// A checkbox.
   checkbox,
 
-  /// A radio button, one of a mutually exclusive group (`Role.RadioButton`).
+  /// A radio button.
   radio,
 
   /// A link.
   link,
 
-  /// No role of its own: the component states its semantics itself.
+  /// Nothing: the component says itself what it is.
   none,
 }
 
-/// The one pressable of Expressive (see the library doc): a surface on a
-/// spring-morphing shape, filled with [color], casting [elevation], its
-/// content in [contentColor], with state layers, the ripple, focus,
-/// keyboard activation, semantics and the minimum touch target.
+/// A surface that can be pressed, for making a control of your own.
 ///
-/// Disabled when both [onPressed] and [onLongPress] are null: no ripple,
-/// no state layers, no focus; the component passes its disabled colours.
+/// It changes its shape and colour in each state, takes the focus, works with
+/// the keyboard and has a tap target that is large enough. It is disabled when
+/// [onPressed] and [onLongPress] are both null.
 class ExpressivePressable extends StatefulWidget {
-  /// A pressable showing [child] on [shapes], filled with [color].
+  /// A surface around [child] that can be pressed.
   const ExpressivePressable({
     required this.shapes,
     required this.motion,
@@ -218,126 +208,102 @@ class ExpressivePressable extends StatefulWidget {
          'The focus target takes the focus: give it the node.',
        );
 
-  /// Per-widget visual overrides, ahead of [componentStyle].
+  /// Its style, over [componentStyle].
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
   /// `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The containing component's theme.
+  /// The style from the theme.
   final ExpressiveComponentThemeData? componentStyle;
 
-  /// The shapes the container morphs between: a component's tokens.
+  /// The shape in each state.
   final ExpressivePressShapes shapes;
 
-  /// Which corners an app's `corners` (on [style] or [componentStyle])
-  /// reach: every one, or a joined part's outer ones. The shape morphs to
-  /// each state's outline with them, on [motion]'s spring.
+  /// The corners that a style's `corners` change.
   final ExpressiveOuterCorners outerCorners;
 
-  /// The spring the shape morphs on: the component's motion key.
+  /// How the shape moves.
   final ExpressiveMotionKey motion;
 
-  /// The container colour (the component's disabled colour when disabled).
+  /// The background colour.
   final Color color;
 
-  /// The content colour: text and icons inherit it; state layers and the
-  /// ripple are drawn in it.
+  /// The colour of the text and icons, and of the effect on a press.
   final Color contentColor;
 
-  /// The content, laid out by the component (padding, row, sizes).
+  /// The content.
   final Widget child;
 
-  /// What a tap (or Enter/Space when focused) does.
+  /// Called when pressed.
   final VoidCallback? onPressed;
 
-  /// What a long press does.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Told when the press starts and ends: a button group springs widths on
-  /// it.
+  /// Called when a press starts and when it ends.
   final ValueChanged<bool>? onPressedChanged;
 
-  /// Waiting on its own action (the shared busy press): it keeps its
-  /// focus, its container and its node for a screen reader, draws no ripple, and
-  /// a press does nothing, so a control at work changes neither its node
-  /// nor its actions.
+  /// Whether it is waiting. It then can't be pressed, but keeps its focus and
+  /// looks as before.
   final bool busy;
 
-  /// Whether the pressable is selected (checked): the selected shape, and
-  /// the role's selected or checked semantics.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Whether the pressable is being dragged: the dragged state layer.
+  /// Whether it is being dragged.
   final bool dragged;
 
-  /// Whether validation failed; available to stateful visual overrides.
+  /// Whether its value is wrong, for a style that depends on it.
   final bool error;
 
-  /// What the pressable is to assistive technology.
+  /// What it is for a screen reader.
   final ExpressivePressRole role;
 
-  /// The node's role for assistive technology beyond [role], as Flutter's
-  /// `Semantics.role` sets it: [SemanticsRole.tab] for a tab bar's tab or a
-  /// navigation item, as Flutter's `TabBar` and `NavigationBar` mark theirs.
+  /// A role for a screen reader besides [role], such as [SemanticsRole.tab].
   final SemanticsRole? semanticsRole;
 
-  /// Whether the content opened by this control is expanded, when applicable.
+  /// Whether what it opens is open; null when it opens nothing.
   final bool? expanded;
 
-  /// What a screen reader says, over the content's own text.
+  /// The name for a screen reader, in place of the text in it.
   final String? semanticLabel;
 
-  /// A tooltip message: what a screen reader calls the pressable when it
-  /// has no [semanticLabel] (a [semanticLabel] names it alone).
+  /// The text of its tooltip. A screen reader takes it as the name when there
+  /// is no [semanticLabel].
   final String? tooltip;
 
-  /// The outline stroke (outlined components).
+  /// The border.
   final BorderSide side;
 
-  /// Shadow elevation by state.
+  /// The height of the shadow in each state.
   final ExpressiveStateElevation elevation;
 
-  /// The spring elevation changes run on.
+  /// How the shadow moves.
   final ExpressiveMotionKey elevationMotion;
 
-  /// Tonal elevation (a `surface`-coloured container only).
+  /// How strongly it is tinted. It counts only for the `surface` colour.
   final ExpressiveElevationLevel tonalElevation;
 
-  /// The spring a change of [color] or [contentColor] runs on: the fast
-  /// effects spring unless set, so a press, a choice, a hover's colour or
-  /// a part turning disabled cross-fades from where it is, never jumps
-  /// (Compose's buttons change at once; the package animates every state
-  /// change). Null changes them at once.
+  /// How a change of colour is animated; null changes it at once.
   final ExpressiveMotionKey? colorMotion;
 
-  /// Whether the ripple and state layers are clipped to the shape (true)
-  /// or drawn as a halo of [rippleRadius] around the centre (false:
-  /// checkbox, radio and switch handles). The halo takes the pressable's
-  /// own shape: a circle where that shape is round on a square (Compose's
-  /// state layer), a square where an app's shape scale made it square.
+  /// Whether the effect of a press stays within the shape. When false, it is a
+  /// circle of [rippleRadius] around the middle, as around a checkbox.
   final bool bounded;
 
-  /// The unbounded ripple's radius (a component token); ignored when
-  /// [bounded].
+  /// The radius of that circle, when not [bounded].
   final double? rippleRadius;
 
-  /// Where the unbounded ripple and state layers centre: the rect, in the
-  /// pressable's own box of [Size], they are drawn around (a part that
-  /// moves, like the switch's thumb, is read again each time a ripple starts).
-  /// The whole pressable when null; ignored when [bounded]. The ripple then
-  /// reaches [rippleRadius] past the pressable, so a circle about a part at
-  /// its edge is drawn whole.
+  /// The area that the circle is around, when not [bounded]; all of it when
+  /// null.
   final Rect Function(Size size)? rippleRect;
 
-  /// Whether a smaller container keeps the touch target, the minimum size, around
-  /// it ([ExpressiveMinimumInteractiveSize]).
+  /// Whether it keeps a tap target that is large enough when it is smaller than
+  /// that.
   final bool minimumInteractiveSize;
 
-  /// Where a smaller container stands in its touch target: centred, as
-  /// Compose centres it, or on the edge a keyline holds (a stepper's end
-  /// circles: [AlignmentDirectional.centerStart] and `centerEnd`), the
-  /// target growing away from it.
+  /// Where it is within its tap target.
   final AlignmentGeometry tapTargetAlignment;
 
   /// The focus node; null creates one.
@@ -346,48 +312,30 @@ class ExpressivePressable extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The controller of its states.
   final WidgetStatesController? statesController;
 
-  /// The mouse cursor; the clickable cursor when enabled.
+  /// The mouse cursor; a hand when null, while it can be pressed.
   final MouseCursor? mouseCursor;
 
-  /// Whether hover, focus, drag and a press draw their state layers and the
-  /// ripple. False for a part whose touch target is larger than anything it
-  /// draws: a layer there fills the invisible target, a box whose edges
-  /// nothing on screen explains. (A sheet's drag handle keeps its layers, as
-  /// Compose's does: they fill the handle's box.) Keyboard focus
-  /// still draws the focus ring, around [focusRect].
+  /// Whether hover, focus, drag and press show on it. The focus ring always
+  /// does.
   final bool stateLayers;
 
-  /// Where the focus ring goes, in the pressable's own box of [Size]: the
-  /// part a person sees (a drag handle's bar), when it is smaller than the
-  /// pressable. The whole pressable when null.
+  /// The area that the focus ring is around; all of it when null.
   final Rect Function(Size size)? focusRect;
 
-  /// The outline the focus ring follows around [focusRect]; the
-  /// pressable's own shape when null.
+  /// The shape of the focus ring; its own when null.
   final OutlinedBorder? focusShape;
 
-  /// Whether the focus ring stands inside the part, its outer edge on the
-  /// part's edge (Material's web list items): for rows stacked flush, where
-  /// a ring outside would lie under the next row's container.
+  /// Whether the focus ring is inside it, for rows without space between them.
   final bool focusInward;
 
-  /// Whether keyboard focus draws the focus indicator. False where the part
-  /// shows where it stands another way: a menu's row the pointer highlighted keeps
-  /// the focus (the keys go on from it) on the hover layer, with no ring.
+  /// Whether to show the focus ring.
   final bool focusRing;
 
-  /// What takes the keyboard focus in the pressable's place, laid over it:
-  /// a radio's `RawRadio`, which keeps the focus, its group's keys and the
-  /// radio's semantics, as Flutter's radios do. The pressable keeps the
-  /// tap, the ripple and the state layers, and shows the focus (its state
-  /// layer and ring) while the target holds it; Enter on the target presses
-  /// the pressable as Enter on the pressable itself would. Its own
-  /// [focusNode] and [autofocus] then go unused: the target takes them.
-  ///
-  /// The target should draw nothing and take no pointer of its own.
+  /// A widget that takes the focus in its place, such as a `RawRadio`. It
+  /// should draw nothing. [focusNode] and [autofocus] are then not used.
   final Widget? focusTarget;
 
   @override
@@ -915,8 +863,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     );
   }
 
-  /// Places [ink] over the content: over the whole pressable, or, when the
-  /// ripple is unbounded, reaching the ripple's radius past it.
+  /// Puts [ink] over the content, and past its edge when not bounded.
   Widget _inkLayer(Widget ink) {
     final overhang = _inkOverhang;
     if (overhang == 0) return Positioned.fill(child: ink);
@@ -929,14 +876,10 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     );
   }
 
-  /// Extend the material by the halo radius so Flutter can paint the entire
-  /// circular ripple around a smaller control.
+  /// How far the circle goes past the edge.
   double get _inkOverhang => widget.bounded ? 0 : widget.rippleRadius ?? 0;
 
-  /// An unbounded halo's shape when it is not Compose's circle: the
-  /// pressable's own shape, when that shape keeps a corner on a square
-  /// (an app's square shape scale). Null for a round part, drawn as a
-  /// circle.
+  /// The shape of the circle when it isn't one; null for a circle.
   OutlinedBorder? _haloShape(OutlinedBorder? shape) {
     if (widget.bounded || shape == null || widget.rippleRadius == null) {
       return null;
@@ -954,9 +897,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         : null;
   }
 
-  /// The ripple layer over the content: Material's ripple on an ink layer of
-  /// its own (Material's transparent material), drawing the ripple and the
-  /// hover and focus layers in the content colour.
+  /// The effects of hover, focus and press, over the content.
   Widget _ink(
     ExpressiveStateLayers layers,
     Color content,
@@ -1060,18 +1001,14 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     );
   }
 
-  /// [ExpressivePressable.focusTarget] inside the ripple layer: its focus is then
-  /// the ripple layer's, which shows the focus layer, and the ring, while it lasts.
+  /// The widget that takes the focus, or null.
   Widget? get _focusTarget {
     final target = widget.focusTarget;
     return target == null ? null : _InkFocusTarget(child: target);
   }
 }
 
-/// Holds an [ExpressivePressable.focusTarget] inside the pressable's ripple layer.
-/// Enter (and the numeric pad's) on the target goes to the ripple layer's own
-/// activation, the ripple and press it shows from the keyboard, as on a
-/// pressable that holds its own focus; the target's activation is not run.
+/// Holds the widget that takes the focus. Enter on it presses the control.
 class _InkFocusTarget extends StatelessWidget {
   const _InkFocusTarget({required this.child});
 
@@ -1101,21 +1038,16 @@ class _InkActivateIntent extends Intent {
   const _InkActivateIntent();
 }
 
-/// Dimensions of the keyboard focus ring, Material 3's focus indicator. The
-/// ring follows the component's shape and uses the theme's secondary color.
+/// The sizes of the focus ring.
 abstract final class ExpressiveFocusRing {
-  /// `md.comp.*.focus.indicator.thickness`: 3dp, the width of the focus
-  /// outline.
+  /// The width of the ring.
   static const double thickness = 3;
 
-  /// `md.comp.*.focus.indicator.outline.offset`: 2dp between the
-  /// component's edge and the ring.
+  /// The space between a control and its ring.
   static const double offset = 2;
 }
 
-/// Strokes [ExpressiveFocusRing] around [shape]: concentric with a rounded
-/// rectangle (each corner's radius grown by the gap, a square corner kept
-/// square), the shape's own outline grown outward otherwise.
+/// Draws the focus ring around [shape].
 class _FocusRingPainter extends CustomPainter {
   const _FocusRingPainter({
     required this.shape,
@@ -1130,14 +1062,13 @@ class _FocusRingPainter extends CustomPainter {
   final double thickness;
   final OutlinedBorder shape;
 
-  /// An inward ring's halo, under its stroke.
+  /// The colour of a second line, for a ring inside.
   final Color? halo;
 
-  /// Whether the ring stands inside the part (paintExpressiveFocusRing).
+  /// Whether the ring is inside.
   final bool inward;
 
-  /// The part the ring goes round, in the painted box; the whole box when
-  /// null.
+  /// The area the ring is around; all of it when null.
   final Rect Function(Size size)? rect;
   final Color color;
   final TextDirection? textDirection;
@@ -1166,19 +1097,13 @@ class _FocusRingPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The ripple an Expressive press draws on [platform] (Compose's ripple): the
-/// sparkle ripple on Android, the radial ripple elsewhere and on the web —
-/// what Material 3's `ThemeData` picks by default. Pinned in every
-/// pressable, so a host's `splashFactory` (`NoSplash`, `InkSplash`) leaves
-/// Expressive's ripple as it is. Private: Material's ripple type stays out of the
-/// look's API.
+/// The effect of a press on [platform].
 InteractiveInkFeatureFactory _splashFactory(TargetPlatform platform) =>
     platform == TargetPlatform.android && !kIsWeb
     ? InkSparkle.splashFactory
     : InkRipple.splashFactory;
 
-/// Material's [InkResponse], its unbounded ripple centred on [rect] of its box
-/// ([ExpressivePressable.rippleRect]).
+/// An [InkResponse] with its circle around [rect].
 class _CentredInkResponse extends InkResponse {
   const _CentredInkResponse({
     required this.rect,
@@ -1207,20 +1132,13 @@ class _CentredInkResponse extends InkResponse {
       () => rect(referenceBox.size);
 }
 
-/// A pressable's layers, first to last: its content, the drag layer and
-/// the ripple. The ripple paints over the content (Compose draws the indication
-/// over it) but is hit-tested after it, never instead of it — a [Stack]
-/// stops at its topmost hit child, which would give the ripple every touch —
-/// so a control inside takes its own taps, as a child `clickable` does in
-/// Compose. A touch on a pressable inside that takes input is that one's
-/// alone (Compose's child consumes the press): this ripple is not hit, so this
-/// pressable neither ripples nor presses under it. A disabled one consumes
-/// nothing, and the touch is this pressable's.
+/// The layers of a control. A control inside it takes its own taps, and this
+/// one then shows no press.
 class _PressableLayers extends Stack {
   const _PressableLayers({required this.enabled, required super.children})
     : super(clipBehavior: Clip.none);
 
-  /// Whether the pressable takes input.
+  /// Whether it can be pressed.
   final bool enabled;
 
   @override
@@ -1252,8 +1170,7 @@ class _RenderPressableLayers extends RenderStack {
     super.clipBehavior,
   });
 
-  /// Whether the pressable takes input: whether a touch on a pressable
-  /// inside another is its own.
+  /// Whether it can be pressed.
   bool enabled;
 
   @override
@@ -1281,27 +1198,18 @@ class _RenderPressableLayers extends RenderStack {
   }
 }
 
-/// Compose's `semantics(mergeDescendants = true)`: one node, [child]'s
-/// semantics merged into it, except a node inside that takes input (an
-/// enabled pressable), which keeps a node of its own there — Compose's
-/// merge stops at a descendant that merges its own semantics. Every
-/// pressable is one; so is a static list item.
-///
-/// Flutter's [MergeSemantics] cannot leave a descendant out: while such a
-/// node sits inside, this one stops merging. It stays the node — its
-/// content's semantics that are not a node of their own (the pressable's
-/// role and label, its text) still join it, as Flutter joins them to the
-/// nearest node — and each node inside is a child of it.
+/// Makes one item of [child] for a screen reader. A control inside it stays an
+/// item of its own.
 class ExpressiveSemanticsGroup extends SingleChildRenderObjectWidget {
-  /// A scope merging the semantics of [child] into one node.
+  /// Makes one item of [child].
   const ExpressiveSemanticsGroup({
     required super.child,
     this.interactive = false,
     super.key,
   });
 
-  /// Whether this node takes input (an enabled pressable's): inside
-  /// another, it keeps a node of its own.
+  /// Whether it can be pressed. Inside another group, it is then an item of its
+  /// own.
   final bool interactive;
 
   @override
@@ -1339,18 +1247,16 @@ class _RenderMergeSemantics extends RenderMergeSemantics {
     }
   }
 
-  /// The nearest merging node above this interactive one, told while this
-  /// one is attached.
+  /// The group around this one.
   _RenderMergeSemantics? _enclosing;
   bool _joined = false;
 
-  /// How many interactive nodes have this one as their nearest merging
-  /// node.
+  /// How many controls are directly in this group.
   int _interactiveInside = 0;
 
   bool get _merges => _interactiveInside == 0;
 
-  /// [_merges] as this node last described it: what its semantics hold.
+  /// Whether it was one item when a screen reader last read it.
   bool? _describedMerges;
 
   @override
@@ -1405,12 +1311,10 @@ class _RenderMergeSemantics extends RenderMergeSemantics {
       ..isMergingSemanticsOfDescendants = _merges;
   }
 
-  /// The parts inside kept out of this node's box
-  /// ([ExpressiveOutsideOutline]).
+  /// What is kept out of this item's area.
   final Set<_RenderOutsideOutline> _outside = <_RenderOutsideOutline>{};
 
-  /// This node's box, short of each part kept out of it, from the side
-  /// that part stands nearer.
+  /// The area of this item, without what is kept out of it.
   @override
   Rect get semanticBounds {
     var bounds = Offset.zero & size;
@@ -1438,12 +1342,10 @@ class _RenderMergeSemantics extends RenderMergeSemantics {
   }
 }
 
-/// Keeps [child] out of the box a screen reader outlines for the pressable
-/// round it, cut from the side it stands on: a search bar's trailing
-/// actions, controls with nodes of their own, take the taps there, so the
-/// bar's node ends where its own tap does.
+/// Keeps [child] out of the area that a screen reader outlines for the control
+/// around it, such as the buttons in a search bar.
 class ExpressiveOutsideOutline extends SingleChildRenderObjectWidget {
-  /// A part kept out of the enclosing pressable's node.
+  /// Keeps [child] out of that area.
   const ExpressiveOutsideOutline({required Widget super.child, super.key});
 
   @override
@@ -1518,17 +1420,12 @@ class _MergeSemanticsRegistry {
   }
 }
 
-/// Compose's `Modifier.minimumInteractiveComponentSize()` on ui_core's
-/// padded tap target ([RawTapTargetPadding]): [child] keeps its size, centred in
-/// at least [size] × [size] (the minimum at the context when null:
-/// [RawTapTargets.sizeOn], 48dp under Expressive's theme), and a tap
-/// anywhere in that area reaches it. The layout, the area a
-/// tap reaches and the box a screen reader outlines are one: the target is
-/// one node, [child]'s semantics merged into it, so wrap one control, never
-/// a group.
+/// Gives one control a tap target of at least 48 by 48, without making the
+/// control larger.
+///
+/// Use it for a single control, not for a group.
 class ExpressiveMinimumInteractiveSize extends StatelessWidget {
-  /// A scope keeping [child] at least [size] square to touch, or at the
-  /// minimum at the context when [size] is null.
+  /// Gives [child] a tap target of at least [size]; the usual size when null.
   const ExpressiveMinimumInteractiveSize({
     this.child,
     this.size,
@@ -1541,10 +1438,8 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
        _target = null,
        _node = true;
 
-  /// An [ExpressivePressable]'s target: its [ExpressiveSemanticsGroup] is
-  /// the node and already spans the target, keeping a control inside (a
-  /// card's button, a row's switch) a node of its own, which a merging node
-  /// here would take in.
+  /// As the usual constructor, for a control that is already one item for a
+  /// screen reader.
   const ExpressiveMinimumInteractiveSize._inGroup({
     required Widget this.child,
     required this.alignment,
@@ -1559,25 +1454,16 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   // A style's own target (`tapTargetSize`), drawn as given.
   final Size? _target;
 
-  /// The control the target stands round.
+  /// The control.
   final Widget? child;
 
-  /// Where [child] stands in the target: centred (Compose's), or on the
-  /// edges it names, the target growing away from them, mirrored right to
-  /// left.
+  /// Where [child] is within the tap target.
   final AlignmentGeometry alignment;
 
-  /// The smallest touch target, in dp; null: the minimum at the context
-  /// ([RawTapTargets.sizeOn]).
+  /// The least width and height; null takes the usual one at this place.
   final double? size;
 
-  /// Expressive's minimum sizes ([RawTapTargetScope] in [ExpressiveTheme]):
-  /// Compose's `minimumInteractiveComponentSize`, 48 × 48
-  /// ([ExpressiveHostBehavior.minimumInteractiveComponentSize]), for a finger and for
-  /// a pointer alike, as Compose keeps one on every platform. An app's
-  /// [RawTapTargetScope] under the theme sets others (an
-  /// [ExpressiveShrinkTapTargets] drops them). Density tightens a control's
-  /// container (compact under a pointer), never its target.
+  /// The usual size: 48 by 48. A [RawTapTargetScope] sets another one.
   static const RawTapTargets targets = RawTapTargets(
     touch: Size.square(ExpressiveHostBehavior.minimumInteractiveComponentSize),
     pointer: Size.square(
@@ -1585,7 +1471,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
     ),
   );
 
-  /// Whether touch targets are kept at [context]: false inside an
+  /// Whether controls at [context] keep a large tap target; not in an
   /// [ExpressiveShrinkTapTargets].
   static bool enforcedAt(BuildContext context) =>
       !(context
@@ -1593,9 +1479,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
               ?.shrink ??
           false);
 
-  /// The least target at [context]: the minimum ([RawTapTargets.sizeOn] of
-  /// the nearest [RawTapTargetScope], 48 × 48 under Expressive's theme), or
-  /// none inside an [ExpressiveShrinkTapTargets].
+  /// The least size of a tap target at [context].
   static Size minimumSizeAt(BuildContext context) =>
       enforcedAt(context) ? RawTapTargets.of(context).sizeOn() : Size.zero;
 
@@ -1636,24 +1520,21 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   }
 }
 
-/// Shrinks the touch targets of everything below it to their drawn size
-/// (Compose's `LocalMinimumInteractiveComponentSize provides 0.dp`): for a
-/// dense layout that keeps its own spacing.
+/// Lets the controls in [child] have tap targets as small as they are drawn,
+/// for a dense layout.
 class ExpressiveShrinkTapTargets extends StatelessWidget {
-  /// A scope shrinking the touch targets below it to their drawn size.
+  /// Lets the controls in [child] have small tap targets.
   const ExpressiveShrinkTapTargets({required this.child, super.key})
     : shrink = true;
 
-  /// Gives the touch targets below a shrinking ancestor their minimum size back: a
-  /// control a dense layout holds that still stands on its own (a design system's
-  /// composite at the end of a list item).
+  /// Gives the controls in [child] their usual tap targets again.
   const ExpressiveShrinkTapTargets.restore({required this.child, super.key})
     : shrink = false;
 
-  /// What the shrunk (or restored) targets apply to.
+  /// The widgets with the controls.
   final Widget child;
 
-  /// Whether the targets below are shrunk.
+  /// Whether tap targets are as small as the controls.
   final bool shrink;
 
   @override
@@ -1677,14 +1558,14 @@ class _ShrunkTapTargets extends InheritedWidget {
       oldWidget.shrink != shrink;
 }
 
-/// The stateful styling a pressable passes to its content.
+/// The style and the states of a control, for the widgets in it.
 ///
 /// ```dart
 /// final resolved = ExpressiveStyleScope.maybeOf(context);
 /// final padding = resolved?.style.padding?.resolve(resolved.states);
 /// ```
 class ExpressiveStyleScope extends InheritedWidget {
-  /// Publishes the resolved layers, interaction states and safe shape inset.
+  /// Gives these values to [child].
   const ExpressiveStyleScope({
     required this.style,
     required this.states,
@@ -1693,16 +1574,16 @@ class ExpressiveStyleScope extends InheritedWidget {
     super.key,
   });
 
-  /// Widget style merged over the component theme.
+  /// The style.
   final ExpressiveComponentThemeData style;
 
-  /// Current interaction states.
+  /// The states.
   final Set<WidgetState> states;
 
-  /// The shape's reserved content inset.
+  /// The space that the shape needs inside its border.
   final EdgeInsetsGeometry inset;
 
-  /// The nearest style scope, or none outside a styled pressable.
+  /// The nearest one, or null.
   static ExpressiveStyleScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ExpressiveStyleScope>();
 

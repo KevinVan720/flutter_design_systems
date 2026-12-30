@@ -1,7 +1,4 @@
-/// Keycap's pickers: [KeycapCombobox] (a field that suggests as it is
-/// typed in), [KeycapTagInput] (choices set in the well as small caps),
-/// [KeycapChip] (a small key that latches, or carries a remove key),
-/// [KeycapDropZone] (a well a file is dropped in) and [KeycapColorPicker].
+/// Keycap's combobox, tag input, chip, area for files and colour picker.
 library;
 
 import 'editing.dart';
@@ -28,7 +25,7 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawOptionSearch;
 
-/// A field's well, as [KeycapTextField] draws it, for [states].
+/// The recessed surface of a field in its [states], as in a [KeycapTextField].
 Widget _fieldWell(
   KeycapThemeData theme,
   Set<WidgetState> states,
@@ -57,7 +54,7 @@ Widget _fieldWell(
   );
 }
 
-/// An entry with no well of its own, for a part that draws one round it.
+/// A text input without a surface, for a component that has one round it.
 class _BareField extends StatelessWidget {
   const _BareField({
     required this.controller,
@@ -79,8 +76,7 @@ class _BareField extends StatelessWidget {
   final Widget? hint;
   final String? semanticLabel;
 
-  /// Whether the entry is a node of its own; false where ui_core gives it
-  /// one (a tag input's entry, which carries the field's text).
+  /// Whether it is an item of its own for a screen reader.
   final bool ownNode;
 
   // The field's words over the body style ([RawStyle.textStyle]).
@@ -128,14 +124,13 @@ class _BareField extends StatelessWidget {
   }
 }
 
-/// The panel an open list of suggestions stands on, as far from its field as a
-/// select's: on both sides, as the list may open upwards.
+/// The panel with the options of a field.
 Widget _panel(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.tight + 2),
   child: KeycapMenuPanel(scroll: false, child: list),
 );
 
-/// A suggestion's row.
+/// The row of an option.
 Widget _row(
   BuildContext context,
   String label,
@@ -158,7 +153,7 @@ Widget _row(
   );
 }
 
-/// Says, in the list's panel, that nothing fits the text typed.
+/// The row that says that nothing matches.
 Widget _nothing(BuildContext context, Widget words) {
   final theme = KeycapTheme.of(context);
   return SizedBox(
@@ -176,17 +171,14 @@ Widget _nothing(BuildContext context, Widget words) {
   );
 }
 
-/// A field that suggests as it is typed in: the [options] that fit the
-/// text (or what [search] finds) open in a panel under it, the highlighted row a
-/// plate inset in the panel, the chosen one ticked. The arrows move the highlighted
-/// row; Enter takes it. It ends in a [KeycapSelect]'s chevron, the sign of
-/// a field that opens a list. Built on ui_core's `RawCombobox`.
+/// A text field that suggests options as the user types. The arrow keys move through the list and Enter chooses one.
+/// With [requireSelection] it can hold no other text.
 ///
 /// ```dart
 /// KeycapCombobox<String>(labelText: 'Folder', options: const ['Ideas', 'Work', 'Home'], onSelected: move)
 /// ```
 class KeycapCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox over [options] or [search].
+  /// A combobox over [options].
   const KeycapCombobox({
     super.key,
     this.options = const [],
@@ -212,40 +204,41 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// What can be chosen.
+  /// The options, in order.
   final List<T> options;
 
-  /// Looks the text up instead of filtering [options].
+  /// Finds the options for what is typed, in place of [options], such as on a server. The list says while it is
+  /// loading, and offers to try again when it fails.
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long to wait after typing before [search] is called; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// Called with the option taken.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
-  /// The option chosen, ticked in the list.
+  /// The chosen option.
   final T? value;
 
-  /// An option's text; `toString` otherwise.
+  /// The text of an option; null uses its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
@@ -254,28 +247,27 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// What the list says when nothing fits; Keycap's "No results" when
-  /// null.
+  /// Shown if nothing matches; null says "No results" in the user's language.
   final Widget? empty;
 
-  /// Whether leaving the field puts back the chosen option's text.
+  /// Whether it can only hold an option, and not other text.
   final bool requireSelection;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The text's controller; one you give is yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the field.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -460,17 +452,15 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
   }
 }
 
-/// Choices set in a well as small caps, each with its own remove key, the
-/// text typed after them. Suggestions open in a panel under it; Enter (or
-/// a comma) takes the highlighted one, or makes one from the text when [onCreate]
-/// does, and the field keeps the focus for the next. Backspace in an empty
-/// field removes the last. Built on ui_core's `RawTagInput`.
+/// A field for several values, each a tag with a button to remove it. It suggests [options] as the user types. With
+/// [onCreate], Enter or a comma makes a new value from the text. Backspace in the empty field goes to the last tag, and
+/// once more removes it.
 ///
 /// ```dart
 /// KeycapTagInput<String>(labelText: 'Tags', values: tags, options: const ['draft', 'work', 'recipe'], onChanged: setTags)
 /// ```
 class KeycapTagInput<T extends Object> extends StatefulWidget {
-  /// A tag input holding [values].
+  /// A field with [values].
   const KeycapTagInput({
     super.key,
     required this.values,
@@ -495,43 +485,43 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// The choices made.
+  /// The values, in order.
   final List<T> values;
 
-  /// Called with the choices after a change.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// What can be chosen.
+  /// The options to suggest.
   final List<T> options;
 
-  /// Looks the text up instead of filtering [options].
+  /// Finds the options for the text, in place of a filter over [options].
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs.
+  /// How long the user must stop typing before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Makes a choice of text that match no option; null: options only.
+  /// Makes a new value from the text; null allows only [options].
   final T? Function(String text)? onCreate;
 
-  /// An option's text; `toString` otherwise.
+  /// Returns the text of an option; null uses its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
@@ -540,21 +530,21 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// A remove key's name for a screen reader; Keycap's "Delete" when null.
+  /// The name of the button that removes a value, for a screen reader; null uses a text in the user's language.
   final String? deleteLabel;
 
-  /// The most choices.
+  /// How many values it can hold; null sets no limit.
   final int? maxTags;
 
-  /// Whether it takes choices.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the field.
   ///
-  /// Doesn't use `foreground` and `overlay`.
+  /// Doesn't use `foregroundColor` and `overlayColor`.
   final KeycapStyle? style;
 
   @override
@@ -754,8 +744,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
   }
 }
 
-/// A choice made, standing in a tag input's well: a small alpha cap with
-/// its text and a remove glyph that takes it out.
+/// A value in a tag input, with a button to remove it.
 class _TagCap extends StatelessWidget {
   const _TagCap({
     required this.label,
@@ -843,17 +832,14 @@ class _TagCap extends StatelessWidget {
   }
 }
 
-/// A chip: a small key. With [onSelected] it latches (a filter, a
-/// choice): part way down, in the modifier plastic, until pressed again.
-/// With [onDeleted] it carries a remove key. A chip with neither is shown
-/// only, and is printed rather than moulded (it is not pressed): see
-/// [KeycapTag].
+/// A small button with a short text, such as a filter. With [onSelected] it can be switched on and off, and with
+/// [onDeleted] it has a button to remove it. For a label that can't be pressed, use a [KeycapTag].
 ///
 /// ```dart
 /// KeycapChip(const Text('Pinned'), selected: pinnedOnly, onSelected: (on) => setState(() => pinnedOnly = on))
 /// ```
 class KeycapChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip with [label].
   const KeycapChip(
     this.label, {
     super.key,
@@ -868,25 +854,25 @@ class KeycapChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Whether it is latched.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Called with its new state when pressed; null: it does not latch.
+  /// Called with the new value when it is pressed; null for a chip that isn't switched on and off.
   final ValueChanged<bool>? onSelected;
 
-  /// Called by its remove key; no remove key when null.
+  /// Called when its remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// The remove key's name for a screen reader.
+  /// The name of the remove button for a screen reader; null uses a text in the user's language.
   final String? deleteLabel;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether it can be used.
@@ -895,12 +881,12 @@ class KeycapChip extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [KeycapThemeData.tagStyle].
+  /// The style; it overrides [KeycapThemeData.tagStyle].
   ///
   /// Also uses `iconSize`, `mouseCursor` and `motion`.
   final KeycapStyle? style;
 
-  /// A chip's height.
+  /// The height.
   static const double height = 36;
 
   @override
@@ -1064,17 +1050,14 @@ class KeycapChip extends StatelessWidget {
   }
 }
 
-/// A well a file is dropped in: cut deeper than a field, a glyph and the
-/// text saying what goes in it, and a key to choose one instead. While a
-/// file is dragged over it ([active]) its border lights in the focus band.
-/// It draws the well; the app picks or receives the file (a picker on
-/// [onPressed], a drop target round it).
+/// An area to drop a file on, with a button to choose one. It only shows the area: your app opens the file picker in
+/// [onPressed], puts a drop target round it and sets [active] while a file is over it.
 ///
 /// ```dart
 /// KeycapDropZone(label: const Text('Drop an image to attach it'), buttonLabel: const Text('Choose an image'), onPressed: pickImage)
 /// ```
 class KeycapDropZone extends StatelessWidget {
-  /// A drop zone.
+  /// An area with [label].
   const KeycapDropZone({
     super.key,
     required this.label,
@@ -1087,33 +1070,29 @@ class KeycapDropZone extends StatelessWidget {
     this.errorText,
   });
 
-  /// What is wrong, under the zone in the danger ink as a field writes it: the zone's well takes the danger edge and
-  /// a screen reader hears it as invalid, the words as its hint. Inside a [KeycapField], leave it null and give the
-  /// field the error.
+  /// The error text under it. In a [KeycapField], set the error there.
   final String? errorText;
 
-  /// Overrides, over [KeycapThemeData.dropZoneStyle], per state (a file
-  /// held over it is hovered): [RawStyle.backgroundColor] the well's background,
-  /// [RawStyle.sideColor] its border, [RawStyle.foregroundColor] the glyph's colour,
-  /// [RawStyle.textStyle] the text, [RawStyle.padding] the space inside.
+  /// The style; it overrides [KeycapThemeData.dropZoneStyle]. `backgroundColor` and `sideColor` are for the area, and
+  /// `foregroundColor` is for the icon.
   ///
-  /// Doesn't use `side`, `overlay`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`. Also uses `iconSize`.
+  /// Doesn't use `side`, `overlayColor`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`. Also uses
+  /// `iconSize`.
   final KeycapStyle? style;
 
-  /// What goes in it.
+  /// What the area takes, usually a [Text].
   final Widget label;
 
-  /// Opens a file picker; null turns it off.
+  /// Called by the button to choose a file; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key's text: what it chooses (Choose a file, Add a photo). Null
-  /// says Choose a file, in English: give the text in the app's language.
+  /// The label of the button; null says "Choose a file", or the text of your own `KeycapLocalizations`.
   final Widget? buttonLabel;
 
-  /// Smaller text under [label] (the kinds and size it takes).
+  /// A text below the [label], such as "PNG or JPG, up to 10 MB".
   final Widget? hint;
 
-  /// The glyph; an upload arrow when null.
+  /// The icon above the label; null shows one for an upload.
   final Widget? icon;
 
   /// Whether a file is being dragged over it.
@@ -1235,15 +1214,14 @@ class KeycapDropZone extends StatelessWidget {
   }
 }
 
-/// A colour picked by hand: a square of saturation and brightness in a
-/// well, a slot for the hue (and the alpha) under it, each with a small cap
-/// riding it. The arrows move each. Built on ui_core's `RawColorPicker`.
+/// A colour picker: an area for brightness and saturation, a slider for the hue and, with [showAlpha], one for the
+/// opacity. The arrow keys move the knobs too.
 ///
 /// ```dart
 /// KeycapColorPicker(controller: RawColorController(const Color(0xFF2F59CF)))
 /// ```
 class KeycapColorPicker extends StatelessWidget {
-  /// A colour picker over [controller].
+  /// A picker with [controller].
   const KeycapColorPicker({
     super.key,
     required this.controller,
@@ -1252,20 +1230,18 @@ class KeycapColorPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the channels' thumbs, over
-  /// [KeycapThemeData.colorPickerStyle], per state, as a key's: fill (its
-  /// top), foreground (its mark), edge, side, shape.
+  /// The style; it overrides [KeycapThemeData.colorPickerStyle]. It is for the knobs.
   ///
   /// Doesn't use `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
-  /// The colour.
+  /// Holds the colour. You create it and dispose it.
   final RawColorController controller;
 
-  /// Whether it has an alpha slot.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// The square's height.
+  /// The height of the area.
   final double areaHeight;
 
   @override

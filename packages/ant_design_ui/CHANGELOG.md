@@ -13,6 +13,9 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
 - An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
+- The space after an `AntButton` at the end of an `AntInput` is the same as above it, 4 px, for a finger and for a
+  mouse, right to left too. It was 12 to 20. On a phone, where the field is as high as the button needs, both are 12; an
+  icon's button had 16 after it.
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
 - On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
   with high contrast black, so that nobody saw it.

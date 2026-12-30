@@ -18,14 +18,14 @@ A date-time picker takes a day and a time as one answer.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `String? label`: The field's name: Call starts.
-- `String? supportingText`: The line under the field.
-- `String? errorText`: What is wrong, under the field in the error colour: the outline and the label take the error colour.
+- `String? supportingText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
-- `DateTime? currentDate`: As `ExpressiveDatePicker.currentDate`.
-- `bool Function(DateTime)? selectableDayPredicate`: As `ExpressiveDatePicker.selectableDayPredicate`.
-- `int? firstDayOfWeek`: As `ExpressiveDatePicker.firstDayOfWeek`.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `bool autofocus = false`: Whether it takes the focus as it first shows, on its first figure.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
+- `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Schedule a call
 

@@ -21,7 +21,7 @@ export 'brutal/app.dart';
 export 'brutal/arriving_text.dart';
 export 'brutal/block.dart';
 export 'brutal/board.dart';
-export 'brutal/button.dart';
+export 'brutal/button.dart' hide brutalHasFace;
 export 'brutal/charts.dart';
 export 'brutal/chat.dart';
 export 'brutal/choices.dart';

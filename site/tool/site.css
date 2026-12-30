@@ -331,6 +331,7 @@ body[data-page="dialog"] .large-type .viewport { min-height: 420px; }
 .filename { color: #626c59; overflow-wrap: anywhere; }
 pre { font: 13px/1.65 var(--mono); overflow-x: auto; padding: 12px 16px 17px; background: #f5f6f0; color: #263b35; scrollbar-width: thin; }
 code { font-family: var(--mono); }
+p code, li code, td + td code { overflow-wrap: anywhere; }
 .hljs-keyword, .hljs-literal { color: #803a69; }
 .hljs-string, .hljs-subst { color: #2b6845; }
 .hljs-title, .hljs-type, .hljs-built_in { color: #325e89; }

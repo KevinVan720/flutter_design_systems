@@ -4,18 +4,18 @@ part of 'graphics.dart';
 ///
 /// Morphing between arbitrary objects can be problematic because it can be
 /// difficult to determine how the points of a given shape map to the points of
-/// some other shape. [ExpressivePolygonMorph] simplifies the problem by only operating on
-/// [ExpressiveRoundedPolygon] objects, which are known to have similar, contiguous
-/// structures. For one thing, the shape of a polygon is contiguous from start
-/// to end (compared to an arbitrary [Path] object, which could have one or more
-/// `moveTo` operations in the shape). Also, all edges of a polygon shape are
-/// represented by [ExpressiveShapeCubic] objects, thus the start and end shapes use similar
-/// operations. Two Polygon shapes then only differ in the quantity and
-/// placement of their curves. The morph works by determining how to map the
-/// curves of the two shapes together (based on proximity and other
-/// information, such as distance to polygon vertices and concavity), and
-/// splitting curves when the shapes do not have the same number of curves or
-/// when the curve placement within the shapes is very different.
+/// some other shape. [ExpressivePolygonMorph] simplifies the problem by only
+/// operating on [ExpressiveRoundedPolygon] objects, which are known to have
+/// similar, contiguous structures. For one thing, the shape of a polygon is
+/// contiguous from start to end (compared to an arbitrary [Path] object, which
+/// could have one or more `moveTo` operations in the shape). Also, all edges of
+/// a polygon shape are represented by [ExpressiveShapeCubic] objects, thus the
+/// start and end shapes use similar operations. Two Polygon shapes then only
+/// differ in the quantity and placement of their curves. The morph works by
+/// determining how to map the curves of the two shapes together (based on
+/// proximity and other information, such as distance to polygon vertices and
+/// concavity), and splitting curves when the shapes do not have the same number
+/// of curves or when the curve placement within the shapes is very different.
 class ExpressivePolygonMorph {
   /// A morph from [start] to [end].
   ExpressivePolygonMorph(
@@ -41,20 +41,20 @@ class ExpressivePolygonMorph {
   List<(ExpressiveShapeCubic, ExpressiveShapeCubic)> get morphMatch =>
       _morphMatch;
 
-  /// [_match], called at [ExpressivePolygonMorph] construction time, creates the structure used
-  /// to animate between the start and end shapes. The technique is to match
-  /// geometry (curves) between the shapes when and where possible, and to
-  /// create new/placeholder curves when necessary (when one of the shapes has
-  /// more curves than the other). The result is a list of pairs of ShapeCubic
-  /// curves. Those curves are the matched pairs: the first of each pair holds
-  /// the geometry of the start shape, the second holds the geometry for the
-  /// end shape. Changing the progress of a Morph object simply interpolates
-  /// between all pairs of curves for the morph shape.
+  /// [_match], called at [ExpressivePolygonMorph] construction time, creates
+  /// the structure used to animate between the start and end shapes. The
+  /// technique is to match geometry (curves) between the shapes when and where
+  /// possible, and to create new/placeholder curves when necessary (when one of
+  /// the shapes has more curves than the other). The result is a list of pairs
+  /// of ShapeCubic curves. Those curves are the matched pairs: the first of
+  /// each pair holds the geometry of the start shape, the second holds the
+  /// geometry for the end shape. Changing the progress of a Morph object simply
+  /// interpolates between all pairs of curves for the morph shape.
   ///
-  /// Curves on both shapes are matched by running the [ExpressiveMeasurer] to determine
-  /// where the points are in each shape (proportionally, along the outline),
-  /// and then running [_featureMapper] which decides how to map (match) all of
-  /// the curves with each other.
+  /// Curves on both shapes are matched by running the [ExpressiveMeasurer] to
+  /// determine where the points are in each shape (proportionally, along the
+  /// outline), and then running [_featureMapper] which decides how to map
+  /// (match) all of the curves with each other.
   static List<(ExpressiveShapeCubic, ExpressiveShapeCubic)> _match(
     ExpressiveRoundedPolygon p1,
     ExpressiveRoundedPolygon p2,
@@ -208,9 +208,8 @@ class ExpressivePolygonMorph {
   }
 
   /// Returns a representation of the morph object at a given [progress] value
-  /// as a list of [ExpressiveShapeCubic]s. Note that this function causes a new list to be
-  /// created and populated, so there is some
-  /// overhead.
+  /// as a list of [ExpressiveShapeCubic]s. Note that this function causes a new
+  /// list to be created and populated, so there is some overhead.
   ///
   /// [progress] is a value from 0 to 1 that determines the morph's current
   /// shape, between the start and end shapes provided at construction time. A

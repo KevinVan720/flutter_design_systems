@@ -1222,7 +1222,7 @@ List<RawPageItem> _currentOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class PolariscopeStepProgress extends StatelessWidget {
-  /// Progress through [steps], at [currentStep] (from 0).
+  /// Progress through [steps], at step [current], counted from 0.
   const PolariscopeStepProgress({
     super.key,
     required this.steps,

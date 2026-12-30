@@ -12,19 +12,13 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([ClayCodeBlock.lines]). It lies in a tray pressed into the page, its name
-/// and a copy button over it.
+/// Code to read and copy, such as a command or a file, with a name and a button
+/// to copy it. [ClayCodeBlock.lines] shows a change, with a plus before added
+/// lines and a minus before removed ones.
 ///
-/// It is set in Sono, a monospaced typeface that Clay brings along: the web has
-/// none. [style] and the theme's slot set another.
-///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// The copy leaves out the line numbers, the signs and the removed lines. For
+/// colours in the code, set [RawCodeLine.span]. The font is Red Hat Mono, which
+/// comes with Claymorphism; [style] can set another.
 ///
 /// ```dart
 /// ClayCodeBlock('flutter pub add ui_core', label: 'Terminal')
@@ -45,7 +39,7 @@ class ClayCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], for a change to a file or for coloured code.
   const ClayCodeBlock.lines(
     this.lines, {
     super.key,
@@ -63,37 +57,34 @@ class ClayCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, such as its language or the name of its file.
   final String? label;
 
   /// Whether the lines are numbered.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines. Null is from left to right, as for code. For
+  /// other text, give the direction of its language.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button to copy the code.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called when the code has been copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null uses a text in the user's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label of the copy button just after copying; null uses a text in the
+  /// user's language.
   final String? copiedLabel;
 
-  /// This part's style, over [ClayThemeData.codeBlockStyle]: `backgroundColor`
-  /// the panel, `textStyle` the code.
-  ///
-  /// Reads only `backgroundColor` and `textStyle`.
+  /// The style; it overrides [ClayThemeData.codeBlockStyle]. Uses only
+  /// `backgroundColor`, for the box, and `textStyle`, for the code.
   final ClayStyle? style;
 
   @override

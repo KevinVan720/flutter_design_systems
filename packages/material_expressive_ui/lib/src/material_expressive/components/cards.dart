@@ -1,4 +1,4 @@
-/// Filled, elevated and outlined cards.
+/// Cards.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,24 +19,22 @@ import '../theme.dart';
 import '../parts/style_layers.dart';
 import '../internal/card_taps.dart';
 
-/// A card's three styles (Compose's `ElevatedCard`, `Card`, `OutlinedCard`).
+/// The kinds of cards.
 enum ExpressiveCardVariant {
-  /// `surfaceContainerLow`, casting a level-1 shadow: separation from a busy
-  /// or patterned background.
+  /// With a shadow, for a busy background.
   elevated,
 
-  /// `surfaceContainerHighest`, flat: the default card (Compose's `Card`).
+  /// With a background: the usual card.
   filled,
 
-  /// `surface` with a 1dp `outlineVariant` stroke: the quietest card.
+  /// With a border.
   outlined,
 }
 
-/// A card's colours (Compose's `CardColors`, plus the outlined card's
-/// stroke from `CardDefaults.outlinedCardBorder`).
+/// The colours of a card.
 @immutable
 class ExpressiveCardColors with Diagnosticable {
-  /// A card's colours for its container, content and outline, enabled and disabled.
+  /// The colours of a card, enabled and disabled.
   const ExpressiveCardColors({
     required this.container,
     required this.content,
@@ -46,8 +44,7 @@ class ExpressiveCardColors with Diagnosticable {
     this.disabledOutline,
   });
 
-  /// The variant's colours in [colors] (`CardDefaults.*CardColors()` and
-  /// `CardDefaults.outlinedCardBorder`).
+  /// The colours of a [variant] in the theme's [colors].
   factory ExpressiveCardColors.of(
     ExpressiveCardVariant variant,
     ExpressiveColorScheme colors,
@@ -114,26 +111,25 @@ class ExpressiveCardColors with Diagnosticable {
     }
   }
 
-  /// The container colour.
+  /// The background.
   final Color container;
 
-  /// The content colour: text and icons inherit it.
+  /// The colour of the text and icons.
   final Color content;
 
-  /// The container colour of a disabled clickable card.
+  /// The background of a disabled card.
   final Color disabledContainer;
 
-  /// The content colour of a disabled clickable card.
+  /// The colour of the text and icons on a disabled card.
   final Color disabledContent;
 
-  /// The outline stroke's colour (outlined only).
+  /// The border of an outlined card.
   final Color? outline;
 
-  /// The outline stroke's colour when disabled (outlined only).
+  /// The border of a disabled outlined card.
   final Color? disabledOutline;
 
-  /// A copy with the given colours in place of these (Compose's
-  /// `CardColors.copy`).
+  /// A copy with some of the colours replaced.
   ExpressiveCardColors copyWith({
     Color? container,
     Color? content,
@@ -185,10 +181,7 @@ class ExpressiveCardColors with Diagnosticable {
   }
 }
 
-/// A variant's shadow elevation by interaction (Compose's
-/// `CardDefaults.cardElevation`, `elevatedCardElevation`,
-/// `outlinedCardElevation`: the outlined card keeps its rest level while
-/// pressed, focused and hovered).
+/// The shadow of a card in each state.
 ExpressiveStateElevation expressiveCardElevation(
   ExpressiveCardVariant variant,
 ) => switch (variant) {
@@ -218,25 +211,16 @@ ExpressiveStateElevation expressiveCardElevation(
   ),
 };
 
-/// A card: related content and actions about one subject, on a contained
-/// surface in one of three styles ([variant]; filled by default, as
-/// Compose's `Card`). A card adds no padding of its own (Compose's card is
-/// a bare `Column`): pass [padding], or lay the content out yourself —
-/// media edge to edge, then text inset by the spacing scale's 16dp.
+/// A card for one object. With [onPressed] the whole card can be pressed.
 ///
-/// With [onPressed] (or [onLongPress]) the whole card is one button: state
-/// layers, the ripple, focus and its elevation by interaction; without
-/// them it is a plain surface. Keep actions inside a clickable card to a
-/// minimum: it is already one tap target.
-///
-/// Never wrap one list row, one list section or one field in a card, and
-/// never nest cards more than two deep.
+/// It has no padding of its own: set [padding], or let a picture go to its
+/// edges.
 ///
 /// ```dart
 /// ExpressiveCard.elevated(onPressed: open, padding: EdgeInsets.all(ExpressiveSpacing.s16), child: Text('Ridge trail'))
 /// ```
 class ExpressiveCard extends StatelessWidget {
-  /// A card around [child] in the given [variant].
+  /// A card with [child].
   const ExpressiveCard({
     required this.child,
     this.style,
@@ -250,7 +234,7 @@ class ExpressiveCard extends StatelessWidget {
     super.key,
   });
 
-  /// Compose's `ElevatedCard`.
+  /// A card with a shadow.
   const ExpressiveCard.elevated({
     required this.child,
     this.style,
@@ -263,7 +247,7 @@ class ExpressiveCard extends StatelessWidget {
     super.key,
   }) : variant = ExpressiveCardVariant.elevated;
 
-  /// Compose's `Card`.
+  /// A card with a background.
   const ExpressiveCard.filled({
     required this.child,
     this.style,
@@ -276,7 +260,7 @@ class ExpressiveCard extends StatelessWidget {
     super.key,
   }) : variant = ExpressiveCardVariant.filled;
 
-  /// Compose's `OutlinedCard`.
+  /// A card with a border.
   const ExpressiveCard.outlined({
     required this.child,
     this.style,
@@ -289,41 +273,39 @@ class ExpressiveCard extends StatelessWidget {
     super.key,
   }) : variant = ExpressiveCardVariant.outlined;
 
-  /// Stateful visual overrides before the card theme and global knobs.
+  /// Its style, over [ExpressiveThemeData.cardTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The card's content.
+  /// The content.
   final Widget child;
 
-  /// The card's style.
+  /// The kind.
   final ExpressiveCardVariant variant;
 
-  /// What a tap on the card does; the card is not clickable when this and
-  /// [onLongPress] are null.
+  /// Called when pressed; null for a card that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// What a long press on the card does.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether it takes input: false when onPressed is null, as in Flutter.
+  /// Whether it can be pressed.
   bool get enabled => clickable;
 
-  /// Padding around [child]; none when null (Compose's card).
+  /// The space around [child].
   final EdgeInsetsGeometry? padding;
 
-  /// What a screen reader says for the card, over its content's own text.
+  /// The name for a screen reader, in place of the text in the card.
   final String? semanticLabel;
 
-  /// Whether the card is being dragged (a reorderable grid): the dragged
-  /// elevation and state layer.
+  /// Whether it is being dragged.
   final bool dragged;
 
-  /// A clickable card's focus node; one is made when null.
+  /// The focus node of a card that can be pressed; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the card is clickable.
+  /// Whether it can be pressed.
   bool get clickable => onPressed != null || onLongPress != null;
 
   @override
@@ -462,7 +444,7 @@ class ExpressiveCard extends StatelessWidget {
   }
 }
 
-/// How many cards enclose a subtree.
+/// The content of a card with the text style and the padding.
 class _StyledCardContent extends StatelessWidget {
   const _StyledCardContent({
     required this.fallback,

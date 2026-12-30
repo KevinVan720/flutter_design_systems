@@ -77,6 +77,7 @@ void main() {
   );
   // A number stands between two round buttons, which are higher than a field.
   testFieldHeight(
+    faces: const {FrostedFocusRing},
     loadFonts: () => loadFontManifest(package: 'frosted_ui'),
     app: (child) => FrostedApp(home: child),
     fields: {
@@ -86,6 +87,11 @@ void main() {
         labelText: 'L',
         controller: _words('Hall'),
         trailing: _sign,
+      ),
+      'text field with a button of words': () => FrostedTextField(
+        labelText: 'L',
+        controller: _words('Hall'),
+        trailing: FrostedButton(onPressed: () {}, child: const Text('Go')),
       ),
       'text field with a button': () => FrostedTextField(
         labelText: 'L',

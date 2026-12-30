@@ -1,11 +1,12 @@
 part of 'graphics.dart';
 
-/// While a polygon's shape can be drawn solely using a list of [ExpressiveShapeCubic] objects
-/// representing its raw curves and lines, features add an extra layer of
-/// context to groups of cubics. Features group cubics into (straight) edges,
-/// convex corners, or concave corners. For example, rounding a rectangle adds
-/// many cubics around its edges, but the rectangle's overall number of corners
-/// remains the same. [ExpressivePolygonMorph] therefore uses this grouping for several reasons:
+/// While a polygon's shape can be drawn solely using a list of
+/// [ExpressiveShapeCubic] objects representing its raw curves and lines,
+/// features add an extra layer of context to groups of cubics. Features group
+/// cubics into (straight) edges, convex corners, or concave corners. For
+/// example, rounding a rectangle adds many cubics around its edges, but the
+/// rectangle's overall number of corners remains the same.
+/// [ExpressivePolygonMorph] therefore uses this grouping for several reasons:
 ///   - Noise Reduction: Grouping cubics reduces the amount of noise introduced
 ///     by individual cubics (as seen in the rounded rectangle example).
 ///   - Mapping Base: The grouping serves as the base set for [ExpressivePolygonMorph]'s mapping
@@ -20,8 +21,9 @@ abstract class ExpressiveFeature {
   /// A feature made of [cubics].
   const ExpressiveFeature(List<ExpressiveShapeCubic> cubics) : _cubics = cubics;
 
-  /// Group a list of [ExpressiveShapeCubic] objects to a feature that should be ignored in
-  /// the default [ExpressivePolygonMorph] mapping. The feature can have any indentation.
+  /// Group a list of [ExpressiveShapeCubic] objects to a feature that should be
+  /// ignored in the default [ExpressivePolygonMorph] mapping. The feature can
+  /// have any indentation.
   ///
   /// Sometimes, it's helpful to ignore certain features when morphing shapes.
   /// This is because only the features you mark as important will be smoothly
@@ -31,37 +33,37 @@ abstract class ExpressiveFeature {
   /// matching.
   ///
   /// For example, given a 12-pointed star, marking all concave corners as
-  /// ignorable will create a [ExpressivePolygonMorph] that only considers the outer corners of
-  /// the star. As a result, depending on the morphed to shape, the animation
-  /// may have fewer intersections and rotations. Another example for the other
-  /// way around is a [ExpressivePolygonMorph] between a pointed up triangle to a square.
-  /// Marking the square's top edge as a convex corner matches it to the
-  /// triangle's upper corner. Instead of moving triangle's upper corner to one
-  /// of rectangle's corners, the animation now splits the triangle to match
-  /// squares' outer corners.
+  /// ignorable will create a [ExpressivePolygonMorph] that only considers the
+  /// outer corners of the star. As a result, depending on the morphed to shape,
+  /// the animation may have fewer intersections and rotations. Another example
+  /// for the other way around is a [ExpressivePolygonMorph] between a pointed
+  /// up triangle to a square. Marking the square's top edge as a convex corner
+  /// matches it to the triangle's upper corner. Instead of moving triangle's
+  /// upper corner to one of rectangle's corners, the animation now splits the
+  /// triangle to match squares' outer corners.
   ///
   /// Throws [ArgumentError] for lists of empty cubics or non-continuous cubics.
   factory ExpressiveFeature.buildIgnorableFeature(
     List<ExpressiveShapeCubic> cubics,
   ) => _validated(ExpressiveEdgeFeature(cubics));
 
-  /// Group a [ExpressiveShapeCubic] object to an edge (neither inward or outward
-  /// identification in a shape).
+  /// Group a [ExpressiveShapeCubic] object to an edge (neither inward or
+  /// outward identification in a shape).
   ///
   /// Throws [ArgumentError] for lists of empty cubics or non-continuous cubics.
   factory ExpressiveFeature.buildEdge(ExpressiveShapeCubic cubic) =>
       ExpressiveEdgeFeature([cubic]);
 
-  /// Group a list of [ExpressiveShapeCubic] objects to a convex corner (outward indentation
-  /// in a shape).
+  /// Group a list of [ExpressiveShapeCubic] objects to a convex corner (outward
+  /// indentation in a shape).
   ///
   /// Throws [ArgumentError] for lists of empty cubics or non-continuous cubics
   factory ExpressiveFeature.buildConvexCorner(
     List<ExpressiveShapeCubic> cubics,
   ) => _validated(ExpressiveCornerFeature(cubics));
 
-  /// Group a list of [ExpressiveShapeCubic] objects to a concave corner (inward indentation
-  /// in a shape).
+  /// Group a list of [ExpressiveShapeCubic] objects to a concave corner (inward
+  /// indentation in a shape).
   ///
   /// Throws [ArgumentError] for lists of empty cubics or non-continuous cubics
   factory ExpressiveFeature.buildConcaveCorner(
@@ -118,12 +120,12 @@ abstract class ExpressiveFeature {
   /// Whether this Feature is a concave corner (inward indentation in a shape).
   bool get isConcaveCorner;
 
-  /// Transforms the points in this [ExpressiveFeature] with the given [ExpressivePointTransformer]
-  /// and returns a new [ExpressiveFeature].
+  /// Transforms the points in this [ExpressiveFeature] with the given
+  /// [ExpressivePointTransformer] and returns a new [ExpressiveFeature].
   ExpressiveFeature transformed(ExpressivePointTransformer f);
 
-  /// Returns a new [ExpressiveFeature] with the points that define the shape of this
-  /// [ExpressiveFeature] in reversed order.
+  /// Returns a new [ExpressiveFeature] with the points that define the shape of
+  /// this [ExpressiveFeature] in reversed order.
   ExpressiveFeature reversed();
 }
 

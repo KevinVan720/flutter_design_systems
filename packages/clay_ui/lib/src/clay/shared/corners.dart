@@ -1,5 +1,5 @@
-/// A radius between Clay's corner steps, the radius a part draws, and the
-/// corner of the slab a row stands on.
+/// The corners, the sizes and the depth of a component, from its style and the
+/// theme.
 library;
 
 import 'dart:math' as math;
@@ -13,38 +13,28 @@ import '../surface.dart';
 import '../theme.dart';
 import 'plain_corners.dart';
 
-/// Scales a corner that sits between Clay's steps with the theme's control
-/// step. [radius] is the corner at Clay's own control step (16); the result
-/// keeps its proportion as an app's theme makes the steps rounder or
-/// squarer: a link's focus well, a key cap, a table's rows and cells.
+/// A corner radius between two steps of the theme. [radius] is for the default
+/// theme; with rounder or squarer corners it changes as much as those of a
+/// button do.
 double clayCornerBetween(ClayThemeData theme, double radius) =>
     radius * theme.shapeScheme.corners.medium / 16;
 
-/// The corner of a part that is round by its height, [half] of that: as far
-/// as the theme's scale lets a round end reach
-/// ([RawCornerScale.fullMaxRadius]).
+/// The corner radius for round ends, on a component that is twice [half] high.
+/// A theme can limit it with [RawCornerScale.fullMaxRadius].
 double clayRoundEnd(ClayThemeData theme, double half) =>
     math.min(half, theme.shapeScheme.corners.fullMaxRadius ?? half);
 
-/// A corner that is no step of the scale, a dock's or a drum's row's: [radius],
-/// and in a theme that holds round ends as much smaller as it makes those of a
-/// control.
+/// A corner radius that isn't a step of the theme: [radius], or less in a theme
+/// that limits round ends.
 double clayHeldCorner(ClayThemeData theme, double radius) =>
     radius *
     clayRoundEnd(theme, theme.controlHeight / 2) /
     (theme.controlHeight / 2);
 
-/// The corner radius a part draws whose own corners are the step [base] (or
-/// [own], a radius between the steps): a style's `shape` as given, as
-/// Material's `ButtonStyle.shape` is; else a style's `borderRadius` when
-/// it is one radius all round; else a style's `corners` when they
-/// are one step on every corner (a surface takes one radius, so corners that
-/// differ leave the part its own); else its own. A step is the theme's, so
-/// it follows a rounder or a squarer scheme and its lerps.
-///
-/// A full corner reaches at most the scale's [RawCornerScale.fullMaxRadius],
-/// the part's own too, but for one that is [alwaysRound]: a switch, a radio
-/// button, a person's picture.
+/// The corner radius of a component whose usual corners are the step [base], or
+/// [own]. The `shape`, the `borderRadius` and the `corners` of its style come
+/// first, in this order, if all four corners are the same. [alwaysRound] is for
+/// what stays round in every theme, such as a switch.
 double clayCornerRadius(
   ClayThemeData theme,
   RawStyleOf layered,
@@ -77,12 +67,9 @@ double clayCornerRadius(
   return step == RawCorner.full ? most : scale.radius(step);
 }
 
-/// The outline a part draws whose own corners are the step [base] (or
-/// [own]), when one radius can't draw it: a style's `shape` that is not a
-/// stadium or one continuous corner (a circular corner, a bevel, corners
-/// that differ) as given; a style's `borderRadius` or `corners` that
-/// differ corner to corner as a continuous corner of each radius or step. Null: Clay's own corner of
-/// [clayCornerRadius].
+/// The outline of a component whose style has a shape that one corner radius
+/// can't describe, such as corners that differ. Null if [clayCornerRadius] is
+/// enough.
 OutlinedBorder? clayCornerShape(
   ClayThemeData theme,
   RawStyleOf layered,
@@ -121,8 +108,7 @@ OutlinedBorder? clayCornerShape(
   );
 }
 
-/// The one radius [radius] gives every corner, round both ways; null when
-/// its corners differ.
+/// The one radius of all corners of [radius], or null if they differ.
 double? clayOneRadius(BorderRadiusGeometry radius) {
   final r = radius.resolve(TextDirection.ltr);
   final one =
@@ -133,9 +119,8 @@ double? clayOneRadius(BorderRadiusGeometry radius) {
   return one ? r.topLeft.x : null;
 }
 
-/// Whether Clay's own corner draws [shape]: a stadium, or a rounded
-/// superellipse with one round corner all four ways (Clay's own outline).
-/// Any other outline is drawn as given.
+/// Whether [shape] has Claymorphism's usual corners, so that a radius is enough
+/// to draw it.
 bool clayOwnCorner(OutlinedBorder shape) => switch (shape) {
   StadiumBorder() => true,
   RoundedSuperellipseBorder(:final borderRadius) => () {
@@ -148,8 +133,8 @@ bool clayOwnCorner(OutlinedBorder shape) => switch (shape) {
   _ => false,
 };
 
-/// The line round a part: its style's `side`, else its style's shape's
-/// own side when it has one; null leaves the theme's ([ClayThemeData.edge]).
+/// The outline from a component's style; null uses that of the theme,
+/// [ClayThemeData.edge].
 BorderSide? claySideOf(RawStyleOf layered) {
   final side = layered.side;
   if (side != null) return side;
@@ -157,7 +142,8 @@ BorderSide? claySideOf(RawStyleOf layered) {
   return own == null || own.style == BorderStyle.none ? null : own;
 }
 
-/// The outline an app supplied for an error or disabled state.
+/// The outline that a style sets for an error or for a disabled component; null
+/// if it sets none.
 BorderSide? claySignalSide(
   RawStyleOf style,
   ClayThemeData theme, {
@@ -193,7 +179,8 @@ BorderSide? claySignalSide(
   return stroke.copyWith(color: faint);
 }
 
-/// The signal on a nested key follows the key's own outline.
+/// [decoration] with the outline from [claySignalSide], for a button inside a
+/// component.
 ClaySurfaceDecoration claySignalDecoration(
   ClaySurfaceDecoration decoration,
   ClayThemeData theme,
@@ -204,11 +191,8 @@ ClaySurfaceDecoration claySignalDecoration(
   return side == null ? decoration : decoration.copyWith(side: side);
 }
 
-/// [decoration] with the corners, the outline, the line, the depth and the
-/// shadows a part's style gives it ([clayCornerRadius] from the surface's own
-/// radius, or [own], [clayCornerShape], [claySideOf], [clayAtDepth], and
-/// its `shadows` in place of the clay's own). A full corner is held to the
-/// theme's scale, unless [alwaysRound] ([clayCornerRadius]).
+/// [decoration] with the corners, the outline, the depth and the shadows of a
+/// style.
 ClaySurfaceDecoration clayStyledDecoration(
   ClaySurfaceDecoration decoration,
   ClayThemeData theme,
@@ -254,10 +238,8 @@ ClaySurfaceDecoration clayStyledDecoration(
   return depth == null ? styled : clayAtDepth(styled, depth);
 }
 
-/// [decoration] standing [depth] times as far from the background as Clay draws it,
-/// its light, shade and shadow as much stronger or fainter: 0 lies flat on
-/// the background with none, 1 is as drawn, 2 stands twice as high; below 0 it
-/// is pressed into the background, a well.
+/// [decoration] at another depth: 0 is flat, 1 is the default, 2 is twice as
+/// high, and below 0 it is recessed.
 ///
 /// ```dart
 /// clayAtDepth(ClaySurfaceDecoration.raised(ClayTheme.of(context).colors), 0.5)
@@ -275,8 +257,7 @@ ClaySurfaceDecoration clayAtDepth(
   );
 }
 
-/// The cursor a part's style layers ask for, state by state: null when no
-/// layer sets one, so the part keeps its own (a hand over what presses).
+/// The mouse cursor from the styles in [layers]; null if none of them sets one.
 MouseCursor? clayCursor(List<RawStyle?> layers) {
   if (layers.every((s) => s?.mouseCursor == null)) return null;
   return WidgetStateMouseCursor.resolveWith(
@@ -288,11 +269,9 @@ MouseCursor? clayCursor(List<RawStyle?> layers) {
   );
 }
 
-/// A part's box from its style: at least [minimum] (the part's own minimum,
-/// or the style's `minimumSize`), at most the style's `maximumSize`, and
-/// its `fixedSize` on each axis that size gives, held within the style's own
-/// `minimumSize` and `maximumSize` (the part's minimum gives way to it, so a
-/// key may draw under a finger's size while its target stays 40).
+/// The size limits of a component from its style. [minimum] is its usual
+/// smallest size; a `minimumSize` replaces it, and a `fixedSize` can be
+/// smaller.
 BoxConstraints clayBox(RawStyleOf layered, Size minimum) {
   final most = layered.maximumSize ?? Size.infinite;
   var box = BoxConstraints(
@@ -320,18 +299,14 @@ BoxConstraints clayBox(RawStyleOf layered, Size minimum) {
   return box;
 }
 
-/// Whether [layered] gives a part an outline of its own (`shape`,
-/// `borderRadius` or `corners`): where Clay's own nested wells keep a
-/// corner of the scale, under such an outline they keep to the frame's
-/// (family rule 8).
+/// Whether the style gives a component corners or a shape of its own.
 bool clayOutlines(RawStyleOf layered) =>
     layered.shape != null ||
     layered.borderRadius != null ||
     layered.corners != null;
 
-/// [decoration] nested [inset] inside [outer] (family rule 8): its corners are
-/// the outer's less the inset, never below 0, and an outline a style gives
-/// [outer] is cut in by as much. An outline [decoration] has of its own stays.
+/// [decoration] inside [outer], with a space of [inset] between them. Its
+/// corners are smaller by that space, so that they fit those of [outer].
 ClaySurfaceDecoration clayNestedIn(
   ClaySurfaceDecoration decoration,
   ClaySurfaceDecoration outer,
@@ -352,8 +327,7 @@ ClaySurfaceDecoration clayNestedIn(
   );
 }
 
-/// [decoration] at the depth and with the shadows a part's style gives it, its
-/// outline left as it is: a fill nested in a styled group (family rule 8).
+/// [decoration] with the depth and the shadows of a style, but not its corners.
 ClaySurfaceDecoration clayReliefOf(
   ClaySurfaceDecoration decoration,
   RawStyleOf layered,
@@ -366,11 +340,9 @@ ClaySurfaceDecoration clayReliefOf(
   return depth == null ? shadowed : clayAtDepth(shadowed, depth);
 }
 
-/// How far the plate of a row [height] tall stands in from a slab with corners
-/// of [radius]: [ClaySpacing.tight], and more in a rounder slab. A plate is
-/// round by half its own height at most, so it would reach out of rounder
-/// corners. The lowest row a slab can have gives the [height], a taller one's
-/// plate too, so that all plates on a slab share their edges.
+/// The space between the edge of a card with corners of [radius] and the
+/// surface of a selected or pressed row that is [height] high. It is larger
+/// with rounder corners.
 double clayPlateInset(double radius, double height) => math.min(
   ClaySpacing.medium,
   math.max(
@@ -379,9 +351,9 @@ double clayPlateInset(double radius, double height) => math.min(
   ),
 );
 
-/// The corner of a panel whose rows are [height] tall and stand [inset] inside
-/// it: [radius], and no more than the end of a lit row can follow
-/// ([clayPlateInset]).
+/// The corner radius of a panel, such as a menu, whose rows are [height] high
+/// and [inset] from its edge: [radius], or less if the rows couldn't fit such
+/// corners.
 double clayPanelRadius(
   double radius, {
   required double height,
@@ -396,9 +368,8 @@ double clayPanelRadius(
 // What stays between a corner and the plate in it, where they are nearest.
 const double _cornerRoom = 2;
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The [height] of a control in the user's text size. It grows as much as a
+/// field does, so that both stay as high as each other in a row.
 double clayGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,
@@ -406,9 +377,8 @@ double clayGrownHeight(BuildContext context, double height) =>
       ClayTheme.of(context).textTheme.body,
     );
 
-/// [child] in its tap target: the base for what reaches it (40 for a
-/// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
-/// that is larger. A style never takes it under the base.
+/// Gives [child] an area to press that is large enough for a finger or a mouse,
+/// or as large as the `tapTargetSize` of its style if that is larger.
 Widget clayTapTarget(
   BuildContext context,
   RawStyleOf? layered, {
@@ -430,12 +400,9 @@ Widget clayTapTarget(
   );
 }
 
-/// The sizes a part's style layers give it, as Material's buttons read
-/// `minimumSize`, `maximumSize` and `fixedSize`.
+/// The sizes in a component's style, used as in Material's buttons.
 extension ClayStyleSizes on RawStyleOf {
-  /// A part's [base] size as these layers set it, as Material's buttons do:
-  /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within
-  /// `minimumSize` and `maximumSize`. [base] itself when none is set.
+  /// The size of a component that is [base] by default.
   Size sizeOf(Size base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -454,9 +421,7 @@ extension ClayStyleSizes on RawStyleOf {
     );
   }
 
-  /// A square part's [base] side as these layers set it: the shorter finite
-  /// side of `fixedSize` (`Size.fromHeight(28)` gives 28), held within the
-  /// longer side of `minimumSize` and the shorter of `maximumSize`.
+  /// The width and height of a square component that is [base] by default.
   double squareOf(double base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -473,11 +438,7 @@ extension ClayStyleSizes on RawStyleOf {
     return (asked.isFinite ? asked : base).clamp(lo, hi);
   }
 
-  /// A part's [base] constraints as these layers set them, as Material's
-  /// buttons do: `minimumSize` and `maximumSize` replace the least and
-  /// the most, and `fixedSize` fixes each side it gives as finite, held
-  /// within the style's own `minimumSize` and `maximumSize` (the part's
-  /// own least gives way to it). [base] itself when none is set.
+  /// The size limits of a component that has [base] by default.
   BoxConstraints boxOf(BoxConstraints base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -507,28 +468,25 @@ extension ClayStyleSizes on RawStyleOf {
     return box;
   }
 
-  /// The constraints these layers' sizes give a part that has no size of
-  /// its own (a badge, a plate round its content); null when none is set.
+  /// The size limits for a component without a default size, such as a badge;
+  /// null if the style sets none.
   BoxConstraints? get sizeConstraints =>
       minimumSize == null && maximumSize == null && fixedSize == null
       ? null
       : boxOf(const BoxConstraints());
 
-  /// [child] held to these layers' sizes ([sizeConstraints]); [child]
-  /// itself when none is set.
+  /// [child] within [sizeConstraints].
   Widget constrain(Widget child) => switch (sizeConstraints) {
     null => child,
     final box => ConstrainedBox(constraints: box, child: child),
   };
 }
 
-/// The slab a row stands on (a [ClayGroup]'s) and its corner, so what a row
-/// draws inside it (its plate, an open swipe row's actions) keeps concentric
-/// with it whatever corners the group's style gives it.
+/// Tells the components on a card, such as the rows in a [ClayGroup], which
+/// corners the card has, so that theirs fit. Put one round the content of a
+/// card of your own.
 ///
-/// Read it with [maybeOf]: null off a slab. An app's own container publishes
-/// itself with one round its content, so the rows inside keep to its corners
-/// as they do on a [ClayGroup]'s slab:
+/// A component can keep its own corners; see [ClayMerge].
 ///
 /// ```dart
 /// ClaySlabCorner(
@@ -536,12 +494,9 @@ extension ClayStyleSizes on RawStyleOf {
 ///   child: Column(children: [ClayListTile(title: Text('Wi-Fi'), onTap: () {})]),
 /// )
 /// ```
-///
-/// A part chooses whether to keep to it ([ClayMerge], [ClayMergeScope],
-/// [ClayThemeData.merges]).
 class ClaySlabCorner extends InheritedWidget {
-  /// Gives [child] the slab's corner [radius], and its [shape] when a style
-  /// gives the slab one.
+  /// Gives the components in [child] the [radius] and the [shape] of their
+  /// card.
   const ClaySlabCorner({
     super.key,
     required this.radius,
@@ -549,14 +504,13 @@ class ClaySlabCorner extends InheritedWidget {
     required super.child,
   });
 
-  /// The slab's corner radius.
+  /// The corner radius of the card.
   final double radius;
 
-  /// The slab's outline, when a style gives it one; null: Clay's own corner
-  /// of [radius].
+  /// The shape of the card, if it has one of its own; null uses the [radius].
   final OutlinedBorder? shape;
 
-  /// The slab round [context], or null off a slab.
+  /// The card round [context], or null.
   ///
   /// ```dart
   /// final corner = ClaySlabCorner.maybeOf(context)?.radius;
@@ -564,12 +518,12 @@ class ClaySlabCorner extends InheritedWidget {
   static ClaySlabCorner? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ClaySlabCorner>();
 
-  /// The corner of the slab round [context], or null off a slab.
+  /// The corner radius of the card round [context], or null.
   static double? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ClaySlabCorner>()?.radius;
 
-  /// The outline of the slab round [context], or null off a slab or when it
-  /// is Clay's own.
+  /// The shape of the card round [context]; null without a card, and for a card
+  /// without a shape of its own.
   static OutlinedBorder? shapeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ClaySlabCorner>()?.shape;
 
@@ -588,8 +542,8 @@ class ClaySlabCorner extends InheritedWidget {
   }
 }
 
-/// The slab round [context] that a part of [kind] keeps to ([ClaySlabCorner]):
-/// null off a slab, or when the part stands separate from it ([ClayMerge]).
+/// The card that a component of the type [kind] fits its corners to; null
+/// without a card, or if the component keeps its own corners.
 ClaySlabCorner? claySlabFor(BuildContext context, Type kind) =>
     ClayMerge.resolve(context, kind: kind) == ClayMerge.separate
     ? null

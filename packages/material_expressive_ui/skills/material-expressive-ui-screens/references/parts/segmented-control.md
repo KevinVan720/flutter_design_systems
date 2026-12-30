@@ -17,18 +17,18 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<ExpressiveButtonSegment<T>> segments`: Available reporting periods in reading order.
 - `required T? value`: Period currently selected.
 - `required ValueChanged<T>? onChanged`: Receives the chosen period.
-- `ExpressiveToggleButtonKind kind = ExpressiveToggleButtonKind.filled`: The segments' toggle-button kind.
-- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size (`ConnectedButtonGroup*Tokens`).
-- `bool? expand`: Share its column's width equally between the segments at every window width (Compose's samples weight each segment 1), a form's choice as wide as the fields over it; false: each segment takes its own width.
+- `ExpressiveToggleButtonKind kind = ExpressiveToggleButtonKind.filled`: The kind of its buttons.
+- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size.
+- `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 
 ## Its pieces
 
 `ExpressiveButtonSegment<T>(value, label, …)`
 
-- `T value`: What choosing the segment selects.
-- `Widget label`: The segment's label.
-- `Widget? icon`: A leading icon, drawn filled while selected.
-- `bool enabled = true`: Whether it can be chosen.
+- `T value`: The value it stands for.
+- `Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
 
 `ExpressiveButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`
 

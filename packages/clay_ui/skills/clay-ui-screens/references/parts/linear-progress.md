@@ -17,7 +17,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `required double value`: How full it is, 0 to 1.
 - `String? semanticLabel`: What a screen reader calls it.
 - `double height = 12`: Its thickness.
-- `Color? color`: The fill's colour (a habit's pastel); the accent by default.
+- `Color? color`: The colour of the bar; null uses the accent colour.
 
 Used with it: [`ClayButton`](button.md).
 

@@ -42,6 +42,12 @@
   under it. It was 1 px from it.
 - An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` makes them equally high. It was an error in
   Flutter.
+- The space after a `FrostedIconButton` or a `FrostedButton` at the end of a `FrostedTextField` or a `FrostedInputGroup`
+  is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was 14 to 16.
+- A `FrostedButton` in a field leaves the field's edge free, 4 px over and under it. It filled the field from edge to
+  edge.
+- With a style for text fields that has a `minimumSize`, a `FrostedInputGroup` is as high as a `FrostedTextField`; with
+  one that has a `side`, so is a `FrostedTextField` that grows with its lines. They were 4 and 2 px higher.
 - In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
   stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, and the glow of the
   lights behind a page, of a heatmap's chosen day and of a meter's bar are drawn without a blur now (`paintBoxShadow` of

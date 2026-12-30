@@ -24,10 +24,10 @@ Tabs switch between the sections of one page.
 
 `KeycapSegment<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required Widget label`: Its legend: a `Text`, or any widget laid out as given.
-- `Widget? icon`: A glyph before the legend.
-- `String? semanticLabel`: What a screen reader says, when `label` is not enough.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label, usually a `Text`.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Switch sections
 

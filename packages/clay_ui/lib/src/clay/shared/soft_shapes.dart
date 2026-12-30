@@ -1,6 +1,4 @@
-/// Clay's outlines as borders, for the shadows ui_core draws without a blur
-/// ([paintSoftShadow] and its neighbours): a browser's engine blurs every one of
-/// them in passes of its own, again in every frame. Not exported.
+/// Claymorphism's shapes as borders, for [paintSoftShadow], which draws a shadow without a blur. Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +7,7 @@ import 'package:ui_core/ui_core.dart' show paintSoftShadow;
 import 'plain_corners.dart';
 import 'sprites.dart';
 
-/// An outline and nothing else: a border whose shadow is wanted, not its line.
+/// A border that is only an outline, for its shadow.
 abstract class ClaySoftShape extends ShapeBorder {
   /// An outline.
   const ClaySoftShape();
@@ -28,21 +26,20 @@ abstract class ClaySoftShape extends ShapeBorder {
   ShapeBorder scale(double t) => this;
 }
 
-/// The outline of a part with corners of [radius] ([clayAddShape]), or [given]'s,
-/// [inset] inside its box.
+/// The outline of a component with corners of [radius], or [given], moved in by [inset].
 @immutable
 class ClayPartShape extends ClaySoftShape {
-  /// A part's outline.
+  /// The outline of a component.
   ClayPartShape(this.radius, {this.given, this.inset = 0})
     : _plain = clayPlainCorners;
 
-  /// Its corners' radius.
+  /// The corner radius.
   final double radius;
 
-  /// An outline of the app's own in its place.
+  /// An outline in place of the corners.
   final ShapeBorder? given;
 
-  /// How far inside the box it lies; outside, below 0.
+  /// How far it is inside the box, or with a value below 0 outside it.
   final double inset;
 
   @override
@@ -71,17 +68,16 @@ class ClayPartShape extends ClaySoftShape {
   int get hashCode => Object.hash(radius, given, inset, _plain);
 }
 
-/// What of [part] is not under it once it has moved [by], and the other way round:
-/// the band along its edge that a glaze lights.
+/// The narrow band along the edge of [part] that a shiny surface has.
 @immutable
 class ClayBandShape extends ClaySoftShape {
-  /// The band [by] wide of [part].
+  /// The band of [part], as wide as [by].
   const ClayBandShape(this.part, this.by);
 
-  /// The part.
+  /// The shape that has the band.
   final ClayPartShape part;
 
-  /// How far it is moved.
+  /// The width of the band on each axis.
   final Offset by;
 
   @override

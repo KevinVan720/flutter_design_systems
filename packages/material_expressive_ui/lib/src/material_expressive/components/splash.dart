@@ -1,4 +1,4 @@
-/// The app launch surface and its animated transition.
+/// The page an app shows while it starts.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -21,49 +21,42 @@ import '../parts/part_style.dart';
 import '../component_themes.dart';
 import '../parts/child_widgets.dart';
 
-/// What the splash stands on.
+/// The background of an [ExpressiveSplashScreen].
 enum ExpressiveSplashScreenBackground {
-  /// The page's `surface`, the mark in `primary`.
+  /// That of a page.
   surface,
 
-  /// A full-bleed `primary`, the mark in `onPrimary`.
+  /// The theme's main colour.
   primary,
 }
 
-/// Builds a custom mark; [restoring] is whether the app is still restoring
-/// (run an indicator of the mark's own while it is).
+/// Builds a mark of your own. While [restoring] is true, the app is still
+/// starting.
 typedef ExpressiveSplashScreenMarkBuilder = Widget Function(
   BuildContext context,
   bool restoring,
 );
 
-/// How many frames the handoff waits for the first screen's anchor before
-/// it cross-fades instead.
+/// How many frames it waits for the first page.
 const int _anchorFrames = 4;
 
-/// The large FAB's container: the box a shape mark's indicator runs in.
+/// The size of the box for a mark.
 const double _markBox = ExpressiveFabLargeTokens.containerHeight;
 
-/// The shape at rest inside that box, as large as the indicator draws its
-/// active shape (`activeSize` of `containerHeight`).
+/// The size of the shape in that box.
 const double _markShape =
     _markBox *
     ExpressiveLoadingIndicatorTokens.activeSize /
     ExpressiveLoadingIndicatorTokens.containerHeight;
 
-/// The app's mark on its splash background: a library [shape] (the shape
-/// constructor) or an app's own mark ([ExpressiveSplashScreenMark.custom]), with
-/// an optional [wordmark] under it in `headlineMedium`.
-///
-/// Inside an [ExpressiveSplashScreen] it is the overlay's mark and follows the
-/// host's restoring state; on its own (a splash route, a preview) it paints
-/// its [background] full-bleed and runs its indicator when [restoring].
+/// The mark in the middle of an [ExpressiveSplashScreen], with an optional
+/// [wordmark] below it.
 ///
 /// ```dart
 /// ExpressiveSplashScreenMark(wordmark: Text('Steady'), background: ExpressiveSplashScreenBackground.primary)
 /// ```
 class ExpressiveSplashScreenMark extends StatelessWidget {
-  /// A library shape: the loading indicator's sequence while restoring.
+  /// A mark with one of Material's shapes, which moves while the app starts.
   const ExpressiveSplashScreenMark({
     this.shape = ExpressiveMaterialShape.cookie9Sided,
     this.wordmark,
@@ -73,9 +66,10 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
     super.key,
   }) : builder = null;
 
-  /// An app's own mark: [builder] draws it (and its own indicator while
-  /// restoring). Wrap the piece that hands off in an
-  /// [ExpressiveSplashScreenSource]; without one the handoff cross-fades.
+  /// A mark of your own.
+  ///
+  /// Put an [ExpressiveSplashScreenSource] around the piece that turns into the
+  /// first page.
   const ExpressiveSplashScreenMark.custom({
     required ExpressiveSplashScreenMarkBuilder this.builder,
     this.wordmark,
@@ -85,38 +79,35 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
     super.key,
   }) : shape = null;
 
-  /// The library shape, or null for a custom mark.
+  /// The shape; null for a mark of your own.
   final ExpressiveMaterialShape? shape;
 
-  /// A custom mark's builder, or null for a shape.
+  /// Builds a mark of your own; null for a shape.
   final ExpressiveSplashScreenMarkBuilder? builder;
 
-  /// The app's name under the mark.
+  /// The app's name below the mark.
   final Widget? wordmark;
 
-  /// What the splash stands on.
+  /// The background.
   final ExpressiveSplashScreenBackground background;
 
-  /// On its own: whether the mark runs its indicator. Inside an
-  /// [ExpressiveSplashScreen] the host decides.
+  /// Whether the app is still starting. An [ExpressiveSplashScreen] sets it by
+  /// itself.
   final bool restoring;
 
-  /// Visual overrides: the background (backgroundColor), the mark's colour (foregroundColor) and the wordmark's text style (textStyle).
+  /// Its style. The theme has none for it.
   ///
-  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`. `side`,
-  /// `shape`, `corners` and `borderRadius` don't apply: the mark is a library
-  /// shape or the app's own, drawn as the system splash drew it. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply either: the background fills the
-  /// screen and the mark keeps the size the system splash handed over.
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`.
+  /// `textStyle` is for the [wordmark].
   final ExpressiveComponentThemeData? style;
 
-  /// The background's colour in [theme].
+  /// The colour of the background in the [theme].
   Color backgroundColor(ExpressiveThemeData theme) => switch (background) {
     ExpressiveSplashScreenBackground.surface => theme.colors.surface,
     ExpressiveSplashScreenBackground.primary => theme.colors.primary,
   };
 
-  /// The mark's colour in [theme]: what a shape mark is drawn in.
+  /// The colour of the mark in the [theme].
   Color markColor(ExpressiveThemeData theme) => switch (background) {
     ExpressiveSplashScreenBackground.surface => theme.colors.primary,
     ExpressiveSplashScreenBackground.primary => theme.colors.onPrimary,
@@ -209,9 +200,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
   }
 }
 
-/// The shape mark: the library shape at rest, or the loading indicator's
-/// sequence at the large FAB's size while restoring. Its box is the shape's
-/// own, so the handoff starts from exactly what stands there.
+/// A mark with one of Material's shapes.
 class _ShapeMark extends StatelessWidget {
   const _ShapeMark({
     required this.shape,
@@ -249,17 +238,14 @@ class _ShapeMark extends StatelessWidget {
   );
 }
 
-/// The piece of a mark that hands off: its box, in [shape] (a library
-/// shape) or else the corner step [corner], filled with [color], morphs
-/// into the first screen's anchor. A shape mark is its own source; a
-/// custom mark wraps the piece that should become the anchor (Steady's big
-/// block, Margin's front card) and the rest of it fades with the background.
+/// The piece of a mark that turns into an [ExpressiveSplashScreenAnchor] of the
+/// first page. The rest fades out.
 ///
 /// ```dart
 /// ExpressiveSplashScreenSource(corner: ExpressiveCorner.extraLarge, color: t.colors.primaryContainer, child: bigBlock)
 /// ```
 class ExpressiveSplashScreenSource extends StatefulWidget {
-  /// A splash source wrapping [child].
+  /// Marks [child] as this piece.
   const ExpressiveSplashScreenSource({
     required this.child,
     this.shape,
@@ -268,16 +254,16 @@ class ExpressiveSplashScreenSource extends StatefulWidget {
     super.key,
   });
 
-  /// What stands there before the handoff.
+  /// The piece.
   final Widget child;
 
-  /// A library shape, or null for [corner].
+  /// One of Material's shapes; when null, a rectangle with [corner].
   final ExpressiveMaterialShape? shape;
 
-  /// The corner step of the piece's shape when [shape] is null.
+  /// The corners when there is no [shape].
   final ExpressiveCorner corner;
 
-  /// The piece's fill; `primary` when null.
+  /// The colour; when null, the theme's main colour.
   final Color? color;
 
   @override
@@ -333,19 +319,16 @@ class _SplashSourceState extends State<ExpressiveSplashScreenSource> {
   }
 }
 
-/// Where the splash lands on the first screen: [child]'s box, in [shape]
-/// (a library shape) or else the corner step [corner], filled with [color]
-/// (the widget's own container colour: `primaryContainer` for a FAB,
-/// `primary` for a filled button). The mark morphs into it, then [child]
-/// fades in over it. Wrap one widget of the page the app opens on: a FAB, a
-/// button (`full`), a search bar, a tile.
-/// Outside an [ExpressiveSplashScreen], or once it is gone, it is only [child].
+/// The widget of the first page into which the mark turns, such as a button or
+/// a search bar.
+///
+/// Without an [ExpressiveSplashScreen] it does nothing.
 ///
 /// ```dart
 /// ExpressiveSplashScreenAnchor(corner: ExpressiveCorner.full, color: t.colors.primary, child: ExpressiveFilledButton(onPressed: measure, child: const Text('Measure now')))
 /// ```
 class ExpressiveSplashScreenAnchor extends StatefulWidget {
-  /// A splash anchor wrapping [child].
+  /// Marks [child] as this widget.
   const ExpressiveSplashScreenAnchor({
     required this.child,
     this.shape,
@@ -354,16 +337,16 @@ class ExpressiveSplashScreenAnchor extends StatefulWidget {
     super.key,
   });
 
-  /// The widget the splash becomes.
+  /// The widget.
   final Widget child;
 
-  /// A library shape, or null for [corner].
+  /// One of Material's shapes; when null, a rectangle with [corner].
   final ExpressiveMaterialShape? shape;
 
-  /// The corner step of [child]'s shape when [shape] is null.
+  /// The corners when there is no [shape].
   final ExpressiveCorner corner;
 
-  /// [child]'s container colour; the mark's colour when null.
+  /// The background of [child]; when null, the colour of the mark.
   final Color? color;
 
   @override
@@ -427,22 +410,19 @@ class _SplashAnchorState extends State<ExpressiveSplashScreenAnchor> {
   }
 }
 
-/// The splash: an overlay above the app ([child], the router) that shows
-/// [mark] on its background while [restoring], then hands off into the first
-/// screen's [ExpressiveSplashScreenAnchor] and unmounts.
+/// Shows a [mark] over the app while it starts, which then turns into a widget
+/// of the first page.
 ///
-/// Mount it in the `MaterialApp.router` builder, inside [ExpressiveHost]
-/// (it reads the theme) and above the router's child, rebuilding when the
-/// session changes; the router keeps its splash route while the session
-/// restores (a plain background: nothing on it is seen) and its guard
-/// redirects when ready. [restoringLabel] is announced as a live region
-/// while restoring (the strings' `loading` when null); nothing is, after.
+/// Put it in the `builder` of the app, inside the [ExpressiveHost], and set
+/// [restoring] to false when the app is ready. Mark the widget of the first
+/// page with an [ExpressiveSplashScreenAnchor]; without one, the mark fades
+/// out.
 ///
 /// ```dart
 /// ExpressiveSplashScreen(restoring: session.isRestoring, restoringLabel: 'Restoring your session', mark: const ExpressiveSplashScreenMark(wordmark: Text('Steady')), child: child!)
 /// ```
 class ExpressiveSplashScreen extends StatefulWidget {
-  /// A splash showing [mark] while [restoring], over [child].
+  /// Shows [mark] over [child] while [restoring].
   const ExpressiveSplashScreen({
     required this.restoring,
     required this.mark,
@@ -451,19 +431,20 @@ class ExpressiveSplashScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Whether the app is still restoring; the handoff starts when it is not.
+  /// Whether the app is still starting.
   final bool restoring;
 
   /// The mark and its background.
   final ExpressiveSplashScreenMark mark;
 
-  /// The app under the overlay: the router.
+  /// The app.
   final Widget child;
 
-  /// What a screen reader hears while restoring.
+  /// What a screen reader reads while the app starts; "Loading" in the app's
+  /// language when null.
   final String? restoringLabel;
 
-  /// The overlay's key: gone once the handoff is over.
+  /// The key of what covers the app.
   static const Key overlayKey = ValueKey<String>('expressive-splash');
 
   @override
@@ -483,10 +464,7 @@ class ExpressiveSplashScreen extends StatefulWidget {
 
 enum _Phase { mark, handoff, fade, done }
 
-/// The handoff's geometry, fixed when it starts: the matched morph between
-/// the two shapes, both centred on the origin at their own size, the
-/// source's centre and colours; the anchor's centre is read as it paints,
-/// so a page still settling into place is followed.
+/// The change from the mark to the widget of the first page.
 class _Handoff {
   _Handoff({
     required this.morph,
@@ -555,8 +533,7 @@ class _ExpressiveSplashScreenState extends State<ExpressiveSplashScreen>
       ..ensureVisualUpdate();
   }
 
-  /// The anchor on the screen now showing: the latest one mounted on a
-  /// current route with its ticker on (not an offstage tab), laid out.
+  /// The [ExpressiveSplashScreenAnchor] that is on the screen now.
   _SplashAnchorState? _liveAnchor() {
     for (final anchor in _anchors.reversed) {
       if (!anchor.mounted) continue;
@@ -598,8 +575,7 @@ class _ExpressiveSplashScreenState extends State<ExpressiveSplashScreen>
     );
   }
 
-  /// [shape] (else the theme's [corner] step) as a polygon of [size]
-  /// centred on the origin.
+  /// The outline of a shape with this [size].
   ExpressiveRoundedPolygon _polygon(
     ExpressiveMaterialShape? shape,
     ExpressiveCorner corner,
@@ -757,9 +733,7 @@ class _ExpressiveSplashScreenState extends State<ExpressiveSplashScreen>
   }
 }
 
-/// Paints the handoff: the morph at the spring's progress, moved from the
-/// source's centre to the anchor's, its colour between theirs, fading out
-/// as the anchor's own widget fades in.
+/// Draws the change from the mark to the widget of the first page.
 class _HandoffPainter extends CustomPainter {
   _HandoffPainter({
     required this.handoff,
@@ -804,8 +778,7 @@ class _HandoffPainter extends CustomPainter {
       old.reveal != reveal;
 }
 
-/// Tells a mark inside the overlay the host's restoring state (and that it
-/// stands on the host's background).
+/// Tells the mark whether the app is still starting.
 class _SplashFrame extends InheritedWidget {
   const _SplashFrame({required this.restoring, required super.child});
 
@@ -819,8 +792,7 @@ class _SplashFrame extends InheritedWidget {
       restoring != oldWidget.restoring;
 }
 
-/// The host, for its sources and anchors to register with, and which of
-/// them the handoff runs between.
+/// Gives the splash screen to its marks and widgets.
 class _SplashScope extends InheritedWidget {
   const _SplashScope({
     required this.host,

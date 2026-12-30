@@ -17,7 +17,7 @@ export 'gloss/animated_rows.dart';
 export 'gloss/app.dart';
 export 'gloss/arriving_text.dart';
 export 'gloss/board.dart';
-export 'gloss/button.dart';
+export 'gloss/button.dart' hide glossHasFace;
 export 'gloss/charts.dart';
 export 'gloss/chat.dart';
 export 'gloss/choices.dart';

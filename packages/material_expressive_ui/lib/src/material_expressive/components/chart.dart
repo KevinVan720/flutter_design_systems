@@ -1,4 +1,4 @@
-/// Bar, line, area, paired-series and donut charts.
+/// Charts.
 library;
 
 import 'dart:math' as math;
@@ -39,28 +39,26 @@ import '../internal/card_taps.dart';
 import '../states.dart' show ExpressiveFocusRing;
 import 'feedback.dart' show ExpressiveSkeleton;
 
-/// One point of a chart: its [label] on the axis and its [value].
+/// One value of a chart, with its [label].
 @immutable
 class ExpressiveChartPoint {
-  /// A point labelled [label] with [value], standing at [at] when given, in [color] when given.
+  /// A point with [label] and [value].
   const ExpressiveChartPoint(this.label, this.value, {this.at, this.color});
 
-  /// The axis label.
+  /// The label below the chart.
   final String label;
 
-  /// The value (≥ 0 on a zero domain).
+  /// The value.
   final double value;
 
-  /// Where the point stands on the x axis, in the unit of the chart's
-  /// `span` (days from the range's start, say: a reading at 8 PM stands at
-  /// 8 PM of its day); by its index when null.
+  /// Where it is along the chart, such as the hour of a day; when null, its
+  /// index.
   final double? at;
 
-  /// The point's own colour on a line (the status its value is in: a
-  /// score under its goal in an amber, a pulse in its zone's colour),
-  /// drawing its dot and the segment that ends at it; the series' colour
-  /// when null. Never the only sign of the status: the card around the
-  /// chart names it.
+  /// Its colour in a line chart, such as for a value that is too high; the
+  /// line's when null.
+  ///
+  /// Say what the colour means in another way too.
   final Color? color;
 
   @override
@@ -75,17 +73,16 @@ class ExpressiveChartPoint {
   int get hashCode => Object.hash(label, value, at, color);
 }
 
-/// A candidate x-axis label: where it stands, in the unit of the chart's
-/// `span`, and what it says (`Sep 21`).
+/// A label below the chart at a place of its own.
 @immutable
 class ExpressiveChartTick {
-  /// A tick standing at [at] and reading [label].
+  /// A label at [at].
   const ExpressiveChartTick(this.at, this.label);
 
-  /// Where the label stands.
+  /// Where it is, in the unit of [ExpressiveChartPoint.at].
   final double at;
 
-  /// What it says.
+  /// The label.
   final String label;
 
   @override
@@ -96,17 +93,16 @@ class ExpressiveChartTick {
   int get hashCode => Object.hash(at, label);
 }
 
-/// One named series of a paired chart: its [label] (the legend's word and
-/// what a screen reader says) and its [points].
+/// One of the two series of an [ExpressiveChart.paired].
 @immutable
 class ExpressiveChartSeries {
-  /// A series named [label] of [points].
+  /// A series called [label], with [points].
   const ExpressiveChartSeries(this.label, this.points);
 
-  /// The series' name: `Systolic`.
+  /// The name, in the legend and for a screen reader.
   final String label;
 
-  /// The points, in axis order.
+  /// The points, in order.
   final List<ExpressiveChartPoint> points;
 
   @override
@@ -119,13 +115,10 @@ class ExpressiveChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(points));
 }
 
-/// A band across the plot between two values (a target range, a
-/// person's usual range), drawn in `surfaceContainerHigh` (or its own
-/// [color]) under the series and named in the legend and to a screen
-/// reader.
+/// A range behind the values, such as the usual one.
 @immutable
 class ExpressiveChartBand {
-  /// A band from [low] to [high], named [label].
+  /// A range from [low] to [high].
   const ExpressiveChartBand(
     this.low,
     this.high, {
@@ -133,18 +126,16 @@ class ExpressiveChartBand {
     this.color,
   });
 
-  /// The band's lower value.
+  /// The lowest value.
   final double low;
 
-  /// The band's upper value.
+  /// The highest value.
   final double high;
 
-  /// Its name, in a paired chart's legend and to a screen reader:
-  /// `Your target`.
+  /// The name, in the legend and for a screen reader.
   final String label;
 
-  /// The range's fill: the theme's [ExpressiveChartColors.band] when null,
-  /// else its `primaryContainer`.
+  /// The colour; the theme's when null.
   final Color? color;
 
   @override
@@ -159,18 +150,16 @@ class ExpressiveChartBand {
   int get hashCode => Object.hash(low, high, label, color);
 }
 
-/// A goal across the plot at one value, drawn as a dotted line in
-/// `outline` under the series (a sleep goal, a goal weight) and named to a
-/// screen reader.
+/// A goal, drawn as a dotted line.
 @immutable
 class ExpressiveChartTarget {
-  /// A target at [value], named [label].
+  /// A goal at [value].
   const ExpressiveChartTarget(this.value, {required this.label});
 
-  /// Where the goal stands.
+  /// The value.
   final double value;
 
-  /// What it is called: `Goal`.
+  /// The name for a screen reader.
   final String label;
 
   @override
@@ -185,21 +174,14 @@ class ExpressiveChartTarget {
 
 enum _DomainKind { zero, data, fixed }
 
-/// What a chart's y axis spans.
+/// The lowest and the highest value that a chart shows.
 ///
-/// - [ExpressiveChartDomain.zero] (the default): 0 to the largest value,
-///   for counts.
-/// - [ExpressiveChartDomain.data]: the values' own range, padded, for a
-///   measure (pulse 64–78 reads 60–80 by 5).
-/// - [ExpressiveChartDomain.fixed]: a pinned range, widened to any value
-///   that falls outside it (a blood pressure's 60–180 by 20).
-///
-/// A scaled axis (anything but a plain zero chart) snaps outward to a round
-/// step, 1, 2 or 5 × 10ⁿ, about four steps high unless a [step] is given,
-/// and draws its gridlines there.
+/// Take [ExpressiveChartDomain.zero] for amounts, [ExpressiveChartDomain.data]
+/// to see small changes, and [ExpressiveChartDomain.fixed] for a scale that
+/// stays the same.
 @immutable
 final class ExpressiveChartDomain {
-  /// From zero to the largest value.
+  /// From zero to the highest value.
   const ExpressiveChartDomain.zero()
     : _kind = _DomainKind.zero,
       padding = 0,
@@ -207,8 +189,7 @@ final class ExpressiveChartDomain {
       max = null,
       step = null;
 
-  /// The values' range, padded each side by [padding] of it (a flat series
-  /// gets ±1), snapped outward to round steps.
+  /// From the lowest to the highest value, with some space above and below.
   const ExpressiveChartDomain.data({this.padding = 0.1, this.step})
     : assert(padding >= 0, 'padding is a share of the range, not negative'),
       assert(step == null || step > 0, 'a step is positive'),
@@ -216,8 +197,7 @@ final class ExpressiveChartDomain {
       min = null,
       max = null;
 
-  /// [min] to [max], widened to the values at [step] (a round step about
-  /// four high when null).
+  /// From [min] to [max]. It gets larger when a value is outside.
   const ExpressiveChartDomain.fixed(
     double this.min,
     double this.max, {
@@ -229,23 +209,22 @@ final class ExpressiveChartDomain {
 
   final _DomainKind _kind;
 
-  /// The share of the data's range added each side ([ExpressiveChartDomain.data]).
+  /// The space above and below the values, as a part of their range.
   final double padding;
 
-  /// The pinned bounds ([ExpressiveChartDomain.fixed]).
+  /// The lowest value of [ExpressiveChartDomain.fixed].
   final double? min;
 
-  /// The pinned upper bound ([ExpressiveChartDomain.fixed]).
+  /// The highest value of [ExpressiveChartDomain.fixed].
   final double? max;
 
-  /// The gridlines' step; a round step about four high when null.
+  /// The distance between two lines of the grid; a round number when null.
   final double? step;
 
-  /// Whether the axis starts at zero (a count), so a line may carry its
-  /// tonal area down to it.
+  /// Whether it starts at zero.
   bool get fromZero => _kind == _DomainKind.zero;
 
-  /// The axis this domain gives [values]: its bounds and gridline step.
+  /// The scale for these [values].
   ExpressiveChartAxis resolve(Iterable<double> values) {
     final list = values.toList();
     switch (_kind) {
@@ -279,7 +258,7 @@ final class ExpressiveChartDomain {
     }
   }
 
-  /// The round step (1, 2 or 5 × 10ⁿ) at or above [raw].
+  /// The next round number from [raw] up.
   static double _niceStep(double raw) {
     if (raw <= 0 || !raw.isFinite) return 1;
     final magnitude = math
@@ -315,29 +294,29 @@ final class ExpressiveChartDomain {
   int get hashCode => Object.hash(_kind, padding, min, max, step);
 }
 
-/// A resolved y axis: its bounds and the step its gridlines stand at.
+/// The scale of a chart: its ends and the lines of its grid.
 @immutable
 class ExpressiveChartAxis {
-  /// An axis from [min] to [max] with gridlines every [step].
+  /// A scale from [min] to [max] with a line every [step].
   const ExpressiveChartAxis(this.min, this.max, this.step);
 
-  /// The lowest value: the baseline.
+  /// The lowest value.
   final double min;
 
-  /// The highest value: the top gridline.
+  /// The highest value.
   final double max;
 
-  /// The gridlines' step.
+  /// The distance between two lines.
   final double step;
 
-  /// The values the gridlines stand at, [min] to [max].
+  /// The values of the lines.
   List<double> get lines {
     final count = ((max - min) / step).round();
     return <double>[for (var i = 0; i <= count; i++) min + step * i];
   }
 
-  /// How [value] reads on this axis: as many decimals as the step needs, in
-  /// [words]' digits and separators when given.
+  /// Writes [value] with as many decimals as the scale needs. Give it [words]
+  /// to write it in the user's language.
   String format(double value, [RawWidgetsLocalizations? words]) {
     var decimals = 0;
     var scaled = step;
@@ -363,97 +342,51 @@ class ExpressiveChartAxis {
   String toString() => 'ExpressiveChartAxis($min, $max, $step)';
 }
 
-/// Which x-axis labels a chart shows.
+/// Which labels a chart shows below it.
 enum ExpressiveChartLabels {
-  /// Every point's label (the default): a chart of a few counts.
+  /// All of them.
   all,
 
-  /// Every label when they fit; otherwise every k-th, counted back from the
-  /// last, k the smallest step at which no two come closer than 8dp and at
-  /// most seven remain, so the gaps are even (a week shows all seven days,
-  /// a month every fifth).
+  /// As many as fit, at the same distance.
   sparse,
 
-  /// No labels, no gridlines and no baseline: a list row's sparkline,
-  /// announced by its row, not by the chart.
+  /// None, and no grid either: a small line for a row, which a screen reader
+  /// doesn't read.
   none,
 
-  /// Every point's label under it, and no y axis or gridlines: a card's
-  /// trend (a week of scores under the week's score), its scale said by
-  /// the card. The [ExpressiveChart.highlight] point's label (today)
-  /// stands on a `surfaceContainerHighest` pill.
+  /// All of them, but no scale at the side and no grid.
   plain,
 }
 
-/// A chart's kinds.
+/// The kinds of charts.
 enum ExpressiveChartType {
-  /// Rounded bars, one per point.
+  /// Bars.
   bar,
 
-  /// A line through the points over a tonal area.
+  /// A line.
   line,
 
-  /// Two series on one axis: the first solid with filled points, the
-  /// second dashed with diamond points.
+  /// Two lines.
   paired,
 
-  /// A ring of parts of a whole, a legend of each part's value under it.
+  /// A ring.
   donut,
 }
 
-/// A simple chart on tokens, no chart library: [points] as rounded bars
-/// ([ExpressiveChart.bar]: `outline`, the role Material gives a mark that
-/// carries a value, the [highlight] bar in `primary`) or as a line ([ExpressiveChart.line]: a `primary`
-/// stroke of the linear progress indicator's track thickness over a
-/// `primaryContainer` area, the [highlight] point marked), on a hairline
-/// `outlineVariant` baseline, with each point's label under it in
-/// `labelSmall`. The plot is [aspectRatio] wide to high; a change of values
-/// springs the bars and the line to their new heights (the default spatial
-/// spring).
+/// A chart of [points]: bars, a line, two lines or a ring.
 ///
-/// A line of a measure takes a [domain] (a data domain fills the plot:
-/// pulse 64–78 reads 60–80 by 5) and [labels] (`sparse` for a month of
-/// points, `none` for a sparkline). On a scaled axis the gridlines stand at
-/// round steps in `outlineVariant`, each labelled in `labelSmall` and
-/// centred on its line; a domain off zero draws no tonal area (it would
-/// read as a quantity from zero). Points with an `at` stand at their time
-/// across [span], with [ticks] as the x labels; where the points start
-/// after the span does, [emptyLabel] says so in the empty stretch
-/// ("No readings before Sep 8").
+/// The pointer, a finger or the arrow keys show a value, and a screen reader
+/// can open all of them as a table.
 ///
-/// [ExpressiveChart.paired] draws two series on one axis (a blood
-/// pressure), each a 4dp round-capped line: the first in `primary`,
-/// solid, with round points; the second in `tertiary`, in pill dashes,
-/// with diamond points (Material's library shapes), so the two never rest
-/// on colour alone; an optional [band] (a target) on the small corner
-/// in the primary container; a legend under the plot drawing each
-/// series' own line and point. Points are drawn while they stand 20dp
-/// apart or more on average (a week of two readings a day); denser, the
-/// line and its dash carry the series.
-///
-/// [ExpressiveChart.donut] draws parts of a whole as a ring: each part an
-/// arc in its own colour (`primary`, `tertiary`, `secondary`, `outline` in
-/// turn, or the point's own), 4dp apart, its ends round, an optional
-/// [centerValue] over [centerLabel] in the hole, and a legend under it
-/// naming each part with its value.
-///
-/// While [loading] the plot is a skeleton of its own size; with no points
-/// it says so ([ExpressiveLocalizations.chartEmpty]) over a baseline. A
-/// count chart with [tooltip] shows the point under a pointer (a hover, or
-/// a finger down) in a plain tooltip's pill above it, without taking the
-/// tap from a card it stands in.
-///
-/// Announced as one image: [semanticLabel], or every label and value when
-/// null (a paired chart: each series' count and range). A sparkline
-/// ([ExpressiveChartLabels.none]) is left to its row.
+/// [ExpressiveBarChart], [ExpressiveLineChart], [ExpressiveAreaChart],
+/// [ExpressivePieChart] and [ExpressiveSparkline] are the same charts with
+/// fewer settings.
 ///
 /// ```dart
 /// ExpressiveChart.bar(points: week, highlight: 6, semanticLabel: 'Minutes read, last 7 days')
 /// ```
 class ExpressiveChart extends StatelessWidget {
-  /// Rounded bars, their corners never rounder than a short bar is tall;
-  /// an optional [target] (a daily goal) dotted across them, the axis
-  /// reaching it.
+  /// Bars, with an optional [target].
   const ExpressiveChart.bar({
     required this.points,
     this.highlight,
@@ -480,9 +413,7 @@ class ExpressiveChart extends StatelessWidget {
        band = null,
        color = null;
 
-  /// A line over a tonal area; on a [domain] off zero, a line alone. A
-  /// [band] (a usual range) and a [target] (a goal's dotted line) stand
-  /// under it; [color] is the series' colour.
+  /// A line. The area below it is filled when the scale starts at zero.
   const ExpressiveChart.line({
     required this.points,
     this.highlight,
@@ -509,7 +440,7 @@ class ExpressiveChart extends StatelessWidget {
        centerLabel = null,
        centerValue = null;
 
-  /// Two series on one axis.
+  /// Two lines on one scale, such as for blood pressure.
   const ExpressiveChart.paired({
     required ExpressiveChartSeries this.first,
     required ExpressiveChartSeries this.second,
@@ -536,8 +467,8 @@ class ExpressiveChart extends StatelessWidget {
        centerLabel = null,
        centerValue = null;
 
-  /// Parts of a whole as a ring, [centerValue] over [centerLabel] in its
-  /// hole, a legend of each part's value under it.
+  /// A ring that shows what a whole consists of, with [centerValue] in the
+  /// middle.
   const ExpressiveChart.donut({
     required this.points,
     this.centerValue,
@@ -564,91 +495,87 @@ class ExpressiveChart extends StatelessWidget {
        color = null,
        tooltip = false;
 
-  /// Whether the data is still coming: the plot is a skeleton of its size.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Whether a count chart (bars, or a line from zero) shows the point under
-  /// a pointer in a tooltip.
+  /// Whether the value under the pointer is shown above it, in a bar chart or a
+  /// line that starts at zero.
   final bool tooltip;
 
-  /// How a touch and a click reach the chart. Null picks for where it
-  /// stands: in a pressable [ExpressiveCard] a drag scrubs and a tap opens
-  /// the card ([RawChartInteraction.dragOnly]); in a page that swipes
-  /// sideways both go on to the page ([RawChartInteraction.hoverOnly]);
-  /// elsewhere both pick ([RawChartInteraction.tapAndDrag]). A hover, the
-  /// keys and a screen reader pick in every case.
+  /// What a tap and a drag on the chart do; when null, this depends on what is
+  /// around it.
+  ///
+  /// In a card that can be pressed, a tap opens the card. In a page that
+  /// scrolls to the side, both go to the page.
   final RawChartInteraction? interaction;
 
-  /// Whether a disclosure under the chart opens its values as a table for
-  /// anyone; without it a screen reader's "Show data table" still opens it.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The heading of the table's first column, the one that names each
-  /// value (`Month`); blank when null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
-  /// A donut's figure in its hole (`1,240`); none when null.
+  /// The number in the middle of a ring; null for none.
   final String? centerValue;
 
-  /// A donut's text under [centerValue] (`Spent`); none when null.
+  /// The text below [centerValue]; null for none.
   final String? centerLabel;
 
-  /// Stateful frame, label and primary-colour overrides; data coordinates are unchanged.
+  /// Its style, over [ExpressiveThemeData.chartTheme].
+  ///
+  /// `foregroundColor` is for the bars or the line.
   final ExpressiveComponentThemeData? style;
 
-  /// The points, in axis order (bar and line).
+  /// The values, in order.
   final List<ExpressiveChartPoint> points;
 
-  /// The index of the point drawn in the accent; none when null.
+  /// The index of the point that stands out; null for none.
   final int? highlight;
 
-  /// The plot's width-to-height ratio (the labels and legend included on a
-  /// scaled axis).
+  /// The width of the chart divided by its height.
   final double aspectRatio;
 
-  /// Bars, a line or a pair.
+  /// The kind.
   final ExpressiveChartType kind;
 
-  /// What a screen reader says; every label and value when null.
+  /// The name for a screen reader; when null, it reads all values.
   final String? semanticLabel;
 
-  /// What the y axis spans.
+  /// The lowest and the highest value it shows.
   final ExpressiveChartDomain domain;
 
-  /// Which x labels show.
+  /// Which labels are below it.
   final ExpressiveChartLabels labels;
 
-  /// The x axis's extent, 0 to [span], in the unit of the points' `at`;
-  /// the last point's `at` (or index) when null.
+  /// The end of the chart in the unit of [ExpressiveChartPoint.at]; the last
+  /// point when null.
   final double? span;
 
-  /// The candidate x labels; each point's label at the point when null.
+  /// The labels below it at places of their own; when null, those of the
+  /// points.
   final List<ExpressiveChartTick>? ticks;
 
-  /// The text for the stretch before the first point, where the points
-  /// start after the span does; nothing is said when null.
+  /// A text for the space before the first point, such as "No readings before
+  /// May"; null for none.
   final String? emptyLabel;
 
-  /// The paired chart's first series (solid, filled points, `primary`).
+  /// The first line of two.
   final ExpressiveChartSeries? first;
 
-  /// The paired chart's second series (dashed, diamond points, `tertiary`).
+  /// The second line of two.
   final ExpressiveChartSeries? second;
 
-  /// The band under a line or a pair (a target range, a usual range), or
-  /// none.
+  /// A range behind the lines; null for none.
   final ExpressiveChartBand? band;
 
-  /// A line's or the bars' goal, dotted across the plot, or none.
+  /// A goal; null for none.
   final ExpressiveChartTarget? target;
 
-  /// A line's colour; `primary` when null. A point's own
-  /// [ExpressiveChartPoint.color] draws its dot and the segment ending at
-  /// it.
+  /// The colour of the line; when null, the theme's main colour.
   final Color? color;
 
-  /// Whether this chart is the original count chart: a bar, or a line from
-  /// zero with a label under every point at its index.
+  /// Whether it is drawn without a scale at the side.
   bool get _plain =>
       kind == ExpressiveChartType.bar ||
       (kind == ExpressiveChartType.line &&
@@ -705,8 +632,7 @@ class ExpressiveChart extends StatelessWidget {
     );
   }
 
-  /// The values as a table: a donut's parts with their shares, else a row
-  /// for each place along the axis and a column for each series.
+  /// The values as a table.
   Widget _table(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final number = _numberIn(context);
@@ -756,7 +682,7 @@ class ExpressiveChart extends StatelessWidget {
     );
   }
 
-  /// The plot's size as a skeleton, announced as loading.
+  /// The chart while it loads.
   Widget _buildLoading(BuildContext context) => Semantics(
     label: ExpressiveLocalizations.of(context).loading,
     child: ExcludeSemantics(
@@ -773,7 +699,7 @@ class ExpressiveChart extends StatelessWidget {
     ),
   );
 
-  /// No points: the plot's space, a hairline baseline and the text.
+  /// The chart without values.
   Widget _buildEmpty(BuildContext context) {
     final theme = context.expressiveTheme;
     final words = ExpressiveLocalizations.of(context).chartEmpty;
@@ -809,8 +735,7 @@ class ExpressiveChart extends StatelessWidget {
     );
   }
 
-  /// The donut's parts in turn: `primary`, `tertiary`, `secondary`,
-  /// `outline`, `inverseSurface`, or each point's own colour.
+  /// The colours of a ring's points.
   static List<Color> _partColors(
     ExpressiveThemeData theme,
     List<ExpressiveChartPoint> points,
@@ -1100,9 +1025,7 @@ class ExpressiveChart extends StatelessWidget {
     );
   }
 
-  /// A bar's resting tone: [accent] laid over the [ground] at the least
-  /// strength from 60% up that still stands 3:1 off it, so the bars read
-  /// as a lighter tone of the picked one's and never fade into the page.
+  /// The paler colour of the other bars.
   static Color _restTone(Color accent, Color ground) {
     final under = ground.computeLuminance();
     for (var a = 0.6; a < 1; a += 0.05) {
@@ -1115,7 +1038,7 @@ class ExpressiveChart extends StatelessWidget {
     return accent;
   }
 
-  /// The series a scaled chart draws, in paint order.
+  /// The lines, in the order in which they are drawn.
   List<List<ExpressiveChartPoint>> get _series =>
       kind == ExpressiveChartType.paired
       ? <List<ExpressiveChartPoint>>[first!.points, second!.points]
@@ -1534,12 +1457,7 @@ class ExpressiveChart extends StatelessWidget {
   }
 }
 
-/// The chart's values, springing to each new list (the default spatial
-/// spring): a list is compared by its contents, so a rebuild with equal
-/// values does not restart the run.
-/// The ring's band, as a share of its radius; and the room round it for the
-/// picked part's arc to stand thicker.
-/// Hands a chart's "Show data table" down to the ui_core chart under it.
+/// Opens the table of the chart.
 class _ShowTable extends InheritedWidget {
   const _ShowTable({required this.show, required super.child});
 
@@ -1552,10 +1470,7 @@ class _ShowTable extends InheritedWidget {
   bool updateShouldNotify(_ShowTable old) => old.show != show;
 }
 
-/// A chart with its values as a table under it, in an
-/// [ExpressiveDisclosure] titled "Show data table": shown when [toggle]
-/// asks for it or a screen reader's action opened it. The chart keeps its
-/// state (the reading it was on) as the table opens.
+/// A chart with its values as a table below it.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1610,9 +1525,7 @@ class _WithTableState extends State<_WithTable> {
   }
 }
 
-/// A cell of a chart's table, as [ExpressiveTable] rules its rows: heads in
-/// `labelLarge` and `onSurfaceVariant`, cells in the list item's type,
-/// figures at the end in tabular widths, rows on `outlineVariant` rules.
+/// One cell of the table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final t = context.expressiveTheme;
   final figures = cell.column > 0;
@@ -1649,8 +1562,7 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
 const double _ringBand = 0.26;
 const double _ringGrow = ExpressiveSpacing.s6;
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// The text in the middle of a ring, smaller when it doesn't fit.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -1674,9 +1586,7 @@ class _InHole extends StatelessWidget {
   }
 }
 
-/// A donut's ring as ui_core lays it out: one round-capped arc per part,
-/// 4dp apart, from 12 o'clock the way the reader reads; the picked part's
-/// arc thicker, ringed in focus while the chart's focus shows.
+/// Draws the ring.
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({required this.pie, required this.colors, this.focus});
 
@@ -1799,8 +1709,7 @@ class _ChartValues extends StatelessWidget {
   );
 }
 
-/// How touches reach a chart that names none: a card that opens on a tap
-/// gets the tap, a page that swipes sideways gets the swipe.
+/// What a tap and a drag do, for the place of the chart.
 RawChartInteraction _interactionIn(
   BuildContext context,
   RawChartInteraction? given,
@@ -1817,12 +1726,11 @@ RawChartInteraction _interactionIn(
       : RawChartInteraction.tapAndDrag;
 }
 
-/// A live chart under the pointer Material shows over what a click acts on:
-/// the hand, as over a slider, since a click there picks a value.
+/// Gives the chart the mouse cursor of something that can be pressed.
 Widget _live(Widget chart) =>
     MouseRegion(cursor: SystemMouseCursors.click, child: chart);
 
-/// A list of values with value equality.
+/// A list of values that is equal to one with the same values.
 @immutable
 class _Values {
   const _Values(this.list);
@@ -1868,28 +1776,26 @@ class _ChartPainter extends CustomPainter {
   final double gap;
   final double stroke;
 
-  /// A bar at rest: a lighter tone of [accent].
+  /// The colour of a bar.
   final Color bar;
 
-  /// The highlighted (or picked) bar, and a line.
+  /// The colour of the bar that stands out, or of the line.
   final Color accent;
   final Color area;
   final Color baseline;
 
-  /// A zero's stub: a small pill on the baseline.
+  /// The colour of a bar at zero.
   final Color zero;
   final double ruleWidth;
 
-  /// The bars' goal, dotted across them; none when null.
+  /// The goal; null for none.
   final double? target;
   final Color targetColor;
 
-  /// The focus ring round the highlighted mark (or the plot, with none),
-  /// while the chart's focus shows; none when null.
+  /// The colour of the focus ring; null for none.
   final Color? focus;
 
-  /// A step's centre: each of [count] steps in an equal share of [width],
-  /// its column [gap] narrower, mirrored right to left.
+  /// The middle of step [i].
   static double centreOf(
     int i,
     int count,
@@ -2052,8 +1958,7 @@ class _ChartPainter extends CustomPainter {
       _Values(old.values) != _Values(values);
 }
 
-/// Holds the step a chart has picked, for what stands outside the chart
-/// (its labels) to light it too.
+/// Keeps which value the user has picked.
 class _Picking extends StatefulWidget {
   const _Picking({required this.builder});
 
@@ -2079,18 +1984,16 @@ class _PickingState extends State<_Picking> {
   Widget build(BuildContext context) => widget.builder(context, _picked, _pick);
 }
 
-/// A bar's width at most, so a few bars stand as columns, not slabs.
+/// The greatest width of a bar.
 const double _barMost = ExpressiveSpacing.s48;
 
-/// A bar's corner at most: Material's large corner.
+/// The greatest corner of a bar.
 const double _barCorner = ExpressiveShapeTokens.cornerValueLarge;
 
-/// A zero's stub: its height, and its corner.
+/// The height of a bar at zero.
 const double _zeroStub = ExpressiveSpacing.s4;
 
-/// The picked step's value in a plain tooltip's `inverseSurface` pill,
-/// centred over [centre] and standing clear above [top] (in the chart's
-/// box, [width] wide), pulled in from the box's ends.
+/// The picked value above its bar.
 class _ValuePill extends StatelessWidget {
   const _ValuePill({
     required this.words,
@@ -2145,11 +2048,8 @@ class _ValuePill extends StatelessWidget {
 // The scaled axis
 // ---------------------------------------------------------------------------
 
-/// The x labels a chart keeps of [ticks] ([ExpressiveChartLabels.sparse]):
-/// all of them when they fit; otherwise every k-th, counted back from the
-/// last, k the smallest step at which no two labels come closer than [gap]
-/// and at most [most] remain. [ticks] are evenly spaced, [widths] their
-/// label widths and [scale] logical pixels a unit of the span.
+/// Which of the labels are shown, so that they have [gap] between them and
+/// aren't more than [most].
 @visibleForTesting
 List<int> expressiveSparseTicks(
   List<ExpressiveChartTick> ticks,
@@ -2173,7 +2073,7 @@ List<int> expressiveSparseTicks(
       .toList();
 }
 
-/// One series as the scaled painter draws it.
+/// One line.
 @immutable
 class _Line {
   const _Line({
@@ -2189,13 +2089,13 @@ class _Line {
   final Color color;
   final bool dashed;
 
-  /// Each point's own colour, or null for the line's.
+  /// The colours of its points; null for that of the line.
   final List<Color?> colors;
 
-  /// Point [i]'s colour.
+  /// The colour of point [i].
   Color at(int i) => (i < colors.length ? colors[i] : null) ?? color;
 
-  /// Whether any point wears its own colour.
+  /// Whether a point has a colour of its own.
   bool get tinted => colors.any((c) => c != null);
 
   @override
@@ -2217,41 +2117,34 @@ class _Line {
   );
 }
 
-/// A target's dots: their radius and the distance between their centres.
+/// The size of the dots of a goal.
 const double _targetDot = ExpressiveSpacing.s2 / 2 + ExpressiveSpacing.s2 / 4;
 const double _targetPitch = ExpressiveSpacing.s4 + ExpressiveSpacing.s2;
 
-/// A scaled series' stroke: the count line's track thickness, round
-/// capped, Expressive's weight for a line that carries the page.
+/// How thick a line is.
 const double _seriesStroke = ExpressiveSpacing.s4;
 
-/// A band's corner: Material's small step, enough to soften the band
-/// without rounding off the range it marks at the plot's ends.
+/// The corner of a range.
 const double _bandCorner = ExpressiveShapeTokens.cornerValueSmall;
 
-/// Each series' point shape, from Material's shape library: the first a
-/// circle, the second a diamond, so two series part by shape as well as
-/// colour and dash.
+/// The shapes of the points of the two lines.
 const List<ExpressiveMaterialShape> _pointShapes = <ExpressiveMaterialShape>[
   ExpressiveMaterialShape.circle,
   ExpressiveMaterialShape.diamond,
 ];
 
-/// A point's radius, and the clear ring around it that parts it from the
-/// line.
+/// The size of a point.
 const double _pointRadius = ExpressiveSpacing.s6;
 const double _pointGap = ExpressiveSpacing.s2;
 
-/// A dash's length and the gap after it, between the round caps' centres:
-/// pill dashes, each cap reaching half the stroke past its end.
+/// The length of a dash.
 const double _dashOn = ExpressiveSpacing.s4;
 const double _dashOff = ExpressiveSpacing.s10;
 
-/// Points are drawn while a series' points stand this far apart on
-/// average, or farther; denser, the line and its dash carry the series.
+/// The least distance between two points at which they are drawn.
 const double _pointsFrom = ExpressiveSpacing.s20;
 
-/// Strokes [path] solid or in dashes.
+/// Draws a line, whole or in dashes.
 void _strokeSeries(
   Canvas canvas,
   Path path,
@@ -2279,10 +2172,7 @@ void _strokeSeries(
   }
 }
 
-/// A series point at [at]: the line cleared around it, then the series'
-/// library shape ([_pointShapes]; the second series' when [second]),
-/// filled. Paint inside a layer, so the clearing takes only the series'
-/// own line.
+/// Draws a point.
 void _drawPoint(
   Canvas canvas,
   Offset at,
@@ -2337,27 +2227,26 @@ class _ScaledChartPainter extends CustomPainter {
     this.pillStyle,
   });
 
-  /// The picked point: its series and its index.
+  /// The picked point: the index of its line and its own.
   final (int, int)? active;
 
-  /// The focus ring round the picked point (or the plot), while the chart's
-  /// focus shows; none when null.
+  /// The colour of the focus ring; null for none.
   final Color? focus;
 
-  /// The picked point's words, in a pill over it; none when null.
+  /// The text above the picked point; null for none.
   final String? pill;
 
-  /// The picked step's rule.
+  /// The colour of the line at the picked point.
   final Color guide;
 
-  /// The pill's fill and its words' style.
+  /// The colour behind the text above the picked point.
   final Color pillFill;
   final TextStyle? pillStyle;
 
   final List<_Line> lines;
   final ExpressiveChartAxis axis;
 
-  /// The reader's digits and separators, for [axis]'s values.
+  /// Writes the numbers in the user's language.
   final RawWidgetsLocalizations reader;
   final double span;
   final List<ExpressiveChartTick> ticks;
@@ -2373,7 +2262,7 @@ class _ScaledChartPainter extends CustomPainter {
   final Color? area;
   final int? highlight;
 
-  /// The tick under [highlight]'s point, whose label a plain chart pills.
+  /// The index of the label for the [highlight].
   final int? highlightTick;
   final Color grid;
   final double ruleWidth;
@@ -2383,7 +2272,7 @@ class _ScaledChartPainter extends CustomPainter {
   final TextScaler textScaler;
   final TextDirection textDirection;
 
-  /// The labels one paint laid out, disposed when it is done.
+  /// The texts, to be disposed at the end.
   final List<TextPainter> _made = <TextPainter>[];
 
   TextPainter _label(String text, {double? maxWidth, TextStyle? style}) {
@@ -2409,8 +2298,7 @@ class _ScaledChartPainter extends CustomPainter {
     }
   }
 
-  /// Lays out the labels and the plot in [size]; the labels are disposed
-  /// with the paint's.
+  /// Places the labels and the chart in [size].
   ({
     Rect plot,
     List<TextPainter> yLabels,
@@ -2491,7 +2379,7 @@ class _ScaledChartPainter extends CustomPainter {
     );
   }
 
-  /// The plot's rectangle in [size], for ui_core's chart to pick over.
+  /// Where the chart is in [size].
   Rect plotFor(Size size) {
     try {
       return _layout(size).plot;
@@ -2848,9 +2736,7 @@ class _ScaledChartPainter extends CustomPainter {
       old.pillStyle != pillStyle;
 }
 
-/// The names under a plot, each centred in its column on one line: every one,
-/// or every second, third... when they are wider than their columns, held
-/// inside the row's sides, so none is cut or runs into the next.
+/// The labels below a chart, as many as fit.
 class _FootNames extends StatelessWidget {
   const _FootNames({
     required this.names,
@@ -2862,13 +2748,13 @@ class _FootNames extends StatelessWidget {
   final List<String> names;
   final TextStyle Function(int index) styleOf;
 
-  /// The widest of the names' styles, which sets how many stand.
+  /// The style of the widest label.
   final TextStyle measure;
 
-  /// The space between two names, and at a lone name's sides.
+  /// The space between two names.
   static const double gap = ExpressiveSpacing.s4;
 
-  /// The name that always stands: the thinning counts from it.
+  /// The index of the name that is always shown.
   final int keep;
 
   @override
@@ -2952,7 +2838,7 @@ class _FootNames extends StatelessWidget {
   }
 }
 
-/// A legend entry: the series' own mark beside its name.
+/// One entry of the legend.
 class _LegendEntry extends StatelessWidget {
   const _LegendEntry({
     required this.label,
@@ -2980,8 +2866,7 @@ class _LegendEntry extends StatelessWidget {
   );
 }
 
-/// A legend's mark: the series' line and point (solid and filled, or
-/// dashed with a diamond), or a band's swatch.
+/// The mark of an entry in the legend.
 class _Legend extends CustomPainter {
   const _Legend({
     required this.color,
@@ -2996,7 +2881,7 @@ class _Legend extends CustomPainter {
   final bool dashed;
   final bool swatch;
 
-  /// A swatch's hairline edge, so a band's tint reads on the background.
+  /// The border of the mark; null for none.
   final Color? edge;
   final double edgeStroke;
   final double pointStroke;
@@ -3063,11 +2948,10 @@ class _Legend extends CustomPainter {
 // kind draws.
 // ---------------------------------------------------------------------------
 
-/// A line of a measure over time on an axis scaled to its data (pulse
-/// 64–78 reads 60–80 by 5): a `primary` stroke, the [highlight] point
-/// marked, gridlines at round steps, no area (an axis off zero would make
-/// an area read as a quantity from zero). The x labels thin out to fit
-/// (`sparse`). An [ExpressiveChart.line] on [ExpressiveChartDomain.data].
+/// A line chart, to see how a value changes.
+///
+/// The pointer, a finger or the arrow keys show a value. For amounts that start
+/// at zero use an [ExpressiveAreaChart].
 ///
 /// ```dart
 /// ExpressiveLineChart(points: pulse, semanticLabel: 'Pulse this week, 64 to 78 beats a minute')
@@ -3098,56 +2982,56 @@ class ExpressiveLineChart extends StatelessWidget {
   /// The values, in order.
   final List<ExpressiveChartPoint> points;
 
-  /// The point marked (today), if any.
+  /// The index of the point that stands out; null for none.
   final int? highlight;
 
-  /// The plot's width over its height.
+  /// The width of the chart divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader says; every label and value when null.
+  /// The name for a screen reader; when null, it reads all values.
   final String? semanticLabel;
 
-  /// The y axis: scaled to the data by default.
+  /// The lowest and the highest value it shows.
   final ExpressiveChartDomain domain;
 
-  /// Which x labels show.
+  /// Which labels are below it.
   final ExpressiveChartLabels labels;
 
-  /// The time the x axis spans, for points with an `at`.
+  /// The end of the chart in the unit of [ExpressiveChartPoint.at]; the last
+  /// point when null.
   final double? span;
 
-  /// The x labels of a timed axis.
+  /// The labels below it at places of their own; when null, those of the
+  /// points.
   final List<ExpressiveChartTick>? ticks;
 
-  /// What the empty stretch before the first point says.
+  /// A text for the space before the first point; null for none.
   final String? emptyLabel;
 
-  /// A usual range under the line.
+  /// A range behind the line; null for none.
   final ExpressiveChartBand? band;
 
-  /// A goal's dotted line.
+  /// A goal; null for none.
   final ExpressiveChartTarget? target;
 
-  /// The series' colour; `primary` when null.
+  /// The colour of the line; when null, the theme's main colour.
   final Color? color;
 
-  /// Overrides of the chart's theme.
+  /// Its style, over [ExpressiveThemeData.chartTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Whether the plot is a skeleton while the data loads.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// How a touch and a click reach the chart; null picks for where it
-  /// stands ([ExpressiveChart.interaction]).
+  /// What a tap and a drag on the chart do; when null, this depends on what is
+  /// around it. See [ExpressiveChart.interaction].
   final RawChartInteraction? interaction;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -3243,17 +3127,13 @@ class ExpressiveLineChart extends StatelessWidget {
   }
 }
 
-/// A count over time as a line over a tonal area from zero: a `primary`
-/// stroke over `primaryContainer`, the [highlight] point marked, every
-/// label under its point; values spring to new heights. With [tooltip] a
-/// pointer shows the point under it. An [ExpressiveChart.line] on
-/// [ExpressiveChartDomain.zero].
+/// A line chart with the area below it filled, for amounts.
 ///
 /// ```dart
 /// ExpressiveAreaChart(points: mood, highlight: 11, semanticLabel: 'Mood over two weeks')
 /// ```
 class ExpressiveAreaChart extends StatelessWidget {
-  /// An area under [points].
+  /// An area chart of [points].
   const ExpressiveAreaChart({
     required this.points,
     this.highlight,
@@ -3272,38 +3152,36 @@ class ExpressiveAreaChart extends StatelessWidget {
   /// The values, in order.
   final List<ExpressiveChartPoint> points;
 
-  /// The point marked (today), if any.
+  /// The index of the point that stands out; null for none.
   final int? highlight;
 
-  /// The plot's width over its height.
+  /// The width of the chart divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader says; every label and value when null.
+  /// The name for a screen reader; when null, it reads all values.
   final String? semanticLabel;
 
-  /// A goal's dotted line.
+  /// A goal; null for none.
   final ExpressiveChartTarget? target;
 
-  /// Overrides of the chart's theme.
+  /// Its style, over [ExpressiveThemeData.chartTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Whether the plot is a skeleton while the data loads.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Whether a pointer shows the point under it.
+  /// Whether the value under the pointer is shown above it.
   final bool tooltip;
 
-  /// How a touch and a click reach the chart; null picks for where it
-  /// stands ([ExpressiveChart.interaction]).
+  /// What a tap and a drag on the chart do; when null, this depends on what is
+  /// around it. See [ExpressiveChart.interaction].
   final RawChartInteraction? interaction;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -3363,10 +3241,7 @@ class ExpressiveAreaChart extends StatelessWidget {
   }
 }
 
-/// Counts as rounded bars, one per point: `outline` bars, the [highlight]
-/// bar in `primary`, each label under its bar; an optional [target]
-/// dotted across them; values spring to new heights. With [tooltip] a
-/// pointer shows the bar under it. An [ExpressiveChart.bar].
+/// A bar chart, to compare amounts.
 ///
 /// ```dart
 /// ExpressiveBarChart(points: week, highlight: 5, semanticLabel: 'Minutes read this week')
@@ -3391,38 +3266,36 @@ class ExpressiveBarChart extends StatelessWidget {
   /// The values, in order.
   final List<ExpressiveChartPoint> points;
 
-  /// The bar drawn in `primary` (today), if any.
+  /// The index of the bar that stands out; null for none.
   final int? highlight;
 
-  /// The plot's width over its height.
+  /// The width of the chart divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader says; every label and value when null.
+  /// The name for a screen reader; when null, it reads all values.
   final String? semanticLabel;
 
-  /// A goal's dotted line.
+  /// A goal; null for none.
   final ExpressiveChartTarget? target;
 
-  /// Overrides of the chart's theme.
+  /// Its style, over [ExpressiveThemeData.chartTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Whether the plot is a skeleton while the data loads.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Whether a pointer shows the bar under it.
+  /// Whether the value under the pointer is shown above it.
   final bool tooltip;
 
-  /// How a touch and a click reach the chart; null picks for where it
-  /// stands ([ExpressiveChart.interaction]).
+  /// What a tap and a drag on the chart do; when null, this depends on what is
+  /// around it. See [ExpressiveChart.interaction].
   final RawChartInteraction? interaction;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -3482,11 +3355,7 @@ class ExpressiveBarChart extends StatelessWidget {
   }
 }
 
-/// Parts of a whole as a donut: each part an arc in its own colour
-/// (`primary`, `tertiary`, `secondary`, `outline` in turn), 4dp apart, its
-/// ends round, [centerValue] over [centerLabel] in the hole and a legend
-/// of each part's value under it.
-/// An [ExpressiveChart.donut].
+/// A ring that shows what a whole consists of, with a legend below it.
 ///
 /// ```dart
 /// ExpressivePieChart(points: spend, centerValue: '2,420', centerLabel: 'Spent in March')
@@ -3507,38 +3376,36 @@ class ExpressivePieChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The parts, in order round the ring.
+  /// The points, in order.
   final List<ExpressiveChartPoint> points;
 
-  /// The total, in the hole.
+  /// The number in the middle; null for none.
   final String? centerValue;
 
-  /// What the total is, under it.
+  /// The text below [centerValue]; null for none.
   final String? centerLabel;
 
-  /// The plot's width over its height.
+  /// The width of the chart divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader says; every part and value when null.
+  /// The name for a screen reader; when null, it reads all values.
   final String? semanticLabel;
 
-  /// Overrides of the chart's theme.
+  /// Its style, over [ExpressiveThemeData.chartTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Whether the plot is a skeleton while the data loads.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// How a touch and a click reach the chart; null picks for where it
-  /// stands ([ExpressiveChart.interaction]).
+  /// What a tap and a drag on the chart do; when null, this depends on what is
+  /// around it. See [ExpressiveChart.interaction].
   final RawChartInteraction? interaction;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -3590,16 +3457,13 @@ class ExpressivePieChart extends StatelessWidget {
   }
 }
 
-/// A trend at a glance, inline: a `primary` line on an axis scaled to its
-/// data, with no labels, gridlines or baseline. Its row says what it is (a
-/// screen reader hears the row, not the line). An [ExpressiveChart.line]
-/// with [ExpressiveChartLabels.none].
+/// A small line chart without labels, for a row or beside a number.
 ///
 /// ```dart
 /// SizedBox(width: 88, height: 36, child: ExpressiveSparkline(points: pulse))
 /// ```
 class ExpressiveSparkline extends StatelessWidget {
-  /// A trend through [points].
+  /// A line through [points].
   const ExpressiveSparkline({
     required this.points,
     this.aspectRatio = 88 / 36,
@@ -3609,21 +3473,20 @@ class ExpressiveSparkline extends StatelessWidget {
     super.key,
   });
 
-  /// What a screen reader calls the line; it then hears each value in
-  /// order after the name. Null leaves the line to its row's words, as
-  /// decoration.
+  /// The name for a screen reader, which then reads the values too. When null,
+  /// it doesn't read the chart.
   final String? semanticLabel;
 
   /// The values, in order.
   final List<ExpressiveChartPoint> points;
 
-  /// The line's width over its height.
+  /// The width of the chart divided by its height.
   final double aspectRatio;
 
-  /// The line's colour; `primary` when null.
+  /// The colour of the line; when null, the theme's main colour.
   final Color? color;
 
-  /// Overrides of the chart's theme.
+  /// Its style, over [ExpressiveThemeData.chartTheme].
   final ExpressiveComponentThemeData? style;
 
   @override

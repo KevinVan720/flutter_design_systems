@@ -18,34 +18,29 @@ import 'package:ui_core/ui_core.dart'
 
 import 'plain_corners.dart';
 
-/// The kinds of soft shading a volume is made of.
+/// The kinds of soft light and shadow on a surface.
 enum ClaySpriteKind {
-  /// The shadow a volume casts on the background below it.
+  /// The shadow below a surface.
   drop,
 
-  /// A soft band inside the shape's top-leading edges (a raised part's light,
-  /// a well's shade).
+  /// A soft band inside the edges that face the light.
   insetStart,
 
-  /// A soft band inside the shape's bottom-trailing edges (a raised part's
-  /// shade, a well's light).
+  /// A soft band inside the edges on the other side.
   insetEnd,
 }
 
-/// How far along a side a corner of [radius] bends: a rounded superellipse
-/// runs its curve a little past the radius.
+/// How much of a side a corner of [radius] takes: the radius if it is [round],
+/// or a little more.
 double clayCornerExtent(double radius, {required bool round}) =>
     round ? radius : radius * 1.75;
 
-/// Whether a part [size] with corners of [radius] is a stadium or a circle
-/// (its radius reaches half its shorter side).
+/// Whether a surface of [size] with corners of [radius] is a circle or has
+/// round ends.
 bool clayIsRound(Size size, double radius) =>
     radius >= math.min(size.width, size.height) / 2 - 0.01;
 
-/// Adds the outline of a part filling [rect] with corners of [radius] to
-/// [path]: a stadium or a circle when [radius] reaches half the shorter
-/// side, a rounded superellipse otherwise (a rounded rectangle where corners
-/// are plain, [clayPlainCorners]).
+/// Adds the outline of [rect] with corners of [radius] to [path].
 void clayAddShape(Path path, Rect rect, double radius) {
   // Nothing of a part squeezed to no size (a band in a chart dragged shut).
   if (rect.isEmpty) return;
@@ -65,7 +60,7 @@ void clayAddShape(Path path, Rect rect, double radius) {
   }
 }
 
-/// Fills the outline of a part filling [rect] with corners of [radius].
+/// Fills [rect] with corners of [radius].
 void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
   if (rect.isEmpty) return;
   radius = math.max(0, radius);
@@ -85,7 +80,7 @@ void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
   }
 }
 
-/// Clips [canvas] to the outline of a part filling [rect].
+/// Clips [canvas] to [rect] with corners of [radius].
 void clayClipShape(Canvas canvas, Rect rect, double radius) {
   radius = math.max(0, radius);
   if (clayPlainCorners || clayIsRound(rect.size, radius)) {
@@ -195,12 +190,12 @@ class _Sprite {
   final double pad;
 }
 
-/// The masks, most recently used last.
+/// The pictures of light and shadow in memory; the last used one is at the end.
 final LinkedHashMap<_Key, _Sprite> _cache = LinkedHashMap();
 
 const int _capacity = 192;
 
-/// How many masks are cached now (for a test).
+/// How many pictures are in memory, for a test.
 int get claySpriteCount => _cache.length;
 
 // The volumes of clay in a tree now. The masks live while one does: when the
@@ -210,11 +205,11 @@ int get claySpriteCount => _cache.length;
 int _holders = 0;
 bool _releasing = false;
 
-/// A volume of clay entered a tree: the masks are kept.
+/// Keeps the pictures in memory for a surface that is now in use.
 void claySpritesHold() => _holders++;
 
-/// A volume of clay left its tree: when it was the last, the masks are
-/// disposed.
+/// Ends [claySpritesHold] for a surface. After the last one, the pictures are
+/// removed from memory.
 void claySpritesRelease() {
   _holders--;
   if (_holders > 0 || _releasing) return;
@@ -225,7 +220,7 @@ void claySpritesRelease() {
   });
 }
 
-/// Disposes every cached mask; the next paint draws them anew.
+/// Removes all pictures from memory. They are drawn again when they are needed.
 void claySpritesClear() {
   for (final sprite in _cache.values) {
     sprite.image.dispose();
@@ -233,16 +228,10 @@ void claySpritesClear() {
   _cache.clear();
 }
 
-/// Paints one soft band of [kind] for the shape filling [rect] (corners of
-/// [radius]), tinted [color]: [blur] its softness (a Gaussian sigma) and
-/// [offset] how far it is cast (down for a drop shadow, inwards for an inner
-/// band). [mirrored] flips it for right to left; [lean] is which way an
-/// inner band is cast, as a share of [offset] on each axis: (1, 1) from a
-/// top corner (Clay's own light), (0, 1.4) straight down (light from the
-/// top). [shape], when given, is the outline instead of Clay's own corner
-/// of [radius] (any [OutlinedBorder], laid out in [textDirection]): its
-/// masks are drawn at the part's size, unsliced, and never mirrored.
-/// [pixelRatio] is the screen's.
+/// Draws one light or shadow, of [kind], for the surface [rect], in [color].
+/// [blur] is how soft it is, and [offset] how far it is moved. [lean] is the
+/// direction of a band inside the edge, and [shape] an outline in place of
+/// corners with [radius].
 void clayPaintSprite(
   Canvas canvas, {
   required ClaySpriteKind kind,

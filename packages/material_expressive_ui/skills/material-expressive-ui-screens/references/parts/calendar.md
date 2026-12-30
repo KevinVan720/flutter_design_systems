@@ -16,14 +16,14 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `DateTime? value`: Day marked on the grid.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; every day when null.
-- `int months = 1`: How many months stand side by side.
-- `int? firstDayOfWeek`: The week's first day (`DateTime.monday` … `DateTime.sunday`); the locale's (`ExpressiveLocalizations.firstDayOfWeek`) when null.
-- `FocusNode? focusNode`: The focus node of the days' grid; null lets the calendar keep its own.
-- `bool autofocus = false`: Whether the days' grid takes focus when first built.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
+- `int months = 1`: How many months are side by side.
+- `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `FocusNode? focusNode`: The focus node of the days; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveCalendar.range(…)`: A calendar choosing a range, `start` to `end`. Also takes `DateTime? start`, `DateTime? end`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`.
+`ExpressiveCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `DateTime? start`, `DateTime? end`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`.
 
 ## Choose a day on the calendar
 

@@ -752,7 +752,7 @@ class NeumorphicTapSurface extends StatelessWidget {
                 ? look.tapTargetSize ??
                       NeumorphicChromeMetrics.targetOf(context)
                 : Size.zero,
-            child: neumorphicSized(look, face),
+            child: _sizedInField(context, look, face, round: round),
           ),
         );
       },
@@ -1353,8 +1353,11 @@ class _ActMeasures {
       look.minimumSize?.height ?? 0,
     );
     return _ActMeasures._(
-      height: neumorphicGrownHeight(context, own),
-      diameter: _discOf(look, own),
+      height: NeumorphicInField.heightOf(
+        context,
+        neumorphicGrownHeight(context, own),
+      ),
+      diameter: NeumorphicInField.heightOf(context, _discOf(look, own)),
       sides:
           padding ??
           // The space at its sides: what the density adds above and below is in the height.
@@ -1716,6 +1719,11 @@ class _ActButtonState extends State<_ActButton> {
         ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: math.max(0.0, height - cut.vertical),
+            maxHeight: math.max(
+              0.0,
+              NeumorphicInField.heightOf(context, double.infinity) -
+                  cut.vertical,
+            ),
             minWidth: look.minimumSize?.width ?? 0,
           ),
           child: Padding(
@@ -1818,7 +1826,10 @@ class _LineButton extends StatelessWidget {
     final act = this.act;
     final height =
         act?.height ??
-        neumorphicGrownHeight(context, t.density.height(_buttonHeight(size)));
+        NeumorphicInField.heightOf(
+          context,
+          neumorphicGrownHeight(context, t.density.height(_buttonHeight(size))),
+        );
     final themeStyle = NeumorphicStyle.layered([t.buttonStyle]);
     final shape = size == NeumorphicButtonSize.small && !wide
         ? t.shapes.capsule
@@ -1884,6 +1895,7 @@ class _LineButton extends StatelessWidget {
               height,
               (look.fixedSize ?? look.maximumSize)?.height ?? height,
             ),
+            maxHeight: NeumorphicInField.heightOf(context, double.infinity),
           ),
           // Out of use the whole face goes quiet: a shallow relief, its words in the quiet ink.
           child: NeumorphicOutOfUse(
@@ -2779,12 +2791,15 @@ class NeumorphicRoundButton extends StatelessWidget {
     final own = NeumorphicInField.heightOf(context, t.density.height(size));
     double faceMinimum(RawStyleOf look) =>
         act?.diameter ??
-        _discOf(
-          look,
-          math.max(
-            own,
-            (look.iconSize ?? iconSize ?? (own * .46).clamp(18, 28)) *
-                math.sqrt2,
+        NeumorphicInField.heightOf(
+          context,
+          _discOf(
+            look,
+            math.max(
+              own,
+              (look.iconSize ?? iconSize ?? (own * .46).clamp(18, 28)) *
+                  math.sqrt2,
+            ),
           ),
         );
     // The tap is the button's own size wherever it stands: a row that hands it its whole width still gets the lift
@@ -4334,22 +4349,17 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
               ? (decorate?.call(editable) ?? editable)
               : neumorphicLabel(decorate?.call(editable) ?? editable),
         );
-        // Beside several lines, a glyph stands on the first line's band and a key on the last one's. Beside one, a key's own target
+        // Beside several lines, a glyph stands on the first line's band and a key on the last one's. A key's own target
         // overhangs a groove the density draws smaller instead of growing it; the field's reach takes a press there to it.
-        Widget band(Widget part) => multi
-            ? SizedBox(
-                height: control,
-                child: Center(widthFactor: 1, child: part),
-              )
-            : SizedBox(
-                height: control,
-                child: OverflowBox(
-                  fit: OverflowBoxFit.deferToChild,
-                  minHeight: 0,
-                  maxHeight: double.infinity,
-                  child: part,
-                ),
-              );
+        Widget band(Widget part) => SizedBox(
+          height: control,
+          child: OverflowBox(
+            fit: OverflowBoxFit.deferToChild,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: part,
+          ),
+        );
         // The eye key stands in the groove's end with as much floor round it as above and below it: a 32 key in a 40
         // groove sat 4 from its top and bottom and jammed into the end, and at 8 round it in a 48 groove its light still
         // ran into the groove's curved end. At 12 its relief stays on the groove's floor.
@@ -4357,13 +4367,18 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
         final keyFloor = (control - keySize) / 2;
         // The key stands at its target (RawTapTargetPadding), its face centred: the target's own air round the face stands in
         // for as much of the box's end padding and the gap before the key, so the face keeps its place.
+        final groove = neumorphicFieldSize(
+          context,
+          look,
+          control,
+          multi: multi,
+        );
+        final faced = reveal != null
+            ? null
+            : neumorphicFaceEnd(context, widget.trailing, groove);
         final keyAir = reveal != null
             ? (_targetSize(context, keySize) - keySize) / 2
-            : widget.trailing is NeumorphicSendButton
-            ? (_targetSize(context, t.density.height(34)) -
-                      t.density.height(34)) /
-                  2
-            : 0.0;
+            : faced?.air ?? 0;
         final trailing = reveal != null
             ? NeumorphicRoundButton(
                 neumorphicGlyph(
@@ -4375,7 +4390,10 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                 onPressed: widget.enabled ? reveal.toggle : null,
               )
             : switch (widget.trailing) {
-                final end? => NeumorphicInField(most: control - 8, child: end),
+                final end? => NeumorphicInField(
+                  most: groove.height - 8,
+                  child: end,
+                ),
                 null => null,
               };
         // A field that fails carries the look's error mark at its end, raised on its warmed bead, as the line under it
@@ -4393,8 +4411,7 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
               ((widget.minLines ?? widget.maxLines) > 1 ? 92 : 48),
           // The key's end floor is the floor above and below it after the density's step, which the box takes off its
           // padding: given as is, a compact groove would set the key 5 from its end against 8 above it, jammed into the
-          // end. A send key at the end of one line stands as the eye key does, as far from the end as from the top and
-          // bottom: at 14 it would stand 10 from the end against 6 above and below.
+          // end. The space after a button with a surface is in the row, beside the button.
           padding: EdgeInsetsDirectional.only(
             start: 14,
             end: reveal != null && !multi
@@ -4404,13 +4421,8 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                         math.min(0.0, t.density.paddingDelta) -
                         keyAir,
                   )
-                : widget.trailing is NeumorphicSendButton && !multi
-                ? math.max(
-                    0,
-                    (control - t.density.height(34)) / 2 -
-                        math.min(0.0, t.density.paddingDelta) -
-                        keyAir,
-                  )
+                : faced != null
+                ? groove.flush
                 : 14,
           ),
           child: Row(
@@ -4435,13 +4447,21 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
               ),
               if (end != null) ...[
                 SizedBox(width: math.max(0, _keyGap - keyAir)),
-                // Centred in its target, inside the box: the box's end padding is cut for the target's air.
-                band(
-                  NeumorphicSurfacePlace(
-                    alignment: AlignmentDirectional.center,
-                    child: end,
+                // The eye key is centred in its target, inside the box: the box's end padding is cut for the target's
+                // air. A button with a surface is at the end of the area that can be pressed, with the same space after
+                // it as above and below it.
+                if (faced == null)
+                  band(
+                    NeumorphicSurfacePlace(
+                      alignment: AlignmentDirectional.center,
+                      child: end,
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(end: faced.end),
+                    child: band(neumorphicAtEnd(end)),
                   ),
-                ),
               ],
             ],
           ),
@@ -7192,3 +7212,109 @@ const TextStyle _materialBody = TextStyle(
   leadingDistribution: TextLeadingDistribution.even,
   decoration: TextDecoration.none,
 );
+
+// [face] with the size of its [look], or as high as the field has room for when
+// that is less.
+Widget _sizedInField(
+  BuildContext context,
+  RawStyleOf look,
+  Widget face, {
+  required bool round,
+}) {
+  final most = NeumorphicInField.heightOf(context, double.infinity);
+  final own = neumorphicSizeConstraints(look);
+  if (own.minHeight <= most) return neumorphicSized(look, face);
+  final least = round ? math.min(own.minWidth, most) : own.minWidth;
+  return ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: least,
+      maxWidth: round
+          ? math.max(least, math.min(own.maxWidth, most))
+          : own.maxWidth,
+      minHeight: most,
+      maxHeight: most,
+    ),
+    child: face,
+  );
+}
+
+/// The height of a field with one line [control] high in its [look], the space that its shape adds at the end, and the
+/// padding (`flush`) that leaves almost no other space there. For a field of several lines it is the height with one
+/// line. Not exported.
+({double height, double end, double flush}) neumorphicFieldSize(
+  BuildContext context,
+  RawStyleOf look,
+  double control, {
+  bool multi = false,
+}) {
+  final direction = Directionality.of(context);
+  final cut = look.shape?.dimensions.resolve(direction) ?? EdgeInsets.zero;
+  final given = look.padding(direction);
+  final above =
+      given ?? NeumorphicTheme.of(context).density.padding(EdgeInsets.zero);
+  final high = control + above.vertical + cut.vertical;
+  final rtl = direction == TextDirection.rtl;
+  final atEnd = rtl ? cut.left : cut.right;
+  return (
+    height: multi
+        ? high
+        : neumorphicSizeConstraints(look).constrainHeight(high),
+    end: given == null
+        ? atEnd - atEnd.floorToDouble()
+        : (rtl ? given.left : given.right) + atEnd,
+    flush:
+        -atEnd.floorToDouble() -
+        math.max(0.0, NeumorphicTheme.of(context).density.paddingDelta),
+  );
+}
+
+/// The space after [button] at the end of a [field]: the same as above it, without what the field itself adds there.
+/// The button is at the end of the area that can be pressed, which has `air` before it. Null for a child without a
+/// surface of its own. Not exported.
+({double end, double air})? neumorphicFaceEnd(
+  BuildContext context,
+  Widget? button,
+  ({double height, double end, double flush}) field,
+) {
+  final t = NeumorphicTheme.of(context);
+  final most = field.height - 8;
+  double disc(NeumorphicStyle? style, double own) => math.min(
+    _discOf(
+      neumorphicStyleOf([style, t.iconButtonStyle], const {}),
+      math.min(t.density.height(own), most),
+    ),
+    most,
+  );
+  final double face;
+  final double target;
+  switch (button) {
+    case NeumorphicButton(:final _form, :final size, :final style)
+        when _form != _ButtonForm.text:
+      final look = neumorphicStyleOf([style, t.buttonStyle], const {});
+      face = math.min(
+        neumorphicSizeConstraints(look).constrainHeight(
+          neumorphicGrownHeight(context, t.density.height(_buttonHeight(size))),
+        ),
+        most,
+      );
+      target = face;
+    case NeumorphicIconButton(:final size, :final style):
+      face = disc(style, size);
+      target = _keyBox(context, face, size);
+    case NeumorphicRoundButton(:final size, :final style, :final _filled):
+      face = disc(style, _filled ? _buttonHeight(_capSize(size)) : size);
+      target = _filled
+          ? _targetSize(context, face)
+          : _keyBox(context, face, size);
+    case NeumorphicSendButton(:final style):
+      final look = neumorphicStyleOf([style, t.iconButtonStyle], const {});
+      face = math.max(t.density.height(34), look.minimumSize?.longestSide ?? 0);
+      target = _targetSize(context, face);
+    default:
+      return null;
+  }
+  return (
+    end: math.max(0, (field.height - face) / 2 - field.end),
+    air: target - face,
+  );
+}

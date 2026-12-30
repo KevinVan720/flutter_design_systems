@@ -17,24 +17,24 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: The tags.
 - `required ValueChanged<List<T>> onChanged`: The new tags; a disabled input ignores it.
 - `Iterable<T> options = const []`: Suggestions, filtered by the text typed.
-- `RawOptionSearch<T>? search`: Finds the suggestions for a query itself.
-- `T? Function(String)? onCreate`: Makes a tag of typed words; null: only suggestions become tags.
-- `String Function(T)? displayStringForOption`: A value's words; null: its `toString`.
-- `bool Function(T)? isOptionEnabled`: Whether a suggestion can be taken; null: all can.
-- `int? maxTags`: The most tags it holds.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
+- `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
+- `T? Function(String)? onCreate`: Makes a new value from the text; null allows only `options`.
+- `String Function(T)? displayStringForOption`: The text of a value; null uses its `toString`.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `int? maxTags`: How many values it can hold; null sets no limit.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `bool enabled = true`: Whether it can be used.
-- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 ## Tag a draft
 

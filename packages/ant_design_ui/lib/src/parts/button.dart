@@ -225,6 +225,9 @@ class AntButton extends StatelessWidget {
             child: part.isMobile ? _phoneLabel(part) : _label(part),
           );
           return AntPressable(
+            alignment: AntInField.isAtEnd(context)
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.center,
             child: loading && !part.isMobile
                 ? Opacity(opacity: 0.65, child: piece)
                 : _pale(
@@ -574,3 +577,11 @@ class AntButton extends StatelessWidget {
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool antHasFace(Widget? child) => switch (child) {
+  AntButton(:final type) =>
+    type != AntButtonType.text && type != AntButtonType.link,
+  _ => false,
+};

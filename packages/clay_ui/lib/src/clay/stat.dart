@@ -1,4 +1,4 @@
-/// Clay's stat tile: [ClayStat], one figure on a raised clay card.
+/// A card with one number, such as the sales of a month.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,30 +14,18 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure on a raised clay card: its [label] over it, the [value] large
-/// in tabular figures, and, with a [change] and its [trend], a tag of the
-/// arrow and the signed change, success for good news and danger for bad
-/// (whichever way a rise counts: [increaseIsPositive]; plain when it held),
-/// beside the [comparison]. A [history] draws a [ClaySparkline] under them
-/// and a [footnote] closes it.
+/// A card with one number, such as the sales of a month: a [label], the [value]
+/// and, if you give them, its [change] with a [comparison], a small chart of
+/// its [history] and a [footnote]. With [onPressed] the card can be pressed.
 ///
-/// A screen reader hears one node: the label as its name, then the figure,
-/// the change in words, the comparison, [historySummary] and the footnote
-/// ("Revenue": "\$12,400, up 12%, vs last month"). With [onPressed] the card
-/// is a button that says the same, and a press squashes it in.
-///
-/// A figure too long for its card shrinks to fit (its baseline with it):
-/// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up. Units smaller than the figure go in [valueParts].
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// A long number becomes smaller to fit. Set [increaseIsPositive] to false if
+/// less is better.
 ///
 /// ```dart
 /// ClayStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class ClayStat extends StatelessWidget {
-  /// A stat reading [value] under [label].
+  /// The number [value], called [label].
   const ClayStat({
     super.key,
     required this.label,
@@ -56,50 +44,52 @@ class ClayStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts: "Revenue".
+  /// What the number is, such as "Revenue".
   final String label;
 
-  /// The figure, as read: "\$12,400".
+  /// The number as a text.
   final String value;
 
-  /// The figure drawn in parts, units smaller ("15" "h" " 45" "m"); null:
-  /// [value] whole.
+  /// The number in pieces, so that its units can be smaller, such as
+  /// `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`; null shows
+  /// [value]. A screen reader still reads [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much the number changed, as text without a sign, such as "12%". Needs
+  /// a [trend].
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether the number went up, went down or stayed; needed with a [change].
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether a rise is good, as for sales, or bad, as for costs. It decides the
+  /// colour of the [change].
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What the change is compared with, such as "vs last month".
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// Earlier values for a small line chart, the oldest first.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 months"), heard in its
-  /// place.
+  /// What the small chart shows, for a screen reader, such as "rising for 6
+  /// months".
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// A note at the bottom of the card, such as "Updated 5 min ago".
   final String? footnote;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when the card is pressed; null for one that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// Its clay's colour (a pastel); white clay by default.
+  /// The colour of the card, such as a pastel colour; null uses that of the
+  /// theme.
   final Color? color;
 
-  /// Its card's style (see [ClayCard.style]).
+  /// The style of its card; see [ClayCard.style].
   final ClayStyle? style;
 
   @override

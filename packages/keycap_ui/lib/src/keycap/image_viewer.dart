@@ -1,4 +1,4 @@
-/// An image viewer, and the small pictures it opens from.
+/// An image viewer, and the small pictures that open it.
 library;
 
 import 'dart:math' as math;
@@ -15,11 +15,8 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer at one of [images]. It fills the
+/// space it is given.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: KeycapThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -38,19 +35,19 @@ class KeycapThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// All images that the viewer shows.
   final List<RawViewerImage> images;
 
   /// Which of them this is.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget in place of the small picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when it is pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the title of the image.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -59,8 +56,8 @@ class KeycapThumbnail extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [KeycapThemeData.mediaStyle]: `fill`, `side`, `shape`,
-  /// `borderRadius`, `corners` and `depth`.
+  /// The style; it overrides [KeycapThemeData.mediaStyle]. It is for the frame
+  /// round the picture.
   final KeycapStyle? style;
 
   @override
@@ -130,14 +127,13 @@ class KeycapThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, and completes with the
+/// index of the last one. The user swipes to the next one, zooms with two
+/// fingers or a double tap, and closes it with a pull, Escape or the close
+/// button.
 ///
-/// The picture lies on the board itself, and what it shows is printed under it,
-/// with its place in the row in a small well.
-/// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
+/// It opens from the [KeycapThumbnail] of the image, if there is one.
+/// [actionsBuilder] adds buttons at the top, such as to share the image.
 ///
 /// ```dart
 /// showKeycapImageViewer(context, images: const [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')])

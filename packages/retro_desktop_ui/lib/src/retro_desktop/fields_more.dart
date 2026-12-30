@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'acts.dart' show retroDesktopFieldEnd;
 import 'controls.dart';
 
 import 'glyphs.dart';
@@ -642,8 +643,14 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
               ),
               if (widget.trailing != null)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: RetroDesktopSpacing.s4,
+                  padding: EdgeInsetsDirectional.only(
+                    end:
+                        retroDesktopFieldEnd(
+                          context,
+                          widget.trailing,
+                          retroDesktopEntryHeight(context),
+                        ) ??
+                        RetroDesktopSpacing.s4,
                   ),
                   // As high as the field inside its rim at most, whatever its target.
                   child: Center(

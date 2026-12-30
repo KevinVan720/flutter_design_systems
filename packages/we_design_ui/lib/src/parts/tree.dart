@@ -50,7 +50,7 @@ class WeTree<T extends Object> extends StatelessWidget {
   /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// Returns the icon of an item, such as an open folder when it is [expanded];
+  /// Returns the icon of an item, such as an open folder when it is `expanded`;
   /// null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 

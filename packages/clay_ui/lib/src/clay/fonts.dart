@@ -1,33 +1,27 @@
-/// Where Clay's typefaces come from. The `clay_ui` package bundles Rubik, and
-/// Sono for code, and sets [clayFontPackage] to its own name; a host app that
-/// bundles the typefaces itself leaves it null.
+/// Claymorphism's fonts: Rubik for text and Sono for code. They come with the
+/// package.
 library;
 
 import 'dart:ui' show FontVariation, FontWeight;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Clay's typeface, or null when the app does. Every
-/// Clay text style passes it as `TextStyle.package`.
+/// The package that Claymorphism's fonts come from; null if the app has them
+/// itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? clayFontPackage = 'clay_ui';
 
-/// Clay's typeface: Rubik, a sans with slightly rounded corners, set on its
-/// variable weight axis (300 to 900). It speaks Latin, Cyrillic and Hebrew.
+/// The name of Claymorphism's font, Rubik, for Latin, Cyrillic and Hebrew text.
 const String clayFontFamily = 'Rubik';
 
-/// The typeface of code: Sono, whose letters are rounded as Rubik's are and all
-/// as wide. A browser has no such typeface of its own to give. One weight,
-/// Latin only.
+/// The name of the font for code, Sono, for Latin text in one weight.
 const String clayCodeFontFamily = 'Sono';
 
-/// Rubik's capitals as a fraction of its size (its OS/2 cap height, 700, over
-/// its 1000 units per em): what `RawCapCenter` centres a label by.
+/// The height of a capital letter in Rubik, as a share of the font size.
 const double clayCapHeightFactor = 0.70;
 
-/// [family] under the name Flutter registers it by: `Rubik` when the app
-/// bundles it, `packages/clay_ui/Rubik` from the package. A test that loads
-/// the typeface itself loads it under this name.
+/// The name by which Flutter knows the font [family], such as
+/// "packages/clay_ui/Rubik". Use it in a test that loads the font itself.
 ///
 /// ```dart
 /// final loader = FontLoader(clayRegisteredFamily(clayFontFamily));
@@ -35,9 +29,8 @@ const double clayCapHeightFactor = 0.70;
 String clayRegisteredFamily(String family) =>
     clayFontPackage == null ? family : 'packages/$clayFontPackage/$family';
 
-/// The variable-axis setting for [weight]: Rubik is one variable file, so a
-/// style sets its `wght` axis as well as its `fontWeight`, and every renderer
-/// draws the same weight.
+/// The font variation for [weight]. A text style in Rubik needs it as well as
+/// its `fontWeight`.
 ///
 /// ```dart
 /// TextStyle(fontWeight: FontWeight.w600, fontVariations: clayWeight(FontWeight.w600))
@@ -46,19 +39,14 @@ List<FontVariation> clayWeight(FontWeight weight) => [
   FontVariation.weight(weight.value.toDouble().clamp(300, 900)),
 ];
 
-/// Loads the typefaces Clay bundles and the Lucide icon font its parts draw their
-/// glyphs from into a widget test.
+/// Loads Claymorphism's fonts and icons in a widget test, which otherwise draws
+/// text in its own test font. An app doesn't need it.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// A font that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(clayLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> clayLoadFonts() => rawLoadFonts({
   clayRegisteredFamily(clayFontFamily): const [
     clayFontPackage == null

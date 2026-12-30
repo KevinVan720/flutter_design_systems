@@ -21,8 +21,8 @@ A description list sets labels and their values in pairs.
 
 `ExpressiveDescriptionItem(term, value)`
 
-- `Widget term`: What is described, in `labelLarge` `onSurfaceVariant`.
-- `Widget value`: What it is, in `bodyLarge` `onSurface`.
+- `Widget term`: The term.
+- `Widget value`: The value.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

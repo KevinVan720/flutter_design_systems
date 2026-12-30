@@ -27,6 +27,8 @@
 - A press on the arrow of a `KeycapCombobox` opens its list. It did nothing.
 - A `KeycapIconButton` or a `KeycapButton` in a `KeycapTextField` leaves the field's edge free, 4 px over and under it.
   It filled the field from edge to edge.
+- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
+  10 to 12.
 - At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
   `KeycapTextField`, 72 under a finger. They were 68 to 84.
 - Scrolling keycaps with continuous or cut corners, or with the matte grain of `KeycapFinish.pbt`, is much less work for

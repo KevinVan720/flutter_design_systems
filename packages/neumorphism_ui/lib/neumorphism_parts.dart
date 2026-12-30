@@ -10,7 +10,8 @@ export 'package:ui_core/ui_core.dart';
 export 'neumorphism_ui.dart';
 export 'src/neumorphism/chart.dart';
 export 'src/neumorphism/chrome.dart';
-export 'src/neumorphism/controls.dart';
+export 'src/neumorphism/controls.dart'
+    hide neumorphicFaceEnd, neumorphicFieldSize;
 export 'src/neumorphism/frames.dart';
 export 'src/neumorphism/helpers/actions.dart';
 export 'src/neumorphism/helpers/beside.dart';

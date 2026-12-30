@@ -27,17 +27,17 @@ A carousel shows a short series of items that people move through sideways.
 - `double minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize`: The smallest a small item may be (Compose's MinSmallItemSize).
 - `double maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize`: The largest a small item may be (Compose's MaxSmallItemSize).
 
-`ExpressiveCarouselView.uncontained(…)`: Compose's `HorizontalUncontainedCarousel`: items `itemWidth` wide (half the carousel when null), scrolling freely. Also takes `double? itemWidth`. Without `preferredItemWidth`, `minSmallItemWidth`, `maxSmallItemWidth`.
+`ExpressiveCarouselView.uncontained(…)`: A carousel with items of one size, `itemWidth` wide, or half the carousel when null. Also takes `double? itemWidth`. Without `preferredItemWidth`, `minSmallItemWidth`, `maxSmallItemWidth`.
 
-`ExpressiveCarouselView.hero(…)`: Compose's `HorizontalCenteredHeroCarousel`: one large item (at most `maxItemWidth`; the whole carousel less the small items when null) between two small ones. Also takes `double? maxItemWidth`. Without `preferredItemWidth`.
+`ExpressiveCarouselView.hero(…)`: A carousel with one large item between two small ones. Also takes `double? maxItemWidth`. Without `preferredItemWidth`.
 
-`ExpressiveCarouselView.fullScreen(…)`: Material's full-screen carousel: one item filling the box, paged vertically one item per swipe (Compose's carousel on its vertical path, with the hero strategy's single large item). Without `preferredItemWidth`, `height`, `padding`, `minSmallItemWidth`, `maxSmallItemWidth`.
+`ExpressiveCarouselView.fullScreen(…)`: A carousel with one item at a time over its whole size, which scrolls up and down. Without `preferredItemWidth`, `height`, `padding`, `minSmallItemWidth`, `maxSmallItemWidth`.
 
 ## Its pieces
 
 `ExpressiveCarouselController(…)`
 
-- `int initialItem = 0`: The item the carousel starts on.
+- `int initialItem = 0`: The index of the item at first.
 
 `ExpressiveCorner`: `none`, `extraSmall`, `small`, `medium`, `large`, `largeIncreased`, `extraLarge`, `extraLargeIncreased`, `extraExtraLarge`, `full`
 

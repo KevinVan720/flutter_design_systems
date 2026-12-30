@@ -1,5 +1,4 @@
-/// Constructs the polygons used by MaterialShapes and caches each normalized
-/// shape and unit path.
+/// Makes Material's shapes.
 library;
 
 import 'dart:math' as math;
@@ -10,23 +9,22 @@ import '../../internal/shape/library_shapes.g.dart';
 
 export '../../internal/shape/library_shapes.g.dart' show expressiveLibraryShape;
 
-/// One vertex of a custom polygon and its rounding (Compose's private
-/// `PointNRound`).
+/// A corner of a polygon.
 class ExpressivePointNRound {
-  /// A vertex at ([x], [y]) with the given [rounding].
+  /// A corner at ([x], [y]) with this [rounding].
   const ExpressivePointNRound(
     this.x,
     this.y, [
     this.rounding = ExpressiveCornerRounding.unrounded,
   ]);
 
-  /// The x coordinate of the vertex.
+  /// The horizontal position.
   final double x;
 
-  /// The y coordinate of the vertex.
+  /// The vertical position.
   final double y;
 
-  /// The rounding at the vertex.
+  /// How round it is.
   final ExpressiveCornerRounding rounding;
 }
 
@@ -34,9 +32,10 @@ double _angleDegrees(double x, double y) => math.atan2(y, x) * 180 / math.pi;
 
 double _toRadians(double degrees) => degrees / 360 * 2 * math.pi;
 
-/// `MaterialShapes.customPolygon`: [points] repeated [reps] times around
-/// ([centerX], [centerY]) — or, [mirroring], `2 × reps` times, every other
-/// section mirrored — as a polygon centred there (`doRepeat`).
+/// A polygon with [points] repeated [reps] times around its centre.
+///
+/// With [mirroring] every second repeat is mirrored, and there are twice as
+/// many.
 ExpressiveRoundedPolygon expressiveCustomPolygon({
   required int reps,
   required double centerX,
@@ -105,7 +104,7 @@ ExpressiveRoundedPolygon expressiveCustomPolygon({
   );
 }
 
-/// [polygon] through Compose's `Matrix().apply { rotateZ(degrees) }`.
+/// The [polygon] turned by [degrees].
 ExpressiveRoundedPolygon expressiveRotated(
   ExpressiveRoundedPolygon polygon,
   double degrees,
@@ -116,7 +115,7 @@ ExpressiveRoundedPolygon expressiveRotated(
   return polygon.transformed((x, y) => (c * x - s * y, s * x + c * y));
 }
 
-/// [polygon] through Compose's `Matrix().apply { scale(x, y) }`.
+/// The [polygon] scaled by [x] and [y].
 ExpressiveRoundedPolygon expressiveScaled(
   ExpressiveRoundedPolygon polygon,
   double x,
@@ -134,21 +133,20 @@ final List<Path?> _unitPaths = List<Path?>.filled(
   null,
 );
 
-/// [shape] normalized into the unit square, built once: what Compose's
-/// `MaterialShapes.<Name>` returns.
+/// The [shape] as a polygon, 1 wide and 1 high.
 ExpressiveRoundedPolygon expressiveLibraryPolygon(
   ExpressiveMaterialShape shape,
 ) => _polygons[shape.index] ??= expressiveLibraryShape(shape).normalized();
 
-/// [shape]'s outline in the unit square, built once (Compose's
-/// `RoundedPolygon.toPath`, start angle 0). Never mutated: callers
-/// transform a copy.
+/// The [shape] as a path, 1 wide and 1 high.
+///
+/// Don't change this path; make a copy.
 Path expressiveLibraryUnitPath(ExpressiveMaterialShape shape) =>
     _unitPaths[shape.index] ??= expressiveCubicsPath(
       expressiveLibraryPolygon(shape).cubics,
     );
 
-/// [cubics] as one closed path (Compose's `pathFromCubics`).
+/// The [cubics] as one closed path.
 Path expressiveCubicsPath(List<ExpressiveShapeCubic> cubics) {
   final path = Path();
   for (var i = 0; i < cubics.length; i++) {

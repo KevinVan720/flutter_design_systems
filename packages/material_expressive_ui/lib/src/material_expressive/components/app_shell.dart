@@ -1,5 +1,4 @@
-/// The app's adaptive shell: its places in Expressive's navigation at every
-/// width, on ui_core's `RawAdaptiveShell`.
+/// The navigation around an app's pages.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,34 +13,12 @@ import '../parts/shell_destinations.dart';
 import 'fab.dart';
 import 'nav.dart';
 
-/// An app's frame: its places in the flexible navigation bar along a
-/// phone's foot ([ExpressiveNavigationBar]), in the collapsed navigation
-/// rail from [railFrom] (600dp) and in the expanded rail, its labels beside
-/// the icons, from [expandedFrom] (1200dp) ([ExpressiveNavigationRail]):
-/// Material's adaptive navigation, the page above the bar or beside the
-/// rail.
+/// The navigation around an app's pages: a bar at the bottom on a phone, a rail
+/// at the side from 600 wide, and a rail with labels beside the icons from
+/// 1200.
 ///
-/// [ExpressiveAppShell.branches] gives each place its own stack of pages: a
-/// page pushed with `Navigator.of(context).push` stands over its place, the
-/// rail still beside it while a phone's bar steps away ([hideBarOnPush]),
-/// and back pops it. Choosing the place again goes back to its first page.
-/// A page pushed on the app's root navigator covers the whole frame, as a
-/// full-screen dialog does. [ExpressiveAppShell] stands the app's own [body]
-/// instead (an `IndexedStack`, or a router's branches), and hides the bar
-/// with [showNavigation] while a page of its own is pushed.
-///
-/// The frame is ui_core's [RawAdaptiveShell] under Expressive's painting:
-/// the places are one tab stop, the arrows moving along them (mirrored right
-/// to left; Up and Down in the rail), Enter or Space choosing; F6 moves the
-/// focus between the places and the page; a screen reader hears the bar's
-/// tabs, each with its place ("Tab 1 of 3"), and the expanded rail as the
-/// navigation menu. The page keeps its state as the window crosses a width,
-/// and toasts keep clear of the bar and of the [action].
-///
-/// The [action] is the app's floating action button: on a phone it stands
-/// 16dp in from the end and 16dp above the bar on each place's first page
-/// (Compose `Scaffold`'s placement), and a pushed page covers it; from
-/// 600dp it heads the rail.
+/// With [ExpressiveAppShell.branches] every destination keeps its own stack of
+/// pages. Use the constructor with a [body] for a router that keeps them.
 ///
 /// ```dart
 /// ExpressiveAppShell.branches(
@@ -60,7 +37,7 @@ import 'nav.dart';
 /// )
 /// ```
 class ExpressiveAppShell extends StatelessWidget {
-  /// The frame around the app's own [body].
+  /// A layout around a [body] of your own.
   const ExpressiveAppShell({
     required this.destinations,
     required this.selectedIndex,
@@ -74,8 +51,10 @@ class ExpressiveAppShell extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// A frame whose places each keep their own stack of pages, starting on
-  /// its [branches] page.
+  /// A layout in which every destination keeps its own pages.
+  ///
+  /// Push one with `Navigator.of(context).push`. The root navigator covers the
+  /// navigation too.
   const ExpressiveAppShell.branches({
     required this.destinations,
     required this.selectedIndex,
@@ -89,53 +68,48 @@ class ExpressiveAppShell extends StatelessWidget {
   }) : body = null,
        showNavigation = true;
 
-  /// The app's places, in the bar's order: three to five on a phone.
+  /// The destinations, in order: three to five on a phone.
   final List<ExpressiveNavItem> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen (the current one again included).
+  /// Called with the index of the destination pressed, also when it is the
+  /// selected one, which then goes back to its first page.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The current place's page, or the router's branches; null with
-  /// [branches].
+  /// The current page; null with [branches].
   final Widget? body;
 
-  /// Each place's first page; null with [body].
+  /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside (a
-  /// notification opening a record); null: the frame's own.
+  /// The navigator keys of the destinations, to push a page from outside, as
+  /// from a notification; null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its first page: to the first place,
-  /// then out of the app.
+  /// Where back goes from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether a phone's bar steps away while a page is pushed over a place
-  /// ([ExpressiveAppShell.branches]); the rail stays.
+  /// Whether a page that is pushed hides the bar of a phone, with [branches].
   final bool hideBarOnPush;
 
-  /// Whether the bar shows over the app's own [body]: false while a page
-  /// of the app's is pushed over a place, and the bar springs away (the
-  /// rail stays).
+  /// Whether the bar of a phone is shown, with a [body].
   final bool showNavigation;
 
-  /// The app's main action, an [ExpressiveFloatingActionButton]: above the bar
-  /// at the end on each place's first page, at the head of the rail.
+  /// The app's most important action, usually an
+  /// [ExpressiveFloatingActionButton]. It is above the bar of a phone, or at
+  /// the top of the rail.
   final Widget? action;
 
-  /// The width from which the rail replaces the bar.
+  /// The width from which there is a rail in place of the bar.
   static const double railFrom = ExpressiveChromeMetrics.railMinWindowWidth;
 
-  /// The width from which the rail stands expanded.
+  /// The width from which the rail has labels beside the icons.
   static const double expandedFrom =
       ExpressiveChromeMetrics.expandedRailMinWindowWidth;
 
-  /// How the places stand in a frame [width] wide: the bar under
-  /// [railFrom], the rail to [expandedFrom], the expanded rail (the
-  /// shell's sidebar) from there.
+  /// The kind of navigation for this [width].
   static RawNavigationMode modeFor(double width) => width < railFrom
       ? RawNavigationMode.bar
       : width >= expandedFrom
@@ -277,10 +251,7 @@ class ExpressiveAppShell extends StatelessWidget {
   }
 }
 
-/// [child] with the shell's [action] 16dp in from its end and 16dp above
-/// its foot (Compose `Scaffold`'s FAB placement). The action and the space
-/// under it stand on the bar, so toasts keep above both, as Material's
-/// `Scaffold` lifts a floating snackbar over its FAB.
+/// [child] with the [action] over it in the bottom corner.
 class _ActionOver extends StatelessWidget {
   const _ActionOver({required this.action, required this.child});
 

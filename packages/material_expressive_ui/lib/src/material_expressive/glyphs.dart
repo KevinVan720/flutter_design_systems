@@ -1,6 +1,4 @@
-/// Expressive's glyphs by role: the Material Symbols Rounded a part draws
-/// for ui_core's shared roles (back, close, the chevrons, check, search, the
-/// sort marks, info to error), which an app swaps on its theme.
+/// The icons that components draw themselves, which a theme can replace.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,14 +8,13 @@ import 'package:ui_core/ui_core.dart';
 import 'icons.dart';
 import 'theme.dart';
 
-/// The glyph sets Expressive ships.
+/// The icons that components draw themselves.
 ///
 /// ```dart
 /// ExpressiveThemeData.baseline().copyWith(glyphs: ExpressiveGlyphs.symbols.merge(RawGlyphs({RawGlyph.close: (context) => const Text('×')})))
 /// ```
 abstract final class ExpressiveGlyphs {
-  /// Material Symbols Rounded for each of ui_core's shared roles, drawn in
-  /// the part's icon size and colour: the theme's default.
+  /// Material Symbols Rounded for every role: the default.
   static const RawGlyphs symbols = RawGlyphs.icons({
     RawGlyph.back: ExpressiveSymbols.arrowBack,
     RawGlyph.forward: ExpressiveSymbols.arrowForward,
@@ -52,17 +49,13 @@ abstract final class ExpressiveGlyphs {
   });
 }
 
-/// The theme's glyph for [role] ([ExpressiveThemeData.glyphs]), in [color]
-/// and at [size] where given (the ambient `IconTheme`'s where not), and
-/// named [semanticLabel] for a screen reader (silent when null). What a part
-/// draws where it shows a back arrow, a close, a check or a chevron of its
-/// own, so an app's glyph set reaches every part.
+/// The theme's icon for a role, such as closing.
 ///
 /// ```dart
 /// const ExpressiveGlyph(RawGlyph.close, size: 18)
 /// ```
 class ExpressiveGlyph extends StatelessWidget {
-  /// The theme's [role].
+  /// The theme's icon for [role].
   const ExpressiveGlyph(
     this.role, {
     this.color,
@@ -71,16 +64,16 @@ class ExpressiveGlyph extends StatelessWidget {
     super.key,
   });
 
-  /// The role drawn.
+  /// What the icon stands for.
   final RawGlyph role;
 
-  /// The colour, or null for the ambient `IconTheme`'s.
+  /// The colour; that of the `IconTheme` when null.
   final Color? color;
 
-  /// The size, or null for the ambient `IconTheme`'s.
+  /// The size; that of the `IconTheme` when null.
   final double? size;
 
-  /// What a screen reader hears, or null for nothing.
+  /// The name for a screen reader; null when it needs none.
   final String? semanticLabel;
 
   @override

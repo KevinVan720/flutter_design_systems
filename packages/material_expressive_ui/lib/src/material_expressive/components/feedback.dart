@@ -1,4 +1,5 @@
-/// Banners, placeholders and loading, error, success and empty states.
+/// Banners, placeholders for content that loads, and pages that are empty, have
+/// failed or are done.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -28,52 +29,45 @@ import '../glyphs.dart';
 // Banner
 // ---------------------------------------------------------------------------
 
-/// The tones a banner or a tag is drawn in: the container roles it wears,
-/// its content in the matching `on…` role.
+/// What a banner or a tag means, which gives it its colour.
 enum ExpressiveTone {
-  /// A status at rest, a kind, a note: `onSurfaceVariant` text; a tag is
-  /// outlined in `outlineVariant` (Material's outlined chip), a banner or a
-  /// state on `surfaceContainerHighest`.
+  /// Nothing special: grey.
   neutral,
 
-  /// The palette's own: what is chosen, new or in hand (news, a tip, a book
-  /// being read). A tag wears the primary container.
+  /// New or current: the theme's main colour.
   primary,
 
-  /// The error container: something failed, is overdue or needs fixing.
+  /// Something went wrong.
   error,
 
-  /// The success container ([ExpressiveThemeData.status]): something passed
-  /// or went well.
+  /// Something went well.
   success,
 
-  /// The warning container ([ExpressiveThemeData.status]): something is due
-  /// soon or needs a look before it fails.
+  /// Something needs attention.
   warning,
 }
 
-/// One of a banner's actions: a text button.
+/// A button of an [ExpressiveBanner].
 @immutable
 class ExpressiveBannerAction {
-  /// A banner action labelled [label] that runs [onPressed].
+  /// A button with [label].
   const ExpressiveBannerAction(this.label, {required this.onPressed});
 
-  /// The button's label.
+  /// The label.
   final Widget label;
 
-  /// What a tap does.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 }
 
-/// A banner: a card with an icon, a message and one or two actions, for a
-/// prominent, persistent message the reader acts on or dismisses (offline,
-/// a pending verification, an update).
+/// A message that stays on the page until the user has dealt with it, such as
+/// "You are offline".
 ///
 /// ```dart
 /// ExpressiveBanner(icon: const Icon(ExpressiveSymbols.wifi), title: const Text('You are offline'), message: const Text('Changes will sync when you reconnect.'), actions: [ExpressiveBannerAction(const Text('Retry'), onPressed: retry)])
 /// ```
 class ExpressiveBanner extends StatelessWidget {
-  /// A banner showing [message] with the given [actions].
+  /// A banner with [message].
   const ExpressiveBanner({
     required this.message,
     this.title,
@@ -84,7 +78,7 @@ class ExpressiveBanner extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the banner theme.
+  /// Its style, over [ExpressiveThemeData.bannerTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
@@ -92,17 +86,16 @@ class ExpressiveBanner extends StatelessWidget {
   /// The message.
   final Widget message;
 
-  /// A title over the message, or none.
+  /// The title above the message; null for none.
   final Widget? title;
 
-  /// A leading glyph (one of [ExpressiveSymbols]), or none.
+  /// An icon at the start; null for none.
   final Widget? icon;
 
-  /// Its actions, as text buttons along the bottom edge: `primary` on a
-  /// neutral banner, the tone's content colour on a toned one.
+  /// The buttons below the text.
   final List<ExpressiveBannerAction> actions;
 
-  /// Its colouring.
+  /// What it means, which gives it its colour.
   final ExpressiveTone tone;
 
   @override
@@ -291,19 +284,16 @@ class ExpressiveBanner extends StatelessWidget {
 // Skeleton
 // ---------------------------------------------------------------------------
 
-/// A skeleton: the tonal shape of content still loading — a block, a
-/// circle (an avatar) or lines of text — in the secondary container (the
-/// look's tonal colour, not a grey), on Material's shape scale (a block on
-/// the large corner, a line fully rounded), pulsing gently on the slow
-/// effects spring until the content arrives (still under Reduce Motion). Screen readers skip it; announce
-/// the wait with the page's loading state or a label.
+/// A placeholder for content that is loading: a block, a circle or lines of
+/// text.
+///
+/// A screen reader doesn't read it, so say elsewhere that the page is loading.
 ///
 /// ```dart
 /// ExpressiveSkeleton.text(lines: 2)
 /// ```
 class ExpressiveSkeleton extends StatelessWidget {
-  /// A block [width] × [height] (filling the width when [width] is null)
-  /// with [corner] corners.
+  /// A block of [width] by [height].
   const ExpressiveSkeleton({
     this.width,
     required this.height,
@@ -314,7 +304,7 @@ class ExpressiveSkeleton extends StatelessWidget {
        circle = false,
        textStyle = null;
 
-  /// A circle [size] across.
+  /// A circle with a width of [size].
   const ExpressiveSkeleton.circle({required double size, this.style, super.key})
     : width = size,
       height = size,
@@ -323,7 +313,7 @@ class ExpressiveSkeleton extends StatelessWidget {
       circle = true,
       textStyle = null;
 
-  /// [lines] lines of text in [textStyle] (body medium), the last one short.
+  /// A number of [lines] of text.
   const ExpressiveSkeleton.text({
     this.lines = 3,
     this.textStyle,
@@ -335,26 +325,25 @@ class ExpressiveSkeleton extends StatelessWidget {
        corner = ExpressiveCorner.full,
        circle = false;
 
-  /// The skeleton's width; null fills the width it is given (160 in a [Row],
-  /// which gives none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// The skeleton's height.
+  /// The height.
   final double? height;
 
-  /// The block's corner step.
+  /// The corners of a block.
   final ExpressiveCorner corner;
 
-  /// How many lines of text; 0 for a block or a circle.
+  /// How many lines there are; 0 for a block or a circle.
   final int lines;
 
   /// Whether it is a circle.
   final bool circle;
 
-  /// The text style whose lines it stands in for.
+  /// The style of the text it stands for, which sets the height of a line.
   final TextStyle? textStyle;
 
-  /// Stateful visual overrides for each placeholder shape.
+  /// Its style, over [ExpressiveThemeData.skeletonTheme].
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -422,7 +411,7 @@ class ExpressiveSkeleton extends StatelessWidget {
     );
   }
 
-  /// How much of the width a paragraph's last line takes.
+  /// How long the last line is, as a part of the width.
   static const _lastLine = 0.6;
 
   @override
@@ -457,8 +446,7 @@ class ExpressiveSkeleton extends StatelessWidget {
   }
 }
 
-/// Fades its child between full and [_dim] opacity and back on the slow
-/// effects spring, for as long as it is shown; still under Reduce Motion.
+/// Fades the placeholder out and in while it is shown.
 class _Pulse extends StatefulWidget {
   const _Pulse({required this.child});
 
@@ -469,7 +457,7 @@ class _Pulse extends StatefulWidget {
 }
 
 class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  /// The opacity the pulse dips to.
+  /// The least opacity.
   static const double _dim = 0.5;
 
   late final AnimationController _opacity = AnimationController(
@@ -478,8 +466,7 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   );
   bool _running = false;
 
-  /// Reads Reduce Motion as the pulse builds: iOS's comes as a build, not
-  /// as a change of dependencies (`rawReduceMotionOf`).
+  /// Stops the fading when the device reduces motion.
   void _followReduceMotion() {
     if (ExpressiveMotion.of(context).reduceMotion) {
       if (!_running && _opacity.value == 1) return;
@@ -519,9 +506,7 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 // Screen states
 // ---------------------------------------------------------------------------
 
-/// The centred layout the screen states share: a glyph or indicator, a
-/// title, an optional message and an optional action, 24dp in from the
-/// edges; [announce] makes it a live region (loading and error).
+/// An icon, a title, a text and a button in the middle of a page.
 class _CentredState extends StatelessWidget {
   const _CentredState({
     this.lead,
@@ -533,7 +518,7 @@ class _CentredState extends StatelessWidget {
     this.states = const <WidgetState>{},
   });
 
-  /// The glyph or indicator over the title; none when null.
+  /// What is above the title; null for nothing.
   final Widget? lead;
   final Widget title;
   final Widget? message;
@@ -597,11 +582,7 @@ class _CentredState extends StatelessWidget {
   }
 }
 
-/// Centred text whose lines are balanced (CSS `text-wrap: balance`): set at
-/// the narrowest width that keeps the line count the full width gives, so a
-/// wrapped title or message never leaves one word alone on its last line.
-///
-/// A [Text] is balanced by its text; any other widget is centred as given.
+/// A text in the middle whose lines are about the same length.
 class _BalancedText extends StatelessWidget {
   const _BalancedText(this.text, {required this.style});
 
@@ -671,21 +652,19 @@ class _BalancedText extends StatelessWidget {
   }
 }
 
-/// The page's loading state: the contained loading indicator over what is
-/// loading, centred and announced — the render state of any page that
-/// waits.
+/// A page that is loading. A screen reader reads it when it appears.
 ///
 /// ```dart
 /// ExpressiveScaffold(body: ExpressiveLoadingState(message: Text('Loading plants')))
 /// ```
 class ExpressiveLoadingState extends StatelessWidget {
-  /// A loading state showing [message] under the indicator, if given.
+  /// A page that is loading.
   const ExpressiveLoadingState({this.message, this.style, super.key});
 
-  /// Stateful visual overrides for the screen-state panel.
+  /// Its style, over [ExpressiveThemeData.statusViewTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// What is loading (the strings' `loading` when null).
+  /// The text; "Loading" in the app's language when null.
   final Widget? message;
 
   @override
@@ -722,18 +701,14 @@ class ExpressiveLoadingState extends StatelessWidget {
   }
 }
 
-/// The page's error state: an error glyph on a round `errorContainer`
-/// background (the empty and success states' sibling), what failed and why,
-/// and a tonal retry — centred and announced; the render state of any page
-/// that can fail. Where the page already shows a mark above it (a hero that
-/// stays mounted through the error), [icon] null leaves the glyph out, so
-/// the page keeps one focal shape.
+/// A page that failed to load, with a button to try again. A screen reader
+/// reads it when it appears.
 ///
 /// ```dart
 /// ExpressiveErrorState(title: const Text('Could not load'), message: const Text('Check your connection'), onRetry: reload)
 /// ```
 class ExpressiveErrorState extends StatelessWidget {
-  /// An error state titled [title], with a retry button when [onRetry] is given.
+  /// A page with the error [title].
   const ExpressiveErrorState({
     required this.title,
     this.message,
@@ -744,22 +719,22 @@ class ExpressiveErrorState extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the screen-state panel.
+  /// Its style, over [ExpressiveThemeData.statusViewTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// What failed.
+  /// What went wrong.
   final Widget title;
 
-  /// Why, or what to do; none when null.
+  /// Why it went wrong, or what to do about it; null for none.
   final Widget? message;
 
-  /// Retries; no button when null.
+  /// Called by the button to try again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The retry button's label.
+  /// The label of the button; "Try again" in the app's language when null.
   final Widget? retryLabel;
 
-  /// The glyph (one of [ExpressiveSymbols]); none when null.
+  /// The icon; null for none.
   final Widget? icon;
 
   @override
@@ -850,15 +825,13 @@ class ExpressiveErrorState extends StatelessWidget {
   }
 }
 
-/// The page's empty state: a glyph on a round tonal background, what is
-/// missing, what to do about it and a tonal call to action — the render
-/// state of any page that lists things.
+/// A page with nothing in it yet, with an optional button to add something.
 ///
 /// ```dart
 /// ExpressiveEmptyState(icon: const Icon(ExpressiveSymbols.inbox), title: const Text('Nothing here yet'), actionLabel: const Text('Add one'), onAction: add)
 /// ```
 class ExpressiveEmptyState extends StatelessWidget {
-  /// An empty state showing [icon] and [title], with a call to action when [actionLabel] and [onAction] are given.
+  /// An empty page with [title].
   const ExpressiveEmptyState({
     required this.icon,
     required this.title,
@@ -869,22 +842,22 @@ class ExpressiveEmptyState extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the screen-state panel.
+  /// Its style, over [ExpressiveThemeData.statusViewTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The glyph (one of [ExpressiveSymbols]).
+  /// The icon.
   final Widget icon;
 
-  /// What is missing.
+  /// What is missing, such as "No habits yet".
   final Widget title;
 
-  /// What to do about it; none when null.
+  /// What to do about it; null for none.
   final Widget? body;
 
-  /// The call to action's label; no button when null.
+  /// The label of the button; null shows no button.
   final Widget? actionLabel;
 
-  /// What the call to action does.
+  /// Called by the button; null disables it.
   final VoidCallback? onAction;
 
   @override
@@ -951,17 +924,14 @@ class ExpressiveEmptyState extends StatelessWidget {
   }
 }
 
-/// The page's success state: a check on a round primary background, what is
-/// done, what follows from it and a tonal next step — centred and announced;
-/// the render state a task ends on (a booking made, a payment sent). The
-/// background is `primaryContainer`, the theme's own: Expressive keeps no
-/// success colour.
+/// A page that says that something is done, such as a payment. A screen reader
+/// reads it when it appears.
 ///
 /// ```dart
 /// ExpressiveSuccessState(title: const Text('Table booked'), message: const Text('We sent the details to your inbox.'), actionLabel: const Text('Done'), onAction: close)
 /// ```
 class ExpressiveSuccessState extends StatelessWidget {
-  /// A success state saying [title].
+  /// A page with [title].
   const ExpressiveSuccessState({
     required this.title,
     this.message,
@@ -972,22 +942,22 @@ class ExpressiveSuccessState extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the screen-state panel.
+  /// Its style, over [ExpressiveThemeData.statusViewTheme].
   final ExpressiveComponentThemeData? style;
 
   /// What is done.
   final Widget title;
 
-  /// What follows from it; none when null.
+  /// What happens next; null for none.
   final Widget? message;
 
-  /// The next step's label; no button when null.
+  /// The label of the button; null shows no button.
   final Widget? actionLabel;
 
-  /// What the next step does.
+  /// Called by the button; null disables it.
   final VoidCallback? onAction;
 
-  /// The glyph (one of [ExpressiveSymbols]).
+  /// The icon.
   final Widget icon;
 
   @override
@@ -1061,33 +1031,29 @@ class ExpressiveSuccessState extends StatelessWidget {
   }
 }
 
-/// Which state an [ExpressiveStatusView] shows.
+/// What an [ExpressiveStatusView] shows.
 enum ExpressiveStatus {
-  /// The content is on its way.
+  /// It is loading.
   loading,
 
-  /// The content could not be had.
+  /// It has failed.
   error,
 
-  /// What was asked is done.
+  /// It is done.
   success,
 }
 
-/// One view for the three states a page passes through, centred where its
-/// content stands and announced as it appears:
-/// [ExpressiveStatusView.loading] (the contained loading indicator over
-/// what is loading, as [ExpressiveLoadingState]),
-/// [ExpressiveStatusView.error] (an error glyph, what failed and why, and a
-/// tonal retry, as [ExpressiveErrorState]) and
-/// [ExpressiveStatusView.success] (a check on a round `primaryContainer`
-/// background, what is done and a tonal next step, as [ExpressiveSuccessState]).
+/// A page that is loading, has failed or is done, in one widget.
+///
+/// It is the same as an [ExpressiveLoadingState], an [ExpressiveErrorState] or
+/// an [ExpressiveSuccessState]. For an empty page use an
+/// [ExpressiveEmptyState].
 ///
 /// ```dart
 /// ExpressiveStatusView.error(title: const Text('Could not load'), message: const Text('Check your connection'), onRetry: reload)
 /// ```
 class ExpressiveStatusView extends StatelessWidget {
-  /// Loading: the indicator over [message] (the localized "Loading" when
-  /// null).
+  /// A page that is loading.
   const ExpressiveStatusView.loading({this.message, this.style, super.key})
     : status = ExpressiveStatus.loading,
       title = null,
@@ -1097,8 +1063,8 @@ class ExpressiveStatusView extends StatelessWidget {
       onAction = null,
       icon = null;
 
-  /// Failed: [title], why in [message], and a retry when [onRetry] is set.
-  /// [icon] null leaves the glyph out (a page whose hero stays mounted).
+  /// A page that has failed, with a button to try again when there is an
+  /// [onRetry].
   const ExpressiveStatusView.error({
     required Widget this.title,
     this.message,
@@ -1111,8 +1077,8 @@ class ExpressiveStatusView extends StatelessWidget {
        actionLabel = null,
        onAction = null;
 
-  /// Done: [title], what follows in [message], and the next step when
-  /// [actionLabel] and [onAction] are set.
+  /// A page that says that something is done, with a button when there is an
+  /// [actionLabel].
   const ExpressiveStatusView.success({
     required Widget this.title,
     this.message,
@@ -1125,31 +1091,31 @@ class ExpressiveStatusView extends StatelessWidget {
        onRetry = null,
        retryLabel = null;
 
-  /// Which state it shows.
+  /// What it shows.
   final ExpressiveStatus status;
 
-  /// What failed or what is done (error and success).
+  /// The title; null while it is loading.
   final Widget? title;
 
-  /// One sentence under the title; for loading, what is loading.
+  /// The text below the title, or what is loading.
   final Widget? message;
 
-  /// Retries (error).
+  /// Called by the button to try again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The retry's label; the localized "Try again" when null (error).
+  /// The label of that button; "Try again" in the app's language when null.
   final Widget? retryLabel;
 
-  /// The next step's label (success).
+  /// The label of the button when something is done; null shows no button.
   final Widget? actionLabel;
 
-  /// Takes the next step (success).
+  /// Called by that button; null disables it.
   final VoidCallback? onAction;
 
-  /// The glyph (error and success).
+  /// The icon.
   final Widget? icon;
 
-  /// Overrides of the screen states' theme.
+  /// Its style, over [ExpressiveThemeData.statusViewTheme].
   final ExpressiveComponentThemeData? style;
 
   @override

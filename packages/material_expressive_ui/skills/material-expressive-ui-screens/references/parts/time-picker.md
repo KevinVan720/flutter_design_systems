@@ -14,17 +14,17 @@ A time picker takes a time of day.
 `ExpressiveTimePicker(…)`
 
 - `required ExpressiveTimePickerController controller`: Holds the selected hour and minute.
-- `bool vibrant = false`: Whether it is the vibrant picker.
+- `bool vibrant = false`: Whether it has stronger colours and larger fields.
 - `ExpressiveTimePickerLayout? layout`: Chooses the dial layout.
-- `bool autoSwitchToMinute = true`: Whether a chosen hour moves the dial on to the minutes (Compose turns it off for screen-reader use).
-- `String? errorText`: What is wrong, under the picker in the error colour, as an `ExpressiveFormField` writes it, and said with the picker as its hint.
+- `bool autoSwitchToMinute = true`: Whether it goes on to the minutes when the hour is chosen.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `ExpressiveTimeInput(…)`
 
-- `required ExpressiveTimePickerController controller`: The time it edits.
-- `bool vibrant = false`: Whether it wears the vibrant fields (`TimeInput(shapes = …)`).
+- `required ExpressiveTimePickerController controller`: The time.
+- `bool vibrant = false`: Whether it has stronger colours and larger fields.
 
 `ExpressiveTimePickerController(…)`
 
@@ -38,11 +38,11 @@ A time picker takes a time of day.
 
 `ExpressiveTimePickerModeToggle(…)`
 
-- `required ExpressiveTimePickerMode mode`: The mode shown.
-- `required ValueChanged<ExpressiveTimePickerMode> onChanged`: Called with the mode to switch to.
-- `bool scroll = false`: Whether the other mode is the scroll fields rather than the dial.
-- `FocusNode? focusNode`: The toggle's focus node; one is made when null.
-- `bool autofocus = false`: Whether the toggle takes focus when first built.
+- `required ExpressiveTimePickerMode mode`: What the dialog shows now.
+- `required ValueChanged<ExpressiveTimePickerMode> onChanged`: Called with what to show next.
+- `bool scroll = false`: Whether it changes between typing and the wheels, not the clock.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set a reminder time
 

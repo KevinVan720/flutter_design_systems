@@ -5,10 +5,9 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/stroke.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes turns on like a thumb wheel in its window,
-/// up as the number grows and down as it falls. A screen reader hears the value
-/// it lands on alone. Under Reduce Motion it changes in place.
+/// A number that moves to its new value, such as a balance or a score. Only the
+/// digits that differ change. A screen reader reads only the new value. With
+/// Reduce Motion it changes at once.
 ///
 /// ```dart
 /// const KeycapCounter(value: 1204)
@@ -27,21 +26,19 @@ class KeycapCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, such as with a unit and in the user's language; null
+  /// writes it as Dart does.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How much later each digit changes than the one before it; zero changes all
+  /// at once.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [KeycapThemeData.counterStyle].
-  ///
-  /// Reads only `motion`.
+  /// The style; it overrides [KeycapThemeData.counterStyle]. Uses only
+  /// `motion`.
   final KeycapStyle? style;
 
   @override

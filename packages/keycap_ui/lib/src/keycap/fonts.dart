@@ -1,22 +1,17 @@
-/// Keycap's typeface, Rubik, and [keycapLoadFonts], which loads it with
-/// Lucide's glyphs before the first frame. The package bundles both.
+/// Keycap's fonts, and [keycapLoadFonts], which loads them in a test.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Keycap's surface, or null when the app does. Every
-/// Keycap text style names its family under it, as Flutter registers it.
+/// The package that Keycap's fonts come from; null if the app has them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? keycapFontPackage = 'keycap_ui';
 
-/// Keycap's one typeface: Rubik, a sans whose slightly rounded corners read
-/// like a legend moulded into a cap, and which still sets body copy. Its
-/// Latin, Arabic, Hebrew and Cyrillic are bundled in Regular, Medium and
-/// SemiBold.
+/// The name of Keycap's font, Rubik, for Latin, Arabic, Hebrew and Cyrillic
+/// text.
 const String keycapFontFamily = 'Rubik';
 
-/// Rubik's capitals as a fraction of its size (its OS/2 cap height, 700, over
-/// its 1000 units per em): what `RawCapCenter` centres a legend by.
+/// The height of a capital letter in Rubik, as a share of the font size.
 const double keycapCapHeightFactor = 0.7;
 
 const Map<int, String> _weights = {
@@ -25,13 +20,11 @@ const Map<int, String> _weights = {
   600: 'Rubik-SemiBold.ttf',
 };
 
-/// The typeface of code, every letter as wide as the next: Sono, with the soft ends of a key's legend, in one weight (400). It holds
-/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Keycap text.
+/// The name of the font for code, Sono, for Latin text in one weight.
 const String keycapCodeFontFamily = 'Sono';
 
-/// [family] under the name Flutter registers it by: `Rubik` when the app
-/// bundles it, `packages/keycap_ui/Rubik` from the package. A test that loads
-/// the typeface itself loads it under this name.
+/// The name by which Flutter knows the font [family], such as
+/// "packages/keycap_ui/Rubik". Use it in a test that loads the font itself.
 ///
 /// ```dart
 /// final loader = FontLoader(keycapRegisteredFamily(keycapFontFamily));
@@ -39,20 +32,14 @@ const String keycapCodeFontFamily = 'Sono';
 String keycapRegisteredFamily(String family) =>
     keycapFontPackage == null ? family : 'packages/$keycapFontPackage/$family';
 
-/// Loads the typeface Keycap bundles and Lucide's glyphs, which its parts draw with
-/// (a select's chevron, a field's clear key, a toast's mark) into a widget
-/// test.
+/// Loads Keycap's fonts and icons in a widget test, which otherwise draws text
+/// in its own test font. An app doesn't need it.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// A font that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(keycapLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> keycapLoadFonts() => rawLoadFonts({
   keycapRegisteredFamily(keycapFontFamily): [
     for (final file in _weights.values)

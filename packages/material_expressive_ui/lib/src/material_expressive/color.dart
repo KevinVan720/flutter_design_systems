@@ -1,4 +1,4 @@
-/// Material colour roles and their light and dark schemes.
+/// The colours of a theme, by their roles in Material.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,10 +8,10 @@ import 'internal/tokens/keys.g.dart';
 
 export 'internal/tokens/keys.g.dart' show ExpressiveColorRole;
 
-/// Every colour role of one theme in one brightness.
+/// The colours of a theme in light or dark mode, one for each role in Material.
 @immutable
 class ExpressiveColorScheme with Diagnosticable {
-  /// Every role given, as the baker writes them.
+  /// Colours with every role given.
   const ExpressiveColorScheme({
     required this.primary,
     required this.onPrimary,
@@ -64,8 +64,7 @@ class ExpressiveColorScheme with Diagnosticable {
     required this.shadow,
   });
 
-  /// A scheme whose every role is [of] that role, and whose [shadow] is
-  /// [shadow].
+  /// Colours with each role from [of].
   factory ExpressiveColorScheme.fromRoles(
     Color Function(ExpressiveColorRole role) of, {
     required Color shadow,
@@ -121,9 +120,7 @@ class ExpressiveColorScheme with Diagnosticable {
     shadow: shadow,
   );
 
-  /// This scheme with the given roles replaced (Compose's
-  /// `ColorScheme.copy`): a brand's own primary over a preset, a dark
-  /// surface of its own.
+  /// A copy with some of the colours replaced.
   ///
   /// ```dart
   /// context.expressiveTheme.colors.copyWith(primary: const Color(0xFF006A60))
@@ -235,10 +232,7 @@ class ExpressiveColorScheme with Diagnosticable {
     );
   }
 
-  /// Every role of [a] and [b] interpolated at [t] (0 is [a], 1 is [b]):
-  /// how a page cross-fades from one scheme to another on its spring, as
-  /// a player takes the colours of the track's cover. [t] may overshoot, as
-  /// a spring does; each channel is clamped.
+  /// The colours between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveColorScheme lerp(
     ExpressiveColorScheme a,
     ExpressiveColorScheme b,
@@ -251,40 +245,41 @@ class ExpressiveColorScheme with Diagnosticable {
     );
   }
 
-  /// The accent: the most prominent actions and active states.
+  /// The main colour, for the most important actions and for active states.
   final Color primary;
 
   /// Text and icons on [primary].
   final Color onPrimary;
 
-  /// A prominent container in the accent family: the floating action button.
+  /// A container in the main colour, such as the floating action button.
   final Color primaryContainer;
 
   /// Text and icons on [primaryContainer].
   final Color onPrimaryContainer;
 
-  /// The accent on [inverseSurface]: a snackbar's action.
+  /// The main colour on [inverseSurface], such as the action of a snack bar.
   final Color inversePrimary;
 
-  /// A less prominent accent.
+  /// A colour for less important accents.
   final Color secondary;
 
   /// Text and icons on [secondary].
   final Color onSecondary;
 
-  /// A tonal container: the selected navigation item's indicator, tonal buttons.
+  /// A container in the secondary colour, such as the selected destination and
+  /// tonal buttons.
   final Color secondaryContainer;
 
   /// Text and icons on [secondaryContainer].
   final Color onSecondaryContainer;
 
-  /// A contrasting accent that balances [primary] and [secondary].
+  /// A second accent colour, beside [primary] and [secondary].
   final Color tertiary;
 
   /// Text and icons on [tertiary].
   final Color onTertiary;
 
-  /// A container in the contrasting accent family.
+  /// A container in the tertiary colour.
   final Color tertiaryContainer;
 
   /// Text and icons on [tertiaryContainer].
@@ -296,7 +291,7 @@ class ExpressiveColorScheme with Diagnosticable {
   /// Text and icons on [background].
   final Color onBackground;
 
-  /// The background every page stands on.
+  /// The background of a page.
   final Color surface;
 
   /// Text and icons on [surface] and its containers.
@@ -305,19 +300,19 @@ class ExpressiveColorScheme with Diagnosticable {
   /// A variant background; the same tone as [surfaceContainerHighest].
   final Color surfaceVariant;
 
-  /// Secondary text and icons on [surface]: idle navigation items, the drag handle.
+  /// Secondary text and icons on [surface].
   final Color onSurfaceVariant;
 
-  /// The tint Material 3's tonal elevation mixes into [surface]; the same as [primary].
+  /// The tint of raised surfaces; the same as [primary].
   final Color surfaceTint;
 
-  /// A surface that contrasts with [surface]: snackbars.
+  /// A surface that contrasts with [surface], such as a snack bar.
   final Color inverseSurface;
 
   /// Text and icons on [inverseSurface].
   final Color inverseOnSurface;
 
-  /// Errors: the most prominent error state.
+  /// The colour of errors.
   final Color error;
 
   /// Text and icons on [error].
@@ -329,37 +324,37 @@ class ExpressiveColorScheme with Diagnosticable {
   /// Text and icons on [errorContainer].
   final Color onErrorContainer;
 
-  /// Important boundaries: a text field's outline.
+  /// Borders that matter, such as that of a text field.
   final Color outline;
 
-  /// Decorative outlines and dividers.
+  /// Dividers and borders that only decorate.
   final Color outlineVariant;
 
-  /// What a modal surface dims the page with, at the scrim's opacity.
+  /// The colour that dims the page behind a dialog.
   final Color scrim;
 
-  /// The brightest surface, in light and dark alike.
+  /// The brightest surface, the same in light and dark mode.
   final Color surfaceBright;
 
-  /// The default container: the navigation bar.
+  /// The usual container, such as the navigation bar.
   final Color surfaceContainer;
 
-  /// A container a step above [surfaceContainer].
+  /// A container one step stronger than [surfaceContainer].
   final Color surfaceContainerHigh;
 
-  /// The most prominent surface container.
+  /// The strongest container.
   final Color surfaceContainerHighest;
 
-  /// A quiet container a step above [surface]: sheets.
+  /// A container one step weaker than [surfaceContainer], such as a sheet.
   final Color surfaceContainerLow;
 
-  /// The quietest container, below [surfaceContainerLow].
+  /// The weakest container.
   final Color surfaceContainerLowest;
 
-  /// The dimmest surface, in light and dark alike.
+  /// The dimmest surface, the same in light and dark mode.
   final Color surfaceDim;
 
-  /// The accent container that keeps its tone in light and dark.
+  /// A container in the main colour that is the same in light and dark mode.
   final Color primaryFixed;
 
   /// A stronger [primaryFixed].
@@ -368,10 +363,11 @@ class ExpressiveColorScheme with Diagnosticable {
   /// Text and icons on [primaryFixed] and [primaryFixedDim].
   final Color onPrimaryFixed;
 
-  /// Lower-emphasis text and icons on [primaryFixed] and [primaryFixedDim].
+  /// Less important text and icons on [primaryFixed] and [primaryFixedDim].
   final Color onPrimaryFixedVariant;
 
-  /// The secondary container that keeps its tone in light and dark.
+  /// A container in the secondary colour that is the same in light and dark
+  /// mode.
   final Color secondaryFixed;
 
   /// A stronger [secondaryFixed].
@@ -380,10 +376,11 @@ class ExpressiveColorScheme with Diagnosticable {
   /// Text and icons on [secondaryFixed] and [secondaryFixedDim].
   final Color onSecondaryFixed;
 
-  /// Lower-emphasis text and icons on [secondaryFixed] and [secondaryFixedDim].
+  /// Less important text and icons on [secondaryFixed] and [secondaryFixedDim].
   final Color onSecondaryFixedVariant;
 
-  /// The tertiary container that keeps its tone in light and dark.
+  /// A container in the tertiary colour that is the same in light and dark
+  /// mode.
   final Color tertiaryFixed;
 
   /// A stronger [tertiaryFixed].
@@ -392,14 +389,13 @@ class ExpressiveColorScheme with Diagnosticable {
   /// Text and icons on [tertiaryFixed] and [tertiaryFixedDim].
   final Color onTertiaryFixed;
 
-  /// Lower-emphasis text and icons on [tertiaryFixed] and [tertiaryFixedDim].
+  /// Less important text and icons on [tertiaryFixed] and [tertiaryFixedDim].
   final Color onTertiaryFixedVariant;
 
-  /// Elevation's shadow (md.sys.color.shadow): the neutral palette's tone 0
-  /// in every theme, which is what Compose's shadows paint with.
+  /// The colour of shadows.
   final Color shadow;
 
-  /// The colour [role] names: how a token's symbolic colour resolves.
+  /// The colour of [role].
   Color role(ExpressiveColorRole role) => switch (role) {
     ExpressiveColorRole.background => background,
     ExpressiveColorRole.error => error,
@@ -451,9 +447,8 @@ class ExpressiveColorScheme with Diagnosticable {
     ExpressiveColorRole.tertiaryFixedDim => tertiaryFixedDim,
   };
 
-  /// The content colour Material pairs with [color] when it is one of this
-  /// scheme's container roles (Compose's `ColorScheme.contentColorFor`),
-  /// else null.
+  /// The colour for text and icons on [color], when that is a container of this
+  /// scheme; otherwise null.
   Color? contentColorFor(Color color) {
     for (final (container, content) in <(Color, Color)>[
       (primary, onPrimary),

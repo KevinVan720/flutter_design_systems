@@ -15,9 +15,9 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 - `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
 - `required String semanticLabel`: Names the toolbar for assistive technology.
-- `bool? expand`: Whether the keys share the row's width; by the screen's width when null (below 600 they do).
-- `Widget? trailing`: Something set at the row's far end (a word count), only when the keys keep their own widths.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a "More" key for the keys that do not fit (a `KeycapMenu` of them, say), given the indexes of the hidden `children`, while the keys keep their own widths and there is no `trailing`; null: the row scrolls along instead.
+- `bool? expand`: Whether the controls share the width of the toolbar; null does this in a window under 600 wide.
+- `Widget? trailing`: A widget at the end, such as a number of words.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a button for the controls that don't fit, such as a `KeycapMenu`, from the indexes of the hidden `children`.
 
 Used with it: [`KeycapButton`](button.md), [`KeycapIconButton`](icon-button.md).
 

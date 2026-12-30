@@ -17,7 +17,7 @@ A hover card previews what is behind a name while someone points at it.
 - `required WidgetBuilder content`: What it holds.
 - `double width = 280`: Its width.
 - `String? semanticLabel`: The name for a screen reader.
-- `MenuController? controller`: Opens and closes the card from outside: a tap on `child` opens it on a phone, where no pointer rests; null keeps one of its own.
+- `MenuController? controller`: Opens and closes the card, as with a tap on a phone; null creates one.
 
 Used with it: [`ClayLink`](link.md).
 

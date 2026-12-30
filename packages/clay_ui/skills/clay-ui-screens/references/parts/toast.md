@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showClayToast(context, message, …)` gives `RawToastController`: Shows a toast reading `message` under the nearest `ClayToaster`, with an action (`actionLabel`, `onAction`) when given.
+`showClayToast(context, message, …)` gives `RawToastController`: Shows a toast with `message` at the bottom of the screen, and with a button if you give `actionLabel` and `onAction`.
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.

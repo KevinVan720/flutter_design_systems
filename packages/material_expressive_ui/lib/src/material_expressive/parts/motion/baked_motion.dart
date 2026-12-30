@@ -1,5 +1,4 @@
-/// Resolves a baked theme’s motion scheme into [ExpressiveMotion] using the
-/// Material Expressive and Standard spring tokens.
+/// Makes the motion of a theme from its values.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -11,19 +10,17 @@ import '../../internal/tokens/expressive_motion_tokens.g.dart';
 import '../../internal/tokens/standard_motion_tokens.g.dart';
 import '../../internal/tokens/token_types.g.dart';
 
-/// What a theme bakes for its motion: the `theme.json` motion scheme.
+/// The motion of a theme.
 @immutable
 class ExpressiveBakedMotion {
-  /// A baked motion of the given [scheme].
+  /// The motion with this [scheme].
   const ExpressiveBakedMotion({required this.scheme});
 
-  /// The motion scheme: `expressive` or `standard`.
+  /// The name of the scheme: `expressive` or `standard`.
   final String scheme;
 }
 
-/// [baked]'s motion in [brightness]. A theme's motion carries its scheme
-/// only; Reduce Motion and a pinned Standard subtree are read where a
-/// component runs (`ExpressiveMotion.of`).
+/// The motion of a theme.
 ExpressiveMotion expressiveResolveMotion(
   ExpressiveBakedTheme baked,
   Brightness brightness,
@@ -31,8 +28,7 @@ ExpressiveMotion expressiveResolveMotion(
   scheme: ExpressiveMotionScheme.values.byName(baked.motion.scheme),
 );
 
-/// The generated spring token of [key] in [scheme]: Compose's
-/// `ExpressiveMotionTokens` or `ExpressiveStandardMotionTokens`.
+/// The spring for [key] in a [scheme].
 ExpressiveSpringSpec expressiveSpringTokenOf(
   ExpressiveMotionScheme scheme,
   ExpressiveMotionKey key,
@@ -42,16 +38,14 @@ ExpressiveSpringSpec expressiveSpringTokenOf(
   ExpressiveMotionScheme.none => _snap,
 };
 
-/// A spring that settles within a frame: critically damped, stiff enough
-/// that a 60 Hz frame (16 ms) is sixteen of its time constants.
+/// A spring that is so fast that nothing moves.
 const ExpressiveSpringSpec _snap = ExpressiveSpringSpec(
   dampingRatio: 1,
   stiffness: 1000000,
 );
 
-/// Whether [key] is a spatial spring (it moves, resizes or reshapes) rather
-/// than an effects spring (opacity, colour): Compose's `*Spatial` versus
-/// `*Effects` members of `MotionSchemeKeyTokens`.
+/// Whether [key] is for a place, size or shape; the others are for colours and
+/// opacity.
 bool expressiveIsSpatialKey(ExpressiveMotionKey key) => switch (key) {
   ExpressiveMotionKey.fastSpatial ||
   ExpressiveMotionKey.defaultSpatial ||

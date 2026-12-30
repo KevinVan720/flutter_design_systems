@@ -17,8 +17,8 @@ A split button joins an action with a menu of its variants.
 - `required VoidCallback? onPressed`: The main action; null turns the main key off (the menu key stays).
 - `required List<RawSplitAction> actions`: The menu's actions.
 - `String? menuLabel`: What a screen reader calls the menu key.
-- `String? semanticLabel`: What a screen reader calls the main key: `label`'s text when it is a `Text`.
-- `bool accent = false`: Whether both keys are moulded in the accent.
+- `String? semanticLabel`: The name of the first button for a screen reader; null uses the text of `label`.
+- `bool accent = false`: Whether both buttons are in the accent colour, for the main action of a screen.
 
 ## Choose how to save
 

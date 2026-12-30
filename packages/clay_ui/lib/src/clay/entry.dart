@@ -1,6 +1,4 @@
-/// Clay's other fields: a text area, a search pill, a password, a field
-/// with add-ons, a one-time code, a number between two keys, a combobox,
-/// tags in a well, and the form field that labels any control.
+/// Claymorphism's text area, its search, password, code, number and tag fields, input group, combobox and form fields.
 library;
 
 import 'dart:math' as math;
@@ -27,13 +25,13 @@ import 'shared/slot.dart';
 
 String _words(Object option) => option.toString();
 
-/// A small key set at a well's end (clear, show): 40 px, its glyph 18.
+/// The style of a small button at the end of a field.
 const ClayStyle _wellKey = ClayStyle(
   minimumSize: WidgetStatePropertyAll(Size(40, 40)),
   iconSize: WidgetStatePropertyAll(18),
 );
 
-/// Owns a controller and a focus node when the caller gives none.
+/// Creates a controller and a focus node where none are given.
 mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   TextEditingController? get givenController;
   FocusNode? get givenFocusNode;
@@ -53,8 +51,7 @@ mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   }
 }
 
-/// A label above a field and its help or error under it, round [field],
-/// read with it.
+/// The [field] with its label above it and its help or error text under it.
 Widget _labelled({
   required String? label,
   required bool enabled,
@@ -77,14 +74,13 @@ Widget _labelled({
   child: field,
 );
 
-/// A field for a few lines of words (a note, why a habit matters): the
-/// text field's well, growing from [minLines] as the text runs on.
+/// A text field for several lines, such as a note. It grows with the text, from [minLines] to [maxLines].
 ///
 /// ```dart
 /// ClayTextArea(labelText: 'Note', hintText: 'What helps you keep it')
 /// ```
 class ClayTextArea extends StatelessWidget {
-  /// A text area.
+  /// A field for several lines.
   const ClayTextArea({
     super.key,
     this.controller,
@@ -116,52 +112,51 @@ class ClayTextArea extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Each change of the text.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
-  /// The lines it shows when empty.
+  /// The number of lines while it is empty.
   final int minLines;
 
-  /// The most lines it grows to before it scrolls; null: any.
+  /// The largest number of lines; a longer text scrolls. Null sets no limit.
   final int? maxLines;
 
-  /// The most characters it takes; the count shows under it.
+  /// The largest number of characters, with a counter below the field; null sets no limit.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter, as on
-  /// [ClayTextField.suggestion]; null: none.
+  /// The whole text that the user is probably typing, or null. See [ClayTextField.suggestion].
   final String? suggestion;
 
-  /// This area's own style, over [ClayThemeData.textFieldStyle].
+  /// The style; it overrides [ClayThemeData.textFieldStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `edge` and `tapTargetSize`.
+  /// Doesn't use `foregroundColor`. Also uses `sideColor` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -190,8 +185,7 @@ class ClayTextArea extends StatelessWidget {
   );
 }
 
-/// A search: a round-ended well with a lens at its start and a key that
-/// clears it once there are words.
+/// A search field, with a button to clear the text.
 ///
 /// ```dart
 /// ClaySearchField(hintText: 'Search habits', onChanged: (query) {})
@@ -218,16 +212,16 @@ class ClaySearchField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What the empty field says; null: "Search".
+  /// Shown while it is empty; null says "Search" in the user's language.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Each change of the query, and '' when it is cleared.
+  /// Called as the text changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Enter.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -236,12 +230,12 @@ class ClaySearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; null: [hintText].
+  /// The name for a screen reader; null uses [hintText].
   final String? semanticLabel;
 
-  /// This field's own style, over [ClayThemeData.searchFieldStyle].
+  /// The style; it overrides [ClayThemeData.searchFieldStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `edge`.
+  /// Doesn't use `foregroundColor`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -326,8 +320,7 @@ class _ClaySearchFieldState extends State<ClaySearchField>
   }
 }
 
-/// A password: the text field's well with a key at its end that shows and
-/// hides the text, the caret staying where it was.
+/// A password field, with a button that shows and hides the text.
 ///
 /// ```dart
 /// ClayPasswordField(labelText: 'Password', onChanged: (value) {})
@@ -362,43 +355,42 @@ class ClayPasswordField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Each change of the password.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Enter.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may offer: a password by default; give
-  /// [AutofillHints.newPassword] where one is made.
+  /// What the platform can fill in: a password by default. For a new password, use [AutofillHints.newPassword].
   final Iterable<String> autofillHints;
 
-  /// This field's own style, over [ClayThemeData.textFieldStyle].
+  /// The style; it overrides [ClayThemeData.textFieldStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `edge`.
+  /// Doesn't use `foregroundColor`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -490,14 +482,13 @@ class _ClayPasswordFieldState extends State<ClayPasswordField>
   }
 }
 
-/// A field with its add-ons, one control: a unit or a prefix behind a
-/// groove at the well's ends (ml, min), or a glyph, a key.
+/// A text field with something before or after it, such as "https://", a unit or a button.
 ///
 /// ```dart
 /// ClayInputGroup(labelText: 'Goal', suffixText: 'glasses', keyboardType: TextInputType.number)
 /// ```
 class ClayInputGroup extends StatefulWidget {
-  /// A field with add-ons.
+  /// A text field.
   const ClayInputGroup({
     super.key,
     this.controller,
@@ -531,57 +522,57 @@ class ClayInputGroup extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Words at the well's start, behind a groove (https://).
+  /// A text before the field, such as "https://".
   final String? prefixText;
 
-  /// Words at the well's end, behind a groove (ml, minutes).
+  /// A text after the field, such as "ml".
   final String? suffixText;
 
-  /// A glyph at the start, inside the well.
+  /// A widget inside the field at its start, usually an icon.
   final Widget? leading;
 
-  /// A key at the end, inside the well.
+  /// A widget inside the field at its end, such as a small button.
   final Widget? trailing;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// What the text may be.
+  /// What can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Each change.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Enter.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// This group's own style, over [ClayThemeData.inputGroupStyle].
+  /// The style; it overrides [ClayThemeData.inputGroupStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `edge`.
+  /// Doesn't use `foregroundColor`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -785,8 +776,16 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                 ),
                 if (widget.trailing != null)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: ClaySpacing.tight,
+                    padding: EdgeInsetsDirectional.only(
+                      end: clayHasFace(widget.trailing)
+                          ? ClayInField.endOf(
+                              clayGrownHeight(context, theme.controlHeight),
+                              theme.controlHeight - 4,
+                              target: widget.trailing is ClayIconButton
+                                  ? RawTapTargets.of(context).sizeOn().width
+                                  : 0,
+                            )
+                          : ClaySpacing.tight,
                     ),
                     child: beside(widget.trailing!),
                   ),
@@ -807,14 +806,13 @@ class _ClayInputGroupState extends State<ClayInputGroup>
   }
 }
 
-/// A one-time code: a cup pressed into the clay for each character, the
-/// next one rimmed. Paste fills them all.
+/// A field for a one-time code, with a box for each character. The code can be typed or pasted.
 ///
 /// ```dart
 /// ClayOtpField(length: 6, onCompleted: (code) {})
 /// ```
 class ClayOtpField extends StatelessWidget {
-  /// A code of [length] characters.
+  /// A field for a code of [length] characters.
   const ClayOtpField({
     super.key,
     this.length = 6,
@@ -830,25 +828,25 @@ class ClayOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many characters.
+  /// The number of characters.
   final int length;
 
-  /// The code, for a caller that reads or sets it.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Each change of the code.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// The whole code, once every cup is filled.
+  /// Called with the complete code.
   final ValueChanged<String>? onCompleted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the code was wrong: every cup tinted toward the danger colour.
+  /// Whether the code is wrong; the boxes are then red.
   final bool isError;
 
   /// Whether the characters are hidden.
@@ -857,12 +855,12 @@ class ClayOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; null: "One-time code".
+  /// The name for a screen reader; null says "One-time code" in the user's language.
   final String? semanticLabel;
 
-  /// This field's own style, over [ClayThemeData.otpFieldStyle].
+  /// The style; it overrides [ClayThemeData.otpFieldStyle]. It is for each box.
   ///
-  /// Doesn't use `foreground`, `padding` and `iconSize`. Also uses `edge`.
+  /// Doesn't use `foregroundColor`, `padding` and `iconSize`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -967,15 +965,14 @@ class ClayOtpField extends StatelessWidget {
   }
 }
 
-/// A number between two clay keys: − and + stand raised either side of the
-/// well it is typed in. Up and Down step it from the keyboard; a key held
-/// repeats.
+/// A field for a number, with a button on each side that lowers and raises it. The up and down arrow keys change it
+/// too. It stays between [min] and [max].
 ///
 /// ```dart
 /// ClayNumberField(value: 8, min: 1, max: 20, onChanged: (value) {}, semanticLabel: 'Glasses a day')
 /// ```
 class ClayNumberField extends StatelessWidget {
-  /// A number field at [value].
+  /// A number field with [value].
   const ClayNumberField({
     super.key,
     required this.value,
@@ -993,25 +990,25 @@ class ClayNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// The number; null for none yet.
+  /// The number; null if it is empty.
   final double? value;
 
-  /// The new number; null turns the field off.
+  /// Called with the new number, or with null when it is cleared; null disables the field.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it may be.
+  /// The smallest number; null sets no limit.
   final double? min;
 
-  /// The most it may be.
+  /// The largest number; null sets no limit.
   final double? max;
 
-  /// How far a key or an arrow moves it.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// The places after the point it keeps.
+  /// The number of decimals.
   final int fractionDigits;
 
-  /// The well's width between the keys.
+  /// The width of the field between the two buttons.
   final double width;
 
   /// The text; null creates a controller.
@@ -1026,16 +1023,14 @@ class ClayNumberField extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under it, as a text field shows it: its well takes the
-  /// danger tint and it says it is invalid. Empty, the tint alone (the words
-  /// stand elsewhere). A [ClayFormField] round it does the same with its own
-  /// error.
+  /// The error text under it. An empty text shows only the red field, for an error text of your own elsewhere. In a
+  /// [ClayFormField], set the error there.
   final String? errorText;
 
-  /// This field's own style, over [ClayThemeData.numberFieldStyle]: `fill`
-  /// the well, `foreground` the keys' glyphs.
+  /// The style; it overrides [ClayThemeData.numberFieldStyle]. `backgroundColor` is for the field, and
+  /// `foregroundColor` for the icons of the buttons.
   ///
-  /// Also uses `edge`.
+  /// Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -1181,8 +1176,7 @@ class ClayNumberField extends StatelessWidget {
   }
 }
 
-/// The panel a field's options float in: the menu's clay, as wide as the
-/// field and as far from it as a select's, over it and under it.
+/// The panel with the options of a field, as wide as the field.
 Widget _optionPanel(BuildContext context, Widget list) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: ClaySpacing.small),
@@ -1204,10 +1198,8 @@ Widget _nothing(BuildContext context) {
   );
 }
 
-/// A field that suggests as you type: the text field's well with the
-/// options in a clay panel under it, as wide as the field. The pointer's
-/// row and the keys' row are one row; Enter takes the highlighted option and keeps
-/// the focus in the field.
+/// A text field that suggests options as the user types. The arrow keys move through the list and Enter chooses one.
+/// With [requireSelection] it can hold no other text.
 ///
 /// ```dart
 /// ClayCombobox<String>(labelText: 'Category', options: const ['Health', 'Mind', 'Home'], onSelected: (category) {})
@@ -1239,29 +1231,29 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The options, filtered by the text typed.
+  /// The options, of which those that match the text show.
   final Iterable<T> options;
 
-  /// Finds the options for a query itself (a server's search), instead of
-  /// filtering [options].
+  /// Finds the options for what is typed, in place of [options], such as on a server. The list says while it is
+  /// loading, and offers to try again when it fails.
   final RawOptionSearch<T>? search;
 
-  /// The option taken.
+  /// The chosen option.
   final T? value;
 
-  /// An option taken.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
-  /// An option's words; null: its `toString`.
+  /// The text of an option; null uses its `toString`.
   final String Function(T option)? displayStringForOption;
 
-  /// Whether an option can be taken; null: all can.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the field must hold an option's words when it loses the focus.
+  /// Whether it can only hold an option, and not other text.
   final bool requireSelection;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long to wait after typing before [search] is called; null doesn't wait.
   final Duration? debounceDuration;
 
   /// The text; null creates a controller.
@@ -1273,36 +1265,36 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// This field's own style, over [ClayThemeData.comboboxStyle].
+  /// The style; it overrides [ClayThemeData.comboboxStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `edge`.
+  /// Doesn't use `foregroundColor`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -1424,18 +1416,15 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The slot a tag or the tag input's line stands in: a finger's height (the
-/// minimum touch target, on every input, so the rows keep one rhythm), so the key that
-/// removes a tag and the line itself each take a whole tap.
+/// The room for a tag and for the line of text, tall enough for a finger.
 double _tagSlot(BuildContext context) =>
     clayGrownHeight(context, RawTapTargets.of(context).touch.height);
 
-/// A tag's pill: a control's height less the space round it in the well.
+/// A tag's height: a control's less the gap around it.
 double _tagHeight(BuildContext context, ClayThemeData theme) =>
     clayGrownHeight(context, theme.controlHeight) - 14;
 
-/// How far a tag stands in from the well's border: the same at its start as
-/// above and below it, so the pill sits evenly in the well's corner.
+/// The space between a tag and the edge of the field.
 double _tagInset(BuildContext context, ClayThemeData theme) =>
     (math.max(
           clayGrownHeight(context, theme.controlHeight),
@@ -1444,15 +1433,15 @@ double _tagInset(BuildContext context, ClayThemeData theme) =>
         _tagHeight(context, theme)) /
     2;
 
-/// Values held as small clay pills raised out of a well, with a line after
-/// them that suggests and makes more. Enter, or a comma, makes the typed
-/// words a tag and keeps the focus for the next.
+/// A field for several values, each a tag with a button to remove it. It suggests [options] as the user types. With
+/// [onCreate], Enter or a comma makes a new value from the text. Backspace in the empty field goes to the last tag, and
+/// once more removes it.
 ///
 /// ```dart
 /// ClayTagInput<String>(labelText: 'Tags', values: const ['Morning'], onChanged: (values) {}, onCreate: (text) => text)
 /// ```
 class ClayTagInput<T extends Object> extends StatelessWidget {
-  /// A tag input over [values].
+  /// A field with [values].
   const ClayTagInput({
     super.key,
     required this.values,
@@ -1479,31 +1468,31 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The tags.
+  /// The values, in order.
   final List<T> values;
 
-  /// The new tags; a disabled input ignores it.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// Suggestions, filtered by the text typed.
+  /// The options to suggest.
   final Iterable<T> options;
 
-  /// Finds the suggestions for a query itself.
+  /// Finds the options for the text, in place of a filter over [options].
   final RawOptionSearch<T>? search;
 
-  /// Makes a tag of typed words; null: only suggestions become tags.
+  /// Makes a new value from the text; null allows only [options].
   final T? Function(String text)? onCreate;
 
-  /// A value's words; null: its `toString`.
+  /// The text of a value; null uses its `toString`.
   final String Function(T value)? displayStringForOption;
 
-  /// Whether a suggestion can be taken; null: all can.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The most tags it holds.
+  /// How many values it can hold; null sets no limit.
   final int? maxTags;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the user must stop typing before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
   /// The text; null creates a controller.
@@ -1515,36 +1504,36 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// This input's own style, over [ClayThemeData.tagInputStyle].
+  /// The style; it overrides [ClayThemeData.tagInputStyle]. It is for the field.
   ///
-  /// Doesn't use `foreground` and `iconSize`. Also uses `edge`.
+  /// Doesn't use `foregroundColor` and `iconSize`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -1738,8 +1727,7 @@ class _TagWellState extends State<_TagWell> {
   }
 }
 
-/// A tag: a small clay pill raised out of the well, its text and a key
-/// that removes it.
+/// A tag with a button that removes it.
 class _Tag extends StatelessWidget {
   const _Tag({
     required this.label,
@@ -1870,24 +1858,19 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// A form: [ClayFormField]s inside it are checked together, and a failed
-/// submit moves the focus to the first one that is wrong.
+/// A form, as Flutter's `Form`. When it is submitted with errors, it shows them all and gives the focus to the first
+/// field with one.
 typedef ClayForm = RawForm;
 
-/// Any control with its label, help and error, as one field: the label
-/// above it names it to a screen reader, the error under it is announced
-/// as it appears. A group of controls (a segmented choice, a number's
-/// keys, chips) keeps each control's own node and tap, and the label names
-/// the group ([mergeSemantics]). Its text starts where a text field's do
-/// ([ClayMetrics.fieldInset] in), so a form's labels stand on one line. On a
-/// page with no text field (a Settings page) give it [inset] false: its text
-/// then start at its control's edge.
+/// A label, a help text and an error text for a control that has none of its own, such as a slider or a group of
+/// checkboxes. A screen reader reads the label as the name of the control. In a `RawForm`, put it in a `RawFormField`
+/// to check the value.
 ///
 /// ```dart
 /// ClayFormField(labelText: 'Reminders', helperText: 'A nudge at its time', child: ClaySwitch(value: true, onChanged: (_) {}))
 /// ```
 class ClayFormField extends StatelessWidget {
-  /// A field around [child].
+  /// A label for [child].
   const ClayFormField({
     super.key,
     required this.child,
@@ -1905,51 +1888,45 @@ class ClayFormField extends StatelessWidget {
     this.style,
   });
 
-  /// The control.
+  /// The control, such as a select or a group of checkboxes.
   final Widget child;
 
-  /// Whether its label, help and error start where a text field's words do
-  /// ([ClayMetrics.fieldInset] in), on the form's one label line, as in a
-  /// form that has text fields; false starts them at the control's edge, as
-  /// on a page with no text field (a Settings page).
+  /// Whether the label, the help text and the error text begin where the text of a field does. Set it to false on a
+  /// page without text fields, so that they begin at the edge of the control.
   final bool inset;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether it must be filled: a coral mark after the label.
+  /// Whether it must be filled in, which the label shows.
   final bool isRequired;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus, which a tap on the label asks for.
+  /// The focus node of [child]; a press on the label then moves the focus there.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name
-  /// (true) or a group the label names (false); null: ui_core reads what
-  /// the child brings.
+  /// Whether a screen reader reads [child] and its texts as one; null decides it by itself. One field is read together
+  /// with its label, and several, such as checkboxes, are a group with that name.
   final bool? mergeSemantics;
 
-  /// Its own style, over [ClayThemeData.formFieldStyle]: `foreground` the
-  /// label, `textStyle` its text.
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// The style; it overrides [ClayThemeData.formFieldStyle]. Uses only `foregroundColor`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override

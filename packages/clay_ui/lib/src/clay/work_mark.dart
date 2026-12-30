@@ -9,17 +9,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. A cup pressed into the page waits, a ball rolling round in it is
-/// at work, two pegs in it are a pause; a full ball is done with a check,
-/// failed with a cross, and needs its reader with a question mark.
+/// A small mark for the state of some work, such as an upload or a step of a
+/// plan: waiting, working, paused, done, failed or with a question for the
+/// user.
 ///
-/// When the work ends the rolling ball comes to the middle and swells to
-/// fill the cup. Under Reduce Motion nothing rolls and the states fade into
-/// each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A screen reader reads the state. If a text beside the mark says it already,
+/// set [semanticLabel] to an empty text.
 ///
 /// ```dart
 /// const ClayWorkMark(state: RawWorkState.working)
@@ -37,16 +32,17 @@ class ClayWorkMark extends StatelessWidget {
   /// Where the work stands.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size. It grows with the user's
+  /// text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language,
+  /// and an empty text says nothing.
   final String? semanticLabel;
 
-  /// This mark's style, over [ClayThemeData.workMarkStyle]: `backgroundColor`
-  /// the ball at work and the pegs, `sideColor` the cup.
-  ///
-  /// Uses only `backgroundColor`, `sideColor` and `motion`.
+  /// The style; it overrides [ClayThemeData.workMarkStyle]. `backgroundColor`
+  /// is for the moving dot and the bars, and `sideColor` for the recessed
+  /// circle round them. Uses only `backgroundColor`, `sideColor` and `motion`.
   final ClayStyle? style;
 
   @override
@@ -105,7 +101,7 @@ class _WorkMarkPainter extends CustomPainter {
   final Color ball;
   final Color cup;
 
-  /// The question mark's type.
+  /// The style of the question mark.
   final TextStyle sign;
   final bool mirrored;
 

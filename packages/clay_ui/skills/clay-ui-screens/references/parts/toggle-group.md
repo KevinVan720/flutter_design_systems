@@ -19,7 +19,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: The new set of values on; null disables the group.
 - `bool multiSelectionEnabled = true`: Whether any number may be on; false makes it one choice of several.
 - `bool emptySelectionAllowed = true`: Whether every toggle may be off at once.
-- `bool iconsOnly = false`: Whether the toggles show their glyphs only.
+- `bool iconsOnly = false`: Whether only icons show.
 - `String? semanticLabel`: What a screen reader calls the group.
 
 ## Its pieces
@@ -27,8 +27,8 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 `ClayToggle<T>(…)`
 
 - `required T value`: What choosing it means.
-- `required Widget label`: What it says; with `ClayToggleGroup.iconsOnly`, what a screen reader says.
-- `Widget? icon`: Its glyph: an `Icon` or any widget, drawn at the toggle's icon size in its text colour.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout

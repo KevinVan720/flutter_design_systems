@@ -10,11 +10,11 @@ A file upload takes a file from someone’s device.
 
 - `required Widget label`: What goes in it.
 - `required VoidCallback? onPressed`: Opens a file picker; null turns it off.
-- `Widget? buttonLabel`: The key's text: what it chooses (Choose a file, Add a photo).
-- `Widget? hint`: Smaller text under `label` (the kinds and size it takes).
-- `Widget? icon`: The glyph; an upload arrow when null.
+- `Widget? buttonLabel`: The label of the button; null says "Choose a file", or the text of your own `KeycapLocalizations`.
+- `Widget? hint`: A text below the `label`, such as "PNG or JPG, up to 10 MB".
+- `Widget? icon`: The icon above the label; null shows one for an upload.
 - `bool active = false`: Whether a file is being dragged over it.
-- `String? errorText`: What is wrong, under the zone in the danger ink as a field writes it: the zone's well takes the danger edge and a screen reader hears it as invalid, the words as its hint.
+- `String? errorText`: The error text under it.
 
 ## Attach a file
 

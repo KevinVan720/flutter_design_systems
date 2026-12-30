@@ -1,4 +1,5 @@
-/// Images over the whole screen, one at a time, between slabs of clay.
+/// Claymorphism's image viewer, which shows pictures over the whole screen, and
+/// the small pictures that open it.
 library;
 
 import 'dart:math' as math;
@@ -27,12 +28,8 @@ const double _wideFrom = 700;
 // in the lower one.
 const double _off = ClaySpacing.medium, _pad = ClaySpacing.small;
 
-/// A small picture that opens the image viewer at itself: one of [images], on a
-/// piece of clay as large as the box it is given.
-///
-/// It comes up under the pointer and the keyboard, and sinks under a press. The
-/// viewer opens out of it, and closes into the small picture of the image shown
-/// last.
+/// A small picture that opens the image viewer at one of [images]. It fills the
+/// space it is given.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: ClayThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -51,19 +48,19 @@ class ClayThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// All images that the viewer shows.
   final List<RawViewerImage> images;
 
   /// Which of them this is.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget in place of the small picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when it is pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the title of the image.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -72,10 +69,10 @@ class ClayThumbnail extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This picture's own style, over [ClayThemeData.mediaStyle]: `fill` the clay
-  /// round it.
+  /// The style; it overrides [ClayThemeData.mediaStyle]. It is for the frame
+  /// round the picture.
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle` and `iconSize`.
   final ClayStyle? style;
 
@@ -141,16 +138,14 @@ class ClayThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, and completes with the
+/// index of the last one. The user swipes to the next one, zooms with two
+/// fingers or a double tap, and closes it with a pull, Escape or the close
+/// button.
 ///
-/// The images stand on the page's background, between a slab with their words
-/// and the buttons and one with all of them small. It opens out of the image's
-/// [ClayThumbnail], where one is on the page, and closes into that of the image
-/// shown last. [actionsBuilder] adds buttons to the slab (share, delete) for the
-/// image shown.
+/// It opens from the [ClayThumbnail] of the picture, if there is one, and goes
+/// back there. [actionsBuilder] adds buttons for the picture, such as to share
+/// it.
 ///
 /// ```dart
 /// showClayImageViewer(context, images: photos, actionsBuilder: (context, index) => [ClayIconButton.plain(onPressed: () {}, icon: const Icon(LucideIcons.share), tooltip: 'Share')])

@@ -17,25 +17,25 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<ExpressiveNavItem> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The current place's page, or the router's branches; null with `branches`.
-- `bool showNavigation = true`: Whether the bar shows over the app's own `body`: false while a page of the app's is pushed over a place, and the bar springs away (the rail stays).
-- `Widget? action`: The app's main action, an `ExpressiveFloatingActionButton`: above the bar at the end on each place's first page, at the head of the rail.
+- `required Widget body`: The current page; null with `branches`.
+- `bool showNavigation = true`: Whether the bar of a phone is shown, with a `body`.
+- `Widget? action`: The app's most important action, usually an `ExpressiveFloatingActionButton`.
 
-`ExpressiveAppShell.branches(…)`: A frame whose places each keep their own stack of pages, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`, `showNavigation`.
+`ExpressiveAppShell.branches(…)`: A layout in which every destination keeps its own pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`, `showNavigation`.
 
 ## Its pieces
 
 `ExpressiveScaffold(…)`
 
 - `required Widget body`: The page's content.
-- `Widget? title`: The page's title: the derived bar's.
-- `Widget? topBar`: Usually an `ExpressiveAppBar`; unset, the route's derived bar; `ExpressiveAppBar.none`, no bar.
-- `Widget? bottomNav`: A docked bar at the bottom edge (a pushed, sheet or shell-free page's; never a branch root's).
-- `Widget? footer`: Pinned above the bottom edge (sticky actions), with the screen's horizontal margin.
-- `Widget? floating`: Floating chrome at the bottom end: a FAB.
-- `bool scroll = true`: Whether the body scrolls, in `padding`.
-- `EdgeInsetsGeometry? padding`: The scrolling body's padding (directional insets resolve against the ambient direction); 16dp at the sides, 8dp at the top and bottom by default.
-- `bool fullBleed = false`: Whether the body owns the top edge (a hero under the status bar); a bar then rides over it, clear at rest and filling once content passes under it, and the body reads its height (status bar included) as `MediaQuery` top padding.
+- `Widget? title`: The title of the bar that the page gets without a `topBar`.
+- `Widget? topBar`: The bar at the top, usually an `ExpressiveAppBar`.
+- `Widget? bottomNav`: A bar at the bottom, on a page outside an `ExpressiveAppShell`, which has its own.
+- `Widget? footer`: Something that stays at the bottom, such as buttons.
+- `Widget? floating`: Something over the content in the bottom corner, such as an `ExpressiveFloatingActionButton`.
+- `bool scroll = true`: Whether `body` scrolls.
+- `EdgeInsetsGeometry? padding`: The space around the content when it scrolls; `defaultPadding` when null.
+- `bool fullBleed = false`: Whether `body` begins behind the status bar and the bar, as for a picture.
 
 Used with it: [`ExpressiveAppBar`](app-bar.md), [`ExpressiveNavItem`](page.md).
 

@@ -17,7 +17,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T value`: The value this radio represents.
 - `T? groupValue`: The group's choice, outside a RadioGroup; this radio is chosen when it equals value.
 - `ValueChanged<T>? onChanged`: Called with value when chosen, outside a RadioGroup; inside one, the group hears it.
-- `bool? enabled`: Whether it can be chosen; null: when `onChanged` is set or a `RadioGroup` is round it.
+- `bool? enabled`: Whether it can be chosen; null allows it if there is an `onChanged` or a `RadioGroup`.
 - `String? semanticLabel`: What a screen reader calls it, when no label beside it says.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

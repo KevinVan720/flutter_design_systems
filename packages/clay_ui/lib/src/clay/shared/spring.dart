@@ -1,5 +1,4 @@
-/// A value that follows its target on a spring, for Clay's parts that move
-/// something of their own (a switch's ball, a segment's thumb, a check).
+/// A value that follows another one on a spring.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,10 +6,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Builds [builder] at a value springing toward [target]: critically damped
-/// by default (it arrives and stops), Reduce Motion honoured.
+/// Calls [builder] with a value that moves to [target] on a spring.
 class ClaySpring extends StatefulWidget {
-  /// A value following [target].
+  /// A value that moves to [target].
   const ClaySpring({
     super.key,
     required this.target,
@@ -19,17 +17,17 @@ class ClaySpring extends StatefulWidget {
     this.stiffness,
   });
 
-  /// Where the value is going.
+  /// The value it moves to.
   final double target;
 
-  /// Builds the part at the moment's value.
+  /// Builds the content for the current value.
   final Widget Function(BuildContext context, double value) builder;
 
-  /// The spring's damping ratio; null: the theme's slide
-  /// ([ClayMotion.slide]).
+  /// The damping ratio of the spring; null uses [ClayMotion.slide] of the
+  /// theme.
   final double? damping;
 
-  /// The spring's stiffness; null: the theme's slide ([ClayMotion.slide]).
+  /// The stiffness of the spring; null uses [ClayMotion.slide] of the theme.
   final double? stiffness;
 
   @override

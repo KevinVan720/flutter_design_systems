@@ -18,12 +18,12 @@ A number field takes a number, typed or changed in steps.
 - `required ValueChanged<double?>? onChanged`: Called with the new number; null turns the stepper off.
 - `double? min`: The least it may be.
 - `double? max`: The most it may be.
-- `double step = 1`: How far a key steps it.
-- `int? fractionDigits`: How many decimals it shows; whole numbers when null and `step` is.
+- `double step = 1`: How much a button changes it.
+- `int? fractionDigits`: The number of decimals; null shows none if `step` is a whole number.
 - `String? semanticLabel`: Its name, for a screen reader.
-- `String? unit`: A unit printed after the figure, inside the well ("min").
+- `String? unit`: A unit after the number, such as "min".
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? errorText`: What is wrong, under the stepper after the error glyph, as a `KeycapField` writes it: the well's edge turns to the danger text colour, as a text field's, and the number is heard as invalid.
+- `String? errorText`: The error text under it.
 
 ## Choose a quantity
 

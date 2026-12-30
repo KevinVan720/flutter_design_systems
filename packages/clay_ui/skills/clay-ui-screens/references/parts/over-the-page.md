@@ -4,7 +4,7 @@
 
 Shows a dialog and gives back its answer.
 
-`showClayDialog<T>(…)` gives `Future<T?>`: Shows a `ClayDialog` (or any page `builder` paints) over a dimmed background: it floats up and inflates into place.
+`showClayDialog<T>(…)` gives `Future<T?>`: Shows a dialog over the page and completes with the value it is closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -17,10 +17,10 @@ A key at the foot of a ClayDialog.
 
 `ClayDialogAction(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback? onPressed`: Called on a press.
-- `bool isDefaultAction = false`: Whether it is the dialog's one action: the coral key.
-- `bool isDestructiveAction = false`: Whether it destroys something: the danger key (with `isDefaultAction`) or danger words.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `bool isDefaultAction = false`: Whether it is the main button, in the accent colour.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 
 ## `ClayContextMenu`
 
@@ -28,17 +28,17 @@ Commands on a right click or a long press.
 
 `ClayContextMenu(…)`
 
-- `required List<ClayMenuItem> items`: What it holds.
-- `required Widget child`: What it is the menu of.
+- `required List<ClayMenuItem> items`: The items, in order.
+- `required Widget child`: The widget the menu is for.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `ClayMenuItem(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `Widget? icon`: Its glyph, before the text: an `Icon` or any widget.
-- `bool? checked`: Whether it is the choice in force: its text in the accent's colour with a check at the row's end, as a select's chosen item, and a screen reader says so.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it is checked, with a tick at its end; null for an action that is no choice.
+- `String? shortcut`: The keyboard shortcut to show at the end, such as "⌘D".
+- `bool isDestructiveAction = false`: Whether it destroys something.

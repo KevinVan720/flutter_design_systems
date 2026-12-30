@@ -1,4 +1,4 @@
-/// Theme and platform services for the Expressive component library.
+/// The theme and the services of an app.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,29 +13,14 @@ import '../internal/tokens/behavior.g.dart';
 import '../motion.dart';
 import '../theme.dart';
 
-/// The app's host: mounts the Expressive theme in force (light or dark by
-/// [brightness], or by the platform's when null) on an
-/// [ExpressiveTheme]; the platform its parts behave as ([platform], as a
-/// ui_core `RawPlatformScope`; else the scope's above, else the device's); the background (the `surface` role); the text and icon defaults (Compose's
-/// `bodyLarge` in `onSurface`); the text-selection colours (primary, its
-/// background at `ExpressiveHostBehavior.textSelectionBackgroundOpacity`); and on
-/// Android, edge-to-edge system bars: transparent, their icons contrasting
-/// with the background (asked of the device by the outermost host on an Android
-/// device, whatever [platform] says).
+/// Material 3 Expressive for an app that needs another app widget: its theme,
+/// its background and its text style.
 ///
-/// Mounted once, around the router's Navigator:
-/// `MaterialApp.router(builder: (context, child) => ExpressiveHost(child: child!))`.
-///
-/// Which theme it wears: [brightness] (or the platform's, when null) picks
-/// light or dark. In light mode it wears [theme], in dark mode [darkTheme]; while the
-/// platform asks for high contrast, [highContrastTheme] and
-/// [highContrastDarkTheme] come first. Where the theme for that brightness
-/// is null, it wears Baseline's ([ExpressiveThemeData.baseline]), at high
-/// contrast when the platform asks for it. [density], when set, is the
-/// density of whichever theme it wears; null leaves each theme's own. The
-/// window's width plays no part: the shell and the pages adapt to it.
+/// Put one around all pages, in the `builder` of that widget. An
+/// [ExpressiveApp] has it already. It follows light and dark mode and high
+/// contrast of the device.
 class ExpressiveHost extends StatefulWidget {
-  /// A host mounting the Expressive theme over [child].
+  /// Gives [child] the theme.
   const ExpressiveHost({
     required this.child,
     this.theme,
@@ -48,19 +33,16 @@ class ExpressiveHost extends StatefulWidget {
     super.key,
   });
 
-  /// What the host stands the theme over: the app.
+  /// The app.
   final Widget child;
 
-  /// The light theme; null wears Baseline's.
+  /// The light theme; the usual one when null.
   final ExpressiveThemeData? theme;
 
-  /// The dark theme; null wears Baseline's.
+  /// The dark theme; the usual one when null.
   final ExpressiveThemeData? darkTheme;
 
-  /// The light theme while the platform asks for high contrast
-  /// (`MediaQuery.highContrastOf`), as `MaterialApp.highContrastTheme`:
-  /// null wears [theme], or Baseline at high contrast when [theme] is null
-  /// too.
+  /// The light theme when the device asks for high contrast; [theme] when null.
   ///
   /// ```dart
   /// ExpressiveHost(
@@ -74,36 +56,22 @@ class ExpressiveHost extends StatefulWidget {
   /// ```
   final ExpressiveThemeData? highContrastTheme;
 
-  /// The dark theme while the platform asks for high contrast, as
-  /// `MaterialApp.highContrastDarkTheme`: null wears [darkTheme], or Baseline
-  /// at high contrast when [darkTheme] is null too.
+  /// The dark theme when the device asks for high contrast; [darkTheme] when
+  /// null.
   final ExpressiveThemeData? highContrastDarkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// The platform Expressive's parts and ui_core's follow below the host — a
-  /// page's motion and back gesture, a sheet's swipe, a ripple, a text
-  /// field's handles, lens and menu — put in force as a ui_core
-  /// `RawPlatformScope`; null follows the `RawPlatformScope` above, else the
-  /// device's (`defaultTargetPlatform`). Gestures (scroll physics, a drag's
-  /// slop) stay the device's. A preview that draws one platform's phone on
-  /// another device passes the platform it draws.
-  /// The system bars are the device's, not the drawn platform's: the
-  /// outermost host asks for edge-to-edge whenever the device is Android,
-  /// whatever this says, and a host inside another (a preview in an app)
-  /// leaves them to the outer one.
+  /// The platform whose behaviour to follow, for page transitions, back
+  /// gestures and text selection; the device's when null. Useful for a preview.
   ///
   /// ```dart
   /// ExpressiveHost(platform: TargetPlatform.iOS, child: child)
   /// ```
   final TargetPlatform? platform;
 
-  /// How tight the controls stand, in light and dark mode, in whichever theme
-  /// the host wears ([ExpressiveDensity.standard], `comfortable` or
-  /// `compact`); null leaves each theme's own, which adapts to the platform
-  /// when the theme sets none. A reader's choice of density goes here, next
-  /// to [brightness].
+  /// How tight the controls are, in both modes; when null, as in the theme.
   ///
   /// ```dart
   /// ExpressiveHost(density: ExpressiveDensity.compact, child: child)
@@ -114,9 +82,7 @@ class ExpressiveHost extends StatefulWidget {
     alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
   );
 
-  /// Android's edge-to-edge system bars over [theme]'s background: transparent,
-  /// no contrast scrim, icons dark on a light background and light on a dark
-  /// one.
+  /// The style of Android's status bar that is readable over [theme].
   static SystemUiOverlayStyle systemBarsOf(ExpressiveThemeData theme) {
     final dark = theme.brightness == Brightness.dark;
     final transparent = theme.colors.surface.withValues(alpha: 0);
@@ -134,9 +100,7 @@ class ExpressiveHost extends StatefulWidget {
     );
   }
 
-  /// The theme a media page ([ExpressiveMediaTheme]) wears under the
-  /// nearest host: the host's dark theme, whatever brightness the app is in;
-  /// Baseline's dark theme outside any host.
+  /// The dark theme of the nearest host, for an [ExpressiveMediaTheme].
   static ExpressiveThemeData mediaThemeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ExpressiveHostDark>()?.dark ??
       ExpressiveThemeData.baseline(Brightness.dark);
@@ -196,7 +160,7 @@ class ExpressiveHost extends StatefulWidget {
   }
 }
 
-/// The dark theme a host wears, published for [ExpressiveMediaTheme].
+/// Gives the dark theme to an [ExpressiveMediaTheme].
 class _ExpressiveHostDark extends InheritedWidget {
   const _ExpressiveHostDark({required this.dark, required super.child});
 
@@ -207,21 +171,19 @@ class _ExpressiveHostDark extends InheritedWidget {
       dark != oldWidget.dark;
 }
 
-/// A subtree on a media background — a full-bleed feed of video or photographs:
-/// the host's dark theme ([ExpressiveHost.mediaThemeOf]) and its system bars
-/// — light icons — whatever brightness the app is in. Wrap a page that stands on media (a
-/// feed's root, a pushed player) in one, so its app bar and back arrow are
-/// drawn in the dark scheme, and a part of your own that stands on media the
-/// same way; the gallery's shell mounts one around its bar on a media tab.
+/// The dark theme for a page over a video or a photo, in light mode too.
+///
+/// Put one around the whole page, so that its app bar and the status bar are
+/// readable.
 ///
 /// ```dart
 /// ExpressiveMediaTheme(child: ExpressiveScaffold(title: Text('Reel'), body: reel))
 /// ```
 class ExpressiveMediaTheme extends StatelessWidget {
-  /// A media theme around [child].
+  /// Gives [child] the dark theme.
   const ExpressiveMediaTheme({required this.child, super.key});
 
-  /// What stands on the media background.
+  /// The page.
   final Widget child;
 
   @override
@@ -238,10 +200,7 @@ class ExpressiveMediaTheme extends StatelessWidget {
 }
 
 class _ExpressiveHostState extends State<ExpressiveHost> {
-  /// Whether this host has asked Android for edge-to-edge: once, when it
-  /// first runs on an Android device as the outermost host (a host inside
-  /// another, a preview's, leaves the bars to the outer one). The device
-  /// decides, never [ExpressiveHost.platform].
+  /// Whether it has asked Android to draw behind the system bars.
   bool _edgeToEdge = false;
 
   @override

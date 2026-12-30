@@ -55,11 +55,19 @@ void _test(BrutalThemeData Function() theme) {
     loadFonts: () => loadFontManifest(package: 'brutal_ui'),
     app: (child) => BrutalApp(theme: theme(), home: child),
     // A button is the field's end piece, as high as the field inside its edge.
-    onEdge: const {'text field with a button', 'message field with a button'},
+    onEdge: const {
+      'text field with a button',
+      'text field with a button of words',
+      'message field with a button',
+    },
     fields: {
       'text field': () => BrutalTextField(controller: _words('')),
       'text field with a sign': () =>
           BrutalTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button of words': () => BrutalTextField(
+        controller: _words('Hall'),
+        suffix: BrutalButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => BrutalTextField(
         controller: _words('Hall'),
         suffix: BrutalIconButton(

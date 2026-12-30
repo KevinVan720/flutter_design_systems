@@ -14,21 +14,21 @@ A command palette finds a command by its name and runs it.
 `ClayCommandPalette(…)`
 
 - `required List<ClayCommand> commands`: The commands it searches.
-- `ValueChanged<ClayCommand>? onSelected`: A command run (after its own `ClayCommand.onPressed`).
+- `ValueChanged<ClayCommand>? onSelected`: Called with the command the user chose, after its `ClayCommand.onPressed`.
 - `String? hintText`: What the empty field says; null: "Search".
-- `String? emptyText`: What it says when nothing matches.
+- `String? emptyText`: The text of the list when nothing matches; null says "No results" in the user's language.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
 `ClayCommand(…)`
 
-- `required String label`: Its name.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
 - `String? group`: The heading it is listed under.
-- `Widget? icon`: Its glyph: an `Icon` or any widget.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘N).
-- `List<String> keywords = const []`: Other words it is found by.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: The keyboard shortcut to show at the end, such as "⌘N".
+- `List<String> keywords = const []`: Other words that find it too.
 
 Used with it: [`ClayButton`](button.md).
 

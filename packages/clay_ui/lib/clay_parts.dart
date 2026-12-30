@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `clay_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for changing components that you have copied from `clay_ui` into your app.
 ///
 /// ```dart
 /// import 'package:clay_ui/clay_parts.dart';
@@ -10,7 +8,7 @@ library;
 export 'package:ui_core/ui_core.dart';
 
 export 'clay_ui.dart';
-export 'src/clay/button.dart';
+export 'src/clay/button.dart' hide clayHasFace;
 export 'src/clay/charts.dart';
 export 'src/clay/choices.dart';
 export 'src/clay/fonts.dart';

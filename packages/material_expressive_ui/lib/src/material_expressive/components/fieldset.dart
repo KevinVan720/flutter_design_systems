@@ -1,4 +1,4 @@
-/// Expressive's fieldset and checkbox group.
+/// A question with several controls, and a group of checkboxes.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,22 +10,16 @@ import 'form.dart';
 import 'selection.dart';
 import '../parts/state_bleed.dart';
 
-/// Controls that answer one question together, set as an
-/// [ExpressiveFormField] sets one: the [labelText] (the legend) over them in
-/// `labelLarge`, the [children] down a column (or along a row,
-/// [direction]), and under them the [helperText] in `bodySmall`, or in its
-/// place the [errorText] in `error`.
+/// Controls that answer one question together, with one label, help text and
+/// error.
 ///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node, and the error turns every control inside to its
-/// error colours. Built on ui_core's RawInputDecorator.
+/// While there is an [errorText], the controls in it look wrong too.
 ///
 /// ```dart
 /// ExpressiveFieldset(labelText: 'Notify me', children: [ExpressiveSwitchRow(label: const Text('Messages'), value: messages, onChanged: setMessages, contentPadding: EdgeInsets.zero)])
 /// ```
 class ExpressiveFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const ExpressiveFieldset({
     required this.children,
     this.labelText,
@@ -46,16 +40,18 @@ class ExpressiveFieldset extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required: an asterisk after the legend.
+  /// Whether an answer is needed. It shows an asterisk after the label; your
+  /// app checks the answer.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the controls stand below each other or in a row, which continues
+  /// on the next line when it is full.
   final Axis direction;
 
   @override
@@ -93,25 +89,16 @@ class ExpressiveFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in an
-/// [ExpressiveFieldset]: an [ExpressiveCheckboxRow] per option (the whole
-/// row the touch target), the legend ([labelText]) over them and the help
-/// or error under them. With [selectAllLabel], a parent row heads the set,
-/// the options indented under it: checked while every option is, clear
-/// while none is, and indeterminate between; a press checks every option
-/// that takes one, or clears them once all are checked.
+/// A question with several checkboxes.
 ///
-/// The options checked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every row off ([isEnabled] turns off one). Each
-/// row is a tab stop and Space checks it. Built on ui_core's
-/// RawCheckboxGroup.
+/// With [selectAllLabel], a checkbox above them checks all of them. Give
+/// [value], or let it keep the checked options itself from [initialValue].
 ///
 /// ```dart
 /// ExpressiveCheckboxGroup<String>(labelText: 'Toppings', options: const ['Basil', 'Olives'], labelOf: (o) => o, value: toppings, onChanged: setToppings)
 /// ```
 class ExpressiveCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox row per option in [options], in a fieldset.
+  /// Checkboxes for [options].
   const ExpressiveCheckboxGroup({
     required this.options,
     required this.labelOf,
@@ -132,18 +119,17 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// The words on an option's row.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options. When null, the group keeps them itself.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every row
-  /// off.
+  /// Called with the checked options, in the order of [options]; null disables
+  /// all of them.
   final ValueChanged<Set<T>>? onChanged;
 
   /// The label above it.
@@ -152,23 +138,23 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every box takes its error
-  /// colours.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be used; null for all of them.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent row over the options ("Select all"); null: none.
+  /// The label of a checkbox for all options, as "Select all"; null has none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the checkboxes stand below each other or in a row, which continues
+  /// on the next line when it is full.
   final Axis direction;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   // A list item's 16 dp padding round each line's box and words; the line's

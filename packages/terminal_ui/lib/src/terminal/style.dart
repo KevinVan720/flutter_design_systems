@@ -16,7 +16,7 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// ```dart
 /// final style = TermStyle(
-///   foreground: WidgetStateProperty.resolveWith(
+///   foregroundColor: WidgetStateProperty.resolveWith(
 ///     (states) => states.contains(WidgetState.disabled)
 ///         ? const Color(0xFF626A76)
 ///         : const Color(0xFFE3C46F),

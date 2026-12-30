@@ -1,6 +1,4 @@
-/// The badge's anchor layout (Compose's `BadgedBox`): [ExpressiveBadgeAnchor],
-/// which `ExpressiveBadge(child:)` and the navigation items and tabs stand
-/// their badges with.
+/// Places a badge at the corner of an icon.
 library;
 
 import 'dart:math' as math;
@@ -11,30 +9,25 @@ import 'package:flutter/widgets.dart';
 import '../internal/tokens/badge_tokens.g.dart';
 import '../internal/tokens/behavior.g.dart';
 
-/// Stands any [badge] widget on the top end corner of [child] (Compose
-/// `BadgedBox`), for a part whose badge takes a widget (a navigation
-/// item, a tab); an app badges a child with `ExpressiveBadge(child:)`:
-/// the box is [child]'s size; a dot stands 6dp in from the end edge and
-/// 6dp down from the top, a count badge 12dp in and 14dp down from its
-/// bottom — over the edge, as Material draws it. The badge paints over the
-/// child and is not hit-tested (it is decoration; the child keeps the
-/// target).
+/// Places a [badge] at the corner of [child].
+///
+/// For an icon of your own, use an `ExpressiveBadge` with a `child`.
 class ExpressiveBadgeAnchor extends StatelessWidget {
-  /// A [badge] stood on the top end corner of [child].
+  /// A [badge] at the corner of [child].
   const ExpressiveBadgeAnchor({
     required this.badge,
     required this.child,
     super.key,
   });
 
-  /// How far a badge extends above its anchor at the available [width].
+  /// How far the badge is above [child].
   static double topOverflow(RenderBox anchor, double width) =>
       anchor is _RenderBadgedBox ? anchor.topOverflow(width) : 0;
 
-  /// The badge: an [ExpressiveBadge], usually. Null draws [child] alone.
+  /// The badge; null shows only [child].
   final Widget? badge;
 
-  /// The anchor: an icon, usually.
+  /// The icon.
   final Widget child;
 
   @override

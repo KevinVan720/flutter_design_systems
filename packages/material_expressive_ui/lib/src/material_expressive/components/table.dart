@@ -1,4 +1,4 @@
-/// Tables that turn each record into a labelled list item when columns need more space.
+/// Tables to read.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,31 +21,29 @@ import '../parts/child_widgets.dart';
 /// A column of an [ExpressiveTable].
 @immutable
 class ExpressiveTableColumn {
-  /// A column headed [label].
+  /// A column with the heading [label].
   const ExpressiveTableColumn(this.label, {this.numeric = false, this.flex = 1})
     : assert(flex > 0, 'a column takes a share of the width');
 
-  /// The column's head.
+  /// The heading.
   final Widget label;
 
-  /// Figures: set to the column's end in tabular numerals, so they line up.
+  /// Whether it holds numbers, which are aligned at the end.
   final bool numeric;
 
-  /// Its share of the width, beside the other columns' shares.
+  /// Its share of the width.
   final int flex;
 }
 
-/// [column]'s label as text, for a stacked row's lines and a screen reader:
-/// a [Text]'s text, or empty for a label with none.
+/// The heading of [column] as text.
 String _words(ExpressiveTableColumn column) =>
     expressiveChildText(column.label) ?? '';
 
-/// [cell]'s words after the name of its [column].
+/// The [cell] after the heading of its [column].
 String _under(ExpressiveTableColumn column, Object cell) =>
     '${_words(column)}: $cell';
 
-/// A row of an [ExpressiveTable]: its cells in column order, each a
-/// `String` or a `Widget`. The first cell is what the row is called.
+/// A row of an [ExpressiveTable]. Its first cell is its name.
 @immutable
 class ExpressiveTableRow {
   /// A row of [cells].
@@ -57,40 +55,32 @@ class ExpressiveTableRow {
     this.key,
   });
 
-  /// Stateful overrides for this row.
+  /// The style of this row, over that of the table.
   final ExpressiveComponentThemeData? style;
 
-  /// The cells, in column order: each a `String` or a `Widget`.
+  /// The cells, one for each column: a `String` or a widget.
   final List<Object> cells;
 
-  /// Called when the row is pressed: the whole row opens something. Null:
-  /// the row takes no press.
+  /// Called when the row is pressed; null for a row that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// Chosen: the row wears the list's selected container.
+  /// Whether it is selected.
   final bool selected;
 
-  /// The key on the row.
+  /// The key of the row.
   final Key? key;
 }
 
-/// Records with the same fields, in rows under their columns' heads, from
-/// the list's tokens: each row at least a one-line list item tall, a
-/// divider between rows, figures at the column's end in tabular numerals.
-/// A row with `onPressed` takes the list item's press; a selected one wears
-/// the list's selected container. Under [stackBelow] wide, or where a
-/// column is too narrow for its longest word, each row is a list item
-/// instead, its other cells named lines under its first.
+/// A table to read.
 ///
-/// A screen reader hears each row as one node: every cell under its
-/// column's name. A cell that is a widget is heard as it is after the name,
-/// and a button in one is a node of its own.
+/// In a narrow place each row is a row of a list, with the headings before its
+/// values. For a table to sort and select in, use an `ExpressiveDataTable`.
 ///
 /// ```dart
 /// ExpressiveTable(columns: [ExpressiveTableColumn(Text('Plant'), flex: 2), ExpressiveTableColumn(Text('Water'), numeric: true)], rows: [ExpressiveTableRow(['Fern', '200 ml']), ExpressiveTableRow(['Cactus', '50 ml'])])
 /// ```
 class ExpressiveTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table of [rows] with [columns].
   const ExpressiveTable({
     required this.columns,
     required this.rows,
@@ -100,7 +90,8 @@ class ExpressiveTable extends StatelessWidget {
     super.key,
   });
 
-  /// State-dependent overrides for the table rows and header.
+  /// The style of the rows and the header, over
+  /// [ExpressiveThemeData.tableTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
@@ -111,15 +102,14 @@ class ExpressiveTable extends StatelessWidget {
   /// The rows, in order.
   final List<ExpressiveTableRow> rows;
 
-  /// What the table is, read out before it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The window class from which rows stand as rows: narrower than its
-  /// least width, each row stacks as a list item.
+  /// The least width of the window size for a table; when it is narrower, it is
+  /// a list.
   final RawWindowSizeClass stackBelow;
 
-  /// [row] in one line, where all of its cells are words. Null: its cells are
-  /// heard one after the other ([_Heard]).
+  /// The [row] as one text; null when a cell is a widget.
   String? _spoken(ExpressiveTableRow row) =>
       row.cells.take(columns.length).any((cell) => cell is Widget)
       ? null
@@ -143,9 +133,7 @@ class ExpressiveTable extends StatelessWidget {
         : Semantics(container: true, label: label, child: table);
   }
 
-  /// Whether every column, ruled at [width], holds the longest word of its
-  /// head and of each of its cells: large text in narrow columns stacks the
-  /// rows rather than breaking a word across lines.
+  /// Whether every column is as wide as its longest word.
   bool _wordsFit(BuildContext context, double width) {
     if (!width.isFinite || columns.isEmpty) return true;
     final t = context.expressiveTheme;
@@ -261,7 +249,7 @@ class ExpressiveTable extends StatelessWidget {
           },
         );
 
-  /// The other cells of a stacked [row], each a line under its column's name.
+  /// The other cells of a [row] in a list, each after its heading.
   Widget? _supporting(ExpressiveTableRow row, [TextStyle? style]) {
     final trailing = _trailing(row);
     final lines = <int>[
@@ -300,7 +288,7 @@ class ExpressiveTable extends StatelessWidget {
     );
   }
 
-  /// The cell at the end of a stacked [row]: its last widget after the name.
+  /// The index of the cell at the end of a [row] in a list.
   int? _trailing(ExpressiveTableRow row) {
     final i = row.cells
         .take(columns.length)
@@ -373,8 +361,7 @@ class ExpressiveTable extends StatelessWidget {
   }
 }
 
-/// [child], which draws [cell], as a screen reader hears it: [alone] under the
-/// name of its [column], else as a part of its row's line.
+/// One cell for a screen reader.
 class _Heard extends StatelessWidget {
   const _Heard({
     required this.column,
@@ -412,7 +399,7 @@ class _RuledRow extends StatelessWidget {
   final List<ExpressiveTableColumn> columns;
   final ExpressiveTableRow row;
 
-  /// The row in one line; null where its cells are heard one by one.
+  /// The row as one text; null when a cell is a widget.
   final String? spoken;
   final ExpressiveComponentThemeData style;
 
@@ -491,8 +478,7 @@ class _RuledRow extends StatelessWidget {
   }
 }
 
-/// One line of cells, each in its column's share, at least a one-line list
-/// item tall, inset by the list's leading and trailing space.
+/// One row of cells.
 class _Cells extends StatelessWidget {
   const _Cells({
     required this.columns,
@@ -509,11 +495,10 @@ class _Cells extends StatelessWidget {
   final List<ExpressiveTableColumn> columns;
   final List<Object> cells;
 
-  /// Whether the cells are the columns' labels: a widget cell is then a label
-  /// cell, drawn in [style] (a [Text] keeps its own settings over it).
+  /// Whether it is the header.
   final bool labels;
 
-  /// Whether each cell is heard by itself, under its column's name.
+  /// Whether a screen reader reads each cell by itself.
   final bool alone;
   final TextStyle style;
   final TextStyle numericStyle;

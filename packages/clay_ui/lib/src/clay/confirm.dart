@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a lump of clay pushed along a groove,
-/// and a key held until it has sunk all the way in.
+/// Claymorphism's controls for a step that shouldn't happen by accident: slide to confirm and hold to confirm.
 library;
 
 import 'dart:math' as math;
@@ -24,24 +23,19 @@ export 'package:ui_core/ui_core.dart'
 // width of a key that is held.
 const double _groove = 56, _rim = 4, _holdWidth = 170;
 
-/// Slide to confirm: a lump of clay in a groove, for a step that should never
-/// happen by accident, like paying. The lump is pushed along with the finger or
-/// the mouse and leaves a run of [ClayColors.accent] clay behind it. At the end
-/// it confirms and settles into the groove; let go before, it rolls back.
+/// Slide to confirm, for a step that shouldn't happen by accident, such as a payment. The user drags a knob to the end
+/// of its track. If they let go earlier, it goes back.
 ///
-/// [onConfirm] may return a Future: the lump shows the work, then a check on
-/// green clay, or it rolls back when it fails. Done stays done; to start again,
-/// give it a new key.
+/// [onConfirm] can return a Future: the knob shows that it is working and then a check mark, or goes back if it fails.
+/// Once done it stays done; give it a new key to start again.
 ///
-/// Without sliding: press the lump, then the hollow that opens at the end of the
-/// groove. With the keyboard, the arrow keys and End move the lump and Enter
-/// confirms at the end. In a right-to-left page it runs to the left.
+/// Without dragging: press the knob, then the end of the track. With the keyboard, use the arrow keys and Enter.
 ///
 /// ```dart
 /// ClaySlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class ClaySlideToConfirm extends StatelessWidget {
-  /// A groove that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label] that calls [onConfirm] at the end.
   const ClaySlideToConfirm({
     super.key,
     required this.label,
@@ -56,26 +50,25 @@ class ClaySlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the groove: what sliding does.
+  /// The text on the track, which says what it does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The glyph on the lump; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: the run behind the lump is danger red.
+  /// Whether it destroys something. The track behind the knob is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -84,8 +77,8 @@ class ClaySlideToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This slide's own style, over [ClayThemeData.confirmStyle]: `fill` the run
-  /// behind the lump, `foreground` the words.
+  /// The style; it overrides [ClayThemeData.confirmStyle]. `backgroundColor` is for the track behind the knob, and
+  /// `foregroundColor` for the text.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final ClayStyle? style;
@@ -280,22 +273,17 @@ class ClaySlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a key that sinks as it is held, for a step that should never
-/// happen by accident, like deleting. Coloured clay runs into it from its start;
-/// full, it confirms. Let go before, it comes back up and says to keep holding.
+/// Hold to confirm, for a step that shouldn't happen by accident, such as deleting. The user holds the button, Enter or
+/// Space until it is full. A screen reader gets two steps instead.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then comes up in
-/// green, or says that it failed. Done stays done; to start again, give it a new
-/// key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a Future: the button shows that it is working and then a check mark, or says that it failed.
+/// Once done it stays done; give it a new key to start again.
 ///
 /// ```dart
 /// ClayHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class ClayHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once it is full.
+  /// A button with [label] that calls [onConfirm] when it has been held long enough.
   const ClayHoldToConfirm({
     super.key,
     required this.label,
@@ -311,30 +299,28 @@ class ClayHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The text on the button, which says what it does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it has been held long enough; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The glyph before the words; null: none.
+  /// An icon before the text; null shows none.
   final Widget? icon;
 
-  /// Whether it deletes something: its words and the clay that fills it are
-  /// danger red.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -343,8 +329,8 @@ class ClayHoldToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This key's own style, over [ClayThemeData.confirmStyle]: `fill` the clay
-  /// that fills it, `foreground` its glyph and words.
+  /// The style; it overrides [ClayThemeData.confirmStyle]. `backgroundColor` is for the colour that fills it, and
+  /// `foregroundColor` for the icon and the text.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final ClayStyle? style;

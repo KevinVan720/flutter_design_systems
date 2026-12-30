@@ -5,15 +5,10 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/stroke.dart';
 import 'theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, it goes down with the old legend and comes up with the
-/// new one, as a key does; the width follows. Changed back half way, it goes
-/// back the way it came. Under Reduce Motion the size changes at once and the
-/// pieces fade for a moment.
-///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// A small widget that changes in its place, such as an icon or a text. When
+/// [value] changes, the new one takes the place of the old one, and the size
+/// follows. A screen reader isn't told of the change; if it has to be, put it
+/// in a `Semantics(liveRegion: true)`.
 ///
 /// ```dart
 /// KeycapSwap<bool>(
@@ -31,19 +26,17 @@ class KeycapSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// What is shown; another value starts the change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// Where the widgets are while the size changes; null keeps the old one in
+  /// its place.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [KeycapThemeData.swapStyle].
-  ///
-  /// Reads only `motion`.
+  /// The style; it overrides [KeycapThemeData.swapStyle]. Uses only `motion`.
   final KeycapStyle? style;
 
   @override

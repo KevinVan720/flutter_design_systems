@@ -11,7 +11,8 @@ export 'frosted_ui.dart';
 export 'src/frosted/baked_tokens.dart';
 export 'src/frosted/component_themes.dart';
 export 'src/frosted/components/glass.dart';
-export 'src/frosted/components/icon-button/round_button.dart';
+export 'src/frosted/components/icon-button/round_button.dart'
+    hide frostedFieldEnd;
 export 'src/frosted/components/lights.dart';
 export 'src/frosted/components/pressable/pressable.dart';
 export 'src/frosted/components/structure/structure.dart';

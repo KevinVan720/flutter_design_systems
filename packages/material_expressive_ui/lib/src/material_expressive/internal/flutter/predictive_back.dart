@@ -236,7 +236,7 @@ class _PredictiveBackGestureDetectorState
 /// See also:
 ///
 ///  * <https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back#shared-element-transition>,
-///    which is the Android spec for this transition.
+/// which is the Android spec for this transition.
 class _PredictiveBackSharedElementPageTransition extends StatefulWidget {
   const _PredictiveBackSharedElementPageTransition({
     required this.isDelegatedTransition,
