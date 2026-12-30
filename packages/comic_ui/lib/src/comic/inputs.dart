@@ -264,7 +264,12 @@ class ComicBareEditor extends StatelessWidget {
     final words =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.3);
-    final reach = math.max(0.0, (comicTargetOf(context) - words) / 2);
+    // The target, as far as the frame round it lets: a compact field's is as high as the target itself.
+    final target = math.min(
+      comicTargetOf(context),
+      ComicTrack.fieldHeight(context) - 2 * t.borderWidth(2.5),
+    );
+    final reach = math.max(0.0, (target - words) / 2);
     return Semantics(
       label: semanticLabel ?? hint,
       hint: semanticHint ?? (semanticLabel == null ? null : hint),
@@ -778,6 +783,10 @@ class _ComicInputGroupState extends State<ComicInputGroup>
       widget.style,
       t.components.textFieldStyle,
     ], const {});
+    // As high as the frame inside its rim at most, a button with its target too.
+    final inside =
+        ComicTrack.fieldHeight(context) -
+        2 * comicBorderSide(t, look, c.darkModeLine).width;
     Widget addOn(Widget part) => comicIconSized(
       look,
       DefaultTextStyle.merge(
@@ -788,7 +797,10 @@ class _ComicInputGroupState extends State<ComicInputGroup>
           ),
           look,
         ),
-        child: part,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: inside),
+          child: part,
+        ),
       ),
     );
     return _fieldColumn(

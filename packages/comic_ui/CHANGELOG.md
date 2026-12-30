@@ -21,6 +21,8 @@
   keys' row has a print inside its outline. Both had a bar at their start. A list that opens upwards keeps the same gap
   of paper from its field as one that opens downwards.
 - A press beside the tags of a `ComicMultiSelect` goes to its field. Only the row one types in took it.
+- With compact density a `ComicInputGroup`, a `ComicNumberField` and a `ComicMultiSelect` are as high as a
+  `ComicTextField`, 40. They were 44. Inside a thick line a button makes an input group no higher.
 
 ## 5.11.1
 

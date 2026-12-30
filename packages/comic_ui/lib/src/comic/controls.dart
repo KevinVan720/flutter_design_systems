@@ -3261,7 +3261,7 @@ class ComicNumberField extends StatelessWidget {
       sink: false,
       onPressed: more ? _step(step) : _step(-step),
       // The trough is the surface, so a cell's slot in it is its whole target wide (the trough has no room beside it
-      // for a target to stand out into), the cell's mark centred in it.
+      // for a target to stand out into) and as high as the trough inside its rim, the cell's mark centred in it.
       builder: (context, states) => SizedBox(
         width: math.max(side, comicTargetOf(context)),
         height: side,
@@ -3292,6 +3292,10 @@ class ComicNumberField extends StatelessWidget {
         .letter(28, lineHeight: 1.3)
         .merge(look.textStyle)
         .copyWith(color: ink);
+    Widget slot(bool more) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: side),
+      child: end(more),
+    );
     // Its keys hold the count: in a field in error each says it is invalid, as the field's node does.
     final Widget track = ComicValueError(
       error: comicFieldInError(context),
@@ -3302,9 +3306,13 @@ class ComicNumberField extends StatelessWidget {
         equal: false,
         grow: const {1},
         cells: [
-          end(false),
+          slot(false),
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 64, maxWidth: 140),
+            constraints: BoxConstraints(
+              minWidth: 64,
+              maxWidth: 140,
+              maxHeight: ComicTrack.fieldHeight(context),
+            ),
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
@@ -3350,7 +3358,7 @@ class ComicNumberField extends StatelessWidget {
               ),
             ),
           ),
-          end(true),
+          slot(true),
         ],
       ),
     );
