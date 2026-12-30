@@ -10,9 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, underlined: in a line of text or alone.
-///
-/// The line is grey, and as dark as the words under a pointer.
+/// An underlined link, in a text or alone.
 ///
 /// ```dart
 /// NothingLink(onPressed: openTerms, child: const Text('Terms'))
@@ -20,7 +18,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class NothingLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with the text [child].
   const NothingLink({
     super.key,
     required this.onPressed,
@@ -32,7 +30,7 @@ class NothingLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -41,17 +39,17 @@ class NothingLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.linkStyle]: the words, the
-  /// padding and the cursor.
+  /// Its style, over [NothingThemeData.linkStyle]: the text, the space around
+  /// it and the mouse cursor.
   final NothingStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -112,8 +110,7 @@ class NothingLink extends StatelessWidget {
   }
 }
 
-/// The face under a link's words: nothing but the ring of focus. Not
-/// exported.
+/// The surface of a link, which shows only the keyboard focus.
 NothingFace nothingLinkFace(NothingPart part) => NothingFace(
   fill: part.colors.disc.withValues(alpha: 0),
   radius: math.min(5, part.corners.control),

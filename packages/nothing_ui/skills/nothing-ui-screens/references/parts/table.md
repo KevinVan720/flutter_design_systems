@@ -23,9 +23,9 @@ A table sets the same facts of several items side by side.
 
 `NothingTableColumn(…)`
 
-- `required Widget label`: Its heading.
-- `bool numeric = false`: Whether it holds figures, which stand at its end, one under the other.
-- `double flex = 1`: Its share of the room that is left once every column has what its words need.
+- `required Widget label`: The title.
+- `bool numeric = false`: Whether it has numbers, which are aligned at the end.
+- `double flex = 1`: Its share of the width that is left when each column has what its text needs.
 
 Used with it: [`NothingButton`](button.md).
 

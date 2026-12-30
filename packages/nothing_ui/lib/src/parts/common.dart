@@ -13,17 +13,16 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// Where the ring of focus stands on a piece whose neighbours lie close to it,
-/// or that ends at the edge of a tray: inside it.
+/// The distance of the focus ring from a component that has others close to it:
+/// the ring is inside it.
 const double nothingInside = -4;
 
-/// Whether the pieces under it stand close together: in a tray, a row of
-/// pages, a bar of tools. Not exported.
+/// Tells components that others are close to them, as in a toolbar.
 class NothingTight extends InheritedWidget {
-  /// The pieces in [child] stand close together.
+  /// Marks the components in [child].
   const NothingTight({super.key, required super.child});
 
-  /// Whether those at [context] do.
+  /// Whether the components at [context] have others close to them.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NothingTight>() != null;
 
@@ -31,8 +30,7 @@ class NothingTight extends InheritedWidget {
   bool updateShouldNotify(NothingTight old) => false;
 }
 
-/// The ring of focus inside [child], a piece without a face of its own, in the
-/// colour of its words. Not exported.
+/// The focus ring inside [child], which has no surface of its own.
 class NothingInnerRing extends StatelessWidget {
   /// A ring in [child] while [shows].
   const NothingInnerRing({
@@ -43,16 +41,16 @@ class NothingInnerRing extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether it is there.
+  /// Whether the ring is shown.
   final bool shows;
 
   /// Its colour.
   final Color color;
 
-  /// How round the piece is.
+  /// The radius of its corners.
   final double radius;
 
-  /// The piece.
+  /// The component.
   final Widget child;
 
   @override
@@ -87,12 +85,13 @@ class _InnerRingPainter extends CustomPainter {
       old.color != color || old.radius != radius;
 }
 
-/// How the look moves: fast first, then a long way to rest.
+/// The curve of most changes in Nothing OS: fast at first, then slow.
 const Curve nothingEase = Cubic(0.2, 0.9, 0.25, 1);
 
-/// One part at its states: its style and what its states say.
+/// The style and the states of a component, for drawing it.
 class NothingPart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// A component with the styles [layers], of which the first one comes first,
+  /// in [states].
   NothingPart(
     BuildContext context,
     List<NothingStyle?> layers,
@@ -109,62 +108,62 @@ class NothingPart {
   /// Its states.
   final Set<WidgetState> states;
 
-  /// Whether its ground is on its way from one colour to another: see
+  /// Whether its background is changing from one colour to another, as in
   /// [NothingTurn].
   final bool isTurning;
 
-  /// The theme round it.
+  /// The theme.
   final NothingThemeData theme;
 
-  /// Its style read at [states].
+  /// Its style in the [states].
   final RawStyleOf look;
 
-  /// Whether its neighbours leave no room for a ring round it.
+  /// Whether others are so close to it that a ring around it has no space.
   final bool isTight;
 
-  /// The reading direction.
+  /// The direction of the text.
   final TextDirection direction;
 
-  /// The colours.
+  /// The colours of the theme.
   NothingColors get colors => theme.colors;
 
-  /// The type.
+  /// The text styles of the theme.
   NothingTextTheme get type => theme.textTheme;
 
-  /// The corners.
+  /// The corners of the theme.
   NothingCorners get corners => theme.corners;
 
-  /// Whether it is drawn at a desktop's sizes.
+  /// Whether it has the sizes for a desktop.
   bool get isCompact => type.density == NothingDensity.compact;
 
-  /// Under a pointer.
+  /// Whether the mouse is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Under a pointer or a press.
+  /// Whether it is hovered or pressed, and not disabled.
   bool get isOver => !isDisabled && (isHovered || isPressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the keyboard focus.
   bool get isFocused => states.contains(WidgetState.focused);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// The height of a button, a round button's width.
+  /// The height of a button, and the width of a round one.
   double get height => isCompact ? 36 : 40;
 
-  /// The height of a button across a dialog or a page.
+  /// The height of a button that is as wide as its space.
   double get wideHeight => isCompact ? 42 : 48;
 
   /// The height of a chip and of segments.
   double get chipHeight => isCompact ? 32 : 36;
 
-  /// The height of segments beside each other: the style's own, else a chip's.
+  /// The height of segments: that of the style, or that of a chip.
   double get bankHeight => look.minimumSize?.height ?? chipHeight;
 
   /// The height of a field.
@@ -176,14 +175,14 @@ class NothingPart {
   /// The height of a row with two lines.
   double get tallRowHeight => isCompact ? 62 : 73;
 
-  /// The height of a menu's row.
+  /// The height of a row in a menu.
   double get menuRowHeight => isCompact ? 42 : 56;
 
-  /// How large an icon in a row is.
+  /// The size of an icon in a row.
   double get iconSize => isCompact ? 22 : 24;
 
-  /// [color] as its states change it: a little toward the ink under a
-  /// pointer, more under a press.
+  /// [color] in these states: a little darker when it is hovered, and more when
+  /// it is pressed; lighter in dark mode.
   Color over(Color color) => isDisabled
       ? color
       : isPressed
@@ -192,35 +191,33 @@ class NothingPart {
       ? colors.hovered(color)
       : color;
 
-  /// A piece that shows only under a pointer or a press. On a card it is darker
-  /// than the page, or the row would seem to go away.
+  /// The background of something that has one only while it is hovered or
+  /// pressed.
   Color get veil => isDisabled || !(isHovered || isPressed)
       ? colors.ink.withValues(alpha: 0)
       : colors.ink.withValues(alpha: isPressed ? 0.14 : 0.08);
 
-  /// The ground of the one row of an open list that a press or Return would
-  /// take: a pale grey under the pointer and where the arrow keys are, darker
-  /// under a press.
+  /// The background of the row in an open list that a press or Enter would
+  /// choose.
   Color get rowMark => isFocused && !isOver && !isDisabled
       ? colors.ink.withValues(alpha: 0.08)
       : veil;
 
-  /// The edge of a piece that opens over the page. In the dark, where a shadow
-  /// is hardly seen, a line says where it ends.
+  /// The outline of something that opens above the page, in dark mode; null in
+  /// light mode.
   Color? get openEdge => colors.isDark ? colors.rim : null;
 
-  /// [color] under a pointer or a press, for a face as dark as the ink.
+  /// [color] when it is hovered or pressed, for a dark background.
   Color overSolid(Color color) =>
       isOver ? Color.lerp(color, colors.page, isPressed ? 0.2 : 0.14)! : color;
 
-  /// [own] with the side and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself.
+  /// [own] with only the border and the shadows of the style.
   NothingFace rimmed(NothingFace own) =>
       own.copyWith(rim: look.side, shadows: look.shadows);
 
-  /// [face], a field's, with the line of the style. Where the style has one line
-  /// for every state, focus and what is wrong keep their colour on it: [says],
-  /// [width] wide where the style takes the line away.
+  /// The surface [face] of a field with the border of the style, in the colour
+  /// [says] while it has the focus or an error, unless the style has a border
+  /// for that. Without a border in the style it is [width] wide then.
   NothingFace rimmedField(
     NothingFace face, {
     required Color? says,
@@ -242,9 +239,8 @@ class NothingPart {
     );
   }
 
-  /// [own] with what the style gives, with [rim] its side and shadows too, and
-  /// what the states ask of every part: faint when it is off, and the ring of
-  /// focus.
+  /// A copy of [own] with the style and the states; [rim] adds the style's
+  /// border and shadows.
   NothingFace face(NothingFace own, {bool rim = true}) {
     final face = own.copyWith(
       fill: look.backgroundColor,
@@ -257,18 +253,18 @@ class NothingPart {
     return rim ? rimmed(face) : face;
   }
 
-  /// The colour of words that stand back. While the ground turns they don't:
-  /// they would be lost on it.
+  /// The colour of less important text, which is that of normal text while the
+  /// background changes.
   Color get quietInk => isTurning ? colors.ink : colors.inkMuted;
 
-  /// What is wrong or destroys something.
+  /// The colour of an error and of what deletes something.
   Color get danger => colors.danger;
 
-  /// The same for words and signs.
+  /// [danger] for text and icons.
   Color get dangerText => colors.dangerText;
 
-  /// The words' colour: the style's, or [own]. On a [solid] face the words of
-  /// a part that is off keep their colour, and the face alone goes faint.
+  /// The colour of the text: that of the style, or [own]. On a [solid]
+  /// background it doesn't get weaker when it is disabled.
   Color ink(Color own, {bool solid = false}) {
     final given = look.foregroundColor ?? own;
     return isDisabled && !solid
@@ -276,7 +272,7 @@ class NothingPart {
         : given;
   }
 
-  /// An icon's colour: the style's, or [own].
+  /// The colour of an icon: that of the style, or [own].
   Color iconInk(Color own, {bool solid = false}) {
     final given = look.iconColor ?? look.foregroundColor ?? own;
     return isDisabled && !solid
@@ -284,15 +280,15 @@ class NothingPart {
         : given;
   }
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the style's over it, in the colour [ink].
   TextStyle text(TextStyle own, Color ink) =>
       own.merge(look.textStyle).copyWith(color: ink);
 
-  /// The room inside: the style's, or [own].
+  /// The space inside: the style's, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it.
+  /// The mouse cursor of the style.
   static MouseCursor? cursor(
     List<NothingStyle?> layers, {
     bool enabled = true,
@@ -303,9 +299,8 @@ class NothingPart {
     return given;
   }
 
-  /// A piece with [own] as this part's face. Under a press it shrinks to
-  /// [shrink] of its size. Without the [rim] of the style on what is no box of
-  /// its own.
+  /// A surface that looks like [own] in these states, and gets as small as
+  /// [shrink] while it is pressed; [rim] adds the style's border and shadows.
   Widget surface(
     NothingFace own, {
     double shrink = 1,
@@ -326,9 +321,9 @@ class NothingPart {
   }
 }
 
-/// [child], smaller while it is [pressed]: a button at nine tenths.
+/// Makes [child] smaller while it is [pressed].
 class NothingShrink extends StatelessWidget {
-  /// [child] at [to] of its size while [pressed].
+  /// [child], which has the size [to] while it is [pressed].
   const NothingShrink({
     super.key,
     required this.pressed,
@@ -336,13 +331,13 @@ class NothingShrink extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether a finger or a pointer holds it.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// How large it is then.
+  /// The size while it is pressed, as a share of its own.
   final double to;
 
-  /// What shrinks.
+  /// What gets smaller.
   final Widget child;
 
   @override
@@ -356,7 +351,7 @@ class NothingShrink extends StatelessWidget {
   );
 }
 
-/// Words and icons in one colour.
+/// Text and icons in one colour.
 Widget nothingWords(
   Widget child, {
   required TextStyle style,
@@ -375,11 +370,10 @@ Widget nothingWords(
   ),
 );
 
-/// What stands on a piece that is filled while it is chosen. The piece takes a
-/// moment to turn, and what stands on it turns when the ground is as far from
-/// one ink as from the other, so that it can be read all the way.
+/// Changes the colour of what is on a component halfway while its background
+/// fades to another, so that it can be read all the time.
 class NothingTurn extends StatefulWidget {
-  /// What stands on [part], which is chosen when [on].
+  /// What is on [part], which is chosen when [on].
   const NothingTurn({
     super.key,
     required this.part,
@@ -387,13 +381,13 @@ class NothingTurn extends StatefulWidget {
     required this.builder,
   });
 
-  /// The part, at its states now.
+  /// The component in its states.
   final NothingPart part;
 
   /// Whether it is chosen.
   final bool on;
 
-  /// Builds it with the part, and whether it is chosen, as the ground is.
+  /// Builds the content, with whether the background is that of a chosen one.
   final Widget Function(BuildContext context, NothingPart part, bool on)
   builder;
 
@@ -490,9 +484,9 @@ class _NothingTurnState extends State<NothingTurn>
   }
 }
 
-/// Words that change colour quickly, never at once.
+/// Text whose colour fades to a new one.
 class NothingWords extends StatefulWidget {
-  /// [child] in [style].
+  /// The text [child] in [style].
   const NothingWords({
     super.key,
     required this.style,
@@ -502,20 +496,19 @@ class NothingWords extends StatefulWidget {
     required this.child,
   });
 
-  /// The words' style; its colour is the icons' too.
+  /// The text style; its colour is for icons too.
   final TextStyle style;
 
-  /// Whether they change at once after all: on a ground that turns, words that
-  /// fade with it are as grey as it is half way.
+  /// Whether the colour changes at once, for a background that changes too.
   final bool turnsAtOnce;
 
-  /// The most lines they take.
+  /// The greatest number of lines.
   final int? maxLines;
 
-  /// How they stand.
+  /// How the text is aligned.
   final TextAlign? textAlign;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -554,9 +547,9 @@ class _NothingWordsState extends State<NothingWords> {
   }
 }
 
-/// A pressable part: its target at least what a finger or a pointer needs.
+/// Something that can be pressed, large enough for a finger.
 class NothingPressable extends StatelessWidget {
-  /// A target round [child].
+  /// Something that can be pressed, built by [builder].
   const NothingPressable({
     super.key,
     this.minSize,
@@ -564,13 +557,13 @@ class NothingPressable extends StatelessWidget {
     required this.child,
   });
 
-  /// The least target; the app's when null.
+  /// The smallest size that can be pressed; null takes the app's.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area that can be pressed.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// What is shown.
   final Widget child;
 
   @override
@@ -578,18 +571,18 @@ class NothingPressable extends StatelessWidget {
       RawTapTargetPadding(minSize: minSize, alignment: alignment, child: child);
 }
 
-/// The least height a dialog's or a sheet's content scrolls in by itself: a
-/// field with its name, at the reader's text size.
+/// The smallest height at which the content of a dialog or a sheet scrolls by
+/// itself.
 double nothingFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
-/// [layers] of a part as the one style of a part inside it, without the face
-/// and the corner: the nearest value wins.
+/// One style from [layers] for a component inside another, without the
+/// background and the corners.
 NothingStyle nothingInnerStyle(List<NothingStyle?> layers) =>
     nothingItemStyle(RawStyle.layered(layers))!;
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// A copy of [style] without its background and its corners, for the rows in a
+/// component.
 NothingStyle? nothingItemStyle(NothingStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   sideColor: const WidgetStatePropertyAll(null),
@@ -600,8 +593,8 @@ NothingStyle? nothingItemStyle(NothingStyle? style) => style?.copyWith(
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// [style], a theme's, without its line and its shadows: for what has no box to
-/// put them round, such as a button of words alone. Not exported.
+/// A copy of [style] without its border and its shadows, for a component
+/// without a box.
 NothingStyle? nothingBoxlessStyle(NothingStyle? style) => style?.copyWith(
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),

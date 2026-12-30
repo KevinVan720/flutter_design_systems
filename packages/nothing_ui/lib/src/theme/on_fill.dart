@@ -5,9 +5,8 @@ import 'theme.dart';
 
 // Not exported.
 
-/// [data] for what stands on a piece filled with [fill] whose words are in
-/// [ink], such as the chosen row of a list: words, icons, buttons, badges and
-/// switches in tones between the two.
+/// The theme [data] for what is on something filled with [fill], such as a
+/// chosen row, whose text has the colour [ink].
 NothingThemeData nothingOnFill(NothingThemeData data, Color fill, Color ink) {
   final was = data.colors;
   final dark = fill.computeLuminance() < 0.3;

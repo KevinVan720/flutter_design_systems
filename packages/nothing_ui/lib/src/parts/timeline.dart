@@ -11,29 +11,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a [NothingTimelineEntry] has come.
+/// The state of a [NothingTimelineEntry].
 ///
 /// {@category Containers}
 enum NothingTimelineStatus {
-  /// It is over: a tick.
+  /// It is done.
   done,
 
-  /// It goes on now, and has the accent.
+  /// It is going on now.
   current,
 
-  /// It is still to come: an empty ring.
+  /// It hasn't started yet.
   upcoming,
 
-  /// It went wrong: a red line.
+  /// It has failed.
   error,
 }
 
-/// One thing that happens on a [NothingTimeline].
+/// An event of a [NothingTimeline].
 ///
 /// {@category Containers}
 @immutable
 class NothingTimelineEntry {
-  /// An entry that says [title].
+  /// An event with [title].
   const NothingTimelineEntry({
     required this.title,
     this.time,
@@ -43,29 +43,27 @@ class NothingTimelineEntry {
     this.semanticStatus,
   });
 
-  /// What happens.
+  /// What happened.
   final Widget title;
 
-  /// When.
+  /// When it happened.
   final Widget? time;
 
-  /// More about it.
+  /// More text below the title.
   final Widget? details;
 
-  /// How far it has come.
+  /// Its state.
   final NothingTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as a `NothingWorkMark`: the
-  /// line makes room for it.
+  /// A mark in place of that of the [status], such as a `NothingWorkMark`.
   final Widget? mark;
 
-  /// How far it has come, in words for a screen reader; null: what goes on, is
-  /// still to come or went wrong is said in the app's language, and [mark]
-  /// speaks for itself; empty: nothing.
+  /// The state for a screen reader. Null reads the [status], except when it is
+  /// done or there is a [mark]; an empty text reads nothing.
   final String? semanticStatus;
 }
 
-/// What happened and what is to come, from the top down along one line.
+/// Events below each other along a line, such as the history of an order.
 ///
 /// ```dart
 /// const NothingTimeline(
@@ -86,14 +84,14 @@ class NothingTimelineEntry {
 ///
 /// {@category Containers}
 class NothingTimeline extends StatelessWidget {
-  /// A line of [entries].
+  /// A timeline with [entries].
   const NothingTimeline({super.key, required this.entries, this.style});
 
-  /// What happens, from the top.
+  /// The events, from the top.
   final List<NothingTimelineEntry> entries;
 
-  /// Its look over [NothingThemeData.timelineStyle]: the face of the mark
-  /// that goes on now, and the titles' words.
+  /// Its style, over [NothingThemeData.timelineStyle]: the background of the
+  /// current mark, and the text of the titles.
   final NothingStyle? style;
 
   @override

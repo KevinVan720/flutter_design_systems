@@ -11,11 +11,8 @@ import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// What a page or a panel says when it has nothing to show: what happened,
-/// and what to do about it.
-///
-/// A picture of dots, or the icon, stands over the words in a frame; in a
-/// small place the icon has a disc.
+/// What a page or a panel shows when there is nothing in it or something went
+/// wrong, with buttons for what to do.
 ///
 /// ```dart
 /// NothingStatusView(
@@ -30,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class NothingStatusView extends StatelessWidget {
-  /// A view that says [title].
+  /// A view with [title].
   const NothingStatusView({
     super.key,
     required this.title,
@@ -43,30 +40,31 @@ class NothingStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, in a few words. A screen reader hears it as a heading.
+  /// What happened, in a short sentence. For a screen reader it is a heading.
   final Widget title;
 
-  /// More about it.
+  /// More text below the title.
   final Widget? message;
 
-  /// The icon over it; the [tone]'s own when null, none for a neutral one.
+  /// The icon above the title; null takes that of the [tone], which is none for
+  /// a neutral one.
   final Widget? icon;
 
-  /// A [NothingDotPicture] in the frame, in place of the icon; a [compact] view
-  /// shows the icon.
+  /// A [NothingDotPicture] in place of the icon. A [compact] view shows the
+  /// icon.
   final Widget? picture;
 
-  /// What it says has happened.
+  /// What kind of message it is.
   final NothingTone tone;
 
-  /// What can be done, the main one first.
+  /// The buttons, the main one first.
   final List<Widget> actions;
 
-  /// Whether it stands in a small place: a card, a list.
+  /// Whether it is smaller, for a card or a list.
   final bool compact;
 
-  /// Its look over [NothingThemeData.statusViewStyle]: the icon's piece and
-  /// colour, the title's words and the padding.
+  /// Its style, over [NothingThemeData.statusViewStyle]: the background and the
+  /// colour of the icon, the text of the title and the space inside.
   final NothingStyle? style;
 
   @override

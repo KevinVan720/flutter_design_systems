@@ -24,9 +24,9 @@ Tabs switch between the sections of one page.
 
 `NothingTab(…)`
 
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `String? badge`: A short count or word after them.
+- `required String label`: Its label.
+- `Widget? icon`: The icon before the label.
+- `String? badge`: A short number or word after the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Switch sections

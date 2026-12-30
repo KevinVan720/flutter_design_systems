@@ -5,21 +5,17 @@ import 'package:flutter/widgets.dart';
 
 import 'sliver_app_bar.dart';
 
-/// How wide what a page holds is at most, unless it says otherwise.
+/// The largest width of a page's content.
 ///
 /// {@category Navigation}
 const double nothingPageWidth = 1200;
 
-/// The room at both sides of a page: 12 on a phone, 32 in a wider window. Not
-/// exported.
+/// The space at both sides of a page: 12 on a phone, 32 on a wider window.
 double nothingPageMargin(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600 ? 12 : 32;
 
-/// What a page holds under its [NothingSliverAppBar]: a column in the middle of
-/// the page, no wider than the bar's name and buttons stand apart.
-///
-/// It has the page's margins, 12 on a phone and 32 in a wider window, and room
-/// at its foot.
+/// The content of a page below its [NothingSliverAppBar]: a column in the
+/// middle, with the page's margins and space at the bottom.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -32,7 +28,7 @@ double nothingPageMargin(BuildContext context) =>
 ///
 /// {@category Navigation}
 class NothingSliverPage extends SingleChildRenderObjectWidget {
-  /// A column that holds [sliver].
+  /// A column with [sliver].
   const NothingSliverPage({
     super.key,
     required Widget sliver,
@@ -40,13 +36,13 @@ class NothingSliverPage extends SingleChildRenderObjectWidget {
     this.padding,
   }) : super(child: sliver);
 
-  /// How wide the column is at most, without its margins; give the bar over it
-  /// the same. A form and a page of settings read well at 760;
-  /// [double.infinity] takes the whole page.
+  /// The largest width of the column, without its margins. Give the same to the
+  /// bar above it. Use 760 for a form or settings, and [double.infinity] for
+  /// the whole page.
   final double maxWidth;
 
-  /// The room round it, in place of the page's margins and the room at its
-  /// foot.
+  /// The space around it; null takes the page's margins and the space at its
+  /// bottom.
   final EdgeInsetsGeometry? padding;
 
   EdgeInsets _room(BuildContext context) {

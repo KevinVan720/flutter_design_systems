@@ -63,9 +63,8 @@ Widget _field(
   );
 }
 
-/// A field that opens a calendar for one day.
-///
-/// To type a date take a [NothingDateField].
+/// A field that opens a calendar for choosing a day. For typing a date, use a
+/// [NothingDateField].
 ///
 /// ```dart
 /// NothingDatePicker(
@@ -79,7 +78,7 @@ Widget _field(
 ///
 /// {@category Inputs}
 class NothingDatePicker extends StatelessWidget {
-  /// A field for the day [value].
+  /// A field with the day [value].
   const NothingDatePicker({
     super.key,
     required this.value,
@@ -99,11 +98,11 @@ class NothingDatePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day; null while there is none.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared; null turns the
-  /// field off.
+  /// Called with the new day, or with null when it is cleared; null disables
+  /// it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -121,28 +120,28 @@ class NothingDatePicker extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the calendar has a button that takes the day away.
+  /// Whether the calendar has a button that clears the day.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [NothingThemeData.selectStyle].
+  /// Its style, over [NothingThemeData.selectStyle].
   final NothingStyle? style;
 
-  /// The calendar's look over [NothingThemeData.calendarStyle].
+  /// The style of the calendar, over [NothingThemeData.calendarStyle].
   final NothingStyle? calendarStyle;
 
   @override
@@ -196,11 +195,11 @@ class NothingDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar for a span of days.
+/// A field that opens a calendar for choosing a range of days.
 ///
 /// {@category Inputs}
 class NothingDateRangePicker extends StatelessWidget {
-  /// A field for the days of [value].
+  /// A field with the days of [value].
   const NothingDateRangePicker({
     super.key,
     required this.value,
@@ -220,10 +219,10 @@ class NothingDateRangePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The days; null while there are none.
+  /// The chosen days; null for none.
   final NothingDateRange? value;
 
-  /// Called with the days once both ends are chosen; null turns the field off.
+  /// Called with the new range when both ends are chosen; null disables it.
   final ValueChanged<NothingDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -241,30 +240,29 @@ class NothingDateRangePicker extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges that can be chosen by a name, such as "Last 7 days". None by
+  /// default.
   final List<RawNamedDateRange> namedRanges;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [NothingThemeData.selectStyle].
+  /// Its style, over [NothingThemeData.selectStyle].
   final NothingStyle? style;
 
-  /// The calendar's look over [NothingThemeData.calendarStyle].
+  /// The style of the calendar, over [NothingThemeData.calendarStyle].
   final NothingStyle? calendarStyle;
 
   @override
@@ -345,11 +343,11 @@ class NothingDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar with a time under it.
+/// A field that opens a calendar with a time below it.
 ///
 /// {@category Inputs}
 class NothingDateTimePicker extends StatelessWidget {
-  /// A field for the day and the time of [value].
+  /// A field with the day and the time of [value].
   const NothingDateTimePicker({
     super.key,
     required this.value,
@@ -370,11 +368,11 @@ class NothingDateTimePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day and the time; null while there is none.
+  /// The chosen day and time; null for none.
   final DateTime? value;
 
-  /// Called with both when they are taken, or null when they are cleared; null
-  /// turns the field off.
+  /// Called with the new day and time, or with null when they are cleared; null
+  /// disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -392,31 +390,31 @@ class NothingDateTimePicker extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it has 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether the calendar has a button that takes the day and the time away.
+  /// Whether the calendar has a button that clears the day and the time.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [NothingThemeData.selectStyle].
+  /// Its style, over [NothingThemeData.selectStyle].
   final NothingStyle? style;
 
-  /// The calendar's look over [NothingThemeData.calendarStyle].
+  /// The style of the calendar, over [NothingThemeData.calendarStyle].
   final NothingStyle? calendarStyle;
 
   @override

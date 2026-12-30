@@ -7,6 +7,7 @@ gloss_ui
 hologram_ui
 ledger_ui
 minimal_ui
+nothing_ui
 retro_desktop_ui
 sketch_ui
 spectrum_ui

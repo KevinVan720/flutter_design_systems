@@ -20,7 +20,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `Widget? header`: The app's name, above the items.
 - `Widget? footer`: Content at the bottom of the drawer.
 
-Used with it: [`NothingDestination`](page.md), [`NothingIcon`](marks.md).
+Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-pictures.md).
 
 ## Choose from a sidebar
 

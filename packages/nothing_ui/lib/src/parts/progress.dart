@@ -11,15 +11,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'dots.dart';
 
-/// How far some work has come: a row of dots, filled as far
-/// as it has come.
-///
-/// With a null [value] a piece runs along it; under Reduce Motion it
-/// stands still.
+/// A progress bar, as a row of dots. Without a [value] it shows only that
+/// something is going on.
 ///
 /// {@category Feedback}
 class NothingProgressBar extends StatefulWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar with [value], from 0 to 1.
   const NothingProgressBar({
     super.key,
     required this.value,
@@ -27,15 +24,15 @@ class NothingProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null if it isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.progressStyle]: the value's bar
-  /// ([NothingStyle.backgroundColor]) and the least size, whose height is the
-  /// dots'.
+  /// Its style, over [NothingThemeData.progressStyle]: the bar
+  /// ([NothingStyle.backgroundColor]), and the height of the dots as the
+  /// smallest size.
   final NothingStyle? style;
 
   @override
@@ -215,11 +212,11 @@ class _RowOfDots extends CustomPainter {
       old.fromRight != fromRight;
 }
 
-/// Work whose end nobody knows: a square of dots that light up in turn.
+/// Dots that show that something is loading.
 ///
 /// {@category Feedback}
 class NothingSpinner extends StatelessWidget {
-  /// Dots in a square [size] wide.
+  /// Dots in a square that is [size] wide.
   const NothingSpinner({
     super.key,
     this.size = 20,
@@ -227,13 +224,13 @@ class NothingSpinner extends StatelessWidget {
     this.style,
   });
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// What a screen reader says; the localized "Loading" when null.
+  /// The name for a screen reader; null is "Loading" in the app's language.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.progressStyle]: the dots' colour.
+  /// Its style, over [NothingThemeData.progressStyle]: the colour of the dots.
   final NothingStyle? style;
 
   @override

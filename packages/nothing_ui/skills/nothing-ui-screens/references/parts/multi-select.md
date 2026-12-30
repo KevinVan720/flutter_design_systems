@@ -31,8 +31,8 @@ A multi-select is a field that holds several answers from a list.
 - `String? errorText`: An error message under the field. The edge turns red.
 - `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether the field can be used.
-- `NothingStyle? tagStyle`: The tags' look over `NothingThemeData.chipStyle`: the faces and the words.
-- `NothingStyle? menuStyle`: The list's look over `NothingThemeData.menuStyle`.
+- `NothingStyle? tagStyle`: The style of the tags, over `NothingThemeData.chipStyle`: the background and the text.
+- `NothingStyle? menuStyle`: The style of the list, over `NothingThemeData.menuStyle`.
 
 ## Tag a draft
 
