@@ -1041,7 +1041,7 @@ class _RowChevronState extends State<_RowChevron> {
                 dimension: 30,
                 child: MetalPart(
                   states: {if (_down) WidgetState.pressed},
-                  paint: (c, s, v) => m.flush(c, m.end(Offset.zero & s), v),
+                  paint: (c, s, v) => m.flush(c, m.key(Offset.zero & s), v),
                   travel: (v) => 1.2 * v.press,
                   child: AnimatedRotation(
                     turns: widget.isOpen ? turn : 0,

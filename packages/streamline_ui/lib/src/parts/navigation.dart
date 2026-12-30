@@ -380,13 +380,13 @@ class _Place extends StatelessWidget {
       paint: wide
           ? (cv, s, v) => m.flush(
               cv,
-              m.end(Offset.zero & s),
+              m.key(Offset.zero & s),
               v,
               latch: v.on.clamp(0.0, 1.0),
             )
           : (cv, s, v) {
               final r = _plateIn(s);
-              m.flush(cv, m.end(r), v, latch: v.on.clamp(0.0, 1.0));
+              m.flush(cv, m.key(r), v, latch: v.on.clamp(0.0, 1.0));
               // In dark mode the lamp behind the icon: a soft bloom, no edge.
               final lamp = v.on.clamp(0.0, 1.0);
               if (lamp > 0 && m.night) {

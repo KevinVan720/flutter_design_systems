@@ -249,8 +249,9 @@ class StreamlineShapes with Diagnosticable {
   /// width for its face. A part set in a seat has no bezel of its own.
   final double bezel;
 
-  /// A button's, an icon button's and a chip's corner. Null, the look's own:
-  /// round ends.
+  /// The corner of what is pressed as a key: a button, an icon button, a chip, a
+  /// button group, a floating action button, a field's keys, a hold to confirm,
+  /// and a navigation's places. Null, the look's own: round ends.
   final double? key;
 
   /// The most a round end's corner may be: a key's, a chip's, a tag's, a
