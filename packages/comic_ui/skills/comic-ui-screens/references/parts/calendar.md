@@ -14,9 +14,9 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - `required RawCalendarController controller`: Owns the date limits, visible month and selected day.
 - `ValueChanged<DateTime>? onChanged`: Enables date selection and refreshes the summary when the controller selects a day.
-- `int months = 1`: How many months show side by side (they wrap on a narrow screen).
-- `int? firstWeekday`: The first column, Monday as 1 and Sunday as 7; null: the language's.
-- `bool autofocus = false`: Takes the keyboard's focus on first build.
+- `int months = 1`: How many months it shows side by side.
+- `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a day on the calendar
 

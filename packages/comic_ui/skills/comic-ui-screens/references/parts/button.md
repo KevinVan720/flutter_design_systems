@@ -26,9 +26,9 @@ A button runs an action on the current screen.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.
 - `bool isDestructiveAction = false`: Applies the destructive action treatment.
 
-`ComicButton.filled(…)`: Creates the filled primary action, one a screen.
+`ComicButton.filled(…)`: A button in the main colour, for the one main action of a page.
 
-`ComicButton.text(…)`: Creates a text button: the text alone, with no box at rest.
+`ComicButton.text(…)`: A button without a box, for the least important actions.
 
 ## Its pieces
 

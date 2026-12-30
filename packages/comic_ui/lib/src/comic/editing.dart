@@ -128,8 +128,7 @@ class ComicTextContextMenu extends StatelessWidget {
   /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for the selection of [editableTextState], for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for the selection in [state], for a field's `contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       ComicTextContextMenu(
         anchors: state.contextMenuAnchors,

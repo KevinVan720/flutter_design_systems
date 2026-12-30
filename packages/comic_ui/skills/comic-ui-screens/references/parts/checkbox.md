@@ -16,8 +16,8 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
 - `required String semanticLabel`: Names the choice.
-- `bool isError = false`: Whether validation failed, announced and exposed as WidgetState.error.
-- `bool tristate = false`: Whether null is a third state.
+- `bool isError = false`: Whether it has an error.
+- `bool tristate = false`: Whether it can be partly checked too, with the value null.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

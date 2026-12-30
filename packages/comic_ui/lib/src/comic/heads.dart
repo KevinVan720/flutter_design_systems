@@ -542,7 +542,7 @@ class ComicMoreLink extends StatelessWidget {
 /// ComicLabel(Text('How many'))
 /// ```
 class ComicLabel extends StatelessWidget {
-  /// A label with [text].
+  /// A label with a text.
   const ComicLabel(this.label, {super.key, this.quiet = false, this.style});
 
   /// The label.

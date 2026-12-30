@@ -17,18 +17,18 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
 - `Iterable<T> options = const []`: Labels available to attach.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds suggestions for the typed words, in place of filtering `options`.
-- `Duration? debounceDuration`: How long typing rests before `search` runs: one search a pause, not one a letter.
-- `String Function(T)? displayStringForOption`: A value's words; `toString` when null.
-- `T? Function(String)? onCreate`: Makes a value of typed words, or null to refuse them; null takes suggestions only.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, instead of `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null searches after every change.
+- `String Function(T)? displayStringForOption`: The text of a value; its `toString` when null.
+- `T? Function(String)? onCreate`: Makes a value from the typed text, or returns null to refuse it.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: The placeholder in the typing row while it is empty, under the chosen tags too, until `maxTags` are chosen.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `String? hintText`: A hint in the empty text line, until there are `maxTags` values.
+- `String? helperText`: A text below the field.
+- `String? errorText`: The error text under it, in place of `helperText`; null when there is no error.
 - `bool enabled = true`: Whether it can be used.
-- `int? maxTags`: The most tags it takes; null for no limit.
-- `bool Function(T)? isOptionEnabled`: Whether a suggestion can be taken; null: all can.
-- `FocusNode? focusNode`: The editor's caller-owned focus.
+- `int? maxTags`: The most values; null for no limit.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; all can when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 
 ## Tag a draft
