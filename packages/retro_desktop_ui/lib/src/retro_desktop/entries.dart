@@ -329,12 +329,14 @@ class _DateFieldState extends State<RetroDesktopDateField> {
   }
 }
 
-/// The box of a date or time field, which opens a dialog.
+/// The box of a date or time field, which opens a dialog. [shown] can take up to
+/// [lines] lines.
 Widget _pickedField(
   BuildContext context, {
   required FocusNode focus,
   required bool autofocus,
   required String? shown,
+  int lines = 1,
   required String hintText,
   required Widget? hint,
   required RawGlyph glyph,
@@ -402,7 +404,7 @@ Widget _pickedField(
                 child: RetroDesktopCaps(
                   RetroDesktopSlotText(
                     shown == null ? hint ?? Text(hintText) : Text(shown),
-                    maxLines: 1,
+                    maxLines: shown == null ? 1 : lines,
                     overflow: TextOverflow.ellipsis,
                     style: shown == null
                         ? body.copyWith(color: c.textTertiary)
@@ -679,8 +681,15 @@ class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
         autofocus: widget.autofocus,
         shown: start == null || end == null
             ? null
-            : '${start.year == end.year ? RawWidgetsLocalizations.of(context).formatShortMonthDay(start) : RetroDesktopFormat.mediumDate(context, start)}'
-                  ' – ${RetroDesktopFormat.mediumDate(context, end)}',
+            : rangeWords(
+                context,
+                start.year == end.year
+                    ? RawWidgetsLocalizations.of(context)
+                          .formatShortMonthDay(start)
+                    : RetroDesktopFormat.mediumDate(context, start),
+                RetroDesktopFormat.mediumDate(context, end),
+              ),
+        lines: 4,
         hintText:
             widget.hintText ??
             retroDesktopPlainText(widget.hint) ??
