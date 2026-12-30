@@ -22,6 +22,7 @@ import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
+import 'squircle.dart';
 import 'staged.dart';
 import 'style.dart' show GlassSettings, GlassStyle;
 import 'toast.dart';
@@ -1670,7 +1671,7 @@ class _PageMovesState extends State<_PageMoves> {
                   widget.animation.isCompleted || (zoom?.zooms ?? false)
                   ? null
                   : MediaQuery.displayCornerRadiiOf(context);
-              return ClipRRect(
+              return RoundClip(
                 clipper: _ScreenCorners(corners, MediaQuery.sizeOf(context)),
                 clipBehavior: corners == null ? Clip.none : Clip.antiAlias,
                 child: child,

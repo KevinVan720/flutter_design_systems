@@ -503,6 +503,14 @@ class Toned extends SingleChildRenderObjectWidget {
       renderObject.on = on;
 }
 
+/// Whether words in [it] take their tone from the glass under it: those can't be drawn on a layer apart from it.
+bool isToned(RenderObject it) {
+  if (it is GlassToned && it.on) return true;
+  var toned = false;
+  it.visitChildren((inner) => toned = toned || isToned(inner));
+  return toned;
+}
+
 /// Marks toned words to the glass they lie on while they are there; see [glassTextStyle].
 class GlassToned extends RenderProxyBox {
   /// Marks its child when [on].

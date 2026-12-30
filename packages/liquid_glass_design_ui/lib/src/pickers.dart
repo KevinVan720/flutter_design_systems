@@ -43,6 +43,7 @@ import 'strips.dart' show PageLook;
 import 'time_field.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 // A stretch of days, as GlassCalendar.range takes it, and one with a name.
 export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
@@ -768,7 +769,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             shape: shape,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                shape: RoundedSuperellipseBorder(
+                shape: SquircleBorder(
                   borderRadius: BorderRadius.circular(high < 40 ? 6 : 12),
                 ),
                 color: states.contains(WidgetState.pressed)
@@ -1107,7 +1108,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                         decoration: ShapeDecoration(
                           color: face,
                           shape: square
-                              ? const RoundedSuperellipseBorder(
+                              ? const SquircleBorder(
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(13),
                                   ),
@@ -3039,7 +3040,7 @@ class _ColourGridState extends State<_ColourGrid> {
         outline: (size, {required round}) => _round(size, i),
         child: child,
       ),
-      child: ClipRSuperellipse(
+      child: SquircleClip(
         borderRadius: const BorderRadius.all(Radius.circular(10)),
         child: Stack(
           children: [
@@ -3400,7 +3401,7 @@ class _ColourSliderState extends State<_ColourSlider> {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: ClipRRect(
+                child: RoundClip(
                   borderRadius: BorderRadius.all(Radius.circular(height / 2)),
                   child: track,
                 ),
@@ -3663,7 +3664,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                       clipBehavior: Clip.none,
                       children: [
                         const Positioned.fill(
-                          child: ClipRSuperellipse(
+                          child: SquircleClip(
                             borderRadius: BorderRadius.all(Radius.circular(10)),
                             child: RepaintBoundary(
                               child: CustomPaint(painter: _SpectrumPainter()),
@@ -4038,13 +4039,12 @@ class _ChosenPainter extends CustomPainter {
           const Radius.circular(16),
         ),
         opaque = colour.withValues(alpha: 1);
-    canvas
-      ..save()
-      ..clipRSuperellipse(shape)
-      ..drawRect(
-        Offset.zero & size,
-        Paint()..color = Color.alphaBlend(colour, const Color(0xFFFFFFFF)),
-      );
+    canvas.save();
+    Squircle.cut(canvas, shape);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = Color.alphaBlend(colour, const Color(0xFFFFFFFF)),
+    );
     if (colour.a < 1) {
       canvas.drawPath(
         Path()
@@ -4059,7 +4059,7 @@ class _ChosenPainter extends CustomPainter {
     }
     canvas.restore();
     if (edge != BorderSide.none) {
-      canvas.drawRSuperellipse(shape.deflate(.5), edge.toPaint());
+      Squircle.draw(canvas, shape.deflate(.5), edge.toPaint());
     }
   }
 

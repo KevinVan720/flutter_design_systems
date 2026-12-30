@@ -7,6 +7,7 @@ import 'glass.dart';
 import 'row_picture.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 const _black = Color(0xFF000000), _white = Color(0xFFFFFFFF);
 
@@ -68,7 +69,7 @@ class SuggestionPanel extends StatelessWidget {
         child: Glass(
           shape: GlassShape.rounded(panel.round),
           brightness: brightness,
-          child: ClipRSuperellipse(
+          child: SquircleClip(
             borderRadius: BorderRadius.circular(panel.round),
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: panel.pad),
@@ -248,9 +249,7 @@ class SuggestionRow extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: marked ? ink.withValues(alpha: .1) : null,
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: SquircleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: 38 + scaler.scale(17) - 17),
@@ -295,9 +294,7 @@ class SuggestionRow extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: marked ? accentRow(context, dark, strong) : null,
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
+          shape: SquircleBorder(borderRadius: BorderRadius.circular(5)),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(

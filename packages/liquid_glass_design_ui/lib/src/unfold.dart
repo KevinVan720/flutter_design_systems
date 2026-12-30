@@ -37,6 +37,7 @@ import 'rows.dart';
 import 'run.dart';
 import 'shade.dart';
 import 'source.dart';
+import 'squircle.dart';
 import 'tone.dart';
 
 /// How what lies on a moving piece of glass looks.
@@ -2109,7 +2110,7 @@ class _WordsLayer extends OwnWordsLayer {
     builder
       ..pushOpacity((255 * look.share).round())
       ..pushClipRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+        Squircle.edge(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
         clipBehavior: Clip.antiAlias,
       )
       ..pushTransform(

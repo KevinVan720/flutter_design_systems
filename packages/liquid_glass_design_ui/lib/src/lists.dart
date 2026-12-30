@@ -29,6 +29,7 @@ import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'squircle.dart';
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -745,8 +746,8 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                   null,
                   tinted: step == null,
                 ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(shape: CardShape.border(corners)),
+                child: ShapeCut(
+                  shape: CardShape(GlassShape.rounded(sizes.corner)),
                   child: _Noted(
                     places: items.length,
                     builder: (context, notes) => RawReorderableList<T>(
@@ -1239,12 +1240,14 @@ class _RenderCut extends RenderProxyBox {
   }
 
   final _clip = LayerHandle<ClipPathLayer>();
+  final _cut = RoundCut();
 
   @override
   void paint(PaintingContext context, Offset offset) {
     final (:top, :bottom) = _round;
     if (top == 0 && bottom == 0 || _note?.aside != null) {
       _clip.layer = null;
+      _cut.clear();
       return super.paint(context, offset);
     }
     // Where the card goes on, what reaches over the next row isn't cut.
@@ -1254,16 +1257,24 @@ class _RenderCut extends RenderProxyBox {
       size.width,
       bottom == 0 ? 2 * size.height : size.height,
     );
+    final corners = BorderRadius.vertical(
+      top: Radius.circular(top),
+      bottom: Radius.circular(bottom),
+    );
+    if (Squircle.round) {
+      return _cut.paint(
+        context,
+        offset,
+        corners.toRRect(area).scaleRadii(),
+        super.paint,
+        composited: needsCompositing,
+      );
+    }
     _clip.layer = context.pushClipPath(
       needsCompositing,
       offset,
       area,
-      CardShape.border(
-        BorderRadius.vertical(
-          top: Radius.circular(top),
-          bottom: Radius.circular(bottom),
-        ),
-      ).getOuterPath(area),
+      CardShape.border(corners).getOuterPath(area),
       super.paint,
       oldLayer: _clip.layer,
     );
@@ -1272,6 +1283,7 @@ class _RenderCut extends RenderProxyBox {
   @override
   void dispose() {
     _clip.layer = null;
+    _cut.clear();
     super.dispose();
   }
 }

@@ -5,7 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'change.dart' show GlassLook;
-import 'concentric.dart' show ShapeClip;
+import 'concentric.dart' show ShapeCut;
 import 'glass.dart';
 import 'page_shadow.dart';
 import 'passage.dart';
@@ -286,8 +286,8 @@ class ZoomedPage extends StatelessWidget {
                           motion.way,
                           motion.fades ? motion.page : 1,
                         ),
-                  child: ClipPath(
-                    clipper: ShapeClip(shape),
+                  child: ShapeCut(
+                    shape: shape,
                     clipBehavior: motion == null ? Clip.none : Clip.antiAlias,
                     child: Stack(
                       fit: StackFit.passthrough,

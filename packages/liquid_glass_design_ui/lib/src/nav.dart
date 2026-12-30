@@ -79,6 +79,7 @@ import 'type.dart' show inSystemFont;
 import 'under_keyboard.dart';
 import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
+import 'squircle.dart';
 
 // Apple's swipe actions: capsules 60 wide and up to 50 high, 10 apart and 10 from the row's edge, at least 4 from its top and foot, with
 // their names 4 under them in 13-point grey. Where 50 is high enough they are circles.
@@ -1609,7 +1610,7 @@ class _Platter extends StatelessWidget {
         ..add(base * shown);
     }
     m.addAll([0, 0, 0, 1, 0]);
-    return ClipRSuperellipse(
+    return SquircleClip(
       borderRadius: const BorderRadius.all(Radius.circular(13)),
       child: BackdropFilter(
         filter: ImageFilter.compose(
@@ -2639,7 +2640,7 @@ class GlassSidebar<T> extends StatelessWidget {
         ),
     ];
     // Growing out of a strip over the page, what lies on its glass is cut to it.
-    Widget cut(Widget child) => ClipRRect(
+    Widget cut(Widget child) => RoundClip(
       clipper: morph == null ? null : _MorphCut(morph.glass, morph.round),
       clipBehavior: morph == null ? Clip.none : Clip.antiAlias,
       child: child,
@@ -2797,7 +2798,7 @@ class GlassSidebar<T> extends StatelessWidget {
                   // The sidebar's own colour comes over the strip's glass as it grows, on the glass alone.
                   Positioned.fromRect(
                     rect: morph.glass,
-                    child: ClipRRect(
+                    child: RoundClip(
                       borderRadius: BorderRadius.circular(morph.round),
                       child: _Shade(
                         dark: dark,
@@ -3794,7 +3795,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: fill,
-                      shape: RoundedSuperellipseBorder(
+                      shape: SquircleBorder(
                         borderRadius: BorderRadius.circular(rows.round),
                       ),
                     ),

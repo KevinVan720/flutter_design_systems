@@ -15,6 +15,7 @@ import 'run.dart' show Moves;
 import 'slab.dart';
 import 'style.dart';
 import 'tone.dart' show GlassToneLayer;
+import 'squircle.dart';
 
 /// Lets the glass inside it flow together where it comes close, like drops.
 ///
@@ -1244,9 +1245,9 @@ class GlassGroupLayer extends PaneLayer {
       final m = Matrix4.inverted(piece.toGroup),
           box = MatrixUtils.transformRect(m, cut.now),
           corner = Radius.circular(cut.radius / piece.scale);
-      if (cut.radius >= cut.now.shortestSide / 2 - .01) {
+      if (Squircle.round || cut.radius >= cut.now.shortestSide / 2 - .01) {
         builder.pushClipRRect(
-          RRect.fromRectAndRadius(box, corner),
+          Squircle.edge(RRect.fromRectAndRadius(box, corner)),
           clipBehavior: Clip.antiAlias,
         );
       } else {

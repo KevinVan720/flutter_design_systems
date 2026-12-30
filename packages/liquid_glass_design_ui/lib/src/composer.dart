@@ -21,6 +21,7 @@ import 'margin.dart';
 import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 /// Where a message is written, at the foot of a conversation, as Messages' is: a round glass key that adds something to it ([onAdd]), and a
 /// capsule of glass to write in that grows upwards line by line as the words do, its corners staying as round as a line's, until its top
@@ -674,10 +675,7 @@ class GlassComposerAttachment extends StatelessWidget {
         constraints: const BoxConstraints(maxHeight: 155),
         child: Stack(
           children: [
-            ClipRSuperellipse(
-              borderRadius: BorderRadius.circular(12),
-              child: child,
-            ),
+            SquircleClip(borderRadius: BorderRadius.circular(12), child: child),
             if (remove != null)
               PositionedDirectional(
                 top: 4,

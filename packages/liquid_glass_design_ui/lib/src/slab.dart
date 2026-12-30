@@ -9,6 +9,7 @@ import 'motion.dart';
 import 'page.dart';
 import 'programs.dart';
 import 'strips.dart';
+import 'squircle.dart';
 
 /// One drawing of glass: a single pane, or several that flow together.
 class GlassSlab implements Pane {
@@ -291,7 +292,7 @@ class GlassSlab implements Pane {
     ui.Path outline(ui.Rect r, List<double> corners, double scale) =>
         switch (_boxed(r, corners, scale)) {
           final ui.RRect box => ui.Path()..addRRect(box),
-          final box => ui.Path()..addRSuperellipse(box as ui.RSuperellipse),
+          final box => Squircle.path(box as ui.RSuperellipse),
         };
 
     ui.Path? whole;
@@ -370,7 +371,7 @@ class GlassSlab implements Pane {
         : null;
     void draw(ui.Paint paint) => switch (one) {
       final ui.RRect box => c.drawRRect(box, paint),
-      final ui.RSuperellipse box => c.drawRSuperellipse(box, paint),
+      final ui.RSuperellipse box => Squircle.draw(c, box, paint),
       _ => c.drawPath(whole ?? ui.Path(), paint),
     };
     draw(

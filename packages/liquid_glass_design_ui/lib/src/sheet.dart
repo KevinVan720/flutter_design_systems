@@ -2081,8 +2081,8 @@ class _GlassSheetState extends State<GlassSheet>
                                                   ? Brightness.dark
                                                   : Brightness.light,
                                               panel: look.thin > 0,
-                                              child: ClipPath(
-                                                clipper: ShapeClip(shape),
+                                              child: ShapeCut(
+                                                shape: shape,
                                                 child: _carried(
                                                   ShapeHolder(
                                                     shape: rests,

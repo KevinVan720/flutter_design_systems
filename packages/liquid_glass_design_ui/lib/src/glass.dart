@@ -27,6 +27,7 @@ import 'source.dart' show GlassSourceBox;
 import 'style.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 /// Holds the page that the glass inside it looks through: put one around each screen's content.
 ///
@@ -401,7 +402,7 @@ class GlassShape {
 
   /// It as a path around [rect], for what is drawn along its edge.
   Path path(Rect rect) =>
-      Path()..addRSuperellipse(cornersOn(rect.size).toRSuperellipse(rect));
+      Squircle.path(cornersOn(rect.size).toRSuperellipse(rect));
 
   @override
   bool operator ==(Object other) =>

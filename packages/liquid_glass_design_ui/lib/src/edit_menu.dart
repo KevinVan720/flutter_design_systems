@@ -30,6 +30,7 @@ import 'run.dart';
 import 'sizes.dart' show GlassSizes;
 import 'tone.dart' show ColourOnGlass;
 import 'tones.dart';
+import 'squircle.dart';
 
 /// One entry of a [GlassEditMenu]: one of Flutter's ([GlassEditMenuItem.button]), one of the app's, or a submenu of more of them.
 ///
@@ -1822,9 +1823,7 @@ class _Cell extends StatelessWidget {
       onPressed: onPressed,
       builder: (context, states, child) => DecoratedBox(
         decoration: ShapeDecoration(
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
+          shape: SquircleBorder(borderRadius: BorderRadius.circular(20)),
           color: ink.withValues(
             alpha: states.contains(WidgetState.pressed)
                 ? .08
