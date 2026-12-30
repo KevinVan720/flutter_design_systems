@@ -405,7 +405,7 @@ class _KeycapRulerFade extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ShaderMask(
     blendMode: BlendMode.dstIn,
-    shaderCallback: (bounds) => const LinearGradient(
+    shaderCallback: (bounds) => const RawLinearGradient(
       colors: [
         Color(0x00000000),
         Color(0xFF000000),

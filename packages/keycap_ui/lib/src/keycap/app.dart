@@ -602,28 +602,30 @@ class KeycapHost extends StatelessWidget {
     final data =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         KeycapThemeData.of(wanted, density: density);
-    return AnimatedKeycapTheme(
-      data: data,
-      child: KeycapToaster(
-        // The case, and the ink an app's own bare text reads in (as
-        // CupertinoApp gives its theme's text style), each easing with the
-        // theme.
-        child: Builder(
-          builder: (context) {
-            final eased = KeycapTheme.of(context);
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              value: _statusBarOver(eased.colors.background),
-              child: ColoredBox(
-                color: eased.colors.background,
-                child: DefaultTextStyle(
-                  style: eased.textTheme.body.copyWith(
-                    color: eased.colors.text,
+    return RawGradientHost(
+      child: AnimatedKeycapTheme(
+        data: data,
+        child: KeycapToaster(
+          // The case, and the ink an app's own bare text reads in (as
+          // CupertinoApp gives its theme's text style), each easing with the
+          // theme.
+          child: Builder(
+            builder: (context) {
+              final eased = KeycapTheme.of(context);
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: _statusBarOver(eased.colors.background),
+                child: ColoredBox(
+                  color: eased.colors.background,
+                  child: DefaultTextStyle(
+                    style: eased.textTheme.body.copyWith(
+                      color: eased.colors.text,
+                    ),
+                    child: child,
                   ),
-                  child: child,
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

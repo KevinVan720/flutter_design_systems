@@ -1391,7 +1391,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             colors: [
               const Color(0xFFFFFFFF),
               HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
@@ -1401,7 +1401,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0x00000000), Color(0xFF000000)],
@@ -1444,7 +1444,7 @@ class _ChannelPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2)),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: rtl ? colours.reversed.toList() : colours,
         ).createShader(rect),
     );

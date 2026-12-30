@@ -124,7 +124,7 @@ class _Slot extends StatelessWidget {
                     decoration: outline == null
                         ? BoxDecoration(
                             borderRadius: BorderRadius.circular(r),
-                            gradient: LinearGradient(
+                            gradient: RawLinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
@@ -145,7 +145,7 @@ class _Slot extends StatelessWidget {
                           )
                         : ShapeDecoration(
                             shape: outline.copyWith(side: BorderSide.none),
-                            gradient: LinearGradient(
+                            gradient: RawLinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
