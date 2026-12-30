@@ -111,38 +111,33 @@ class _TalkViewState extends State<TalkView> {
               controller: scroll,
               child: StandsAtFoot(
                 room: box.maxHeight,
-                child: Padding(
-                  padding: EdgeInsets.only(left: room.left, right: room.right),
-                  child: TalkColumn(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(height: room.top),
-                        if (messages.isEmpty) _TalkStart(talk),
-                        for (final (i, m) in messages.indexed)
-                          KeyedSubtree(
-                            key: ObjectKey(m),
-                            child: Builder(
-                              builder: (context) => kit.message(
-                                context,
-                                MessageLine(
-                                  m,
-                                  sides: sides,
-                                  startsDay:
-                                      i == 0 ||
-                                      !_sameDay(messages[i - 1].at, m.at),
-                                  follows:
-                                      i > 0 && _follows(messages[i - 1], m),
-                                  followed:
-                                      i + 1 < messages.length &&
-                                      _follows(m, messages[i + 1]),
-                                ),
+                padding: room,
+                child: TalkColumn(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (messages.isEmpty) _TalkStart(talk),
+                      for (final (i, m) in messages.indexed)
+                        KeyedSubtree(
+                          key: ObjectKey(m),
+                          child: Builder(
+                            builder: (context) => kit.message(
+                              context,
+                              MessageLine(
+                                m,
+                                sides: sides,
+                                startsDay:
+                                    i == 0 ||
+                                    !_sameDay(messages[i - 1].at, m.at),
+                                follows: i > 0 && _follows(messages[i - 1], m),
+                                followed:
+                                    i + 1 < messages.length &&
+                                    _follows(m, messages[i + 1]),
                               ),
                             ),
                           ),
-                        SizedBox(height: room.bottom),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),

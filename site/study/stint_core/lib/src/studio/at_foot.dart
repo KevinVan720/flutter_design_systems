@@ -10,11 +10,20 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// What joins it pushes up what was said before, as the [RawFollowEnd] round it
 /// scrolls a longer one: on the same motion, and with less motion at once.
+/// With the [room] and the [padding] it goes at once, as the field does.
 class StandsAtFoot extends StatefulWidget {
-  const StandsAtFoot({super.key, required this.room, required this.child});
+  const StandsAtFoot({
+    super.key,
+    required this.room,
+    this.padding = EdgeInsets.zero,
+    required this.child,
+  });
 
   /// How high the room is; a talk that is higher has its own height.
   final double room;
+
+  /// What the room keeps free round the talk.
+  final EdgeInsets padding;
 
   final Widget child;
 
@@ -74,6 +83,7 @@ class _StandsAtFootState extends State<StandsAtFoot>
     _motion = list?.motion ?? RawMotion.none;
     return _AtFoot(
       room: widget.room,
+      padding: widget.padding,
       below: _below,
       onPushed: _push,
       child: widget.child,
@@ -84,41 +94,52 @@ class _StandsAtFootState extends State<StandsAtFoot>
 class _AtFoot extends SingleChildRenderObjectWidget {
   const _AtFoot({
     required this.room,
+    required this.padding,
     required this.below,
     required this.onPushed,
     required super.child,
   });
 
   final double room;
+  final EdgeInsets padding;
   final ValueNotifier<double> below;
   final ValueChanged<double> onPushed;
 
   @override
   _RenderAtFoot createRenderObject(BuildContext context) =>
-      _RenderAtFoot(room, below, onPushed);
+      _RenderAtFoot(room, padding, below, onPushed);
 
   @override
   void updateRenderObject(BuildContext context, _RenderAtFoot renderObject) =>
-      renderObject.room = room;
+      renderObject
+        ..room = room
+        ..padding = padding;
 }
 
 class _RenderAtFoot extends RenderShiftedBox {
-  _RenderAtFoot(this._room, this.below, this.onPushed) : super(null);
+  _RenderAtFoot(this._room, this._padding, this.below, this.onPushed)
+    : super(null);
 
   final ValueNotifier<double> below;
   final ValueChanged<double> onPushed;
   final _clip = LayerHandle<ClipRectLayer>();
 
-  // The talk's size when it was last drawn, and how far below the room's top it
-  // stood. It may be laid out more than once before it is drawn, in another room
-  // to measure it: only the last push counts.
+  // The talk's size when it was last drawn. It may be laid out more than once
+  // before it is drawn, in another room to measure it: only the last push counts.
   Size? _talk;
-  double _top = 0, _pushed = 0;
+  double _pushed = 0;
 
   double _room;
   set room(double value) {
     if (value == _room) return;
     _room = value;
+    markNeedsLayout();
+  }
+
+  EdgeInsets _padding;
+  set padding(EdgeInsets value) {
+    if (value == _padding) return;
+    _padding = value;
     markNeedsLayout();
   }
 
@@ -147,27 +168,34 @@ class _RenderAtFoot extends RenderShiftedBox {
     super.dispose();
   }
 
-  Size _sizeFor(Size talk, BoxConstraints constraints) =>
-      constraints.constrain(Size(talk.width, math.max(_room, talk.height)));
+  // How far below the room's top a talk [high] stands.
+  double _topOf(double high) =>
+      math.max(_padding.top, _room - _padding.bottom - high);
+
+  Size _sizeFor(Size talk, BoxConstraints constraints) => constraints.constrain(
+    Size(
+      talk.width + _padding.horizontal,
+      _topOf(talk.height) + talk.height + _padding.bottom,
+    ),
+  );
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
-      _sizeFor(child!.getDryLayout(constraints), constraints);
+      _sizeFor(child!.getDryLayout(constraints.deflate(_padding)), constraints);
 
   @override
   void performLayout() {
-    child!.layout(constraints, parentUsesSize: true);
+    child!.layout(constraints.deflate(_padding), parentUsesSize: true);
     final talk = child!.size, before = _talk;
     size = _sizeFor(talk, constraints);
-    final top = size.height - talk.height;
-    (child!.parentData! as BoxParentData).offset = Offset(0, top);
-    // With the room alone it goes at once, as the field does. In another width
-    // its lines are others, and nothing joined it.
+    final top = _topOf(talk.height);
+    (child!.parentData! as BoxParentData).offset = Offset(_padding.left, top);
+    // In another width its lines are others, and nothing joined it.
     final joined =
         before != null &&
         before.width == talk.width &&
         before.height < talk.height;
-    final push = joined ? math.max(0.0, _top - top) : 0.0;
+    final push = joined ? _topOf(before.height) - top : 0.0;
     if (push != _pushed) onPushed(push - _pushed);
     _pushed = push;
   }
@@ -191,7 +219,6 @@ class _RenderAtFoot extends RenderShiftedBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     _talk = child!.size;
-    _top = (child!.parentData! as BoxParentData).offset.dy;
     _pushed = 0;
     if (below.value == 0) {
       _clip.layer = null;
