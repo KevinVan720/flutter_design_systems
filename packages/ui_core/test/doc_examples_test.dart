@@ -2033,20 +2033,6 @@ final Map<String, DocExample> _examples = {
     );
     return ColoredBox(color: accent);
   },
-  'RawPalette.lerpForeground': (context) {
-    const card = Color(0xFFFFFFFF), brand = Color(0xFF1D3A8A);
-    const text = Color(0xFF111111), onBrand = Color(0xFFFFFFFF);
-    const t = 0.5;
-    final fill = Color.lerp(card, brand, t)!;
-    final label = RawPalette.lerpForeground(
-      text,
-      onBrand,
-      t,
-      onA: card,
-      onB: brand,
-    );
-    return (fill, label);
-  },
   'RawPalette.accentFill': (context) {
     final stop = RawPalette.accentFill(
       const Color(0xFFC9A227),
