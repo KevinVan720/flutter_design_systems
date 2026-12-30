@@ -93,6 +93,10 @@
   takes. Nothing was marked there.
 - A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
   paper, To do, 2 of 5".
+- A `RawTextField` that is full (`maxLength`) shows no `suggestion`, and Tab leaves it. Tab did nothing there, as in a
+  field whose formatters take none of the suggested text.
+- The end of a long text stays in view when the button of a `suggestion` appears in a field of one line. The last
+  letters and the caret were cut off.
 - A `RawThumbnail` in a row without a width is as wide as its image is at that height. It threw an error unless the
   image came from `RawViewerImage.builder`.
 - A `RawCornerBorder` with a side that is wider than the box, such as the bar of a progress bar that has just started,

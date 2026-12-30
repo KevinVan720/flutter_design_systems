@@ -1523,7 +1523,8 @@ class _RawTextFieldState extends State<RawTextField>
         !isEditable ||
         (_mentions?.host.isOpen ?? false) ||
         widget.obscureText ||
-        !_effectiveFocusNode.hasFocus) {
+        !_effectiveFocusNode.hasFocus ||
+        _isFull) {
       return null;
     }
     final value = _effectiveController.value;
@@ -1544,6 +1545,15 @@ class _RawTextFieldState extends State<RawTextField>
         : suggestion.substring(text.length);
   }
 
+  // Whether [RawTextField.maxLength] lets nothing more in.
+  bool get _isFull {
+    final max = widget.maxLength;
+    return max != null &&
+        max > 0 &&
+        _effectiveMaxLengthEnforcement != MaxLengthEnforcement.none &&
+        _currentLength >= max;
+  }
+
   static bool _isTouch(TargetPlatform platform) => switch (platform) {
     TargetPlatform.android ||
     TargetPlatform.iOS ||
@@ -1554,12 +1564,12 @@ class _RawTextFieldState extends State<RawTextField>
   };
 
   // Puts the first [length] characters of the suggested words into the text,
-  // as typing them would.
-  void _takeSuggestion([int? length]) {
+  // as typing them would. False if the field's formatters let none in.
+  bool _takeSuggestion([int? length]) {
     final words = _suggested;
-    if (words == null) return;
-    final text =
-        _effectiveController.text + words.substring(0, length ?? words.length);
+    if (words == null) return false;
+    final before = _effectiveController.text;
+    final text = before + words.substring(0, length ?? words.length);
     _editableText?.userUpdateTextEditingValue(
       TextEditingValue(
         text: text,
@@ -1567,6 +1577,7 @@ class _RawTextFieldState extends State<RawTextField>
       ),
       SelectionChangedCause.keyboard,
     );
+    return _effectiveController.text != before;
   }
 
   // A mentions list's keys, then those that take a suggestion.
@@ -1598,7 +1609,7 @@ class _RawTextFieldState extends State<RawTextField>
         : LogicalKeyboardKey.arrowRight;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.tab && plain) {
-      _takeSuggestion();
+      if (!_takeSuggestion()) return KeyEventResult.ignored;
     } else if (key == LogicalKeyboardKey.escape &&
         plain &&
         event is KeyDownEvent) {
@@ -1611,7 +1622,8 @@ class _RawTextFieldState extends State<RawTextField>
           .wordBoundaries
           .moveByWordBoundary
           .getTrailingTextBoundaryAt(at);
-      _takeSuggestion(end == null ? null : (end - at).clamp(1, words.length));
+      final length = end == null ? null : (end - at).clamp(1, words.length);
+      if (!_takeSuggestion(length)) return KeyEventResult.ignored;
     } else {
       return KeyEventResult.ignored;
     }
@@ -1665,6 +1677,19 @@ class _RawTextFieldState extends State<RawTextField>
       child: ExcludeFocus(child: builder(context, _takeSuggestion)),
     );
   }
+
+  // The button has made a one-line field's text narrower: the end of the text,
+  // with the caret, comes back into view.
+  void _showTextEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final editable = _editableText?.renderEditable;
+    if (!mounted || editable == null || !editable.hasSize) return;
+    final caret = editable.getLocalRectForCaret(
+      TextPosition(offset: _effectiveController.text.length),
+    );
+    final past = math.max(0.0, caret.right - editable.size.width);
+    final by = past > 0 ? past : math.min(0.0, caret.left);
+    if (by != 0) editable.offset.jumpTo(editable.offset.pixels + by);
+  });
 
   // The end of the drawn words in a one-line field's box.
   double? _wordsEnd() {
@@ -2342,6 +2367,7 @@ class _RawTextFieldState extends State<RawTextField>
             widget.suggestionButtonBuilder != null
         ? SuggestionLine(
             wordsEnd: _wordsEnd,
+            onNarrower: _showTextEnd,
             text: text,
             button: AnimatedBuilder(
               animation: _frameListenableOf(focusNode, controller),
