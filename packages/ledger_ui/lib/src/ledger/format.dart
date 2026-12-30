@@ -6,35 +6,24 @@ import 'package:intl/intl.dart' show Intl, NumberFormat;
 
 import 'components/host.dart' show LedgerHost;
 
-/// Ledger's display formatting: the money, days, clock times and counts a
-/// finance screen prints, in the shapes a bank statement writes them, in the
-/// reader's language. Each member that writes text or figures takes the
-/// [BuildContext] it prints in: days, months, clock times and counts come
-/// from ui_core's `RawWidgetsLocalizations` (30 languages), and money is in
-/// the app's currency ([LedgerHost.currency]) with the reader's symbol
-/// placement, digits and separators ("−$1,326.44" in American English,
-/// "−1.326,44 €" in German), through intl.
+/// Amounts, dates, times and numbers as text, in the language of the app.
 ///
-/// Nothing here touches [DateTime.now]: the caller passes the moment, because
-/// a formatter that reads the clock cannot be tested.
+/// An amount is in [LedgerHost.currency]. Nothing here asks for the time of
+/// day: give the date yourself.
 ///
 /// ```dart
 /// Text(LedgerFormat.money(context, -1326.44), style: t.amount)
 /// ```
 abstract final class LedgerFormat {
-  /// The true minus (U+2212) every negative amount carries.
+  /// The minus sign of every negative amount (U+2212).
   static const String minus = '−';
 
-  /// An amount in the parts a hung figure prints: its sign (the true minus
-  /// for a negative; "+" for a positive only with [showSign]; else none),
-  /// the currency's symbol, its whole units with the reader's grouping, the
-  /// reader's decimal mark and its minor units (both "" for a currency with
-  /// none, the yen): `moneyParts(context, -1326.44)` is
-  /// `(sign: '−', symbol: '$', whole: '1,326', decimalSeparator: '.', cents: '44')`
-  /// in dollars in American English. Ledger's figures (a register's amounts,
-  /// [LedgerAmount]) hang the symbol before the whole in every language, so a
-  /// column of amounts aligns on its figures; [money] places it as the
-  /// reader's locale does. [currency] overrides the host's ISO 4217 code.
+  /// An amount in its pieces: sign, symbol, whole units, decimal separator and
+  /// cents.
+  ///
+  /// The sign is empty for a positive amount if [showSign] is false. [currency]
+  /// is an ISO 4217 code; null takes [LedgerHost.currency]. In a currency
+  /// without cents, the last two are empty.
   static ({
     String sign,
     String symbol,
@@ -67,12 +56,11 @@ abstract final class LedgerFormat {
     );
   }
 
-  /// An amount as a line of text prints it, in the app's currency and the
-  /// reader's shape: "$6,248.30", "−$1,326.44", "+$3,412.50" with
-  /// `showSign: true` in dollars in American English; "1.326,44 €" in euros
-  /// in German; "¥1,326" in yen. `showCents: false` rounds to whole units
-  /// (half to even): "$2,700". [currency] overrides the host's ISO 4217
-  /// code.
+  /// An amount as text, such as "$6,248.30".
+  ///
+  /// [showSign] writes a "+" before a positive amount. Without [showCents] the
+  /// amount is rounded to whole units, a half to the even one. [currency] is an
+  /// ISO 4217 code; null takes [LedgerHost.currency].
   static String money(
     BuildContext context,
     num amount, {
@@ -97,8 +85,7 @@ abstract final class LedgerFormat {
     return '$lead${format.format(size)}';
   }
 
-  /// The currency format at [context]: the reader's locale, the host's
-  /// currency (or [currency]).
+  /// The number format for [currency] in the app's language.
   static NumberFormat _currencyFormat(
     BuildContext context,
     String? currency, {
@@ -122,10 +109,8 @@ abstract final class LedgerFormat {
     );
   }
 
-  /// [words] kept on one line wherever they fall in a paragraph, as the
-  /// source's `.nowrap` keeps a figure in a sentence: a word joiner (U+2060)
-  /// between each two characters and no-break spaces for spaces, so
-  /// "−$1,326.44" never breaks after its sign. Readers pass the joiners over.
+  /// [words] as text that never breaks into two lines, such as an amount in a
+  /// sentence.
   ///
   /// ```dart
   /// Text('The Wren Card balance of ${LedgerFormat.unbroken(LedgerFormat.money(context, -1326.44))} is netted out.')
@@ -136,18 +121,16 @@ abstract final class LedgerFormat {
       .map(String.fromCharCode)
       .join('\u2060');
 
-  /// [figure] held left to right inside text of either direction: wrapped
-  /// in a left-to-right isolate (U+2066 to U+2069), so a line that reads
-  /// right to left prints "+$73.42" and "··4821" as written, never
-  /// "$73.42+" and "4821··". Readers pass the marks over.
+  /// [figure] as text that is always written from left to right, such as
+  /// "+$73.42" in Arabic.
   ///
   /// ```dart
   /// Text('${LedgerFormat.isolated('+3.86%')} since September')
   /// ```
   static String isolated(String figure) => '\u2066$figure\u2069';
 
-  /// The whole dollars of [amount]'s size, rounded half to even: 2.50 is 2,
-  /// 3.50 is 4.
+  /// [amount] in whole units and without its sign, a half rounded to the even
+  /// one: 2.50 is 2, and 3.50 is 4.
   static int wholeDollars(num amount) {
     final cents = (amount.abs() * 100).round();
     final dollars = cents ~/ 100;
@@ -161,8 +144,7 @@ abstract final class LedgerFormat {
     return sign ? '+' : '';
   }
 
-  /// A day as a date, in the reader's language: "Nov 1"; with [showWeekday],
-  /// "Sun, Nov 1"; with [showYear], "Nov 1, 2026" (American English).
+  /// A date, such as "Nov 1", with its weekday or its year if asked for.
   static String date(
     BuildContext context,
     DateTime d, {
@@ -182,12 +164,11 @@ abstract final class LedgerFormat {
     return '$weekday${words.listSeparator}$day';
   }
 
-  /// A day in full: "Wednesday, October 28, 2026" in American English.
+  /// A date in full, such as "Wednesday, October 28, 2026".
   static String longDate(BuildContext context, DateTime d) =>
       RawWidgetsLocalizations.of(context).formatFullDate(d);
 
-  /// The month: "October", or "Oct" with `short: true`; with [showYear],
-  /// "October 2026" (American English).
+  /// A month, such as "October", or "Oct" if [short].
   static String month(
     BuildContext context,
     DateTime d, {
@@ -200,10 +181,9 @@ abstract final class LedgerFormat {
     return showYear ? '$name ${words.formatYear(d)}' : name;
   }
 
-  /// The clock time on the reader's clock: "8:12 AM" in English, "08:12" in
-  /// German; on a twenty-four-hour clock where [alwaysUse24HourFormat] asks,
-  /// or, left null, where the device does
-  /// ([MediaQuery.alwaysUse24HourFormatOf]).
+  /// A time of day, such as "8:12 AM" or "20:12".
+  ///
+  /// [alwaysUse24HourFormat] null takes the device's setting.
   static String time(
     BuildContext context,
     DateTime d, {
@@ -238,10 +218,10 @@ abstract final class LedgerFormat {
     'Sun',
   ];
 
-  /// A monogram's letters: the first letters of a name's first and last
-  /// text, or the first two of a one-word name: "Blue Fern Café" is "BC",
-  /// "Ursula K. Le Guin" is "UG", "Cloudbox" is "CL". Capitals are [locale]'s
-  /// ([upperCaseFor]).
+  /// The initials of [name]: of its first and its last word, or its first two
+  /// letters if it is one word.
+  ///
+  /// They are in capitals; [locale] says of which language.
   static String initials(String name, {Locale? locale}) {
     final words = name
         .replaceAll('&', ' ')
@@ -259,10 +239,8 @@ abstract final class LedgerFormat {
 
   static final RegExp _alnum = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
-  /// A share as a whole percent, rounded half to even: `percent(2840, 4000)`
-  /// is 71. A [whole] of 0 is no share yet, and neither is a part or
-  /// whole that is no number: 0 (the new goal's preview reads "0%" before
-  /// its target is set).
+  /// [part] of [whole] in whole percent, a half rounded to the even number; 0
+  /// if [whole] is 0.
   static int percent(num part, num whole) {
     if (whole == 0 || !part.isFinite || !whole.isFinite) return 0;
     final v = 100 * part / whole;
@@ -272,8 +250,7 @@ abstract final class LedgerFormat {
     return floor;
   }
 
-  /// A count with the reader's grouping: `14880` is "14,880" in English,
-  /// "14.880" in German.
+  /// A whole number with its separators, such as "14,880".
   static String count(BuildContext context, int value) =>
       RawWidgetsLocalizations.of(context).formatDecimal(value);
 }

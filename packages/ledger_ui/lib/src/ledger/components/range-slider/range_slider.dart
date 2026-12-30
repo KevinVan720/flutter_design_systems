@@ -1,5 +1,4 @@
-/// A span along a ruled track, in Ledger's hand, over ui_core's
-/// [RawRangeSlider].
+/// A slider for a range.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,26 +13,16 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A span's two values, low and high: ui_core's [RawRangeValues].
+/// The two values of a [LedgerRangeSlider]: Ledger's name for ui_core's [RawRangeValues].
 typedef LedgerRangeValues = RawRangeValues;
 
-/// A span between two values (an amount from and to, a range of dates in
-/// light mode) set along the slider's ruled track: the dark rule between the two
-/// knobs, the dot leader outside them, each knob a ring of the text colour holding
-/// the paper, flat on the rule. Over it the [label] in the small capitals
-/// and the span in the mono, its [unit] after it. Drag a knob, or tap the
-/// track to bring the nearer one; the arrow keys step the focused knob,
-/// which takes the accountant's double rule under it; a knob a pointer is
-/// over darkens its paper, a held one sinks a pixel. The knobs keep
-/// [minGap] apart; [divisions] snaps them and ticks the track. Each knob's
-/// target is the minimum tap target; a screen reader hears each knob by its own
-/// label and value. A null [onChanged] dims it.
+/// A slider for a range, with two thumbs.
 ///
 /// ```dart
 /// LedgerRangeSlider(label: Text('Amount'), values: const LedgerRangeValues(20, 180), max: 500, format: (v) => '\$${v.round()}', onChanged: (v) {})
 /// ```
 class LedgerRangeSlider extends StatelessWidget {
-  /// A span at [values] between [min] and [max].
+  /// A slider from [min] to [max].
   const LedgerRangeSlider({
     required this.label,
     required this.values,
@@ -53,40 +42,40 @@ class LedgerRangeSlider extends StatelessWidget {
        assert(divisions == null || divisions > 0),
        assert(minGap >= 0);
 
-  /// What it sets: printed over the track and spoken.
+  /// The label above it.
   final Widget label;
 
-  /// The span chosen.
+  /// The range.
   final LedgerRangeValues values;
 
-  /// Called as a knob moves; null dims the slider.
+  /// Called with the new range; null disables it.
   final ValueChanged<LedgerRangeValues>? onChanged;
 
-  /// Called when a drag or a key press settles.
+  /// Called when a drag or a key press is over.
   final ValueChanged<LedgerRangeValues>? onChangeEnd;
 
-  /// The lowest value.
+  /// The least value.
   final double min;
 
-  /// The highest value.
+  /// The greatest value.
   final double max;
 
-  /// How many steps the range is cut into; null is continuous.
+  /// How many steps there are; null for any value.
   final int? divisions;
 
-  /// The least the two knobs keep apart.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// How a value's figure prints, in the line and to a screen reader.
+  /// Writes a value, such as an amount; null writes only the number.
   final String Function(double value)? format;
 
-  /// The word after the span ("days").
+  /// The unit after the values, such as "days".
   final String? unit;
 
-  /// What a screen reader calls the lower knob; null: ui_core's word.
+  /// The name of the lower thumb for a screen reader; null takes one in the app's language.
   final String? startLabel;
 
-  /// What a screen reader calls the upper knob; null: ui_core's word.
+  /// The name of the upper thumb for a screen reader; null takes one in the app's language.
   final String? endLabel;
 
   String _figure(BuildContext context, double v) =>
@@ -95,7 +84,7 @@ class LedgerRangeSlider extends StatelessWidget {
         max - min >= 10 ? v.round() : (v * 10).roundToDouble() / 10,
       );
 
-  /// Its look, over `components.slider`.
+  /// Its style, over [LedgerComponentThemes.slider].
   ///
   /// Doesn't use `padding` and `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
@@ -231,9 +220,7 @@ class LedgerRangeSlider extends StatelessWidget {
   static const double _off = .45;
 }
 
-/// A knob: the paper in a ring of the text colour, 22 across; darker paper under a
-/// pointer, its text colour a shade deeper while held ([LedgerImpression]), the
-/// double rule under it with focus.
+/// A thumb.
 class _Knob extends StatelessWidget {
   const _Knob({required this.states, this.style});
 
@@ -325,8 +312,7 @@ class _Knob extends StatelessWidget {
       2 * LedgerChromeMetrics.focusGap + 2 * LedgerChromeMetrics.focusRing + 2;
 }
 
-/// The track: the dark rule between the knobs, the leader outside them and
-/// the ticks of a stepped one.
+/// Paints the line between the thumbs and outside them.
 class _Span extends CustomPainter {
   _Span({
     required this.start,

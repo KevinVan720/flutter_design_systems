@@ -29,64 +29,40 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/face.dart';
 
-/// What a [LedgerDatePicker] sets: the day, the time of day, or both.
+/// What a [LedgerDatePicker] picks.
 enum LedgerDatePickerMode {
-  /// The day.
+  /// A day.
   date,
 
-  /// The time of day.
+  /// A time of day.
   time,
 
-  /// The day and the time of day.
+  /// A day and a time.
   dateAndTime,
 }
 
-/// How a [LedgerDatePicker] stands: [compact] a line on the dot leader whose
-/// value pills raise the picker in a sheet; [inline] the month's calendar on
-/// the page (with the time's wheels under it for a date and a time); [wheel]
-/// scrolling columns alone.
+/// The form of a [LedgerDatePicker].
 enum LedgerDatePickerPresentation {
-  /// A line on the dot leader whose value pills raise the picker in a sheet.
+  /// A row whose values open the picker in a sheet.
   compact,
 
-  /// The month's calendar on the page, the time's wheels under it.
+  /// A calendar on the page.
   inline,
 
-  /// Scrolling columns alone.
+  /// Wheels on the page.
   wheel,
 }
 
-/// A day and a time of day chosen from a calendar or from wheels, in the
-/// ledger's hand. [LedgerDatePickerPresentation.compact] prints the [labelText] on
-/// the dot leader to the value in mono pills (`Nov 4, 2026`, `7:40 PM`), each
-/// raising its own picker in a sheet that commits on Done;
-/// [LedgerDatePickerPresentation.inline] is the month itself: its name in the
-/// serif with the two ringed arrows, the weekdays in the small capitals, the
-/// days in 44 point cells with the chosen one struck on the text colour and [currentDate]
-/// ringed, closed on the accountant's double rule;
-/// [LedgerDatePickerPresentation.wheel] is the day, or the hour, the minute and
-/// AM or PM, as flat columns of figures that settle between two dark rules, as a
-/// ledger's column stands (never curved away like a drum). From 600 the month
-/// and the wheels stand at most 416 across (a desktop sheet's width), at the
-/// start of their slot; on a sheet's card they span the card. A day outside [firstDate] and [lastDate] is faint and takes
-/// no press, and every change is kept inside them. Weeks start on Monday.
-/// In English it writes as above; in another language, the days, months,
-/// clock and figures are that language's, in its order and its digits, from
-/// ui_core's [RawWidgetsLocalizations] (`٢٠ نوفمبر ٢٠٢٦`, `٠٩:٣٠`, `20. Nov. 2026`).
-/// Nothing here reads the clock: pass [currentDate] to have it ringed. A null
-/// [onChanged] dims the whole picker and holds it. An optional date's sheet
-/// opens with no day struck and its Done keeps it unset until a day is
-/// picked; with [onClear], a chosen date's sheet offers Clear beside Done.
-/// Each wheel is an adjustable value for a screen reader, and each day a
-/// button named by its full date. The month's days are one stop for the
-/// keyboard: the arrow keys move its day (Home and End to the week's ends,
-/// Page Up and Page Down by a month), and Enter or Space picks it.
+/// Picks a day, a time or both, from a row, a calendar or wheels.
+///
+/// In a form, use a [LedgerDateField]. Days and times are written in the app's
+/// language. The current day is only marked if you give it as [currentDate].
 ///
 /// ```dart
 /// LedgerDatePicker(labelText: 'Due', value: due, mode: LedgerDatePickerMode.dateAndTime, onChanged: setDue)
 /// ```
 class LedgerDatePicker extends StatefulWidget {
-  /// A picker named [labelText] showing [value]; null shows none chosen.
+  /// A picker showing [value].
   const LedgerDatePicker({
     required this.value,
     required this.onChanged,
@@ -103,33 +79,27 @@ class LedgerDatePicker extends StatefulWidget {
     super.key,
   });
 
-  /// The day and time chosen; null while none is (an optional date): the
-  /// compact line asks for one, and its picker opens on [currentDate], or
-  /// today, with no day struck.
+  /// The day and the time; null for none yet.
   final DateTime? value;
 
-  /// Told the new value; null holds the picker and dims it.
+  /// Called with the new value; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Called when the reader clears a chosen date (an optional one): its
-  /// sheet then offers Clear beside Done once a date is chosen. Null offers
-  /// none, as for a date a form requires.
+  /// Called when the date is cleared; null shows no button for it.
   ///
   /// ```dart
   /// LedgerDatePicker(labelText: 'Date started', value: started, onChanged: (d) => setState(() => started = d), onClear: () => setState(() => started = null))
   /// ```
   final VoidCallback? onClear;
 
-  /// What the picker is of: the compact line's text, its pills' and its
-  /// wheels' spoken names and its sheet's title. A compact line's pills say
-  /// it, so the text drawn before them are silent and it is heard once.
-  /// Null says `LedgerLocalizations.date` ("Date" in English).
+  /// The label, and the title of the sheet; null takes
+  /// [LedgerLocalizations.date].
   final String? labelText;
 
-  /// Whether it sets the day, the time or both.
+  /// Whether it picks a day, a time or both.
   final LedgerDatePickerMode mode;
 
-  /// How it stands.
+  /// Its form.
   final LedgerDatePickerPresentation presentation;
 
   /// The first day that can be chosen.
@@ -138,22 +108,18 @@ class LedgerDatePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// The day the calendar rings; none when null.
+  /// The day marked as today; null marks none.
   final DateTime? currentDate;
 
-  /// Whether the clock is read on the twenty-four hour face, as it is anyway
-  /// where the reader's language reads one (German's 21:05).
+  /// Whether to use the 24-hour clock where the app's language doesn't.
   final bool use24hFormat;
 
-  /// Its look, over `components.calendar`.
+  /// Its style, over [LedgerComponentThemes.calendar].
   ///
   /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
-  /// What is wrong, under the picker in the danger ink, as a field writes its
-  /// error: the pills' rims, or the calendar's closing rule, in the danger
-  /// red, and the picker heard as invalid, the error as its hint. A picker
-  /// in a [LedgerField] in error shows it too.
+  /// The error text under it.
   final String? errorText;
 
   @override
@@ -208,20 +174,17 @@ class LedgerDatePicker extends StatefulWidget {
 }
 
 class _LedgerDatePickerState extends State<LedgerDatePicker> {
-  /// Where an unbounded day wheel is centred: the value it started on, so a
-  /// change never moves the window under the finger.
+  /// The day in the middle of a wheel without limits.
   late final DateTime _anchor = _day(_shown);
 
-  /// The value the picker stands on: the chosen one, or, with none chosen,
-  /// [LedgerDatePicker.currentDate] or today, inside the range.
+  /// The value it shows: the chosen one, or the current day.
   DateTime get _shown =>
       widget.value ?? _kept(widget.currentDate ?? DateTime.now());
 
   bool get _hasDate => widget.mode != LedgerDatePickerMode.time;
   bool get _hasTime => widget.mode != LedgerDatePickerMode.date;
 
-  /// [v] moved inside [LedgerDatePicker.firstDate] and
-  /// [LedgerDatePicker.lastDate], its time of day kept.
+  /// [v], moved to a day that can be chosen.
   DateTime _kept(DateTime v) {
     final first = widget.firstDate;
     final last = widget.lastDate;
@@ -490,22 +453,13 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
   static const double _lineGap = 6;
 }
 
-/// A day and a time written on one ruled line, as a text field is: the
-/// date's figures, then the clock's, the one the keys are on struck on the
-/// text colour, as the calendar strikes its chosen day; the rule under the
-/// line doubles while the keys are in it. The calendar act at the line's end
-/// raises the month and the time in a sheet; its Done sets both at once,
-/// Cancel or Escape leaves the value as it was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the sheet offers before one is set
-/// (null leaves it to be typed).
+/// A field for a day and a time, to type in or to pick in a sheet.
 ///
 /// ```dart
 /// LedgerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class LedgerDateTimePicker extends StatelessWidget {
-  /// A date-time line showing [value].
+  /// A field showing [value].
   const LedgerDateTimePicker({
     required this.value,
     required this.onChanged,
@@ -523,11 +477,11 @@ class LedgerDateTimePicker extends StatelessWidget {
     super.key,
   });
 
-  /// The moment; null while a figure is empty.
+  /// The day and the time; null while it isn't complete.
   final DateTime? value;
 
-  /// Told the moment typed or chosen; null when a figure is cleared. Null
-  /// holds the line and dims it.
+  /// Called with the new value, or with null while it isn't complete; null
+  /// disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -536,34 +490,32 @@ class LedgerDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The label in the small capitals over the line, and its name.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the rule in the danger red; the rule turns red.
+  /// The error text under it.
   final String? errorText;
 
-  /// The time the sheet offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time to begin with in the sheet; null leaves it empty.
   final RawTimeOfDay? initialTime;
 
-  /// The day the sheet's month rings as today.
+  /// The day marked as today.
   final DateTime? currentDate;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Whether a day can be chosen; null allows every day.
   final bool Function(DateTime day)? selectable;
 
-  /// Whether the clock stands on its twenty-four-hour face.
+  /// Whether to use the 24-hour clock.
   final bool use24hFormat;
 
-  /// Whether it takes the focus as it first shows, on its first figure.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The line's style, over `components.textField`: its `edge` colours the
-  /// rule, `fill` lays a paper behind the line, `side` rings it in place
-  /// of the rule, and `textStyle` and `foreground` the figures.
+  /// Its style, over [LedgerComponentThemes.textField]. `sideColor` is the line
+  /// below the text; a `side` goes all around instead.
   final LedgerStyle? style;
 
   // A ruled line, as a text field's, round the figures; [trailing] at its end.
@@ -798,12 +750,7 @@ class LedgerDateTimePicker extends StatelessWidget {
   }
 }
 
-/// The picker's days, months, clock and figures in the reader's language, as
-/// [LedgerFormat] writes them from ui_core's [RawWidgetsLocalizations]: its
-/// month and day with its year ("Nov 20, 2026"; the year first where the
-/// language marks it, "2026年11月20日"), its full date, its clock and its
-/// digits. In English the weekday heads ("MO"), the figures and the wheels'
-/// names are Ledger's own.
+/// The days, months and numbers of a picker in the app's language.
 class _Dates {
   _Dates.of(BuildContext context)
     : _context = context,
@@ -815,20 +762,19 @@ class _Dates {
   final RawWidgetsLocalizations _words;
   final bool _english;
 
-  /// A day with its year, as a pill prints it: "Nov 20, 2026",
-  /// "٢٠ نوفمبر ٢٠٢٦", "20. Nov. 2026", "2026年11月20日".
+  /// A day with its year.
   String day(DateTime d) => LedgerFormat.date(_context, d, showYear: true);
 
-  /// What a pill with no day chosen says: "Select date".
+  /// The text when no day is chosen.
   String get ask => _words.datePickerHelpText;
 
-  /// A day in full, as a calendar's day is read: "Friday, November 20, 2026".
+  /// A day in full, for a screen reader.
   String longDay(DateTime d) => LedgerFormat.longDate(_context, d);
 
-  /// A month and its year, a calendar's title: "November 2026".
+  /// A month with its year.
   String month(DateTime d) => LedgerFormat.month(_context, d, showYear: true);
 
-  /// A weekday's head over a calendar's column, in capitals: "MO".
+  /// The name of a weekday above its column.
   String weekdayHead(int weekday) => _english
       ? _englishHeads[weekday - 1]
       : upperCaseFor(
@@ -836,43 +782,41 @@ class _Dates {
           Localizations.maybeLocaleOf(_context),
         );
 
-  /// A day on a wheel: "Fri, Nov 20", with its year "Fri, Nov 20, 2026".
+  /// A day on a wheel.
   String wheelDay(DateTime d, {required bool year}) =>
       LedgerFormat.date(_context, d, showWeekday: true, showYear: year);
 
-  /// The clock on its twelve-hour face, or on twenty-four with [use24h]:
-  /// "9:05 PM", "09:30", "٠٩:٣٠".
+  /// A time of day.
   String clock(DateTime d, {required bool use24h}) =>
       LedgerFormat.time(_context, d, alwaysUse24HourFormat: use24h);
 
-  /// Whether the clock stands on its twenty-four-hour face: when [use24h]
-  /// asks, or where the language's own clock is one.
+  /// Whether the 24-hour clock is used.
   bool twentyFour({required bool use24h}) =>
       use24h || (!_english && _words.timeFieldPattern().contains('H'));
 
-  /// A whole number in the language's digits: "20", "٢٠".
+  /// A number.
   String figure(int n) => _english ? '$n' : _words.formatDecimal(n);
 
-  /// A number of two digits, a clock's minute: "05", "٠٥".
+  /// A number with two digits.
   String twoFigures(int n) => n < 10 ? figure(0) + figure(n) : figure(n);
 
-  /// Morning's or afternoon's mark: "AM", "PM".
+  /// Morning or afternoon.
   String period({required bool pm}) => _english
       ? (pm ? 'PM' : 'AM')
       : (pm
             ? _words.postMeridiemAbbreviation
             : _words.anteMeridiemAbbreviation);
 
-  /// The day wheel's spoken name.
+  /// The name of the wheel of days.
   String get dayLabel => _english ? 'Day' : _words.dateFieldDayLabel;
 
-  /// The hour wheel's spoken name.
+  /// The name of the wheel of hours.
   String get hourLabel => _english ? 'Hour' : _words.timePickerHourLabel;
 
-  /// The minute wheel's spoken name.
+  /// The name of the wheel of minutes.
   String get minuteLabel => _english ? 'Minute' : _words.timePickerMinuteLabel;
 
-  /// The AM or PM wheel's spoken name.
+  /// The name of the wheel for morning and afternoon.
   String get periodLabel =>
       _english ? 'AM or PM' : _words.timeFieldDayPeriodLabel;
 
@@ -889,8 +833,7 @@ class _Dates {
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A value pill of the compact line: the mono text on the raised paper in a
-/// ring, 32 tall, laid out at the minimum tap target round it.
+/// A value in the row, which opens the picker.
 class _Pill extends StatelessWidget {
   const _Pill(
     this.text, {
@@ -911,8 +854,7 @@ class _Pill extends StatelessWidget {
   // The picker's style, over `components.calendar`.
   final LedgerStyle? style;
 
-  /// Whether it asks for a value none has chosen: its text in the secondary
-  /// text colour.
+  /// Whether nothing is chosen yet.
   final bool unset;
 
   @override
@@ -965,10 +907,7 @@ class _Pill extends StatelessWidget {
   static const double _words = 13;
 }
 
-/// The month on the page: its name and the ringed arrows, the weekdays, the
-/// days in rows of seven, the double rule under them. It stands on ui_core's
-/// calendar, as the range picker's months do: the days are one stop for the
-/// keyboard, whose arrows move its day and whose Enter or Space picks it.
+/// The calendar of a month.
 class _Calendar extends StatefulWidget {
   const _Calendar({
     required this.value,
@@ -987,13 +926,13 @@ class _Calendar extends StatefulWidget {
 
   final DateTime value;
 
-  /// Whether [value] is chosen (struck), or only where the month opens.
+  /// Whether [value] is chosen, or only says which month to show.
   final bool chosen;
   final DateTime? today;
   final DateTime? first;
   final DateTime? last;
 
-  /// Whether a day can be picked; a held picker's days take no press.
+  /// Whether days can be chosen.
   final bool live;
   final ValueChanged<DateTime> onPick;
 
@@ -1162,11 +1101,7 @@ class _CalendarState extends State<_Calendar> {
   static const double _ruleTop = 8;
 }
 
-/// One day of the month: its figure in the mono in a 36 mark, in a cell at
-/// the tap floor. The chosen day is struck on the text colour and today is
-/// ringed; a pointer, a press and the keyboard's day are said as a pressable
-/// says them ([LedgerStateSurface]): the impression, and the double rule
-/// under the round.
+/// A day of the calendar.
 class _CalendarDay extends StatelessWidget {
   const _CalendarDay({
     required this.day,
@@ -1180,13 +1115,13 @@ class _CalendarDay extends StatelessWidget {
   final RawCalendarDayDetails day;
   final Set<WidgetState> states;
 
-  /// The day's number in the reader's digits.
+  /// Its number.
   final String figure;
 
-  /// Whether the day is inside the picker's bounds; outside them it is faint.
+  /// Whether it can be chosen.
   final bool open;
 
-  /// Whether it is today, ringed.
+  /// Whether it is today.
   final bool ringed;
 
   // The picker's style, over `components.calendar`: each day's mark.
@@ -1263,8 +1198,7 @@ class _CalendarDay extends StatelessWidget {
   static const double _ring = 1.25;
 }
 
-/// The time of day as wheels: the hour, the minute and (on the twelve hour
-/// face) AM or PM, the colon between hour and minute.
+/// The wheels for a time of day.
 class _Clock extends StatelessWidget {
   const _Clock({
     required this.value,
@@ -1276,10 +1210,10 @@ class _Clock extends StatelessWidget {
   final DateTime value;
   final bool use24h;
 
-  /// Null: the wheels are off, as their picker is.
+  /// Called with the new time; null disables the wheels.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Whether it takes only the space its wheels need (beside a day wheel).
+  /// Whether it is only as wide as its wheels.
   final bool shrink;
 
   DateTime _at(int hour, int minute) =>
@@ -1366,8 +1300,7 @@ class _Clock extends StatelessWidget {
   static const double _gap = 4;
 }
 
-/// The day as a wheel: one item a day from [first] to [last], or a year
-/// either side of [anchor] without them.
+/// The wheel of days.
 class _DayWheel extends StatelessWidget {
   const _DayWheel({
     required this.value,
@@ -1383,10 +1316,10 @@ class _DayWheel extends StatelessWidget {
   final DateTime? first;
   final DateTime? last;
 
-  /// Whether each day is named with its year (a wheel with no time beside it).
+  /// Whether each day is written with its year.
   final bool year;
 
-  /// Null: the wheel is off, as its picker is.
+  /// Called with the new day; null disables the wheel.
   final ValueChanged<DateTime>? onChanged;
 
   @override
@@ -1419,12 +1352,7 @@ class _DayWheel extends StatelessWidget {
   static const int _window = 366;
 }
 
-/// One scrolling column, flat on the paper: [count] items of [text] settling
-/// between two dark rules, the chosen one in the text colour and the rest in the faint.
-/// The column is ui_core's [RawPicker]: a tab stop and one adjustable
-/// value to a screen reader, the arrows, Page Up and Down, Home and End and
-/// typing turning it on ui_core's spring, a fling settling on a row; the
-/// keyboard's focus draws Ledger's double rule under it.
+/// One wheel.
 class _Wheel extends StatelessWidget {
   const _Wheel({
     required this.label,
@@ -1440,10 +1368,10 @@ class _Wheel extends StatelessWidget {
   final int index;
   final String Function(int index) text;
 
-  /// Null: the wheel is off, as its picker is.
+  /// Called with the index of the new value; null disables the wheel.
   final ValueChanged<int>? onIndex;
 
-  /// Null takes the space the wheel is given.
+  /// Its width; null fills the space.
   final double? width;
 
   @override
@@ -1524,21 +1452,13 @@ class _Wheel extends StatelessWidget {
   static const double _fade = .45;
 }
 
-/// A day on a form's line, as a [LedgerTextField] is written: its label in
-/// the small capitals above, the day in the field's words on the line
-/// (`Nov 20, 2026`) with a calendar glyph at its end, ruled under as a field
-/// is (the double rule with focus, the danger red when wrong). A press, or
-/// Enter or Space, raises the month in a sheet, as a [LedgerDatePicker]'s
-/// pill does; Done sets the day struck. Where a form's other fields take a
-/// label above their line, it stands as one of them, where the compact
-/// picker's dot leader and pill would read as a line of another kind. A null
-/// [onChanged] holds it and dims it.
+/// A form field for a day; pressing it opens a calendar.
 ///
 /// ```dart
 /// LedgerDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
 /// ```
 class LedgerDateField extends StatefulWidget {
-  /// A field named [labelText] showing [value]; null shows [hintText].
+  /// A field showing [value].
   const LedgerDateField({
     required this.value,
     required this.onChanged,
@@ -1557,18 +1477,16 @@ class LedgerDateField extends StatefulWidget {
     super.key,
   });
 
-  /// The day chosen, or null while none is.
+  /// The day; null for none yet.
   final DateTime? value;
 
-  /// Told the day chosen; null holds the field and dims it.
+  /// Called with the new day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// What the day is of, over the line in the small capitals; its spoken
-  /// name and its sheet's title.
+  /// The label above it, and the title of the sheet.
   final String? labelText;
 
-  /// Shown while no day is chosen; ui_core's `datePickerHelpText` ("Select
-  /// date" in English) when null.
+  /// Shown while it is empty; null says "Select date" in the app's language.
   final String? hintText;
 
   /// The help text under it.
@@ -1586,11 +1504,10 @@ class LedgerDateField extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// The day the calendar rings; none when null.
+  /// The day marked as today; null marks none.
   final DateTime? currentDate;
 
-  /// Called when the reader clears the day (an optional one): its sheet then
-  /// offers Clear beside Done once a day is chosen.
+  /// Called when the day is cleared; null shows no button for it.
   final VoidCallback? onClear;
 
   /// The focus node; null creates one.
@@ -1599,9 +1516,9 @@ class LedgerDateField extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.textField`.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -1732,23 +1649,13 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
   }
 }
 
-/// A span of days on a form's line, as a [LedgerDateField] holds one day: its
-/// label in the small capitals above, the span in the field's words on the
-/// line (`Sep 7 – Dec 18, 2026`, the first day's year left off when the two
-/// share it) with a calendar glyph at its end, ruled under as a field is (the
-/// double rule with focus, the danger red when wrong). A press, or Enter or
-/// Space, raises a [LedgerDateRangePicker] in a sheet standing on the span, as
-/// the date field raises its month; Done takes the span once both its ends are
-/// struck. Beside a form's other fields it stands as one of them, where the
-/// open month would read as a part of another kind. A null [onChanged] holds
-/// it and dims it. A screen reader hears a button named [labelText] with the
-/// span, each day in full, as its value.
+/// A form field for a range of days; pressing it opens a calendar.
 ///
 /// ```dart
 /// LedgerDateRangeField(labelText: 'Statement period', value: period, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (span) => setState(() => period = span))
 /// ```
 class LedgerDateRangeField extends StatefulWidget {
-  /// A field named [labelText] showing [value]; null shows [hintText].
+  /// A field showing [value].
   const LedgerDateRangeField({
     required this.value,
     required this.onChanged,
@@ -1769,12 +1676,10 @@ class LedgerDateRangeField extends StatefulWidget {
     super.key,
   });
 
-  /// The span chosen, or null while none is; a span with no end yet shows as
-  /// none.
+  /// The range; null, or a range without an end, for none yet.
   final LedgerDateRange? value;
 
-  /// Told the span chosen, both its ends set; null holds the field and dims
-  /// it.
+  /// Called with the new range once both its days are chosen; null disables it.
   final ValueChanged<LedgerDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -1783,12 +1688,10 @@ class LedgerDateRangeField extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What the span is of, over the line in the small capitals; its spoken
-  /// name and its sheet's title.
+  /// The label above it, and the title of the sheet.
   final String? labelText;
 
-  /// Shown while no span is chosen; ui_core's `dateRangePickerHelpText`
-  /// ("Select range" in English) when null.
+  /// Shown while it is empty; null says "Select range" in the app's language.
   final String? hintText;
 
   /// The help text under it.
@@ -1797,23 +1700,19 @@ class LedgerDateRangeField extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether a span must be chosen.
+  /// Whether a range must be chosen.
   final bool isRequired;
 
-  /// The day the sheet's month rings; none when null.
+  /// The day marked as today; null marks none.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// The word after the count in the sheet's head, as
-  /// [LedgerDateRangePicker.unit] reads it.
+  /// As [LedgerDateRangePicker.unit].
   final String unit;
 
-  /// The count's words in the sheet's head, as
-  /// [LedgerDateRangePicker.spanLabel] writes them.
+  /// As [LedgerDateRangePicker.spanLabel].
   final String Function(int nights)? spanLabel;
 
   /// The focus node; null creates one.
@@ -1822,9 +1721,9 @@ class LedgerDateRangeField extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.textField`.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override

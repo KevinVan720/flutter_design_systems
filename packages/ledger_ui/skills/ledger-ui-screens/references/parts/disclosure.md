@@ -17,10 +17,10 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget child`: What it folds.
 - `Widget? note`: The mono note at the line's end.
 - `bool initiallyOpen = false`: Whether it is open at first.
-- `bool? open`: Whether it is open, when the page holds it: a press tells `onChanged`, and the page opens or folds it by this (as when a pick inside it is done).
+- `bool? open`: Whether it is open; change it in `onChanged`.
 - `ValueChanged<bool>? onChanged`: Called as it opens (true) or folds.
-- `Object? value`: Which section of a `LedgerAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The title's level as a heading (1 to 6), as the page's outline places it; a `LedgerAccordion`'s sections take the accordion's.
+- `Object? value`: What stands for it in the `LedgerAccordion` around it, which then keeps whether it is open.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 
 ## Read pickup instructions
 

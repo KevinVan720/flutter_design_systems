@@ -18,7 +18,7 @@ Tabs switch between the sections of one page.
 - `required int selectedIndex`: Index of the current section.
 - `ValueChanged<int>? onSelected`: Receives the chosen index.
 - `List<int?>? counts`: Optional figures alongside the tab labels.
-- `List<Widget>? children`: A page for each tab, in the same order as `tabs`.
+- `List<Widget>? children`: The section of each tab; null shows only the tabs.
 - `EdgeInsetsGeometry padding = EdgeInsets.zero`: Insets the tab bar.
 
 ## Switch sections

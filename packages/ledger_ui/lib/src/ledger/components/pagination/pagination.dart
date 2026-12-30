@@ -1,4 +1,4 @@
-/// Pages of a long register, in Ledger's hand.
+/// The pages of a long list.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,21 +19,13 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The pages of a long register: the way back and the way on as ringed
-/// keys at the ends, between them the page figures in the mono, the page
-/// shown underlined in the accountant's double rule and set in the text colour, the
-/// rest in the secondary text colour, darkening under a pointer; a run of pages too
-/// long to show folds into an ellipsis round the page shown. Where the
-/// figures do not fit (a phone at a large text size) it reads PAGE 2 OF 9
-/// between its keys. [page] counts from 1. Each figure is laid out at the
-/// minimum tap target; a screen reader hears each as "Page 3", the shown one as
-/// selected.
+/// Buttons for the pages of a long list, with their numbers.
 ///
 /// ```dart
 /// LedgerPagination(page: 2, pageCount: 9, onChanged: (p) {})
 /// ```
 class LedgerPagination extends StatelessWidget {
-  /// [page] of [pageCount].
+  /// Buttons for [pageCount] pages.
   const LedgerPagination({
     required this.page,
     required this.pageCount,
@@ -43,17 +35,16 @@ class LedgerPagination extends StatelessWidget {
   }) : assert(pageCount > 0),
        assert(page >= 1 && page <= pageCount);
 
-  /// The page shown, from 1.
+  /// The current page, from 1.
   final int page;
 
-  /// How many pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// Called with the page asked for; null holds it.
+  /// Called with the page that is pressed; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The figures shown: the first, the last, the page and its neighbours,
-  /// null for a fold.
+  /// The numbers that are shown; null is a gap.
   List<int?> _shown() {
     if (pageCount <= 7) return [for (var i = 1; i <= pageCount; i++) i];
     final set = <int>{1, pageCount, page - 1, page, page + 1};
@@ -70,7 +61,7 @@ class LedgerPagination extends StatelessWidget {
     return out;
   }
 
-  /// Its look, over `components.pagination`.
+  /// Its style, over [LedgerComponentThemes.pagination].
   ///
   /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;

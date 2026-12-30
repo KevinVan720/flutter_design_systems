@@ -13,19 +13,16 @@ import '../../localizations.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The way into a search: the search field drawn as a link, its glyph and
-/// [hintText] in a round of the raised paper that opens the search page when
-/// pressed ([onTap]), and with [onFilterPressed] a square beside it that opens
-/// the filters, carrying the green count of those in force ([filterCount]). It
-/// takes no text itself; the page it opens does. One a page, over its first
-/// section. Says its [semanticLabel] (the placeholder by default) as a link,
-/// and the filter by [filterLabel] and how many are in force.
+/// A button that looks like a search field and opens the search, with a second
+/// one for filters.
+///
+/// Nothing can be typed in it; use a [LedgerSearchField] for that.
 ///
 /// ```dart
 /// LedgerSearchEntry(hintText: 'Search entries', onTap: () => open('/search'), onFilterPressed: openFilters, filterCount: 2)
 /// ```
 class LedgerSearchEntry extends StatelessWidget {
-  /// The way into a search, worded [hintText].
+  /// A button that opens the search.
   const LedgerSearchEntry({
     required this.onTap,
     this.hintText,
@@ -39,36 +36,32 @@ class LedgerSearchEntry extends StatelessWidget {
     super.key,
   }) : assert(filterCount >= 0);
 
-  /// Opens the search.
+  /// Called when it is pressed.
   final VoidCallback onTap;
 
-  /// The text on the link (Search transactions); null is the shared text's
-  /// Search, as on a [LedgerSearchField].
+  /// Its text; null says "Search" in the app's language.
   final String? hintText;
 
-  /// What a screen reader says the link is; null says the [hintText].
+  /// The name for a screen reader; null reads the [hintText].
   final String? semanticLabel;
 
-  /// Opens the filters; the square is left out without it.
+  /// Called when the filter button is pressed; null shows none.
   final VoidCallback? onFilterPressed;
 
-  /// What a screen reader says the filter is.
-  /// Null says `LedgerLocalizations.filters` ("Filters" in English).
+  /// The name of the filter button for a screen reader; null takes
+  /// [LedgerLocalizations.filters].
   final String? filterLabel;
 
-  /// How many filters are in force; a green mark shows when above zero.
+  /// How many filters are set, as a number on the filter button; 0 shows none.
   final int filterCount;
 
-  /// The entry's focus; null keeps one of its own. The caller disposes the
-  /// node it gives.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look, over `components.textField`: the field's, handed to its
-  /// [LedgerSearchField], and the filter square's paper, rule, corners, height
-  /// and glyph.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
   /// Also uses `tapTargetSize`.
   final LedgerStyle? style;

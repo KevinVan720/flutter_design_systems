@@ -3,13 +3,9 @@ import 'package:ui_core/ui_core.dart' show RawPageRouteTimes, RawPlatformScope;
 
 import '../page_motion.dart';
 
-/// What Ledger's page routes share, as `MaterialRouteTransitionMixin` is
-/// Material's: Ledger's motion for the platform in force
-/// ([RawPlatformScope.of]), whatever theme stands above, the page a route's
-/// scope to a screen reader, and the page under it moving out as the next one
-/// comes in, unless the next is a full-screen dialog.
+/// What Ledger's page routes have in common.
 mixin LedgerRouteMotion<T> on RawPageRouteTimes<T> {
-  /// The page, without its transition.
+  /// Builds the page.
   @protected
   Widget buildContent(BuildContext context);
 

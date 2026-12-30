@@ -3,28 +3,19 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Ledger's page motion, for a `PageTransitionsTheme`: a pushed page is a
-/// leaf laid down on the ledger. It fades in as it rises the last [rise]
-/// onto the page, in [LedgerMotion.base]; a pop lifts
-/// it off the same way, and the page under it stays where it is. Under
-/// reduced motion it lands at once. A destination chosen from the side bar,
-/// the rail or the tab bar is no push: it changes in place.
+/// Ledger's page transition: the new page fades in and rises a little.
 ///
-/// Ledger's own routes (a `LedgerPage`'s, `LedgerPageRoute`) take it
-/// whatever theme stands above them. A `MaterialPageRoute` reads the app's
-/// `ThemeData`: give it [ledgerPageTransitions] there. On iOS it replaces Cupertino's slide,
-/// and with it the edge swipe back, which is that slide's own:
-/// [ledgerPageTransitions] puts the swipe back round it there (ui_core's
-/// `SwipeBackPageTransitionsBuilder`).
+/// [LedgerPageRoute] has it already. For a `MaterialPageRoute` or another one, put [ledgerPageTransitions] into the
+/// app's theme; on iOS it keeps the swipe back, which this class alone doesn't.
 ///
 /// ```dart
 /// const PageTransitionsTheme(builders: {TargetPlatform.android: LedgerPageTransitions()})
 /// ```
 class LedgerPageTransitions extends PageTransitionsBuilder {
-  /// Ledger's page motion.
+  /// Ledger's page transition.
   const LedgerPageTransitions();
 
-  /// How far a leaf rises as it is laid down.
+  /// How far a new page rises.
   static const double rise = LedgerSpacing.s8;
 
   @override
@@ -40,12 +31,7 @@ class LedgerPageTransitions extends PageTransitionsBuilder {
   ) => _Leaf(animation: animation, child: child);
 }
 
-/// [LedgerPageTransitions] on every platform: one map for the
-/// `PageTransitionsTheme` of either Material, Flutter's own or the one
-/// Ledger is built on. On iOS a swipe from the screen's leading edge still
-/// takes a page back (ui_core's `SwipeBackPageTransitionsBuilder`
-/// round the leaf): the page follows the finger as on every iOS screen, and
-/// a push or a pop is Ledger's leaf.
+/// [LedgerPageTransitions] for every platform, with the swipe back on iOS.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: ledgerPageTransitions))
@@ -59,7 +45,7 @@ const Map<TargetPlatform, PageTransitionsBuilder> ledgerPageTransitions = {
   TargetPlatform.windows: LedgerPageTransitions(),
 };
 
-/// A leaf laid down: [child] fading in as it rises onto the page.
+/// [child], fading in and rising.
 class _Leaf extends StatelessWidget {
   const _Leaf({required this.animation, required this.child});
 

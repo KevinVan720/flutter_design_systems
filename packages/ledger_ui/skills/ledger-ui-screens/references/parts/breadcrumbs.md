@@ -18,8 +18,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `LedgerCrumb(label, …)`
 
-- `String label`: Its text.
-- `VoidCallback? onTap`: Goes there; null for the page itself.
+- `String label`: Its name.
+- `VoidCallback? onTap`: Opens the page; null for the current one.
 
 Used with it: [`LedgerButton`](button.md).
 

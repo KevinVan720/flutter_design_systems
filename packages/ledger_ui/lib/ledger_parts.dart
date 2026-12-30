@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `ledger_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for building a component like Ledger's own, such as one copied from `ledger_ui`.
 ///
 /// ```dart
 /// import 'package:ledger_ui/ledger_parts.dart';

@@ -17,26 +17,21 @@ import '../book_marks.dart';
 import '../style.dart';
 import '../parts/styled.dart';
 
-/// What a page shows while its records come: its [message] in the mono
-/// capitals, then a dot leader that draws itself in, dot by dot, like a
-/// line waiting for its figure (standing whole when motion is reduced), on
-/// its space's start where the first record will stand, as the error's and
-/// the empty page's text stands on theirs.
+/// What a page shows while its content is loading.
 ///
 /// ```dart
 /// LedgerLoadingState(message: Text('Loading activity'))
 /// ```
 class LedgerLoadingState extends StatelessWidget {
-  /// A wait worded [message].
+  /// A loading state that says [message].
   const LedgerLoadingState({this.message, this.style, super.key});
 
-  /// The text before the leader; null is the shared text's Loading
-  /// ([RawWidgetsLocalizations.loadingLabel]).
+  /// The text; null says "Loading" in the app's language.
   final Widget? message;
 
-  /// Its look, over `components.emptyState`.
+  /// Its style, over [LedgerComponentThemes.emptyState].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -91,17 +86,13 @@ class LedgerLoadingState extends StatelessWidget {
   }
 }
 
-/// What a page shows when its records could not be had: the blank ledger page
-/// with the [title] in the serif, the [message] under it and Try again
-/// ([onRetryPressed]): the empty
-/// page's paper without its seal, its margin ruled in the vermilion (a state
-/// is written).
+/// What a page shows when its content couldn't be loaded.
 ///
 /// ```dart
 /// LedgerErrorState(title: Text('Activity didn’t load'), message: Text('Check your connection and try again.'), onRetryPressed: reload)
 /// ```
 class LedgerErrorState extends StatelessWidget {
-  /// A failure titled [title], with its [message].
+  /// An error state with [title].
   const LedgerErrorState({
     required this.title,
     this.message,
@@ -110,18 +101,18 @@ class LedgerErrorState extends StatelessWidget {
     super.key,
   });
 
-  /// What went wrong, in the serif.
+  /// What went wrong.
   final Widget title;
 
-  /// More of it, under the title.
+  /// More about it, such as what to do.
   final Widget? message;
 
-  /// Tries again; null draws no action.
+  /// Called by the button "Try again"; null shows no button.
   final VoidCallback? onRetryPressed;
 
-  /// Its look, over `components.emptyState`.
+  /// Its style, over [LedgerComponentThemes.emptyState].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -160,20 +151,13 @@ class LedgerErrorState extends StatelessWidget {
   );
 }
 
-/// What a page shows when it has nothing, as Ledger's empty search
-/// draws it: a blank page of ledger paper (ruled every 32, its double green
-/// margin rule down its start) stamped with the [seal] at its end, the
-/// [title] in the serif at 32 ([titleItalic] after it in the italic), the
-/// [body] in the secondary text colour and the one action ([actionLabel], ringed in the
-/// text colour) that gets the person somewhere. From 1024 the page is the
-/// desktop's: padded 36 36 32 56, ruled every 36, its
-/// margin rules at 28 and 32, the title at 44 on 46.
+/// What a page shows when there is nothing on it yet, or nothing was found.
 ///
 /// ```dart
 /// LedgerEmptyState(title: Text('Nothing for'), titleItalic: Text('“sushi”'), body: Text('Clear the filters to search all of it.'), seal: const LedgerSeal(kicker: Text('Search'), value: Text('No\nentries'), foot: Text('October'), tone: LedgerSealTone.plain), actionLabel: Text('Clear filters'), actionIcon: Icon(LucideIcons.x), onActionPressed: clear)
 /// ```
 class LedgerEmptyState extends StatelessWidget {
-  /// An empty page titled [title].
+  /// An empty state with [title].
   const LedgerEmptyState({
     required this.title,
     this.titleItalic,
@@ -187,33 +171,33 @@ class LedgerEmptyState extends StatelessWidget {
     super.key,
   });
 
-  /// What is not there, in the serif.
+  /// What isn't there.
   final Widget title;
 
-  /// Text set in the italic after the [title], a space between.
+  /// A word after [title], in italics.
   final Widget? titleItalic;
 
-  /// More of it, in the secondary text colour.
+  /// More about it.
   final Widget? body;
 
-  /// The stamp at the page's top end.
+  /// A stamp at the top.
   final LedgerSeal? seal;
 
-  /// The action's text; null draws no action.
+  /// The label of the button; null shows none.
   final Widget? actionLabel;
 
-  /// The action's glyph.
+  /// The icon of the button.
   final Widget? actionIcon;
 
-  /// Called when the action is pressed.
+  /// Called when the button is pressed.
   final VoidCallback? onActionPressed;
 
-  /// The walkthrough key set on the action.
+  /// The key of the button.
   final Key? actionKey;
 
-  /// Its look, over `components.emptyState`.
+  /// Its style, over [LedgerComponentThemes.emptyState].
   ///
-  /// Doesn't use `overlay` and `iconSize`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -258,16 +242,7 @@ class LedgerEmptyState extends StatelessWidget {
   );
 }
 
-/// The blank ledger page: a slip of raised paper with its
-/// double margin rule down its start (in the green rule at 18 and 22, in
-/// the vermilion when [failed]) and its head left unruled, as a ledger
-/// page's is. The [title] is written in the head, its last line on the
-/// page's first rule; the ruling runs from there to the slip's foot, a
-/// hairline every 32, and every other word stands on it: each line of the
-/// [body] on the next rules, the [act]'s text on a rule clear of them, on
-/// its own paper (text colour never lies overspent text colour). From 1024 it is the desktop's:
-/// ruled every 36, its margin rules at 28 and 32, padded 36 36 32 56, its
-/// title 44 on 46.
+/// The page of an empty or an error state.
 class _BlankPage extends StatelessWidget {
   const _BlankPage({
     required this.title,
@@ -438,13 +413,7 @@ class _BlankPage extends StatelessWidget {
 
 enum _Part { seal, title, body, act }
 
-/// The blank page's paper, ruled and written: the [seal] at the head's end,
-/// the [title]'s last line on the first rule, the [body]'s lines on the
-/// rules after it ([bodyLine] apart, a whole number of rules) and the
-/// [act]'s text on the first rule that leaves it clear of the text over
-/// it. Rules every [pitch] from the first down, a 1 [lines] hairline under
-/// each line's text, and the two [margin] rules down its start at [rules]
-/// (its right in a right-to-left page).
+/// Lays out the page of an empty state, with its text on the lines.
 class _RuledPage extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
   const _RuledPage({
     required this.pitch,
@@ -496,7 +465,7 @@ class _RuledPage extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
   ) => renderObject.configure(this);
 }
 
-/// Where each part stands, and where the first rule runs.
+/// Where each piece is, and where the first line is.
 typedef _Laid = ({
   Size size,
   double firstRule,
@@ -743,10 +712,7 @@ class _RenderRuledPage extends RenderBox
   }
 }
 
-/// The loading ring: a hairline circle with a quarter of it in the green,
-/// turning (still when animation is off).
-/// The loading leader: its dots drawn in one by one across
-/// [LedgerChromeMetrics.loadingLeader], then again; whole when still.
+/// The row of dots that shows that something is loading.
 class _Leader extends StatefulWidget {
   const _Leader();
 
@@ -799,8 +765,7 @@ class _LeaderState extends State<_Leader> with SingleTickerProviderStateMixin {
   }
 }
 
-/// The leader's dots up to the [drawn] share of its length, in whole dots,
-/// drawn on from the text: from its right in a right-to-left page ([rtl]).
+/// Paints the first dots, up to [drawn].
 class _DrawnLeader extends CustomPainter {
   _DrawnLeader(this.drawn, this.color, this.leader, {required this.rtl})
     : super(repaint: drawn);

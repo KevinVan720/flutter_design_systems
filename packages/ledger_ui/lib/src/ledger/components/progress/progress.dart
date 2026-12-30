@@ -1,5 +1,4 @@
-/// How far a piece of work has gone, in Ledger's hand: a rule that fills, a
-/// ring that closes, and the paper's placeholder lines while a page loads.
+/// A progress bar, a progress ring and what holds a page's place while it loads.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,18 +14,13 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// How far a piece of work has gone along a rule: the light rule its whole
-/// length, the text colour filling it from the reading start to [value] in Ledger's
-/// one motion. With no [value] it is under way without a measure: a short
-/// stroke of the text colour runs the rule's length and starts again (with reduced
-/// motion a third of the rule stands coloured). A screen reader hears its
-/// [label] and how far it is ("60%").
+/// A bar that shows how far something is.
 ///
 /// ```dart
 /// LedgerProgressBar(value: .6, label: Text('Uploading the statement'))
 /// ```
 class LedgerProgressBar extends StatefulWidget {
-  /// A rule filled to [value] (0 to 1); null runs without a measure.
+  /// A bar filled to [value].
   const LedgerProgressBar({
     required this.label,
     this.value,
@@ -34,15 +28,15 @@ class LedgerProgressBar extends StatefulWidget {
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far, 0 to 1; null: under way, no measure.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What is under way.
+  /// What is going on; it is read by a screen reader and isn't shown.
   final Widget label;
 
-  /// Its look, over `components.progress`.
+  /// Its style, over [LedgerComponentThemes.progress]. `foregroundColor` is what is done, `sideColor` the rest.
   ///
-  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override
@@ -194,17 +188,13 @@ class _Rule extends CustomPainter {
       old.ink != ink;
 }
 
-/// How far a piece of work has gone round a ring: the light ring whole, the
-/// text colour closing it clockwise from the top to [value]; the figure in the mono
-/// inside it when [showValue]. With no [value] a quarter of the text colour turns
-/// round the ring (still, with reduced motion). [size] is its across. A
-/// screen reader hears its [label] and how far it is.
+/// A ring that shows how far something is.
 ///
 /// ```dart
 /// LedgerProgressRing(value: .4, label: Text('Saving the budget'), showValue: true)
 /// ```
 class LedgerProgressRing extends StatefulWidget {
-  /// A ring closed to [value]; null turns without a measure.
+  /// A ring filled to [value].
   const LedgerProgressRing({
     required this.label,
     this.value,
@@ -214,21 +204,21 @@ class LedgerProgressRing extends StatefulWidget {
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far, 0 to 1; null: under way, no measure.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What is under way.
+  /// What is going on; it is read by a screen reader and isn't shown.
   final Widget label;
 
-  /// Its across.
+  /// Its size.
   final double size;
 
-  /// Whether the percent stands inside it.
+  /// Whether the percentage is inside.
   final bool showValue;
 
-  /// Its look, over `components.progress`.
+  /// Its style, over [LedgerComponentThemes.progress]. `foregroundColor` is what is done, `sideColor` the rest.
   ///
-  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -335,10 +325,10 @@ class _Ring extends CustomPainter {
     required this.ink,
   });
 
-  /// Where the text colour starts, in turns from the top.
+  /// Where the line begins, in turns from the top.
   final double start;
 
-  /// How much of the ring is coloured, in turns.
+  /// How long the line is, in turns.
   final double sweep;
   final Color track;
   final Color ink;
@@ -381,17 +371,13 @@ class _Ring extends CustomPainter {
       old.ink != ink;
 }
 
-/// The paper's placeholder while a page loads: [lines] bars of the darker
-/// paper in the shape of the text to come (the last one short), a slow
-/// sheen passing over them, still with reduced motion; [avatar] puts a disc
-/// before them, as a row's initials stand. A screen reader hears "Loading"
-/// once for the whole placeholder.
+/// Grey lines in the place of a text that is loading.
 ///
 /// ```dart
 /// LedgerSkeleton(lines: 2, avatar: true)
 /// ```
 class LedgerSkeleton extends StatefulWidget {
-  /// A placeholder of [lines] bars.
+  /// A place for [lines] lines.
   const LedgerSkeleton({
     this.lines = 3,
     this.avatar = false,
@@ -399,15 +385,15 @@ class LedgerSkeleton extends StatefulWidget {
     super.key,
   }) : assert(lines > 0);
 
-  /// How many bars.
+  /// How many lines there are.
   final int lines;
 
-  /// Whether a disc stands before them.
+  /// Whether there is a circle before them, as for an avatar.
   final bool avatar;
 
-  /// Its look, over `components.progress`.
+  /// Its style, over [LedgerComponentThemes.progress].
   ///
-  /// Doesn't use `foreground`, `edge`, `overlay`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `overlayColor`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

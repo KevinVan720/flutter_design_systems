@@ -10,21 +10,15 @@ import '../pressable/pressable.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The mark that fills when a thing is done: a ring of the rule that the
-/// green fills and a tick, pressed a few degrees off square like the seal,
-/// draws across. A task, a habit, a line ticked off a list. [onChanged]
-/// null makes it a MARK, not a control (as a null callback holds any
-/// Flutter control): a finished line's tick, undimmed, that lets taps
-/// through. Give a check that stands without text a
-/// [semanticLabel], spoken and never printed. It lays out at the minimum tap target round its
-/// ring (40 for a finger, 24 for a pointer), and a tap anywhere in that
-/// space reaches it.
+/// A round check mark for something that is done, such as a task.
+///
+/// Without [onChanged] it is only a mark. Beside no text, give it a [semanticLabel].
 ///
 /// ```dart
 /// LedgerCheck(value: done, semanticLabel: 'Pay rent', onChanged: (v) => setState(() => done = v))
 /// ```
 class LedgerCheck extends StatelessWidget {
-  /// A check at [value], changed by [onChanged].
+  /// A check mark, checked if [value].
   const LedgerCheck({
     required this.value,
     this.onChanged,
@@ -37,16 +31,13 @@ class LedgerCheck extends StatelessWidget {
     super.key,
   }) : assert(size > 0);
 
-  /// Whether it is done.
+  /// Whether it is checked.
   final bool value;
 
-  /// Where the disc stands in its tap target where the target is larger:
-  /// on the start keyline by default (a task's check heads its line), or centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
-  /// at the start of a column, [AlignmentDirectional.centerEnd] at its end),
-  /// the target growing away from it.
+  /// Where the mark is in the area that can be pressed, when that is larger.
   final AlignmentDirectional tapAlignment;
 
-  /// Called with the new state; null makes the check a mark.
+  /// Called with the new value; null makes it only a mark.
   final ValueChanged<bool>? onChanged;
 
   /// {@macro ledger.focusNode}
@@ -55,15 +46,16 @@ class LedgerCheck extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The ring's side: 26 in a row, 22 beside small text.
+  /// Its size.
   final double size;
 
-  /// What is being ticked off, spoken.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look, over `components.checkbox`.
+  /// Its style, over [LedgerComponentThemes.checkbox].
   ///
-  /// Uses only `fill`, `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -154,13 +146,13 @@ class _CheckPainter extends CustomPainter {
     required this.turn,
   });
 
-  /// 0 undone, 1 done; the fill and the tick travel between.
+  /// How far it is checked, from 0 to 1.
   final double done;
   final Color ring;
   final Color fill;
   final Color tick;
 
-  /// How far the tick is pressed off square, in radians.
+  /// The angle of the check mark.
   final double turn;
 
   @override

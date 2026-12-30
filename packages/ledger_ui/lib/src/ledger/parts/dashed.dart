@@ -2,12 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// A dashed outline 1 wide inside a rounded box, as Chrome draws CSS's
-/// `border: 1px dashed` in the captures: dashes of 3 about 2 apart round
-/// the corners, the gap fitted so the dashes go evenly round. A ghost
-/// tile's, a new goal's and a preview's edge. Plumbing of the components.
+/// Paints a dashed border in a box.
 class LedgerDashedOutline extends CustomPainter {
-  /// A dashed outline with corners of [radius], in [color].
+  /// A dashed border in [color].
   const LedgerDashedOutline({
     required this.radius,
     required this.color,
@@ -15,16 +12,17 @@ class LedgerDashedOutline extends CustomPainter {
     this.gap = 2,
   });
 
-  /// The box's corners.
+  /// The corners of the box.
   final BorderRadius radius;
 
-  /// The dashes' colour.
+  /// The colour of the dashes.
   final Color color;
 
-  /// Each dash's length.
+  /// The length of a dash.
   final double dash;
 
-  /// The gap between dashes, before it is fitted.
+  /// The gap between two dashes; it is changed a little so that they come out
+  /// even.
   final double gap;
 
   @override

@@ -8,21 +8,17 @@ import '../../chrome_metrics.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([LedgerSoundBars.recording]). Fine strokes
-/// on a base line, inked as far as they were heard and dotted after that, as
-/// the slider's rule is.
+/// Sound as bars, for a voice message or, with [LedgerSoundBars.recording],
+/// while one is recorded.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It doesn't play or record: give it the [levels] and where your player is,
+/// and put the play button beside it.
 ///
 /// ```dart
 /// LedgerSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
 /// ```
 class LedgerSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of a sound that is played.
   const LedgerSoundBars({
     super.key,
     required this.levels,
@@ -33,8 +29,7 @@ class LedgerSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars while a sound is recorded, [level] loud now.
   const LedgerSoundBars.recording(
     double this.level, {
     super.key,
@@ -45,29 +40,28 @@ class LedgerSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is from its start to its end, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// Where the player is.
   final Duration position;
 
-  /// The whole length.
+  /// How long the sound is.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with where to play from; null: one can't move in it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
-  /// This part's style, over [LedgerComponentThemes.soundBars]: `backgroundColor` what was
-  /// heard, `sideColor` the rest.
+  /// Its style, over [LedgerComponentThemes.soundBars]. `backgroundColor` is
+  /// what was played, `sideColor` the rest.
   ///
-  /// Reads only `backgroundColor` and `sideColor`.
+  /// Uses only `backgroundColor` and `sideColor`.
   final LedgerStyle? style;
 
   @override

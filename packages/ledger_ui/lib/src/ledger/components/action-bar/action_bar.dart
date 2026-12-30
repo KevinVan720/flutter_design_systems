@@ -14,22 +14,17 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A page's commit strip: what is about to happen on the leading side (a
-/// total in the engraved serif, over its line in the mono) and the page's one
-/// action on the trailing side, the green button. Stood as a
-/// `LedgerScreen(footer:)` it leaves the band's hairline and space to the
-/// screen; anywhere else it stands its own band on the paper (a hairline over
-/// it, the gutter at its sides, the device's inset under), and with
-/// [floating] it is a card of the raised paper that keeps a body's edges.
-/// Without a summary the action takes the whole width. At large text, or in a
-/// space narrower than [stackBelow], the summary stacks over the action rather
-/// than squeezing it. A busy action shows [busyLabel] and takes no press.
+/// The bar at the bottom of a page with its main button and, before it, what
+/// the button is about, such as a total.
+///
+/// Put it into [LedgerScreen.footer]; with [floating] it is a card for any
+/// other place.
 ///
 /// ```dart
 /// LedgerActionBar(summary: Text('\$1,240.00'), detail: Text('Due Nov 1'), label: Text('Pay now'), onTap: pay)
 /// ```
 class LedgerActionBar extends StatelessWidget {
-  /// A commit strip: what will happen, and the action that does it.
+  /// A bar with a button called [label], or with an [action] of your own.
   const LedgerActionBar({
     this.label,
     this.summary,
@@ -50,48 +45,46 @@ class LedgerActionBar extends StatelessWidget {
          'An action bar needs the words of its act (label) or a composed act (action).',
        );
 
-  /// The built-in action's text; null only where [action] composes the action.
+  /// The label of the button.
   final Widget? label;
 
-  /// The figure on the leading side (a total, a count), in the serif.
+  /// The amount or the number before the button.
   final Widget? summary;
 
-  /// The line under it, in the mono capitals.
+  /// The text below [summary]; it is shown in capitals.
   final Widget? detail;
 
-  /// A composed summary in place of [summary] and [detail].
+  /// What is in place of [summary] and [detail].
   final Widget? summaryContent;
 
-  /// A composed action in place of the built-in button.
+  /// A button of your own in place of the bar's.
   final Widget? action;
 
-  /// What the action does; null disables it.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onTap;
 
-  /// The built-in button's focus; null keeps one of its own. The caller
-  /// disposes the node it gives.
+  /// The focus node of the button; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether the button takes the focus when it first appears.
   final bool autofocus;
 
-  /// A glyph before the action's text.
+  /// The icon of the button.
   final Widget? icon;
 
-  /// Whether the action is working: it shows [busyLabel] and takes no press.
+  /// Whether the button is busy: it says [busyLabel] and can't be pressed.
   final bool busy;
 
-  /// The action's text while it is busy.
-  /// Null says `LedgerLocalizations.working` ("Working…" in English).
+  /// The label of the button while it is [busy]; null says "Working…".
   final Widget? busyLabel;
 
-  /// Whether it stands as a card of its own rather than a band.
+  /// Whether it is a card of its own.
   final bool floating;
 
-  /// The space under which the summary stacks over the action.
+  /// The width below which the summary is above the button.
   static const double stackBelow = 320;
 
-  /// Its look, over `components.actionBar`.
+  /// Its style, over [LedgerComponentThemes.actionBar].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;

@@ -16,8 +16,8 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether reminders are on.
 - `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `String? semanticLabel`: Names the setting in both states.
-- `FocusNode? focusNode`: The switch's focus; the switch makes its own when none is given, and never disposes one it was given.
-- `bool autofocus = false`: Whether the switch takes the focus when it first stands.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

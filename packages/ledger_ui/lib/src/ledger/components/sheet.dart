@@ -22,16 +22,13 @@ import '../parts/end_glyph.dart';
 import '../style.dart';
 import '../parts/styled.dart';
 
-/// A sheet's head: its [title] in the serif, the ringed
-/// [close] at its end hung 6 into the gutter, an dark rule under both; 14
-/// over the title on a phone (under the grip), 26 on the desktop's dialog.
-/// [leading] and [actions] stand before the title and before the close.
+/// The title of a sheet, with its close button.
 ///
 /// ```dart
 /// LedgerSheetHead(title: Text('Category'), close: LedgerIconButton.outlined(Icon(LucideIcons.x), semanticLabel: 'Close', size: LedgerIconButtonSize.small, onPressed: () {}))
 /// ```
 class LedgerSheetHead extends StatelessWidget {
-  /// A sheet's head titled [title].
+  /// A title bar with [title].
   const LedgerSheetHead({
     required this.title,
     this.close,
@@ -41,21 +38,21 @@ class LedgerSheetHead extends StatelessWidget {
     super.key,
   });
 
-  /// The sheet's title, in the serif.
+  /// The title.
   final Widget title;
 
-  /// A mark before the title.
+  /// What is before the title.
   final Widget? leading;
 
-  /// The ringed close at the head's end.
+  /// The close button at the end.
   final Widget? close;
 
-  /// Actions before the close.
+  /// Buttons before the close button.
   final List<Widget> actions;
 
-  /// Its look, over `components.sheet`.
+  /// Its style, over [LedgerComponentThemes.sheet].
   ///
-  /// Doesn't use `overlay`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -116,22 +113,16 @@ class LedgerSheetHead extends StatelessWidget {
   }
 }
 
-/// A modal sheet's card, drawn in place: on a phone it rises off the bottom
-/// edge, its top corners at 6 (`--r-sheet`), the grip over its head; at
-/// desktop width it stands centred, 480 wide, every corner at 6 and no
-/// grip. Its surface is the raised paper with the sheet's shadow. The head
-/// ([LedgerSheetHead]: the [title] and the ringed close over the dark rule),
-/// then the body's [children] 8 under it, then the [foot] 20 under that:
-/// one button takes the whole width, two share it 12 apart. The card
-/// scrolls once its parts outgrow 90% of the screen (84% at desktop
-/// width). For a sheet composed in place; [LedgerSheet.show] presents this
-/// same widget, so the two never drift apart.
+/// A sheet drawn in place: a bottom sheet on a phone, a dialog from 1024 wide.
+///
+/// [LedgerSheet.show] shows one over the page. It scrolls when its content
+/// doesn't fit.
 ///
 /// ```dart
 /// LedgerSheetShell(title: Text('Add money'), foot: [LedgerButton.filled(Text('Confirm'), onPressed: add)], children: [amount, from])
 /// ```
 class LedgerSheetShell extends StatelessWidget {
-  /// A sheet's card titled [title], holding [children].
+  /// A sheet with [title] and [children].
   const LedgerSheetShell({
     required this.title,
     required this.children,
@@ -144,34 +135,33 @@ class LedgerSheetShell extends StatelessWidget {
     super.key,
   });
 
-  /// The head's title.
+  /// The title.
   final Widget title;
 
-  /// The body's parts, in order.
+  /// The content.
   final List<Widget> children;
 
-  /// The actions at the card's foot: one takes the whole width, two share it.
+  /// The buttons at the bottom: one is as wide as the sheet, two share its
+  /// width.
   final List<Widget> foot;
 
-  /// Whether the head carries the close (a dialog that closes by its own
-  /// Cancel leaves it out).
+  /// Whether there is a close button.
   final bool showClose;
 
-  /// What the close does; null dismisses the sheet's route.
+  /// Called by the close button; null closes the sheet.
   final VoidCallback? onClose;
 
-  /// A key for the close button, where a tap lands.
+  /// The key of the close button.
   final Key? closeKey;
 
-  /// Apply the bottom safe-area inset inside the card (a phone's sheet).
+  /// Whether to keep clear of a phone's home indicator.
   final bool useSafeArea;
 
-  /// Whether [context] stands on a sheet's card.
+  /// Whether [context] is inside a sheet.
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_OnCard>() != null;
 
-  /// The space inside a card: 10 above, 20 at the sides and 28 under on a
-  /// phone; 24 above, 28 at the sides and under at desktop width.
+  /// The padding of a sheet.
   static EdgeInsets padding(BuildContext context) =>
       LedgerLayout.isWide(context)
       ? const EdgeInsets.fromLTRB(
@@ -187,13 +177,7 @@ class LedgerSheetShell extends StatelessWidget {
           LedgerChromeMetrics.sheetFoot,
         );
 
-  /// The foot's actions laid out as Ledger's: each takes an even share of
-  /// the card's width, 12 apart (the card is their measure, so a desktop
-  /// dialog's two actions share its 440 as a phone's share its width, and a
-  /// phone's one action spans its sheet). From 600 wide each action keeps to 320
-  /// at most (a control's measure there), the row on the card's trailing
-  /// end with the confirm last: a dialog's lone action, and a wide card's actions
-  /// (a tablet's bottom sheet), stand at its end, not across it.
+  /// A row of buttons, laid out as at the bottom of a sheet.
   static Widget footOf(List<Widget> acts) => LedgerCardActsScope(
     child: Builder(
       builder: (context) {
@@ -220,7 +204,7 @@ class LedgerSheetShell extends StatelessWidget {
     ),
   );
 
-  /// Its look, over `components.sheet`.
+  /// Its style, over [LedgerComponentThemes.sheet].
   ///
   /// Doesn't use `textStyle` and `iconSize`.
   final LedgerStyle? style;
@@ -289,19 +273,15 @@ class LedgerSheetShell extends StatelessWidget {
   }
 }
 
-/// The card a sheet stands on, as Ledger draws it: the raised paper
-/// (on a phone open at its foot, at desktop width a whole dialog with its
-/// own deeper shadow), its content clipped to its corners and marked as on
-/// a card ([LedgerSheetShell.around]). Plumbing of the sheets; a page never
-/// places one.
+/// The background of a sheet, without a title or padding.
 class LedgerSheetCard extends StatelessWidget {
-  /// The card a sheet's [child] stands on.
+  /// The background of a sheet around [child].
   const LedgerSheetCard({required this.child, this.style, super.key});
 
-  /// The sheet's content.
+  /// What is on it.
   final Widget child;
 
-  /// Its look, over `components.sheet`.
+  /// Its style, over [LedgerComponentThemes.sheet].
   ///
   /// Doesn't use `padding`, `textStyle` and `iconSize`.
   final LedgerStyle? style;
@@ -352,7 +332,7 @@ class LedgerSheetCard extends StatelessWidget {
   }
 }
 
-/// Marks a sheet's card ([LedgerSheetShell.around]).
+/// Marks what is inside a sheet, for [LedgerSheetShell.around].
 class _OnCard extends InheritedWidget {
   const _OnCard({required super.child});
 
@@ -360,28 +340,15 @@ class _OnCard extends InheritedWidget {
   bool updateShouldNotify(_OnCard oldWidget) => false;
 }
 
-/// Present a sheet: [show] raises a transient one from a control (a
-/// category, an amount, a confirm) over the whole app; [pageRoute] is the
-/// route a declared sheet PAGE rides, created on the root navigator by the
-/// route code ([LedgerSheetPage]): that page is a plain `LedgerScreen`,
-/// whose bar becomes the sheet's head with its close.
-///
-/// On a phone both rise off the bottom edge over the scrim, on ui_core's
-/// [RawBottomSheetRoute]: a drag moves the sheet with the finger and a
-/// drag down or a fling lets it go. At desktop width both stand centred as
-/// a dialog, on ui_core's [RawModalDialogRoute], fading in. Both move on
-/// ui_core's springs (a short fade under Reduce Motion), keep the focus in
-/// them and give it back as they close; a tap on the scrim, Escape, the
-/// system back or the close dismisses them.
+/// Shows a sheet over the page: a bottom sheet on a phone, a dialog from 1024
+/// wide.
 ///
 /// ```dart
 /// final picked = await LedgerSheet.show<String>(context, title: 'Category', builder: (context) => [options]);
 /// ```
 abstract final class LedgerSheet {
-  /// Ledger's timed rise and fall above [context] (none at all where the
-  /// platform asks for reduced motion), for an app's own transition that
-  /// should keep time with Ledger's. Ledger's sheets and dialogs move on
-  /// ui_core's springs since 0.3.0 (their routes' `stiffness`).
+  /// The times and curves of the theme for an animation of your own. Ledger's
+  /// own sheets don't use them.
   static AnimationStyle motionOf(BuildContext context) {
     if (LedgerMotion.isReduced(context)) return AnimationStyle.noAnimation;
     final motion = LedgerTheme.of(context).motion;
@@ -393,8 +360,7 @@ abstract final class LedgerSheet {
     );
   }
 
-  /// The tallest a sheet stands on the screen [context] reads: 90% of it on a
-  /// phone, 84% at desktop width.
+  /// The greatest height of a sheet.
   static double maxHeight(BuildContext context) {
     final screen = MediaQuery.heightOf(context);
     return screen *
@@ -403,18 +369,16 @@ abstract final class LedgerSheet {
             : LedgerChromeMetrics.sheetMaxShare);
   }
 
-  /// The dialog's width at desktop width: 480 for a task, 440 for a
-  /// [confirm].
+  /// The width of a dialog, narrower for one that only asks something.
   static double dialogWidth({bool confirm = false}) => confirm
       ? LedgerChromeMetrics.dialogNarrow
       : LedgerChromeMetrics.dialogWidth;
 
-  /// Raises a transient sheet over the whole app (the app's root navigator,
-  /// [LedgerHost.navigatorOf]): an [LedgerSheetShell] headed by [title],
-  /// holding [builder]'s parts and [foot]'s actions. [confirm] marks a question
-  /// its foot's actions answer (Freeze your card?), which at desktop width
-  /// stands narrower than a task's. Completes with the value the sheet pops
-  /// with: null when it is dismissed (the close, a drag down, the scrim).
+  /// Shows a sheet with [title], the content of [builder] and the buttons of
+  /// [foot].
+  ///
+  /// [confirm] is for a question: its dialog is narrower. The result is what
+  /// the sheet is popped with, or null when it is dismissed.
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
@@ -477,11 +441,10 @@ abstract final class LedgerSheet {
     );
   }
 
-  /// The modal route a declared sheet page rides: the page stands on the
-  /// sheet's card at the tallest a sheet stands, or with [drawer] as tall
-  /// as its content (a short task that leaves the page it came from in
-  /// view). At desktop width it is the centred dialog, narrower for a
-  /// [confirm].
+  /// The route of a [LedgerSheetPage].
+  ///
+  /// [drawer] makes the sheet only as high as its content, [confirm] the dialog
+  /// narrower.
   static Route<T> pageRoute<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -535,10 +498,7 @@ abstract final class LedgerSheet {
   }
 }
 
-/// A phone's sheet on ui_core's route: at most [most] tall and, on a tablet,
-/// the sheet's measure, centred; with [full], [most] tall less what the
-/// on-screen keyboard takes (the route stands the sheet on the keyboard and
-/// gives it the space above, so the card's top stays where it was).
+/// The greatest size of a phone's sheet.
 class _SheetMeasure extends StatelessWidget {
   const _SheetMeasure({
     required this.most,
@@ -578,8 +538,7 @@ class _SheetMeasure extends StatelessWidget {
   );
 }
 
-/// The card a sheet page stands on: the sheet's surface, and the page told it
-/// has no status bar above it.
+/// The sheet around a page.
 class _PageSheetCard extends StatelessWidget {
   const _PageSheetCard({required this.child});
 

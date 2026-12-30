@@ -1,5 +1,4 @@
-/// A list fetched again by a pull from its top, in Ledger's hand, on ui_core's
-/// pull to refresh.
+/// Pulling a list down to load it again.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,19 +11,13 @@ import '../progress/progress.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A list fetched again by a pull from its top (the register's bank feed):
-/// as it is pulled, a rule of the text colour draws out from the middle in the space
-/// opened above the list, reaching the width when a letting go would fetch,
-/// and the text under it change from Pull to fetch to Let go to fetch;
-/// while [onRefresh] runs the ring turns there with Fetching, then the list
-/// settles back. A screen reader offers the fetch as an action and hears
-/// when it starts and ends. [child] is the scroll view.
+/// Loads a list again when it is pulled down from its top.
 ///
 /// ```dart
 /// LedgerPullToRefresh(onRefresh: () async => fetch(), child: ListView(children: rows))
 /// ```
 class LedgerPullToRefresh extends StatelessWidget {
-  /// [child] fetched again by [onRefresh] on a pull.
+  /// Lets [child] be pulled down.
   const LedgerPullToRefresh({
     required this.onRefresh,
     required this.child,
@@ -32,7 +25,7 @@ class LedgerPullToRefresh extends StatelessWidget {
     super.key,
   });
 
-  /// Fetches; the indicator stays until it completes.
+  /// Loads the list; the indicator is shown until it is done.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
@@ -108,10 +101,9 @@ class LedgerPullToRefresh extends StatelessWidget {
   static const double _rest = 56;
   static const double _rule = 64;
 
-  /// Its look, over `components.progress`: the pull's rule (its text colour and
-  /// size), its text, and the ring it hands it to while it fetches.
+  /// Its style, over [LedgerComponentThemes.progress].
   ///
-  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override

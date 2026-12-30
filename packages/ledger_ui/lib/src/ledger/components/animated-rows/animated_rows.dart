@@ -6,22 +6,15 @@ import '../../parts/written.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. A line
-/// opens in the book and the entry is written in; one that goes fades, its
-/// line closes up, and the others move over.
-/// Changed half way, each row goes on from where it is. Under Reduce Motion
-/// every row stands in its place at once.
+/// A column that animates rows as they are added, removed and moved in [items].
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus,
-/// the next row takes it. Every row is built, so it is for some hundred rows;
-/// a longer list is a `ListView`'s.
+/// Every row is built at once: for more than a few hundred, use a `ListView`.
 ///
 /// ```dart
 /// LedgerAnimatedRows<String>(items: tasks, itemBuilder: (context, task) => Text(task), spacing: 12)
 /// ```
 class LedgerAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A column of [items].
   const LedgerAnimatedRows({
     super.key,
     required this.items,
@@ -31,22 +24,21 @@ class LedgerAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items, from the top.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself.
+  /// What tells one item from the others; null takes the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [LedgerComponentThemes.animatedRows].
+  /// Its style, over [LedgerComponentThemes.animatedRows].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final LedgerStyle? style;
 
   @override

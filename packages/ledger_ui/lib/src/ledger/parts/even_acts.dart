@@ -3,15 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The actions at a card's foot: each takes an even share of the row, [gap]
-/// apart, the first at the reading start. When one action's text would not
-/// fit its share (a card narrower than a phone's sheet, the text at twice
-/// their size), they stand one above another across the whole width
-/// instead, the last (the confirm) on top, or the first when [lastOnTop] is
-/// false (a row that leads with its main action): an action is never cut short to
-/// an ellipsis. Plumbing of the parts.
+/// Buttons that share the width of a row, or are below each other where a label
+/// doesn't fit.
 class LedgerEvenActs extends MultiChildRenderObjectWidget {
-  /// Lays [children] evenly in a row, or stacked when one doesn't fit.
+  /// Buttons in a row or below each other.
   const LedgerEvenActs({
     required this.gap,
     required super.children,
@@ -19,11 +14,11 @@ class LedgerEvenActs extends MultiChildRenderObjectWidget {
     super.key,
   });
 
-  /// The space between two actions, across or down.
+  /// The space between two of them.
   final double gap;
 
-  /// Whether, stacked, the last action stands on top (a confirm after its
-  /// cancel) rather than the first.
+  /// Whether the last one is at the top when they are below each other, instead
+  /// of the first.
   final bool lastOnTop;
 
   @override
@@ -80,8 +75,7 @@ class _RenderEvenActs extends RenderBox
   double _share(double width, int count) =>
       (width - _gap * (count - 1)) / count;
 
-  /// Whether every action's text fits its even share of [width] (half a point
-  /// of slack for rounding).
+  /// Whether all labels fit.
   bool _fits(double width) {
     final acts = _acts;
     if (acts.length < 2) return true;

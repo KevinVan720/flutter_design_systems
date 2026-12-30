@@ -4,17 +4,9 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'face.dart';
 
-/// What a surface shows under a mouse pointer: it goes two thirds of a
-/// press's impression ([LedgerImpression.pressed]) toward the text colour,
-/// about Material's 8% hover layer ([depth]). [LedgerPressable] and
-/// [LedgerStateSurface] lay that on a surface as a lighter impression, its
-/// marks and its paper together; a part that answers in a ground of its own
-/// takes [depth] in that ground. This widget washes the bare paper of a
-/// surface's box (its corners [borderRadius]) alone, under its marks, for a
-/// surface that fades under a press instead of taking the impression. The
-/// wash eases in and out in Ledger's one motion.
+/// The background of a control while a mouse is over it.
 class LedgerPointerWash extends StatelessWidget {
-  /// The pointer's wash under [child] in [states].
+  /// The background of [child] in [states].
   const LedgerPointerWash({
     required this.states,
     required this.borderRadius,
@@ -22,23 +14,23 @@ class LedgerPointerWash extends StatelessWidget {
     super.key,
   });
 
-  /// How deep the paper goes toward the text colour under a pointer.
+  /// How far the background goes to the text colour.
   static const double depth = LedgerImpression.pressed * 2 / 3;
 
-  /// Whether [states] are a pointer's: over the surface, which is live and
-  /// not held.
+  /// Whether a mouse is over a control in [states] that isn't pressed or
+  /// disabled.
   static bool shows(Set<WidgetState> states) =>
       states.contains(WidgetState.hovered) &&
       !states.contains(WidgetState.pressed) &&
       !states.contains(WidgetState.disabled);
 
-  /// The surface's states.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// The corners of the surface's paper.
+  /// The corners of the background.
   final BorderRadiusGeometry borderRadius;
 
-  /// The surface.
+  /// The control.
   final Widget child;
 
   @override
@@ -68,15 +60,13 @@ class LedgerPointerWash extends StatelessWidget {
   }
 }
 
-/// The pressable under it answers the pointer in a ground of its own (a
-/// button's fill lifts toward its words, a ringed one's paper is washed), so
-/// its dress lays no impression for the pointer over that, and a press goes
-/// no deeper for the pointer being there.
+/// Tells a [LedgerPressable] that what it holds shows a mouse over it by
+/// itself.
 class LedgerOwnPointerAnswer extends InheritedWidget {
-  /// [child], which answers the pointer itself.
+  /// Marks [child] as showing it by itself.
   const LedgerOwnPointerAnswer({required super.child, super.key});
 
-  /// Whether the pressable at [context] answers the pointer itself.
+  /// Whether [context] is in one.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerOwnPointerAnswer>() !=
       null;
