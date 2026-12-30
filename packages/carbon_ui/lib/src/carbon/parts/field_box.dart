@@ -202,6 +202,7 @@ class CarbonPickerBox extends StatelessWidget {
     this.isError = false,
     this.open = false,
     this.hintIsLabel = false,
+    this.lines = 1,
     this.semanticLabel,
     this.focusNode,
     this.corners,
@@ -222,6 +223,9 @@ class CarbonPickerBox extends StatelessWidget {
 
   /// What a screen reader reads in place of [text].
   final String? spoken;
+
+  /// The most lines [text] can take.
+  final int lines;
 
   /// Shown while it is empty.
   final String? hint;
@@ -301,8 +305,13 @@ class CarbonPickerBox extends StatelessWidget {
             isError: wrong,
             corners: corners,
             // Carbon's select: 16 at the start, the chevron 16 from the end.
-            padding: const EdgeInsetsDirectional.symmetric(
+            padding: EdgeInsetsDirectional.symmetric(
               horizontal: CarbonSpacing.spacing05,
+              // Several lines keep clear of its edges.
+              vertical: text == null || lines == 1
+                  ? 0
+                  : MediaQuery.textScalerOf(context)
+                        .scale(CarbonSpacing.spacing02),
             ),
             child: Row(
               children: [
@@ -326,7 +335,7 @@ class CarbonPickerBox extends StatelessWidget {
                             )
                           : Text(
                               text ?? hint ?? '',
-                              maxLines: 1,
+                              maxLines: text == null ? 1 : lines,
                               overflow: TextOverflow.ellipsis,
                               style: words.copyWith(
                                 color: !enabled

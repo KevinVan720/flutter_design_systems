@@ -20,6 +20,8 @@
   `CarbonTagInput` in a line of 40.
 - The gap round a picked point in a line or area chart, and between the slices of a pie chart, shows the card or the
   colour the chart stands on, where it had the page's colour.
+- At a large text size a `CarbonDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.9.1
 
