@@ -348,7 +348,7 @@ class _StripState extends State<_Strip> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return ShaderMask(
       blendMode: BlendMode.dstIn,
-      shaderCallback: (box) => RampGradient(
+      shaderCallback: (box) => GlassLinearGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: const [Color(0x00000000), Color(0xFF000000)],

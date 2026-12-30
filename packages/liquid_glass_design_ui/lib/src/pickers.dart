@@ -770,7 +770,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             shape: shape,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                shape: SquircleBorder(
+                shape: GlassRoundedSuperellipseBorder(
                   borderRadius: BorderRadius.circular(high < 40 ? 6 : 12),
                 ),
                 color: states.contains(WidgetState.pressed)
@@ -1109,7 +1109,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                         decoration: ShapeDecoration(
                           color: face,
                           shape: square
-                              ? const SquircleBorder(
+                              ? const GlassRoundedSuperellipseBorder(
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(13),
                                   ),
@@ -1419,22 +1419,23 @@ class _Wheels extends StatelessWidget {
   static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
   // The rows fade between [fade] points from the middle: whole to there, gone at its end.
-  static RampGradient _fading((double, double) fade) => RampGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: const [
-      Color(0x00FFFFFF),
-      Color(0xFFFFFFFF),
-      Color(0xFFFFFFFF),
-      Color(0x00FFFFFF),
-    ],
-    stops: [
-      (_height / 2 - fade.$2) / _height,
-      (_height / 2 - fade.$1) / _height,
-      (_height / 2 + fade.$1) / _height,
-      (_height / 2 + fade.$2) / _height,
-    ],
-  );
+  static GlassLinearGradient _fading((double, double) fade) =>
+      GlassLinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [
+          Color(0x00FFFFFF),
+          Color(0xFFFFFFFF),
+          Color(0xFFFFFFFF),
+          Color(0x00FFFFFF),
+        ],
+        stops: [
+          (_height / 2 - fade.$2) / _height,
+          (_height / 2 - fade.$1) / _height,
+          (_height / 2 + fade.$1) / _height,
+          (_height / 2 + fade.$2) / _height,
+        ],
+      );
 
   static final _widest = _kept();
 
@@ -2577,7 +2578,7 @@ class _WellPainter extends CustomPainter {
   final BorderSide edge;
   final bool wide;
 
-  static final _ring = SweepGradient(
+  static final _ring = GlassSweepGradient(
     colors: [..._hues, _hues.first],
     stops: [for (var i = 0; i <= _hues.length; i++) i / _hues.length],
   );
@@ -3041,7 +3042,7 @@ class _ColourGridState extends State<_ColourGrid> {
         outline: (size, {required round}) => _round(size, i),
         child: child,
       ),
-      child: SquircleClip(
+      child: GlassClipRSuperellipse(
         borderRadius: const BorderRadius.all(Radius.circular(10)),
         child: Stack(
           children: [
@@ -3140,7 +3141,7 @@ class _SpectrumPainter extends CustomPainter {
       ..drawRect(
         r,
         Paint()
-          ..shader = RampGradient(
+          ..shader = GlassLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [for (final s in _hueStops) s.$2],
@@ -3150,7 +3151,7 @@ class _SpectrumPainter extends CustomPainter {
       ..drawRect(
         r,
         Paint()
-          ..shader = RampGradient(
+          ..shader = GlassLinearGradient(
             colors: [
               for (final s in _whiteStops) Color.fromRGBO(255, 255, 255, s.$2),
               for (final s in _blackStops) Color.fromRGBO(0, 0, 0, s.$2),
@@ -3624,7 +3625,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           knob: value,
                           track: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: RampGradient(
+                              gradient: GlassLinearGradient(
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: [
@@ -3665,7 +3666,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                       clipBehavior: Clip.none,
                       children: [
                         const Positioned.fill(
-                          child: SquircleClip(
+                          child: GlassClipRSuperellipse(
                             borderRadius: BorderRadius.all(Radius.circular(10)),
                             child: RepaintBoundary(
                               child: CustomPaint(painter: _SpectrumPainter()),
@@ -3857,7 +3858,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                   ),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      gradient: RampGradient(
+                                      gradient: GlassLinearGradient(
                                         begin: AlignmentDirectional.centerStart,
                                         end: AlignmentDirectional.centerEnd,
                                         colors: [

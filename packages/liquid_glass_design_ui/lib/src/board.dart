@@ -224,7 +224,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
               slotBuilder: (context) => DecoratedBox(
                 decoration: ShapeDecoration(
                   color: card.withValues(alpha: .45 * card.a),
-                  shape: SquircleBorder(
+                  shape: GlassRoundedSuperellipseBorder(
                     borderRadius: BorderRadius.circular(size.round),
                   ),
                 ),
@@ -313,7 +313,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = SquircleBorder(
+    final shape = GlassRoundedSuperellipseBorder(
       borderRadius: BorderRadius.circular(size.round),
     );
     return AnimatedBuilder(

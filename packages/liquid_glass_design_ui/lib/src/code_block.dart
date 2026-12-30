@@ -169,7 +169,7 @@ class GlassCodeBlock extends StatelessWidget {
           builder: (context, details, child) => Ring(
             shown: details.isFocused,
             shape: GlassShape.rounded(round),
-            child: SquircleClip(
+            child: GlassClipRSuperellipse(
               borderRadius: BorderRadius.circular(round),
               child: ColoredBox(
                 color: _ground.at(dark, strong),

@@ -1816,7 +1816,9 @@ class _Cell extends StatelessWidget {
       onPressed: onPressed,
       builder: (context, states, child) => DecoratedBox(
         decoration: ShapeDecoration(
-          shape: SquircleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: GlassRoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           color: ink.withValues(
             alpha: states.contains(WidgetState.pressed)
                 ? .08

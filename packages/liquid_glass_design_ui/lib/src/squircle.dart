@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// box takes a step back where two of its curves meet, far too small to see. So Skia paints it on the processor and sends the picture over: for
 /// each card, in every frame, and once more for each glass that sees it. On an iPhone that takes one or two milliseconds a card.
 ///
-/// The outline here is the same to a twentieth of a point and turns one way all along. On other platforms Flutter's own is used, as Impeller
+/// The outline here is the same to a tenth of a point and turns one way all along. On other platforms Flutter's own is used, as Impeller
 /// has a way of its own to fill it.
 abstract final class Squircle {
   /// Whether the outline is made here. A test may say so.
@@ -116,10 +116,25 @@ abstract final class Squircle {
   ).scaleRadii();
 
   /// Draws [box] on [canvas].
+  ///
+  /// In a browser its shadow is that of a box with round corners. For the blur of one Skia has a shader, or keeps the picture of it; that of
+  /// another outline takes it passes each time the box is painted anew. In a blur no one tells the corners apart.
   static void draw(ui.Canvas canvas, ui.RSuperellipse box, ui.Paint paint) =>
-      own
+      !own
+      ? canvas.drawRSuperellipse(box, paint)
+      : paint.maskFilter == null
       ? canvas.drawPath(outline(box), paint)
-      : canvas.drawRSuperellipse(box, paint);
+      : canvas.drawRRect(rounded(box), paint);
+
+  /// [given], drawn as one of these if it is Flutter's own [RoundedSuperellipseBorder]: for a shape that an app gives.
+  static ShapeBorder border(ShapeBorder given) =>
+      given is RoundedSuperellipseBorder &&
+          given.runtimeType == RoundedSuperellipseBorder
+      ? GlassRoundedSuperellipseBorder(
+          side: given.side,
+          borderRadius: given.borderRadius,
+        )
+      : given;
 
   // A corner under this is one curve, in points: nothing anyone sees tells it from the others.
   static const _small = .5;
@@ -358,46 +373,63 @@ abstract final class Squircle {
   }
 }
 
-/// A [RoundedSuperellipseBorder] that is drawn as a [Squircle].
-class SquircleBorder extends RoundedSuperellipseBorder {
+/// A [RoundedSuperellipseBorder] that costs an iPhone's browser little.
+///
+/// It takes the same and looks the same. A browser paints Flutter's own on the processor, in every frame and once more for each glass that sees it.
+/// The graphics chip fills and draws this one, and its shadows. In an app for a phone or a desktop it is Flutter's own. It turns into another one
+/// and into a [CircleBorder] as Flutter's does, and is as cheap on the way.
+///
+/// ```dart
+/// DecoratedBox(
+///   decoration: const ShapeDecoration(
+///     color: Color(0xFFFFFFFF),
+///     shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(26))),
+///   ),
+///   child: child,
+/// )
+/// ```
+///
+/// Cut what lies in the box, a picture too, with a [GlassClipRSuperellipse] of the same [borderRadius]. A browser goes back to the processor for
+/// whatever is cut along the path of a border, this one's too: by a [ClipPath], by the `clipBehavior` of a [Container], and the
+/// [ShapeDecoration.image].
+class GlassRoundedSuperellipseBorder extends RoundedSuperellipseBorder {
   /// Creates the border.
-  const SquircleBorder({super.side, super.borderRadius});
+  const GlassRoundedSuperellipseBorder({super.side, super.borderRadius});
 
   RSuperellipse _box(Rect rect, TextDirection? way) =>
       borderRadius.resolve(way).toRSuperellipse(rect);
 
   @override
-  SquircleBorder scale(double t) =>
-      SquircleBorder(side: side.scale(t), borderRadius: borderRadius * t);
+  GlassRoundedSuperellipseBorder scale(double t) =>
+      GlassRoundedSuperellipseBorder(
+        side: side.scale(t),
+        borderRadius: borderRadius * t,
+      );
 
   @override
-  SquircleBorder copyWith({
+  GlassRoundedSuperellipseBorder copyWith({
     BorderSide? side,
     BorderRadiusGeometry? borderRadius,
-  }) => SquircleBorder(
+  }) => GlassRoundedSuperellipseBorder(
     side: side ?? this.side,
     borderRadius: borderRadius ?? this.borderRadius,
   );
 
-  /// [border], drawn as a [Squircle] if it is Flutter's own [RoundedSuperellipseBorder]: for a shape that an app gives.
-  static ShapeBorder of(ShapeBorder border) =>
-      border is RoundedSuperellipseBorder &&
-          border.runtimeType == RoundedSuperellipseBorder
-      ? SquircleBorder(side: border.side, borderRadius: border.borderRadius)
-      : border;
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is CircleBorder
+      ? _ToCircle.between(this, a, 1 - t)
+      : switch (super.lerpFrom(a, t)) {
+          final between? => Squircle.border(between),
+          null => null,
+        };
 
   @override
-  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
-      switch (super.lerpFrom(a, t)) {
-        final between? => of(between),
-        null => null,
-      };
-
-  @override
-  ShapeBorder? lerpTo(ShapeBorder? b, double t) => switch (super.lerpTo(b, t)) {
-    final between? => of(between),
-    null => null,
-  };
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) => b is CircleBorder
+      ? _ToCircle.between(this, b, t)
+      : switch (super.lerpTo(b, t)) {
+          final between? => Squircle.border(between),
+          null => null,
+        };
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
@@ -437,18 +469,176 @@ class SquircleBorder extends RoundedSuperellipseBorder {
   }
 }
 
-/// Cuts its [child] to a [Squircle].
-class SquircleClip extends StatelessWidget {
-  /// Cuts to corners of [borderRadius].
-  const SquircleClip({
+/// A [GlassRoundedSuperellipseBorder] that is part of the way to a [CircleBorder]: its box draws in to the circle's, or to the oval's, and its
+/// corners grow until they meet, as Flutter's do.
+class _ToCircle extends OutlinedBorder {
+  const _ToCircle({
+    super.side,
+    required this.borderRadius,
+    required this.share,
+    required this.eccentricity,
+  });
+
+  /// [t] of the way from [from] to [circle].
+  _ToCircle.between(
+    RoundedSuperellipseBorder from,
+    CircleBorder circle,
+    double t,
+  ) : this(
+        side: BorderSide.lerp(from.side, circle.side, t),
+        borderRadius: from.borderRadius,
+        share: t,
+        eccentricity: circle.eccentricity,
+      );
+
+  final BorderRadiusGeometry borderRadius;
+
+  /// How far it is on the way, and how much of an oval the circle is.
+  final double share, eccentricity;
+
+  Rect _box(Rect rect) {
+    final d =
+        share * (1 - eccentricity) * (rect.longestSide - rect.shortestSide) / 2;
+    return rect.width > rect.height
+        ? Rect.fromLTRB(rect.left + d, rect.top, rect.right - d, rect.bottom)
+        : Rect.fromLTRB(rect.left, rect.top + d, rect.right, rect.bottom - d);
+  }
+
+  // The same in that box, with the corners it has by now.
+  GlassRoundedSuperellipseBorder _now(Rect rect, TextDirection? way) {
+    final short = rect.shortestSide / 2,
+        long = eccentricity == 0
+            ? short
+            : (1 + eccentricity) / 2 * rect.longestSide / 2;
+    return GlassRoundedSuperellipseBorder(
+      side: side,
+      borderRadius: BorderRadius.lerp(
+        borderRadius.resolve(way),
+        BorderRadius.all(
+          rect.width < rect.height
+              ? Radius.elliptical(short, long)
+              : Radius.elliptical(long, short),
+        ),
+        share,
+      )!,
+    );
+  }
+
+  @override
+  _ToCircle copyWith({BorderSide? side}) => _ToCircle(
+    side: side ?? this.side,
+    borderRadius: borderRadius,
+    share: share,
+    eccentricity: eccentricity,
+  );
+
+  @override
+  _ToCircle scale(double t) => _ToCircle(
+    side: side.scale(t),
+    borderRadius: borderRadius * t,
+    share: share,
+    eccentricity: eccentricity,
+  );
+
+  // Turned back or on before it has arrived.
+  ShapeBorder? _with(ShapeBorder? other, double t) => switch (other) {
+    CircleBorder() => _ToCircle(
+      side: BorderSide.lerp(side, other.side, t),
+      borderRadius: borderRadius,
+      share: share + (1 - share) * t,
+      eccentricity: other.eccentricity,
+    ),
+    RoundedSuperellipseBorder() || _ToCircle() => _ToCircle(
+      side: BorderSide.lerp(side, (other as OutlinedBorder).side, t),
+      borderRadius: BorderRadiusGeometry.lerp(
+        borderRadius,
+        other is _ToCircle
+            ? other.borderRadius
+            : (other as RoundedSuperellipseBorder).borderRadius,
+        t,
+      )!,
+      share: share + ((other is _ToCircle ? other.share : 0) - share) * t,
+      eccentricity: eccentricity,
+    ),
+    _ => null,
+  };
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
+      _with(a, 1 - t) ?? super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      _with(b, t) ?? super.lerpTo(b, t);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _now(rect, textDirection).getInnerPath(_box(rect));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      _now(rect, textDirection).getOuterPath(_box(rect));
+
+  @override
+  bool get preferPaintInterior => true;
+
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) => _now(rect, textDirection).paintInterior(canvas, _box(rect), paint);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) =>
+      _now(rect, textDirection).paint(canvas, _box(rect));
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ToCircle &&
+      other.side == side &&
+      other.borderRadius == borderRadius &&
+      other.share == share &&
+      other.eccentricity == eccentricity;
+
+  @override
+  int get hashCode => Object.hash(side, borderRadius, share, eccentricity);
+
+  @override
+  String toString() =>
+      'GlassRoundedSuperellipseBorder($side, $borderRadius, ${(share * 100).toStringAsFixed(1)}% of the way to a CircleBorder)';
+}
+
+/// A [ClipRSuperellipse] that costs an iPhone's browser little.
+///
+/// A browser paints whatever is cut along Flutter's own on the processor, in every frame. Here it cuts to plain round corners of the same radius,
+/// which the graphics chip does by itself. What is cut comes past the corner by a sixtieth of the radius at most, less than half a point on a
+/// card. In an app for a phone or a desktop it is Flutter's own.
+///
+/// ```dart
+/// GlassClipRSuperellipse(
+///   borderRadius: const BorderRadius.all(Radius.circular(26)),
+///   child: Image.asset('assets/ridge.jpg'),
+/// )
+/// ```
+///
+/// A [GlassConcentricClip] finds the radius by itself, from the card or the sheet it lies in.
+class GlassClipRSuperellipse extends StatelessWidget {
+  /// Cuts to corners of [borderRadius], or to what [clipper] says.
+  const GlassClipRSuperellipse({
     super.key,
     this.borderRadius = BorderRadius.zero,
+    this.clipper,
     this.clipBehavior = Clip.antiAlias,
     this.child,
   });
 
-  /// The corners.
+  /// The corners. They don't count where there is a [clipper].
   final BorderRadiusGeometry borderRadius;
+
+  /// Says where to cut, in place of [borderRadius].
+  final CustomClipper<RSuperellipse>? clipper;
 
   /// How it cuts.
   final Clip clipBehavior;
@@ -460,14 +650,36 @@ class SquircleClip extends StatelessWidget {
   Widget build(BuildContext context) => Squircle.round
       ? RoundClip(
           borderRadius: borderRadius,
+          clipper: switch (clipper) {
+            final clipper? => _Rounded(clipper),
+            null => null,
+          },
           clipBehavior: clipBehavior,
           child: child,
         )
       : ClipRSuperellipse(
           borderRadius: borderRadius,
+          clipper: clipper,
           clipBehavior: clipBehavior,
           child: child,
         );
+}
+
+// What [of] says, with round corners.
+class _Rounded extends CustomClipper<RRect> {
+  _Rounded(this.of) : super(reclip: of);
+
+  final CustomClipper<RSuperellipse> of;
+
+  @override
+  RRect getClip(Size size) => Squircle.rounded(of.getClip(size));
+
+  @override
+  Rect getApproximateClipRect(Size size) => of.getApproximateClipRect(size);
+
+  @override
+  bool shouldReclip(_Rounded old) =>
+      old.of.runtimeType != of.runtimeType || of.shouldReclip(old.of);
 }
 
 /// A [ClipRRect] that a browser draws in the steps of [Squircle.parts].

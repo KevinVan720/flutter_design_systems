@@ -623,7 +623,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                           point: point,
                           items: _items,
                           preview: _preview,
-                          shape: SquircleBorder.of(widget.previewShape),
+                          shape: Squircle.border(widget.previewShape),
                           onPreviewTap: widget.onPreviewTap,
                           brightness: widget.brightness,
                           label: widget.semanticLabel,
@@ -713,7 +713,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                         child: CustomPaint(
                           painter: HoldShadow(
                             _grown,
-                            SquircleBorder.of(widget.previewShape),
+                            Squircle.border(widget.previewShape),
                             Directionality.of(context),
                           ),
                           child: held,
@@ -2043,7 +2043,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
               ),
             ),
           );
-          return SquircleClip(
+          return GlassClipRSuperellipse(
             borderRadius: BorderRadius.circular(high / 2),
             // On a desktop what marks a half keeps in from the edge, and the keyboard's ring lies round it.
             clipBehavior: desk ? Clip.none : Clip.antiAlias,

@@ -1612,7 +1612,7 @@ class _Platter extends StatelessWidget {
         ..add(base * shown);
     }
     m.addAll([0, 0, 0, 1, 0]);
-    return SquircleClip(
+    return GlassClipRSuperellipse(
       borderRadius: const BorderRadius.all(Radius.circular(13)),
       child: BackdropFilter(
         filter: ImageFilter.compose(
@@ -3793,7 +3793,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: fill,
-                      shape: SquircleBorder(
+                      shape: GlassRoundedSuperellipseBorder(
                         borderRadius: BorderRadius.circular(rows.round),
                       ),
                     ),

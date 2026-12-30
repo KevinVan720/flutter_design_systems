@@ -19,7 +19,7 @@ import 'squircle.dart';
 ///
 /// ```dart
 /// DecoratedBox(
-///   decoration: ShapeDecoration(color: tone, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(40))),
+///   decoration: ShapeDecoration(color: tone, shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.circular(40))),
 ///   child: GlassContainerShape(
 ///     shape: const GlassShape.rounded(40),
 ///     // 12 points in, its corners are 28 round.

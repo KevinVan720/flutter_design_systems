@@ -2256,7 +2256,7 @@ class _MarksPainter extends CustomPainter {
           ..close();
         final paint = Paint()..color = color;
         if (kind == _Kind.sparkArea) {
-          paint.shader = RampGradient(
+          paint.shader = GlassLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
@@ -3198,7 +3198,7 @@ class _HeatPainter extends CustomPainter {
     canvas.drawRect(
       bar,
       Paint()
-        ..shader = RampGradient(
+        ..shader = GlassLinearGradient(
           begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
           end: rtl ? Alignment.centerLeft : Alignment.centerRight,
           colors: [for (final p in at) _shade(span.min + width * p)],

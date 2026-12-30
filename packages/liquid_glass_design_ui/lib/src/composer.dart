@@ -675,7 +675,10 @@ class GlassComposerAttachment extends StatelessWidget {
         constraints: const BoxConstraints(maxHeight: 155),
         child: Stack(
           children: [
-            SquircleClip(borderRadius: BorderRadius.circular(12), child: child),
+            GlassClipRSuperellipse(
+              borderRadius: BorderRadius.circular(12),
+              child: child,
+            ),
             if (remove != null)
               PositionedDirectional(
                 top: 4,

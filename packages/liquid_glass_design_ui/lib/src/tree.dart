@@ -472,7 +472,7 @@ class _DeskRowState extends State<_DeskRow>
     final size = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         rtl = Directionality.of(context) == TextDirection.rtl,
         icon = widget.icon;
-    const shape = SquircleBorder(
+    const shape = GlassRoundedSuperellipseBorder(
       borderRadius: BorderRadius.all(Radius.circular(6)),
     );
     return TonesChange(

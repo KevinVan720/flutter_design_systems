@@ -264,7 +264,9 @@ class _Chevron extends StatelessWidget {
           mark = DecoratedBox(
             decoration: ShapeDecoration(
               color: ink.withValues(alpha: dark > .5 ? .14 : .07),
-              shape: SquircleBorder(borderRadius: BorderRadius.circular(4)),
+              shape: GlassRoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
             child: SizedBox(
               width: 20,

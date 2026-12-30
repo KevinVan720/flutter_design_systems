@@ -167,7 +167,7 @@ class _PanelState extends State<_Panel> {
         child: Glass(
           shape: GlassShape.rounded(round),
           brightness: widget.brightness,
-          child: SquircleClip(
+          child: GlassClipRSuperellipse(
             borderRadius: BorderRadius.circular(round),
             child: Padding(
               padding: EdgeInsets.only(
@@ -268,7 +268,7 @@ class _Row extends StatelessWidget {
                   : desk
                   ? accentRow(context, dark, strong)
                   : full.withValues(alpha: .1),
-              shape: SquircleBorder(
+              shape: GlassRoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(desk ? 5 : 18),
               ),
             ),

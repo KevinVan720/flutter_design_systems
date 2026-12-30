@@ -489,7 +489,7 @@ class _LitState extends State<_Lit> with SingleTickerProviderStateMixin {
                         wide,
                         box.height,
                       );
-                  return RampGradient(
+                  return GlassLinearGradient(
                     colors: [widget.color, widget.light, widget.color],
                   ).createShader(band.shift(box.topLeft));
                 },

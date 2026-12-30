@@ -134,7 +134,8 @@ abstract final class GlassPrograms {
           'liquid_glass_design_ui: this web build has no WebAssembly, so glass is a plain fill. To see glass: flutter run -d chrome --wasm',
         );
       }
-      return;
+      // Its gradients and an app's are drawn there as well.
+      return Ramp.load();
     }
     // The ramp before the first frame, or its gradients would be Flutter's own.
     await Future.wait([

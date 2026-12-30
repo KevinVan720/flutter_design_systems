@@ -955,7 +955,9 @@ class _Row extends StatelessWidget {
                       : accent == GlassAccent.blue
                       ? (strong ? _strongAccent : _accent)
                       : accent.chosenRow.at(ink.r, strong ? 1 : 0),
-                  shape: SquircleBorder(borderRadius: BorderRadius.circular(6)),
+                  shape: GlassRoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
                 ),
                 child: Container(
                   height: high,

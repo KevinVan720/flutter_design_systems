@@ -1010,7 +1010,7 @@ class _SwitchTrack extends CustomPainter {
     final paint = Paint(), box = Offset.zero & size;
     if (change.isAnimating) {
       const steps = 6;
-      paint.shader = RampGradient(
+      paint.shader = GlassLinearGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: [for (var i = 0; i <= steps; i++) _at(i / steps)],

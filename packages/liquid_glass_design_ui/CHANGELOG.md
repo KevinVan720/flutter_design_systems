@@ -13,6 +13,9 @@
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
   the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
   keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
+- **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**, for
+  what an app draws itself. They take the place of Flutter's classes of the same names without `Glass`, with the same parameters, and cost an
+  iPhone's browser as little as the package's own parts. In an app for a phone or a desktop they are Flutter's own.
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
 - **New: `RawStatGroup`** round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its own tile, so the
   longer figure was the smaller one.

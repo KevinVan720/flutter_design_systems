@@ -101,17 +101,115 @@ void main() {
     });
   }
 
-  testWidgets('ramp: more colours than it takes are drawn by Flutter', (
-    t,
-  ) async {
+  // Every kind, drawn here and by Flutter, which take the same.
+  final kinds = <String, List<_Make>>{
+    'along a line': [
+      for (final make in [Ramp.linear, ui.Gradient.linear])
+        (colors, stops, tile, matrix) => make(
+          const Offset(50, 20),
+          const Offset(110, 50),
+          colors,
+          stops,
+          tile,
+          matrix,
+        ),
+    ],
+    for (final (name, radius, focal, focalRadius) in const [
+      ('out from a point', 35.0, null, 0.0),
+      ('out from a focus', 35.0, Offset(68, 32), 0.0),
+      ('out from a circle within', 35.0, Offset(74, 36), 9.0),
+      ('out from a circle round its middle', 35.0, Offset(80, 40), 9.0),
+      ('from one circle to a larger one', 30.0, Offset(30, 50), 8.0),
+      ('from one circle to one as large', 16.0, Offset(30, 50), 16.0),
+      ('in from a larger circle', 9.0, Offset(74, 36), 35.0),
+    ])
+      name: [
+        for (final make in [Ramp.radial, ui.Gradient.radial])
+          (colors, stops, tile, matrix) => make(
+            const Offset(80, 40),
+            radius,
+            colors,
+            stops,
+            tile,
+            matrix,
+            focal,
+            focalRadius,
+          ),
+      ],
+    for (final (name, from, to) in const [
+      ('all the way round a point', 0.0, math.pi * 2),
+      ('a part of the way round a point', .6, 2.9),
+    ])
+      name: [
+        for (final make in [Ramp.sweep, ui.Gradient.sweep])
+          (colors, stops, tile, matrix) =>
+              make(const Offset(80, 40), colors, stops, tile, from, to, matrix),
+      ],
+  };
+  // Turned, stretched, leant and moved.
+  final laid =
+      (Matrix4.translationValues(24, -9, 0)
+            ..rotateZ(.4)
+            ..setEntry(0, 1, -.7))
+          .storage;
+  for (final MapEntry(key: name, value: [mine, flutters]) in kinds.entries) {
+    testWidgets('ramp: it looks as Flutter\'s $name', (t) async {
+      await t.runAsync(() async {
+        await Ramp.load();
+        for (final tile in TileMode.values) {
+          for (final matrix in [null, laid]) {
+            for (final (colors, stops) in [
+              some['two colours']!,
+              some['three at places of their own']!,
+              (
+                [
+                  for (var i = 0; i < 64; i++)
+                    HSVColor.fromAHSV(1, i * 5, .7, .9).toColor(),
+                ],
+                [for (var i = 0; i < 64; i++) i / 63],
+              ),
+            ]) {
+              final it = mine(colors, stops, tile, matrix);
+              expect(it, isNot(_flutters));
+              final a = await _drawn(it),
+                  b = await _drawn(flutters(colors, stops, tile, matrix));
+              // Where it begins anew or ends, the line may lie a pixel off in a few places.
+              var off = 0;
+              for (var i = 0; i < a.length; i++) {
+                if ((a[i] - b[i]).abs() > 2) off++;
+              }
+              expect(
+                off / a.length,
+                lessThan(.0005),
+                reason: '$tile, ${colors.length} colours, $matrix',
+              );
+            }
+          }
+        }
+      });
+    });
+  }
+
+  testWidgets('ramp: what it doesn\'t take is drawn by Flutter', (t) async {
     await t.runAsync(Ramp.load);
-    final many = [for (var i = 0; i < 17; i++) Color(0xFF000000 + i)];
-    expect(Ramp.linear(Offset.zero, const Offset(9, 0), many), _flutters);
-    expect(Ramp.radial(Offset.zero, 9, many), _flutters);
-    expect(
-      Ramp.linear(Offset.zero, const Offset(9, 0), many.take(16).toList()),
-      isNot(_flutters),
-    );
+    const a = Offset.zero, b = Offset(9, 0), two = [_black, _white];
+    final many = [for (var i = 0; i < 65; i++) Color(0xFF000000 + i)];
+    final leaning = (Matrix4.identity()..setEntry(3, 0, .01)).storage,
+        flat = Matrix4.diagonal3Values(1, 0, 1).storage;
+    for (final it in [
+      Ramp.linear(a, b, many),
+      Ramp.radial(a, 9, many),
+      Ramp.sweep(a, many),
+      Ramp.linear(a, a, two),
+      Ramp.radial(a, 0, two),
+      for (final matrix in [leaning, flat])
+        Ramp.linear(a, b, two, null, TileMode.clamp, matrix),
+    ]) {
+      expect(it, _flutters);
+    }
+    expect(Ramp.linear(a, b, many.take(64).toList()), isNot(_flutters));
+    // It says so as Flutter does.
+    expect(() => Ramp.linear(a, b, two, [0, .5, 1]), throwsArgumentError);
   });
 
   testWidgets('ramp: apps for phones and desktops have Flutter\'s own', (
@@ -123,32 +221,138 @@ void main() {
     const two = [Color(0xFF000000), Color(0xFFFFFFFF)];
     expect(Ramp.linear(Offset.zero, const Offset(9, 0), two), _flutters);
     expect(
-      const RampGradient(colors: two).createShader(Offset.zero & _size),
+      const GlassLinearGradient(colors: two).createShader(Offset.zero & _size),
       _flutters,
     );
   });
 
+  // Each beside Flutter's of the same name.
+  const colors = [Color(0xFFFF9500), Color(0xFF5856D6), Color(0x4000C7BE)],
+      stops = [.1, .4, 1.0];
+  final named = <(Gradient, Gradient)>[
+    for (final tile in TileMode.values)
+      for (final transform in [null, const GradientRotation(.7)]) ...[
+        (
+          GlassLinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: Alignment.center,
+            colors: colors,
+            stops: stops,
+            tileMode: tile,
+            transform: transform,
+          ),
+          LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: Alignment.center,
+            colors: colors,
+            stops: stops,
+            tileMode: tile,
+            transform: transform,
+          ),
+        ),
+        (
+          GlassRadialGradient(
+            center: AlignmentDirectional.centerStart,
+            radius: .6,
+            colors: colors,
+            stops: stops,
+            tileMode: tile,
+            focal: const AlignmentDirectional(-.8, .2),
+            focalRadius: .1,
+            transform: transform,
+          ),
+          RadialGradient(
+            center: AlignmentDirectional.centerStart,
+            radius: .6,
+            colors: colors,
+            stops: stops,
+            tileMode: tile,
+            focal: const AlignmentDirectional(-.8, .2),
+            focalRadius: .1,
+            transform: transform,
+          ),
+        ),
+        (
+          GlassSweepGradient(
+            center: const AlignmentDirectional(-.5, 0),
+            startAngle: .3,
+            endAngle: 4,
+            colors: colors,
+            stops: stops,
+            tileMode: tile,
+            transform: transform,
+          ),
+          SweepGradient(
+            center: const AlignmentDirectional(-.5, 0),
+            startAngle: .3,
+            endAngle: 4,
+            colors: colors,
+            stops: stops,
+            tileMode: tile,
+            transform: transform,
+          ),
+        ),
+      ],
+  ];
+  testWidgets('ramp: a gradient of ours is Flutter\'s of its name', (t) async {
+    await t.runAsync(() async {
+      await Ramp.load();
+      for (final (mine, flutters) in named) {
+        for (final way in TextDirection.values) {
+          const box = Rect.fromLTWH(12, 6, 150, 80);
+          Future<Uint8List> of(Gradient it) =>
+              _drawn(it.createShader(box, textDirection: way));
+          final a = await of(mine), b = await of(flutters);
+          var off = 0;
+          for (var i = 0; i < a.length; i++) {
+            if ((a[i] - b[i]).abs() > 2) off++;
+          }
+          expect(off / a.length, lessThan(.0005), reason: '$mine, $way');
+          // And in every way but in what draws it.
+          Ramp.own = false;
+          expect(_apart(await of(mine), b), 0, reason: '$mine, $way');
+          Ramp.own = true;
+        }
+      }
+    });
+  });
+
   testWidgets('ramp: a gradient stays one as it changes', (t) async {
     await t.runAsync(Ramp.load);
-    const a = RampGradient(colors: [Color(0xFF000000), Color(0xFFFFFFFF)]),
-        b = RampGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFFFF0000), Color(0x00FF0000)],
+    const box = Rect.fromLTWH(0, 0, 180, 90);
+    for (final (mine, flutters) in named) {
+      for (final (it, its) in [
+        (Gradient.lerp(null, mine, .3), Gradient.lerp(null, flutters, .3)),
+        (Gradient.lerp(mine, null, .3), Gradient.lerp(flutters, null, .3)),
+        (
+          Gradient.lerp(mine.fromColor(_white), mine, .3),
+          Gradient.lerp(flutters.fromColor(_white), flutters, .3),
+        ),
+        (
+          Gradient.lerp(mine, mine.fromColor(_white), .3),
+          Gradient.lerp(flutters, flutters.fromColor(_white), .3),
+        ),
+        (mine.scale(.5), flutters.scale(.5)),
+        (mine.withOpacity(.5), flutters.withOpacity(.5)),
+      ]) {
+        expect(it.runtimeType, mine.runtimeType);
+        expect(
+          it!.createShader(box, textDirection: TextDirection.rtl),
+          isNot(_flutters),
         );
-    for (final it in [
-      Gradient.lerp(a, b, .5),
-      Gradient.lerp(null, a, .5),
-      a.scale(.5),
-      a.withOpacity(.5),
-    ]) {
-      expect(it, isA<RampGradient>());
-      expect(
-        it!.createShader(Offset.zero & _size, textDirection: TextDirection.rtl),
-        isNot(_flutters),
-      );
+        // All of it but its name.
+        expect('$it', 'Glass$its');
+      }
     }
   });
 }
 
+typedef _Make = ui.Shader Function(
+  List<Color> colors,
+  List<double>? stops,
+  TileMode tile,
+  Float64List? matrix,
+);
+
+const _black = Color(0xFF000000), _white = Color(0xFFFFFFFF);
 final _flutters = isA<ui.Gradient>();

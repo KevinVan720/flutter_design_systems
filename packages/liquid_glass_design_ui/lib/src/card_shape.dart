@@ -29,7 +29,7 @@ class CardShape extends GlassShape {
   static OutlinedBorder border(BorderRadius corners) =>
       GlassPrograms.withoutWasm
       ? RoundedRectangleBorder(borderRadius: corners)
-      : SquircleBorder(borderRadius: corners);
+      : GlassRoundedSuperellipseBorder(borderRadius: corners);
 
   @override
   Path path(Rect rect) => GlassPrograms.withoutWasm

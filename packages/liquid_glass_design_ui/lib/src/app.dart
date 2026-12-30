@@ -1652,7 +1652,7 @@ class _PageMovesState extends State<_PageMoves> {
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: RampGradient(
+                  gradient: GlassLinearGradient(
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
                     colors: [

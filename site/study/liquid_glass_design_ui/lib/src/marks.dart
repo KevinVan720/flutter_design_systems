@@ -112,12 +112,12 @@ class _Face extends StatelessWidget {
           padding: EdgeInsets.all(size * .03),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              gradient: RampGradient(
+              gradient: GlassLinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [Color.lerp(hue, const Color(0xFFFFFFFF), .22)!, hue!],
               ),
-              shape: SquircleBorder(borderRadius: BorderRadius.circular(size * .26)),
+              shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.circular(size * .26)),
             ),
             child: Center(
               child: Icon(sign, size: size * .56, color: const Color(0xFFFFFFFF), applyTextScaling: false),

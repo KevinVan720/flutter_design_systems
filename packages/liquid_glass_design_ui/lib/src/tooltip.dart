@@ -169,7 +169,7 @@ class _Plate extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: _plate.at(dark, strong),
-            shape: SquircleBorder(
+            shape: GlassRoundedSuperellipseBorder(
               borderRadius: const BorderRadius.all(Radius.circular(_radius)),
               side: BorderSide(
                 color: const Color(0xFFFFFFFF)

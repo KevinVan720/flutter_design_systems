@@ -84,6 +84,17 @@ class _Points implements Path {
   }
 }
 
+// Keeps the box drawn on it.
+class _Boxes implements Canvas {
+  late RSuperellipse drawn;
+
+  @override
+  void drawRSuperellipse(RSuperellipse box, Paint paint) => drawn = box;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 RSuperellipse _box(double wide, double high, double corner) =>
     RSuperellipse.fromRectAndRadius(
       Rect.fromLTWH(0, 0, wide, high),
@@ -221,20 +232,26 @@ void main() {
     const corners = BorderRadius.all(Radius.circular(20));
     final flutters = const RoundedSuperellipseBorder(borderRadius: corners)
         .getOuterPath(box);
-    final it = const SquircleBorder(borderRadius: corners).getOuterPath(box);
+    final it = const GlassRoundedSuperellipseBorder(borderRadius: corners)
+        .getOuterPath(box);
     expect(_apart(it, flutters), 0);
     expect(_apart(Squircle.path(corners.toRSuperellipse(box)), flutters), 0);
   });
 
   test('squircle: a border stays one as it changes', () {
-    const a = SquircleBorder(
+    const a = GlassRoundedSuperellipseBorder(
           side: BorderSide(),
           borderRadius: BorderRadius.all(Radius.circular(8)),
         ),
-        b = SquircleBorder(borderRadius: BorderRadius.all(Radius.circular(20)));
-    expect(ShapeBorder.lerp(a, b, .5), isA<SquircleBorder>());
-    expect(a.scale(2), isA<SquircleBorder>());
-    expect(a.copyWith(side: BorderSide.none), isA<SquircleBorder>());
+        b = GlassRoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+        );
+    expect(ShapeBorder.lerp(a, b, .5), isA<GlassRoundedSuperellipseBorder>());
+    expect(a.scale(2), isA<GlassRoundedSuperellipseBorder>());
+    expect(
+      a.copyWith(side: BorderSide.none),
+      isA<GlassRoundedSuperellipseBorder>(),
+    );
     expect(
       a.copyWith(side: BorderSide.none).borderRadius,
       const BorderRadius.all(Radius.circular(8)),
@@ -245,13 +262,13 @@ void main() {
     const theirs = RoundedSuperellipseBorder(
       borderRadius: BorderRadius.all(Radius.circular(8)),
     );
-    expect(SquircleBorder.of(theirs), isA<SquircleBorder>());
+    expect(Squircle.border(theirs), isA<GlassRoundedSuperellipseBorder>());
     expect(
-      (SquircleBorder.of(theirs) as SquircleBorder).borderRadius,
+      (Squircle.border(theirs) as GlassRoundedSuperellipseBorder).borderRadius,
       theirs.borderRadius,
     );
     const other = StadiumBorder();
-    expect(SquircleBorder.of(other), same(other));
+    expect(Squircle.border(other), same(other));
   });
 
   // How full each pixel is, of 255. Skia tells quarters of a pixel apart along a flat edge, so one may change by that much though the outline is but
@@ -299,5 +316,146 @@ void main() {
     );
     expect(further, lessThan(130));
     expect(more, lessThan(8 * 26));
+  });
+
+  // Skia has a shader for the blur of a box with round corners.
+  test('squircle: in a browser its shadow is that of a round box', () async {
+    const corners = BorderRadius.all(Radius.circular(26)),
+        it = GlassRoundedSuperellipseBorder(borderRadius: corners),
+        its = RoundedSuperellipseBorder(borderRadius: corners),
+        box = Rect.fromLTWH(30, 20, 140, 80);
+    final shadow = Paint()
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    void cast(Canvas canvas) => it.paintInterior(canvas, box, shadow);
+    expect(
+      await filled(cast),
+      await filled((c) => its.paintInterior(c, box, shadow)),
+    );
+    final flutters = await filled(
+      (c) => c.drawPath(its.getOuterPath(box), shadow),
+    );
+    browser();
+    expect(
+      cast,
+      paints..rrect(rrect: corners.toRRect(box), hasMaskFilter: true),
+    );
+    final mine = await filled(cast);
+    var most = 0;
+    for (var i = 0; i < mine.length; i++) {
+      most = math.max(most, (mine[i] - flutters[i]).abs());
+    }
+    // Of 255, for a shadow that is black.
+    expect(most, lessThan(10));
+  });
+
+  // On its way to a circle or an oval and back, turned round before it is there, and between two that are on their way.
+  const some = BorderRadius.only(
+        topLeft: Radius.circular(26),
+        topRight: Radius.circular(8),
+        bottomRight: Radius.circular(40),
+      ),
+      line = BorderSide(width: 6, color: Color(0xFF3366CC), strokeAlign: .5);
+  Map<String, ShapeBorder> onTheWay(
+    RoundedSuperellipseBorder Function({
+      BorderSide side,
+      BorderRadiusGeometry? borderRadius,
+    })
+    make,
+  ) {
+    final it = make(side: line, borderRadius: some),
+        other = make(borderRadius: const BorderRadius.all(Radius.circular(12)));
+    ShapeBorder at(ShapeBorder a, ShapeBorder b, double t) =>
+        ShapeBorder.lerp(a, b, t)!;
+    return {
+      for (final oval in [0.0, .4]) ...{
+        for (final t in [.05, .3, .6, 1.0]) ...{
+          '$t to $oval': at(it, CircleBorder(eccentricity: oval), t),
+          '$t from $oval': at(CircleBorder(eccentricity: oval), it, t),
+        },
+        'back, $oval': at(
+          at(it, CircleBorder(eccentricity: oval), .6),
+          other,
+          .4,
+        ),
+        'on, $oval': at(
+          at(it, CircleBorder(eccentricity: oval), .3),
+          CircleBorder(side: line, eccentricity: oval),
+          .4,
+        ),
+        'between, $oval': at(
+          at(it, CircleBorder(eccentricity: oval), .3),
+          at(CircleBorder(eccentricity: oval), other, .3),
+          .7,
+        ),
+      },
+    };
+  }
+
+  test('squircle: a border turns into a circle as Flutter\'s does', () async {
+    final mine = onTheWay(GlassRoundedSuperellipseBorder.new),
+        flutters = onTheWay(RoundedSuperellipseBorder.new);
+    for (final box in const [
+      Rect.fromLTWH(20, 15, 150, 80),
+      Rect.fromLTWH(60, 10, 70, 100),
+      Rect.fromLTWH(50, 10, 90, 90),
+    ]) {
+      for (final MapEntry(key: name, value: it) in mine.entries) {
+        final its = flutters[name]!, reason = '$name in $box';
+        Future<List<int>> of(ShapeBorder border) => filled(
+          (c) => border
+            ..paintInterior(c, box, Paint()..color = const Color(0x66CC3366))
+            ..paint(c, box),
+        );
+        // In an app for a phone or a desktop to the last bit.
+        expect(await of(it), await of(its), reason: reason);
+        // Along a side whose corners almost meet the outline is straight for longer than Flutter's, by less than its first curve's depth.
+        browser();
+        final path = it.getOuterPath(box), theirs = its.getOuterPath(box);
+        expect(_apart(path, theirs), lessThan(.1), reason: reason);
+        expect(_apart(theirs, path), lessThan(.1), reason: reason);
+        Squircle.own = Squircle.round = false;
+      }
+    }
+  });
+
+  // Flutter's own comes in twice as far while it turns into a circle.
+  test('squircle: a line keeps its width on the way to a circle', () {
+    const box = Rect.fromLTWH(20, 15, 150, 80);
+    for (final align in [BorderSide.strokeAlignInside, .5]) {
+      final line = BorderSide(width: 6, strokeAlign: align),
+          from = GlassRoundedSuperellipseBorder(side: line, borderRadius: some),
+          to = CircleBorder(side: line);
+      for (final (t, its) in <(double, ShapeBorder)>[(1e-9, from), (1, to)]) {
+        final it = ShapeBorder.lerp(from, to, t)!;
+        expect(
+          _apart(it.getInnerPath(box), its.getInnerPath(box)),
+          lessThan(.1),
+          reason: '$align at $t',
+        );
+      }
+    }
+  });
+
+  test('squircle: Skia finds it turns one way on the way to a circle', () {
+    for (final oval in [0.0, .4, 1.0]) {
+      for (var i = 0; i <= 200; i++) {
+        final it = ShapeBorder.lerp(
+          const GlassRoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(Radius.circular(3)),
+          ),
+          CircleBorder(eccentricity: oval),
+          i / 200,
+        )!;
+        // The box that Flutter would draw, which is ours too.
+        final canvas = _Boxes(), points = _Points();
+        it.paintInterior(
+          canvas,
+          const Rect.fromLTWH(41.3, 87.9, 361, 140),
+          Paint(),
+        );
+        Squircle.outline(canvas.drawn, points);
+        expect(points.turnsOneWay, isTrue, reason: '$i of 200, $oval');
+      }
+    }
   });
 }

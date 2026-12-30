@@ -1340,7 +1340,7 @@ class GlassBanner extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: wash,
-              shape: SquircleBorder(
+              shape: GlassRoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(desk ? sizes.corner : 14),
               ),
             ),

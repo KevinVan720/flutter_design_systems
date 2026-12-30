@@ -405,6 +405,38 @@ With the second one the page can only show pictures from other sites that allow 
 A build without `--wasm`, and a browser that can't run WebAssembly, draw with CanvasKit, which is too slow for glass: 1 to 40 frames a second on a
 fast Mac. Glass is a plain fill there, as with Reduce Transparency. `GlassApp(glassWithoutWasm: true)` draws it all the same.
 
+### What your app draws itself
+
+Two things that an app draws hold an iPhone's browser up. It compiles a shader for each way in which a gradient is cut and edged, and nothing
+moves for up to a fifth of a second each time. A box whose corners ease into its sides it paints on the processor in every frame, and so it
+does with all that is cut along one. For these the package has classes that take the place of Flutter's, with the same parameters:
+
+| Flutter's | In its place |
+| --- | --- |
+| `LinearGradient`, `RadialGradient`, `SweepGradient` | `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient` |
+| `RoundedSuperellipseBorder` | `GlassRoundedSuperellipseBorder` |
+| `ClipRSuperellipse` | `GlassClipRSuperellipse` |
+
+```dart
+DecoratedBox(
+  decoration: const ShapeDecoration(
+    shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(26))),
+    gradient: GlassLinearGradient(colors: [Color(0xFF3478F6), Color(0xFFFFB35C)]),
+  ),
+  child: GlassClipRSuperellipse(
+    borderRadius: const BorderRadius.all(Radius.circular(26)),
+    child: Image.asset('assets/ridge.jpg'),
+  ),
+)
+```
+
+In an app for a phone or a desktop they are Flutter's own. In a browser a box looks the same, and what is cut has plain round corners, less than
+half a point off on a card. Don't cut along the border there, as a `ClipPath.shape`, the `clipBehavior` of a `Container` and the `image` of a
+`ShapeDecoration` do: that is painted on the processor again. A gradient of more than 64 colours is Flutter's own there too.
+
+Flutter's `RoundedSuperellipseBorder` also puts a gradient in the wrong place in a browser, as of Flutter 3.50, and often one flat colour is all
+that shows. In a `GlassRoundedSuperellipseBorder` it lies where it should.
+
 ## Known limits
 
 - Glass doesn't see native views, such as a map, a web view or a video in one. Over them it is a solid plate.

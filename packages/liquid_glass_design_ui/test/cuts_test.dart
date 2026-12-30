@@ -646,6 +646,91 @@ void main() {
     });
   }
 
+  // As an app cuts a picture of its own.
+  for (final (name, corners, clipper) in [
+    ('the same corners', const BorderRadius.all(Radius.circular(26)), null),
+    (
+      'corners at one side',
+      const BorderRadiusDirectional.horizontal(start: Radius.circular(26)),
+      null,
+    ),
+    ('a clipper', BorderRadius.zero, _Slides(ValueNotifier(12))),
+  ]) {
+    testWidgets('cuts: an app cuts by $name as Flutter does', (t) async {
+      const it = ValueKey('it');
+      Future<Uint8List> seen(Widget child, TextDirection way) async {
+        await t.pumpWidget(
+          Directionality(
+            textDirection: way,
+            child: Center(
+              child: RepaintBoundary(
+                key: it,
+                child: SizedBox(width: 200, height: 120, child: child),
+              ),
+            ),
+          ),
+        );
+        return pixelsOf(t, find.byKey(it));
+      }
+
+      const ink = ColoredBox(color: Color(0xFFCC3366));
+      for (final way in TextDirection.values) {
+        final flutters = await seen(
+          ClipRSuperellipse(
+            borderRadius: corners,
+            clipper: clipper,
+            child: ink,
+          ),
+          way,
+        );
+        Future<Uint8List> mine() => seen(
+          GlassClipRSuperellipse(
+            borderRadius: corners,
+            clipper: clipper,
+            child: ink,
+          ),
+          way,
+        );
+        expect(await mine(), flutters);
+        browser();
+        final cut = await mine();
+        expect(find.byType(ClipRSuperellipse), findsNothing);
+        var off = 0;
+        for (var i = 3; i < cut.length; i += 4) {
+          if ((cut[i] - flutters[i]).abs() > 130) off++;
+        }
+        expect(off, 0, reason: '$way');
+        Squircle.own = Squircle.round = false;
+      }
+    });
+  }
+
+  testWidgets('cuts: a clipper of an app says when to cut anew', (t) async {
+    browser();
+    final left = ValueNotifier(12.0);
+    addTearDown(left.dispose);
+    await t.pumpWidget(
+      Center(
+        child: SizedBox(
+          width: 200,
+          height: 120,
+          child: GlassClipRSuperellipse(
+            clipper: _Slides(left),
+            // Has the cut be a layer, which can be asked.
+            child: const RepaintBoundary(
+              child: ColoredBox(color: Color(0xFFCC3366)),
+            ),
+          ),
+        ),
+      ),
+    );
+    double cut() => t.layers.whereType<ClipRRectLayer>().single.clipRRect!.left;
+    final before = cut();
+    left.value = 40;
+    await t.pump();
+    expect(cut() - before, moreOrLessEquals(28, epsilon: .01));
+  });
+
   testWidgets('cuts: a button that is held fills from the start', (t) async {
     await ready(t);
     for (final way in TextDirection.values) {
@@ -698,4 +783,23 @@ class _To extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_To old) => old.box != box;
+}
+
+// Cuts what lies right of a line that moves.
+class _Slides extends CustomClipper<RSuperellipse> {
+  _Slides(this.left) : super(reclip: left);
+
+  final ValueNotifier<double> left;
+
+  @override
+  RSuperellipse getClip(Size size) => RSuperellipse.fromLTRBR(
+    left.value,
+    6,
+    size.width - 6,
+    size.height - 6,
+    const Radius.circular(30),
+  );
+
+  @override
+  bool shouldReclip(_Slides old) => old.left != left;
 }

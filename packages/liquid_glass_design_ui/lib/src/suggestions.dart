@@ -69,7 +69,7 @@ class SuggestionPanel extends StatelessWidget {
         child: Glass(
           shape: GlassShape.rounded(panel.round),
           brightness: brightness,
-          child: SquircleClip(
+          child: GlassClipRSuperellipse(
             borderRadius: BorderRadius.circular(panel.round),
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: panel.pad),
@@ -249,7 +249,9 @@ class SuggestionRow extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: marked ? ink.withValues(alpha: .1) : null,
-          shape: SquircleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: GlassRoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: 38 + scaler.scale(17) - 17),
@@ -294,7 +296,9 @@ class SuggestionRow extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: marked ? accentRow(context, dark, strong) : null,
-          shape: SquircleBorder(borderRadius: BorderRadius.circular(5)),
+          shape: GlassRoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
