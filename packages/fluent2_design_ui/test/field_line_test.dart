@@ -12,14 +12,14 @@ void main() {
   for (final preset in fluent2Presets) {
     // Its letters are Windows' own, which a test has not.
     if (preset.id == 'desktop') continue;
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(Fluent2ThemeData theme) {
+void _test(Fluent2ThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'fluent2_design_ui'),
-    app: (child) => Fluent2App(light: theme, home: child),
+    app: (child) => Fluent2App(light: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           Fluent2TextField(controller: words, trailing: mark),

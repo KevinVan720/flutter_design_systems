@@ -10,14 +10,14 @@ import '../example/lib/presets/streamline_presets.dart';
 
 void main() {
   for (final preset in streamlinePresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(StreamlineThemeData theme) {
+void _test(StreamlineThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'streamline_ui'),
-    app: (child) => StreamlineApp(theme: theme, home: child),
+    app: (child) => StreamlineApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           StreamlineTextField(controller: words, trailing: mark),

@@ -10,14 +10,14 @@ import '../example/lib/presets/brutal_presets.dart';
 
 void main() {
   for (final preset in brutalPresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(BrutalThemeData theme) {
+void _test(BrutalThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'brutal_ui'),
-    app: (child) => BrutalApp(theme: theme, home: child),
+    app: (child) => BrutalApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           BrutalTextField(controller: words, suffix: mark),

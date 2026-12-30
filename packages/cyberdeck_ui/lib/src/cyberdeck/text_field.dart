@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
 import 'error_cap.dart';
+import 'field_row.dart';
 import 'field_text.dart';
 import 'label.dart';
 import 'take_key.dart';
@@ -549,14 +550,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
         final glyph = layered.iconSize ?? 20;
         const cap = cyberdeckErrorCapWidth;
         // In a field of several lines, what stands at its start is on the first
-        // line and what stands at its end on the last: each is as high as a field
-        // of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        // line and what stands at its end on the last.
+        final line = oneLine ? null : height;
         final fieldEdge = cyberdeckStateEdge(
           layered,
           (!widget.enabled
@@ -625,16 +620,13 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                 child: Stack(
                   children: [
                     if (wrong) cyberdeckErrorCap(context, border),
-                    Row(
-                      crossAxisAlignment: oneLine
-                          ? CrossAxisAlignment.center
-                          : CrossAxisAlignment.end,
+                    CyberdeckFieldRow(
+                      line: line,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Expanded(
-                          child: Row(
-                            crossAxisAlignment: oneLine
-                                ? CrossAxisAlignment.center
-                                : CrossAxisAlignment.start,
+                          child: CyberdeckFieldRow(
+                            line: line,
                             children: [
                               if (widget.leading != null)
                                 Padding(
@@ -648,7 +640,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                                           ? c.textMuted
                                           : c.textFaint,
                                     ),
-                                    child: beside(widget.leading!),
+                                    child: widget.leading!,
                                   ),
                                 ),
                               Expanded(
@@ -678,7 +670,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                                   size: glyph,
                                   color: c.textMuted,
                                 ),
-                                child: beside(widget.trailing!),
+                                child: widget.trailing!,
                               ),
                             ),
                           ),

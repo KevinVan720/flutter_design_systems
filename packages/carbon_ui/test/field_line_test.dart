@@ -10,14 +10,14 @@ import '../example/lib/presets/carbon_presets.dart';
 
 void main() {
   for (final preset in carbonPresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(CarbonThemeData theme) {
+void _test(CarbonThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'carbon_ui'),
-    app: (child) => CarbonApp(theme: theme, home: child),
+    app: (child) => CarbonApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           CarbonTextField(controller: words, trailing: mark),

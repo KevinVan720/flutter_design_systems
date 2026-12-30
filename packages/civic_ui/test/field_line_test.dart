@@ -10,14 +10,14 @@ import '../example/lib/presets/presets.dart';
 
 void main() {
   for (final preset in civicStylePresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(CivicThemeData theme) {
+void _test(CivicThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'civic_ui'),
-    app: (child) => CivicApp(theme: theme, home: child),
+    app: (child) => CivicApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           CivicTextField(controller: words, suffix: mark),

@@ -10,14 +10,14 @@ import '../example/lib/presets/ledger_presets.dart';
 
 void main() {
   for (final preset in ledgerPresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(LedgerThemeData theme) {
+void _test(LedgerThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'ledger_ui'),
-    app: (child) => LedgerApp(theme: theme, currency: 'USD', home: child),
+    app: (child) => LedgerApp(theme: theme(), currency: 'USD', home: child),
     fields: {
       'text field': (words, mark) =>
           LedgerTextField(controller: words, trailing: mark),

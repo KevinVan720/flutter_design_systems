@@ -10,14 +10,14 @@ import '../example/lib/presets/presets.dart';
 
 void main() {
   for (final preset in termStylePresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(TermThemeData theme) {
+void _test(TermThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'terminal_ui'),
-    app: (child) => TermApp(theme: theme, home: child),
+    app: (child) => TermApp(theme: theme(), home: child),
     // The grid's: every sign on a line is on its cells.
     within: 1,
     fields: {

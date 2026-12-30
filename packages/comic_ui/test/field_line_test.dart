@@ -9,14 +9,14 @@ import '../example/lib/presets/presets.dart';
 
 void main() {
   for (final preset in comicStylePresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(ComicThemeData theme) {
+void _test(ComicThemeData Function() theme) {
   testFieldLine(
     loadFonts: comicLoadFonts,
-    app: (child) => ComicApp(theme: theme, home: child),
+    app: (child) => ComicApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           ComicTextField(controller: words, trailing: mark),

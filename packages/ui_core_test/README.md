@@ -145,7 +145,7 @@ distance from the field, and that a menu and a command palette mark one row at m
 
 `package:ui_core_test/field_line.dart` tests every part that holds words in a field: `testFieldLine` holds that one line
 stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
-lines it keeps to the last one, at 100 % and at 200 % text size.
+lines it keeps to the last one, at 100 % and at 200 % text size, and at a finger's sizes as at a pointer's.
 
 `package:ui_core_test/states_read.dart` tests the parts whose drawing changes as they are used: `testStatesRead` holds
 that every word of a row, a select, a menu or a tab can be read at rest, with the keyboard's focus on it, chosen, under

@@ -4,7 +4,8 @@
 /// One line of words stands in the middle of its field, by its capitals, and what
 /// stands beside it on that line has the same middle. As more lines come, what
 /// stands at the end keeps to the last one, or to the first where the design
-/// system has it there. All of it at 200 % text size, too.
+/// system has it there. All of it at 200 % text size too, and at the sizes for a
+/// finger and for a pointer: where the theme holds these, make it inside `app`.
 ///
 /// It goes by what is drawn: the design system's own letters, so give it the
 /// fonts.
@@ -100,7 +101,7 @@ void testFieldLine({
             what: 'the mark',
           );
         }
-      });
+      }, variant: _sizes);
     }
     for (final MapEntry(key: name, value: field) in messageFields.entries) {
       testWidgets('$name: what is at its end keeps to the $line line$size', (
@@ -130,10 +131,16 @@ void testFieldLine({
           within,
           what: 'the middle of the three lines',
         );
-      });
+      }, variant: _sizes);
     }
   }
 }
+
+// A finger's sizes and a pointer's.
+const _sizes = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.macOS,
+});
 
 void _expectLine(
   double at,

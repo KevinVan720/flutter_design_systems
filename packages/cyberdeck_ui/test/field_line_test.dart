@@ -11,14 +11,14 @@ import '../example/lib/presets/cyberdeck_presets.dart';
 // The tags stand over the field, which is a text field.
 void main() {
   for (final preset in cyberdeckPresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(CyberdeckThemeData theme) {
+void _test(CyberdeckThemeData Function() theme) {
   testFieldLine(
     loadFonts: () => loadFontManifest(package: 'cyberdeck_ui'),
-    app: (child) => CyberdeckApp(theme: theme, home: child),
+    app: (child) => CyberdeckApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           CyberdeckTextField(controller: words, trailing: mark),

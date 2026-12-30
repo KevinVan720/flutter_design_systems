@@ -9,14 +9,14 @@ import '../example/lib/presets/sketch_presets.dart';
 
 void main() {
   for (final preset in sketchPresets) {
-    group(preset.name, () => _test(preset.theme(Brightness.light)));
+    group(preset.name, () => _test(() => preset.theme(Brightness.light)));
   }
 }
 
-void _test(SketchThemeData theme) {
+void _test(SketchThemeData Function() theme) {
   testFieldLine(
     loadFonts: sketchLoadFonts,
-    app: (child) => SketchApp(theme: theme, home: child),
+    app: (child) => SketchApp(theme: theme(), home: child),
     fields: {
       'text field': (words, mark) =>
           SketchTextField(controller: words, trailing: mark),

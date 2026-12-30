@@ -9,6 +9,7 @@ import '../../chrome_metrics.dart';
 import '../../editing.dart';
 import '../../glyphs.dart';
 import '../../localizations.dart';
+import '../../parts/cap.dart';
 import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
@@ -239,53 +240,51 @@ class _FrostedComposerState extends State<FrostedComposer>
             .clamp(0.0, FrostedChromeMetrics.composerInset);
     // The hint is drawn here, not by the field, so the field is named once
     // (by the label) and a screen reader never reads the hint a second time.
+    final entry = Stack(
+      alignment: AlignmentDirectional.topStart,
+      children: [
+        if (fieldController.text.isEmpty &&
+            !(fieldFocus.hasFocus && (widget.suggestion ?? '').isNotEmpty))
+          ExcludeSemantics(
+            child: IgnorePointer(
+              child: Text(hint, style: variant.c(t.colorScheme.textTertiary)),
+            ),
+          ),
+        RawEnterToSend(
+          controller: fieldController,
+          onSend: _sendByKey,
+          sendOnEnter: widget.sendOnEnter,
+          child: RawTextField(
+            autofocus: widget.autofocus,
+            contextMenuBuilder: FrostedTextContextMenu.editable,
+            selectionControls: FrostedTextSelectionControls.of(
+              RawPlatformScope.of(context),
+            ),
+            controller: fieldController,
+            focusNode: fieldFocus,
+            enabled: live,
+            minLines: assistant ? 2 : 1,
+            maxLines: assistant ? 6 : 5,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
+            onChanged: widget.onChanged,
+            style: frostedFieldBaseStyle(t).merge(variant),
+            cursorColor: t.colorScheme.accent,
+            selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
+            keyboardAppearance: t.brightness,
+            magnifierConfiguration: FrostedTextMagnifier.configuration,
+            suggestion: widget.suggestion,
+            suggestionStyle: frostedSuggestionStyle(t),
+            suggestionButtonBuilder: frostedSuggestionButton,
+          ),
+        ),
+      ],
+    );
     final field = FrostedFieldTarget(
       label: hint,
       child: DefaultTextStyle(
         style: frostedMaterialBodyStyle(t),
-        child: Stack(
-          alignment: AlignmentDirectional.topStart,
-          children: [
-            if (fieldController.text.isEmpty &&
-                !(fieldFocus.hasFocus && (widget.suggestion ?? '').isNotEmpty))
-              ExcludeSemantics(
-                child: IgnorePointer(
-                  child: Text(
-                    hint,
-                    style: variant.c(t.colorScheme.textTertiary),
-                  ),
-                ),
-              ),
-            RawEnterToSend(
-              controller: fieldController,
-              onSend: _sendByKey,
-              sendOnEnter: widget.sendOnEnter,
-              child: RawTextField(
-                autofocus: widget.autofocus,
-                contextMenuBuilder: FrostedTextContextMenu.editable,
-                selectionControls: FrostedTextSelectionControls.of(
-                  RawPlatformScope.of(context),
-                ),
-                controller: fieldController,
-                focusNode: fieldFocus,
-                enabled: live,
-                minLines: assistant ? 2 : 1,
-                maxLines: assistant ? 6 : 5,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                onChanged: widget.onChanged,
-                style: frostedFieldBaseStyle(t).merge(variant),
-                cursorColor: t.colorScheme.accent,
-                selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
-                keyboardAppearance: t.brightness,
-                magnifierConfiguration: FrostedTextMagnifier.configuration,
-                suggestion: widget.suggestion,
-                suggestionStyle: frostedSuggestionStyle(t),
-                suggestionButtonBuilder: frostedSuggestionButton,
-              ),
-            ),
-          ],
-        ),
+        child: assistant ? entry : frostedCapCentredEntry(variant, entry),
       ),
     );
     // An app's outline for the composer: the send and attach buttons run
@@ -309,11 +308,14 @@ class _FrostedComposerState extends State<FrostedComposer>
           frostedSideWidth(layers.side),
       height: round,
     );
-    final iconStyle =
-        buttonCut == null ||
-            FrostedStyleLayers(null, t.components.iconButton).outline != null
-        ? null
-        : FrostedStyle.from(shape: buttonCut);
+    // Every round here is as large as the seat, whatever size icon buttons have
+    // elsewhere, so that the line keeps its place as the seat changes.
+    final iconStyle = FrostedStyle.from(
+      shape: FrostedStyleLayers(null, t.components.iconButton).outline == null
+          ? buttonCut
+          : null,
+      fixedSize: const Size.square(round),
+    );
     final Widget seat;
     if (widget.busy && widget.onStop != null) {
       seat = _Seat(

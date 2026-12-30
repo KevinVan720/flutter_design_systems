@@ -68,5 +68,7 @@ void main() => testFieldLine(
         trailing: _button(mark),
       ),
     ),
+    'composer': (words, _) =>
+        FrostedComposer(controller: words, onSend: (_) {}, onAttach: () {}),
   },
 );
