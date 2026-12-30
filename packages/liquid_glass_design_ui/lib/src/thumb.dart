@@ -25,6 +25,7 @@ import 'sizes.dart';
 import 'style.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'ramp.dart';
 
 // The thumb of a switch and of a slider: white at rest, and the same clear lens under a finger. It turns from one into the other by way of frosted glass.
 const Size _thumb = Size(37, 24);
@@ -1009,7 +1010,7 @@ class _SwitchTrack extends CustomPainter {
     final paint = Paint(), box = Offset.zero & size;
     if (change.isAnimating) {
       const steps = 6;
-      paint.shader = LinearGradient(
+      paint.shader = RampGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: [for (var i = 0; i <= steps; i++) _at(i / steps)],

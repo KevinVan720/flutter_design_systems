@@ -44,6 +44,7 @@ import 'time_field.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'ramp.dart';
 
 // A stretch of days, as GlassCalendar.range takes it, and one with a name.
 export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
@@ -1418,7 +1419,7 @@ class _Wheels extends StatelessWidget {
   static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
   // The rows fade between [fade] points from the middle: whole to there, gone at its end.
-  static LinearGradient _fading((double, double) fade) => LinearGradient(
+  static RampGradient _fading((double, double) fade) => RampGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: const [
@@ -3139,7 +3140,7 @@ class _SpectrumPainter extends CustomPainter {
       ..drawRect(
         r,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RampGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [for (final s in _hueStops) s.$2],
@@ -3149,7 +3150,7 @@ class _SpectrumPainter extends CustomPainter {
       ..drawRect(
         r,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RampGradient(
             colors: [
               for (final s in _whiteStops) Color.fromRGBO(255, 255, 255, s.$2),
               for (final s in _blackStops) Color.fromRGBO(0, 0, 0, s.$2),
@@ -3623,7 +3624,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           knob: value,
                           track: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: RampGradient(
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: [
@@ -3856,7 +3857,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                   ),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
+                                      gradient: RampGradient(
                                         begin: AlignmentDirectional.centerStart,
                                         end: AlignmentDirectional.centerEnd,
                                         colors: [

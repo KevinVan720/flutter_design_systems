@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart'
 
 import 'around_none.dart' if (dart.library.js_interop) 'around_web.dart';
 import 'lull.dart';
+import 'ramp.dart';
 import 'warm_up.dart';
 
 /// The shader programs: the glass, the lens of a control, and the blur of the page behind them. Those a first touch asks for come first.
@@ -58,7 +59,6 @@ abstract final class GlassPrograms {
   static bool awaited = false;
 
   /// Where they are. In the tests of this package itself they have another path.
-  @visibleForTesting
   static String folder = 'packages/liquid_glass_design_ui/shaders';
 
   /// [program], or null until it is there: then it is asked for.
@@ -135,7 +135,8 @@ abstract final class GlassPrograms {
       }
       return;
     }
-    await bring(_first);
+    // Before the first frame, or its gradients would be Flutter's own.
+    await Future.wait([bring(_first), Ramp.load()]);
   }
 
   /// Loads those of [programs] that aren't there. A failure is reported as Flutter reports errors, once, and they are asked for again until

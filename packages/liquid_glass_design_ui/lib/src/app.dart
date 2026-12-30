@@ -18,6 +18,7 @@ import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
+import 'ramp.dart';
 import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
@@ -1651,7 +1652,7 @@ class _PageMovesState extends State<_PageMoves> {
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: RampGradient(
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
                     colors: [

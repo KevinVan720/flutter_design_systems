@@ -28,6 +28,7 @@ import 'style.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'ramp.dart';
 
 /// Holds the page that the glass inside it looks through: put one around each screen's content.
 ///
@@ -1554,7 +1555,7 @@ class GlassLayer extends PaneLayer {
         1 - (1 - pose.lift) * (1 - pose.light * math.exp(-r * r / 2)),
       );
       builder.pushShaderMask(
-        ui.Gradient.radial(
+        Ramp.radial(
           at,
           3 * pose.spread * pose.scale,
           [for (var i = 0; i <= 12; i++) white(i / 4)],

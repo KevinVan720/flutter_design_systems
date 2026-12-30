@@ -8,6 +8,7 @@ import 'page.dart';
 import 'programs.dart';
 import 'slab.dart' show wayUp;
 import 'strips.dart' show PageLook;
+import 'ramp.dart';
 
 /// A picture that runs on under the glass beside it, as iOS's background extension effect: [child] keeps out of the padding at its sides,
 /// and a mirrored, blurred copy of it fills that padding, as if it went on under the sidebar or the inspector there.
@@ -418,8 +419,8 @@ class _CopyLayer extends PaneLayer implements SeesUnfaded {
         const colours = [Color(0x00000000), Color(0xFF000000)];
         // A corner: by the distance from the nearer of its two edges, which is the larger way out.
         return out.dx != 0 && out.dy != 0
-            ? ui.Gradient.radial(Offset.zero, to, colours, [from / to, 1])
-            : ui.Gradient.linear(out * from, out * to, colours);
+            ? Ramp.radial(Offset.zero, to, colours, [from / to, 1])
+            : Ramp.linear(out * from, out * to, colours);
       });
 
   // Without the page's pictures, or over a view of the system's: the page there mirrored into each strip, blurred once.

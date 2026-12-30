@@ -20,6 +20,7 @@ import 'tone.dart' show GlassWords;
 import 'tones.dart';
 import 'whole.dart';
 import 'work_mark.dart';
+import 'ramp.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
@@ -488,7 +489,7 @@ class _LitState extends State<_Lit> with SingleTickerProviderStateMixin {
                         wide,
                         box.height,
                       );
-                  return LinearGradient(
+                  return RampGradient(
                     colors: [widget.color, widget.light, widget.color],
                   ).createShader(band.shift(box.topLeft));
                 },
