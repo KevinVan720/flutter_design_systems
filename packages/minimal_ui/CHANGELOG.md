@@ -16,6 +16,7 @@
 - In a `MinimalMenu` with a chosen item the arrow keys go on from that item, too.
 - The words of a row in a menu, a select or a combobox can be read while it is held. They were grey on a darker grey, 4
   to 1.
+- The example of `MinimalToolbar` compiles, and the documentation says `RawTapTargets.sizeOn`, where it said `floorOn`.
 
 ## 5.8.1
 

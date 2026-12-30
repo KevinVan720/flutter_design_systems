@@ -25,7 +25,7 @@ import '../theme.dart';
 /// The behaviour is ui_core's ([RawToolbar]).
 ///
 /// ```dart
-/// MinimalToolbar(semanticLabel: 'Text formatting', children: [MinimalIconButton(icon: MinimalGlyph(RawGlyph.check), semanticLabel: 'Bold', onPressed: bold)])
+/// MinimalToolbar(semanticLabel: 'Text formatting', children: [MinimalIconButton(const MinimalGlyph(RawGlyph.check), semanticLabel: 'Bold', onPressed: bold)])
 /// ```
 class MinimalToolbar extends StatelessWidget {
   /// A toolbar of [children].

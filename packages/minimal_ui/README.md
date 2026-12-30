@@ -177,7 +177,7 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
   confirm and a cancel pops true or false, and null when dismissed.
 - **Keyboard and focus.** Tab moves between controls; the arrow keys choose tabs, step through a chart's values and
   move in menus.
-- **Touch and motion.** Every control reaches ui_core's tap target (`RawTapTargets.of(context).floorOn()`): 40 × 40
+- **Touch and motion.** Every control reaches ui_core's tap target (`RawTapTargets.of(context).sizeOn()`): 40 × 40
   for a finger, 24 × 24 for a pointer.
 - **Languages and right to left.** Controls follow the reading direction.
 
