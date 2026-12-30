@@ -5,6 +5,11 @@
 - `PolariscopeStatGroup` round `PolariscopeStat`s that stand beside each other draws their figures in one size. Each
   shrank to its own tile, so the longer figure was the smaller one.
 
+### Changed
+
+- A page takes about half of the graphics chip's time it took: a plate at rest with nothing on it takes a short way
+  through the look's one program, and the long way leaves out what a part doesn't show. The parts look as before.
+
 ### Fixed
 
 - The arrows of a `PolariscopeBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
