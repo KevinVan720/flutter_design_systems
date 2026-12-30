@@ -36,8 +36,9 @@
 - The ring round the first card of a `HyperBoard`'s column is whole. The list cut its top.
 - A letter in a round `HyperIconButton` takes the button's colour, and one that is on in a `HyperToolbar` is as round as
   its bar.
-- The words of a field for several lines, and the button at its end, stand in the middle while there is one line. With
-  more, the button keeps to the last one, at every text size.
+- The words of a field for several lines, and what is at its end, stand in the middle while there is one line. With
+  more, a button keeps to the last one, at every text size: a `HyperIconButton` or a widget of your own, too. It stayed at
+  the top and made the field higher.
 - The rows of a long list of choices scroll under the edge of the list, and no longer end short of it.
 - A row of `HyperAnimatedRows` in a group, and the head of an open `HyperDisclosure`, have the corners of their block
   and no others.

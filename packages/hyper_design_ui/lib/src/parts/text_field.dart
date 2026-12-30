@@ -365,7 +365,7 @@ class _HyperTextFieldState extends State<HyperTextField> {
     Widget row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: Row(
-        // A small button stands at the last of several lines.
+        // What is at the end stands at the last of several lines.
         crossAxisAlignment: oneLine
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.end,
@@ -400,15 +400,11 @@ class _HyperTextFieldState extends State<HyperTextField> {
                   const SizedBox(width: 6),
                   beside(Text(_apart(after), style: quiet)),
                 ],
-                if (widget.trailing case final end? when !button) ...[
-                  const SizedBox(width: 10),
-                  beside(IconTheme.merge(data: glyphs, child: end)),
-                ],
               ],
             ),
           ),
-          if (button) ...[
-            const SizedBox(width: 4),
+          if (widget.trailing case final last?) ...[
+            SizedBox(width: button ? 4 : 10),
             ConstrainedBox(
               constraints: BoxConstraints(
                 // In the middle of the last line.
@@ -417,7 +413,9 @@ class _HyperTextFieldState extends State<HyperTextField> {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: widget.trailing,
+                child: button
+                    ? last
+                    : IconTheme.merge(data: glyphs, child: last),
               ),
             ),
           ],
