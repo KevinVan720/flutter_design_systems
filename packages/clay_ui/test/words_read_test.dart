@@ -1,9 +1,9 @@
 // The words Clay's palette sets a tone for, by day and by night: the days of
 // the next and last month in a calendar stand in the quiet ink
-// (ClayColors.inkQuiet), below the month's own days; a step's figure before
+// (ClayColors.textQuiet), below the month's own days; a step's figure before
 // it is reached in the secondary ink; a tag's word in its tone's ink
-// (ClayColors.tagInks); the colon between a time's figures in the risen
-// secondary ink (ClayColors.risenInkSecondary).
+// (ClayColors.tagTextColors); the colon between a time's figures in the risen
+// secondary ink (ClayColors.risenTextSecondary).
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

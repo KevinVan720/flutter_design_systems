@@ -156,7 +156,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     // The menu floats a shade lighter than the clay in dark mode, so it stands
-    // off the page it covers without a glow ([clayMenuFace]); an app's fill
+    // off the page it covers without a glow ([clayMenuDecoration]); an app's fill
     // tints it as a context menu's.
     final layered = RawStyleOf([widget.style, theme.menuStyle], const {});
     final fill = layered.backgroundColor;
@@ -250,7 +250,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
           final well = row;
           final show = lit || pressed;
           // The chosen row's accent words, on the well that comes up under
-          // the pointer or the keys ([ClayColors.wellAccentInk]).
+          // the pointer or the keys ([ClayColors.wellAccentText]).
           final words = !e.enabled
               ? c.textDisabled
               : e.isDestructiveAction
@@ -474,7 +474,7 @@ class ClayMenuRow extends StatelessWidget {
         this.well ??
         clayMenuRowWell(theme, layered, Directionality.of(context));
     // Chosen words on the well that comes up under the pointer or the keys
-    // ([ClayColors.wellAccentInk]).
+    // ([ClayColors.wellAccentText]).
     final words = disabled
         ? c.textDisabled
         : isDestructiveAction

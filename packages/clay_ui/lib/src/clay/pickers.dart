@@ -307,7 +307,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
     final frame = RawStyleOf(layers, const {});
     final band = Color.lerp(c.well, c.accent, 0.22)!;
     // A neighbouring month's day: a quiet tone, well below the month's own
-    // days ([ClayColors.inkQuiet]).
+    // days ([ClayColors.textQuiet]).
     final outside = c.textQuiet;
     // A month is at most 420 wide (its days at 60).
     // On a phone it is as wide as the page.

@@ -1652,7 +1652,7 @@ class ClayTag extends StatelessWidget {
                     _keyHueFamily
             ? clayGlyph(context, _statusGlyphs[tone]!)
             : null);
-    // The word in its tone's ink ([ClayColors.tagInks]).
+    // The word in its tone's ink ([ClayColors.tagTextColors]).
     final words = layered.foregroundColor ?? c.tagTextColors[tone]!;
     // 26 high, and taller with a large text size, as Material's chips grow:
     // the word is never cut. Any height is a pill.
