@@ -10,9 +10,9 @@
   four corners. In a control whose style has a `shape` its two lines keep their distance round the corners, and the
   place that opens for a card in a `Fluent2Board` has the card's shape.
 - The round ends of a circular `Fluent2Button`, `Fluent2Tag` and `Fluent2Badge`, of circular tabs, of a
-  `Fluent2FloatingActionButton` and of a `Fluent2SegmentedButton` under a finger are at most the theme's corner
-  scale's `fullMaxRadius`, and so is a part whose style names full corners. They were half the part's height,
-  whatever the scale. The example's preset Square sets it to 0.
+  `Fluent2FloatingActionButton`, of a `Fluent2SegmentedButton` under a finger and of a `Fluent2Calendar`'s days are at
+  most the theme's corner scale's `fullMaxRadius`, and so is a part whose style names full corners. They were half the
+  part's height, whatever the scale. The example's preset Square sets it to 0.
 - In a low window the calendar of a `Fluent2DatePicker` and a `Fluent2DateTimePicker` stays whole, over its field where it
   has to. It shrank and scrolled, and the buttons at its foot were cut off.
 - In a theme without shadows (`Fluent2Shadows.flat`) what floats over the page has a line round it in light mode: menus,
