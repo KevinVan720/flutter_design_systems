@@ -36,7 +36,7 @@ void neumorphicChartGroove(
   canvas.restore();
 }
 
-/// Draws [shape] in [ink] as raised. With [lifted], for a picked mark, it is raised further, and with [risen], for the
+/// Draws [shape], of [neumorphicRound] or another that needs no blur, in [ink] as raised. With [lifted], for a picked mark, it is raised further, and with [risen], for the
 /// keyboard focus, further still.
 void neumorphicChartRaised(
   Canvas canvas,
@@ -56,29 +56,20 @@ void neumorphicChartRaised(
         : lifted
         ? 2.5
         : 1.25;
-    final blur = MaskFilter.blur(
-      BlurStyle.normal,
-      risen
-          ? 2.5
-          : lifted
-          ? 3.5
-          : 1.75,
+    final blur = risen
+        ? 2.5
+        : lifted
+        ? 3.5
+        : 1.75;
+    void cast(Offset by, Color color) => neumorphicPaintSoft(
+      canvas,
+      shape,
+      by,
+      color.withValues(alpha: math.min(1, color.a * relief)),
+      blur: blur,
     );
-    canvas
-      ..drawPath(
-        shape.shift(Offset(d * side, d)),
-        Paint()
-          ..color = c.shadow.withValues(alpha: math.min(1, c.shadow.a * relief))
-          ..maskFilter = blur,
-      )
-      ..drawPath(
-        shape.shift(Offset(-d * side, -d)),
-        Paint()
-          ..color = c.highlight.withValues(
-            alpha: math.min(1, c.highlight.a * relief),
-          )
-          ..maskFilter = blur,
-      );
+    cast(Offset(d * side, d), c.shadow);
+    cast(Offset(-d * side, -d), c.highlight);
   }
   canvas.drawPath(shape, Paint()..color = ink);
 }
