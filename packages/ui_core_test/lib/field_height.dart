@@ -34,7 +34,6 @@ library;
 
 import 'dart:math' as math;
 import 'dart:typed_data' show ByteData;
-import 'dart:ui' as ui show ImageByteFormat;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
