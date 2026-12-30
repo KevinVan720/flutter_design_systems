@@ -1601,6 +1601,8 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [widget.style, theme.tagInputStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
+    // A line of tags is 32, and the field no higher than another with it.
+    final room = ((theme.fieldHeight - 32) / 2).clamp(0.0, 7.0);
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
     final wrong =
@@ -1740,7 +1742,7 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                 isError: wrong,
                 // Its hint and its first tag begin where a text field's words
                 // do.
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 7, 8, 7),
+                padding: EdgeInsetsDirectional.fromSTEB(16, room, 8, room),
                 child: Row(
                   children: [
                     Expanded(

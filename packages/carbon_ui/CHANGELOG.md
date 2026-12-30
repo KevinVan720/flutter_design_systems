@@ -8,6 +8,9 @@
 ### Fixed
 
 - A press on the chevron of a `CarbonCombobox` opens its list. It did nothing.
+- What stands in a `CarbonTextField` takes the field's height. A `CarbonIconButton`, or the cross of a
+  `CarbonSearchField`, made a field of 40 one of 48. So are a `CarbonDateTimePicker` and a
+  `CarbonTagInput` in a line of 40.
 
 ## 5.9.1
 
