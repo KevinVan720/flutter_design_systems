@@ -380,14 +380,24 @@ class _RawRatingState extends State<RawRating> {
     widget.onChangeEnd?.call(at);
   }
 
+  // What a key or a screen reader gives shows, not what a resting pointer
+  // would.
+  void _endPreview() {
+    if (_preview != null) setState(() => _preview = null);
+  }
+
+  void _stepTo(double value) {
+    _endPreview();
+    _change(value);
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
     if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_interactive) return KeyEventResult.ignored;
-    // What the keys give shows, not what a resting pointer would.
-    if (_preview != null) setState(() => _preview = null);
+    _endPreview();
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     final forward = rtl
@@ -465,8 +475,8 @@ class _RawRatingState extends State<RawRating> {
       value: say(v),
       increasedValue: up == null ? null : say(up),
       decreasedValue: down == null ? null : say(down),
-      onIncrease: up == null ? null : () => _change(up),
-      onDecrease: down == null ? null : () => _change(down),
+      onIncrease: up == null ? null : () => _stepTo(up),
+      onDecrease: down == null ? null : () => _stepTo(down),
       enabled: widget.readOnly ? null : !disabled,
       validationResult: wrong
           ? SemanticsValidationResult.invalid
