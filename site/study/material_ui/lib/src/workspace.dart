@@ -222,8 +222,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
         IconButton(
           key: searchSpot,
-          tooltip:
-              '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+          tooltip: stintSearchTip(context, w),
           onPressed: openSearch,
           icon: const Icon(Icons.search),
         ),

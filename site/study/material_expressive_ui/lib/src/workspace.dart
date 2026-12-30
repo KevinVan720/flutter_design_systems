@@ -251,8 +251,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         key: searchSpot,
                         child: ExpressiveIconButton(
                           const ExpressiveIcon(ExpressiveSymbols.search),
-                          tooltip:
-                              '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+                          tooltip: stintSearchTip(context, w),
                           semanticLabel: w.searchOrAsk,
                           onPressed: openSearch,
                         ),

@@ -93,7 +93,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     icon: LucideIcons.search,
     label: MediaQuery.sizeOf(context).width < 600
         ? w.searchOrAsk
-        : '${w.searchOrAsk}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
+        : stintSearchTip(context, w, keys: shortcut(LogicalKeyboardKey.keyK)),
     act: openSearch,
   );
   @override

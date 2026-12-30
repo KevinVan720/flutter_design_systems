@@ -207,7 +207,7 @@ class _SearchKey extends StatelessWidget {
     return wide
         ? key
         : RetroDesktopTooltip(
-            message: '${w.searchOrAsk}${w.dot}$keys',
+            message: stintSearchTip(context, w, keys: keys),
             child: key,
           );
   }

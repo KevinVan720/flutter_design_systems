@@ -75,9 +75,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     HyperIcons.search,
     label: w.searchOrAsk,
     // A phone has no keys to press.
-    hint: wide
-        ? '${w.searchOrAsk}  ${stintShortcut(context, LogicalKeyboardKey.keyK)}'
-        : null,
+    hint: wide ? stintSearchTip(context, w, between: '  ') : null,
     onPressed: openSearch,
   );
 

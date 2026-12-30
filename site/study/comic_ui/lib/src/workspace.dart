@@ -66,9 +66,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       ? null
       : _IconAct(
           icon: LucideIcons.search,
-          label: context.isPhone
-              ? w.searchOrAsk
-              : '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+          label: context.isPhone ? w.searchOrAsk : stintSearchTip(context, w),
           act: openSearch,
         );
 

@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawShortcutLabel;
 
+import 'crew_words.dart';
+import 'words.dart';
+
 /// Whether Stint's shortcuts are written with Command, as Material's menus
 /// write them: on macOS and iOS. Elsewhere they are written with Ctrl. Both
 /// keys work on every platform.
@@ -18,3 +21,18 @@ String stintShortcut(BuildContext context, LogicalKeyboardKey key) =>
       context,
       SingleActivator(key, meta: stintCommandKey, control: !stintCommandKey),
     );
+
+/// What the way to search says in a tip: its name and [keys], by default the
+/// platform's for it. In Arabic the keys go from left to right still, "⌘ K" and
+/// not "K ⌘".
+String stintSearchTip(
+  BuildContext context,
+  StintWords words, {
+  String? keys,
+  String? between,
+}) => [
+  words.searchOrAsk,
+  between ?? words.dot,
+  if (words.arabic) '\u200e',
+  keys ?? stintShortcut(context, LogicalKeyboardKey.keyK),
+].join();

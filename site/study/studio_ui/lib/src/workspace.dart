@@ -78,7 +78,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       );
     }
     final keys = stintShortcut(context, LogicalKeyboardKey.keyK);
-    final name = '${w.searchOrAsk}${w.dot}$keys';
+    final name = stintSearchTip(context, w, keys: keys);
     return beside
         ? StudioTooltip(
             message: w.searchOrAsk,

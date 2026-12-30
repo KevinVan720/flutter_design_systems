@@ -161,9 +161,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 key: commandSpot,
                 inRail: true,
                 label: w.searchOrAsk,
-                hint:
-                    '${w.searchOrAsk}  '
-                    '${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+                hint: stintSearchTip(context, w, between: '  '),
                 onPressed: openSearch,
               ),
               Builder(

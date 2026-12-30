@@ -53,9 +53,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       : _Key(
           AuroraIcons.search,
           label: w.searchOrAsk,
-          hint: context.isPhone
-              ? null
-              : '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+          hint: context.isPhone ? null : stintSearchTip(context, w),
           onPressed: openSearch,
         );
 
