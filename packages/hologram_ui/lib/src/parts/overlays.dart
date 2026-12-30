@@ -957,10 +957,7 @@ class HologramActionSheet extends StatelessWidget {
           kind: HologramSurfaceKind.float,
           color: look.sideColor,
           effects: look.effects,
-          radius: hologramRadiusOf(
-            look,
-            hologramRounder(theme.panelRadius, 2),
-          ),
+          radius: hologramRadiusOf(look, hologramRounder(theme.panelRadius, 2)),
           build: animation,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
