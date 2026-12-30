@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -270,12 +271,18 @@ class WeButton extends StatelessWidget {
           child: Center(
             widthFactor: expand ? null : 1,
             heightFactor: 1,
-            child: weWords(
-              words,
-              style: part.text(own, ink),
-              icon: part.iconInk(ink),
-              iconSize: part.look.iconSize ?? (large ? 20 : 16),
-              textAlign: TextAlign.center,
+            // In a place lower than the button, a bar, the room round the words
+            // gives way and not the words.
+            child: OverflowBox(
+              maxHeight: double.infinity,
+              fit: OverflowBoxFit.deferToChild,
+              child: weWords(
+                words,
+                style: part.text(own, ink),
+                icon: part.iconInk(ink),
+                iconSize: part.look.iconSize ?? (large ? 20 : 16),
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),

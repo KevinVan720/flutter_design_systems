@@ -25,6 +25,9 @@
 - A `WeTooltip` stands clear of that ring, and the list of a `WeBoard`'s column no longer cuts it off its first card.
 - One's own message is on the light green in care mode too, `WeColors.careLight.lightGreen`. Black on the dark green was
   hard to read.
+- The words of a `WeButton` in a bar stand on the line of its title. They hung 2 under it, and 6 with large text.
+- The arrow after a short word in a `WeBreadcrumb` stands in the middle between two words, and the first word on the edge
+  of what is above and below it.
 - A field's name keeps 8 from what is beside it. A long name touched it.
 - Where a `WeTextField`'s name stands over its line, a unit, an icon and a button at its end stand on that line. They
   were 6 lower.
