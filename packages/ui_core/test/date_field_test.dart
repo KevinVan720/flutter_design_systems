@@ -839,6 +839,48 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue);
     });
 
+    testWidgets(
+      'a tap beside the segments of a whole date goes to the nearest',
+      (tester) async {
+        await tester.pumpWidget(
+          harness(_DateHost(value: DateTime(2026, 11, 16))),
+        );
+        final slash = tester.getRect(find.text('/').last);
+        await tester.tapAt(slash.centerRight - const Offset(1, 0));
+        await tester.pump();
+        expect(_focusedOn(tester, 'Year'), isTrue);
+        await tester.tapAt(slash.centerLeft + const Offset(1, 0));
+        await tester.pump();
+        expect(_focusedOn(tester, 'Day'), isTrue, reason: 'from another, too');
+      },
+    );
+
+    testWidgets('the segments share the field\'s tap target: each has its '
+        'height and no width of its own', (tester) async {
+      Size? least;
+      await tester.pumpWidget(
+        harness(
+          RawTimeField(
+            value: const RawTimeOfDay(hour: 9, minute: 30),
+            onChanged: (_) {},
+            segmentBuilder: (context, details) {
+              least = RawTapTargets.of(context).sizeOn();
+              return RawTapTargetPadding(child: Text(details.text));
+            },
+          ),
+        ),
+      );
+      expect(least, const Size(0, 40));
+      expect(
+        tester.getTopLeft(find.text(':')).dx,
+        tester.getTopRight(find.text('9')).dx,
+      );
+      expect(
+        tester.getTopLeft(find.text('30')).dx,
+        tester.getTopRight(find.text(':')).dx,
+      );
+    });
+
     testWidgets('turned off while typing: the focus and the keyboard go', (
       tester,
     ) async {
@@ -1106,7 +1148,7 @@ void main() {
         tester.getTopLeft(find.byType(RawDateField)) + const Offset(65, 30),
       );
       await tester.pump();
-      expect(_focusedOn(tester, 'Month'), isTrue);
+      expect(_focusedOn(tester, 'Year'), isTrue);
       semantics.dispose();
     });
   });
