@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../backdrop_blur.dart';
 import '../tap_target.dart';
 
 /// Whether the platform reads a node's required flag aloud. In Flutter
@@ -80,7 +81,8 @@ class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
 
 /// The render object of [RawFieldWordsCarried]: a field that finds one
 /// under it says its name and hint on no node of its own.
-class RenderFieldWordsCarried extends RenderProxyBox {}
+class RenderFieldWordsCarried extends RenderProxyBox
+    implements RawPaintsNothing {}
 
 /// What a field round a control says on its own node (a
 /// `RawInputDecorator`'s label and hint), for a node that carries other
@@ -159,7 +161,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
 /// entry's box: a short entry beside its tags (a bare text line) is still a
 /// touch target tall, as a lone text field is. A tap in the reach that no
 /// tag takes reaches the entry ([RawFieldWordsRoom]).
-class RenderFieldWordsEntry extends RenderProxyBox {
+class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
   /// The node for a field's name and hint round its child: invalid and
   /// required as given, its name and hint read in the text direction given,
   /// at least [floor] large.
@@ -467,7 +469,7 @@ class RawFieldWordsTag extends SingleChildRenderObjectWidget {
 class _RenderTag extends RenderProxyBox {}
 
 /// The render object of [RawFieldWordsRoom].
-class RenderFieldWordsRoom extends RenderProxyBox {
+class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
   /// The tags under it, in paint order.
   List<RenderBox> get tags {
     final found = <RenderBox>[];

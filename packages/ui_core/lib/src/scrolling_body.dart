@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'status_bar.dart' show SheetStatusBarScrollToTop;
 
 /// The inside of a dialog, a sheet or a popover: a [top] (its title), a
@@ -321,7 +322,7 @@ class _Held extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderHeld extends RenderProxyBox {
+class _RenderHeld extends RenderProxyBox implements RawPaintsNothing {
   double _most = double.infinity;
   set most(double value) {
     if (value == _most) return;
@@ -460,7 +461,7 @@ class _BodyElement extends SlottedRenderObjectElement<_Slot, RenderBox>
 // A column in a viewport of its own: it moves only while all three scroll.
 class _RenderBody extends RenderBox
     with SlottedContainerRenderObjectMixin<_Slot, RenderBox>
-    implements RenderAbstractViewport {
+    implements RenderAbstractViewport, RawPaintsNothing {
   _RenderBody(
     this._offset,
     this.childOffset,

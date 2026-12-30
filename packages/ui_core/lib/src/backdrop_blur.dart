@@ -10,6 +10,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/flutter_portal.dart';
+
 /// Round a whole app whose parts blur what lies behind them
 /// ([RawBackdropBlur]): on the web they cost far less under it.
 ///
@@ -74,6 +76,12 @@ class RawBackdropScope extends StatelessWidget {
           child: child,
         )
       : ColoredBox(color: color, child: child);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ColorProperty('color', color));
+  }
 }
 
 /// Round one part that has glass: the glass and all that stands on it.
@@ -157,15 +165,26 @@ class RawBackdropBlur extends StatelessWidget {
   /// What lies on the glass, cut to [shape].
   final Widget? child;
 
-  static ui.ImageFilter _filter(double sigma, List<double>? colors) {
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('sigma', sigma))
+      ..add(IterableProperty<double>('colors', colors, defaultValue: null))
+      ..add(DiagnosticsProperty<ShapeBorder>('shape', shape))
+      ..add(FlagProperty('grouped', value: grouped, ifTrue: 'grouped'))
+      ..add(DiagnosticsProperty<Gradient>('mask', mask, defaultValue: null));
+  }
+
+  static ui.ImageFilter _filter(
+    double sigma,
+    List<double>? colors, [
+    TileMode beyond = TileMode.mirror,
+  ]) {
     // Always composed: Flutter 3.50 on the web drops a colour filter on its own
     // from a backdrop.
     final inner = sigma > 0
-        ? ui.ImageFilter.blur(
-            sigmaX: sigma,
-            sigmaY: sigma,
-            tileMode: TileMode.mirror,
-          )
+        ? ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: beyond)
         : ui.ImageFilter.matrix(Matrix4.identity().storage);
     return colors == null
         ? inner
@@ -193,8 +212,16 @@ class RawBackdropBlur extends StatelessWidget {
           else
             i == row ? 1 : 0,
     ];
-    return _filter(sigma, all);
+    // Beyond the window a browser goes on with its last pixels.
+    return _filter(sigma, all, TileMode.clamp);
   }
+
+  // For a drawing of the page, or of a layer [apart], which may be clear.
+  static ui.ImageFilter _within(
+    double sigma,
+    List<double>? colors, {
+    required bool apart,
+  }) => apart ? _filter(sigma, colors, TileMode.decal) : _whole(sigma, colors);
 
   @override
   Widget build(BuildContext context) {
@@ -295,6 +322,21 @@ class _RenderScope extends RenderProxyBox {
 
   final LayerHandle<_ScopeLayer> _layer = LayerHandle<_ScopeLayer>();
 
+  // The colour, in a layer of its own: what else is painted anew here (a route
+  // that opens) leaves it the picture it was, and with it what cards show of it.
+  final LayerHandle<PictureLayer> _ground = LayerHandle<PictureLayer>();
+  Color? _drawn;
+
+  PictureLayer _groundOf(Rect box) {
+    final last = _ground.layer;
+    if (last != null && last.canvasBounds == box && _drawn == _color) {
+      return last;
+    }
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder, box).drawRect(box, Paint()..color = _drawn = _color);
+    return _ground.layer = PictureLayer(box)..picture = recorder.endRecording();
+  }
+
   @override
   bool get alwaysNeedsCompositing => true;
 
@@ -306,13 +348,14 @@ class _RenderScope extends RenderProxyBox {
       ..pixels = _pixels
       ..covers = _color.a == 1;
     context.pushLayer(layer, (context, offset) {
-      context.canvas.drawRect(offset & size, Paint()..color = _color);
+      context.addLayer(_groundOf(offset & size));
       super.paint(context, offset);
     }, offset);
   }
 
   @override
   void dispose() {
+    _ground.layer = null;
     _layer.layer = null;
     super.dispose();
   }
@@ -361,6 +404,7 @@ class _RenderSurface extends RenderProxyBox {
     RenderFlex,
     RenderFractionalTranslation,
     RenderIgnorePointer,
+    RenderIndexedSemantics,
     RenderAbsorbPointer,
     RenderIntrinsicHeight,
     RenderIntrinsicWidth,
@@ -368,7 +412,6 @@ class _RenderSurface extends RenderProxyBox {
     RenderListBody,
     RenderMergeSemantics,
     RenderMetaData,
-    RenderMouseRegion,
     RenderOffstage,
     RenderOpacity,
     RenderPadding,
@@ -386,6 +429,21 @@ class _RenderSurface extends RenderProxyBox {
     RenderWrap,
   };
 
+  static bool _only(RenderObject box) =>
+      _places.contains(box.runtimeType) ||
+      box is RawPaintsNothing ||
+      // A tooltip's is one of Flutter's own.
+      box is RenderMouseRegion ||
+      box.runtimeType == FlutterPortal.type;
+
+  // Whether anything in [box] may paint: not in one that only keeps a place.
+  static bool _paints(RenderObject box) {
+    if (!_only(box)) return true;
+    var any = false;
+    box.visitChildren((c) => any = any || _paints(c));
+    return any;
+  }
+
   // On how many of the layers it stands on nothing lies under it, from the
   // nearest up. The engine tells no more of a picture than the room it was given:
   // of a long column's, all of it, although there may be a heading in it alone.
@@ -396,8 +454,7 @@ class _RenderSurface extends RenderProxyBox {
     while (true) {
       final up = node.parent;
       if (up == null ||
-          !_places.contains(up.runtimeType) &&
-              up is! RawPaintsNothing &&
+          !_only(up) &&
               up is! RenderAbstractViewport &&
               up is! RenderAbstractLayoutBuilderMixin) {
         return layers;
@@ -409,10 +466,14 @@ class _RenderSurface extends RenderProxyBox {
       }
 
       final at = box = within(node, box);
-      var free = true;
+      // Children are painted in their order, in a viewport maybe not.
+      final ordered = _places.contains(up.runtimeType);
+      var free = true, before = true;
       up.visitChildren((c) {
-        if (free && c != node && within(c, c.paintBounds).overlaps(at)) {
-          free = false;
+        if (c == node) {
+          before = false;
+        } else if (free && (before || !ordered)) {
+          free = !within(c, c.paintBounds).overlaps(at) || !_paints(c);
         }
       });
       if (!free) return layers;
@@ -598,6 +659,9 @@ class RawBackdropBlurLayer extends ContainerLayer {
   int _seen = -1, _stood = 0;
   List<_Op> _behind = const [];
 
+  // Whether it is in a layer of its own ([_Wrap.apart]).
+  bool _apart = false;
+
   // Holds the pictures of the frame: the engine's layers free only those right
   // in them.
   ui.EngineLayer? _inner;
@@ -777,6 +841,10 @@ class _Wrap {
   final void Function(Canvas c) open;
   final void Function(Canvas c)? close;
 
+  // Whether the page has a layer of its own for it. A backdrop filter in one sees
+  // only what was painted in it.
+  bool apart = false;
+
   bool same(_Wrap o) =>
       identical(this, o) || space.near(o.space) && listEquals(key, o.key);
 }
@@ -812,6 +880,18 @@ class _Op {
       home = null,
       look = pane!._look,
       _pane = (pane.outline, pane.opacity, pane.mask);
+
+  // [o] as it is in the layer that the first [to] of its wraps end with.
+  _Op.within(_Op o, int to)
+    : at = o.at,
+      space = o.space,
+      wraps = o.wraps.sublist(to),
+      bounds = o.bounds,
+      picture = o.picture,
+      home = o.home,
+      pane = o.pane,
+      look = o.look,
+      _pane = o._pane;
 
   final int at;
   final _Space space;
@@ -877,13 +957,21 @@ class _Out extends _Look {
   static final _Out only = _Out();
 }
 
+// What lies on it alone: there is nothing behind it in its layer.
+class _Bare extends _Look {
+  static final _Bare only = _Bare();
+}
+
 // A picture that is kept as long as what it shows stays the same.
 class _Kept extends _Look {
-  _Kept(this.behind, this.sigma, this.colors, this.area);
+  _Kept(this.behind, this.sigma, this.colors, this.area, {required this.apart});
 
   final List<_Op> behind;
   final double sigma;
   final List<double>? colors;
+
+  // Whether it is one of a layer, not of the page.
+  final bool apart;
 
   // What it is a picture of.
   final Rect area;
@@ -893,6 +981,7 @@ class _Kept extends _Look {
 
   bool fits(RawBackdropBlurLayer p, List<_Op> of, Rect box) =>
       sigma == p.sigma &&
+      apart == p._apart &&
       behind.length == of.length &&
       box.left >= area.left &&
       box.top >= area.top &&
@@ -909,19 +998,26 @@ class _Kept extends _Look {
 
 // A blur of what was painted before it, in this frame alone.
 class _Fresh extends _Look {
-  _Fresh(this.scope, this.behind, this.sigma, this.colors);
+  _Fresh(
+    this.scope,
+    this.behind,
+    this.sigma,
+    this.colors, {
+    required this.apart,
+  });
 
   final _ScopeLayer scope;
   final List<_Op> behind;
   final double sigma;
   final List<double>? colors;
+  final bool apart;
 
   // On the page's own canvas, within [box].
   void draw(Canvas c, Rect box, double fine) {
     c
       ..save()
       ..clipRect(box, doAntiAlias: false);
-    scope._blurred(c, behind, sigma, colors, fine);
+    scope._blurred(c, behind, sigma, colors, fine, apart: apart);
     c.restore();
   }
 }
@@ -1180,6 +1276,8 @@ class _ScopeLayer extends ContainerLayer {
     }
     // Nothing is seen of what has no size.
     if (to.flat) return;
+    // What has an end of its own, not a clip.
+    if (round?.close != null) round!.apart = true;
     _visit(
       l,
       l is OffsetLayer ? l : home,
@@ -1218,7 +1316,21 @@ class _ScopeLayer extends ContainerLayer {
   void _find(RawBackdropBlurLayer p, Rect box, List<_Wrap> wraps, _Part? part) {
     final sight = box.inflate(3 * p.sigma), seen = box.intersect(area);
     final behind = <_Op>[];
-    if (!p.grouped) {
+    final own = wraps.lastIndexWhere((w) => w.apart);
+    p._apart = own >= 0;
+    if (p._apart) {
+      for (final o in _all) {
+        if (o.bounds.overlaps(sight) &&
+            own < o.wraps.length &&
+            identical(o.wraps[own], wraps[own])) {
+          behind.add(_Op.within(o, own + 1));
+        }
+      }
+      if (behind.isEmpty) {
+        p._look = _Bare.only;
+        return;
+      }
+    } else if (!p.grouped) {
       for (final o in _all) {
         if (o.bounds.overlaps(sight)) behind.add(o);
       }
@@ -1269,7 +1381,7 @@ class _ScopeLayer extends ContainerLayer {
       _drawn++;
       return;
     }
-    p._look = _Fresh(this, behind, p.sigma, p.colors);
+    p._look = _Fresh(this, behind, p.sigma, p.colors, apart: p._apart);
     _blurs++;
     _moving.add((p, box));
   }
@@ -1311,23 +1423,26 @@ class _ScopeLayer extends ContainerLayer {
     return math.max(1, (most * 64).ceil() - 1) / 64;
   }
 
+  // [size] to its last whole pixel, [fine] to a point. One that the window covers
+  // a part of would show some of the ground under all that ends with the window,
+  // and the blur goes on with it beyond.
+  static Size _full(Size size, double fine) {
+    double full(double v) => math.max(1, (v * fine + .01).floor()) / fine;
+    return Size(full(size.width), full(size.height));
+  }
+
   // Draws [ops] blurred on the page's canvas.
   void _blurred(
     Canvas c,
     List<_Op> ops,
     double sigma,
     List<double>? colors,
-    double fine,
-  ) {
+    double fine, {
+    required bool apart,
+  }) {
     final small = _small(sigma, fine);
-    // To the end of the last pixel that the window covers a part of.
-    final all = Rect.fromLTWH(
-      0,
-      0,
-      (area.width * small * fine).ceil() / fine,
-      (area.height * small * fine).ceil() / fine,
-    );
-    final filter = RawBackdropBlur._whole(sigma * small, colors);
+    final all = Offset.zero & _full(area.size, small * fine) * small;
+    final filter = RawBackdropBlur._within(sigma * small, colors, apart: apart);
     c
       ..save()
       ..translate(area.left, area.top)
@@ -1359,7 +1474,7 @@ class _ScopeLayer extends ContainerLayer {
     // Both begin on a pixel of what [_blurred] draws, so that nothing moves when
     // the one takes the place of the other.
     var of = area;
-    if (!p.grouped || fine > 1) {
+    if (!p.grouped || p._apart || fine > 1) {
       final near = box.inflate(2).intersect(area);
       double down(double v, double from) =>
           from + ((v - from) * fine).floor() / fine;
@@ -1372,13 +1487,9 @@ class _ScopeLayer extends ContainerLayer {
     }
     final w = math.max(1, (of.width * fine).ceil()),
         h = math.max(1, (of.height * fine).ceil());
-    final kept = _Kept(behind, p.sigma, p.colors, of)..used = _turn;
-    final all = Rect.fromLTWH(
-      area.left,
-      area.top,
-      (area.width * fine).ceil() / fine,
-      (area.height * fine).ceil() / fine,
-    );
+    final kept = _Kept(behind, p.sigma, p.colors, of, apart: p._apart)
+      ..used = _turn;
+    final all = area.topLeft & _full(area.size, fine);
     final small = ui.PictureRecorder();
     // Every canvas here is told its bounds. Without them the web engine reckons
     // from a corner a thousand million pixels away, where a number of 32 bits
@@ -1387,10 +1498,15 @@ class _ScopeLayer extends ContainerLayer {
       // The same both ways, as circles are cheaper than ovals.
       ..scale(fine)
       ..translate(-of.left, -of.top)
-      // Its bounds are where the blur mirrors what it reads.
+      // Beyond its bounds the blur goes on with the last pixels.
       ..saveLayer(
         all,
-        Paint()..imageFilter = RawBackdropBlur._whole(p.sigma, p.colors),
+        Paint()
+          ..imageFilter = RawBackdropBlur._within(
+            p.sigma,
+            p.colors,
+            apart: p._apart,
+          ),
       )
       ..clipRect(all, doAntiAlias: false);
     _draw(c, behind, fine);

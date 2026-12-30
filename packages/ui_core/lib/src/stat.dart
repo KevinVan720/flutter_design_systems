@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'chart_scale.dart' show RawChartValueFormat;
 import 'localizations.dart';
 
@@ -415,7 +416,7 @@ class RawStatGroup extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderStatGroup();
 }
 
-class _RenderStatGroup extends RenderProxyBox {
+class _RenderStatGroup extends RenderProxyBox implements RawPaintsNothing {
   final Set<_RenderStatValue> _values = {};
 
   // How far every figure is shrunk: as far as the one that needs it most.

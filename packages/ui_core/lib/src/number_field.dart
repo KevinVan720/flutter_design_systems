@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
@@ -716,7 +717,8 @@ class _FieldNode extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderFieldNode extends RenderSemanticsAnnotations {
+class _RenderFieldNode extends RenderSemanticsAnnotations
+    implements RawPaintsNothing {
   _RenderFieldNode({required super.properties, super.textDirection})
     : super(container: true);
 
@@ -814,7 +816,7 @@ class _Entry extends SingleChildRenderObjectWidget {
   _RenderEntry createRenderObject(BuildContext context) => _RenderEntry();
 }
 
-class _RenderEntry extends RenderProxyBox {}
+class _RenderEntry extends RenderProxyBox implements RawPaintsNothing {}
 
 // The box a step button stands in, which the field's node leaves out.
 class _ButtonBox extends SingleChildRenderObjectWidget {
@@ -825,7 +827,7 @@ class _ButtonBox extends SingleChildRenderObjectWidget {
       _RenderButtonBox();
 }
 
-class _RenderButtonBox extends RenderProxyBox {}
+class _RenderButtonBox extends RenderProxyBox implements RawPaintsNothing {}
 
 // A step button: a press steps, a hold repeats; pointer only.
 class _StepButton extends StatefulWidget {

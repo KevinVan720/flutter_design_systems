@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
+
 /// A list's row that presses, and the [control] that stands on it, at its end in
 /// most rows: a menu button, a switch, a remove button.
 ///
@@ -100,7 +102,8 @@ class _Parts extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
 }
 
 class _RenderListRow extends RenderBox
-    with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
+    with SlottedContainerRenderObjectMixin<_Part, RenderBox>
+    implements RawPaintsNothing {
   // The control's room in the row, and its size as it was last laid out.
   _RenderRoom? _room;
   Size? _controlSize;

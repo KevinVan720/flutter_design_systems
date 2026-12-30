@@ -21,6 +21,7 @@ import 'internal/focus_leaving.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
+import 'internal/flutter_portal.dart';
 import 'localizations.dart' show RawWidgetsLocalizations;
 import 'select.dart' show RawSelectOpenPlace;
 
@@ -654,73 +655,77 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
 
   @override
   Widget build(BuildContext context) {
-    return RawAutocomplete<Object>(
-      textEditingController: _controller,
-      focusNode: _focus,
-      optionsBuilder: _matches,
-      // Enter on "no matches" leaves the words as they are and takes nothing.
-      displayStringForOption: (option) => switch (option) {
-        RawPick(:final option) => widget.displayStringForOption(option as T),
-        _ when identical(option, _noMatch) || identical(option, _searching) =>
-          _controller.text,
-        _ => widget.displayStringForOption(option as T),
-      },
-      optionsViewOpenDirection: rawListDirection(
-        widget.optionsViewOpenDirection,
-        flipped: _flipped,
-      ),
-      onSelected: (option) {
-        final taken = option is RawPick ? option.option : option;
-        if (!identical(taken, _noMatch) && !identical(taken, _searching)) {
-          widget.onSelected?.call(taken as T);
-        }
-      },
-      // The field's nodes as the look builds them: RawAutocomplete's
-      // OverlayPortal annotates its child, and without explicit child nodes
-      // the field's node would merge into that annotation and stretch over
-      // the whole field view (its label and helper with it).
-      fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
-          Semantics(
-            explicitChildNodes: true,
-            // ui_core's keys over the autocomplete's: they wrap, open a
-            // closed list without moving, and pass over disabled options.
-            child: _keys.field(
-              controller,
-              ValueListenableBuilder<bool>(
-                valueListenable: _keys.opened,
-                builder: (context, open, _) => widget.fieldBuilder(
-                  context,
-                  RawComboboxField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    submit: () {
-                      if (!_keys.submit()) onSubmitted();
-                    },
-                    isOpen: open,
+    return FlutterPortal(
+      child: RawAutocomplete<Object>(
+        textEditingController: _controller,
+        focusNode: _focus,
+        optionsBuilder: _matches,
+        // Enter on "no matches" leaves the words as they are and takes nothing.
+        displayStringForOption: (option) => switch (option) {
+          RawPick(:final option) => widget.displayStringForOption(option as T),
+          _ when identical(option, _noMatch) || identical(option, _searching) =>
+            _controller.text,
+          _ => widget.displayStringForOption(option as T),
+        },
+        optionsViewOpenDirection: rawListDirection(
+          widget.optionsViewOpenDirection,
+          flipped: _flipped,
+        ),
+        onSelected: (option) {
+          final taken = option is RawPick ? option.option : option;
+          if (!identical(taken, _noMatch) && !identical(taken, _searching)) {
+            widget.onSelected?.call(taken as T);
+          }
+        },
+        // The field's nodes as the look builds them: RawAutocomplete's
+        // OverlayPortal annotates its child, and without explicit child nodes
+        // the field's node would merge into that annotation and stretch over
+        // the whole field view (its label and helper with it).
+        fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
+            Semantics(
+              explicitChildNodes: true,
+              // ui_core's keys over the autocomplete's: they wrap, open a
+              // closed list without moving, and pass over disabled options.
+              child: _keys.field(
+                controller,
+                ValueListenableBuilder<bool>(
+                  valueListenable: _keys.opened,
+                  builder: (context, open, _) => widget.fieldBuilder(
+                    context,
+                    RawComboboxField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      submit: () {
+                        if (!_keys.submit()) onSubmitted();
+                      },
+                      isOpen: open,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-      optionsViewBuilder: (context, onSelected, options) {
-        if (options.length == 1 && identical(options.single, _searching)) {
-          return _onItsSide(
-            (_) => RawSearchScope(
-              run: _run,
-              child: ListenableBuilder(
-                listenable: _run,
-                builder: (context, _) {
-                  final view = _searchView(context, onSelected);
-                  return identical(view, _nothing) ? view : _keys.surface(view);
-                },
+        optionsViewBuilder: (context, onSelected, options) {
+          if (options.length == 1 && identical(options.single, _searching)) {
+            return _onItsSide(
+              (_) => RawSearchScope(
+                run: _run,
+                child: ListenableBuilder(
+                  listenable: _run,
+                  builder: (context, _) {
+                    final view = _searchView(context, onSelected);
+                    return identical(view, _nothing)
+                        ? view
+                        : _keys.surface(view);
+                  },
+                ),
               ),
-            ),
+            );
+          }
+          return _onItsSide(
+            (context) => _keys.surface(_list(context, onSelected, options)),
           );
-        }
-        return _onItsSide(
-          (context) => _keys.surface(_list(context, onSelected, options)),
-        );
-      },
+        },
+      ),
     );
   }
 

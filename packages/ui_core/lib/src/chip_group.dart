@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'tap_target.dart';
 
 /// A group of chips, tags or filters that wraps onto more runs as [Wrap]
@@ -173,7 +174,8 @@ class _ChipGroupParentData extends ContainerBoxParentData<RenderBox> {}
 class _RenderChipGroup extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ChipGroupParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _ChipGroupParentData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _ChipGroupParentData>
+    implements RawPaintsNothing {
   /// A group laid out as the arguments say.
   _RenderChipGroup({
     Axis direction = Axis.horizontal,

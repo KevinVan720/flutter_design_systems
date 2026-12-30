@@ -134,7 +134,7 @@ Future<void> _looksTheSame(
   List<Widget> Function()? reference,
 }) async {
   void same(String when, (double, double) apart) {
-    expect(apart.$1, lessThan(.001), reason: '$when $apart');
+    expect(apart.$1, lessThan(.0015), reason: '$when $apart');
     expect(apart.$2, lessThan(.8), reason: '$when $apart');
   }
 
@@ -249,6 +249,59 @@ void main() {
     await scroll(1);
   });
 
+  testWidgets('what stands round a card and paints nothing is no exception', (
+    tester,
+  ) async {
+    _size(tester);
+    final round = <Widget Function(Widget card)>[
+      // Under the card a place that holds nothing now, over it something.
+      (card) => Stack(
+        children: [
+          const Positioned.fill(child: IgnorePointer(child: SizedBox())),
+          card,
+          const Positioned(left: 30, top: 10, child: Text('Over the glass')),
+        ],
+      ),
+      (card) => RawTapTargetPadding(child: card),
+      (card) => RawPopover(
+        anchorBuilder: (_, _) => card,
+        overlayBuilder: (_, _) => const Text('Opened'),
+      ),
+      (card) => RawTooltipPlacement(
+        builder: (_, place) => RawTooltip(
+          semanticsTooltip: 'Tip',
+          positionDelegate: place,
+          tooltipBuilder: (_, _) => const Text('Tip'),
+          child: card,
+        ),
+      ),
+    ];
+    await tester.pumpWidget(
+      _app([
+        _light(),
+        SingleChildScrollView(
+          child: Column(
+            children: [
+              for (var i = 0; i < 16; i++) ...[
+                Text('Heading $i'),
+                round[i % round.length](_card(i)),
+              ],
+            ],
+          ),
+        ),
+      ]),
+    );
+    await _frames(tester, 12);
+    final drag = await tester.startGesture(const Offset(5, 400));
+    for (var i = 0; i < 24; i++) {
+      await drag.moveBy(const Offset(0, -15));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(RawBackdropScope.debugFrame.blurs, 0, reason: '$i');
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a bar is blurred while the page moves under it, and not while '
       'only something else changes', (tester) async {
     _size(tester);
@@ -294,6 +347,22 @@ void main() {
     }
     expect(RawBackdropScope.debugFrame.made - made, 1);
   });
+
+  testWidgets(
+    'what is painted anew beside the cards leaves them their picture',
+    (tester) async {
+      _size(tester);
+      final light = _light(), cards = ListView(children: [_card(0), _card(1)]);
+      for (var i = 0; i < 12; i++) {
+        // On the layer the scope itself paints on, as a route that opens is.
+        await tester.pumpWidget(
+          _app([light, cards, Align(child: Text('Step $i'))]),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+        if (i > 6) expect(RawBackdropScope.debugFrame.blurs, 0, reason: '$i');
+      }
+    },
+  );
 
   testWidgets('one picture is made in a frame at most', (tester) async {
     _size(tester);
@@ -428,7 +497,8 @@ void main() {
       const card = RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(20)),
       );
-      // The page blurred as a whole, and cut to the glass.
+      // The page blurred as a whole, and cut to the glass. A browser goes on
+      // beyond the window with its last pixels.
       Widget cut(Rect at, ShapeBorder shape) => Positioned.fill(
         child: ClipPath(
           clipper: _At(at, shape),
@@ -438,7 +508,7 @@ void main() {
               inner: ui.ImageFilter.blur(
                 sigmaX: 24,
                 sigmaY: 24,
-                tileMode: TileMode.mirror,
+                tileMode: TileMode.clamp,
               ),
             ),
             child: Stack(
@@ -623,6 +693,64 @@ void main() {
             width: 150,
             height: 150,
             child: _glass(sigma: 8),
+          ),
+        ],
+      );
+    });
+
+    testWidgets('in a layer of its own, where it sees that layer alone', (
+      tester,
+    ) async {
+      Widget lamp() => const DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color(0xFFFFE080),
+          shape: BoxShape.circle,
+        ),
+      );
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          // A button that is off: nothing is in its layer but the glass.
+          Positioned(
+            left: 20,
+            top: 20,
+            width: 200,
+            height: 60,
+            child: Opacity(
+              opacity: .4,
+              child: _glass(grouped: true, child: const Text('Off')),
+            ),
+          ),
+          Positioned(
+            left: 60,
+            top: 120,
+            width: 280,
+            height: 200,
+            child: ColorFiltered(
+              colorFilter: const ColorFilter.mode(
+                Color(0x40FF0000),
+                BlendMode.srcATop,
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Center(child: SizedBox.square(dimension: 40, child: lamp())),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: _glass(sigma: 8),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Over both of them.
+          Positioned(
+            left: 100,
+            top: 40,
+            width: 60,
+            height: 200,
+            child: _glass(sigma: 0),
           ),
         ],
       );

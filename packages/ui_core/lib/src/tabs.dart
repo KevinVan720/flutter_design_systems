@@ -15,6 +15,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -1239,7 +1240,7 @@ class _TabViewport extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderTabViewport extends RenderShiftedBox {
+class _RenderTabViewport extends RenderShiftedBox implements RawPaintsNothing {
   _RenderTabViewport({
     required this._fit,
     required this._insets,
@@ -1367,7 +1368,8 @@ class _StripParentData extends ContainerBoxParentData<RenderBox> {}
 class _RenderTabStrip extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _StripParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _StripParentData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _StripParentData>
+    implements RawPaintsNothing {
   _RenderTabStrip({
     required this._direction,
     required this._fill,

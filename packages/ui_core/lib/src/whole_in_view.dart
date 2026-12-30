@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
+
 /// Keeps all of [child] in view where a page scrolls to a part of it.
 ///
 /// A page scrolls to the caret as a text grows, and to no more than that. What
@@ -52,7 +54,7 @@ class RawWholeInView extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderWholeInView extends RenderProxyBox {
+class _RenderWholeInView extends RenderProxyBox implements RawPaintsNothing {
   _RenderWholeInView(this.margin);
 
   double margin;

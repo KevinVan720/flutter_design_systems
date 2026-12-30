@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/flutter_portal.dart';
 import 'internal/slider_track.dart';
 import 'range_slider.dart' show RawRangeSlider;
 import 'value_handle.dart';
@@ -912,11 +913,13 @@ class _RawSliderState extends State<RawSlider> {
         }
       });
     }
-    return OverlayPortal(
-      controller: _bubble,
-      overlayChildBuilder: (context) =>
-          Align(alignment: Alignment.topLeft, child: follower(context)),
-      child: slider,
+    return FlutterPortal(
+      child: OverlayPortal(
+        controller: _bubble,
+        overlayChildBuilder: (context) =>
+            Align(alignment: Alignment.topLeft, child: follower(context)),
+        child: slider,
+      ),
     );
   }
 }
