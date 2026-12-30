@@ -5,7 +5,6 @@ library;
 import 'parts/part_style.dart';
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -532,7 +531,7 @@ class _RingPainter extends CustomPainter {
         ..strokeWidth = groove
         // In dark mode the channel's foot catches more light than the page,
         // so the ring reads on a dark page too.
-        ..shader = ui.Gradient.linear(ring.topCenter, ring.bottomCenter, [
+        ..shader = RawGradient.linear(ring.topCenter, ring.bottomCenter, [
           Color.lerp(c.well, c.wellShade, light ? 0.35 : 0.5)!,
           light
               ? Color.lerp(c.well, c.lip, 0.45)!
@@ -547,21 +546,26 @@ class _RingPainter extends CustomPainter {
     // In dark mode the gel's lit top, so the drop stands out of the dark ring.
     final drop = light ? c.jade : c.jadeTop;
     final width = groove * 0.82;
-    canvas.drawArc(
-      ring,
-      start,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..shader = SweepGradient(
-          endAngle: sweep,
-          transform: GradientRotation(start),
-          colors: [drop.withValues(alpha: 0), drop, drop],
-          stops: const [0, 0.7, 1],
-        ).createShader(ring),
-    );
+    // The canvas turns, not the gradient: a browser keeps each different one.
+    canvas
+      ..save()
+      ..translate(centre.dx, centre.dy)
+      ..rotate(start)
+      ..drawArc(
+        ring.shift(-centre),
+        0,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..shader = RawSweepGradient(
+            endAngle: sweep,
+            colors: [drop.withValues(alpha: 0), drop, drop],
+            stops: const [0, 0.7, 1],
+          ).createShader(ring.shift(-centre)),
+      )
+      ..restore();
     // The head: round, whole, in the drop's own colour (a highlight dot on
     // so small a bead reads as a speck beside it).
     final head =

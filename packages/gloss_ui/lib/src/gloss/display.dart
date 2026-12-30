@@ -2009,7 +2009,7 @@ class GlossMedia extends StatelessWidget {
                         // The glaze: a faint sheen across the picture's top.
                         const DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
+                            gradient: RawLinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.center,
                               colors: [Color(0x26FFFFFF), Color(0x00FFFFFF)],
@@ -2123,21 +2123,25 @@ class _GlossSkeletonState extends State<GlossSkeleton>
               borderRadius: BorderRadius.circular(round ?? widget.height / 2),
               child: AnimatedBuilder(
                 animation: _sweep,
-                builder: (context, _) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment(-3 + 6 * _sweep.value, 0),
-                      end: Alignment(-1 + 6 * _sweep.value, 0),
-                      colors: [
-                        const Color(0x00FFFFFF),
-                        light
-                            ? const Color(0x59FFFFFF)
-                            : const Color(0x14FFFFFF),
-                        const Color(0x00FFFFFF),
-                      ],
+                builder: (context, _) {
+                  // At one of 240 places: a browser keeps each different gradient.
+                  final at = (_sweep.value * 240).round() / 40;
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RawLinearGradient(
+                        begin: Alignment(-3 + at, 0),
+                        end: Alignment(-1 + at, 0),
+                        colors: [
+                          const Color(0x00FFFFFF),
+                          light
+                              ? const Color(0x59FFFFFF)
+                              : const Color(0x14FFFFFF),
+                          const Color(0x00FFFFFF),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ),

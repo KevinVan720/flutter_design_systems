@@ -94,7 +94,7 @@ class GlossMentions extends StatelessWidget {
         borderRadius: BorderRadius.circular(
           glossCorner(theme, RawCorner.extraSmall, 6),
         ),
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [

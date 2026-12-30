@@ -1767,7 +1767,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             colors: [
               const Color(0xFFFFFFFF),
               HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
@@ -1777,7 +1777,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0x00000000), Color(0xFF000000)],
@@ -1830,7 +1830,7 @@ class _TrackPainter extends CustomPainter {
     }
     canvas.drawRect(
       rect,
-      Paint()..shader = LinearGradient(colors: colors).createShader(rect),
+      Paint()..shader = RawLinearGradient(colors: colors).createShader(rect),
     );
   }
 

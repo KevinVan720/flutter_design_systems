@@ -566,28 +566,30 @@ class GlossHost extends StatelessWidget {
     final data = tight == null ? chosen : chosen.copyWith(density: tight);
     // Light to dark, one palette to another: the app moves to the new theme
     // (at once under Reduce Motion), as MaterialApp's theme does.
-    return AnimatedGlossTheme(
-      data: data,
-      child: GlossToaster(
-        // The porcelain page, and the ink an app's own bare text reads in
-        // (as CupertinoApp gives its theme's text style), each easing with
-        // the theme.
-        child: Builder(
-          builder: (context) {
-            final eased = GlossTheme.of(context);
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              value: _statusBarOver(eased.colors.page),
-              child: eased.pageTexture.page(
-                eased.colors.page,
-                DefaultTextStyle(
-                  style: eased.textTheme.body.copyWith(
-                    color: eased.colors.text,
+    return RawGradientHost(
+      child: AnimatedGlossTheme(
+        data: data,
+        child: GlossToaster(
+          // The porcelain page, and the ink an app's own bare text reads in
+          // (as CupertinoApp gives its theme's text style), each easing with
+          // the theme.
+          child: Builder(
+            builder: (context) {
+              final eased = GlossTheme.of(context);
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: _statusBarOver(eased.colors.page),
+                child: eased.pageTexture.page(
+                  eased.colors.page,
+                  DefaultTextStyle(
+                    style: eased.textTheme.body.copyWith(
+                      color: eased.colors.text,
+                    ),
+                    child: child,
                   ),
-                  child: child,
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

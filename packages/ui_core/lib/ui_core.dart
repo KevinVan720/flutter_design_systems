@@ -51,6 +51,7 @@ export 'src/font_loading.dart';
 export 'src/form_field.dart';
 export 'src/gauge.dart';
 export 'src/glyphs.dart';
+export 'src/gradients.dart';
 export 'src/haptics.dart';
 export 'src/image_viewer.dart';
 export 'src/input_group.dart';

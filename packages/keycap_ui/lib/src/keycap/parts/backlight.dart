@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart' show RawLinearGradient, paintSoftShadow;
 
 import '../foot_light.dart';
 import '../theme.dart';
@@ -71,7 +71,7 @@ class KeycapFloorLight extends CustomPainter {
       Rect.fromLTRB(0, size.height - reach, size.width, size.height),
       Paint()
         ..shader =
-            LinearGradient(
+            RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [

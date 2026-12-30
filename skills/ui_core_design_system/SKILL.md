@@ -561,3 +561,7 @@ report it to the ui_core maintainers with a test that shows it.
   `tileShader`, draw dots, lines and a pen's outline at once with `RawMarks`,
   shadows with `paintSoftShadow`, and continuous or cut corners with
   `paintShape` (ui_core 3.22).
+- **Many kinds of gradient.** A browser builds a program for every combination of
+  a gradient's colours, shape and clip, and a phone stands still for each. Take
+  `RawLinearGradient` and its kin, or `RawGradient` in a painter, and put a
+  `RawGradientHost` round your app (ui_core 3.22).
