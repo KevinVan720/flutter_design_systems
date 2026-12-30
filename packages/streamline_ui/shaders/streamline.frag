@@ -130,10 +130,6 @@ float blurred(vec2 p, float sigma, float shape) {
   return min(sum * step / (sigma * 2.50662827), 1.0);
 }
 
-vec4 toward(vec4 from, vec4 to, float a, float b, float t) {
-  return mix(from, to, clamp((t - a) / max(b - a, 1e-6), 0.0, 1.0));
-}
-
 // The canvas's ordered dither, within half a level of 255 either way.
 float dither(vec2 at) {
   vec2 p = mod(floor(at), 8.0);
@@ -151,7 +147,8 @@ void main() {
   float px = uForm.z;
   float shape = floor(uForm.w / 4.0);
   float ink = uForm.w - 4.0 * shape;
-  float cover = clamp(0.5 - edge(p, uWithin, uWithinCorner) * px, 0.0, 1.0);
+  float cover = 1.0;
+  if (uWithin.x > -9e4) cover = clamp(0.5 - edge(p, uWithin, uWithinCorner) * px, 0.0, 1.0);
   if (uForm.y != 0.0) {
     float soft = blurred(p, abs(uForm.y), shape);
     cover *= uForm.y < 0.0 ? 1.0 - soft : soft;
@@ -167,13 +164,16 @@ void main() {
   if (ink > 0.0) {
     vec2 q = p - uAxis.xy;
     float t = clamp(ink < 1.5 ? dot(q, uAxis.zw) : length(q * uAxis.zw), 0.0, 1.0);
-    c = toward(c, uColor1, uStopsA.x, uStopsA.y, t);
-    c = toward(c, uColor2, uStopsA.y, uStopsA.z, t);
-    c = toward(c, uColor3, uStopsA.z, uStopsA.w, t);
-    c = toward(c, uColor4, uStopsA.w, uStopsB.x, t);
-    c = toward(c, uColor5, uStopsB.x, uStopsB.y, t);
-    c = toward(c, uColor6, uStopsB.y, uStopsB.z, t);
-    c = toward(c, uColor7, uStopsB.z, uStopsB.w, t);
+    // How far [t] is from each stop to the next: 1 for those it is past.
+    vec4 next = vec4(uStopsA.yzw, uStopsB.x);
+    vec4 k = clamp((t - uStopsA) / max(next - uStopsA, 1e-6), 0.0, 1.0);
+    c += k.x * (uColor1 - uColor0) + k.y * (uColor2 - uColor1)
+       + k.z * (uColor3 - uColor2) + k.w * (uColor4 - uColor3);
+    if (t > uStopsB.x) {
+      vec3 far = clamp((t - uStopsB.xyz) / max(uStopsB.yzw - uStopsB.xyz, 1e-6), 0.0, 1.0);
+      c += far.x * (uColor5 - uColor4) + far.y * (uColor6 - uColor5)
+         + far.z * (uColor7 - uColor6);
+    }
   }
   c.rgb *= c.a;
   if (ink > 0.0) c.rgb = clamp(c.rgb + dither(p * px), 0.0, c.a);

@@ -255,7 +255,8 @@ class _Keys extends CustomPainter {
 class _Calls implements Canvas {
   final Set<String> kinds = {};
 
-  /// The shaders it was given, one for each shape.
+  /// The shaders it was given, one for each shape: a shape's strips, one after
+  /// the other, share theirs.
   final List<Object> shaders = [];
 
   // The clips in force, one entry for each save.
@@ -276,7 +277,10 @@ class _Calls implements Canvas {
     if (name.startsWith('clip')) _clips.last = '${_clips.last} in a $name';
     if (!name.startsWith('draw')) return null;
     final paint = call.positionalArguments.whereType<Paint>().firstOrNull;
-    if (paint?.shader case final ui.FragmentShader shader) shaders.add(shader);
+    if (paint?.shader case final ui.FragmentShader shader
+        when shaders.isEmpty || !identical(shaders.last, shader)) {
+      shaders.add(shader);
+    }
     final fill = switch (paint) {
       null => '',
       Paint(shader: ui.FragmentShader()) => ' in ink',

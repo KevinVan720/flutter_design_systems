@@ -5,6 +5,11 @@
 - `StreamlineStatGroup` round `StreamlineStat`s that stand beside each other draws their figures in one size. Each
   shrank to its own tile, so the longer figure was the smaller one.
 
+### Changed
+
+- On the web the parts take about a third of the graphics chip's time they took: a line, a shade and what another layer
+  hides are drawn round their edge alone. They look as before.
+
 ### Fixed
 
 - The arrows of a `StreamlineBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had

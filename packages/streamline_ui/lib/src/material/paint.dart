@@ -7,7 +7,8 @@ import 'ink.dart';
 
 export 'ink.dart' show Ink, InkPaint, Inking, Outline;
 
-/// A soft shadow under [r].
+/// A soft shadow under [r]; what is painted over it next, all opaque, is
+/// [under].
 void softShadow(
   Canvas c,
   RRect r, {
@@ -15,7 +16,13 @@ void softShadow(
   double dy = 2,
   double dx = 0,
   Color color = const Color(0x40000000),
-}) => c.blurred(Outline.round(r.shift(Offset(dx, dy))), blur / 2, color);
+  RRect? under,
+}) => c.blurred(
+  Outline.round(r.shift(Offset(dx, dy))),
+  blur / 2,
+  color,
+  under: under,
+);
 
 /// A shadow cast inside [r] from its top edge (the part is set into a rim).
 void innerShadowTop(Canvas c, RRect r, double depth, Color color) {
