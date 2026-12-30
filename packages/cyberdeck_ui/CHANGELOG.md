@@ -29,6 +29,8 @@
 - A `CyberdeckInputGroup` shows its `hintText` while it is empty, and a screen reader hears it. It left it out.
 - An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` makes them equally high. It was an error in
   Flutter.
+- At a large text size a `CyberdeckDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.11.1
 
