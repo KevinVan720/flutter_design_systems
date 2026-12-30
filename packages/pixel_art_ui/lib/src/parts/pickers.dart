@@ -809,10 +809,10 @@ class PixelDialPicker extends StatelessWidget {
                       dx: o,
                       dy: o,
                     );
-                    // The notch: a line of pixels from near the knob's rim
-                    // toward its middle, at the value.
+                    // The nib: a line of pixels out from the knob's rim, at
+                    // the value. Inside the rim it would lie on the words.
                     final a = dial.valueAngle;
-                    final outer = k / 2 - 3, inner = k / 2 - 7;
+                    final inner = k / 2 + 1, outer = k / 2 + 4;
                     for (var t = inner; t <= outer; t += 0.5) {
                       canvas.rect(
                         (mid + t * math.cos(a) - 0.5).round(),
