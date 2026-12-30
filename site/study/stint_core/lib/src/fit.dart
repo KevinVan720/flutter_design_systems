@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'crew_words.dart';
 import 'words.dart';
 
 /// A week chart's day readings, all in one form: each day's
@@ -189,6 +190,82 @@ double textWidth(BuildContext context, String text, TextStyle style) {
   } finally {
     painter.dispose();
   }
+}
+
+/// The [names] under the bars of a chart and, with [figures], the hours over them,
+/// all in one size: the reader's own, or as large as the widest has room for.
+///
+/// The hours are written "2.5h"; where that is too long for a bar, as "2.5 小时"
+/// is, "2:30". A bar of none has none.
+class BarWords extends StatelessWidget {
+  const BarWords({
+    super.key,
+    required this.words,
+    required this.names,
+    required this.minutes,
+    required this.style,
+    required this.builder,
+    this.figures = true,
+    this.spacing = 0,
+    this.barWidth = double.infinity,
+  });
+
+  final StintWords words;
+  final List<String> names;
+  final List<int> minutes;
+
+  /// The widest of the styles they are in.
+  final TextStyle style;
+
+  final bool figures;
+
+  /// Between two columns.
+  final double spacing;
+
+  /// The room over a bar that is narrower than its column.
+  final double barWidth;
+
+  /// Draws the chart, with the hours for each bar.
+  final Widget Function(List<String> hours) builder;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final media = MediaQuery.of(context);
+      final column =
+          (box.maxWidth - spacing * (names.length - 1)) / names.length;
+      final room = math.min(column, barWidth);
+      double widest(Iterable<String> all) => all.fold(
+        0,
+        (most, said) => math.max(most, textWidth(context, said, style)),
+      );
+      List<String> hours(String Function(int minutes) say) => [
+        for (final m in minutes) m == 0 || !figures ? '' : say(m),
+      ];
+      var over = hours((m) => words.chartHours(m / 60));
+      var wide = widest(over);
+      if (wide > room) {
+        final clock = hours(words.hours), width = widest(clock);
+        if (width < wide) (over, wide) = (clock, width);
+      }
+      final scale = [
+        1.0,
+        // A line is as wide as whole pixels.
+        if (wide > 0) (room - 1) / wide,
+        if (widest(names) case final wide when wide > 0) (column - 1) / wide,
+      ].reduce(math.min);
+      return MediaQuery(
+        data: scale == 1
+            ? media
+            : media.copyWith(
+                textScaler: TextScaler.linear(
+                  media.textScaler.scale(1) * scale,
+                ),
+              ),
+        child: builder(over),
+      );
+    },
+  );
 }
 
 /// Two buttons in equal halves of a row when each fits its half at its own

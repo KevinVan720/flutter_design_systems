@@ -316,70 +316,77 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, name) in names.indexed)
-              Expanded(
-                child: Column(
-                  spacing: 6,
-                  children: [
-                    if (figures)
-                      Text(
-                        minutes[i] == 0 ? '' : w.chartHours(minutes[i] / 60),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: text.small,
-                      ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (_, box) => SizedBox(
-                          width: _wide,
-                          child: ClaySurface(
-                            decoration: ClaySurfaceDecoration.well(
-                              c,
-                              radius: _wide / 2,
-                            ),
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: minutes[i] == 0
-                                  ? null
-                                  : SizedBox(
-                                      width: _wide,
-                                      height:
-                                          (box.maxHeight * minutes[i] / scale)
-                                              .clamp(_wide, box.maxHeight),
-                                      child: ClaySurface(
-                                        decoration:
-                                            ClaySurfaceDecoration.raised(
-                                              c,
-                                              color: i == today
-                                                  ? c.accentText
-                                                  : others,
-                                              radius: _wide / 2,
-                                            ).copyWith(shadowOpacity: 0),
+      child: BarWords(
+        words: w,
+        names: names,
+        minutes: minutes,
+        style: text.small,
+        figures: figures,
+        builder: (hours) => SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, name) in names.indexed)
+                Expanded(
+                  child: Column(
+                    spacing: 6,
+                    children: [
+                      if (figures)
+                        Text(
+                          hours[i],
+                          maxLines: 1,
+                          softWrap: false,
+                          style: text.small,
+                        ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (_, box) => SizedBox(
+                            width: _wide,
+                            child: ClaySurface(
+                              decoration: ClaySurfaceDecoration.well(
+                                c,
+                                radius: _wide / 2,
+                              ),
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: minutes[i] == 0
+                                    ? null
+                                    : SizedBox(
+                                        width: _wide,
+                                        height:
+                                            (box.maxHeight * minutes[i] / scale)
+                                                .clamp(_wide, box.maxHeight),
+                                        child: ClaySurface(
+                                          decoration:
+                                              ClaySurfaceDecoration.raised(
+                                                c,
+                                                color: i == today
+                                                    ? c.accentText
+                                                    : others,
+                                                radius: _wide / 2,
+                                              ).copyWith(shadowOpacity: 0),
+                                        ),
                                       ),
-                                    ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: i == today
-                          ? text.small.copyWith(color: c.text)
-                          : text.small,
-                    ),
-                  ],
+                      Text(
+                        name,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: i == today
+                            ? text.small.copyWith(color: c.text)
+                            : text.small,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

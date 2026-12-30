@@ -630,44 +630,51 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, name) in names.indexed)
-              Expanded(
-                child: Column(
-                  spacing: 8,
-                  children: [
-                    if (figures)
-                      Text(
-                        minutes[i] == 0 ? '' : w.chartHours(minutes[i] / 60),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: text.small,
-                      ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) => Align(
-                          alignment: Alignment.bottomCenter,
-                          child: day(i, box.maxHeight),
+      child: BarWords(
+        words: w,
+        names: names,
+        minutes: minutes,
+        style: text.small,
+        figures: figures,
+        builder: (hours) => SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, name) in names.indexed)
+                Expanded(
+                  child: Column(
+                    spacing: 8,
+                    children: [
+                      if (figures)
+                        Text(
+                          hours[i],
+                          maxLines: 1,
+                          softWrap: false,
+                          style: text.small,
+                        ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) => Align(
+                            alignment: Alignment.bottomCenter,
+                            child: day(i, box.maxHeight),
+                          ),
                         ),
                       ),
-                    ),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: i == today
-                          ? text.small.copyWith(color: theme.colors.ink)
-                          : text.small,
-                    ),
-                  ],
+                      Text(
+                        name,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: i == today
+                            ? text.small.copyWith(color: theme.colors.ink)
+                            : text.small,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

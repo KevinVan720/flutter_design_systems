@@ -137,52 +137,61 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, name) in names.indexed)
-              Expanded(
-                child: Column(
-                  spacing: 6,
-                  children: [
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (_, box) => _stack(
-                          theme,
-                          minutes[i],
-                          cap: math.min(
-                            30,
-                            ((box.maxHeight - (figures ? 28 : 0)) / most - _gap)
-                                .floorToDouble(),
+      child: BarWords(
+        words: w,
+        names: names,
+        minutes: minutes,
+        style: text.small,
+        figures: figures,
+        barWidth: _wide,
+        builder: (hours) => SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, name) in names.indexed)
+                Expanded(
+                  child: Column(
+                    spacing: 6,
+                    children: [
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (_, box) => _stack(
+                            theme,
+                            minutes[i],
+                            cap: math.min(
+                              30,
+                              ((box.maxHeight - (figures ? 28 : 0)) / most -
+                                      _gap)
+                                  .floorToDouble(),
+                            ),
+                            color: keycapSeriesCap(c, i == today ? 0 : 2, null),
+                            figure: figures && minutes[i] > 0
+                                ? Text(
+                                    hours[i],
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textAlign: TextAlign.center,
+                                    style: text.small,
+                                  )
+                                : null,
                           ),
-                          color: keycapSeriesCap(c, i == today ? 0 : 2, null),
-                          figure: figures && minutes[i] > 0
-                              ? Text(
-                                  w.chartHours(minutes[i] / 60),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  textAlign: TextAlign.center,
-                                  style: text.small,
-                                )
-                              : null,
                         ),
                       ),
-                    ),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: i == today
-                          ? text.small.copyWith(color: c.text)
-                          : text.small,
-                    ),
-                  ],
+                      Text(
+                        name,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: i == today
+                            ? text.small.copyWith(color: c.text)
+                            : text.small,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

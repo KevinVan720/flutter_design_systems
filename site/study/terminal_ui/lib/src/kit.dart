@@ -400,6 +400,41 @@ class _TerminalKit extends StudioKit {
     },
   );
 
+  /// A row reads how wide plain words at its end are: beside them how far an agent
+  /// is goes on in a second line and isn't cut.
+  @override
+  Widget atWork(
+    BuildContext context, {
+    required String who,
+    required String title,
+    required String facts,
+    required Widget time,
+    required VoidCallback onPressed,
+  }) {
+    final crew = context.crew;
+    final since = crew.atWork.where((now) => now.who == who).firstOrNull?.since;
+    Widget row(Widget time) => super.atWork(
+      context,
+      who: who,
+      title: title,
+      facts: facts,
+      time: time,
+      onPressed: onPressed,
+    );
+    if (since == null) return row(time);
+    return ValueListenableBuilder(
+      valueListenable: crew.seconds,
+      builder: (context, _, _) => row(
+        KitText(
+          context.words.duration(
+            math.max(1, crew.now.difference(since).inMinutes),
+          ),
+          style: text(context).small,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget over(Widget words, Widget act) =>
       _OnKeyline(child: super.over(words, act));

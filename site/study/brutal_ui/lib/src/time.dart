@@ -138,10 +138,13 @@ class _WeekCell extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       w.duration(total),
-                      style: theme.textTheme.display.copyWith(
-                        fontSize: 72,
-                        height: 1.1,
-                        letterSpacing: -3,
+                      style: _spaced(
+                        context,
+                        theme.textTheme.display.copyWith(
+                          fontSize: 72,
+                          height: 1.1,
+                          letterSpacing: -3,
+                        ),
                       ),
                     ),
                   ),

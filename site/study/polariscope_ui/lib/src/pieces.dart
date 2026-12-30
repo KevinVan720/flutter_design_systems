@@ -360,63 +360,70 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, name) in names.indexed)
-              Expanded(
-                child: Column(
-                  spacing: 8,
-                  children: [
-                    if (figures)
-                      Text(
-                        minutes[i] == 0 ? '' : w.chartHours(minutes[i] / 60),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: text.small,
-                      ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) => Align(
-                          alignment: Alignment.bottomCenter,
-                          child: SizedBox(
-                            width: 32,
-                            height: math.max(
-                              4,
-                              box.maxHeight * minutes[i] / scale,
-                            ),
-                            child: minutes[i] == 0
-                                ? DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: c.rule,
-                                      borderRadius: BorderRadius.circular(2),
+      child: BarWords(
+        words: w,
+        names: names,
+        minutes: minutes,
+        style: text.small,
+        figures: figures,
+        builder: (hours) => SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, name) in names.indexed)
+                Expanded(
+                  child: Column(
+                    spacing: 8,
+                    children: [
+                      if (figures)
+                        Text(
+                          hours[i],
+                          maxLines: 1,
+                          softWrap: false,
+                          style: text.small,
+                        ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) => Align(
+                            alignment: Alignment.bottomCenter,
+                            child: SizedBox(
+                              width: 32,
+                              height: math.max(
+                                4,
+                                box.maxHeight * minutes[i] / scale,
+                              ),
+                              child: minutes[i] == 0
+                                  ? DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: c.rule,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    )
+                                  : _Piece(
+                                      load: minutes[i] / most,
+                                      radius: context.polar.shapes.small,
+                                      padding: EdgeInsets.zero,
+                                      child: const SizedBox.expand(),
                                     ),
-                                  )
-                                : _Piece(
-                                    load: minutes[i] / most,
-                                    radius: context.polar.shapes.small,
-                                    padding: EdgeInsets.zero,
-                                    child: const SizedBox.expand(),
-                                  ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: i == today
-                          ? text.small.copyWith(color: c.ink)
-                          : text.small,
-                    ),
-                  ],
+                      Text(
+                        name,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: i == today
+                            ? text.small.copyWith(color: c.ink)
+                            : text.small,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
