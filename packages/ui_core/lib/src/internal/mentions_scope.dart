@@ -29,6 +29,9 @@ abstract interface class MentionsHost {
   /// Whether the list is open.
   bool get isOpen;
 
+  /// Hears that a press on a field has begun, before anything beside it does.
+  void pressed();
+
   /// Handles a key before the field does.
   KeyEventResult onKeyEvent(KeyEvent event);
 

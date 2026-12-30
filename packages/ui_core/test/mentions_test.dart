@@ -42,6 +42,8 @@ void main() {
     String? suggestion,
     VoidCallback? onEnter,
     EdgeInsetsGeometry optionsPadding = EdgeInsets.zero,
+    bool readOnly = false,
+    ValueListenable<double>? above,
   }) => harness(
     textDirection: direction,
     Align(
@@ -71,12 +73,23 @@ void main() {
                 : null,
             pieceStyle: (mention) =>
                 const TextStyle(color: Color(0xFF0000FF), fontSize: 14),
-            child: RawTextField(
-              controller: controller ?? text,
-              focusNode: focus,
-              maxLines: maxLines,
-              onChanged: onChanged,
-              suggestion: suggestion,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (above != null)
+                  ValueListenableBuilder(
+                    valueListenable: above,
+                    builder: (context, height, _) => SizedBox(height: height),
+                  ),
+                RawTextField(
+                  controller: controller ?? text,
+                  focusNode: focus,
+                  maxLines: maxLines,
+                  readOnly: readOnly,
+                  onChanged: onChanged,
+                  suggestion: suggestion,
+                ),
+              ],
             ),
           ),
         ),
@@ -363,7 +376,124 @@ void main() {
       await tester.pump();
       expect(find.text('> Alan'), findsOneWidget);
     });
+
+    testWidgets('the highlight stays on its item when the app adds one before '
+        'it', (tester) async {
+      List<RawMentionTrigger> of(int from) => [
+        RawMentionTrigger('@', options: _people.sublist(from)),
+      ];
+      await tester.pumpWidget(page(triggers: of(1)));
+      await type(tester, '@');
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(find.text('> Grace Hopper'), findsOneWidget);
+      await tester.pumpWidget(page(triggers: of(0)));
+      await tester.pump();
+      expect(find.text('> Grace Hopper'), findsOneWidget);
+      // Typing starts at the first again.
+      await type(tester, '@a');
+      expect(find.text('> Ada Lovelace'), findsOneWidget);
+    });
+
+    testWidgets('a press beside it closes it for this word, also when the page '
+        'is built anew', (tester) async {
+      await tester.pumpWidget(page());
+      await type(tester, '@a');
+      expect(list, findsOneWidget);
+      await tester.tapAt(const Offset(700, 500));
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isTrue);
+      expect(list, findsNothing);
+      await tester.pumpWidget(page());
+      await tester.pumpAndSettle();
+      expect(list, findsNothing);
+      await type(tester, '@al');
+      expect(list, findsNothing);
+      await type(tester, '@al @');
+      expect(list, findsOneWidget);
+    });
+
+    testWidgets('a press in its field leaves it open', (tester) async {
+      await tester.pumpWidget(page());
+      await type(tester, '@a');
+      final finger = await tester.startGesture(tester.getCenter(field));
+      await tester.pump();
+      expect(list, findsOneWidget);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(list, findsOneWidget);
+    });
   });
+
+  for (final (how, triggers) in [
+    ('', const [RawMentionTrigger('@', options: _people)]),
+    (
+      ' of a search',
+      [RawMentionTrigger('@', search: (words) async => _people)],
+    ),
+  ]) {
+    group('the list$how', () {
+      testWidgets('closes when the field gets another text', (tester) async {
+        final other = RawMentionsController();
+        addTearDown(other.dispose);
+        await tester.pumpWidget(page(triggers: triggers));
+        await type(tester, 'I would like to ask @');
+        expect(list, findsOneWidget);
+        await tester.pumpWidget(page(triggers: triggers, controller: other));
+        // Taken before the list has gone.
+        await tester.tap(find.text('Alan Turing'), warnIfMissed: false);
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(list, findsNothing);
+        expect(other.text, isEmpty);
+      });
+
+      testWidgets('shows the matches for the text of another controller', (
+        tester,
+      ) async {
+        final other = RawMentionsController(text: 'Or @');
+        other.selection = const TextSelection.collapsed(offset: 4);
+        addTearDown(other.dispose);
+        await tester.pumpWidget(page(triggers: triggers));
+        await type(tester, 'Ask @');
+        await press(tester, LogicalKeyboardKey.escape);
+        await tester.pumpWidget(page(triggers: triggers, controller: other));
+        await tester.pump();
+        await tester.pump();
+        expect(tester.getTopLeft(list).dx, closeTo(signAt(tester, 3).left, 1));
+        await tester.tap(find.text('Alan Turing'));
+        await tester.pump();
+        expect(other.text, 'Or @Alan Turing ');
+      });
+
+      testWidgets('closes when the field is read-only', (tester) async {
+        await tester.pumpWidget(page(triggers: triggers));
+        await type(tester, 'Ask @');
+        await tester.pumpWidget(page(triggers: triggers, readOnly: true));
+        await tester.tap(find.text('Alan Turing'), warnIfMissed: false);
+        await tester.pump();
+        await tester.pump();
+        expect(list, findsNothing);
+        expect(text.text, 'Ask @');
+      });
+
+      testWidgets('follows the field as something above it grows', (
+        tester,
+      ) async {
+        final above = ValueNotifier<double>(0);
+        addTearDown(above.dispose);
+        await tester.pumpWidget(page(triggers: triggers, above: above));
+        await type(tester, 'Ask @');
+        double apart() =>
+            tester.getTopLeft(list).dy - tester.getTopLeft(field).dy;
+        final before = apart();
+        above.value = 80;
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(field).dy, 80);
+        expect(apart(), before);
+      });
+    });
+  }
 
   group('commands', () {
     testWidgets('a line opens a list of its own', (tester) async {

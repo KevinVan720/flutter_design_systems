@@ -760,6 +760,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
     return RawOptionList<T>(
       keys: _keys,
       options: shown,
+      foundFor: widget.search == null ? (_edited, _query) : _run.found,
       start: _start(shown),
       onSelected: (option) => _take(option, onSelected),
       value: widget.value,

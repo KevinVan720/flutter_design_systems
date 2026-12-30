@@ -93,6 +93,13 @@
   takes. Nothing was marked there.
 - A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
   paper, To do, 2 of 5".
+- The list of a `RawMentions` belongs to the text of its field. When the field got another controller while a search's
+  list was open, the list stayed and a choice threw a `RangeError`; when the field became read-only, a choice still
+  changed its text. The list also stands at its sign when something above the field grows, and a press beside it closes
+  it for that word: on a phone, where the field keeps the focus, it came back with the next build. A press in the field
+  leaves it open.
+- When the app changes the options of an open list, the highlight stays on its option, in `RawMentions`, `RawCombobox`
+  and `RawTagInput`. It went back to the first, so that Enter took another one than the one that was marked.
 - A `RawTextField` that is full (`maxLength`) shows no `suggestion`, and Tab leaves it. Tab did nothing there, as in a
   field whose formatters take none of the suggested text.
 - The end of a long text stays in view when the button of a `suggestion` appears in a field of one line. The last

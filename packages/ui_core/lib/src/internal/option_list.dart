@@ -366,6 +366,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     super.key,
     required this.keys,
     required this.options,
+    required this.foundFor,
     required this.start,
     required this.onSelected,
     required this.value,
@@ -386,6 +387,10 @@ class RawOptionList<T extends Object> extends StatefulWidget {
 
   /// The options.
   final List<T> options;
+
+  /// What the [options] were found for, such as the text of the field. While it
+  /// is equal, the app may change them, and the highlight stays on its option.
+  final Object? foundFor;
 
   /// The index where the highlight starts, or -1 for none.
   final int start;
@@ -473,8 +478,17 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       widget.keys._attach(this);
     }
     if (!_same(oldWidget)) {
-      _highlighted = widget.start;
-      _by = _HighlightedBy.typing;
+      final kept = oldWidget.foundFor == widget.foundFor
+          ? _placeOf(oldWidget)
+          : -1;
+      if (kept >= 0) {
+        // The same option in another place: nothing to announce.
+        if (_announced == _highlighted) _announced = kept;
+        _highlighted = kept;
+      } else {
+        _highlighted = widget.start;
+        _by = _HighlightedBy.typing;
+      }
       _reveal.forget();
     }
   }
@@ -500,6 +514,18 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       }
     }
     return true;
+  }
+
+  // Where the option highlighted in [old] is now; -1 if it is gone.
+  int _placeOf(RawOptionList<T> old) {
+    if (_highlighted < 0 || _highlighted >= old.options.length) return -1;
+    final option = old.options[_highlighted];
+    final i = widget.options.indexOf(option);
+    if (i >= 0) return i;
+    final text = old.displayStringForOption(option);
+    return widget.options.indexWhere(
+      (option) => widget.displayStringForOption(option) == text,
+    );
   }
 
   int get _count => widget.options.length;

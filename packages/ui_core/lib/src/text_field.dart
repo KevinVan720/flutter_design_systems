@@ -2421,11 +2421,14 @@ class _RawTextFieldState extends State<RawTextField>
       child: TextFieldTapRegion(
         child: IgnorePointer(
           ignoring: widget.ignorePointers ?? !_isEnabled,
-          // A tap anywhere in what the builder lays out reaches the field,
-          // as a tap on a TextField's decoration does.
-          child: builder == null
-              ? suggestionLine(announced(gestures))
-              : gestures,
+          child: Listener(
+            onPointerDown: (_) => _mentions?.host.pressed(),
+            // A tap anywhere in what the builder lays out reaches the field,
+            // as a tap on a TextField's decoration does.
+            child: builder == null
+                ? suggestionLine(announced(gestures))
+                : gestures,
+          ),
         ),
       ),
     );
