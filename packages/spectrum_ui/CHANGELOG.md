@@ -22,7 +22,6 @@
   say, were read as part of its name.
 - The examples of `SpectrumToolbar`, `SpectrumSwipeActions`, `SpectrumSectionHeader`, `SpectrumTag` and
   `showSpectrumImageViewer` compile. Most named a button this package does not have.
-  the width of a tap target round it, which moved them away. It is as high to press as before.
 - The light round a focused `SpectrumPromptField` and the shadows of small parts cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.

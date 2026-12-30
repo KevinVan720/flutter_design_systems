@@ -13,7 +13,6 @@
 - The rows of a `KeycapTagInput` stand equally far apart. The row you type in stood 2 px further from the others.
 - In a `KeycapTimePicker` the sockets of AM and PM stand apart and end where the wheels do. They touched, and stood out
   past the wheels. The keys of a `KeycapSegmentedButton` on a card or a sheet stand as far apart.
-  width of a tap target round it, which moved them away. It is as high to press as before.
 - The shadow and the dish of a keycap, the light under it and the glow of a legend cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, on keycaps with continuous or cut corners too.
