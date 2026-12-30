@@ -1963,6 +1963,7 @@ class ComicSelectField extends StatelessWidget {
     super.key,
     this.style,
     required this.value,
+    this.maxLines = 1,
     this.helperText,
     this.labelText,
     this.semanticLabel,
@@ -1978,6 +1979,10 @@ class ComicSelectField extends StatelessWidget {
 
   /// The chosen value.
   final String value;
+
+  /// The most lines [value] can take, 1 by default. The field grows with them. A longer value ends in an ellipsis, so
+  /// give one that must not be cut, such as a range of dates, as many lines as it needs.
+  final int maxLines;
 
   /// The help text under it.
   final String? helperText;
@@ -2075,13 +2080,14 @@ class ComicSelectField extends StatelessWidget {
                 gap: 10,
                 fillShare: .3,
                 children: [
-                  // The value on one line, ended with an ellipsis where it outgrows the field, as Material's
-                  // DropdownMenu's: it is read whole, and larger text broke it mid-word ("Thur / sday").
+                  // The value on one line unless [maxLines] gives it more, ended with an ellipsis where it outgrows
+                  // the field, as Material's DropdownMenu's: it is read whole, and larger text broke it mid-word
+                  // ("Thur / sday").
                   ComicCapLabel(
                     child: Text(
                       value,
                       style: text,
-                      maxLines: 1,
+                      maxLines: maxLines,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -2130,6 +2136,7 @@ class ComicSelectField extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('value', value))
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))

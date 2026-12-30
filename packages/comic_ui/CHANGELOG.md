@@ -4,6 +4,10 @@
 
 - `RawStatGroup` round `ComicStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
   tile, so the longer number was the smaller one.
+- `RawStatGroup` round `ComicStat`s that stand beside each other draws their figures in one size. Each shrank to its
+  own tile, so the longer figure was the smaller one.
+- `ComicSelectField.maxLines`: how many lines the value can take, for one that must not be cut off, such as a range of
+  dates.
 - The skill `comic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
