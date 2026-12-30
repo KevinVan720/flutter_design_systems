@@ -23,6 +23,9 @@
   It filled the field from edge to edge.
 - At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
   `KeycapTextField`, 72 under a finger. They were 68 to 84.
+- Keycaps with continuous or cut corners, and the matte grain of `KeycapFinish.pbt`, scroll in a phone's browser. It went
+  along every outline, and drew every speck, in script in every frame. They look the same; only the specks lie
+  elsewhere, as many of them.
 
 ## 5.9.1
 
