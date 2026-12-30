@@ -162,7 +162,7 @@ class AntTabBarGround extends StatelessWidget {
     final part = AntPart(context, layers, const {});
     final c = part.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: part.look.backgroundColor ?? c.container,
         border: line ? Border(top: part.rimOr(c.border)) : null,
         boxShadow: part.look.shadows,

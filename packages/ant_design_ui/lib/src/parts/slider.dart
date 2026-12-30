@@ -703,15 +703,14 @@ class _Grip extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final middle = size.center(Offset.zero);
-    canvas
-      ..drawCircle(
-        middle + const Offset(0, 2),
-        14,
-        Paint()
-          ..color = shadow
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-      )
-      ..drawCircle(middle, 14, Paint()..color = fill);
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectXY(Rect.fromCircle(center: middle, radius: 14), 14, 14),
+      color: shadow,
+      sigma: 2.5,
+      offset: const Offset(0, 2),
+    );
+    canvas.drawCircle(middle, 14, Paint()..color = fill);
     final focus = ring;
     if (focus != null) {
       canvas.drawCircle(

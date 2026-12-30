@@ -1046,7 +1046,7 @@ class AntSwitch extends StatelessWidget {
                           ? knob * 1.3
                           : knob,
                       height: knob,
-                      decoration: BoxDecoration(
+                      decoration: RawBoxDecoration(
                         color: part.iconInk(const Color(0xFFFFFFFF)),
                         borderRadius: BorderRadius.circular(knob / 2),
                         boxShadow: const [
@@ -1153,7 +1153,7 @@ class AntSwitch extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: 27,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(
+                        decoration: RawBoxDecoration(
                           shape: BoxShape.circle,
                           color: part.iconInk(const Color(0xFFFFFFFF)),
                           boxShadow: const [

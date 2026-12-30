@@ -14,6 +14,9 @@
 - A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
 - An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
+- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
+  compiled a program for each kind of soft shadow. The shadow of a card, a menu, a drawer, a dialog or a slider's handle
+  is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
 
 ## 1.2.0
 

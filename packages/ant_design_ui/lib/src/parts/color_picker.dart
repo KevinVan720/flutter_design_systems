@@ -498,7 +498,7 @@ Widget _handle(
     child: SizedBox.square(
       dimension: size,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: color,
           border: Border.all(color: _white, width: 2),

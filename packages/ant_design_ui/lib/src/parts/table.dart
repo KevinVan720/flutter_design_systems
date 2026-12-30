@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../theme/metrics.dart';
 import '../theme/style.dart';
@@ -279,7 +280,7 @@ class AntTableLook {
     );
     if (part.look.shadows case final shadows?) {
       ground = DecoratedBox(
-        decoration: BoxDecoration(borderRadius: corners, boxShadow: shadows),
+        decoration: RawBoxDecoration(borderRadius: corners, boxShadow: shadows),
         child: ground,
       );
     }
