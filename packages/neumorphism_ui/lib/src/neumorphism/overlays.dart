@@ -542,7 +542,9 @@ RawCommandPalette _palette({
       ...states.difference(const {WidgetState.hovered}),
       if (!command.enabled) WidgetState.disabled,
     },
-    icon: command.data is Widget ? command.data! as Widget : null,
+    icon:
+        command.leading ??
+        (command.data is Widget ? command.data! as Widget : null),
     trailing: neumorphicTextOf(command.shortcut),
     style: style,
   ),

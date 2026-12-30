@@ -982,6 +982,16 @@ class CyberdeckCommandPalette extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        if (command.leading case final sign?)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: CyberdeckSpacing.small,
+                            ),
+                            child: IconTheme.merge(
+                              data: IconThemeData(color: ink, size: 18),
+                              child: sign,
+                            ),
+                          ),
                         Expanded(
                           child: cyberdeckEntryLabel(
                             command.label,

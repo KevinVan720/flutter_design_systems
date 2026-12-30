@@ -16,6 +16,7 @@
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - A month that a date field opens has its whole edge, also where a theme's cards are held by their corners alone, and
   on a phone it is as wide as its field.
+- The rows of a `CyberdeckCommandPalette` draw a command's `leading`. It was left out.
 
 ## 5.11.0
 

@@ -24,6 +24,8 @@
   the field's value whatever the field's shape and padding are, and the chosen one's words stand clear of its well's rim:
   the list keeps 3 round its rows. In a field with round ends they began at the rim.
 - A `NeumorphicSelect` in a roomier density starts its value where every other field does. It stood 2 further in.
+- The rows of a `NeumorphicCommand` draw a command's `leading`. It was left out, its room kept empty; an icon given as
+  `data` shows as before.
 
 ## 5.10.0
 

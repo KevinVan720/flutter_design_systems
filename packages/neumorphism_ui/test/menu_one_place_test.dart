@@ -424,9 +424,9 @@ void main() {
       find.ancestor(of: _row(label), matching: find.byType(Scrollable)).first,
     );
     // The list's own inset round its rows, at rest: a field's list keeps its words on the field's, its rows taking most
-    // of that inset and the panel a tight one.
+    // of that inset and the panel a tight one, 3.
     final inset = tester.getRect(_row('Austria')).top - port('Austria').top;
-    expect(inset, greaterThanOrEqualTo(4));
+    expect(inset, greaterThanOrEqualTo(3));
     void room(String label) {
       final box = tester.getRect(_row(label));
       expect(box.top - port(label).top, greaterThanOrEqualTo(inset - .5));

@@ -69,6 +69,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             label: Text(command.label),
             group: command.group,
             keywords: command.keywords,
+            icon: command.leading,
             onPressed: command.run,
           ),
       ],

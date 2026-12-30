@@ -89,6 +89,7 @@ class LedgerOptionRow extends StatelessWidget {
   const LedgerOptionRow({
     required this.label,
     required this.states,
+    this.leading,
     this.note,
     this.trailing,
     super.key,
@@ -96,6 +97,9 @@ class LedgerOptionRow extends StatelessWidget {
 
   /// Its text.
   final Widget label;
+
+  /// What stands before the text: a command's icon.
+  final Widget? leading;
 
   /// The note at its end, in the mono (a balance, a count).
   final Widget? note;
@@ -111,6 +115,7 @@ class LedgerOptionRow extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ledgerSlotProperty('label', label))
+      ..add(ledgerSlotProperty('leading', leading, defaultValue: null))
       ..add(ledgerSlotProperty('note', note, defaultValue: null))
       ..add(ledgerSlotProperty('trailing', trailing, defaultValue: null))
       ..add(IterableProperty<WidgetState>('states', states));
@@ -137,6 +142,11 @@ class LedgerOptionRow extends StatelessWidget {
         child: Row(
           spacing: _gap,
           children: [
+            if (leading case final sign?)
+              IconTheme.merge(
+                data: IconThemeData(color: t.textPrimary, size: _glyph),
+                child: sign,
+              ),
             Expanded(
               child: ledgerCapCenter(
                 words,

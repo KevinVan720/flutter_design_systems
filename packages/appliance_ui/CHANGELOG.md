@@ -16,6 +16,7 @@
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - The month keys of an `ApplianceCalendar` and the up and down keys of a time have the shape and the colours that
   `ApplianceThemeData.iconButtonStyle` gives. Beside round icon buttons they stayed square.
+- The rows of an `ApplianceCommandPalette` draw a command's `leading` and its `labelWidget`. They were left out.
 
 ## 5.9.1
 
