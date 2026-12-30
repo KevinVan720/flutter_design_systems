@@ -155,6 +155,31 @@ double rawOverlayRoom(
   return room.clamp(0.0, side.isVertical ? bounds.height : bounds.width);
 }
 
+/// Whether a surface above or below its anchor may lie over it: one that does
+/// not shrink ([RawPopoverFit.whole]) and whose [extent] neither side holds,
+/// where [bounds] have more. One that caps itself at its room fills it, so its
+/// extent is at least that.
+bool rawCoversAnchor(
+  Rect anchor,
+  Rect bounds,
+  RawPopoverPlacement placement,
+  TextDirection textDirection, {
+  double? extent,
+}) {
+  final RawPopoverPlacement(:side, :gap) = placement;
+  if (extent == null ||
+      !placement.flip ||
+      placement.fit != RawPopoverFit.whole ||
+      !side.isVertical) {
+    return false;
+  }
+  final room = math.max(
+    rawOverlayRoom(anchor, bounds, side, gap, textDirection),
+    rawOverlayRoom(anchor, bounds, side.opposite, gap, textDirection),
+  );
+  return extent >= room - 0.5 && bounds.height > room;
+}
+
 /// The most room a surface on [side] of [anchor] has: the room on that side
 /// along its axis, the bounds across it.
 Size rawOverlayMaxSize(
@@ -270,6 +295,8 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
     this.placeAt,
     this.outer,
     this.clear,
+    this.mayCover = false,
+    this.covers = false,
   });
 
   /// The anchor's rectangle (a point for a surface opened at one).
@@ -284,6 +311,12 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
 
   /// The bounds less the parts kept clear; null when there are none.
   final Rect? clear;
+
+  /// Whether the surface may lie over its anchor ([rawCoversAnchor]).
+  final bool mayCover;
+
+  /// Whether it has the whole height for it: [maxSize] is the bounds'.
+  final bool covers;
 
   /// The side it takes.
   final RawPopoverSide side;
@@ -357,15 +390,17 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
       placement != oldDelegate.placement ||
       textDirection != oldDelegate.textDirection ||
       maxSize != oldDelegate.maxSize ||
+      mayCover != oldDelegate.mayCover ||
+      covers != oldDelegate.covers ||
       placed != oldDelegate.placed ||
       placeAt != oldDelegate.placeAt;
 }
 
 /// Told a surface's own extent along its side's axis, as measured in the
 /// larger of the rooms on its two sides and once any reveal in it has run,
-/// and whether the layout's side is wrong for it ([rawResolveSide] with that
-/// extent picks the other).
-typedef RawExtentCallback = void Function(double extent, bool wrongSide);
+/// and whether the layout is wrong for it: [rawResolveSide] with that extent
+/// picks the other side, or [rawCoversAnchor] gives it the whole height.
+typedef RawExtentCallback = void Function(double extent, bool isWrong);
 
 /// Lays a surface out round its anchor by [layout], as a
 /// [CustomSingleChildLayout] would, measuring it first: laid out in the
@@ -488,21 +523,30 @@ class _RenderOverlayPlace extends RenderShiftedBox {
         placement.gap,
         layout.textDirection,
       );
-      // Measured in the larger room, past the parts kept clear.
-      if (roomier != layout.side || outer != layout.bounds) {
+      // Measured in the larger room, past the parts kept clear; in all of the
+      // bounds where it may have their height, so that one that keeps to whole
+      // lines or rows of its room says what it needs too.
+      final inBounds =
+          layout.mayCover &&
+          !layout.covers &&
+          placement.fit == RawPopoverFit.whole &&
+          layout.side.isVertical;
+      if (inBounds || roomier != layout.side || outer != layout.bounds) {
         final measure = RawOverlayLayout(
           anchor: layout.anchor,
           bounds: outer,
           side: roomier,
           placement: placement,
           textDirection: layout.textDirection,
-          maxSize: rawOverlayMaxSize(
-            layout.anchor,
-            outer,
-            roomier,
-            placement.gap,
-            layout.textDirection,
-          ),
+          maxSize: inBounds
+              ? outer.size
+              : rawOverlayMaxSize(
+                  layout.anchor,
+                  outer,
+                  roomier,
+                  placement.gap,
+                  layout.textDirection,
+                ),
         );
         child.layout(
           measure.getConstraintsForChild(constraints),
@@ -534,7 +578,18 @@ class _RenderOverlayPlace extends RenderShiftedBox {
         extent: extent,
       );
       _wrongSide = side != layout.side || bounds != layout.bounds;
-      onExtent?.call(extent, _wrongSide);
+      // With too little height it is on its side: painted, and built again.
+      final covers =
+          layout.mayCover &&
+          !layout.covers &&
+          rawCoversAnchor(
+            layout.anchor,
+            bounds,
+            placement,
+            layout.textDirection,
+            extent: extent,
+          );
+      onExtent?.call(extent, _wrongSide || covers);
     } else {
       _wrongSide = false;
     }

@@ -1,6 +1,8 @@
 // A surface that cannot shrink (a calendar, a grid) wants its whole height
 // before it picks a side; a list keeps wanting the placement's preferred
 // extent, shrinking to the room and scrolling inside.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -20,9 +22,12 @@ Future<void> _open(
   required double height,
   required RawPopoverPlacement placement,
   bool capped = false,
+  double? lines,
+  double keyboard = 0,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
+  tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     harness(
@@ -41,6 +46,16 @@ Future<void> _open(
             overlayBuilder: (context, info) {
               _info = info;
               final surface = SizedBox(width: 300, height: height);
+              // A look's panel that is as high as whole lines of its room.
+              if (lines != null) {
+                return LayoutBuilder(
+                  builder: (context, room) => SizedBox(
+                    key: _surfaceKey,
+                    width: 300,
+                    height: math.min(height, room.maxHeight ~/ lines * lines),
+                  ),
+                );
+              }
               // A look's panel that caps itself at the room it is given and
               // scrolls past it.
               return capped
@@ -106,6 +121,59 @@ void main() {
     // Above: 300 - 8 - 4 = 288; below: 844 - 8 - 344 - 4 = 488.
     expect(_info.side, RawPopoverSide.below);
     tester.takeException();
+  });
+
+  testWidgets('a calendar that neither side holds is whole in the window, over '
+      'its field', (tester) async {
+    for (final capped in [false, true]) {
+      // Above: 300 - 8 - 4 = 288; below: 844 - 8 - 344 - 4 = 488.
+      await _open(
+        tester,
+        top: 300,
+        height: 600,
+        placement: whole,
+        capped: capped,
+      );
+      expect(_info.side, RawPopoverSide.below);
+      final surface = tester.getRect(find.byKey(_surfaceKey));
+      expect(surface.height, 600);
+      expect(surface.bottom, 844 - 8);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('one that keeps to whole lines of its room does too', (
+    tester,
+  ) async {
+    // The room below holds 24 lines of 20 and a little more.
+    await _open(tester, top: 300, height: 600, placement: whole, lines: 20);
+    final surface = tester.getRect(find.byKey(_surfaceKey));
+    expect((surface.height, surface.bottom), (600, 844 - 8));
+  });
+
+  testWidgets('one that is taller than the window has all of its height', (
+    tester,
+  ) async {
+    await _open(tester, top: 300, height: 900, placement: whole, capped: true);
+    final surface = tester.getRect(find.byKey(_surfaceKey));
+    expect((surface.top, surface.bottom), (8, 844 - 8));
+  });
+
+  testWidgets('over an on-screen keyboard it leaves the field in view', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      top: 300,
+      height: 400,
+      placement: whole,
+      capped: true,
+      keyboard: 300,
+    );
+    // Above: 288; below: 844 - 300 - 8 - 344 - 4 = 188.
+    expect(_info.side, RawPopoverSide.above);
+    final surface = tester.getRect(find.byKey(_surfaceKey));
+    expect((surface.top, surface.bottom), (8, 300 - 4));
   });
 
   test('its fit is part of the placement', () {
