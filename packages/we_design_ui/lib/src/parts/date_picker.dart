@@ -486,17 +486,8 @@ class WeDateTimePicker extends StatelessWidget {
                   onEditingComplete: picker.commit,
                   alwaysUse24HourFormat: long,
                   semanticLabel: words.timePickerInputHelpText,
-                  frameBuilder: (context, states, segments) => weSegmentWell(
-                    context,
-                    [theme.textFieldStyle],
-                    segments,
-                    first: weFirstOfTime(
-                      context,
-                      words,
-                      picker.time,
-                      long: long,
-                    ),
-                  ),
+                  frameBuilder: (context, states, segments) =>
+                      weSegmentWell(context, [theme.textFieldStyle], segments),
                   literalBuilder: (context, literal) =>
                       weDateLiteral(context, [theme.textFieldStyle], literal),
                   segmentBuilder: (context, segment) =>
