@@ -2209,6 +2209,42 @@ final Map<String, DocExample> _examples = {
     }),
     size: const Size(80, 40),
   ),
+  'RawMarks': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      final marks = RawMarks();
+      for (var y = 3.0; y < size.height; y += 6) {
+        for (var x = 3.0; x < size.width; x += 6) {
+          marks.addDot(Offset(x, y), 1.2);
+        }
+      }
+      marks
+        ..addLine(Offset.zero, Offset(size.width, size.height), 2)
+        ..paint(canvas, const Color(0xFF222222));
+    }),
+    size: const Size(80, 40),
+  ),
+  'tileShader': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..colorFilter = const ColorFilter.mode(
+            Color(0xFF8A6A3B),
+            BlendMode.srcIn,
+          )
+          ..shader = tileShader(
+            'dots',
+            size: const Size.square(6),
+            draw: (canvas) => canvas.drawCircle(
+              const Offset(3, 3),
+              1.2,
+              Paint()..color = const Color(0xFFFFFFFF),
+            ),
+          ),
+      );
+    }),
+    size: const Size(80, 40),
+  ),
 };
 
 /// A look's own pressable on a bare [FocusableActionDetector], as

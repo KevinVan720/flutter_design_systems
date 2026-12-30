@@ -10,6 +10,8 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import 'marks.dart';
+
 /// Leaves [holes] out of all that is painted on [canvas] from here to its next
 /// [Canvas.restore]: what the canvas stands on shows in them.
 ///
@@ -327,38 +329,34 @@ class RawPattern with Diagnosticable {
     }
     final reach = weight;
     double first(double min) => ((min - reach) / pitch).floorToDouble() * pitch;
-    final paint = Paint()
-      ..color = color
-      ..isAntiAlias = true;
+    final marks = RawMarks();
     switch (kind) {
       case RawPatternKind.lines:
       case RawPatternKind.crosshatch:
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = weight;
         for (var y = first(minY); y <= maxY + reach; y += pitch) {
-          canvas.drawLine(
+          marks.addLine(
             Offset(minX - reach, y),
             Offset(maxX + reach, y),
-            paint,
+            weight,
           );
         }
         if (kind == RawPatternKind.crosshatch) {
           for (var x = first(minX); x <= maxX + reach; x += pitch) {
-            canvas.drawLine(
+            marks.addLine(
               Offset(x, minY - reach),
               Offset(x, maxY + reach),
-              paint,
+              weight,
             );
           }
         }
       case RawPatternKind.dots:
         for (var y = first(minY); y <= maxY + reach; y += pitch) {
           for (var x = first(minX); x <= maxX + reach; x += pitch) {
-            canvas.drawCircle(Offset(x, y), weight / 2, paint);
+            marks.addDot(Offset(x, y), weight / 2);
           }
         }
     }
+    marks.paint(canvas, color);
     canvas.restore();
   }
 

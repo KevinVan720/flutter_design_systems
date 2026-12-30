@@ -552,3 +552,11 @@ report it to the ui_core maintainers with a test that shows it.
   its own node: a "…" key inside a row that opens is read and pressed as the
   row. Put it beside the row's button ([contract.md](references/contract.md),
   "Semantics").
+- **A page that is drawn anew as it scrolls.** A `SingleChildScrollView` paints
+  all of its child again for every step, and a phone's browser has no time for
+  that. Put a `RepaintBoundary` round the child, as a `ListView` does round
+  each of its rows.
+- **Hundreds of small things in one painter.** A browser draws each dot, hatch
+  line and speck by itself, again in every frame. Repeat a pattern with
+  `tileShader`, draw dots, lines and a pen's outline at once with `RawMarks`,
+  and shadows with `paintSoftShadow` (ui_core 3.22).

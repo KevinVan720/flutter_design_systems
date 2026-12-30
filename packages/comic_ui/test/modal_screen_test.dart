@@ -5,6 +5,7 @@
 // of each other, at least a dot's radius of page between neighbours, so the screen reads as dots, never a checker.
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/raised.dart' show comicScrimPitch;
@@ -45,14 +46,15 @@ void main() {
         await tester.pumpAndSettle();
         final scrim = find.byType(ComicScreenScrim);
         expect(scrim, findsOneWidget);
-        final dots = <Paint>[];
+        final dots = <ColorFilter?>[];
         final washes = <Color>[];
         final layers = <BlendMode>[];
         expect(
           scrim,
           paints..everything((method, arguments) {
-            if (method == #drawRawPoints) dots.add(arguments[2] as Paint);
-            if (method == #drawRect &&
+            if (method == #drawRect && (arguments[1] as Paint).shader != null) {
+              dots.add((arguments[1] as Paint).colorFilter);
+            } else if (method == #drawRect &&
                 (arguments[1] as Paint).color.a > 0 &&
                 (arguments[0] as Rect).width > 1000) {
               washes.add((arguments[1] as Paint).color);
@@ -73,15 +75,32 @@ void main() {
           expect(washes, isEmpty, reason: 'a flat wash over the page');
           expect(layers, [BlendMode.darken]);
         }
-        expect(dots, hasLength(1));
-        final dot = dots.single;
-        // The scrim's ink, opaque (a paint holds its colour in single precision).
-        expect(dot.color.toARGB32(), ink.withValues(alpha: 1).toARGB32());
+        // The scrim's ink, opaque.
+        expect(dots, [
+          ColorFilter.mode(ink.withValues(alpha: 1), BlendMode.srcIn),
+        ]);
         // Two dots a 6 px pitch square (staggered rows half a pitch apart).
-        final radius = dot.strokeWidth / 2;
-        final cover = 2 * math.pi * radius * radius / 36;
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.descendant(of: scrim, matching: find.byType(RepaintBoundary)),
+        );
+        final alphas = await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 4);
+          final data = (await image.toByteData())!;
+          final width = image.width;
+          image.dispose();
+          // Twenty pitches each way.
+          return [
+            for (var y = 0; y < 20 * 24; y++)
+              for (var x = 0; x < 20 * 24; x++)
+                data.getUint8((y * width + x) * 4 + 3) / 255,
+          ];
+        });
+        final under = alphas!.reduce(math.min);
+        final mean = alphas.reduce((a, b) => a + b) / alphas.length;
+        final cover = (mean - under) / (1 - under);
         expect(cover, closeTo(ink.a, 0.01));
         // Neighbours, on rows half a pitch apart, stand a half diagonal apart.
+        final radius = comicScrimPitch * math.sqrt(cover / (2 * math.pi));
         final gap = comicScrimPitch / math.sqrt2 - 2 * radius;
         expect(gap, greaterThanOrEqualTo(radius), reason: 'dots run together');
       },
