@@ -28,6 +28,7 @@ import 'raised.dart';
 import 'theme.dart';
 import 'shapes.dart';
 import 'parts/caps.dart';
+import 'parts/common.dart' show retroDesktopEntryHeight;
 import 'parts/field_hooks.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
@@ -1824,6 +1825,8 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
           shownWords: selected == null ? widget.hint : null,
           padding: padding,
         );
+    // As high as a field's one line inside its rim.
+    final high = retroDesktopEntryHeight(context);
     final press = Builder(
       builder: (context) => RetroDesktopPressable(
         focusNode: widget.focusNode,
@@ -1868,29 +1871,32 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                       RetroDesktopSpacing.s2,
                       RetroDesktopSpacing.s2,
                     ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.max,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          choice(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: RetroDesktopSpacing.s6,
-                            ),
-                          ),
-                          const SizedBox(width: RetroDesktopSpacing.s6),
-                          SizedBox(
-                            width: 18,
-                            child: RetroDesktopPixelPaint(
-                              painter: RetroDesktopArrowButtonPainter(
-                                t.colors,
-                                states.contains(WidgetState.pressed),
-                                t.strokes.regular,
-                                t.strokes.hairline,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: high - 4),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.max,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            choice(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: RetroDesktopSpacing.s6,
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: RetroDesktopSpacing.s6),
+                            SizedBox(
+                              width: 18,
+                              child: RetroDesktopPixelPaint(
+                                painter: RetroDesktopArrowButtonPainter(
+                                  t.colors,
+                                  states.contains(WidgetState.pressed),
+                                  t.strokes.regular,
+                                  t.strokes.hairline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1916,19 +1922,25 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                     RetroDesktopSpacing.s12,
                     RetroDesktopSpacing.s8,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      choice(),
-                      const SizedBox(width: RetroDesktopSpacing.s8),
-                      const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          RetroDesktopTriangleMark(AxisDirection.up, size: 8),
-                          RetroDesktopTriangleMark(AxisDirection.down, size: 8),
-                        ],
-                      ),
-                    ],
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: high - 16),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        choice(),
+                        const SizedBox(width: RetroDesktopSpacing.s8),
+                        const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            RetroDesktopTriangleMark(AxisDirection.up, size: 8),
+                            RetroDesktopTriangleMark(
+                              AxisDirection.down,
+                              size: 8,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
         ),

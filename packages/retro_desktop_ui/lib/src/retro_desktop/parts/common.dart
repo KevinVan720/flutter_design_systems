@@ -476,6 +476,18 @@ Widget retroDesktopSunkenBox(
   );
 }
 
+/// How high one line of a field is drawn inside its rim, under a finger or a
+/// pointer; what stands beside the words is no higher.
+double retroDesktopEntryHeight(BuildContext context) {
+  final style = RetroDesktopTheme.of(context).textTheme.body;
+  final line =
+      MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
+      (style.height ?? 1.3);
+  return RetroDesktopReach.padsAcross(context)
+      ? math.max(line + 12, RetroDesktopReach.least(context))
+      : line + 12;
+}
+
 /// A bare editor in the look's type and caret, for parts that draw their own
 /// box round it (an input group, a combobox, a tag input, a palette).
 ///
@@ -510,9 +522,7 @@ Widget retroDesktopBareEditor(
   final line =
       MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
       (style.height ?? 1.3);
-  final least = RetroDesktopReach.padsAcross(context)
-      ? math.max(line + 12, RetroDesktopReach.least(context))
-      : line + 12;
+  final least = retroDesktopEntryHeight(context);
   // The decorator's minimum height alone grows the box under the line, so the
   // line takes the slack as padding above and below, the text field's way.
   final pad = math.max(0.0, (least - line) / 2);

@@ -669,7 +669,14 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
                   padding: const EdgeInsetsDirectional.only(
                     end: RetroDesktopSpacing.s4,
                   ),
-                  child: Center(widthFactor: 1, child: widget.trailing),
+                  // As high as the field inside its rim at most, whatever its target.
+                  child: Center(
+                    widthFactor: 1,
+                    child: retroDesktopInField(
+                      widget.trailing!,
+                      retroDesktopEntryHeight(context),
+                    ),
+                  ),
                 ),
               if (!stacked && suffix != null) suffix,
             ],
