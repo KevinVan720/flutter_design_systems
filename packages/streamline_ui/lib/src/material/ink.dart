@@ -162,12 +162,14 @@ class Outline {
 /// The drawing of the parts' shapes and their shadows.
 extension Inking on Canvas {
   /// [o] filled with [ink], or its outline [stroke] wide; only what is inside
-  /// [within] shows.
+  /// [within] shows. What the caller paints over next, all opaque, is [under]:
+  /// the web leaves the middle of it out.
   void shape(
     Outline o,
     Ink ink, {
     double? stroke,
     RRect? within,
+    RRect? under,
     BlendMode blendMode = BlendMode.srcOver,
   }) {
     final shaders = InkShaders._forAll;
@@ -178,6 +180,7 @@ extension Inking on Canvas {
         ink,
         stroke: stroke,
         within: within,
+        under: under,
         blendMode: blendMode,
       );
     }
@@ -196,12 +199,14 @@ extension Inking on Canvas {
     Ink ink, {
     double? stroke,
     RRect? within,
+    RRect? under,
     BlendMode blendMode = BlendMode.srcOver,
   }) => shape(
     Outline.round(r),
     ink,
     stroke: stroke,
     within: within,
+    under: under,
     blendMode: blendMode,
   );
 
@@ -242,12 +247,12 @@ extension Inking on Canvas {
     within: within,
   );
 
-  /// [o] blurred by [sigma], in [color].
-  void blurred(Outline o, double sigma, Color color) {
+  /// [o] blurred by [sigma], in [color]; [under] as in [shape].
+  void blurred(Outline o, double sigma, Color color, {RRect? under}) {
     if (color.a == 0) return;
     final shaders = InkShaders._forAll;
     if (shaders != null) {
-      return shaders._draw(this, o, Ink(color), sigma: sigma);
+      return shaders._draw(this, o, Ink(color), sigma: sigma, under: under);
     }
     o._draw(
       this,
@@ -482,6 +487,7 @@ class InkShaders {
     double? stroke,
     double sigma = 0,
     RRect? within,
+    RRect? under,
     BlendMode blendMode = BlendMode.srcOver,
   }) {
     final ratio =
@@ -528,12 +534,60 @@ class InkShaders {
       put(color.b);
       put(color.a);
     }
-    c.drawRect(
-      at,
-      Paint()
-        ..shader = shader
-        ..blendMode = blendMode
-        ..isAntiAlias = false,
+    final paint = Paint()
+      ..shader = shader
+      ..blendMode = blendMode
+      ..isAntiAlias = false;
+    final box = o._rrect;
+    final middle = under != null
+        ? _middleOf(under, 1)
+        : box == null
+        ? null
+        : sigma < 0
+        ? _middleOf(box, -3 * sigma)
+        : half >= 0
+        ? _middleOf(box, half + 1)
+        : null;
+    _drawAround(c, at, middle, paint);
+  }
+
+  // The largest box in the middle of [r] that stays [clear] of its edge.
+  static Rect _middleOf(RRect r, double clear) {
+    // A corner of a box this share of the radius in is on the round one.
+    const corner = 1 - math.sqrt1_2;
+    double room(double a, double b) => clear + corner * math.max(a, b);
+    return Rect.fromLTRB(
+      r.left + room(r.tlRadiusX, r.blRadiusX),
+      r.top + room(r.tlRadiusY, r.trRadiusY),
+      r.right - room(r.trRadiusX, r.brRadiusX),
+      r.bottom - room(r.blRadiusY, r.brRadiusY),
     );
   }
+
+  // Every pixel of a shape goes through the program, over all of its box. A
+  // line, a recess's shade and what another shape hides show round their edge
+  // alone: drawn as strips round their [middle], a card is a tenth of the work.
+  // The strips share their sides, so a pixel is in one of them, and the
+  // renderer draws them in one go. A small middle isn't worth it.
+  static void _drawAround(Canvas c, Rect at, Rect? middle, Paint paint) {
+    final hole = middle?.intersect(at);
+    if (hole == null ||
+        hole.width <= 0 ||
+        hole.height <= 0 ||
+        hole.width * hole.height < _leastMiddle) {
+      return c.drawRect(at, paint);
+    }
+    void strip(double left, double top, double right, double bottom) {
+      if (right > left && bottom > top) {
+        c.drawRect(Rect.fromLTRB(left, top, right, bottom), paint);
+      }
+    }
+
+    strip(at.left, at.top, at.right, hole.top);
+    strip(at.left, hole.top, hole.left, hole.bottom);
+    strip(hole.right, hole.top, at.right, hole.bottom);
+    strip(at.left, hole.bottom, at.right, at.bottom);
+  }
+
+  static const double _leastMiddle = 1600;
 }

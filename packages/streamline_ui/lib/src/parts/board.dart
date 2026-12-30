@@ -285,7 +285,13 @@ class _Plate extends StatelessWidget {
       paint: (c, s, v) {
         final r = rr(Offset.zero & s, corner);
         if (v.focus > 0) m.footLamp(c, r, v.focus);
-        final face = m.bezel(c, r, 2.4, shadow: 0.5 + 0.6 * v.on);
+        final face = m.bezel(
+          c,
+          r,
+          2.4,
+          shadow: 0.5 + 0.6 * v.on,
+          fill: m.enamel,
+        );
         c.rrect(
           face,
           vgrad(face.outerRect, [

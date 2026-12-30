@@ -343,8 +343,9 @@ class Metal {
       r.deflate(math.min(rim(w), math.max(w, math.min(r.width, r.height) / 4)));
 
   /// A chrome bezel round [r] with a rolled inner lip, [w] wide in
-  /// Streamline's own shapes; returns the face.
-  RRect bezel(Canvas c, RRect r, double w, {double shadow = 1}) {
+  /// Streamline's own shapes; returns the face. The caller fills all of it
+  /// with [fill]: what an opaque one hides needn't be drawn.
+  RRect bezel(Canvas c, RRect r, double w, {double shadow = 1, Color? fill}) {
     final face = faceOf(r, w);
     w = face.left - r.left;
     softShadow(
@@ -353,9 +354,10 @@ class Metal {
       blur: 8,
       dy: 3,
       color: Color.fromRGBO(0, 0, 0, (night ? 0.6 : 0.28) * shadow),
+      under: r,
     );
-    c.rrect(r, chromePaint(r.outerRect));
     final lip = r.deflate(w * 0.45);
+    c.rrect(r, chromePaint(r.outerRect), under: lip);
     final (cs, ss) = chromeRamp(finishFor(r.height));
     c.rrect(
       lip,
@@ -364,6 +366,7 @@ class Metal {
         cs.reversed.toList(),
         ss.reversed.map((s) => 1 - s).toList(),
       ),
+      under: fill?.a == 1 ? face : null,
     );
     c.rrect(r.deflate(0.5), Ink(const Color(0x55101418)), stroke: 1);
     if (r.width > 26 && w > 2) {
@@ -1419,7 +1422,7 @@ class Metal {
 
   /// An enamel panel in a chrome bezel [w] wide; returns its face.
   RRect panel(Canvas c, RRect r, double w) {
-    final face = bezel(c, r, w);
+    final face = bezel(c, r, w, fill: enamel);
     c.rrect(
       face,
       vgrad(face.outerRect, [
