@@ -19,7 +19,7 @@ A search field narrows a list to what matches the words typed into it.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: Words in the empty field.
 - `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one; "Search" in the reader's language when null.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
+- `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
 - `bool allowClear = true`: Whether a cross empties it.
 - `bool showButton = true`: Whether a computer's has a button at its end; without one a glass stands before the words.
 - `bool enterButton = false`: Whether that button is filled with the main colour.

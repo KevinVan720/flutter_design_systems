@@ -29,9 +29,9 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader reads instead of the text.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`AntButton.icon(…)`: A button that holds one icon, as wide as it is high. Without `child`, `iconAtEnd`, `block`.
+`AntButton.icon(…)`: A button that is only an icon. Without `child`, `iconAtEnd`, `block`.
 
 ## Its pieces
 
