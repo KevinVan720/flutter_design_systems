@@ -786,7 +786,15 @@ class RawCornerBorder extends OutlinedBorder {
   ) {
     final r = borderRadius.resolve(textDirection);
     final pending = _inset?.resolve(textDirection) ?? EdgeInsets.zero;
-    final box = rect.deflate(extra);
+    var box = rect.deflate(extra);
+    if (box.width < 0 || box.height < 0) {
+      // A line thicker than the part it goes round leaves nothing inside it.
+      box = Rect.fromCenter(
+        center: box.center,
+        width: math.max(0, box.width),
+        height: math.max(0, box.height),
+      );
+    }
     // What this border was given, before [inset] or [outset] moved its sides.
     final part = pending.inflateRect(rect);
     final ends = _atRoundEnd(part, [
