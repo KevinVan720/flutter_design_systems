@@ -430,9 +430,9 @@ class _OneHostState extends State<OneHost> {
         data: data,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(data.colors.page),
-          child: ColoredBox(
-            color: data.colors.page,
-            child: OneFirstUse(
+          child: OneFirstUse(
+            child: RawBackdropScope(
+              color: data.colors.page,
               child: OneToaster(
                 child: FocusTraversalGroup(policy: _order, child: widget.child),
               ),
