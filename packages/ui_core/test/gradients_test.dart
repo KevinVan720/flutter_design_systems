@@ -28,15 +28,16 @@ const _chrome = [
 Future<(int, double)> _between(
   Gradient a,
   Gradient b,
-  TextDirection way,
-) async {
+  TextDirection way, [
+  Rect box = _box,
+]) async {
   Future<List<int>> show(Gradient gradient) async {
     final recorder = ui.PictureRecorder();
     Canvas(recorder)
       ..scale(2)
       ..drawRect(
-        _box,
-        Paint()..shader = gradient.createShader(_box, textDirection: way),
+        box,
+        Paint()..shader = gradient.createShader(box, textDirection: way),
       );
     final image = await recorder.endRecording().toImage(350, 200);
     final bytes = await image.toByteData();
@@ -237,6 +238,34 @@ void main() {
       down.createShader(Rect.fromLTWH(x, 12.3, 40 + x, 31.7));
     }
     expect(RawGradient.debugCount, 1);
+  });
+
+  testWidgets('a page that scrolls has only so many, which look the same', (
+    tester,
+  ) async {
+    final some = pairs.entries.where((e) => !e.key.contains('turned'));
+    for (final MapEntry(key: name, value: (own, flutters)) in some) {
+      RawGradient.debugUse(program);
+      // 40 pixels high, at 20,000 places.
+      for (var y = -40.0; y < 100; y += .007) {
+        own.createShader(
+          Rect.fromLTWH(12, y, 150, 40),
+          textDirection: TextDirection.ltr,
+        );
+      }
+      expect(RawGradient.debugCount, lessThan(5000), reason: name);
+      await tester.runAsync(() async {
+        for (final y in [8.06, 11.44, 19.32]) {
+          final (largest, over) = await _between(
+            own,
+            flutters,
+            TextDirection.ltr,
+            Rect.fromLTWH(12.3, y, 150, 40),
+          );
+          expect(over, lessThan(.03), reason: '$name by $largest at most');
+        }
+      });
+    }
   });
 
   test('half way from one to another it is still a quick one', () {
