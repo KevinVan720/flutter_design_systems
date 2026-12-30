@@ -58,6 +58,8 @@
   design system has a screen that answers the tap or not.
 - With a `RawBottomSheetRoute` open, a tap on an iPhone's status bar leads what is in the sheet to its top. It did
   nothing.
+- `RawDateField` and `RawTimeField` give their `literalBuilder` a separator without the mark of direction that Arabic
+  writes before it. In a browser some text styles lost the slash with the mark.
 
 ## 3.20.0
 
