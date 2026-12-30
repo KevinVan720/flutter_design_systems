@@ -10,13 +10,8 @@ import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../checkbox/checkbox.dart';
 
-/// A question answered by more than one control: its [labelText] (the
-/// legend) names the group to a screen reader, its [helperText] says how to
-/// answer, its [errorText] says what to fix and stands the whole group on
-/// the error rule. Checkboxes, the three boxes of a date, an address's
-/// lines stand in it. [isPageHeading] makes the legend the page's heading.
-/// In an app its checkboxes stand on a card, each a row, as a radio group's
-/// answers do.
+/// A question or a title above several controls, such as checkboxes or the
+/// fields of an address.
 ///
 /// ```dart
 /// CivicFieldset(
@@ -29,7 +24,7 @@ import '../checkbox/checkbox.dart';
 /// )
 /// ```
 class CivicFieldset extends StatelessWidget {
-  /// A group of controls under one question.
+  /// A group of [children].
   const CivicFieldset({
     super.key,
     required this.children,
@@ -47,40 +42,34 @@ class CivicFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answers are fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its text.
+  /// A widget as the label, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget as the help text, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: it puts the field in
-  /// error. A screen reader hears a [Text]'s words; for any other widget give
-  /// [errorText] too.
+  /// A widget as the error text, instead of [errorText]. When it isn't a
+  /// [Text], set [errorText] too, for a screen reader.
   final Widget? error;
 
-  /// Whether the legend is the page's heading.
+  /// Whether the label is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
-  /// Whether the controls stand down the page or along it: a date's boxes
-  /// stand along it, wrapping when the line is full.
+  /// Whether the controls are one below the other or side by side.
   final Axis direction;
 
-  /// Overrides for this group's look: [CivicStyle]'s fill (a background under the
-  /// controls), edge (a line round them), shape or corners (that box's
-  /// outline) and padding (between the box and the controls; 16 when the box
-  /// is drawn and this is null); then [CivicThemeData.fieldsetStyle]. With
-  /// none of them the controls stand on the page, as a public service's
-  /// fieldset does.
+  /// Its style, over [CivicThemeData.fieldsetStyle]. When it sets a fill, a
+  /// border or a padding, the controls are in a box.
   ///
   /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.

@@ -13,11 +13,10 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
-/// One answer in a [CivicSummaryList]: what was asked ([label]), the answer
-/// ([value]), and the way back to change it.
+/// A row of a [CivicSummaryList].
 @immutable
 class CivicSummaryRow {
-  /// A row: [label] asked, [value] answered.
+  /// A row with [label] and [value].
   const CivicSummaryRow({
     required this.label,
     required this.value,
@@ -27,36 +26,30 @@ class CivicSummaryRow {
     this.actionUrl,
   });
 
-  /// What was asked, in a few words: Name, Date of birth.
+  /// The label, such as "Date of birth".
   final String label;
 
-  /// The answer, as the reader gave it.
+  /// The value.
   final Widget value;
 
-  /// The action's word, in the reader's language: Change.
+  /// The label of the link, such as "Change".
   final String? actionLabel;
 
-  /// What a screen reader hears for the action: Change your name. Null
-  /// joins [actionLabel] and [label].
+  /// The name of the link for a screen reader, such as "Change your name";
+  /// [actionLabel] and [label] when null.
   final String? actionSemanticLabel;
 
-  /// Called by the action; null shows no action.
+  /// Called when the link is pressed. Without this or [actionLabel] there is no
+  /// link.
   final VoidCallback? onActionPressed;
 
-  /// The address of the question's page the action goes back to: with
-  /// one, Change is read as a link to it ([CivicLink.url]); without one,
-  /// as a button that runs [onActionPressed] in place.
+  /// The address of the page to change it, for the browser and a screen reader.
+  /// Without one, the link is a button.
   final Uri? actionUrl;
 }
 
-/// The answers a reader gave, set out to check before sending: what was
-/// asked in bold, the answer beside it (under it, below 600), a Change link
-/// at the end that goes back to the question, each row over a rule. The
-/// signature of a Civic check-your-answers page, and of any record of
-/// facts (an application's details, an account's).
-///
-/// Reads [CivicStyle]'s edge (the rules), foreground (the text), padding
-/// (a row's) and corners (or shape, the card's): its `style:`, then [CivicThemeData.summaryListStyle].
+/// A list of labels with their values, such as to check the answers of a form
+/// before it is sent. Each row can have a link to change it.
 ///
 /// ```dart
 /// CivicSummaryList(rows: [
@@ -71,13 +64,13 @@ class CivicSummaryRow {
 /// ])
 /// ```
 class CivicSummaryList extends StatelessWidget {
-  /// A list of answers.
+  /// A list of [rows].
   const CivicSummaryList({super.key, required this.rows, this.style});
 
-  /// The answers.
+  /// The rows, in order.
   final List<CivicSummaryRow> rows;
 
-  /// Overrides for this list's look.
+  /// Its style, over [CivicThemeData.summaryListStyle].
   ///
   /// Doesn't use `fill`, `iconSize` and `shadows`.
   final CivicStyle? style;
@@ -272,15 +265,8 @@ class CivicSummaryList extends StatelessWidget {
 bool _acts(CivicSummaryRow row) =>
     row.onActionPressed != null && row.actionLabel != null;
 
-/// A [CivicSummaryList] under a title band, for a page that checks more
-/// than one thing (each person, each vehicle): the title in bold on the
-/// band's grey, actions at its end, the list under it on a white card, its
-/// corners rounded, no stroke round it. Civic's card: it holds a record,
-/// never decoration.
-///
-/// Reads [CivicStyle]'s fill (the title band) and corners (or shape): its
-/// `style:`, then
-/// [CivicThemeData.summaryListStyle]'s.
+/// A card with a title for a [CivicSummaryList], for a page with several of
+/// them.
 ///
 /// ```dart
 /// CivicSummaryCard(
@@ -290,7 +276,7 @@ bool _acts(CivicSummaryRow row) =>
 /// )
 /// ```
 class CivicSummaryCard extends StatelessWidget {
-  /// A card titled [title].
+  /// A card with [title].
   const CivicSummaryCard({
     super.key,
     required this.title,
@@ -299,16 +285,16 @@ class CivicSummaryCard extends StatelessWidget {
     this.style,
   });
 
-  /// The title, most often a [Text].
+  /// The title.
   final Widget title;
 
-  /// What it holds: a summary list.
+  /// The content, usually a [CivicSummaryList].
   final Widget child;
 
-  /// Links at the title's end.
+  /// Links after the title.
   final List<Widget> actions;
 
-  /// Overrides for this card's look.
+  /// Its style, over [CivicThemeData.summaryListStyle].
   ///
   /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.

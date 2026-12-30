@@ -9,17 +9,12 @@ import 'corners.dart';
 import 'spring.dart';
 import 'style_slots.dart';
 
-/// One segment of a typed date or time (the day, the hour): its figures,
-/// or its placeholder in the hint's grey, and, while it takes the typing,
-/// the yellow plate behind it, as a selection. Every segment stands the
-/// same gap from the text either side of it, so a one-figure day spaces as a
-/// two-figure month does ("11 / 9 / 2026" evenly). Plumbing of the date and
-/// time inputs.
+/// One number of a date or a time that is typed, such as the day.
 class CivicDateSegment extends StatelessWidget {
-  /// A segment.
+  /// The number in [details].
   const CivicDateSegment({super.key, required this.details});
 
-  /// What the field gives the segment.
+  /// The number and its states.
   final RawDateSegmentDetails details;
 
   @override
@@ -73,12 +68,10 @@ class CivicDateSegment extends StatelessWidget {
   }
 }
 
-/// The most a typed date's or time's figures grow with the reader's text:
-/// twice, as Material's typed date. Larger, a date's figures outgrow a
-/// phone's well; the field's question and hint keep growing above it.
+/// How much the user's text size can enlarge a typed date or time.
 const double civicSegmentScaleMost = 2;
 
-/// The text between a date's or a time's segments, in the hint's grey.
+/// The text between two numbers of a date or a time.
 Widget civicSegmentLiteral(BuildContext context, String literal) => Text(
   literal,
   style: context.civicText.body.copyWith(
@@ -86,11 +79,8 @@ Widget civicSegmentLiteral(BuildContext context, String literal) => Text(
   ),
 );
 
-/// The well a typed date or time stands in: the field's square well, its
-/// edge doubled and ringed in yellow while a segment takes the typing, in
-/// the error colour on an error. Its figures grow at most
-/// [civicSegmentScaleMost] times with the reader's text. [endRoom] keeps the
-/// figures clear of a control joined over the well's end.
+/// The box of a typed date or time. [endRoom] is the space for a button at its
+/// end.
 Widget civicSegmentWell(
   BuildContext context,
   Set<WidgetState> states,

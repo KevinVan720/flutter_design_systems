@@ -1,6 +1,4 @@
-/// Civic's own words, the few that ui_core's RawWidgetsLocalizations has no
-/// entry for. English by default; an app in another language gives its own
-/// through Flutter's localizations.
+/// The texts of the components that ui_core doesn't have.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,43 +6,37 @@ import 'package:ui_core/ui_core.dart';
 
 import 'parts/bidi.dart';
 
-/// The strings Civic's parts speak that the platform does not carry.
+/// Texts of the components, such as "Step 2 of 5". They are English.
 ///
-/// The class is English. An app in another language subclasses it and gives
-/// it to [Localizations] with a `LocalizationsDelegate<CivicLocalizations>`
-/// in its `localizationsDelegates`. With none, Civic speaks English, and in
-/// another language says ui_core's words for what ui_core has a word for: a
-/// page's and a step's place (2 von 4, Schritt 2 von 5 in German), and the
-/// list separator between an avatar group's names.
+/// To translate them, extend this class and add a
+/// `LocalizationsDelegate<CivicLocalizations>` to the app's
+/// `localizationsDelegates`. Without it, only [pageOf], [stepOf] and
+/// [avatarsLabel] are in the app's language.
 ///
 /// ```dart
 /// Text(CivicLocalizations.of(context).pictureMissingLabel)
 /// ```
 @immutable
 class CivicLocalizations {
-  /// English.
+  /// The English texts.
   const CivicLocalizations();
 
-  /// The app's [CivicLocalizations] for [context]'s locale, else English,
-  /// with ui_core's words where it has them in another language.
+  /// The texts for [context].
   static CivicLocalizations of(BuildContext context) =>
       Localizations.of<CivicLocalizations>(context, CivicLocalizations) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
           ? const CivicLocalizations()
           : _CivicLocalizationsShared(RawWidgetsLocalizations.of(context)));
 
-  /// What an image says when its picture cannot load (English: Picture not
-  /// available).
+  /// "Picture not available", for an image that can't be loaded.
   String get pictureMissingLabel => 'Picture not available';
 
-  /// What a screen reader hears on a reorderable row's grip (English: Opens
-  /// a menu to move it. Alt with the up or down arrow moves it too).
+  /// The hint for a screen reader on the handle of a list row.
   String get reorderGripHint =>
       'Opens a menu to move it. Alt with the up or down arrow moves it too';
 
-  /// A text area's count under it, [left] of [maxLength] characters left
-  /// (English: You can enter up to 500 characters, You have 1 character
-  /// remaining, You have 3 characters too many).
+  /// How many characters can still be typed, such as "You have 12 characters
+  /// remaining".
   String characterCount(int left, int maxLength) {
     String chars(int n) => n == 1
         ? '${civicIsolate('1')} character'
@@ -54,26 +46,22 @@ class CivicLocalizations {
     return 'You have ${chars(-left)} too many';
   }
 
-  /// A colour picker's field for a hex code (English: Hex code).
+  /// "Hex code", for the text field of the colour picker.
   String get hexCodeLabel => 'Hex code';
 
-  /// An accordion's link over its sections while any is shut (English: Show
-  /// all sections).
+  /// "Show all sections", above an accordion.
   String get showAllSectionsLabel => 'Show all sections';
 
-  /// An accordion's link over its sections while all are open (English:
-  /// Hide all sections).
+  /// "Hide all sections", above an accordion whose sections are all open.
   String get hideAllSectionsLabel => 'Hide all sections';
 
-  /// Which page a row of page dots shows, counted from 1 (English: Page 2 of
-  /// 4).
+  /// "Page [page] of [count]". The first is 1.
   String pageOf(int page, int count) => 'Page $page of $count';
 
-  /// Where a step indicator is, counted from 1 (English: Step 2 of 5).
+  /// "Step [step] of [count]". The first is 1.
   String stepOf(int step, int count) => 'Step $step of $count';
 
-  /// An avatar group's names: the [shown] ones and how many [others] it
-  /// leaves out (English: Ana, Ben and Cem; Ana, Ben and 3 others).
+  /// The names in a group of avatars, such as "Ana, Ben and 3 others".
   String avatarsLabel(List<String> shown, int others) {
     if (others == 0) {
       if (shown.length < 2) return shown.join();

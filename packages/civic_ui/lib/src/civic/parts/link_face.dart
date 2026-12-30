@@ -6,14 +6,9 @@ import 'paint.dart';
 import 'spring.dart';
 import 'underline.dart';
 
-/// A link's words in [states]: underlined in the action colour (in the
-/// words' own text colour when [quiet]); a pointer over them thickens the line and
-/// deepens the colour, a press takes them the rest of the way to the text colour,
-/// and a keyboard focus lays them on the yellow plate over the text colour bar. A
-/// link's painting without its pressable, for a part whose whole surface is
-/// the target (a card's title). Plumbing; pages never place one.
+/// A text that looks like a link, without the pressing.
 class CivicLinkText extends StatelessWidget {
-  /// [child]'s words drawn as a link in [states].
+  /// [child] as a link in [states].
   const CivicLinkText({
     super.key,
     required this.states,
@@ -23,20 +18,19 @@ class CivicLinkText extends StatelessWidget {
     this.style,
   });
 
-  /// The pressable's states.
+  /// The states to show.
   final Set<WidgetState> states;
 
   /// The text.
   final Widget child;
 
-  /// Whether the text keeps their own text colour rather than the action colour.
+  /// Whether it has the text colour, not the link colour.
   final bool quiet;
 
-  /// The text's style, over the body's; its colour, when it has one, is
-  /// the text colour at rest.
+  /// The text style, over the theme's.
   final TextStyle? textStyle;
 
-  /// Overrides over [CivicThemeData.linkStyle].
+  /// Its style, over [CivicThemeData.linkStyle].
   ///
   /// Uses only `foreground`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;

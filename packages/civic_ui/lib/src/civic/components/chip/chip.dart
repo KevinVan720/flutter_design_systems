@@ -8,19 +8,11 @@ import '../../parts/glyph_slot.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A small surface that filters or chooses (Zone B, Open now, Under review):
-/// the action's tint with its text in the action colour, and, once on,
-/// solid in the action colour with a tick before its text, so the state
-/// reads without colour. Smaller than a button and with no solid edge, so
-/// it never reads as the page's action. Stand several in a `Wrap`.
+/// A small button that is on or off, such as a filter. Put several into a
+/// `Wrap`.
 ///
-/// [CivicChip.removable] is a filter already applied, said as what a press
-/// does ("Remove filter: Zone B"), with a cross after its text: the whole
-/// surface is the one target.
-///
-/// Reads [CivicStyle]'s fill, foreground and edge by state (selected among
-/// them), padding, textStyle and corners (or shape): its `style:`, then
-/// [CivicThemeData.chipStyle].
+/// [CivicChip.removable] is for a filter that is in use and is removed with a
+/// press.
 ///
 /// ```dart
 /// CivicChip(
@@ -30,7 +22,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicChip extends StatelessWidget {
-  /// A chip that turns on and off.
+  /// A chip that is on or off.
   const CivicChip({
     super.key,
     required this.label,
@@ -43,9 +35,7 @@ class CivicChip extends StatelessWidget {
   }) : onDeleted = null,
        deleteLabel = null;
 
-  /// A filter already applied: a press removes it. A screen reader hears
-  /// [label] and the reader's word for removing it (ui_core's "Remove"), or
-  /// [deleteLabel] in place of both.
+  /// A chip that is removed with a press.
   const CivicChip.removable({
     super.key,
     required this.label,
@@ -58,23 +48,23 @@ class CivicChip extends StatelessWidget {
   }) : selected = false,
        onSelected = null;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the new state on a press; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
   /// Called when a removable chip is pressed.
   final VoidCallback? onDeleted;
 
-  /// What a screen reader hears for a removable chip, in place of its
-  /// [label] and the word for removing it.
+  /// The name of a removable chip for a screen reader; when null, [label] and
+  /// "Remove" in the app's language.
   final String? deleteLabel;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
   /// {@macro civic.focusNode}
@@ -83,7 +73,7 @@ class CivicChip extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the surface's look.
+  /// Its style, over [CivicThemeData.chipStyle].
   ///
   /// Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;

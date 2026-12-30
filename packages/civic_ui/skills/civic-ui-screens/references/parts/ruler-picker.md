@@ -14,15 +14,15 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 `CivicRulerPicker(…)`
 
 - `required double value`: The value, between `min` and `max`.
-- `required ValueChanged<double>? onChanged`: Called with each new value; null turns the ruler off.
-- `double min = 0`: The scale's lowest value.
-- `double max = 100`: The scale's highest value.
-- `double step = 1`: The scale's step: a tick each, and what a drag settles on.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 100`: The highest value.
+- `double step = 1`: How much one step changes the value.
 - `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
 - `String? semanticLabel`: What a screen reader calls the slider: Weight. GOV.UK has no ruler: the scale slides in the text field's square well under a 4 px mark in the action colour, the value written over it in words.
-- `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
-- `ValueChanged<double>? onChangeEnd`: Called when the value settles.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

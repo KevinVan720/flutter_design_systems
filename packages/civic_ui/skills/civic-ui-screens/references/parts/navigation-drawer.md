@@ -17,17 +17,17 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<CivicNavigationDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands above the places.
-- `Widget? footer`: What stands below them.
+- `Widget? header`: Shown above the items.
+- `Widget? footer`: Shown below the items.
 
 ## Its pieces
 
 `CivicNavigationDestination(…)`
 
-- `required Widget icon`: Its glyph, in the `CivicNavigationBar` (the side navigation is words alone).
-- `required String label`: Its name, always shown.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null keeps `icon`.
+- `required Widget icon`: The icon.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? selectedIcon`: The icon while it is the current page; `icon` when null.
 
 ## Choose from a sidebar
 

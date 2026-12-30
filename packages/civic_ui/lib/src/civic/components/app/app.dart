@@ -1,4 +1,4 @@
-/// Civic's app widget: [CivicApp], on Flutter's [WidgetsApp].
+/// The app widget.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,31 +9,21 @@ import '../../theme.dart';
 import 'host.dart';
 import 'routes.dart';
 
-/// A Civic app: Flutter's [WidgetsApp] with what Civic asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [CivicHost] (the theme
-/// for the brightness in force, the page's background, the layer toasts show in),
-/// raises each route and named route in Civic's page change ([CivicPageRoute],
-/// the iOS swipe back included), gives Hero flights their controller, scrolls
-/// with Civic's square bar ([CivicScrollBehavior]), and gives the parts their
-/// words: ui_core's [RawWidgetsLocalizations.delegates], its own words and
-/// Flutter's widget words in the reader's language. An app needs no other app
-/// widget and no Material import. Material or Cupertino widgets of the app's
-/// own under it read their own words: the app adds their delegates to
+/// An app with Civic, as [WidgetsApp] with the theme, the page transitions, the
+/// scroll bars and the texts of the components.
+///
+/// [theme] and [darkTheme] are its themes in light and dark mode. Without them
+/// it uses [palette], or Civic's own blue. In a `MaterialApp` or another app,
+/// use [CivicHost] instead.
+///
+/// Material or Cupertino widgets in it need their own translations in
 /// [localizationsDelegates].
-///
-/// [theme] and [darkTheme] are the themes in light and dark mode; either left
-/// out is [palette] in that brightness (Civic's blue when [palette] is null).
-/// [brightness] pins one; null follows the device.
-///
-/// `MaterialApp`, `CupertinoApp` or [WidgetsApp] with
-/// `builder: (context, child) => CivicHost(child: child!)` hosts Civic too.
 ///
 /// ```dart
 /// CivicApp(home: CivicScaffold(body: Text('Apply for a permit')))
 /// ```
 class CivicApp extends StatefulWidget {
-  /// An app whose navigator opens on [home] or [initialRoute] and builds
-  /// [routes] and [onGenerateRoute]'s pages in Civic's page change.
+  /// An app with a [Navigator].
   const CivicApp({
     super.key,
     this.navigatorKey,
@@ -73,10 +63,8 @@ class CivicApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app on a [Router]: [routerConfig] (a go_router's, say), or
-  /// [routerDelegate] with [routeInformationParser] and
-  /// [routeInformationProvider]. Its pages are the router's; a [CivicPage]
-  /// raises one in Civic's page change.
+  /// An app with a [Router], from [routerConfig] or [routerDelegate]. Give its
+  /// pages as [CivicPage] to get Civic's page transition.
   const CivicApp.router({
     super.key,
     this.routeInformationProvider,
@@ -122,7 +110,7 @@ class CivicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The app's named routes, each raised in Civic's page change.
+  /// The named pages.
   ///
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -161,8 +149,8 @@ class CivicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Builds over the navigator, inside Civic's host: [CivicTheme.of] and
-  /// `CivicToast.show` work from it.
+  /// Puts a widget around the navigator. It can read the theme and show a
+  /// [CivicToast].
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -173,32 +161,31 @@ class CivicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the operating system's task switcher; null, the
-  /// accent in light mode.
+  /// The colour of the app for the system; the action colour of the light theme
+  /// when null.
   final Color? color;
 
-  /// The theme in light mode; null, [palette] in light mode.
+  /// The theme in light mode; the one of [palette] when null.
   final CivicThemeData? theme;
 
-  /// The theme in dark mode; null, [palette] in dark mode.
+  /// The theme in dark mode; the one of [palette] when null.
   final CivicThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// the app's own (built with `RawNamedPalette`); null, Civic's own.
+  /// The colours for a theme that is null; Civic's own blue when null.
   final RawNamedPalette? palette;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark mode; the system's setting when null.
   final Brightness? brightness;
 
-  /// The platform whose behaviour Civic's parts follow (scrolling, selection,
-  /// the way back), as [CivicHost.platform]; null follows the device's.
+  /// The platform whose behaviour to follow; the device's when null. See
+  /// [CivicHost.platform].
   final TargetPlatform? platform;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
-  /// The app's own delegates, ahead of Civic's: one for a type Civic also
-  /// gives (Flutter's widget words, say) is the one used.
+  /// The translations of the app. The components bring their own; one that you
+  /// give for the same texts wins.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -206,23 +193,20 @@ class CivicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the app's locale from the device's first one when
-  /// [localeListResolutionCallback] is null or gives none, as
-  /// [WidgetsApp.localeResolutionCallback] does.
+  /// Chooses the language, as [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The locales the app speaks; `RawWidgetsLocalizations.supportedLocales`
-  /// is ui_core's thirty.
+  /// The languages of the app. Only American English unless you set it;
+  /// `RawWidgetsLocalizations.supportedLocales` has all that ui_core is
+  /// translated to.
   ///
   /// {@macro flutter.widgets.widgetsApp.supportedLocales}
   final Iterable<Locale> supportedLocales;
 
-  /// Whether a performance overlay stands over the app, as
-  /// [WidgetsApp.showPerformanceOverlay] shows it.
+  /// As [WidgetsApp.showPerformanceOverlay].
   final bool showPerformanceOverlay;
 
-  /// Whether the app shows what the semantics tree reports instead of
-  /// itself, as [WidgetsApp.showSemanticsDebugger] does.
+  /// As [WidgetsApp.showSemanticsDebugger].
   final bool showSemanticsDebugger;
 
   /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
@@ -237,8 +221,7 @@ class CivicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; null, [CivicScrollBehavior]: Civic's
-  /// thin bar on a desktop, the stretch on Android.
+  /// How the scroll views behave; a [CivicScrollBehavior] when null.
   final ScrollBehavior? scrollBehavior;
 
   @override

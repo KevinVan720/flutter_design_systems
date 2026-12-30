@@ -11,7 +11,7 @@ A keyboard key label shows which key runs a command.
 - `String label`: The key’s name, as it is printed on the key.
 - `String? semanticLabel`: Says the key for a screen reader where its print says less (“Escape” for Esc).
 
-`CivicKbd.combination(…)`: Keys pressed together, joined by a plus: `CivicKbd.combination(['Ctrl', 'K'])`. Also takes `List<String> keys`. Without `label`.
+`CivicKbd.combination(…)`: Keys that are pressed together, with a plus between them, such as `CivicKbd.combination(['Ctrl', 'K'])`. Also takes `List<String> keys`. Without `label`.
 
 Used with it: [`CivicButton`](button.md).
 

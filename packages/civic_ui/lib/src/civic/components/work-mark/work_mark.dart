@@ -8,22 +8,14 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. A heavy ring waits, the spinner's arc runs in it, two
-/// bars in it are a pause; a full disc is done with a check, failed with a
-/// cross, and needs its reader with a question mark.
-///
-/// One state fades into the next, and turns back from wherever it is. Under
-/// Reduce Motion nothing turns.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const CivicWorkMark(state: RawWorkState.working)
 /// ```
 class CivicWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// An icon for [state].
   const CivicWorkMark({
     super.key,
     required this.state,
@@ -32,19 +24,20 @@ class CivicWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The size. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// This mark's style, over [CivicThemeData.workMarkStyle]: `foregroundColor` the
-  /// mark in every state, `sideColor` the ring the arc runs in.
+  /// Its style, over [CivicThemeData.workMarkStyle]: `foreground` is the colour
+  /// in every state and `edge` the ring behind the turning line.
   ///
-  /// Uses only `foregroundColor`, `sideColor` and `motion`.
+  /// Uses only `foreground`, `edge` and `motion`.
   final CivicStyle? style;
 
   @override
@@ -104,7 +97,7 @@ class _WorkMarkPainter extends CustomPainter {
   final Color Function(RawWorkState state) colorOf;
   final Color track;
 
-  /// The question mark's type.
+  /// The style of the question mark.
   final TextStyle sign;
   final bool rtl;
 

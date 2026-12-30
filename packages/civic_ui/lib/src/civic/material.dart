@@ -1,11 +1,4 @@
-/// Civic's material: the surface a button wears (a square fill on a solid edge
-/// a press sinks onto), the well a field is (a square fill inside a text-coloured
-/// edge), and the focus they share: the yellow plate over the text colour bar on a
-/// surface, the doubled edge in a yellow ring on a well. Every Civic part is
-/// drawn with them; they are public so an app's own part can wear the look.
-///
-/// The colours are the caller's; the edges' widths, the focus and the
-/// springs that move them are the look's.
+/// The surface of a button and the box of a field, for your own components.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,14 +10,9 @@ import 'theme.dart';
 
 export 'parts/paint.dart' show CivicMetrics;
 
-/// A button's surface round [child], for a part of your own: [fill] on a
-/// solid edge [edgeHeight] tall in
-/// [edgeColor], which a press sinks onto. [focused] floods it to the theme's
-/// yellow plate over a [CivicMetrics.bar]-thick text colour bar; [pressed] sinks
-/// it. Both move on Civic's press spring.
+/// The surface of a button around [child], with its edge and its focus, for a button of your own.
 ///
-/// The surface's size is its child's, the edge included: leave [edgeHeight]
-/// of space under the child for it.
+/// Leave [edgeHeight] of space below the child for the edge.
 ///
 /// ```dart
 /// CivicSurface(
@@ -40,7 +28,7 @@ export 'parts/paint.dart' show CivicMetrics;
 /// )
 /// ```
 class CivicSurface extends StatelessWidget {
-  /// A surface.
+  /// A surface with [fill].
   const CivicSurface({
     super.key,
     required this.fill,
@@ -52,25 +40,25 @@ class CivicSurface extends StatelessWidget {
     this.child,
   });
 
-  /// The surface's fill at rest.
+  /// The colour.
   final Color fill;
 
-  /// The solid edge under it; null is the text colour.
+  /// The colour of the edge at the bottom; a dark one when null.
   final Color? edgeColor;
 
-  /// The solid edge's height at rest; 0 for a surface with none.
+  /// The height of the edge at the bottom; 0 for none.
   final double edgeHeight;
 
-  /// An edge round the surface, inside its box: a secondary button's.
+  /// A border around the surface.
   final BorderSide? side;
 
-  /// Whether it is pressed: the surface sinks onto its edge.
+  /// Whether it is pressed, and so sinks onto its edge.
   final bool pressed;
 
-  /// Whether it holds the keyboard's focus: the yellow plate and the bar.
+  /// Whether it shows the focus.
   final bool focused;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
   @override
@@ -112,13 +100,9 @@ class CivicSurface extends StatelessWidget {
   }
 }
 
-/// A field's box round [child], for a part of your own: [fill] inside a
-/// [CivicMetrics.edge] edge in
-/// [edgeColor], square, or round with [circle]. [focused] doubles the edge
-/// in the text colour and rings it in the theme's yellow, on Civic's press spring.
+/// The box of a field around [child], with its border and its focus, for a field of your own.
 ///
-/// Leave [CivicMetrics.edge] of space inside it for the edge, and the ring's
-/// [CivicMetrics.focusRing] outside it where a clip could cut it.
+/// Leave [CivicMetrics.edge] of space inside for the border, and [CivicMetrics.focusRing] outside for the focus.
 ///
 /// ```dart
 /// CivicWell(
@@ -130,7 +114,7 @@ class CivicSurface extends StatelessWidget {
 /// )
 /// ```
 class CivicWell extends StatelessWidget {
-  /// A well.
+  /// A box.
   const CivicWell({
     super.key,
     this.fill,
@@ -143,28 +127,28 @@ class CivicWell extends StatelessWidget {
     this.child,
   });
 
-  /// The well's fill; null is the page's.
+  /// The colour; [CivicThemeData.background] when null.
   final Color? fill;
 
-  /// The resolved error or disabled outline, retained while the focus ring animates.
+  /// The border for an error or for something disabled; it stays while the focus appears.
   final BorderSide? stateSide;
 
-  /// Its edge at rest; null is the text colour.
+  /// The colour of the border; the one of the text fields when null.
   final Color? edgeColor;
 
-  /// Whether it holds the keyboard's focus: the doubled edge and the ring.
+  /// Whether it shows the focus.
   final bool focused;
 
-  /// Whether the well is round: a radio's.
+  /// Whether it is round, as a radio button. Not used with a [shape].
   final bool circle;
 
-  /// Its edge's width at rest; null is the field edge's.
+  /// The width of the border; the one of the text fields when null.
   final double? edge;
 
-  /// Its outline; null is Civic's square (or [circle]).
+  /// The shape; square when null, or round with [circle].
   final OutlinedBorder? shape;
 
-  /// What stands in the well.
+  /// The content.
   final Widget? child;
 
   @override

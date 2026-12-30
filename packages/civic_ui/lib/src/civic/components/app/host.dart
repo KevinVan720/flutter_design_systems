@@ -7,24 +7,14 @@ import '../../theme.dart';
 import '../toast/toast.dart';
 import 'routes.dart';
 
-/// Civic over a whole app: the theme for the brightness in force ([theme]
-/// in light mode, [darkTheme] in dark mode), the page's background, words and glyphs, the
-/// status bar's polarity and a [CivicToaster] for `CivicToast.show`. A
-/// change of theme (light to dark, another palette) blends over 200 ms, as
-/// Material's `AnimatedTheme` does. It never clamps the text scale: a
-/// reader at 200% gets 200%, and Civic's parts grow to hold it.
+/// Sets up Civic above an app's navigator: the theme, the page colour, toasts
+/// and the status bar. [CivicApp] already has one; in another app, put it in
+/// the `builder`.
 ///
-/// How its settings combine: [brightness], else the platform, picks light or
-/// dark. That side's theme is [theme] in light mode or [darkTheme] in dark mode
-/// when given, else [palette]'s theme for that side, else Civic's blue. Civic
-/// has no density setting: its controls keep one size at every width, as a
-/// public service's do. The window's width changes none of these.
+/// It follows the system's light or dark setting unless [brightness] is set,
+/// and animates the change.
 ///
-/// Mount it once, above the app's Navigator, so every page, dialog and menu
-/// stands inside it: [CivicApp] does, and an app on another app widget puts
-/// it in that widget's `builder:`. Civic's own routes change pages Civic's
-/// way on every platform; a `MaterialPageRoute` does when the app's
-/// `ThemeData` names [civicPageTransitions].
+/// In a `MaterialApp`, set [civicPageTransitions] too.
 ///
 /// ```dart
 /// WidgetsApp.router(
@@ -34,7 +24,7 @@ import 'routes.dart';
 /// )
 /// ```
 class CivicHost extends StatelessWidget {
-  /// Civic over [child].
+  /// Sets up Civic for [child].
   const CivicHost({
     super.key,
     required this.child,
@@ -45,27 +35,23 @@ class CivicHost extends StatelessWidget {
     this.platform,
   });
 
-  /// The app.
+  /// The app's navigator, the `child` that `builder` gets.
   final Widget child;
 
-  /// The theme in light mode; null is Civic's own.
+  /// The theme in light mode; the one of [palette] when null.
   final CivicThemeData? theme;
 
-  /// The theme in dark mode; null is Civic's own.
+  /// The theme in dark mode; the one of [palette] when null.
   final CivicThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// [CivicThemeData.defaultPalette] or one of the app's own (the app's
-  /// stored choice); null is Civic's blue.
+  /// The colours for a theme that is null; Civic's own blue when null.
   final RawNamedPalette? palette;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark mode; the system's setting when null.
   final Brightness? brightness;
 
-  /// The platform whose behaviour Civic's parts under it follow (scrolling,
-  /// a field's selection and its menu, the swipe back), through ui_core's
-  /// [RawPlatformScope]; null follows the device's. A preview that draws one
-  /// platform's screen on another device passes the platform it draws.
+  /// The platform whose behaviour to follow, for scrolling, text selection and
+  /// page transitions; the device's when null. Useful for a preview.
   final TargetPlatform? platform;
 
   // Civic's own themes, made once; an app's own palette's are made as it is

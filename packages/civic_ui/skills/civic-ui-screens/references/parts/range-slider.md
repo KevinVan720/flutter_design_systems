@@ -18,18 +18,18 @@ A range slider sets a lowest and a highest value on one track.
 - `double min = 0`: The track’s start.
 - `double max = 1`: The track’s end.
 - `int? divisions`: How many steps the track has.
-- `double minGap = 0`: The least distance between the ends.
+- `double minGap = 0`: The least difference between the two values.
 - `String? labelText`: Asks for the range.
-- `String? helperText`: The help text under it.
-- `String? errorText`: What to fix; null while the range is fine.
-- `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (How much do you read a week?): it stands at a fieldset's legend size, as a question's does; else in the body's weight, as every field's label.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
+- `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
 - `String Function(double)? valueLabel`: Says a value as text, at each end and to a screen reader.
-- `String Function(String, String)? rangeLabel`: The range in words over the track, from each end's words; null: the reader's "`start` to `end`", each end set apart from the sentence.
-- `String? startLabel`: What a screen reader calls the lower thumb; null: ui_core's words.
-- `String? endLabel`: What a screen reader calls the upper thumb.
-- `bool showLimits = true`: Whether the least and greatest values stand under the track's ends.
-- `ValueChanged<RawRangeValues>? onChangeStart`: Called as a drag begins.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Called as a drag ends.
+- `String Function(String, String)? rangeLabel`: Writes the range from its two values as text; when null, such as "£20 to £60".
+- `String? startLabel`: The name of the first handle for a screen reader; in the app's language when null.
+- `String? endLabel`: The name of the second handle for a screen reader; in the app's language when null.
+- `bool showLimits = true`: Whether `min` and `max` are shown below it.
+- `ValueChanged<RawRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the range when the user is done.
 
 ## Choose a price range
 

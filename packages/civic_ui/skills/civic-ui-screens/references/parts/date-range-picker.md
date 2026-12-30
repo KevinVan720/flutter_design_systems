@@ -17,15 +17,15 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<RawDateRange?>? onChanged`: Receives the range typed or chosen.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `String? labelText`: Asks for the range.
-- `String? helperText`: An example of the answer.
-- `String? errorText`: What to fix; null while the range is fine.
+- `String? helperText`: The help text under the label, such as an example.
+- `String? errorText`: The error text; null when there is no error.
 - `String? startLabel`: Names the first date’s boxes.
 - `String? endLabel`: Names the last date’s boxes.
-- `String? chooseLabel`: The name of the controls that open the calendar, heard and shown as their tooltip.
-- `bool isQuestion = false`: Whether the legend is a question of its own on a page that asks a few: it stands at a fieldset's legend size, as `CivicTextField.isQuestion` does.
+- `String? chooseLabel`: The name of the buttons for the calendar, also their tooltip; "Choose dates" in the app's language when null.
+- `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
 
 ## Book a date range
 

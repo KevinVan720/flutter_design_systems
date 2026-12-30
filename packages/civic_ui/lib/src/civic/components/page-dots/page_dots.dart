@@ -10,26 +10,13 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// Which of [pageCount] pages shows ([selectedIndex], from 0): a row of square marks,
-/// the shown one a longer bar in the text colour, the others in the secondary text colour, then the
-/// place in words ("2 of 5"), so no one has to count marks. Where the row
-/// has no space (a phone at large text, many pages) the text goes below the
-/// marks, and the marks take another line, rather than run off the edge.
-///
-/// With [onPageChanged] each mark is a button that shows its page, 48 tall
-/// and as wide as the platform's minimum tap target (a finger's 40, a pointer's 24): a pointer over one darkens it, a press darkens it further, a
-/// keyboard focus lays it on the yellow plate over the text colour bar. A screen
-/// reader hears each as "Page 2 of 5", the shown one selected. Every
-/// change moves on Civic's springs.
-///
-/// Reads [CivicStyle]'s fill (the shown mark) and foreground (the text):
-/// its `style:`, then [CivicThemeData.pageDotsStyle].
+/// A mark for each page, with the current one wider, and a text such as "2 of 5".
 ///
 /// ```dart
 /// CivicPageDots(pageCount: 5, selectedIndex: 1, onPageChanged: (page) {})
 /// ```
 class CivicPageDots extends StatelessWidget {
-  /// [pageCount] marks, [selectedIndex] shown.
+  /// Marks for [pageCount] pages.
   const CivicPageDots({
     super.key,
     required this.pageCount,
@@ -39,21 +26,20 @@ class CivicPageDots extends StatelessWidget {
     this.style,
   }) : assert(pageCount > 0, 'There is at least one page.');
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The page shown, from 0.
+  /// The index of the current page. The first is 0.
   final int selectedIndex;
 
-  /// Shows a page by its index; null: the marks only say where the reader
-  /// is.
+  /// Called with the index of a pressed mark; null makes the marks no buttons.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls page `page` (from 1) of `count`; null:
-  /// "Page 2 of 5".
+  /// The name of a mark for a screen reader, from its number and the number of pages; "Page 2 of 5" in the app's
+  /// language when null.
   final String Function(int page, int count)? pageLabel;
 
-  /// Overrides for these marks' look.
+  /// Its style, over [CivicThemeData.pageDotsStyle].
   ///
   /// Doesn't use `edge`, `iconSize` and `shadows`. Also uses `tapTargetSize`.
   final CivicStyle? style;

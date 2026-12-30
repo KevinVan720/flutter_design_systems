@@ -8,15 +8,11 @@ import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../scaffold/scaffold.dart';
 
-/// A page of an app: the [topBar] across the top, then the [body] in the
-/// page's reading column (at most 640 wide, short lines read faster),
-/// scrolled when it is long, its foot clear of the device's edge and of
-/// whatever stands over it (a phone's bar of places).
+/// A page: a [topBar] and the [body] with margins, at most
+/// [CivicThemeData.measure] wide. It scrolls when it is long.
 ///
-/// [scroll] false hands the body the space to scroll itself; [fullBleed]
-/// drops the column and its margins, for a body that draws to the page's
-/// edges (a map, a picture). With [skipLinkLabel] the first thing a
-/// keyboard reaches is a link past the bar to the body ([CivicScaffold]).
+/// For a page with a heading and a button, use [CivicScaffold] with a
+/// [CivicPageBody].
 ///
 /// ```dart
 /// CivicScreen(
@@ -31,7 +27,7 @@ import '../scaffold/scaffold.dart';
 /// )
 /// ```
 class CivicScreen extends StatelessWidget {
-  /// A page of [body].
+  /// A page with [body].
   const CivicScreen({
     super.key,
     required this.body,
@@ -44,16 +40,19 @@ class CivicScreen extends StatelessWidget {
   /// The page's content.
   final Widget body;
 
-  /// The band across the top: a [CivicTopBar]; null draws none.
+  /// The bar at the top, usually a [CivicTopBar]; null shows none.
   final Widget? topBar;
 
-  /// Whether the page scrolls the body (false: the body scrolls itself).
+  /// Whether the page scrolls. Set it to false when [body] scrolls by itself.
   final bool scroll;
 
-  /// Whether the body stands edge to edge, without the reading column.
+  /// Whether [body] fills the page without margins, such as a map. It must then
+  /// scroll by itself.
   final bool fullBleed;
 
-  /// The skip link's words, in the reader's language; null shows none.
+  /// The label of a link that jumps over the navigation to the content, for the
+  /// keyboard and screen readers. It shows only with the focus; null leaves it
+  /// out.
   final String? skipLinkLabel;
 
   @override

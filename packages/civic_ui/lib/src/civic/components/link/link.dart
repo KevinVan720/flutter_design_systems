@@ -9,23 +9,9 @@ import '../../parts/link_target.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// Words that go somewhere: underlined, in the action colour. A press
-/// thickens the underline; a keyboard focus lays the text on the yellow
-/// plate over the text colour bar, in the text colour.
-///
-/// A link that goes somewhere names where, its [url]: a screen reader
-/// hears a link, and on the web it is an anchor with that address, which
-/// the browser can open in a new tab. One that only runs [onPressed]
-/// (opens a fold, clears the filters) is heard as a button, keeping a
-/// link's look.
-///
-/// [semanticLabel] says the whole of it to a screen reader where the text
-/// lean on what is beside them: a summary row's "Change" is "Change your
-/// name".
-///
-/// Reads [CivicStyle]'s foreground (the text colour at rest, by state) and
-/// textStyle: its `style:`, then [CivicThemeData.linkStyle]. The underline,
-/// the press that thickens it and the focus plate are the look's.
+/// A text link. With a [url] it is a link to that address, for a screen reader
+/// and the browser too; with only [onPressed] it is a button that looks like a
+/// link.
 ///
 /// ```dart
 /// CivicLink(
@@ -35,7 +21,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicLink extends StatelessWidget {
-  /// A link.
+  /// A link in the action colour.
   const CivicLink({
     super.key,
     this.onPressed,
@@ -49,8 +35,7 @@ class CivicLink extends StatelessWidget {
     this.style,
   }) : _ink = false;
 
-  /// A link in the text's own text colour rather than the action colour: a back
-  /// link, a link in a footer.
+  /// A link in the text colour, such as in a footer.
   const CivicLink.quiet({
     super.key,
     this.onPressed,
@@ -66,32 +51,25 @@ class CivicLink extends StatelessWidget {
 
   final bool _ink;
 
-  /// Called on a press. Null with a [url]: a press follows the url;
-  /// null without one: the text is plain words.
+  /// Called when pressed. When null, a press opens [url]; without a [url] too,
+  /// the link is disabled.
   final VoidCallback? onPressed;
 
-  /// Where it goes: a web address (`https://…`), or a route as the app's
-  /// router names it (`Uri.parse('/permits')`), url_launcher's [Link]
-  /// beneath. With one it is read as a link carrying that address, on the
-  /// web an anchor the URL strategy spells (`#/permits` on hash routes);
-  /// without one it only runs [onPressed], and is read as a button.
+  /// Where it goes: a web address, or a route of the app such as
+  /// `Uri.parse('/permits')`.
   ///
-  /// A press runs [onPressed] when there is one, so the app goes there its
-  /// own way and the browser does not follow the address too; without it,
-  /// the press follows the url (a web address opens, a route is pushed to
-  /// the app's router). On the web a press with the new-tab key held (Cmd
-  /// on a Mac, Ctrl elsewhere), or a middle click, leaves the page where it
-  /// is and opens the address in a new tab, as any link's does.
+  /// A press opens it unless [onPressed] is set. On the web, Cmd or Ctrl or a
+  /// middle click opens it in a new tab.
   final Uri? url;
 
   /// The text.
   final Widget child;
 
-  /// What a screen reader says for it; null says [child]'s words.
+  /// The name for a screen reader; [child] when null. Set it when the text
+  /// isn't clear alone, such as "Change your name" for "Change".
   final String? semanticLabel;
 
-  /// The text's style, over the body's; its colour, when it has one, is
-  /// the link's text colour at rest.
+  /// The text style, over the theme's. Its colour replaces the link's.
   final TextStyle? textStyle;
 
   /// {@macro civic.focusNode}
@@ -103,7 +81,7 @@ class CivicLink extends StatelessWidget {
   /// {@macro civic.statesController}
   final WidgetStatesController? statesController;
 
-  /// Overrides for this link's look.
+  /// Its style, over [CivicThemeData.linkStyle].
   ///
   /// Uses only `foreground`, `padding`, `textStyle`, `iconSize` and
   /// `tapTargetSize`.
@@ -208,19 +186,14 @@ class CivicLink extends StatelessWidget {
   }
 }
 
-/// The way back, above a page's heading: a chevron and "Back" (in the
-/// reader's language), in the text colour, underlined. The chevron points the way back
-/// in either reading direction.
-///
-/// Reads [CivicStyle]'s foreground (the text colour at rest) and textStyle
-/// (the text): its `style:`, then [CivicThemeData.backLinkStyle]; the
-/// link's other slots are [CivicThemeData.linkStyle]'s.
+/// A link back to the page before, above a page's heading. In an app use
+/// [CivicTopBar.autoLeading] instead.
 ///
 /// ```dart
 /// CivicBackLink(onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class CivicBackLink extends StatelessWidget {
-  /// A back link.
+  /// A link back.
   const CivicBackLink({
     super.key,
     required this.onPressed,
@@ -229,16 +202,15 @@ class CivicBackLink extends StatelessWidget {
     this.style,
   });
 
-  /// Called on a press.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The text, most often a [Text]; null says "Back" in the reader's
-  /// language.
+  /// The text; "Back" in the app's language when null.
   final Widget? label;
 
-  /// Overrides for this link's look.
+  /// Its style, over [CivicThemeData.backLinkStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}

@@ -15,17 +15,17 @@ Resizable panels are two panes with an edge between them that people can move.
 
 - `required Widget first`: The pane at the start.
 - `required Widget second`: The pane at the end.
-- `Axis axis = Axis.horizontal`: Whether the panes stand side by side (horizontal) or stacked.
-- `double? fraction`: The first pane's share of the space; null: the view's own, from `initialFraction`.
+- `Axis axis = Axis.horizontal`: Whether they are side by side or one below the other.
+- `double? fraction`: The size of `first`, as a fraction of the space; when null, the component keeps it itself, from `initialFraction`.
 - `double initialFraction = 0.5`: The share of the width the first pane starts with.
-- `ValueChanged<double>? onChanged`: Called with the first pane's share as the divider moves.
+- `ValueChanged<double>? onChanged`: Called with the new size of `first`, as a fraction.
 - `double minFirst = 0`: The first pane’s least width.
 - `double minSecond = 0`: The second pane’s least width.
 - `String? semanticLabel`: Names the divider for a screen reader.
 - `FocusNode? focusNode`
-- `bool showSecond = false`: Whether, in less than 600 of space, the view shows `second` rather than `first`.
-- `VoidCallback? onBack`: Called by the back link over `second` in less than 600 of space (the caller sets `showSecond` false); null: no back link.
-- `String? backLabel`: The back link's words; null: "Back" in the reader's language.
+- `bool showSecond = false`: Whether `second` is shown when there is only space for one.
+- `VoidCallback? onBack`: Called by the link back above `second`; set `showSecond` to false here.
+- `String? backLabel`: The label of the link back; "Back" in the app's language when null.
 
 ## Resize the panes
 

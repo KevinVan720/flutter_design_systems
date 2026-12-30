@@ -8,30 +8,23 @@ import '../../theme.dart';
 import '../fieldset/fieldset.dart';
 import '../text-field/text_field.dart';
 
-/// Which box of a [CivicDateInput].
+/// One of the fields of a [CivicDateInput].
 enum CivicDatePart {
-  /// The day's box.
+  /// The day.
   day,
 
-  /// The month's box.
+  /// The month.
   month,
 
-  /// The year's box.
+  /// The year.
   year,
 }
 
-/// A date the reader knows (a birthday, a date on a document), as three
-/// boxes sized for what they take, each with its own label, under the
-/// question, in the order the reader writes a date ([partsOf]): month, day,
-/// year in American English, as USWDS's memorable date stands; day, month,
-/// year in British, as GOV.UK's. A picker is for a date the reader chooses;
-/// a date they know is quicker typed.
+/// Three fields to type a date that people know, such as a date of birth. Their
+/// order is the one of the app's language.
 ///
-/// [errorText] says what is wrong with the date; [errorParts] names the
-/// boxes to put right, which take the error edge.
-///
-/// Each box reads [CivicStyle] as [CivicTextField] does: [style], then
-/// [CivicThemeData.textFieldStyle].
+/// For a date that people choose, use a [CivicDatePicker]. The input doesn't
+/// check the date: read the fields, and set [errorText] and [errorParts].
 ///
 /// ```dart
 /// CivicDateInput(
@@ -46,7 +39,7 @@ enum CivicDatePart {
 /// )
 /// ```
 class CivicDateInput extends StatelessWidget {
-  /// A date's three boxes.
+  /// Three fields for a date.
   const CivicDateInput({
     super.key,
     required this.dayLabel,
@@ -71,74 +64,73 @@ class CivicDateInput extends StatelessWidget {
     this.style,
   });
 
-  /// The day box's label, in the reader's language.
+  /// The label of the day, in the app's language.
   final String dayLabel;
 
-  /// The month box's label.
+  /// The label of the month.
   final String monthLabel;
 
-  /// The year box's label.
+  /// The label of the year.
   final String yearLabel;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// An example of the answer.
+  /// The help text under the label, such as an example.
   final String? helperText;
 
-  /// What is wrong with the date; null while it is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its text.
+  /// A widget as the label, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget as the help text, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: it puts the field in
-  /// error. A screen reader hears a [Text]'s words; for any other widget give
-  /// [errorText] too.
+  /// A widget as the error text, instead of [errorText]. When it isn't a
+  /// [Text], set [errorText] too, for a screen reader.
   final Widget? error;
 
-  /// The boxes to put right.
+  /// The fields that are wrong and get a red border; all of them when empty.
+  /// Only with an error text.
   final Set<CivicDatePart> errorParts;
 
-  /// Whether the question is the page's heading.
+  /// Whether the label is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
-  /// The day's words; the box's own when null.
+  /// The controller of the day; null creates one.
   final TextEditingController? dayController;
 
-  /// The month's words.
+  /// The controller of the month; null creates one.
   final TextEditingController? monthController;
 
-  /// The year's words.
+  /// The controller of the year; null creates one.
   final TextEditingController? yearController;
 
-  /// The day box's focus; an error summary's link focuses it.
+  /// The focus node of the day; null creates one.
   final FocusNode? dayFocusNode;
 
-  /// The month box's focus.
+  /// The focus node of the month; null creates one.
   final FocusNode? monthFocusNode;
 
-  /// The year box's focus.
+  /// The focus node of the year; null creates one.
   final FocusNode? yearFocusNode;
 
-  /// Called with the box and its text as they are typed.
+  /// Called with the field and its text while they change.
   final void Function(CivicDatePart part, String value)? onChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides for the boxes' look.
+  /// The style of the fields, over [CivicThemeData.textFieldStyle].
   ///
-  /// `iconSize` doesn't apply: its boxes hold figures, no glyph.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
-  /// The boxes in the order the reader writes a date, as
-  /// [RawWidgetsLocalizations.dateFieldPattern] gives it: month, day, year
-  /// in American English (`M/d/y`), day, month, year in British (`dd/MM/y`).
+  /// The order of the fields in the language of [words]: month, day, year in
+  /// American English; day, month, year in British English.
   static List<CivicDatePart> partsOf(RawWidgetsLocalizations words) {
     final pattern = words.dateFieldPattern;
     int at(String letters) {

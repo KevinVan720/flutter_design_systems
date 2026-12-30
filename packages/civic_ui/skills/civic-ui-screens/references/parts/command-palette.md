@@ -10,7 +10,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showCivicCommandPalette(…)` gives `Future<void>`: Opens a palette over the page that finds a page or an action of the service by its text: a text field (`labelText`: "Find a page or action" in English by default, the platform's search word in another language) over the `commands` that match what is typed, in their groups, each worded, its shortcut at its end.
+`showCivicCommandPalette(…)` gives `Future<void>`: Opens a dialog that finds a page or an action of the app by its name.
 
 - `required BuildContext context`: Where the palette is raised from.
 - `required List<RawCommand> commands`: The pages and actions to find, each with its group and keywords to match.

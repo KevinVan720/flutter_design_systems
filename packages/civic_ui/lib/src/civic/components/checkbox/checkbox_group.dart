@@ -6,17 +6,10 @@ import '../../theme.dart';
 import '../fieldset/fieldset.dart';
 import 'checkbox.dart';
 
-/// A question answered by ticking any of [options]: a [CivicFieldset]
-/// (its [labelText] the legend, [helperText] how to answer, [errorText]
-/// what to fix) holding a [CivicCheckbox] per option, on Civic's option card
-/// in an app. The set's value is one [Set].
+/// A question with a checkbox for each of the [options].
 ///
-/// Each box is its own Tab stop and Space ticks it. The legend names the
-/// group to a screen reader and its error (else its help) is the group's
-/// hint; in error the group is invalid and stands on the error rule, as
-/// GOV.UK's checkboxes do, and the boxes don't each say they are wrong.
-/// [selectAllLabel] adds a box over the options that ticks or clears them
-/// all, showing the bar while only some are ticked.
+/// Set [value] and [onChanged] to keep the checked options yourself; without
+/// [value] the group keeps them, from [initialValue].
 ///
 /// ```dart
 /// CivicCheckboxGroup<String>(
@@ -29,7 +22,7 @@ import 'checkbox.dart';
 /// )
 /// ```
 class CivicCheckboxGroup<T> extends StatelessWidget {
-  /// A box per one of [options], under one question.
+  /// A group with [options].
   const CivicCheckboxGroup({
     super.key,
     required this.options,
@@ -51,47 +44,46 @@ class CivicCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Each option's words, beside its box.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// A hint under an option's words (GOV.UK's checkbox hint); null, or a
-  /// null return, shows none.
+  /// The help text of an option; null for none.
   final String? Function(T value)? helperOf;
 
-  /// The ticked options, the caller's; null: its own, from [initialValue].
+  /// The checked options; when null, the group keeps them itself.
   final Set<T>? value;
 
-  /// The options ticked at first while [value] is null.
+  /// The options that are checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the ticked options after a press; null turns the boxes
-  /// off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under [selectAllLabel]'s box.
+  /// Whether an option can be changed; all can when null. The checkbox of
+  /// [selectAllLabel] doesn't change the others.
   final bool Function(T value)? isEnabled;
 
-  /// The label above it.
+  /// The question.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the question.
   final String? helperText;
 
-  /// What to fix; null while the answers are fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the legend is the page's heading.
+  /// Whether the question is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
-  /// The words of a box over the options that ticks or clears them all;
-  /// null: none.
+  /// The label of a checkbox above the options that checks all of them; null
+  /// shows none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along it, wrapping.
+  /// Whether the options are one below the other or side by side.
   final Axis direction;
 
-  /// Overrides for the fieldset's look ([CivicFieldset.style]).
+  /// Its style; see [CivicFieldset.style].
   final CivicStyle? style;
 
   @override

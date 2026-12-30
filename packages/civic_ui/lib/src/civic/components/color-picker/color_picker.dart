@@ -20,31 +20,22 @@ export 'package:ui_core/ui_core.dart' show RawColorController;
 // A channel's track: one band of its colours, 24 tall.
 const double _trackHeight = 24;
 
-/// A named colour a [CivicColorPicker] offers.
+/// A colour with a name for a [CivicColorPicker].
 @immutable
 class CivicColorSwatch {
-  /// [color], called [name].
+  /// The colour [color], named [name].
   const CivicColorSwatch(this.color, this.name);
 
   /// The colour.
   final Color color;
 
-  /// Its name: shown and said, since a colour alone says nothing to many.
+  /// The name, shown beside it.
   final String name;
 }
 
-/// A colour picked: named [swatches] first, each a square of its colour
-/// with its name beside it (the one picked ticked and on the chosen rule),
-/// then, with [showCustom], any colour: a saturation and brightness area
-/// over a hue track, and the colour's hex code typed in a well. Every part
-/// works by keyboard; the area and the track step with the arrow keys.
+/// Asks for a colour: one of the named [swatches], or any other below them.
 ///
-/// The colour is [value], told to [onChanged] as it is picked, as other
-/// controls take theirs; or a [controller] the caller makes, keeps, listens
-/// to and disposes holds it.
-///
-/// Reads [CivicStyle]'s fill and edge (a swatch's square) by state: its
-/// `style:`, then [CivicThemeData.colorPickerStyle].
+/// Give the colour as [value] and [onChanged], or with a [controller].
 ///
 /// ```dart
 /// CivicColorPicker(
@@ -58,7 +49,7 @@ class CivicColorSwatch {
 /// )
 /// ```
 class CivicColorPicker extends StatefulWidget {
-  /// A colour picker.
+  /// A colour picker. It needs [swatches] or [showCustom].
   const CivicColorPicker({
     super.key,
     this.value,
@@ -78,44 +69,41 @@ class CivicColorPicker extends StatefulWidget {
          'Give the colour by value or by controller, not both.',
        );
 
-  /// The colour shown where no [controller] holds it; null starts at black.
+  /// The selected colour, when there is no [controller]; black at first when
+  /// null.
   final Color? value;
 
-  /// Told each colour picked.
+  /// Called with the new colour.
   final ValueChanged<Color>? onChanged;
 
-  /// Holds the colour instead of [value]; the caller disposes it.
+  /// The controller of the colour; use it instead of [value].
   final RawColorController? controller;
 
-  /// The named colours offered first.
+  /// The named colours, in order.
   final List<CivicColorSwatch> swatches;
 
-  /// Whether any colour can be picked, beyond the swatches.
+  /// Whether any colour can be chosen, also by its code.
   final bool showCustom;
 
-  /// Whether the custom picker has an alpha track.
+  /// Whether the opacity can be chosen, with [showCustom].
   final bool showAlpha;
 
-  /// What the colour is for.
+  /// The label.
   final String? labelText;
 
-  /// How to choose.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the colour is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The hex field's label.
-  ///
-  /// Null says [CivicLocalizations.hexCodeLabel] ("Hex code").
+  /// The label of the field for the code; [CivicLocalizations.hexCodeLabel]
+  /// when null.
   final String? hexLabel;
 
-  /// Overrides for the swatches' look.
+  /// The style of the named colours, over [CivicThemeData.colorPickerStyle].
   ///
-  /// `depth` and `shadows` don't apply: its wells are sunk into the page, with
-  /// no raised surface.
-  ///
-  /// Doesn't use `foreground`. Also uses `tapTargetSize`.
+  /// Doesn't use `foreground` and `shadows`. Also uses `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -319,8 +307,7 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
   }
 }
 
-/// A named swatch: its colour's square in a well, its name beside it, the
-/// whole row the target; picked, ticked and standing on the chosen rule.
+/// A named colour.
 class _Swatch extends StatefulWidget {
   const _Swatch({
     super.key,
@@ -479,9 +466,7 @@ class _SwatchState extends State<_Swatch> {
   }
 }
 
-/// The custom picker's thumb: a square of [color] (none on a track) in a
-/// white and a text-coloured ring, so it shows on every colour; the keyboard's
-/// focus rings it in yellow.
+/// The handle of the colour area and the sliders.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.states, this.color});
 
@@ -595,7 +580,7 @@ class _Track extends CustomPainter {
       old.channel != channel || old.color != color;
 }
 
-/// The colour's hex code, typed: taken when it is six figures whole.
+/// The field for the code of the colour.
 class _Hex extends StatefulWidget {
   const _Hex({
     super.key,

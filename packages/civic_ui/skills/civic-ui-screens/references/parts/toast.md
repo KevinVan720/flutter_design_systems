@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`CivicToast.show(context, message, …)` gives `void`: Shows `message`, replacing any still showing, for `duration`: null is 6 seconds for a plain word, and 10 seconds for one with an action (`actionLabel`), long enough to reach it.
+`CivicToast.show(context, message, …)` gives `void`: Shows `message` for 6 seconds, or for 10 with a button (`actionLabel`).
 
 - `BuildContext context`
 - `String message`: The confirmation announced after a save.

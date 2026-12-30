@@ -16,28 +16,28 @@ A pie or donut chart shows how a whole is divided.
 - `required Widget title`: Names the chart, as its heading and its table’s caption.
 - `required List<CivicPieSlice> slices`: Each share’s name and amount.
 - `Widget? summary`: What the chart shows, as text, above it.
-- `String Function(double)? valueLabel`: A value in words ("€1,240"); null: the reader's numbers.
-- `String? labelHeader`: The table's headers ("Kind", "Permits", "Share"); null: none.
+- `String Function(double)? valueLabel`: Writes a value, such as "€1,240"; a number in the app's language when null.
+- `String? labelHeader`: The heading of the table's first column, such as "Month".
 - `String? valueHeader`: Names the table’s amount column.
 - `String? shareHeader`: Names the table’s percentage column.
-- `double size = 200`: The pie's size across, at the reader's text size of 1.
+- `double size = 200`: The width and height of the pie.
 - `FocusNode? focusNode`
 
 ## Its pieces
 
 `CivicPieSlice(label, value)`
 
-- `String label`: Its name ("Resident permits").
-- `double value`: Its value, 0 or more; its share is its part of all of them.
+- `String label`: The name.
+- `double value`: The value; below 0 it counts as 0.
 
 `CivicSegment<T>(…)`
 
-- `required T value`: What choosing it gives the group.
-- `required String label`: Its text.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader says for it where its text says less ("Small" for "S"); null says `label`.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
 
 Used with it: [`CivicSegmentedControl`](segmented-control.md).
 

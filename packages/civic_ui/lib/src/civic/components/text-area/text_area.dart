@@ -8,21 +8,9 @@ import '../../localizations.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
-/// Words that need more than a line: the field's square well, [minLines]
-/// tall and growing to [maxLines], and, with a [maxLength], a count under
-/// it in words: "You can enter up to 500 characters", then "You have 12
-/// characters remaining", then, past the limit, "You have 3 characters too
-/// many" in the error colour with the well's edge in it too. Typing past
-/// the limit is allowed, so nothing pasted is lost; the page says what to
-/// fix when it is sent.
+/// A text field for several lines, which grows with the text.
 ///
-/// A screen reader hears the count when typing pauses, not at every key.
-/// The text is the page's to give ([countMessage]); the default is
-/// [CivicLocalizations.characterCount], English unless the app gives its
-/// own.
-///
-/// Reads [CivicStyle] as [CivicTextField] does, through
-/// [CivicThemeData.textFieldStyle].
+/// With [maxLength] a text below it says how many characters are left.
 ///
 /// ```dart
 /// CivicTextArea(
@@ -33,7 +21,7 @@ import '../text-field/text_field.dart';
 /// )
 /// ```
 class CivicTextArea extends StatefulWidget {
-  /// A text area.
+  /// A field for several lines.
   const CivicTextArea({
     super.key,
     this.controller,
@@ -62,85 +50,81 @@ class CivicTextArea extends StatefulWidget {
   }) : assert(maxLength == null || maxLength > 0),
        assert(minLines > 0 && maxLines >= minLines);
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answer is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its text.
+  /// A widget as the label, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget as the help text, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: it puts the field in
-  /// error. A screen reader hears a [Text]'s words; for any other widget give
-  /// [errorText] too.
+  /// A widget as the error text, instead of [errorText]. When it isn't a
+  /// [Text], set [errorText] too, for a screen reader.
   final Widget? error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on, starting with what is already typed. The
+  /// rest is shown in grey after the cursor; Tab accepts it, Escape hides it,
+  /// and on a phone a small button accepts it.
   final String? suggestion;
 
-  /// What stands in the empty box as a widget, in place of [hintText].
+  /// A widget to show while it is empty, instead of [hintText].
   final Widget? hint;
 
-  /// The most characters the answer may have; null for no limit and no
-  /// count.
+  /// The largest number of characters; null for no limit. More can still be
+  /// typed, so check the length when the user saves.
   final int? maxLength;
 
-  /// The count's words for the characters `left` of [maxLength] (below 0
-  /// past it, and [maxLength] itself while the area is empty); null: Civic's
-  /// English.
+  /// Writes how many characters are left of [maxLength], as a number below 0
+  /// when there are too many; [CivicLocalizations.characterCount] when null.
   final String Function(int left, int maxLength)? countMessage;
 
-  /// The lines it shows when empty.
+  /// The number of lines while it is empty.
   final int minLines;
 
-  /// The lines it grows to before it scrolls.
+  /// The number of lines from which it scrolls.
   final int maxLines;
 
-  /// Whether the question is the page's heading.
+  /// Whether the label is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Called with the text as they change.
+  /// Called with the text while it changes.
   final ValueChanged<String>? onChanged;
 
-  /// How words are capitalised as they are typed.
+  /// Which letters the keyboard writes as capitals.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run on the text as they are typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Overrides for the well's look.
+  /// The style of the field, over [CivicThemeData.textFieldStyle].
   ///
-  /// `iconSize` doesn't apply: it holds words only, no glyph.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   @override

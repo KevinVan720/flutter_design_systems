@@ -9,19 +9,10 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
-/// A number typed or stepped: the field's well between a minus and a plus
-/// in the secondary button's material, each a finger's 48 points. A step
-/// press moves it by [step] and a held one repeats; the arrow keys step it,
-/// Page Up and Page Down by ten steps, Home and End go to [min] and [max]
-/// where there are ones. A typed number is taken when Enter is pressed or
-/// the focus leaves, and kept between [min] and [max].
+/// A field for a number, with a minus and a plus button.
 ///
-/// [value] in, [onChanged] out (null clears the field). The limits are
-/// said in the [helperText], in words: a reader can't guess them.
-///
-/// Reads [CivicStyle] as [CivicTextField] does for the well (through
-/// [CivicThemeData.textFieldStyle]); the steps read
-/// [CivicThemeData.secondaryButtonStyle].
+/// A typed number counts when the user presses Enter or leaves the field, and
+/// is kept between [min] and [max]. Say the limits in [helperText].
 ///
 /// ```dart
 /// CivicNumberField(
@@ -34,7 +25,7 @@ import '../text-field/text_field.dart';
 /// )
 /// ```
 class CivicNumberField extends StatelessWidget {
-  /// A number field.
+  /// A field for a number.
   const CivicNumberField({
     super.key,
     required this.value,
@@ -53,37 +44,38 @@ class CivicNumberField extends StatelessWidget {
     this.style,
   }) : assert(step > 0);
 
-  /// The number shown; null, empty.
+  /// The number; null for none.
   final double? value;
 
-  /// Called with the number as it is taken; null disables the field.
+  /// Called with the new number, or null when the field is emptied; null
+  /// disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least value; null, none.
+  /// The lowest number; no limit when null.
   final double? min;
 
-  /// The greatest value; null, none.
+  /// The highest number; no limit when null.
   final double? max;
 
-  /// What a step moves by.
+  /// How much a button or an arrow key changes the number.
   final double step;
 
-  /// The decimals a typed number keeps; null: as many as [step] has.
+  /// How many decimals a typed number keeps; as many as [step] has when null.
   final int? fractionDigits;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// How to answer: the limits, in words.
+  /// The help text under the label, such as the limits.
   final String? helperText;
 
-  /// What to fix; null while the number is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// How many figures wide the well stands.
+  /// The width of the field, in digits.
   final int widthInCharacters;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -92,7 +84,8 @@ class CivicNumberField extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the well's look.
+  /// The style of the text field, over [CivicThemeData.textFieldStyle]. The
+  /// buttons use [CivicThemeData.secondaryButtonStyle].
   ///
   /// Also uses `tapTargetSize`.
   final CivicStyle? style;

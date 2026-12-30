@@ -6,16 +6,7 @@ import '../../parts/corners.dart';
 import '../../parts/paint.dart';
 import '../../theme.dart';
 
-/// A key on the keyboard, named in help and in a list of shortcuts: its
-/// name in the mono typeface on a key cap, the band's grey with the solid
-/// bottom edge a button stands on, so it reads as a key and never as a
-/// button to press. Join keys pressed together with [CivicKbd.combination].
-///
-/// A screen reader hears the key's name: give [semanticLabel] where the
-/// cap shows a symbol ("⌘" is "Command").
-///
-/// Reads [CivicStyle]'s fill, foreground, edge, padding, textStyle and
-/// corners (or shape): its `style:`, then [CivicThemeData.kbdStyle].
+/// A key of the keyboard, for help texts and lists of shortcuts.
 ///
 /// ```dart
 /// Text.rich(TextSpan(children: [
@@ -25,12 +16,12 @@ import '../../theme.dart';
 /// ]))
 /// ```
 class CivicKbd extends StatelessWidget {
-  /// A key saying [label].
+  /// The key [label].
   const CivicKbd(this.label, {super.key, this.semanticLabel, this.style})
     : keys = null;
 
-  /// Keys pressed together, joined by a plus: `CivicKbd.combination(['Ctrl',
-  /// 'K'])`.
+  /// Keys that are pressed together, with a plus between them, such as
+  /// `CivicKbd.combination(['Ctrl', 'K'])`.
   const CivicKbd.combination(
     List<String> this.keys, {
     super.key,
@@ -38,17 +29,17 @@ class CivicKbd extends StatelessWidget {
     this.style,
   }) : label = '';
 
-  /// The key's name.
+  /// The name of the key.
   final String label;
 
-  /// The keys of a combination, in the order they are pressed.
+  /// The keys that are pressed together, in order.
   final List<String>? keys;
 
-  /// What a screen reader hears; null: the key's name (and a combination's
-  /// names joined by a plus).
+  /// The name for a screen reader, such as "Command" for "⌘"; the names of the
+  /// keys when null.
   final String? semanticLabel;
 
-  /// Overrides for the caps' look.
+  /// Its style, over [CivicThemeData.kbdStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `iconSize` and
   /// `shadows`.

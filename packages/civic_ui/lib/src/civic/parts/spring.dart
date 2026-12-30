@@ -3,14 +3,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Builds [builder] with a value that follows [value] on the theme's motion
-/// token for [role] ([CivicThemeData.motion]), or on [motion] when given, so
-/// a state change (a press, a focus, a check) moves continuously and never
-/// snaps. [effects] runs it as an effect (a colour, an opacity), which
-/// Reduce Motion shortens to a quick fade; otherwise it is a move, which
-/// Reduce Motion critically damps.
+/// Moves a number to a new [value] with the theme's motion.
 class CivicSpringValue extends StatefulWidget {
-  /// Follows [value] on the theme's motion token for [role], or on [motion].
+  /// Follows [value].
   const CivicSpringValue({
     super.key,
     required this.value,
@@ -21,23 +16,23 @@ class CivicSpringValue extends StatefulWidget {
     this.child,
   });
 
-  /// Where the value is going.
+  /// The number to reach.
   final double value;
 
-  /// Which of the theme's motion tokens it goes on.
+  /// Which motion of the theme it uses.
   final CivicMotionRole role;
 
-  /// The token it goes on, over the theme's for [role]: a part's style's
-  /// `motion`.
+  /// The motion to use instead of the theme's.
   final RawMotion? motion;
 
-  /// Whether this is a colour or opacity change rather than a move.
+  /// Whether it is for a colour or an opacity, which still fades with reduced
+  /// motion.
   final bool effects;
 
-  /// Builds with the value as it moves.
+  /// Builds the content with the current number.
   final ValueWidgetBuilder<double> builder;
 
-  /// Passed through to [builder].
+  /// Given to [builder] as it is.
   final Widget? child;
 
   @override

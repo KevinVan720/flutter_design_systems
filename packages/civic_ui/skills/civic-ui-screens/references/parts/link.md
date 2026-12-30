@@ -14,14 +14,14 @@ A link is text that takes people somewhere else.
 
 - `VoidCallback? onPressed`: Opens the guide or returns to the library.
 - `required Widget child`: Destination name shown to the reader.
-- `Uri? url`: Where it goes: a web address (`https://…`), or a route as the app's router names it (`Uri.parse('/permits')`), url_launcher's `Link` beneath.
-- `String? semanticLabel`: What a screen reader says for it; null says `child`'s words.
-- `TextStyle? textStyle`: The text's style, over the body's; its colour, when it has one, is the link's text colour at rest.
+- `Uri? url`: Where it goes: a web address, or a route of the app such as `Uri.parse('/permits')`.
+- `String? semanticLabel`: The name for a screen reader; `child` when null.
+- `TextStyle? textStyle`: The text style, over the theme's.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 - `WidgetStatesController? statesController`
 
-`CivicLink.quiet(…)`: A link in the text's own text colour rather than the action colour: a back link, a link in a footer.
+`CivicLink.quiet(…)`: A link in the text colour, such as in a footer.
 
 Used with it: [`CivicPageRoute`](page.md).
 
