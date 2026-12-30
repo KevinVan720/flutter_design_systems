@@ -160,6 +160,12 @@ class DesignEdgeShapeCheck implements DesignCheck {
         if ((has - right).abs() <= tolerance) continue;
         // Inside it may be rounder, as a ring in a list's row is.
         if (by < -0.6 && has > right) continue;
+        // On its edge, the corner of the fill may stay under the line: two arcs
+        // that begin at one side are √2 − 1 of their radii's difference apart.
+        if (by.abs() < 0.6 &&
+            (has - right).abs() * (math.sqrt2 - 1) <= line.covers) {
+          continue;
+        }
         found.add(
           '$what has corners of ${_px(has)} at the $corner, '
           '${by.abs() < 0.6
