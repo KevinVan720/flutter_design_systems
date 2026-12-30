@@ -18,6 +18,7 @@
   so a series had one colour in a bar chart and another in a scatter chart.
 - A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
   name.
+- The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
 
 ## 5.8.1
 
