@@ -601,6 +601,9 @@ class LedgerNetWorthChart extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -831,6 +834,9 @@ class LedgerCumulativeChart extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1114,6 +1120,9 @@ class LedgerDayBars extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1468,6 +1477,9 @@ class LedgerMonthLine extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1746,6 +1758,9 @@ class LedgerMonthBars extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -2034,6 +2049,9 @@ class LedgerStepTotal extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -2360,6 +2378,9 @@ class LedgerGoalChart extends StatelessWidget {
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  ///
+  /// `fill` is the paper the lines and the words break round each other in: on a card
+  /// or a colour of your own, give that.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values

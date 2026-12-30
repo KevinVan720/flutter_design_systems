@@ -12,6 +12,8 @@
 - A page scrolls with a growing message until the whole `LedgerComposer` is in view. The assistant's, whose buttons stand
   under the words, had them out of sight near a window's foot.
 - The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
+- The hair between the shares of a `LedgerPieChart` and beside the pace of a `LedgerGauge` shows what the chart stands
+  on, where it had the page's colour.
 
 ## 5.8.1
 
