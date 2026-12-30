@@ -248,6 +248,28 @@ void main() {
     expect(talk.top, page.top);
   });
 
+  // Where the close key stands at a title's end, the grip of the title lay over it.
+  for (final (language, close) in [('en', 'Close'), ('ar', 'الإغلاق')]) {
+    testWidgets('a press on its close key closes a window, $language', (
+      tester,
+    ) async {
+      for (final style in siteStyles.keys) {
+        await studio.open(
+          tester,
+          'page=chat&id=quill&lang=$language&preset=$style',
+          width: 1024,
+        );
+        expect(window('Quill'), findsWidgets, reason: style);
+        await tester.tapAt(
+          tester.getCenter(find.bySemanticsLabel(close).last),
+          kind: PointerDeviceKind.mouse,
+        );
+        await settle(tester);
+        expect(window('Quill'), findsNothing, reason: style);
+      }
+    });
+  }
+
   for (final language in ['en', 'ar']) {
     testWidgets('a window goes where its title is pulled, $language', (
       tester,
