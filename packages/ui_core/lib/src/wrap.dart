@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
+
 /// A [Wrap] that counts its gaps when it is asked how much room it wants.
 ///
 /// Flutter's [Wrap] tells an [IntrinsicWidth], a dialog's action row or a
@@ -45,7 +47,7 @@ class RawWrap extends Wrap {
   );
 }
 
-class _RenderWrap extends RenderWrap {
+class _RenderWrap extends RenderWrap implements RawPaintsNothing {
   _RenderWrap({
     super.direction,
     super.alignment,

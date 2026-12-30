@@ -17,6 +17,7 @@ export 'src/anchored_overlay.dart';
 export 'src/animated_rows.dart';
 export 'src/arriving_text.dart';
 export 'src/avatar_group_step.dart';
+export 'src/backdrop_blur.dart';
 export 'src/barrier.dart';
 export 'src/beside_or_under.dart';
 export 'src/board.dart';

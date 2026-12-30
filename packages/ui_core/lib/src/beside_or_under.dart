@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
+
 /// A row's words, the [child], and what the row ends in, its [end]: a value, a
 /// tag, a control.
 ///
@@ -259,7 +261,8 @@ class _Parts extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
 typedef _Arranged = ({Size size, Offset child, Offset end});
 
 class _RenderBesideOrUnder extends RenderBox
-    with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
+    with SlottedContainerRenderObjectMixin<_Part, RenderBox>
+    implements RawPaintsNothing {
   _RenderBesideOrUnder(
     this._spacing,
     this._underSpacing,

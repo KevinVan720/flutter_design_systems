@@ -1,0 +1,845 @@
+// What glass costs a frame in a browser, and that it looks as a backdrop filter
+// does. A test runs on a desktop engine: RawBackdropScope.debugShares has it
+// draw as a browser does.
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+const _window = Size(400, 600);
+
+const _vivid = <double>[
+  1.4, -.3, -.1, 0, 0, //
+  -.2, 1.3, -.1, 0, 0, //
+  -.2, -.3, 1.5, 0, 0, //
+  0, 0, 0, 1, 0, //
+];
+
+Widget _glass({
+  double sigma = 24,
+  List<double>? colors = _vivid,
+  ShapeBorder shape = const RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(20)),
+  ),
+  bool grouped = false,
+  Widget? child,
+}) => RawBackdropSurface(
+  child: Stack(
+    children: [
+      Positioned.fill(
+        child: RawBackdropBlur(
+          sigma: sigma,
+          colors: colors,
+          shape: shape,
+          grouped: grouped,
+        ),
+      ),
+      ?child,
+    ],
+  ),
+);
+
+Widget _card(int i, {double height = 90}) => Padding(
+  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+  child: SizedBox(
+    height: height,
+    child: _glass(grouped: true, child: Center(child: Text('Card $i'))),
+  ),
+);
+
+// A page's light: wide soft colours that stand still.
+Widget _light() => const Positioned.fill(
+  child: RepaintBoundary(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(-.6, -.4),
+          radius: 1.2,
+          colors: [Color(0xFF6A5AE0), Color(0xFFE05A9A), Color(0xFF203050)],
+        ),
+      ),
+    ),
+  ),
+);
+
+Widget _app(List<Widget> children, {Color color = const Color(0xFF102030)}) =>
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: DefaultTextStyle(
+        style: const TextStyle(fontSize: 14, color: Color(0xFFFFFFFF)),
+        child: RepaintBoundary(
+          key: const Key('window'),
+          child: RawBackdropScope(
+            color: color,
+            child: Stack(fit: StackFit.expand, children: children),
+          ),
+        ),
+      ),
+    );
+
+void _size(WidgetTester tester) {
+  tester.view
+    ..physicalSize = _window * 3
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _frames(WidgetTester tester, int count) async {
+  for (var i = 0; i < count; i++) {
+    // Something changes elsewhere, a caret say.
+    tester.binding.scheduleForcedFrame();
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
+Future<Uint8List> _picture(WidgetTester tester) async {
+  final layer =
+      tester
+              .renderObject<RenderRepaintBoundary>(
+                find.byKey(const Key('window')),
+              )
+              .debugLayer!
+          as OffsetLayer;
+  return (await tester.runAsync(() async {
+    final image = await layer.toImage(Offset.zero & _window, pixelRatio: 3);
+    final data = await image.toByteData();
+    image.dispose();
+    return data!.buffer.asUint8List();
+  }))!;
+}
+
+// The share of the channels that differ by more than what no eye sees, and the
+// mean difference.
+(double, double) _apart(Uint8List a, Uint8List b) {
+  expect(a.length, b.length);
+  var far = 0, sum = 0;
+  for (var i = 0; i < a.length; i++) {
+    final d = (a[i] - b[i]).abs();
+    if (d > 8) far++;
+    sum += d;
+  }
+  return (far / a.length, sum / a.length);
+}
+
+// [page] drawn as a browser draws it against each pane a BackdropFilter: once in
+// the first frame, once with what is kept. A desktop engine lets a backdrop
+// filter see no further than its clip, a browser as far as the window: where it
+// matters, [reference] is what is to be seen.
+Future<void> _looksTheSame(
+  WidgetTester tester,
+  List<Widget> Function() page, {
+  List<Widget> Function()? reference,
+}) async {
+  void same(String when, (double, double) apart) {
+    expect(apart.$1, lessThan(.001), reason: '$when $apart');
+    expect(apart.$2, lessThan(.8), reason: '$when $apart');
+  }
+
+  _size(tester);
+  RawBackdropScope.debugShares = false;
+  await tester.pumpWidget(_app((reference ?? page)()));
+  await tester.pump();
+  final wanted = await _picture(tester);
+  await tester.pumpWidget(const SizedBox());
+  RawBackdropScope.debugShares = true;
+  await tester.pumpWidget(_app(page()));
+  expect(RawBackdropScope.debugFrame.alone, 0);
+  same('at first', _apart(await _picture(tester), wanted));
+  await _frames(tester, 6);
+  await tester.pump(const Duration(milliseconds: 400));
+  await _frames(tester, 1);
+  await tester.pump(const Duration(milliseconds: 400));
+  await _frames(tester, 1);
+  final frame = RawBackdropScope.debugFrame;
+  expect(frame.kept, greaterThan(0), reason: '$frame');
+  same('kept', _apart(await _picture(tester), wanted));
+}
+
+void main() {
+  setUp(() => RawBackdropScope.debugShares = true);
+  tearDown(() => RawBackdropScope.debugShares = null);
+
+  Widget list({int count = 20, Widget Function(int i)? item}) =>
+      ListView.builder(
+        itemCount: count,
+        itemBuilder: (context, i) => item?.call(i) ?? _card(i),
+      );
+
+  testWidgets('cards that scroll over a still background need no blur', (
+    tester,
+  ) async {
+    _size(tester);
+    await tester.pumpWidget(_app([_light(), list()]));
+    final made = RawBackdropScope.debugFrame.made;
+    await _frames(tester, 5);
+    expect(RawBackdropScope.debugFrame.made - made, 1);
+    final drag = await tester.startGesture(const Offset(200, 400));
+    for (var i = 0; i < 40; i++) {
+      await drag.moveBy(const Offset(0, -15));
+      await tester.pump(const Duration(milliseconds: 16));
+      final frame = RawBackdropScope.debugFrame;
+      expect((frame.blurs, frame.alone), (0, 0), reason: 'frame $i');
+      expect(frame.kept, greaterThan(4));
+    }
+    await drag.up();
+    expect(RawBackdropScope.debugFrame.made - made, 1);
+  });
+
+  testWidgets('a card larger than the window is no exception', (tester) async {
+    _size(tester);
+    await tester.pumpWidget(
+      _app([_light(), list(count: 4, item: (i) => _card(i, height: 1500))]),
+    );
+    final made = RawBackdropScope.debugFrame.made;
+    await _frames(tester, 5);
+    final drag = await tester.startGesture(const Offset(200, 400));
+    for (var i = 0; i < 20; i++) {
+      await drag.moveBy(const Offset(0, -20));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(RawBackdropScope.debugFrame.blurs, 0);
+    }
+    await drag.up();
+    expect(RawBackdropScope.debugFrame.made - made, 1);
+  });
+
+  testWidgets('a page in one column, with words between its cards', (
+    tester,
+  ) async {
+    _size(tester);
+    Widget page({Widget? under}) => _app([
+      _light(),
+      SingleChildScrollView(
+        child: Column(
+          children: [
+            for (var i = 0; i < 12; i++) ...[
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text('Heading $i'),
+              ),
+              Stack(children: [?under, _card(i)]),
+            ],
+          ],
+        ),
+      ),
+    ]);
+    await tester.pumpWidget(page());
+    final made = RawBackdropScope.debugFrame.made;
+    await _frames(tester, 5);
+    Future<void> scroll(int blurs) async {
+      final drag = await tester.startGesture(const Offset(200, 400));
+      for (var i = 0; i < 10; i++) {
+        await drag.moveBy(const Offset(0, -15));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          RawBackdropScope.debugFrame.blurs,
+          blurs == 0 ? 0 : greaterThan(blurs),
+        );
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+    }
+
+    await scroll(0);
+    expect(RawBackdropScope.debugFrame.made - made, 1);
+    // A card that lies on something sees it.
+    await tester.pumpWidget(page(under: const Text('Words under the glass')));
+    await scroll(1);
+  });
+
+  testWidgets('a bar is blurred while the page moves under it, and not while '
+      'only something else changes', (tester) async {
+    _size(tester);
+    final words = ValueNotifier('a');
+    addTearDown(words.dispose);
+    await tester.pumpWidget(
+      _app([
+        _light(),
+        list(item: (i) => SizedBox(height: 40, child: Text('Row $i'))),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: 60,
+          child: _glass(
+            shape: const RoundedRectangleBorder(),
+            child: ValueListenableBuilder(
+              valueListenable: words,
+              builder: (context, value, _) => Text(value),
+            ),
+          ),
+        ),
+      ]),
+    );
+    final drag = await tester.startGesture(const Offset(200, 400));
+    for (var i = 0; i < 10; i++) {
+      await drag.moveBy(const Offset(0, -15));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(RawBackdropScope.debugFrame.blurs, i == 0 ? isNotNull : 1);
+      expect(RawBackdropScope.debugFrame.alone, 0);
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+    // The page rests: its picture is made between the frames.
+    final made = RawBackdropScope.debugFrame.made;
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(RawBackdropScope.debugFrame.made - made, 1);
+    for (final value in ['ab', 'abc', 'abcd']) {
+      words.value = value;
+      await tester.pump(const Duration(milliseconds: 90));
+      final frame = RawBackdropScope.debugFrame;
+      expect((frame.blurs, frame.alone, frame.kept), (0, 0, 1));
+    }
+    expect(RawBackdropScope.debugFrame.made - made, 1);
+  });
+
+  testWidgets('one picture is made in a frame at most', (tester) async {
+    _size(tester);
+    await tester.pumpWidget(
+      _app([
+        _light(),
+        for (var i = 0; i < 5; i++)
+          Positioned(
+            left: 20,
+            top: 20 + i * 100,
+            width: 200,
+            height: 60,
+            child: _glass(sigma: 10 + i * 4, grouped: true),
+          ),
+      ]),
+    );
+    var made = RawBackdropScope.debugFrame.made;
+    for (var i = 0; i < 12; i++) {
+      await _frames(tester, 1);
+      final now = RawBackdropScope.debugFrame.made;
+      expect(now - made, lessThanOrEqualTo(1));
+      made = now;
+    }
+    expect(RawBackdropScope.debugFrame.kept, 5);
+  });
+
+  testWidgets('glass over what can not be read blurs for itself', (
+    tester,
+  ) async {
+    _size(tester);
+    await tester.pumpWidget(
+      _app([
+        _light(),
+        const Positioned(
+          left: 0,
+          top: 0,
+          width: 400,
+          height: 200,
+          child: _Strange(),
+        ),
+        Positioned(
+          left: 20,
+          top: 150,
+          width: 200,
+          height: 100,
+          child: _glass(grouped: true),
+        ),
+        Positioned(
+          left: 20,
+          top: 450,
+          width: 200,
+          height: 100,
+          child: _glass(grouped: true),
+        ),
+      ]),
+    );
+    await _frames(tester, 5);
+    // The strange layer may draw anywhere.
+    expect(RawBackdropScope.debugFrame.alone, 2);
+  });
+
+  testWidgets('a background one can see through is left to the engine', (
+    tester,
+  ) async {
+    _size(tester);
+    await tester.pumpWidget(
+      _app([_light(), _card(0)], color: const Color(0x80102030)),
+    );
+    expect(RawBackdropScope.debugFrame.kept, 0);
+    expect(RawBackdropScope.debugFrame.blurs, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('off the web it is a backdrop filter in a clip', (tester) async {
+    RawBackdropScope.debugShares = false;
+    await tester.pumpWidget(
+      _app([
+        BackdropGroup(child: ListView(children: [_card(0), _card(1)])),
+        Positioned(top: 0, width: 100, height: 40, child: _glass()),
+      ]),
+    );
+    expect(find.byType(BackdropFilter), findsNWidgets(3));
+    expect(
+      tester.layers.whereType<BackdropFilterLayer>().map((l) => l.backdropKey),
+      [isNotNull, isNotNull, isNull],
+    );
+    expect(find.byType(ClipRRect), findsNWidgets(3));
+  });
+
+  group('looks as a backdrop filter', () {
+    testWidgets('over a light', (tester) async {
+      // Far from each other: a card doesn't see the one beside it, as one in a
+      // BackdropGroup doesn't.
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          for (var i = 0; i < 3; i++)
+            Positioned(
+              left: 16,
+              right: 16,
+              top: 10 + i * 200,
+              height: 98,
+              child: _glass(grouped: true),
+            ),
+        ],
+      );
+    });
+
+    testWidgets('over a page of many colours', (tester) async {
+      List<Widget> behind() => [
+        _light(),
+        for (var i = 0; i < 10; i++)
+          Positioned(
+            left: 10 + i * 9,
+            top: i * 40,
+            width: 230,
+            height: 30,
+            child: ColoredBox(color: Colors.primaries[i]),
+          ),
+        // A scroll bar at the window's edge.
+        const Positioned(
+          right: 0,
+          top: 60,
+          bottom: 0,
+          width: 6,
+          child: ColoredBox(color: Color(0xFF000000)),
+        ),
+      ];
+      const bar = Rect.fromLTWH(0, 0, 400, 70);
+      const pill = Rect.fromLTWH(-30, 240, 230, 120);
+      const card = RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+      );
+      // The page blurred as a whole, and cut to the glass.
+      Widget cut(Rect at, ShapeBorder shape) => Positioned.fill(
+        child: ClipPath(
+          clipper: _At(at, shape),
+          child: ImageFiltered(
+            imageFilter: ui.ImageFilter.compose(
+              outer: const ColorFilter.matrix(_vivid),
+              inner: ui.ImageFilter.blur(
+                sigmaX: 24,
+                sigmaY: 24,
+                tileMode: TileMode.mirror,
+              ),
+            ),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: ColoredBox(color: Color(0xFF102030)),
+                ),
+                ...behind(),
+              ],
+            ),
+          ),
+        ),
+      );
+      await _looksTheSame(
+        tester,
+        () => [
+          ...behind(),
+          Positioned.fromRect(rect: bar, child: _glass()),
+          Positioned.fromRect(
+            rect: pill,
+            child: _glass(shape: const StadiumBorder()),
+          ),
+        ],
+        reference: () => [
+          ...behind(),
+          cut(bar, card),
+          cut(pill, const StadiumBorder()),
+        ],
+      );
+    });
+
+    testWidgets('over all that a page can do to what it shows', (tester) async {
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          Positioned(
+            left: 20,
+            top: 10,
+            child: Opacity(
+              opacity: .5,
+              child: Container(width: 150, height: 90, color: Colors.white),
+            ),
+          ),
+          Positioned(
+            left: 200,
+            top: 10,
+            child: ClipPath(
+              clipper: const ShapeBorderClipper(shape: StarBorder()),
+              child: RepaintBoundary(
+                child: Container(width: 150, height: 150, color: Colors.amber),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 60,
+            top: 130,
+            child: Transform.rotate(
+              angle: .5,
+              child: RepaintBoundary(
+                child: Container(width: 150, height: 90, color: Colors.teal),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 200,
+            top: 160,
+            width: 180,
+            height: 100,
+            child: ShaderMask(
+              shaderCallback: (r) => const LinearGradient(
+                colors: [Color(0xFF000000), Color(0x00000000)],
+              ).createShader(r),
+              blendMode: BlendMode.dstIn,
+              child: const RepaintBoundary(
+                child: ColoredBox(color: Colors.white),
+              ),
+            ),
+          ),
+          const Positioned(
+            left: 10,
+            top: 260,
+            width: 180,
+            height: 60,
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(Colors.red, BlendMode.modulate),
+              child: RepaintBoundary(child: ColoredBox(color: Colors.white)),
+            ),
+          ),
+          Positioned(
+            left: 220,
+            top: 280,
+            width: 120,
+            height: 60,
+            child: ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: const RepaintBoundary(
+                child: ColoredBox(color: Colors.black),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            top: 5,
+            bottom: 230,
+            left: 5,
+            right: 5,
+            child: _glass(sigma: 12),
+          ),
+        ],
+      );
+    });
+
+    testWidgets('over other glass, and turned', (tester) async {
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          Positioned(
+            left: 20,
+            top: 40,
+            width: 300,
+            height: 200,
+            child: _glass(
+              grouped: true,
+              child: const Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 120,
+                  height: 80,
+                  child: ColoredBox(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 100,
+            top: 80,
+            width: 220,
+            height: 90,
+            child: Transform.rotate(angle: .3, child: _glass(sigma: 16)),
+          ),
+        ],
+      );
+    });
+
+    testWidgets('that gets thinner towards its foot', (tester) async {
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          for (var i = 0; i < 6; i++)
+            Positioned(
+              left: 20,
+              top: 20 + i * 40,
+              width: 360,
+              height: 20,
+              child: const ColoredBox(color: Colors.white),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 300,
+            child: RawBackdropBlur(
+              sigma: 11,
+              mask: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF000000), Color(0x00000000)],
+                stops: [.3, .8],
+              ),
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Container(width: 100, height: 200, color: Colors.teal),
+              ),
+            ),
+          ),
+          // It is seen through other glass too.
+          Positioned(
+            left: 200,
+            top: 100,
+            width: 150,
+            height: 150,
+            child: _glass(sigma: 8),
+          ),
+        ],
+      );
+    });
+
+    testWidgets('that follows something', (tester) async {
+      final link = LayerLink();
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          Positioned(
+            left: 50,
+            top: 60,
+            child: CompositedTransformTarget(
+              link: link,
+              child: Container(width: 100, height: 40, color: Colors.white),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: CompositedTransformFollower(
+              link: link,
+              offset: const Offset(20, 20),
+              child: SizedBox(width: 200, height: 120, child: _glass()),
+            ),
+          ),
+        ],
+      );
+    });
+  });
+
+  testWidgets('what lies on the glass fades with it', (tester) async {
+    _size(tester);
+    Uint8List? half;
+    for (final shares in [false, true]) {
+      RawBackdropScope.debugShares = shares;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        _app([
+          _light(),
+          const Positioned(
+            left: 100,
+            top: 100,
+            width: 200,
+            height: 100,
+            child: _Fading(),
+          ),
+        ]),
+      );
+      final picture = await _picture(tester);
+      if (half == null) {
+        half = picture;
+      } else {
+        expect(_apart(picture, half).$1, lessThan(.001));
+      }
+    }
+  });
+
+  testWidgets('glass that fades behind other glass is seen to fade', (
+    tester,
+  ) async {
+    _size(tester);
+    final shown = ValueNotifier<double>(1);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      _app([
+        _light(),
+        Positioned.fill(
+          child: RawBackdropSurface(
+            child: ValueListenableBuilder(
+              valueListenable: shown,
+              builder: (context, value, _) =>
+                  _Fading(opacity: value, bare: true),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 50,
+          top: 50,
+          width: 200,
+          height: 100,
+          child: _glass(grouped: true),
+        ),
+      ]),
+    );
+    await _frames(tester, 6);
+    expect(RawBackdropScope.debugFrame.kept, 2);
+    for (final value in [.8, .6, .4]) {
+      shown.value = value;
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(RawBackdropScope.debugFrame.blurs, 1);
+    }
+  });
+
+  testWidgets('glass in a page that is gone leaves nothing behind', (
+    tester,
+  ) async {
+    _size(tester);
+    final alive = <Object>{};
+    void listen(ObjectEvent event) {
+      final object = event.object;
+      if (object is! ui.Picture && object is! ui.Image) return;
+      event is ObjectCreated ? alive.add(object) : alive.remove(object);
+    }
+
+    FlutterMemoryAllocations.instance.addListener(listen);
+    addTearDown(() => FlutterMemoryAllocations.instance.removeListener(listen));
+    await tester.pumpWidget(_app([_light(), list()]));
+    await _frames(tester, 6);
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pump(const Duration(seconds: 1));
+    expect(alive.whereType<ui.Image>(), isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(alive, isEmpty);
+  });
+}
+
+class _At extends CustomClipper<Path> {
+  const _At(this.at, this.shape);
+
+  final Rect at;
+  final ShapeBorder shape;
+
+  @override
+  Path getClip(Size size) => shape.getOuterPath(at);
+
+  @override
+  bool shouldReclip(_At old) => old.at != at || old.shape != shape;
+}
+
+// A layer nobody knows.
+class _Strange extends LeafRenderObjectWidget {
+  const _Strange();
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderStrange();
+}
+
+class _RenderStrange extends RenderBox {
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      context.addLayer(_StrangeLayer());
+}
+
+class _StrangeLayer extends ContainerLayer {}
+
+// Glass a render object paints itself, half come in.
+class _Fading extends LeafRenderObjectWidget {
+  const _Fading({this.opacity = .5, this.bare = false});
+
+  final double opacity;
+  final bool bare;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFading(opacity, bare: bare);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFading renderObject) =>
+      renderObject
+        ..opacity = opacity
+        ..markNeedsPaint();
+}
+
+class _RenderFading extends RenderBox {
+  _RenderFading(this.opacity, {required this.bare});
+
+  double opacity;
+  final bool bare;
+  final _layer = LayerHandle<RawBackdropBlurLayer>();
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    context.pushLayer(
+      (_layer.layer ??= RawBackdropBlurLayer())
+        ..outline = RRect.fromRectAndRadius(
+          offset & size,
+          const Radius.circular(20),
+        )
+        ..sigma = 16
+        ..grouped = true
+        ..opacity = opacity,
+      (context, offset) {
+        if (bare) return;
+        context.canvas.drawRect(
+          offset & size / 2,
+          Paint()..color = const Color(0xFFFFFFFF),
+        );
+      },
+      offset,
+    );
+  }
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
+  }
+}

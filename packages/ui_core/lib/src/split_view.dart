@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -352,7 +353,8 @@ class _PaneParentData extends ContainerBoxParentData<RenderBox> {}
 class _RenderPanes extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _PaneParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _PaneParentData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _PaneParentData>
+    implements RawPaintsNothing {
   _RenderPanes(
     this._axis, {
     required this._rtl,

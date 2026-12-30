@@ -1329,6 +1329,16 @@ final Map<String, DocExample> _examples = {
     targets: RawTapTargets.of(context).inLine,
     child: const Text('Files / A / Drafts'),
   ),
+  'RawBackdropBlur': (context) => const RawBackdropSurface(
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: RawBackdropBlur(sigma: 24, shape: StadiumBorder()),
+        ),
+        Padding(padding: EdgeInsets.all(16), child: Text('Now playing')),
+      ],
+    ),
+  ),
   'RawStatGroup': (context) => const RawStatGroup(
     child: Row(
       children: [
