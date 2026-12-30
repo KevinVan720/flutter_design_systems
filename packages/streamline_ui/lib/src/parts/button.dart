@@ -13,6 +13,7 @@ import '../material/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'in_field.dart';
 
 enum _Kind { key, primary, chrome, text }
 
@@ -270,7 +271,12 @@ class _Key extends StatelessWidget {
                   ))
             .merge(look.textStyle);
     final least = look.minimumSize;
-    final height = least?.height ?? theme.density.height(small ? 36 : 46);
+    final height =
+        least?.height ??
+        StreamlineInField.heightOf(
+          context,
+          theme.density.height(small ? 36 : 46),
+        );
     final radius = radiusOf(look, dir);
     RRect shape(Size s) => radius == null
         ? m.key(Offset.zero & s, most: keyCorner(s.height))
@@ -518,7 +524,10 @@ class StreamlineIconButton extends StatelessWidget {
         final m = Metal.of(context, look.effects(theme.effects));
         final size =
             look.minimumSize?.height ??
-            theme.density.height(small ? 36 : 44, least: 24);
+            StreamlineInField.heightOf(
+              context,
+              theme.density.height(small ? 36 : 44, least: 24),
+            );
         final cast = look.backgroundColor;
         final base = cast ?? (primary ? c.accent : c.neutral);
         final ink =

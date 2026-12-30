@@ -14,6 +14,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 import 'entries.dart' show StreamlineFieldButton;
+import 'in_field.dart';
 import 'menus.dart' show ListKey;
 
 /// The space between fields set one under another in a form.
@@ -470,14 +471,17 @@ class StreamlineTextField extends StatelessWidget {
           final seated = streamlineSeated(context, StreamlineTextField);
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final error = field.states.contains(WidgetState.error);
-          // As high as a field of one line.
-          final height = heightOf(context, look, fieldHeight);
           final shown = field.style ?? style;
           // A line is laid out on whole pixels.
           final line =
               (MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
                       (shown.height ?? 1.35))
                   .roundToDouble();
+          // As high as a field of one line.
+          final height = math.max(
+            heightOf(context, look, fieldHeight),
+            line + 2 * airOf(theme),
+          );
           // Over several lines, what stands at the start and the error jewel are on
           // the first, and the key at the end is on the last: each has the middle of
           // a field of one line.
@@ -569,11 +573,14 @@ class StreamlineTextField extends StatelessWidget {
                     if (trailing case final trailing?) ...[
                       const Gap(8),
                       beside(
-                        AppContent.orWords(
-                          trailing,
-                          key:
-                              trailing is StreamlineFieldButton ||
-                              trailing is ListKey,
+                        StreamlineInField(
+                          most: height - 16,
+                          child: AppContent.orWords(
+                            trailing,
+                            key:
+                                trailing is StreamlineFieldButton ||
+                                trailing is ListKey,
+                          ),
                         ),
                       ),
                     ],

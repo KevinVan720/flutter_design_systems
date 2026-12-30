@@ -12,6 +12,10 @@
 - The arrows of a `StreamlineBreadcrumb` stand in the middle of the words. They were 1 px under it.
 - The figure of a day in a `StreamlineCalendar` can be read as its key comes. It faded together with the key.
 - The example of `StreamlineMergeScope` compiles, and the README says how a `StreamlineFinish` becomes a style.
+- A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` is as high as
+  the field's own keys, 34, and clear of its rim. It was 3 px from the edge.
+- At 200 % text size a `StreamlineTextField` that grows with its lines is as high with one of them as the other fields,
+  67. It stayed 50.
 
 ## 5.8.0
 
