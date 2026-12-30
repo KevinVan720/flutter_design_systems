@@ -3,6 +3,8 @@
 /// page, and the toast, a floating pearl capsule.
 library;
 
+import 'dart:math' as math;
+
 import 'parts/part_style.dart';
 import 'parts/glyph.dart';
 
@@ -1556,10 +1558,14 @@ class _Toast extends StatelessWidget {
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
     );
     final layered = RawStyleOf([theme.toastStyle], const {});
-    var face = GlossSurfaceDecoration.pearl(c, radius: 26).copyWith(
-      lens: c.brightness == Brightness.light ? 0.55 : 0.2,
-      focus: glossFocusOf(c, focused: details.focused),
-    );
+    var face =
+        GlossSurfaceDecoration.pearl(
+          c,
+          radius: math.min(26, theme.shapeScheme.corners.fullMaxRadius ?? 26),
+        ).copyWith(
+          lens: c.brightness == Brightness.light ? 0.55 : 0.2,
+          focus: glossFocusOf(c, focused: details.focused),
+        );
     if (layered.backgroundColor != null) {
       face = face.glazed(layered.backgroundColor!);
     }
