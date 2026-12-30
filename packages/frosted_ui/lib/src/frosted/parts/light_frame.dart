@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
+import 'plain_web.dart';
+
 /// The box one light is laid over: the app below a host. A page's backdrop
 /// under it ([FrostedAnchoredLight]) paints the part of that one light that
 /// falls in its own box, so pages standing side by side (a list beside its
@@ -277,7 +279,11 @@ class _RenderAnchoredLight extends RenderBox {
     // light over its own box, painted as a CustomPaint or a DecoratedBox
     // paints it.
     final whole = place == null ? size : _frame!.size;
-    if (place != null) canvas.clipRect(offset & size);
+    // In a browser glass shows it small, where a soft edge would ask the graphics
+    // card for programs that nothing else needs.
+    if (place != null) {
+      canvas.clipRect(offset & size, doAntiAlias: !frostedOnWeb);
+    }
     final origin = offset - (place ?? Offset.zero);
     canvas.translate(origin.dx, origin.dy);
     if (_painter case final FrostedWashPainter wash) {

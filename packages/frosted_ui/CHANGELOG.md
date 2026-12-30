@@ -12,6 +12,9 @@
   drawing a few pixels across, and only while something moves under it. A scrolled page of twenty panes went from some 40
   steps for the graphics card over 8 times the window to 5 steps over 1.1 times. It looks as before. `FrostedApp` and
   `FrostedHost` bring it with them; everywhere but on the web nothing changed.
+- In a browser the first scroll of a visit, the first menu and the first change of page no longer wait for the graphics
+  card to prepare what they show. Once the first page stands, each kind of glass and what lies on it is drawn once,
+  unseen, while nobody touches the page (`RawDrawAhead`).
 
 ### Fixed
 

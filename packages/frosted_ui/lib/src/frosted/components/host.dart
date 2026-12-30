@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart' show RawBackdropScope, RawPlatformScope;
 
+import '../parts/first_use.dart';
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
 import '../theme.dart';
@@ -143,18 +144,20 @@ class FrostedHost extends StatelessWidget {
           child: Builder(
             builder: (context) {
               final now = context.frostedTheme;
-              return RawBackdropScope(
-                color: now.colorScheme.background,
-                // Words anywhere under the host, a page's own or a part's,
-                // start from the look's body in the page ink: never the
-                // app's debug style (MaterialApp's red with its yellow
-                // underline).
-                child: DefaultTextStyle(
-                  style: now.textTheme.titleMedium.copyWith(
-                    color: now.colorScheme.textPrimary,
-                    decoration: TextDecoration.none,
+              return FrostedFirstUse(
+                child: RawBackdropScope(
+                  color: now.colorScheme.background,
+                  // Words anywhere under the host, a page's own or a part's,
+                  // start from the look's body in the page ink: never the
+                  // app's debug style (MaterialApp's red with its yellow
+                  // underline).
+                  child: DefaultTextStyle(
+                    style: now.textTheme.titleMedium.copyWith(
+                      color: now.colorScheme.textPrimary,
+                      decoration: TextDecoration.none,
+                    ),
+                    child: app,
                   ),
-                  child: app,
                 ),
               );
             },
