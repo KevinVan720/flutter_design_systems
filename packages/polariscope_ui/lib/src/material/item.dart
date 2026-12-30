@@ -31,6 +31,8 @@ class MouldedItem extends StatelessWidget {
     this.circle = false,
     this.ground,
     this.hovered = false,
+    this.hoverLoads = true,
+    this.marked = false,
   });
 
   /// Whether a mouse rests on the item's whole cell, where the cell is
@@ -38,6 +40,14 @@ class MouldedItem extends StatelessWidget {
   /// takes the resting load at its centre. Over its own box it hears the
   /// mouse itself.
   final bool hovered;
+
+  /// Whether a mouse resting on the item loads it, as [Moulding.hoverLoads].
+  /// Not where a list marks one row and the keys have moved the mark away.
+  final bool hoverLoads;
+
+  /// Whether the item is the row of a list that Enter chooses though no key has
+  /// moved there, as [Moulding.marked].
+  final bool marked;
 
   /// The item's states as the part reports them: focused (from the keys)
   /// and disabled. The pointer the item hears itself, so a touch a scroll
@@ -111,6 +121,8 @@ class MouldedItem extends StatelessWidget {
       focused: states.contains(WidgetState.focused) && !off,
       enabled: !off,
       hovered: hovered,
+      hoverLoads: hoverLoads,
+      marked: marked,
       // Its words keep a halo of its plastic (the tinted face while it has
       // the keyboard's focus), readable over the rings.
       inset: inset,

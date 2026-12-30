@@ -141,6 +141,8 @@ class ComicButtonGroup extends StatelessWidget {
                       shape: inner,
                       side: comicDisabledRowSide(t, look.at(states)),
                       fill: on ? (lit.backgroundColor ?? c.caption) : null,
+                      // Its icon keeps its size before the room beside it.
+                      leastPadding: ComicSpace.close,
                       child: _words(
                         context,
                         t,

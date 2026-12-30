@@ -5,6 +5,8 @@
 - The corners of a `ComicBalloon`, and so of a `ComicMessageBubble`, are at most the theme's corner scale's
   `fullMaxRadius`. They were 24, whatever the scale. An oval, a cloud and a shout keep their form, and a balloon's
   `shape` its own corners.
+- The icons in a `ComicButtonGroup` too narrow for its buttons keep their size: the widest button gives first, and the
+  room beside its words before the words. With large text on a phone they were drawn a third as large.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.11.0

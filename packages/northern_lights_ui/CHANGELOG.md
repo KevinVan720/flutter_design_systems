@@ -14,6 +14,7 @@
   its `lift` showed inside the box.
 - With the keyboard on a button in an `AuroraFileUpload`, an `AuroraTimeField` or an `AuroraDateField` the button alone has
   the line. The box round it had it too, and its light.
+- With the keyboard on an `AuroraSlideToConfirm` its track alone has the line. The knob in it had one too.
 - The handles of an `AuroraColorPicker` have a dark line inside their white one while the keyboard is on them. They only
   grew a little.
 - The line round the first word of an `AuroraBreadcrumb` keeps clear of it. It touched the first letter.

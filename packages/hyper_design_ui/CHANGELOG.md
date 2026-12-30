@@ -18,6 +18,10 @@
   too.
 - A `HyperCombobox` has the sign of a `HyperSelect`, the two arrows, as both open a list. It had one arrow.
 - A `HyperSwitch` keeps its round ends in a theme with smaller corners.
+- Two people of one colour in a `HyperAvatarGroup` have a thin gap between them. They ran into one shape.
+- The heading of a column in a `HyperDataTable` is as dark with the keyboard's focus as under a pointer. It stayed pale
+  on a darker grey.
+- The arrow after a short word in a `HyperBreadcrumb` stands in the middle between two words on a phone, too.
 - The arrow, the calendar, the clock and the button at the ends of fields end in one line. They were up to 6 apart.
 - A field whose style takes the line away (`side: BorderSide.none`) has none with the focus or an error either, for a
   field in a box of your own that has the one line.
@@ -34,8 +38,9 @@
 - The ring round the first card of a `HyperBoard`'s column is whole. The list cut its top.
 - A letter in a round `HyperIconButton` takes the button's colour, and one that is on in a `HyperToolbar` is as round as
   its bar.
-- The words of a field for several lines, and the button at its end, stand in the middle while there is one line. With
-  more, the button keeps to the last one, at every text size.
+- The words of a field for several lines, and what is at its end, stand in the middle while there is one line. With
+  more, a button keeps to the last one, at every text size: a `HyperIconButton` or a widget of your own, too. It stayed at
+  the top and made the field higher.
 - The rows of a long list of choices scroll under the edge of the list, and no longer end short of it.
 - A row of `HyperAnimatedRows` in a group, and the head of an open `HyperDisclosure`, have the corners of their block
   and no others.

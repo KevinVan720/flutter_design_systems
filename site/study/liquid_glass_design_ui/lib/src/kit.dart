@@ -173,6 +173,10 @@ class _GlassKit extends StudioKit {
   @override
   Widget views(BuildContext context, StudioViews views, {bool wide = false}) => _Views(views, wide: wide && context.isPhone);
 
+  /// The field for a comment floats over the page, which tells how much that covers.
+  @override
+  double atFoot(BuildContext context, {required bool footer}) => MediaQuery.paddingOf(context).bottom;
+
   /// What scrolls under a phone's stages fades out there rather than ends at a line.
   @override
   Widget under(BuildContext context, Widget list) => Stack(

@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/style_slots.dart';
+import '../primitives/words.dart';
 
 import '../cursor.dart';
 import '../style.dart';
@@ -490,6 +491,19 @@ class _Item extends StatelessWidget {
                 ),
               ),
               SizedBox(width: cw),
+              if (command.leading case final sign?) ...[
+                ExcludeSemantics(
+                  child: termLabel(
+                    context,
+                    sign,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: words,
+                    iconSize: own.iconSize,
+                  ),
+                ),
+                SizedBox(width: cw),
+              ],
               Expanded(
                 child: Text.rich(
                   TextSpan(style: words, children: spans),

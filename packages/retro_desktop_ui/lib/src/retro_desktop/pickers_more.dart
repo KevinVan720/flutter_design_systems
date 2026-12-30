@@ -817,10 +817,10 @@ double _widestDay(BuildContext context, TextStyle style) {
 Widget _weekday(BuildContext context, int weekday, String label) {
   final t = retroDesktopThemeHere(context);
   final style = t.textTheme.small.copyWith(color: t.colors.textSecondary);
-  // The week's names show their first letters, all seven, once any of them
-  // is wider than its column, as the date picker's do (twice the text size
-  // on a phone broke "Su" into "S" over "u"; chosen name by name, the head
-  // read "Su M Tu W").
+  // The week's days show their narrow names ("S", Chinese's 一), all seven,
+  // once any of the short ones is wider than its column, as the date
+  // picker's do (twice the text size on a phone broke "Su" into "S" over
+  // "u"; chosen name by name, the head read "Su M Tu W").
   final names = RawWidgetsLocalizations.of(context);
   return LayoutBuilder(
     builder: (context, box) {
@@ -843,7 +843,7 @@ Widget _weekday(BuildContext context, int weekday, String label) {
       }
       return Center(
         child: Text(
-          fits ? label : label.characters.first,
+          fits ? label : names.formatNarrowWeekday(weekday),
           style: style,
           maxLines: 1,
           softWrap: false,

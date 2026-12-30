@@ -38,9 +38,14 @@ void main() {
       final field = tester.getRect(find.byType(CarbonTextField));
       final sign = tester.getCenter(find.byKey(const Key('sign'))).dy;
       expect(sign, moreOrLessEquals(field.center.dy, epsilon: 1));
+      // The middle of the words' box is a little under that of their capitals,
+      // the more so the larger they are.
       expect(
         sign,
-        moreOrLessEquals(tester.getCenter(find.text('Message')).dy, epsilon: 3),
+        moreOrLessEquals(
+          tester.getCenter(find.text('Message')).dy,
+          epsilon: 2 * scale,
+        ),
       );
     });
   }

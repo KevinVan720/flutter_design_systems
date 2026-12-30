@@ -866,8 +866,8 @@ class PolariscopeMenuSurface extends StatelessWidget {
   }
 }
 
-/// A row of a menu: hovered or reached by the keyboard, it is lit; the
-/// chosen one carries a check.
+/// A row of a menu: hovered or reached by the keyboard, it is lit, and in a
+/// list that opens so is the row Enter chooses; the chosen one carries a check.
 ///
 /// {@category Inputs}
 class PolariscopeMenuItem extends StatelessWidget {
@@ -928,11 +928,6 @@ class PolariscopeMenuItem extends StatelessWidget {
     // The row is plastic of its own: the pointer loads it where it rests,
     // the keyboard's row takes the tint plate, the selected one is printed.
     final ground = groundOf(context);
-    final face = printed
-        ? c.key
-        : focusedIn(states) && !off
-        ? polariscopeTintedFace(ground, opticsOf(context), 1)
-        : ground;
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: theme.density.height(40, least: 24),
@@ -941,8 +936,12 @@ class PolariscopeMenuItem extends StatelessWidget {
         states: states,
         selected: printed,
         inset: 0,
-        child: Relief(
-          ground: face,
+        // One row of a list is marked: loaded under a mouse, quietly tinted
+        // where the list opened, and tinted whole once a key moved there.
+        marked: hoveredIn(states),
+        hoverLoads: hoveredIn(states) || focusedIn(states),
+        child: _RowRelief(
+          ground: printed ? c.key : ground,
           printed: printed,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1000,4 +999,31 @@ class PolariscopeMenuItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A menu row's words on its face, [ground], in relief: their halo is of the face
+/// as the focus tint leaves it.
+class _RowRelief extends StatelessWidget {
+  const _RowRelief({
+    required this.ground,
+    required this.printed,
+    required this.child,
+  });
+
+  final Color ground;
+  final bool printed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Relief(
+    ground: printed
+        ? ground
+        : polariscopeTintedFace(
+            ground,
+            opticsOf(context),
+            Moulding.focusOf(context),
+          ),
+    printed: printed,
+    child: child,
+  );
 }

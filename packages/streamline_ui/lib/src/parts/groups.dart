@@ -31,12 +31,12 @@ double _rimOf(BuildContext context, Type kind) =>
 /// The shape of key [i] of [n] across a shared face of height [h] in a [rim]:
 /// round at the face's ends, nearly square where a chrome post stands.
 RRect _keyShape(Metal m, Rect r, int i, int n, double h, double rim, bool rtl) {
-  final round = math.min(
-    keyCorner(h + 2 * rim),
-    m.theme.shapes.fullMaxRadius ?? double.infinity,
-  );
+  final shapes = m.theme.shapes;
+  final round =
+      shapes.key ??
+      math.min(keyCorner(h + 2 * rim), shapes.fullMaxRadius ?? double.infinity);
   final end = Radius.circular(math.max(0, math.min(h / 2, round - rim)));
-  final post = Radius.circular(m.corner(3));
+  final post = Radius.circular(math.min(m.corner(3), round));
   final start = rtl ? i == n - 1 : i == 0;
   final last = rtl ? i == 0 : i == n - 1;
   return RRect.fromRectAndCorners(
@@ -82,7 +82,7 @@ class _SharedBezelPainter extends CustomPainter {
   void paint(Canvas c, Size s) {
     final face = m.frame(
       c,
-      m.end(Offset.zero & s, most: keyCorner(s.height)),
+      m.key(Offset.zero & s, most: keyCorner(s.height)),
       _rim,
       seated,
     );

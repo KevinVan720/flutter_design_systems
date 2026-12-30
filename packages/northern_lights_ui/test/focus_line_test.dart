@@ -108,6 +108,31 @@ void main() {
     });
   }
 
+  testWidgets('what is slid to confirm has it round its track alone', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      AuroraSlideToConfirm(label: 'Slide to pay', onConfirm: () {}),
+      theme: AuroraThemeData.dark(),
+    );
+    final pieces = find.descendant(
+      of: find.byType(AuroraSlideToConfirm),
+      matching: find.byType(AuroraSurface),
+    );
+    Future<double> edge(Finder piece) async => shade(
+      await pixel(
+        tester,
+        tester.getRect(piece).topCenter + const Offset(0, .5),
+      ),
+    );
+    final track = await edge(pieces.first), knob = await edge(pieces.last);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(await edge(pieces.first) - track, greaterThan(.3));
+    expect(await edge(pieces.last), moreOrLessEquals(knob, epsilon: .02));
+  });
+
   testWidgets('the lit dot of a page has it round it, as the others', (
     tester,
   ) async {

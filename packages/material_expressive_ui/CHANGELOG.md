@@ -11,6 +11,7 @@
 - The line a `listTileTheme` gives its rows is no longer drawn round an `ExpressiveSwitchRow`, `ExpressiveCheckboxRow` or
   `ExpressiveRadioRow` whose `contentPadding` is zero at a side: it touched the words and the switch. A row's own
   `style` still draws one.
+- The weekdays over a month are the language's own one-letter names. In Chinese all seven read 周.
 
 ## 5.6.2
 

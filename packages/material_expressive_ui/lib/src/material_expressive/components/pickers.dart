@@ -1835,14 +1835,12 @@ class _YearMenuButton extends StatelessWidget {
   }
 }
 
-/// A weekday's letter, M3's narrow form (S M T W T F S): the first of the
-/// app's short name for it. The date picker and the calendar head their
-/// columns with it alike.
+/// A weekday's letter, M3's narrow form (S M T W T F S), as the reader's
+/// language writes it: Chinese's 一 二 三, whose short names all begin with
+/// one sign. The date picker and the calendar head their columns with it
+/// alike.
 String _weekdayLetter(BuildContext context, int weekday) =>
-    RawWidgetsLocalizations.of(context)
-        .formatShortWeekday(weekday)
-        .characters
-        .first;
+    RawWidgetsLocalizations.of(context).formatNarrowWeekday(weekday);
 
 /// `WeekDays`: the weekday letters, one to each seventh of the width (a
 /// 48dp cell and its share of the spare width, as `drawRangeBackground`

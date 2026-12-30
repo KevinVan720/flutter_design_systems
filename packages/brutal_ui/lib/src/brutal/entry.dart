@@ -19,6 +19,7 @@ import 'lists.dart';
 import 'localizations.dart';
 import 'menu.dart';
 import 'shared/group_clip.dart';
+import 'shared/keyed_row.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/drop_mark.dart';
 import 'shared/field_frame.dart';
@@ -1311,7 +1312,15 @@ Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
           theme.borderWidth,
           shape: panel.outlineIn(theme),
         ),
-        child: Padding(padding: EdgeInsets.all(theme.borderWidth), child: list),
+        child: Padding(
+          padding: EdgeInsets.all(theme.borderWidth),
+          child: BrutalRowsIn(
+            shape: panel.outlineIn(theme) ?? theme.shape,
+            rule: theme.borderWidth,
+            within: true,
+            child: list,
+          ),
+        ),
       ),
     ),
   );

@@ -2,8 +2,9 @@
 
 ### Added
 
-- `StreamlineShapes.key`: a button's, an icon button's and a chip's corner. Null, as before, is round ends. It says in one
-  place what took a `borderRadius` in the style of each.
+- `StreamlineShapes.key`: the corner of what is pressed as a key: a button, an icon button, a chip, a button group, a
+  floating action button, a field's keys, a hold to confirm and a navigation's places. Null, as before, is round ends.
+  The example's preset Brushed has 8.
 - `StreamlineShapes.fullMaxRadius`: the most a round end's corner may be, on a key, a chip, a tag, a badge, a floating
   action button, a navigation bar's place and a calendar's day. Null, as before, is half their height. Under 24 the
   corners of the small parts, a tick box, a segment, a key's cap, a page's number, the plate of a colour picker, shrink

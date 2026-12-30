@@ -189,8 +189,10 @@ class _PageState extends State<_Page> {
               ? _Foot.roomOf(context)
               : _Pill.room
         : safe.bottom;
+    // How much of the page the field for a comment covers.
+    final covered = page.footer == null ? 0.0 : _footerHigh;
     // What scrolls here keeps its indicator between the bars.
-    Widget under(Widget child) => MediaQuery(
+    Widget under(Widget child, {required double foot}) => MediaQuery(
       data: media.copyWith(padding: safe.copyWith(top: bar, bottom: foot)),
       child: child,
     );
@@ -206,10 +208,11 @@ class _PageState extends State<_Page> {
       body = Padding(
         padding: EdgeInsets.only(bottom: keys),
         child: under(
+          foot: foot,
           _OnUnderKeyboard(
             key: context.scrollKey,
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, (keys > 0 ? 0 : foot) + _footerHigh + 24),
+            padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, (keys > 0 ? 0 : foot) + covered + 24),
             child: InsidePage(
               child: head.isEmpty ? page.body : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...head, page.body]),
             ),
@@ -224,6 +227,7 @@ class _PageState extends State<_Page> {
       body = Padding(
         padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, 0),
         child: under(
+          foot: foot + covered,
           head.isEmpty
               ? page.body
               : Column(

@@ -36,6 +36,7 @@
 - The value of a dial stands clear of the figures inside the ring. It lay against two of them.
 - The short line between two buttons of a dialog is clear of the grey of either. It touched it.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The title of a sheet stands over the sheet's words from right to left too. In Arabic it stood 10 too far out.
 
 ## 1.0.1
 

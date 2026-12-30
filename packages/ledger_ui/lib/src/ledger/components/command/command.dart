@@ -215,8 +215,9 @@ class LedgerCommandPalette extends StatelessWidget {
       ),
     ),
     itemBuilder: (context, command, states) => LedgerOptionRow(
-      label: Text(command.label),
+      label: command.labelWidget ?? Text(command.label),
       states: states,
+      leading: command.leading,
       trailing: switch (command.shortcut) {
         final keys? => LedgerKbd(keys.split('+')),
         null => null,

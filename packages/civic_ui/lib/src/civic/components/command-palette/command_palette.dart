@@ -110,14 +110,15 @@ Future<void> showCivicCommandPalette({
       },
       itemBuilder: (context, command, states) => CivicMenuRow(
         label: command.label,
+        labelWidget: command.labelWidget,
         states: {...states, if (!command.enabled) WidgetState.disabled},
-        icon: switch (command.data) {
+        icon: switch (command.leading ?? command.data) {
           final IconData glyph => Icon(glyph),
           final Widget glyph => glyph,
           _ => null,
         },
         glyphColumn: commands.any(
-          (c) => c.data is IconData || c.data is Widget,
+          (c) => c.leading != null || c.data is IconData || c.data is Widget,
         ),
         trailing: command.shortcut,
         style: style,

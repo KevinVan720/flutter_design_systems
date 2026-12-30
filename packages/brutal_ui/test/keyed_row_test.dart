@@ -108,6 +108,35 @@ void main() {
     await check(tester, 20, tester.getRect(find.byType(BrutalRowsIn)));
   });
 
+  testWidgets("of a combobox's list, its first option chosen", (tester) async {
+    await tester.pumpWidget(
+      _app(
+        radius: 20,
+        SizedBox(
+          width: 240,
+          child: BrutalCombobox<String>(
+            labelText: 'Venue',
+            options: const ['Hall 4', 'Pier'],
+            value: 'Hall 4',
+            displayStringForOption: (v) => v,
+            onSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(BrutalCombobox<String>));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    await check(
+      tester,
+      20,
+      tester.getRect(find.byType(BrutalRowsIn)).inflate(rule),
+    );
+  });
+
   testWidgets('and is square in a square list', (tester) async {
     await tester.pumpWidget(
       _app(

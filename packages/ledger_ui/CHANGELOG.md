@@ -17,6 +17,7 @@
   platform's letters.
 - The line round an open list runs past its chosen row and the row under the pointer, in a `LedgerSelect`, a
   `LedgerCombobox`, a `LedgerMultiSelect`, a `LedgerMentions` and a `LedgerSplitButton`. Beside that row it was gone.
+- The rows of a `LedgerCommandPalette` draw a command's `leading` and its `labelWidget`. They were left out.
 
 ## 5.8.0
 

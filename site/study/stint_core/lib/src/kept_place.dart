@@ -214,8 +214,26 @@ class _PagePosition extends ScrollPositionWithSingleContext {
     super.debugLabel,
   });
 
+  /// Whether it stays at its end as the room for it changes, as a chat does over
+  /// a keyboard that comes up.
+  bool keepsEnd = false;
+
+  /// Whether what it scrolls got longer or shorter in this layout: it slides to
+  /// what is added.
+  bool changed = false;
+  bool _wasAtEnd = false;
+
+  @override
+  bool applyViewportDimension(double viewportDimension) {
+    _wasAtEnd = keepsEnd && !changed && _isAtEnd(this);
+    changed = false;
+    return super.applyViewportDimension(viewportDimension);
+  }
+
   @override
   bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    if (_wasAtEnd && !_isPastAnEnd) correctPixels(maxScrollExtent);
+    _wasAtEnd = false;
     // It is laid out for the first time, at the place that was kept.
     if (!haveDimensions && pixels > maxScrollExtent) {
       correctPixels(maxScrollExtent);
@@ -249,6 +267,9 @@ class _PagePosition extends ScrollPositionWithSingleContext {
       : to >= maxScrollExtent - .01;
 }
 
+bool _isAtEnd(ScrollPosition page) =>
+    page.haveDimensions && page.pixels >= page.maxScrollExtent - 1;
+
 /// What was written, on a page under other things: the page opens at its end, as
 /// a chat does, follows to what is added there, and stands where it was once
 /// this has gone.
@@ -277,8 +298,8 @@ class OpensAtEnd extends StatefulWidget {
 class _OpensAtEndState extends State<OpensAtEnd> {
   ScrollPosition? page;
 
-  /// Where the page stood before, and where its end is.
-  double before = 0, end = 0;
+  /// Where the page stood before.
+  double before = 0;
 
   /// Whether it goes to its end however far that is.
   bool follows = false;
@@ -292,9 +313,10 @@ class _OpensAtEndState extends State<OpensAtEnd> {
         ?.position;
     if (position == null || position.axis != Axis.vertical) return;
     page = position;
+    if (position is _PagePosition) position.keepsEnd = true;
     if (position.hasPixels) before = position.pixels;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) position.jumpTo(end = position.maxScrollExtent);
+      if (mounted) position.jumpTo(position.maxScrollExtent);
     });
   }
 
@@ -305,12 +327,11 @@ class _OpensAtEndState extends State<OpensAtEnd> {
     if (widget.own && widget.count > oldWidget.count) follows = true;
   }
 
-  Future<void> _follow() async {
+  Future<void> _follow({required bool wasAtEnd}) async {
     final page = this.page;
-    if (!mounted || page == null) return;
-    final stays = follows || page.pixels >= end - 1;
-    end = page.maxScrollExtent;
-    if (!stays || page.pixels >= end - .5) return;
+    if (!mounted || page == null || !follows && !wasAtEnd) return;
+    final end = page.maxScrollExtent;
+    if (page.pixels >= end - .5) return;
     if (rawReduceMotionOf(context)) return page.jumpTo(end);
     follows = true;
     final run = ++runs;
@@ -325,6 +346,7 @@ class _OpensAtEndState extends State<OpensAtEnd> {
   @override
   void dispose() {
     // The page stays, with something else on it.
+    if (page case final _PagePosition page) page.keepsEnd = false;
     if (page case final page? when page.hasPixels) page.correctPixels(before);
     super.dispose();
   }
@@ -333,7 +355,12 @@ class _OpensAtEndState extends State<OpensAtEnd> {
   Widget build(BuildContext context) =>
       NotificationListener<SizeChangedLayoutNotification>(
         onNotification: (_) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+          // The page has the length that it had before.
+          final page = this.page, wasAtEnd = page != null && _isAtEnd(page);
+          if (page is _PagePosition) page.changed = true;
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _follow(wasAtEnd: wasAtEnd),
+          );
           return true;
         },
         child: SizeChangedLayoutNotifier(child: widget.child),

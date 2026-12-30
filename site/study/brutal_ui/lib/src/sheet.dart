@@ -23,15 +23,21 @@ class _On extends StatelessWidget {
         : theme.shape == null
         ? c.paper
         : c.surface;
+    // A button on the colour is a piece of paper: in dark mode as white as
+    // the page's words are.
+    final surface = !waits
+        ? paper
+        : c.brightness == Brightness.dark
+        ? Color.lerp(c.foreground, const Color(0xFFFFFFFF), .5)
+        : c.surface;
+    // Where the ink is the signal, the colour's own ink is it here.
+    final inked = waits && c.signal == c.foreground;
     final colors = c.copyWith(
       brightness: waits ? Brightness.light : null,
       paper: paper,
-      // A button on the colour is a piece of white paper.
-      surface: !waits
-          ? paper
-          : c.brightness == Brightness.dark
-          ? const Color(0xFFFFFFFF)
-          : c.surface,
+      surface: surface,
+      signal: inked ? ink : null,
+      onSignal: inked ? surface : null,
       foreground: ink,
       textMuted: Color.lerp(ink, paper, .22),
       disabled: Color.lerp(ink, paper, .45),

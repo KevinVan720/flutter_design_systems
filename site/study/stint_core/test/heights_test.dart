@@ -4,17 +4,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/sizes.dart';
 
 /// A key in a place [box] high that is drawn [face] high, [at] from the left.
-DrawnKey _key(String label, double at, {required double box, double? face}) =>
-    DrawnKey(
-      label,
-      'Button',
-      Rect.fromCenter(center: Offset(at, 100), width: 90, height: box),
-      (100 - (face ?? box) / 2, 100 + (face ?? box) / 2),
-      null,
-      choice: false,
-      grows: false,
-      floats: false,
-    );
+DrawnKey _key(
+  String label,
+  double at, {
+  required double box,
+  double? face,
+  bool isField = false,
+}) => DrawnKey(
+  label,
+  'Button',
+  Rect.fromCenter(center: Offset(at, 100), width: 90, height: box),
+  (100 - (face ?? box) / 2, 100 + (face ?? box) / 2),
+  null,
+  choice: false,
+  grows: false,
+  floats: false,
+  isField: isField,
+);
 
 List<String> _faults(List<DrawnKey> keys) => [
   ...heightFaults(DrawnPage(const [], keys, const [], const [])),
@@ -157,6 +163,17 @@ void main() {
       expect(faults.first, startsWith('row: "Cancel" is '));
       expect(faults.last, startsWith('kind: Button with a sign is '));
     }
+  });
+
+  test('an empty field is measured beside another, not beside the key inside '
+      'one', () {
+    final cross = _key('Delete Leo Silva', 100, box: 30);
+    final budget = _key('Budget', 400, box: 40, isField: true);
+    expect(_faults([cross, budget]), isEmpty);
+    expect(
+      _faults([cross, budget, _key('Rate', 700, box: 32, isField: true)]),
+      ['kind: Button with nothing in it is 32 ("Rate") and 40 ("Budget") high'],
+    );
   });
 
   test('a third key of the other height is found behind one that agrees', () {

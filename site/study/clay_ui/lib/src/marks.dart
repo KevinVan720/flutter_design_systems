@@ -335,66 +335,71 @@ class _Page extends StatelessWidget {
       key: GlobalObjectKey(context),
       child: this.topBar ?? const SizedBox.shrink(),
     );
-    if (scroll) {
-      return LayoutBuilder(
-        builder: (context, box) => StandsAtItsEnd(
-          child: KeyedSubtree(
-            key: context.scrollKey,
-            child: ClayScreen(
-              topBar: InsidePage(child: topBar),
-              // As wide as the page: a button there, or the field for a comment.
-              footer: footer == null
-                  ? null
-                  : SizedBox(
-                      width: math.min(
-                        box.maxWidth - 2 * margin,
-                        ClayMetrics.pageWidth,
-                      ),
-                      child: footer,
-                    ),
-              body: InsidePage(child: body),
-            ),
-          ),
-        ),
-      );
-    }
-    return ClayScreen(
-      topBar: topBar,
-      scroll: false,
-      fullBleed: true,
-      body: Builder(
-        builder: (context) {
-          final media = MediaQuery.of(context);
-          return Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: ClayMetrics.pageWidth + 2 * margin,
+    return LayoutBuilder(
+      builder: (context, box) {
+        // As wide as the page: a button there, or the field for a comment.
+        final foot = footer == null
+            ? null
+            : SizedBox(
+                width: math.min(
+                  box.maxWidth - 2 * margin,
+                  ClayMetrics.pageWidth,
+                ),
+                child: footer,
+              );
+        if (scroll) {
+          return StandsAtItsEnd(
+            child: KeyedSubtree(
+              key: context.scrollKey,
+              child: ClayScreen(
+                topBar: InsidePage(child: topBar),
+                footer: foot,
+                body: InsidePage(child: body),
               ),
-              child: bleeds
-                  ? body
-                  // What scrolls in the page goes on under a phone's dock.
-                  : MediaQuery(
-                      data: media.copyWith(
-                        padding: media.padding.copyWith(
-                          bottom:
-                              media.padding.bottom + RawShellInsets.of(context),
-                        ),
-                      ),
-                      child: StintRoom(
-                        padding: EdgeInsets.fromLTRB(
-                          margin,
-                          ClaySpacing.small,
-                          margin,
-                          0,
-                        ),
-                        child: body,
-                      ),
-                    ),
             ),
           );
-        },
-      ),
+        }
+        return ClayScreen(
+          topBar: topBar,
+          footer: foot,
+          scroll: false,
+          fullBleed: true,
+          body: Builder(
+            builder: (context) {
+              final media = MediaQuery.of(context);
+              return Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: ClayMetrics.pageWidth + 2 * margin,
+                  ),
+                  child: bleeds
+                      ? body
+                      // What scrolls in the page goes on under a phone's dock.
+                      : MediaQuery(
+                          data: media.copyWith(
+                            padding: media.padding.copyWith(
+                              bottom:
+                                  media.padding.bottom +
+                                  RawShellInsets.of(context),
+                            ),
+                          ),
+                          child: StintRoom(
+                            padding: EdgeInsets.fromLTRB(
+                              margin,
+                              ClaySpacing.small,
+                              margin,
+                              0,
+                            ),
+                            child: body,
+                          ),
+                        ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -491,7 +496,9 @@ class _Switch extends StatelessWidget {
                   ? null
                   : WidgetStatePropertyAll(
                       corners
-                          .copyWith(medium: math.max(0, corners.medium - _inset))
+                          .copyWith(
+                            medium: math.max(0, corners.medium - _inset),
+                          )
                           .border(RawCorner.medium),
                     ),
               maximumSize: WidgetStatePropertyAll(

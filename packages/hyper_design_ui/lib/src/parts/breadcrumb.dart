@@ -130,6 +130,8 @@ class HyperBreadcrumb extends StatelessWidget {
       builder: (context, states, _) {
         final part = HyperPart(context, layers, states);
         return HyperPressable(
+          // As wide as its word: a wider one moves it away from its arrow.
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
           child: part.surface(
             hyperLinkFace(part),
             rim: false,

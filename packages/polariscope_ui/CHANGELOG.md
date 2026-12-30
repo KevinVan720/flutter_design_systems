@@ -16,6 +16,10 @@
   theme's shapes said.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - `PolariscopeDialPicker`: the value stands clear of the figures round it. "20.5 °C" lay against "15 °C" and "25 °C".
+- The row that Enter chooses is marked as soon as a `PolariscopeCommandPalette` opens, and as you type in a
+  `PolariscopeCombobox`, a `PolariscopeTagInput` and a `PolariscopeMentions`: in a share of the
+  focus tint, and in all of it once an arrow key moved there. One row is marked: a mouse that rests on another no longer
+  loads it, too.
 
 ## 5.7.0
 

@@ -40,5 +40,21 @@ void main() => testFieldLine(
       maxLines: 6,
       trailing: _button(mark),
     ),
+    'message field with a mark': (words, mark) => HyperTextField(
+      controller: words,
+      minLines: 1,
+      maxLines: 6,
+      trailing: mark,
+    ),
+    'message field with a round button': (words, mark) => HyperTextField(
+      controller: words,
+      minLines: 1,
+      maxLines: 6,
+      trailing: HyperIconButton(
+        icon: mark,
+        semanticLabel: 'Send',
+        onPressed: _nothing,
+      ),
+    ),
   },
 );

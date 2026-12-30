@@ -1067,9 +1067,10 @@ class ApplianceCommandPalette extends StatelessWidget {
       ),
       itemBuilder: (context, command, states) => ApplianceMenuRow(
         style: style,
-        label: Text(command.label),
+        label: command.labelWidget ?? Text(command.label),
         states: states,
         enabled: command.enabled,
+        leading: command.leading,
         trailing: command.shortcut == null
             ? null
             : ApplianceMenuShortcut(command.shortcut!),
@@ -1192,9 +1193,10 @@ Future<void> showApplianceCommandPalette({
         builder: (context, _) => _PaletteWell(field: field, hint: hint),
       ),
       itemBuilder: (context, command, states) => ApplianceMenuRow(
-        label: Text(command.label),
+        label: command.labelWidget ?? Text(command.label),
         states: states,
         enabled: command.enabled,
+        leading: command.leading,
         trailing: command.shortcut == null
             ? null
             : ApplianceMenuShortcut(command.shortcut!),

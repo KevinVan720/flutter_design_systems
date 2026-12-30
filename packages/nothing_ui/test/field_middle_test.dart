@@ -40,6 +40,22 @@ final Map<String, FieldOfWords> _messageFields = {
     maxLines: 6,
     trailing: _button(mark),
   ),
+  'message field with a mark': (words, mark) => NothingTextField(
+    controller: words,
+    minLines: 1,
+    maxLines: 6,
+    trailing: mark,
+  ),
+  'message field with a round button': (words, mark) => NothingTextField(
+    controller: words,
+    minLines: 1,
+    maxLines: 6,
+    trailing: NothingIconButton(
+      icon: mark,
+      semanticLabel: 'Send',
+      onPressed: () {},
+    ),
+  ),
   'field of several lines': (words, mark) => NothingTextField(
     controller: words,
     minLines: 1,

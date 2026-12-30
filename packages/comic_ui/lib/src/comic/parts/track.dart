@@ -725,8 +725,15 @@ class _RenderCells extends RenderBox
           widths[growing[k]] = each ?? wanted[k];
         }
       } else if (room.isFinite && fixed > room) {
-        final k = room / fixed;
-        widths = [for (final w in widths) w * k];
+        // The widest give first, down to one width: an icon beside long words keeps its size.
+        var left = room, count = widths.length, most = 0.0;
+        for (final w in [...widths]..sort()) {
+          most = left / count;
+          if (w >= most) break;
+          left -= w;
+          count--;
+        }
+        widths = [for (final w in widths) math.min(w, most)];
       }
     }
     var height = _least;

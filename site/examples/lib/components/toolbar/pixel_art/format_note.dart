@@ -20,14 +20,15 @@ class _FormatNoteState extends State<FormatNote> {
       PixelToolbar(
         semanticLabel: 'Text formatting',
         children: [
+          // Letters for icons: they keep an icon's size at every text size.
           PixelIconButton(
-            icon: const Text('B'),
+            icon: const Text('B', textScaler: TextScaler.noScaling),
             semanticLabel: 'Bold',
             isSelected: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
           PixelIconButton(
-            icon: const Text('I'),
+            icon: const Text('I', textScaler: TextScaler.noScaling),
             semanticLabel: 'Italic',
             isSelected: italic,
             onPressed: () => setState(() => italic = !italic),
@@ -36,6 +37,7 @@ class _FormatNoteState extends State<FormatNote> {
             icon: const Text(
               'U',
               style: TextStyle(decoration: TextDecoration.underline),
+              textScaler: TextScaler.noScaling,
             ),
             semanticLabel: 'Underline',
             isSelected: underline,

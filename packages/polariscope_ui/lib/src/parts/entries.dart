@@ -386,6 +386,8 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return RawCombobox<T>(
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       options: options,
       value: value,
       onSelected: onSelected,

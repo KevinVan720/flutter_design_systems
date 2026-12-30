@@ -652,7 +652,10 @@ class _PageState extends State<_Page> {
                       padding: edges.add(
                         EdgeInsets.only(
                           top: 8,
-                          bottom: media.viewInsets.bottom,
+                          // A footer stands over the keyboard itself.
+                          bottom: widget.footer == null
+                              ? media.viewInsets.bottom
+                              : 0,
                         ),
                       ),
                       child: widget.body,

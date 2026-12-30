@@ -360,8 +360,7 @@ void main() {
       );
       await tester.tap(find.text('Lisbon'));
       await tester.pumpAndSettle();
-      // Opened by the pointer: the first Down goes to the chosen city.
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      // The first Down goes on from the chosen city, also after a press.
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
