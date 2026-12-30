@@ -885,6 +885,34 @@ void main() {
       expect(ran, ['Do Nothing']);
     });
 
+    testWidgets(
+      'opened with a click, the arrows go on from the option chosen',
+      (t) async {
+        for (final (key, to) in const [
+          (LogicalKeyboardKey.arrowDown, 'Do Nothing'),
+          (LogicalKeyboardKey.arrowUp, 'Play Tone'),
+        ]) {
+          ran.clear();
+          await show(t, child: picker());
+          final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+          await mouse.addPointer(location: t.getCenter(button()));
+          await mouse.down(t.getCenter(button()));
+          await mouse.up();
+          // Off its rows, one of which would be marked under it.
+          await mouse.moveTo(const Offset(1400, 880));
+          await t.pumpAndSettle();
+          expect(marked(t, 'Speak Text'), isFalse);
+          await t.sendKeyEvent(key);
+          await t.pumpAndSettle();
+          expect(marked(t, to), isTrue);
+          await t.sendKeyEvent(LogicalKeyboardKey.enter);
+          await t.pumpAndSettle();
+          expect(ran, [to]);
+          await mouse.removePointer();
+        }
+      },
+    );
+
     testWidgets('taller than the window, it shows the option chosen', (
       t,
     ) async {

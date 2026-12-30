@@ -252,6 +252,14 @@ class _DeskMenuState extends State<DeskMenu> {
   int get _overRow =>
       math.max(widget.items.indexWhere((e) => e.checked ?? false), 0);
 
+  // The value of a pop-up, or null: its keys go on from there, also after a click that left no row marked.
+  int? get _value {
+    final i = widget.anchor.words == null
+        ? -1
+        : widget.items.indexWhere((e) => e.checked ?? false);
+    return i < 0 ? null : i;
+  }
+
   // Where the keys start: at the value chosen, or at the first row.
   int? _start(_Level level) =>
       widget.anchor.words != null && level.canPoint(_overRow)
@@ -464,7 +472,8 @@ class _DeskMenuState extends State<DeskMenu> {
     final key = event.logicalKey,
         l = _active,
         level = _levels[l],
-        at = level.at;
+        at = level.at,
+        from = at ?? (l == 0 ? _value : null);
     final forward = _rtl
             ? LogicalKeyboardKey.arrowLeft
             : LogicalKeyboardKey.arrowRight,
@@ -482,9 +491,9 @@ class _DeskMenuState extends State<DeskMenu> {
     }
 
     if (key == LogicalKeyboardKey.arrowDown) {
-      move(_next(level, at ?? -1, 1));
+      move(_next(level, from ?? -1, 1));
     } else if (key == LogicalKeyboardKey.arrowUp) {
-      move(_next(level, at ?? level.items.length, -1));
+      move(_next(level, from ?? level.items.length, -1));
     } else if (key == LogicalKeyboardKey.home) {
       move(_next(level, -1, 1));
     } else if (key == LogicalKeyboardKey.end) {

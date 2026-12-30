@@ -9,6 +9,8 @@
 - **A row on a colour or a picture of its own is cut to the card's round corners**, first or last in a `GlassListSection`, a
   `GlassSliverListSection` or a `GlassDisclosure`. Its corners stood out of the card. The separator under it lets the colour through; it was
   a light grey line.
+- **A Mac's `GlassMenuPicker` opened with a click goes on from its value** at the first press of Up or Down, as it does opened with Return.
+  Down went to the first option and Up to the last.
 - **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
   there on a phone and an iPad.
 
