@@ -23,7 +23,7 @@ A stat tile shows one figure with its name, and often its change.
 - `String? detail`: What it is measured against ("vs last month").
 - `String? footnote`: A line under it ("Updated 5 min ago").
 - `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
-- `String? historySummary`: `history` in one phrase (`rising for 6 weeks`), heard in place of the sparkline.
+- `String? historySummary`: What `history` shows, such as "rising for 6 weeks", for a screen reader.
 
 ## Read the week's figures
 

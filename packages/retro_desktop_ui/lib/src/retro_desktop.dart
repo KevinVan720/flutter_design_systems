@@ -1,4 +1,4 @@
-/// Classic Mac and PC controls, menus, windows, and themes for Flutter.
+/// All of Retro Desktop's components and its theme.
 library;
 
 export 'retro_desktop/app.dart';

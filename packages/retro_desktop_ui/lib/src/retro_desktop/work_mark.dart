@@ -14,22 +14,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. The desktop's own small pictures: a box with three dots waits, the
-/// busy watch or hourglass is at work, a box with two bars is a pause, a
-/// balloon with a question mark needs its reader, a balloon with a tick is
-/// done, and the stop sign has failed.
-///
-/// When [state] changes, one picture dissolves into the other pixel by pixel.
-/// Under Reduce Motion nothing ticks and the pictures change for a moment into
-/// each other. A screen reader hears the state in words, or [semanticLabel];
-/// beside words that say it already, give an empty one and the mark is silent.
+/// A small picture that shows how far a piece of work is: waiting, working,
+/// paused, asking, done or failed.
 ///
 /// ```dart
 /// const RetroDesktopWorkMark(state: RawWorkState.working)
 /// ```
 class RetroDesktopWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A picture for [state].
   const RetroDesktopWorkMark({
     super.key,
     required this.state,
@@ -38,22 +30,21 @@ class RetroDesktopWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// How far the work is.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text. The
-  /// picture is 16 pixels across: 16, 24 and 32 are the sizes it is sharpest
-  /// at.
+  /// Its width and height; it grows with the text. It is sharpest at 16, 24 and
+  /// 32.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null says the state in the app's language,
+  /// and an empty text says nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [RetroDesktopThemeData.workMarkTheme]: `fill` the
-  /// paper of the pictures, `foreground` their lines.
+  /// Its style, over [RetroDesktopThemeData.workMarkTheme]. `backgroundColor`
+  /// is the paper of the pictures and `foregroundColor` their lines.
   ///
-  /// Uses only `fill`, `foreground` and `motion`.
+  /// Uses only `backgroundColor`, `foregroundColor` and `motion`.
   final RetroDesktopStyle? style;
 
   @override

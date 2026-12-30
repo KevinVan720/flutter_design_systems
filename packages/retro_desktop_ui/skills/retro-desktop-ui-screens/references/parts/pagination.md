@@ -16,9 +16,9 @@ Pagination divides a long list into numbered pages.
 - `required int count`: Total number of result pages.
 - `required int page`: Current page, counted from 0.
 - `ValueChanged<int>? onChanged`: Receives the requested page.
-- `String? semanticLabel`: The pager's accessible name; defaults to the localized "Pages".
+- `String? semanticLabel`: The name for a screen reader; null says "Pages" in the app's language.
 
-`RetroDesktopPagination.shown(count, page, …)` gives `List<int?>`: The pages shown, with null where a run of pages folds.
+`RetroDesktopPagination.shown(count, page, …)` gives `List<int?>`: The pages that get a button, with null where some are left out.
 
 - `int count`: Total number of result pages.
 - `int page`: Current page, counted from 0.

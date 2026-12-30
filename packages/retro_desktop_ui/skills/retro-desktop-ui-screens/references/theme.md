@@ -4,95 +4,95 @@
 
 ## `RetroDesktopTextTheme`: `theme.textTheme.body`
 
-- `colors`: The color palette used by this scope.
-- `typeface`: The faces the styles are set in.
-- `styles`: An app's own styles, merged over the derived ones.
-- `desk`: Whether the styles are a desk's (from 1024 wide up), not a phone's.
+- `colors`: The colours.
+- `typeface`: The fonts.
+- `styles`: The app's own styles, which are over these.
+- `desk`: Whether they are for a window of 1024 or wider.
 - `chrome`: Jersey 15 at 20, for title bars, buttons, tabs and menus.
-- `small`: Jersey 15 at 20, for section heads.
-- `sub`: Jersey 15 at 24, for section heads.
-- `big`: Jersey 15 at 30, for a stat.
-- `head`: Jersey 15 at 30 to 34, for a page's sentence.
-- `title`: Jersey 15 at 40 to 56, for a document's title.
-- `body`: Atkinson at 16.
-- `row`: Atkinson at 16 semi-bold, for rows.
-- `read`: Atkinson at 17 on 28, to read.
-- `note`: Atkinson at 14, for a note.
-- `caption`: Atkinson at 14 semi-bold, for labels.
-- `meta`: Atkinson at 14, for what is quietest.
-- `figure`: Atkinson Mono, 14: values that must align.
+- `small`: Jersey 15 at 20, for small section headings.
+- `sub`: Jersey 15 at 24, for section headings.
+- `big`: Jersey 15 at 30, for a large number.
+- `head`: Jersey 15 at 30 to 34, for the sentence at the top of a page.
+- `title`: Jersey 15 at 40 to 56, for the title of a document.
+- `body`: Atkinson at 16, for text.
+- `row`: Atkinson at 16, semi-bold, for the title of a row.
+- `read`: Atkinson at 17, for longer text.
+- `note`: Atkinson at 14, for notes.
+- `caption`: Atkinson at 14, semi-bold, for labels.
+- `meta`: Atkinson at 14, for secondary text.
+- `figure`: Atkinson Mono at 14, for numbers in columns.
 
 ## `RetroDesktopColors`: `theme.colors.textSecondary`
 
-- `brightness`: Light or dark: `Brightness.dark` for the dark colours.
-- `desktop`: The desktop's background.
-- `desktopThreadLight`: The light thread of the desktop's weave.
-- `desktopThreadDark`: The dark thread of the desktop's weave.
-- `desktopGlow`: A lighter background, for a host that marks a place on the desk (the look's own desk is flat: nothing glows).
-- `platinum`: The machine's grey for window bodies, named for the late-90s platinum desktop, whose grey plates these are (Chisel draws its plates in them too).
-- `platinumLight`: The machine's grey for raised surfaces.
-- `platinumDark`: The machine's grey for pressed surfaces.
-- `bevelLight`: The bevel on the top and the start.
-- `bevelDark`: The bevel on the bottom and the end.
-- `bevelDarker`: The bevel's deeper shade, on ridges and grips.
-- `outline`: The line that frames a window.
-- `control`: The line round a control: a token of its own, so dark mode can lift it off the graphite.
-- `controlSurface`: The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one in dark mode too.
-- `paper`: Your content's background: wells, fields and the page of a document.
-- `paperDim`: A dimmer paper beside `paper`.
-- `divider`: The rules between rows.
-- `text`: Words and data.
-- `textSecondary`: What reads after `text`.
-- `textTertiary`: What reads after `textSecondary`.
-- `highlight`: The highlight, which means one thing: the act and now.
-- `highlightDark`: A deeper step of `highlight`.
-- `highlightMid`: A middle step of `highlight`.
-- `highlightContainer`: The background of a selected or lit part, tinted by `highlight`: pale in light mode, deep in dark mode.
-- `onHighlight`: Words and glyphs that stand on `highlight`.
-- `highlightSurfaceTop`: The default button's surface at its top.
-- `highlightSurfaceMiddle`: The default button's surface at its middle.
-- `highlightSurfaceBottom`: The default button's surface at its bottom.
-- `thumbTop`: The scroll thumb's surface at its top.
-- `thumbBottom`: The scroll thumb's surface at its bottom.
-- `hatch`: The hatch colour of a data bar.
-- `shade`: The colour of window shadows.
-- `glow`: The lamp's glow in dark mode (nothing in light mode).
-- `markLabel`: The background under a desktop mark's name.
-- `iconPage`: A document icon's page.
-- `iconFold`: A document icon's fold.
+- `brightness`: Whether they are for light or for dark mode.
+- `desktop`: The desktop behind the windows.
+- `desktopThreadLight`: The lighter colour of a pattern on the desktop.
+- `desktopThreadDark`: The darker colour of a pattern on the desktop.
+- `desktopGlow`: A lighter colour than the desktop, for an app to mark a place on it.
+- `platinum`: The grey of windows.
+- `platinumLight`: The grey of raised surfaces, such as buttons.
+- `platinumDark`: The grey of pressed surfaces.
+- `bevelLight`: The bevel at the top and the start.
+- `bevelDark`: The bevel at the bottom and the end.
+- `bevelDarker`: The darkest bevel.
+- `outline`: The border of a window.
+- `control`: The border of a control.
+- `controlSurface`: The background of a checkbox and a radio button in `RetroDesktopAppearance.chisel`.
+- `paper`: The background of what one reads or types, such as fields, lists and documents.
+- `paperDim`: A darker background beside `paper`.
+- `divider`: The lines between rows.
+- `text`: Text.
+- `textSecondary`: Secondary text.
+- `textTertiary`: Text that matters less than `textSecondary`.
+- `highlight`: The accent colour, for the main button, what is selected, and today.
+- `highlightDark`: A darker accent colour.
+- `highlightMid`: An accent colour between `highlight` and `highlightDark`.
+- `highlightContainer`: A light background in the accent colour, for something selected; it is dark in dark mode.
+- `onHighlight`: Text and icons on `highlight`.
+- `highlightSurfaceTop`: The top of the main button's background.
+- `highlightSurfaceMiddle`: The middle of the main button's background.
+- `highlightSurfaceBottom`: The bottom of the main button's background.
+- `thumbTop`: The top of a scroll bar's thumb.
+- `thumbBottom`: The bottom of a scroll bar's thumb.
+- `hatch`: The lines in the bars of a chart.
+- `shade`: The shadow of a window.
+- `glow`: A glow in dark mode; it is transparent in light mode.
+- `markLabel`: The background of an icon's name on the desktop.
+- `iconPage`: The page of a document icon.
+- `iconFold`: The folded corner of a document icon.
 - `iconLine`: The lines on a document icon.
-- `titleBoxDark`: A title bar box's surface while it is pressed; at rest the surface is midway between this and `titleBoxLight`.
-- `titleBoxLight`: The lighter end of a title bar box's surface: at rest the box is painted midway between `titleBoxDark` and this.
-- `binderRingLight`: The lighter end of a binder ring's surface: the ring is painted midway between this and `binderRingDark`.
-- `binderRingDark`: The darker end of a binder ring's surface: the ring is painted midway between `binderRingLight` and this.
-- `pixelOutline`: The outline colour round a pixel silhouette.
-- `tones`: Flat illustration tones, from dry to wet; `chartTones` supplies data text colours.
-- `chartTones`: Five data text colours: the ones the palette gives, as given; else five hues a fifth of the wheel apart from the highlight's, all at one tone (CIE L*, ui_core's `RawHct`): dark in light mode, light in dark mode, so each reads as well as the next on every plot and panel background.
-- `illustration`: The text colours the pixel sky, its weather and what stands under it draw with.
+- `titleBoxDark`: The darker colour of a title bar's button, which it has while it is pressed.
+- `titleBoxLight`: The lighter colour of a title bar's button.
+- `binderRingLight`: The lighter colour of a binder ring.
+- `binderRingDark`: The darker colour of a binder ring.
+- `pixelOutline`: The outline of pixel pictures.
+- `tones`: The colours of pictures.
+- `chartTones`: The five colours of a chart's series.
+- `illustration`: The colours of the pixel sky, the weather and the warning pictures.
 
 ## `RetroDesktopSpacing`: `RetroDesktopSpacing.s12`
 
-- `px`: One whole pixel, a bevel's or a rule's width.
-- `s2`: 2 px, the grid's step.
-- `s4`: 4 px.
-- `s6`: 6 px.
-- `s8`: 8 px.
-- `s10`: 10 px.
-- `s12`: 12 px.
-- `s14`: 14 px.
-- `s16`: 16 px.
-- `s18`: 18 px.
-- `s20`: 20 px.
-- `s24`: 24 px.
-- `s32`: 32 px.
-- `s40`: 40 px.
+- `px`: 1, the width of a line.
+- `s2`: 2.
+- `s4`: 4.
+- `s6`: 6.
+- `s8`: 8.
+- `s10`: 10.
+- `s12`: 12.
+- `s14`: 14.
+- `s16`: 16.
+- `s18`: 18.
+- `s20`: 20.
+- `s24`: 24.
+- `s32`: 32.
+- `s40`: 40.
 
 ## `RetroDesktopTone`: `RetroDesktopTone.warning`
 
-- `info`: General information.
-- `success`: A completed operation.
-- `warning`: Something that needs attention.
-- `danger`: A failure or destructive consequence.
+- `info`: Information.
+- `success`: Something is done.
+- `warning`: Something needs attention.
+- `danger`: Something failed, or will be deleted.
 
 ## `RetroDesktopGlyphs`: `Icon(RetroDesktopGlyphs.folder)`
 

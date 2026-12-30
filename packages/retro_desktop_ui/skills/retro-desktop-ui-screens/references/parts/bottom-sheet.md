@@ -16,12 +16,12 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `Widget? title`: Heading inside the sheet.
 - `Widget? child`: Details shown below the heading.
-- `List<Widget>? slivers`: Scrollable slivers displayed inside the sheet.
+- `List<Widget>? slivers`: What is in it as slivers, such as for a long list, in place of `child`.
 - `ScrollController? controller`
-- `List<Widget> actions = const []`: The actions displayed after the content.
+- `List<Widget> actions = const []`: The buttons at the bottom.
 - `VoidCallback? onClose`: Handles the close button.
-- `String? closeLabel`: Overrides the accessible name of the close action.
-- `bool inPlace = false`: An external presenter owns the height, keyboard and safe-area insets.
+- `String? closeLabel`: The name of the close button for a screen reader; null takes one in the app's language.
+- `bool inPlace = false`: Whether what it is in already sets its height and keeps it clear of the keyboard.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

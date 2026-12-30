@@ -14,22 +14,22 @@ A segmented control is a row of short options, one of which is always on.
 
 `RetroDesktopSegmentedButton<T>(…)`
 
-- `required Widget label`: The visible or accessible name of this part.
+- `required Widget label`: The label above it.
 - `required List<RetroDesktopButtonSegment<T>> segments`: Available reporting periods in reading order.
 - `T? value`: Period currently selected.
 - `ValueChanged<T>? onChanged`: Receives the chosen period.
-- `bool showLabel = true`: Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
-- `double rowSegmentWidth = 120`: The width reserved for each segment beside other controls in a row; words that need more have it.
+- `bool showLabel = true`: Whether the label is shown; a screen reader reads it always.
+- `double rowSegmentWidth = 120`: The least width of each button in a row with other controls.
 
 ## Its pieces
 
 `RetroDesktopButtonSegment<T>(value, label, …)`
 
-- `T value`: The current value to display or edit.
-- `String label`: The visible or accessible name of this part.
-- `Widget? icon`: The glyph shown with the content.
-- `String? name`: The name identifying this item.
-- `bool enabled = true`: Whether it can be used.
+- `T value`: Its value.
+- `String label`: Its label.
+- `Widget? icon`: The icon before its label.
+- `String? name`: The name for a screen reader; null reads the `label`.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

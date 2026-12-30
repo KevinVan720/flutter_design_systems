@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a scroll bar's thumb slid to the end of
-/// its trough, and a button held until it is full.
+/// Controls to confirm what must not happen by accident.
 library;
 
 import 'dart:math' as math;
@@ -24,24 +23,16 @@ import 'work_mark.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: the thumb of a scroll bar, slid to the end of its trough, for a
-/// step that should never happen by accident, like paying. The thumb goes with the
-/// finger or the mouse, and the trough behind it fills with the highlight. At the
-/// end it confirms; let go before, it goes back.
+/// A control that is slid to its end to confirm something, such as a payment.
 ///
-/// [onConfirm] may return a Future: the thumb shows the watch and
-/// then a check, or goes back when it fails. Done stays
-/// done; to start again, give it a new key.
-///
-/// Without sliding: press the thumb, then its place at the end. With the
-/// keyboard, the arrow keys and End move the thumb and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// If [onConfirm] returns a Future, it shows that it is working and then a check mark, or goes back when that fails.
+/// Give it a new key to start again. With a keyboard it is moved by the arrow keys and confirmed by Enter.
 ///
 /// ```dart
 /// RetroDesktopSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class RetroDesktopSlideToConfirm extends StatelessWidget {
-  /// A trough that says [label] and calls [onConfirm] at its end.
+  /// A control that says [label] and calls [onConfirm] at its end.
   const RetroDesktopSlideToConfirm({
     super.key,
     required this.label,
@@ -56,26 +47,25 @@ class RetroDesktopSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the trough: what sliding does.
+  /// What sliding it does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at its end; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while [onConfirm] is working; null says "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done".
   final String? doneLabel;
 
-  /// A sign on the thumb; null: a scroll bar's grip.
+  /// The icon on the thumb; null takes a grip.
   final Widget? icon;
 
-  /// Whether it deletes something: the stop sign stands before the words.
+  /// Whether it deletes something: a stop sign is before the text.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -84,10 +74,10 @@ class RetroDesktopSlideToConfirm extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// Its style, over [RetroDesktopThemeData.confirmTheme].
+  /// Its style, over [RetroDesktopThemeData.confirmTheme]. `backgroundColor` is what it fills with.
   ///
-  /// Reads only `fill` (what the trough fills with), `foreground` (the words), `edge`, `side`,
-  /// `shape`, `borderRadius`, `corners` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `textStyle`.
   final RetroDesktopStyle? style;
 
   @override
@@ -330,22 +320,16 @@ class RetroDesktopSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that stays pressed in as it is held, for a step that
-/// should never happen by accident, like deleting. The highlight fills it step by
-/// step; full, it confirms. Let go before, it empties again and says to keep
-/// holding.
+/// A button that is held to confirm something, such as deleting.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// If [onConfirm] returns a Future, it shows that it is working and then a check mark, or that it failed. Give it a new
+/// key to start again. With a keyboard, Enter or Space is held; a screen reader asks twice instead.
 ///
 /// ```dart
 /// RetroDesktopHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class RetroDesktopHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button that says [label] and calls [onConfirm] when it was held long enough.
   const RetroDesktopHoldToConfirm({
     super.key,
     required this.label,
@@ -361,29 +345,28 @@ class RetroDesktopHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// What holding it does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it was held long enough; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while [onConfirm] is working; null says "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done".
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// The icon before the text; null for none.
   final Widget? icon;
 
-  /// Whether it deletes something: the stop sign stands before the words.
+  /// Whether it deletes something: a stop sign is before the text.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -392,11 +375,10 @@ class RetroDesktopHoldToConfirm extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// Its style, over [RetroDesktopThemeData.confirmTheme].
+  /// Its style, over [RetroDesktopThemeData.confirmTheme]. `backgroundColor` is what it fills with.
   ///
-  /// Reads only `fill` (what the button fills with), `foreground` (the words), `edge`, `side`,
-  /// `shape`, `borderRadius`, `corners`,
-  /// `tapTargetSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `textStyle` and `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   @override

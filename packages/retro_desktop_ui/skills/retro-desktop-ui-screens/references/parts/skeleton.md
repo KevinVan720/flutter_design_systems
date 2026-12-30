@@ -16,7 +16,7 @@ A skeleton shows the shape of content that is still loading.
 
 - `int lines = 3`: Number of placeholder text lines.
 - `String? semanticLabel`: Supplies a description of the loading state.
-- `double? width`: The width in logical pixels; null fills the width it is given (160 in a `Row`, which gives none).
+- `double? width`: Its width; null takes the width it is given, or 160 in a `Row`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

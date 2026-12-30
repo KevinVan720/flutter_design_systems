@@ -22,23 +22,19 @@ import 'behavior.dart';
 import 'parts/common.dart' show RetroDesktopLastInput;
 import 'palette_swatch.dart' show RetroDesktopPaletteSwatch;
 
-/// The width where the phone's stack of windows becomes the 12-column tiled desktop.
+/// The width from which an app has its desktop layout, with the windows beside each other.
 const double retroDesktopDeskWidth = 1024;
 
-/// The look's colours by role: the machine's greys and bevels, the paper, the text, the highlight, and the text colours the
-/// period's pictures draw with.
+/// The colours of a theme.
 ///
-/// Which roles are free: the desktop ([desktop] and its threads), the paper ([paper], [paperDim]), the text and the
-/// highlight (one hue: the act and now) change without leaving the look, and [RetroDesktopColors.from] derives the rest
-/// from one brand colour. The machine's greys ([platinum], [platinumLight], [platinumDark]), the bevel roles
-/// ([bevelLight], [bevelDark], [bevelDarker]) and the outlines ([outline], [control], [pixelOutline]) are parts of the
-/// bevel, not free colours: each is a step of light on one surface, lit from the top start (the top left, or the top right
-/// right to left), so retune them together (a lighter or darker machine) or not at all. A bevel lit from below, or a
-/// light outline on a light surface, reads as a hole or as nothing.
+/// [RetroDesktopColors.from] makes all of them from one accent colour. If you change them one by one: the desktop,
+/// [paper], the text and the accent colour ([highlight]) can be any colour. The greys, the bevels and the outlines
+/// belong together, from [bevelLight] to [bevelDarker] ever darker, so change them all or none.
 @immutable
 class RetroDesktopColors {
-  /// Derives the machine, paper and highlight roles from an opaque [primary], over [surface] when given; the
-  /// pictures' text colours keep the classic preset's.
+  /// Makes the colours from the accent colour [primary] and, if you give it, the colour of the windows, [surface].
+  ///
+  /// The colours of the pictures stay as they are in [RetroDesktopThemeData.classic].
   factory RetroDesktopColors.from({
     required Color primary,
     required Brightness brightness,
@@ -49,10 +45,8 @@ class RetroDesktopColors {
     surface: surface,
   );
 
-  /// Creates a [RetroDesktopColors].
-  ///
-  /// [tones] is kept as given, not copied: it must not be changed afterwards. [chartTones], when given, are the data
-  /// text colours as given; left out, [chartTones] derives them from the highlight.
+  /// The colours one by one. Don't change the list [tones] afterwards. Without [chartTones] the colours of charts are
+  /// made from the accent colour.
   const RetroDesktopColors({
     required this.brightness,
     required this.desktop,
@@ -101,145 +95,139 @@ class RetroDesktopColors {
     required this.illustration,
   });
 
-  /// Light or dark: [Brightness.dark] for the dark colours.
+  /// Whether they are for light or for dark mode.
   final Brightness brightness;
 
-  /// The desktop's background.
+  /// The desktop behind the windows.
   final Color desktop;
 
-  /// The light thread of the desktop's weave.
+  /// The lighter colour of a pattern on the desktop.
   final Color desktopThreadLight;
 
-  /// The dark thread of the desktop's weave.
+  /// The darker colour of a pattern on the desktop.
   final Color desktopThreadDark;
 
-  /// A lighter background, for a host that marks a place on the desk (the look's own desk is flat: nothing glows).
+  /// A lighter colour than the desktop, for an app to mark a place on it.
   final Color desktopGlow;
 
-  /// The machine's grey for window bodies, named for the late-90s platinum desktop, whose grey plates these are
-  /// (Chisel draws its plates in them too).
+  /// The grey of windows.
   final Color platinum;
 
-  /// The machine's grey for raised surfaces.
+  /// The grey of raised surfaces, such as buttons.
   final Color platinumLight;
 
-  /// The machine's grey for pressed surfaces.
+  /// The grey of pressed surfaces.
   final Color platinumDark;
 
-  /// The bevel on the top and the start. A part of the bevel, not a free colour: retuned, it keeps its order of light
-  /// against the surface, lighter than [bevelDark] and [bevelDarker].
+  /// The bevel at the top and the start. It must be lighter than [bevelDark].
   final Color bevelLight;
 
-  /// The bevel on the bottom and the end. A part of the bevel, not a free colour: retuned, it keeps its order of light
-  /// against the surface, darker than [bevelLight], lighter than [bevelDarker].
+  /// The bevel at the bottom and the end. It must be darker than [bevelLight] and lighter than [bevelDarker].
   final Color bevelDark;
 
-  /// The bevel's deeper shade, on ridges and grips. A part of the bevel, not a free colour: retuned, it stays the
-  /// darkest of the three.
+  /// The darkest bevel.
   final Color bevelDarker;
 
-  /// The line that frames a window.
+  /// The border of a window.
   final Color outline;
 
-  /// The line round a control: a token of its own, so dark mode can lift it off the graphite.
+  /// The border of a control.
   final Color control;
 
-  /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one in dark mode too.
+  /// The background of a checkbox and a radio button in [RetroDesktopAppearance.chisel].
   final Color controlSurface;
 
-  /// Your content's background: wells, fields and the page of a document.
+  /// The background of what one reads or types, such as fields, lists and documents.
   final Color paper;
 
-  /// A dimmer paper beside [paper].
+  /// A darker background beside [paper].
   final Color paperDim;
 
-  /// The rules between rows.
+  /// The lines between rows.
   final Color divider;
 
-  /// Words and data.
+  /// Text.
   final Color text;
 
-  /// What reads after [text].
+  /// Secondary text.
   final Color textSecondary;
 
-  /// What reads after [textSecondary].
+  /// Text that matters less than [textSecondary].
   final Color textTertiary;
 
-  /// The highlight, which means one thing: the act and now.
+  /// The accent colour, for the main button, what is selected, and today.
   final Color highlight;
 
-  /// A deeper step of [highlight].
+  /// A darker accent colour.
   final Color highlightDark;
 
-  /// A middle step of [highlight].
+  /// An accent colour between [highlight] and [highlightDark].
   final Color highlightMid;
 
-  /// The background of a selected or lit part, tinted by [highlight]: pale in light mode, deep in dark mode.
+  /// A light background in the accent colour, for something selected; it is dark in dark mode.
   final Color highlightContainer;
 
-  /// Words and glyphs that stand on [highlight].
+  /// Text and icons on [highlight].
   final Color onHighlight;
 
-  /// The default button's surface at its top.
+  /// The top of the main button's background.
   final Color highlightSurfaceTop;
 
-  /// The default button's surface at its middle.
+  /// The middle of the main button's background.
   final Color highlightSurfaceMiddle;
 
-  /// The default button's surface at its bottom.
+  /// The bottom of the main button's background.
   final Color highlightSurfaceBottom;
 
-  /// The scroll thumb's surface at its top.
+  /// The top of a scroll bar's thumb.
   final Color thumbTop;
 
-  /// The scroll thumb's surface at its bottom.
+  /// The bottom of a scroll bar's thumb.
   final Color thumbBottom;
 
-  /// The hatch colour of a data bar.
+  /// The lines in the bars of a chart.
   final Color hatch;
 
-  /// The colour of window shadows.
+  /// The shadow of a window.
   final Color shade;
 
-  /// The lamp's glow in dark mode (nothing in light mode).
+  /// A glow in dark mode; it is transparent in light mode.
   final Color glow;
 
-  /// The background under a desktop mark's name.
+  /// The background of an icon's name on the desktop.
   final Color markLabel;
 
-  /// A document icon's page.
+  /// The page of a document icon.
   final Color iconPage;
 
-  /// A document icon's fold.
+  /// The folded corner of a document icon.
   final Color iconFold;
 
   /// The lines on a document icon.
   final Color iconLine;
 
-  /// A title bar box's surface while it is pressed; at rest the surface is midway between this and [titleBoxLight].
+  /// The darker colour of a title bar's button, which it has while it is pressed. Otherwise it is between this and
+  /// [titleBoxLight].
   final Color titleBoxDark;
 
-  /// The lighter end of a title bar box's surface: at rest the box is painted midway between [titleBoxDark] and this.
+  /// The lighter colour of a title bar's button.
   final Color titleBoxLight;
 
-  /// The lighter end of a binder ring's surface: the ring is painted midway between this and [binderRingDark].
+  /// The lighter colour of a binder ring.
   final Color binderRingLight;
 
-  /// The darker end of a binder ring's surface: the ring is painted midway between [binderRingLight] and this.
+  /// The darker colour of a binder ring.
   final Color binderRingDark;
 
-  /// The outline colour round a pixel silhouette.
+  /// The outline of pixel pictures.
   final Color pixelOutline;
 
-  /// Flat illustration tones, from dry to wet; [chartTones] supplies data text colours.
-  /// Not to be changed once given.
+  /// The colours of pictures. Don't change the list; for charts, use [chartTones].
   final List<Color> tones;
 
   final List<Color>? _chartTones;
 
-  /// Five data text colours: the ones the palette gives, as given; else five hues a fifth of the wheel apart from the
-  /// highlight's, all at one tone (CIE L*, ui_core's `RawHct`): dark in light mode, light in dark mode, so each reads as well as
-  /// the next on every plot and panel background. Matching dash and hatch patterns also distinguish series without colour.
+  /// The five colours of a chart's series. If you give none, they are made from the accent colour.
   List<Color> get chartTones {
     final given = _chartTones;
     if (given != null) return given;
@@ -258,10 +246,10 @@ class RetroDesktopColors {
     ]);
   }
 
-  /// The text colours the pixel sky, its weather and what stands under it draw with.
+  /// The colours of the pixel sky, the weather and the warning pictures.
   final RetroDesktopIllustrationColors illustration;
 
-  /// The same palette with named colours replaced; a [tones] given here is copied.
+  /// A copy with the given values replaced.
   RetroDesktopColors copyWith({
     Brightness? brightness,
     Color? desktop,
@@ -360,7 +348,7 @@ class RetroDesktopColors {
     illustration: illustration ?? this.illustration,
   );
 
-  /// Interpolates all palette channels and artwork colours.
+  /// Between [a] and [b] at [t].
   static RetroDesktopColors lerp(
     RetroDesktopColors a,
     RetroDesktopColors b,
@@ -551,13 +539,10 @@ class RetroDesktopColors {
   ]);
 }
 
-/// The text colours the period's pictures draw with: the thirteen tones of a pixel sky, its weather, what stands under it,
-/// and the alert pictures. A preset sets them; [RetroDesktopColors.from] keeps the classic preset's.
+/// The colours of the pixel sky, the weather and the warning pictures.
 @immutable
 class RetroDesktopIllustrationColors {
-  /// Creates a [RetroDesktopIllustrationColors].
-  ///
-  /// [sky] is kept as given, not copied: it must not be changed afterwards.
+  /// The colours one by one. Don't change the list [sky] afterwards.
   const RetroDesktopIllustrationColors({
     required this.sky,
     required this.cloud,
@@ -579,32 +564,32 @@ class RetroDesktopIllustrationColors {
     this.note = const Color(0xff3333aa),
   });
 
-  /// The thirteen tones of a pixel sky, from its top down. Not to be changed
-  /// once given.
+  /// The thirteen colours of the sky, for rain, clouds, sun, sunset and night.
+  /// Don't change the list.
   final List<Color> sky;
 
-  /// A day cloud.
+  /// A dark cloud.
   final Color cloud;
 
-  /// A day cloud's shaded foot.
+  /// The bottom of a dark cloud.
   final Color cloudLow;
 
-  /// A sunlit cloud.
+  /// A cloud in the sun.
   final Color cloudLit;
 
-  /// A sunlit cloud's foot.
+  /// The bottom of a cloud in the sun.
   final Color cloudLitLow;
 
-  /// A night cloud.
+  /// A cloud in the dark.
   final Color cloudNight;
 
-  /// A night cloud's foot.
+  /// The bottom of a cloud in the dark.
   final Color cloudNightLow;
 
   /// The sun.
   final Color sun;
 
-  /// The setting sun.
+  /// The sun when it sets.
   final Color sunset;
 
   /// The moon.
@@ -613,28 +598,28 @@ class RetroDesktopIllustrationColors {
   /// A star.
   final Color star;
 
-  /// The rain.
+  /// Rain.
   final Color rain;
 
-  /// The tower on the skyline.
+  /// A tower in front of the sky.
   final Color tower;
 
-  /// The skyline.
+  /// The houses in front of the sky.
   final Color skyLine;
 
   /// The sea.
   final Color sea;
 
-  /// The caution triangle's yellow, in the alert pictures.
+  /// The yellow of the warning triangle.
   final Color caution;
 
-  /// The stop sign's red, in the alert pictures.
+  /// The red of the stop sign.
   final Color stop;
 
-  /// The blue of the note balloon's mark and of the tick, in the alert pictures.
+  /// The blue of the note and of the check mark.
   final Color note;
 
-  /// The same text colours with the named ones replaced; a [sky] given here is copied.
+  /// A copy with the given values replaced.
   RetroDesktopIllustrationColors copyWith({
     List<Color>? sky,
     Color? cloud,
@@ -675,7 +660,7 @@ class RetroDesktopIllustrationColors {
     note: note ?? this.note,
   );
 
-  /// Interpolates every colour, and the sky tone by tone.
+  /// Between [a] and [b] at [t].
   static RetroDesktopIllustrationColors lerp(
     RetroDesktopIllustrationColors a,
     RetroDesktopIllustrationColors b,
@@ -760,8 +745,7 @@ class RetroDesktopIllustrationColors {
   );
 }
 
-/// One preset in light or dark mode: what a designer picks. Everything else in [RetroDesktopColors] is worked out from
-/// these, in [_Palette._colors], so no colour lives outside a seed.
+/// The few colours that a palette is made from.
 class _Seed {
   const _Seed({
     required this.desk,
@@ -807,10 +791,10 @@ class _Seed {
   final Color thumbTop, thumbBot, shade, markLabel, outline;
   final List<Color> tones, sky, art;
 
-  /// The data text colours 1.0 drew this palette's charts in, kept as they were.
+  /// The colours of the charts, for a palette that has its own.
   final List<Color>? chartTones;
 
-  /// The art's tones, turned to this hue and scaled by [saturation]. The classic preset leaves it alone.
+  /// The hue the pictures are turned to; null leaves them as they are.
   double? get hue => null;
   double get saturation => 1;
 }
@@ -908,14 +892,14 @@ Color _turn(Color c, double? hue, double saturation) {
       .toColor();
 }
 
-/// One preset, designed for light and for dark mode.
+/// A palette in light and dark.
 class _Palette {
   _Palette(_Seed d, _Seed n)
     : day = _colors(d, false),
       night = _colors(n, true);
   final RetroDesktopColors day, night;
 
-  /// The one place the colour rules live.
+  /// Makes all colours of a palette.
   static RetroDesktopColors _colors(_Seed s, bool dark) {
     List<Color> art(List<Color> xs) =>
         List.unmodifiable([for (final x in xs) _turn(x, s.hue, s.saturation)]);
@@ -1077,18 +1061,18 @@ final _Palette _classic = _Palette(
   ),
 );
 
-/// A line height on the whole-pixel grid: Flutter ceils a paragraph's height where Blink keeps fractions.
+/// A line height that gives whole pixels.
 double _exact(double size, double px) => px / size;
 
-/// An app's own text styles, role by role, merged over the ones the look derives from its colours, its surfaces and the
-/// window's width (a style given here keeps the look's for what it leaves null). A role left null is the look's.
+/// Text styles of your own, each over the theme's. What a style leaves out, and a style that is null, stays as it is in
+/// the theme.
 ///
 /// ```dart
 /// const RetroDesktopTextStyles(body: TextStyle(fontSize: 15, height: 1.4))
 /// ```
 @immutable
 class RetroDesktopTextStyles with Diagnosticable {
-  /// Each role's style over the look's; all null by default.
+  /// The given styles; the others are null.
   const RetroDesktopTextStyles({
     this.chrome,
     this.small,
@@ -1105,43 +1089,43 @@ class RetroDesktopTextStyles with Diagnosticable {
     this.figure,
   });
 
-  /// Merged over the look's [RetroDesktopTextTheme.chrome].
+  /// Over [RetroDesktopTextTheme.chrome].
   final TextStyle? chrome;
 
-  /// Merged over the look's [RetroDesktopTextTheme.small].
+  /// Over [RetroDesktopTextTheme.small].
   final TextStyle? small;
 
-  /// Merged over the look's [RetroDesktopTextTheme.sub].
+  /// Over [RetroDesktopTextTheme.sub].
   final TextStyle? sub;
 
-  /// Merged over the look's [RetroDesktopTextTheme.head].
+  /// Over [RetroDesktopTextTheme.head].
   final TextStyle? head;
 
-  /// Merged over the look's [RetroDesktopTextTheme.big].
+  /// Over [RetroDesktopTextTheme.big].
   final TextStyle? big;
 
-  /// Merged over the look's [RetroDesktopTextTheme.title].
+  /// Over [RetroDesktopTextTheme.title].
   final TextStyle? title;
 
-  /// Merged over the look's [RetroDesktopTextTheme.body].
+  /// Over [RetroDesktopTextTheme.body].
   final TextStyle? body;
 
-  /// Merged over the look's [RetroDesktopTextTheme.row].
+  /// Over [RetroDesktopTextTheme.row].
   final TextStyle? row;
 
-  /// Merged over the look's [RetroDesktopTextTheme.read].
+  /// Over [RetroDesktopTextTheme.read].
   final TextStyle? read;
 
-  /// Merged over the look's [RetroDesktopTextTheme.note].
+  /// Over [RetroDesktopTextTheme.note].
   final TextStyle? note;
 
-  /// Merged over the look's [RetroDesktopTextTheme.caption].
+  /// Over [RetroDesktopTextTheme.caption].
   final TextStyle? caption;
 
-  /// Merged over the look's [RetroDesktopTextTheme.meta].
+  /// Over [RetroDesktopTextTheme.meta].
   final TextStyle? meta;
 
-  /// Merged over the look's [RetroDesktopTextTheme.figure].
+  /// Over [RetroDesktopTextTheme.figure].
   final TextStyle? figure;
 
   List<TextStyle?> get _all => [
@@ -1160,7 +1144,7 @@ class RetroDesktopTextStyles with Diagnosticable {
     figure,
   ];
 
-  /// This with the named roles changed.
+  /// A copy with the given styles replaced.
   RetroDesktopTextStyles copyWith({
     TextStyle? chrome,
     TextStyle? small,
@@ -1191,7 +1175,7 @@ class RetroDesktopTextStyles with Diagnosticable {
     figure: figure ?? this.figure,
   );
 
-  /// Between [a] and [b], role by role.
+  /// Between [a] and [b] at [t].
   static RetroDesktopTextStyles lerp(
     RetroDesktopTextStyles a,
     RetroDesktopTextStyles b,
@@ -1268,8 +1252,11 @@ class RetroDesktopTextStyles with Diagnosticable {
   }
 }
 
-/// Type. Two families and a mono: Jersey 15 is the system typeface (chrome, heads, numerals), Atkinson the reading typeface,
-/// Atkinson Mono only where numbers must align. Jersey has one weight: write no `fontWeight` on it, it does nothing.
+/// The text styles of a theme.
+///
+/// They use three fonts: Jersey 15, a pixel font, for titles, buttons and large numbers; Atkinson Hyperlegible for
+/// reading; and its monospaced font for numbers in columns. Jersey 15 has only one weight, so a `fontWeight` does
+/// nothing on it.
 class RetroDesktopTextTheme {
   RetroDesktopTextTheme._(
     this.colors,
@@ -1365,13 +1352,13 @@ class RetroDesktopTextTheme {
          styles.figure,
        );
 
-  /// The color palette used by this scope.
+  /// The colours.
   final RetroDesktopColors colors;
 
-  /// The faces the styles are set in.
+  /// The fonts.
   final RetroDesktopTypeface typeface;
 
-  /// An app's own styles, merged over the derived ones.
+  /// The app's own styles, which are over these.
   final RetroDesktopTextStyles styles;
 
   static TextStyle _over(TextStyle base, TextStyle? over) =>
@@ -1389,49 +1376,49 @@ class RetroDesktopTextTheme {
     );
   }
 
-  /// Whether the styles are a desk's (from 1024 wide up), not a phone's.
+  /// Whether they are for a window of 1024 or wider.
   final bool desk;
 
   /// Jersey 15 at 20, for title bars, buttons, tabs and menus.
   final TextStyle chrome;
 
-  /// Jersey 15 at 20, for section heads.
+  /// Jersey 15 at 20, for small section headings.
   final TextStyle small;
 
-  /// Jersey 15 at 24, for section heads.
+  /// Jersey 15 at 24, for section headings.
   final TextStyle sub;
 
-  /// Jersey 15 at 30, for a stat.
+  /// Jersey 15 at 30, for a large number.
   final TextStyle big;
 
-  /// Jersey 15 at 30 to 34, for a page's sentence.
+  /// Jersey 15 at 30 to 34, for the sentence at the top of a page.
   final TextStyle head;
 
-  /// Jersey 15 at 40 to 56, for a document's title.
+  /// Jersey 15 at 40 to 56, for the title of a document.
   final TextStyle title;
 
-  /// Atkinson at 16.
+  /// Atkinson at 16, for text.
   final TextStyle body;
 
-  /// Atkinson at 16 semi-bold, for rows.
+  /// Atkinson at 16, semi-bold, for the title of a row.
   final TextStyle row;
 
-  /// Atkinson at 17 on 28, to read.
+  /// Atkinson at 17, for longer text.
   final TextStyle read;
 
-  /// Atkinson at 14, for a note.
+  /// Atkinson at 14, for notes.
   final TextStyle note;
 
-  /// Atkinson at 14 semi-bold, for labels.
+  /// Atkinson at 14, semi-bold, for labels.
   final TextStyle caption;
 
-  /// Atkinson at 14, for what is quietest.
+  /// Atkinson at 14, for secondary text.
   final TextStyle meta;
 
-  /// Atkinson Mono, 14: values that must align.
+  /// Atkinson Mono at 14, for numbers in columns.
   final TextStyle figure;
 
-  /// Jersey 15 at any size, for a part's one numeral.
+  /// Jersey 15 at any size.
   TextStyle pixel(double size, double lineHeight, {Color? color}) => _font(
     _px(size, lineHeight, color ?? colors.text),
     typeface.chrome,
@@ -1514,7 +1501,10 @@ class RetroDesktopTextTheme {
   );
 }
 
-/// What `RetroDesktopTheme.of(context)` returns.
+/// The theme: the colours, the text styles, the shapes and the style of each component.
+///
+/// [RetroDesktopThemeData.classic] is the default, [RetroDesktopThemeData.from] makes one from an accent colour.
+/// [RetroDesktopTheme.of] gives the one in use.
 @immutable
 class RetroDesktopThemeData with Diagnosticable {
   RetroDesktopThemeData._(
@@ -1531,7 +1521,7 @@ class RetroDesktopThemeData with Diagnosticable {
          _o.textStyles,
        );
 
-  /// Derives a readable desktop palette from the app's primary colour.
+  /// A theme from the accent colour [primary].
   factory RetroDesktopThemeData.from({
     required Color primary,
     required Brightness brightness,
@@ -1548,13 +1538,10 @@ class RetroDesktopThemeData with Diagnosticable {
   // The settings beside the colours: the appearance and each choice an app made over it.
   final _Options _o;
 
-  /// A theme on [colors], an app's own: every colour Retro Desktop draws with, in light or dark mode as
-  /// [RetroDesktopColors.brightness] says. Start from the default's (`RetroDesktopThemeData.classic().colors`) and
-  /// `copyWith` what the app changes, or give each one; [RetroDesktopThemeData.from] derives them from one colour.
+  /// A theme with the given [colors], light or dark as these are.
   ///
-  /// Each other setting is the [appearance]'s when left null: [shapes], [bevel], [focus], [titleBar], [busy] and
-  /// [scrollArrows]; [strokes] the look's 1 and 2, [desktop] the flat `colors.desktop`, [motion] instant
-  /// ([RetroDesktopMotion.still]), [tapTargets] ui_core's minimums (40 under a finger), [components] every part's own.
+  /// What you leave out is taken from the [appearance], which is how the computers of a certain time drew windows and
+  /// controls. Without a [motion] nothing is animated.
   ///
   /// ```dart
   /// RetroDesktopThemeData(colors: RetroDesktopThemeData.classic().colors.copyWith(desktop: const Color(0xFF2F7F86)))
@@ -1608,8 +1595,7 @@ class RetroDesktopThemeData with Diagnosticable {
     ),
   );
 
-  /// Retro Desktop's own palette, the default: a periwinkle desktop with an indigo highlight in light mode, graphite with the
-  /// indigo lit as a lamp in dark mode.
+  /// Retro Desktop's own theme, the default: a violet desktop with grey windows, or dark grey ones in dark mode.
   factory RetroDesktopThemeData.classic([
     Brightness brightness = Brightness.light,
   ]) => _cache[('classic', brightness)] ??= _built(
@@ -1618,11 +1604,11 @@ class RetroDesktopThemeData with Diagnosticable {
     brightness,
   );
 
-  /// The theme of [palette] at [brightness]: [defaultPalette] gives the default ([RetroDesktopThemeData.classic]); an
-  /// app's own gives [RetroDesktopThemeData.from] its second swatch at [brightness] as the highlight and its third,
-  /// when it has one, as the machine's grey (a palette's swatches are the desk, the highlight and the platinum, as
-  /// [defaultPalette]'s are; the desk follows the highlight). For a palette whose every colour is the app's, build its
-  /// [RetroDesktopColors] and give the app `RetroDesktopThemeData(colors:)` instead.
+  /// The theme of a palette, such as [defaultPalette].
+  ///
+  /// The colours of a palette are the desktop, the accent colour and, if there is a third, the grey of windows. The
+  /// desktop of a palette of your own is made from its accent colour. To choose every colour, make [RetroDesktopColors]
+  /// and give them to `RetroDesktopThemeData(colors:)`.
   ///
   /// ```dart
   /// RetroDesktopThemeData.fromPalette(RetroDesktopThemeData.defaultPalette, Brightness.dark)
@@ -1642,29 +1628,26 @@ class RetroDesktopThemeData with Diagnosticable {
     );
   }
 
-  /// Where the colours come from: `classic` for [RetroDesktopThemeData.classic], `custom` for an app's own
-  /// ([RetroDesktopThemeData.new], [RetroDesktopThemeData.from]).
+  /// `classic` for [RetroDesktopThemeData.classic], `custom` for a theme of your own.
   final String id;
   final _Palette _palette;
 
-  /// Current colours: on a highlighted surface, its own.
+  /// The colours here: on something in the accent colour, those that can be read there.
   final RetroDesktopColors colors;
 
-  /// The page's colours, even on a highlighted surface.
+  /// The colours of the page, also on something in the accent colour.
   final RetroDesktopColors page;
 
-  /// The resolved text styles for this theme.
+  /// The text styles.
   final RetroDesktopTextTheme textTheme;
 
-  /// The window width this theme is set for, in logical pixels: the type and the window class follow it.
-  /// [RetroDesktopTheme] sets it from the window and tells the parts under it when the window class changes, not at
-  /// every pixel of a resize; a part that follows the window's every pixel reads `MediaQuery.widthOf`.
+  /// The width of the window, which decides the text sizes and the layout.
+  ///
+  /// [RetroDesktopTheme] sets it, but not at each pixel of a resize: for the exact width, use `MediaQuery.widthOf`.
   final double width;
 
-  /// Retro Desktop's own palette, the default, for an app's palette menu: its id (`classic`), its name, and its
-  /// swatches in light and dark mode, the desk, the highlight and the platinum (what [RetroDesktopPaletteSwatch] draws).
-  /// An app's own palettes go beside it as [RawNamedPalette]s; [RetroDesktopThemeData.fromPalette] turns any of them
-  /// into a theme, and `RetroDesktopApp(palette:)` and `RetroDesktopHost(palette:)` take the stored choice.
+  /// Retro Desktop's own palette, for a list to choose from. Put [RawNamedPalette]s of your own beside it, and show each
+  /// with a [RetroDesktopPaletteSwatch].
   ///
   /// ```dart
   /// RetroDesktopApp(palette: RetroDesktopThemeData.defaultPalette, home: const Text('Shelf'))
@@ -1687,24 +1670,24 @@ class RetroDesktopThemeData with Diagnosticable {
     return RetroDesktopThemeData._(id, palette, c, c, 0);
   }
 
-  /// The same theme, its type set for [width].
+  /// This theme for a window [width] wide.
   RetroDesktopThemeData atWidth(double width) => width == this.width
       ? this
       : RetroDesktopThemeData._(id, _palette, colors, page, width, _o);
 
-  /// The stubs' page title and body text.
+  /// The style of a page's title.
   TextStyle get h1 => textTheme.head;
 
-  /// The main content shown beneath the heading.
+  /// The style of text.
   TextStyle get body => textTheme.body;
 
-  /// True from 1024 wide up: the tiled desktop.
+  /// Whether the window is 1024 or wider, so that windows are beside each other.
   bool get desk => width >= retroDesktopDeskWidth;
 
-  /// Light or dark, as its [colors] are.
+  /// Whether it is a light or a dark theme.
   Brightness get brightness => colors.brightness;
 
-  /// The palette for what stands on the highlight: a selected row, the default button, today.
+  /// The theme for what is on the accent colour, such as a selected row.
   RetroDesktopThemeData get onHighlight {
     final c = page;
     final on = c.onHighlight;
@@ -1786,63 +1769,57 @@ class RetroDesktopThemeData with Diagnosticable {
     );
   }
 
-  /// Which desktop the parts draw: a bundle of the period's choices ([RetroDesktopAppearance.platinum], the late-90s
-  /// desktop and the default, or [RetroDesktopAppearance.chisel], the mid-90s PC, or an app's own). Each choice it
-  /// makes, the theme can override: [shapes], [bevel], [focus], [titleBar], [busy], [scrollArrows].
+  /// Which time's desktop it looks like: [RetroDesktopAppearance.platinum], the default, or
+  /// [RetroDesktopAppearance.chisel]. It sets [shapes], [bevel], [focus], [titleBar], [busy] and [scrollArrows], and
+  /// the theme can change each of them.
   RetroDesktopAppearance get appearance => _o.appearance;
 
-  /// Whether the parts draw in the hard two-step hand (the mid-90s PC's): [bevel]'s `hard`. Flat surfaces, sunken fields
-  /// and chosen segments, a pressed surface turned inside out.
+  /// Whether it has the hard bevels of the mid-1990s, as [bevel] says.
   bool get chisel => bevel.hard;
 
-  /// The outlines by role, for a part drawn in the look's hand: the app's ([RetroDesktopThemeData.new]'s `shapes`),
-  /// else the [appearance]'s. A component theme or a part's `style:` sets one part's own, any [OutlinedBorder] as
-  /// given.
+  /// The outlines of the components.
   RetroDesktopShapes get shapes => _o.shapes ?? appearance.shapes;
 
-  /// The look's line widths: the app's, else 1 and 2 as the period drew them.
+  /// The widths of lines, 1 and 2 by default.
   RetroDesktopStrokes get strokes => _o.strokes ?? RetroDesktopStrokes.standard;
 
-  /// How raised and sunken surfaces are bevelled: the app's, else the [appearance]'s.
+  /// The bevels of raised and sunken surfaces.
   RetroDesktopBevel get bevel => _o.bevel ?? appearance.bevel;
 
-  /// A window's title bar: the app's, else the [appearance]'s.
+  /// How the title bar of a window is drawn.
   RetroDesktopTitleBar get titleBar => _o.titleBar ?? appearance.titleBar;
 
-  /// The busy pointer: the app's, else the [appearance]'s.
+  /// The loading mark.
   RetroDesktopBusyMark get busy => _o.busy ?? appearance.busy;
 
-  /// Where a scroll bar's arrows stand: the app's, else the [appearance]'s.
+  /// Where the arrows of a scroll bar are.
   RetroDesktopScrollArrows get scrollArrows =>
       _o.scrollArrows ?? appearance.scrollArrows;
 
-  /// What the desk under the windows is drawn with: the app's, else one flat `colors.desktop`.
+  /// The desktop behind the windows; a single colour by default.
   RetroDesktopPattern get desktop =>
       _o.desktop ?? const RetroDesktopPattern.solid();
 
-  /// The tap targets the parts stand on, when the app set them here: a [RawTapTargetScope] of them stands under
-  /// [RetroDesktopTheme]. Null keeps an app's scope above, else ui_core's minimums (40 square under a finger).
+  /// The least size of what can be pressed; null takes ui_core's, 40 for a finger.
   RawTapTargets? get tapTargets => _o.tapTargets;
 
-  /// How much space the parts give their contents; unless the app chose one,
-  /// the platform's ([RetroDesktopDensity.adaptivePlatformDensity]). Touch
-  /// targets keep their minimum.
+  /// How much space there is in and between components; it follows the device by default. What can be pressed keeps its
+  /// least size.
   RetroDesktopDensity get density =>
       _o.density ?? RetroDesktopDensity.adaptivePlatformDensity;
 
-  /// The faces the type is set in. The sizes are the look's; the reader's
-  /// text scale applies on top.
+  /// The fonts.
   RetroDesktopTypeface get typeface => _o.typeface;
 
   // Every part's component theme, set through the flat `…Theme:` arguments of [copyWith].
   RetroDesktopComponentThemes get _components => _o.components;
 
-  /// The look's timings: instant ([RetroDesktopMotion.still]) unless the app gives its own, as the period's desktops
-  /// were. Reduce Motion is honoured wherever anything moves.
+  /// The animations. By default nothing is animated.
   RetroDesktopMotion get motion => _o.motion;
 
-  /// How each kind of part relates to what holds it ([RetroDesktopMerge]): every part keeps to it unless given. A
-  /// [RetroDesktopMergeScope] stands over it.
+  /// How a component is drawn inside another, such as a list in a window.
+  ///
+  /// A [RetroDesktopMergeScope] changes it for some of them.
   ///
   /// ```dart
   /// RetroDesktopThemeData.classic().copyWith(
@@ -1851,19 +1828,17 @@ class RetroDesktopThemeData with Diagnosticable {
   /// ```
   RetroDesktopMerges get merges => _o.merges;
 
-  /// The glyph each role is drawn in ([RawGlyph]: a close, a chevron, a check): the look's Lucide set
-  /// ([RetroDesktopGlyphs.roles]) with the roles an app gave over it. Parts draw them by role ([RetroDesktopGlyph]).
+  /// The icons that the components use, such as the arrow of a select.
   RawGlyphs get glyphs => _o.glyphs;
 
-  /// An app's own tokens, kept on the theme by type and lerped with it ([RawThemeExtension]).
+  /// Values of your own that are kept in the theme.
   RawThemeExtensions get extensions => _o.extensions;
 
-  /// The extension of type [T] in [extensions], or null.
+  /// The value of type [T] in [extensions]; null if there is none.
   T? extension<T>() => _o.extensions.get<T>();
 
-  /// The keyboard focus ring: the app's ([RetroDesktopThemeData.new]'s `focus`), else the [appearance]'s (Platinum's
-  /// accent ring outside the part, Chisel's dotted rectangle inside its surface). A ring that gives no colour takes the
-  /// highlight outside a part and the text's colour inside one; any colour, width and gap draw as given.
+  /// The focus ring. Without a colour of its own it has the accent colour outside a component and the text colour
+  /// inside one.
   RetroDesktopFocusRing get focus {
     final ring = _o.focus ?? appearance.focus;
     return ring.color != null
@@ -1871,11 +1846,10 @@ class RetroDesktopThemeData with Diagnosticable {
         : ring.copyWith(color: ring.inside ? colors.text : colors.highlight);
   }
 
-  /// The class of the available window width, ui_core's (Material's breakpoints: compact under 600, medium to 840,
-  /// expanded to 1200, large to 1600, extra large beyond).
+  /// The size class of the window, from compact below 600 to extra large above 1600.
   RawWindowSizeClass get window => RawWindowSizeClass.fromWidth(width);
 
-  /// Returns a theme with the requested values replaced.
+  /// A copy with the given values replaced.
   RetroDesktopThemeData copyWith({
     RetroDesktopColors? colors,
     RetroDesktopColors? page,
@@ -2056,8 +2030,7 @@ class RetroDesktopThemeData with Diagnosticable {
     ),
   );
 
-  /// Blends palettes, size, the settings that blend (outlines, widths, bevel depth, focus ring, motion) and every
-  /// component style; the rest switch halfway.
+  /// Between this theme and [other] at [t].
   RetroDesktopThemeData lerp(RetroDesktopThemeData? other, double t) {
     if (other == null || t == 0) return this;
     if (t == 1) return other;
@@ -2124,219 +2097,216 @@ class RetroDesktopThemeData with Diagnosticable {
     );
   }
 
-  /// Every part's component theme at once, as `ThemeData` holds Material's.
+  /// The styles of all components.
   RetroDesktopComponentThemes get components => _components;
 
-  /// The app's own text styles, merged over the look's in [textTheme].
+  /// The app's own text styles, which are over those of [textTheme].
   RetroDesktopTextStyles get textStyles => _o.textStyles;
 
-  /// Appearance of the appBar component.
+  /// The style of every [RetroDesktopAppBar].
   RetroDesktopStyle get appBarTheme => _components.appBar;
 
-  /// Appearance of the navigationBar component.
+  /// The style of every navigation bar.
   RetroDesktopStyle get navigationBarTheme => _components.navigationBar;
 
-  /// Appearance of the tabBar component.
+  /// The style of every [RetroDesktopTabBar].
   RetroDesktopStyle get tabBarTheme => _components.tabBar;
 
-  /// Appearance of the listTile component.
+  /// The style of every row, such as [RetroDesktopListTile].
   RetroDesktopStyle get listTileTheme => _components.listTile;
 
-  /// Appearance of the disclosure component.
+  /// The style of every [RetroDesktopDisclosure].
   RetroDesktopStyle get disclosureTheme => _components.disclosure;
 
-  /// Appearance of the progress component.
+  /// The style of every progress bar, [RetroDesktopMeter], [RetroDesktopStepProgress] and [RetroDesktopSkeleton].
   RetroDesktopStyle get progressTheme => _components.progress;
 
-  /// Appearance of the notice component.
+  /// The style of every [RetroDesktopAlert].
   RetroDesktopStyle get noticeTheme => _components.notice;
 
-  /// Appearance of the divider component.
+  /// The style of every [RetroDesktopDivider].
   RetroDesktopStyle get dividerTheme => _components.divider;
 
-  /// Appearance of the chart component.
+  /// The style of every chart.
   RetroDesktopStyle get chartTheme => _components.chart;
 
-  /// The toolbar appearance.
+  /// The style of every [RetroDesktopToolbar] and [RetroDesktopDeskStrip].
   RetroDesktopStyle get toolbarTheme => _components.toolbar;
 
-  /// The well appearance.
+  /// The style of every [RetroDesktopWell].
   RetroDesktopStyle get wellTheme => _components.well;
 
-  /// The window appearance.
+  /// The style of every [RetroDesktopWindow].
   RetroDesktopStyle get windowTheme => _components.window;
 
-  /// Appearance of the actButton component.
+  /// The style of every main button ([RetroDesktopButton.isDefaultAction]).
   RetroDesktopStyle get defaultButtonTheme => _components.defaultButton;
 
-  /// Appearance of the lineButton component.
+  /// The style of every grey [RetroDesktopButton].
   RetroDesktopStyle get buttonTheme => _components.button;
 
-  /// Appearance of the quietButton component.
+  /// The style of every [RetroDesktopButton.text].
   RetroDesktopStyle get textButtonTheme => _components.textButton;
 
-  /// Appearance of the iconButton component.
+  /// The style of every [RetroDesktopIconButton].
   RetroDesktopStyle get iconButtonTheme => _components.iconButton;
 
-  /// Appearance of the checkbox component.
+  /// The style of every [RetroDesktopCheckbox].
   RetroDesktopStyle get checkboxTheme => _components.checkbox;
 
-  /// Appearance of the radio component.
+  /// The style of every [RetroDesktopRadio].
   RetroDesktopStyle get radioTheme => _components.radio;
 
-  /// Appearance of the switchTheme component.
+  /// The style of every [RetroDesktopSwitch].
   RetroDesktopStyle get switchTheme => _components.switchTheme;
 
-  /// Appearance of the textField component.
+  /// The style of every text field, and of what is built on one.
   RetroDesktopStyle get textFieldTheme => _components.textField;
 
-  /// Appearance of the chip component.
+  /// The style of every [RetroDesktopChip].
   RetroDesktopStyle get chipTheme => _components.chip;
 
-  /// Appearance of the slider component.
+  /// The style of every [RetroDesktopSlider].
   RetroDesktopStyle get sliderTheme => _components.slider;
 
-  /// Appearance of the segmentedButton component.
+  /// The style of every [RetroDesktopSegmentedButton] and [RetroDesktopChoice].
   RetroDesktopStyle get segmentedButtonTheme => _components.segmentedButton;
 
-  /// Appearance of the card component.
+  /// The style of every [RetroDesktopSurface] and [RetroDesktopCard].
   RetroDesktopStyle get cardTheme => _components.card;
 
-  /// Appearance of the dialog component.
+  /// The style of every dialog.
   RetroDesktopStyle get dialogTheme => _components.dialog;
 
-  /// Appearance of the sheet component.
+  /// The style of every bottom sheet.
   RetroDesktopStyle get sheetTheme => _components.sheet;
 
-  /// Appearance of the menu component.
+  /// The style of every menu.
   RetroDesktopStyle get menuTheme => _components.menu;
 
-  /// Appearance of the snackBar component.
+  /// The style of every toast.
   RetroDesktopStyle get snackBarTheme => _components.snackBar;
 
-  /// Appearance of the tooltip component.
+  /// The style of every tooltip.
   RetroDesktopStyle get tooltipTheme => _components.tooltip;
 
-  /// Appearance of the badge component.
+  /// The style of every [RetroDesktopBadge].
   RetroDesktopStyle get badgeTheme => _components.badge;
 
-  /// Appearance of the avatar component.
+  /// The style of every [RetroDesktopAvatar] and [RetroDesktopMonogram].
   RetroDesktopStyle get avatarTheme => _components.avatar;
 
-  /// Appearance of the option component.
+  /// The style of every [RetroDesktopChoiceBox], and of the options of a [RetroDesktopSelect].
   RetroDesktopStyle get optionTheme => _components.option;
 
-  /// Appearance of the stepper component.
+  /// The style of every [RetroDesktopNumberField].
   RetroDesktopStyle get stepperTheme => _components.stepper;
 
-  /// Appearance of the datePicker component.
+  /// The style of every [RetroDesktopDatePicker].
   RetroDesktopStyle get datePickerTheme => _components.datePicker;
 
-  /// Appearance of the timePicker component.
+  /// The style of every [RetroDesktopTimePicker].
   RetroDesktopStyle get timePickerTheme => _components.timePicker;
 
-  /// A tag's and a flag's appearance.
+  /// The style of every [RetroDesktopTag] and [RetroDesktopFlag].
   RetroDesktopStyle get tagTheme => _components.tag;
 
-  /// A breadcrumb's appearance.
+  /// The style of every [RetroDesktopBreadcrumb].
   RetroDesktopStyle get breadcrumbTheme => _components.breadcrumb;
 
-  /// A table's, a data table's and a static one's appearance.
+  /// The style of every [RetroDesktopTable] and [RetroDesktopDataTable].
   RetroDesktopStyle get tableTheme => _components.table;
 
-  /// A tree view's appearance.
+  /// The style of every [RetroDesktopTreeView].
   RetroDesktopStyle get treeTheme => _components.tree;
 
-  /// A timeline's appearance.
+  /// The style of every [RetroDesktopTimeline].
   RetroDesktopStyle get timelineTheme => _components.timeline;
 
-  /// A calendar's and a date range picker's appearance.
+  /// The style of every [RetroDesktopCalendar] and [RetroDesktopDateRangePicker].
   RetroDesktopStyle get calendarTheme => _components.calendar;
 
-  /// A popover's appearance.
+  /// The style of every [RetroDesktopPopover].
   RetroDesktopStyle get popoverTheme => _components.popover;
 
-  /// A menu bar's appearance.
+  /// The style of every [RetroDesktopMenuBar].
   RetroDesktopStyle get menuBarTheme => _components.menuBar;
 
-  /// A scroll area's track appearance.
+  /// The style of the track in every [RetroDesktopScrollArea].
   RetroDesktopStyle get scrollTrackTheme => _components.scrollTrack;
 
-  /// A scroll area's thumb appearance.
+  /// The style of the thumb in every [RetroDesktopScrollArea].
   RetroDesktopStyle get scrollThumbTheme => _components.scrollThumb;
 
-  /// A scroll area's arrow buttons appearance.
+  /// The style of the arrow buttons in every [RetroDesktopScrollArea].
   RetroDesktopStyle get scrollArrowTheme => _components.scrollArrow;
 
-  /// The states' (empty, loading, success, error, status view) appearance.
+  /// The style of every empty, loading, success and error state.
   RetroDesktopStyle get statusTheme => _components.status;
 
-  /// A group box's appearance.
+  /// The style of every [RetroDesktopGroupBox].
   RetroDesktopStyle get groupBoxTheme => _components.groupBox;
 
-  /// A window shade's appearance.
+  /// The style of every [RetroDesktopWindowShade].
   RetroDesktopStyle get windowShadeTheme => _components.windowShade;
 
-  /// A rating's appearance.
+  /// The style of every [RetroDesktopRating].
   RetroDesktopStyle get ratingTheme => _components.rating;
 
-  /// A pagination's appearance.
+  /// The style of every [RetroDesktopPagination].
   RetroDesktopStyle get paginationTheme => _components.pagination;
 
-  /// A colour picker's appearance.
+  /// The style of every [RetroDesktopColorPicker].
   RetroDesktopStyle get colorPickerTheme => _components.colorPicker;
 
-  /// The desktop's background appearance.
+  /// The style of the desktop behind the windows.
   RetroDesktopStyle get desktopTheme => _components.desktop;
 
-  /// A `RetroDesktopAnimatedRows`'s appearance.
+  /// The style of every [RetroDesktopAnimatedRows].
   RetroDesktopStyle get animatedRowsTheme => _components.animatedRows;
 
-  /// A `RetroDesktopArrivingText`'s appearance.
+  /// The style of every [RetroDesktopArrivingText].
   RetroDesktopStyle get arrivingTextTheme => _components.arrivingText;
 
-  /// A `RetroDesktopCodeBlock`'s appearance.
+  /// The style of every [RetroDesktopCodeBlock].
   RetroDesktopStyle get codeBlockTheme => _components.codeBlock;
 
-  /// A `RetroDesktopCounter`'s appearance.
+  /// The style of every [RetroDesktopCounter].
   RetroDesktopStyle get counterTheme => _components.counter;
 
-  /// A `RetroDesktopFollowEnd`'s appearance.
+  /// The style of every [RetroDesktopFollowEnd].
   RetroDesktopStyle get followEndTheme => _components.followEnd;
 
-  /// A `RetroDesktopSoundBars`'s appearance.
+  /// The style of every [RetroDesktopSoundBars].
   RetroDesktopStyle get soundBarsTheme => _components.soundBars;
 
-  /// A `RetroDesktopSwap`'s appearance.
+  /// The style of every [RetroDesktopSwap].
   RetroDesktopStyle get swapTheme => _components.swap;
 
-  /// A `RetroDesktopWorkMark`'s appearance.
+  /// The style of every [RetroDesktopWorkMark].
   RetroDesktopStyle get workMarkTheme => _components.workMark;
 
-  /// A `RetroDesktopSlideToConfirm`'s and a `RetroDesktopHoldToConfirm`'s appearance.
+  /// The style of every [RetroDesktopSlideToConfirm] and [RetroDesktopHoldToConfirm].
   RetroDesktopStyle get confirmTheme => _components.confirm;
 
-  /// The appearance of a `RetroDesktopMentions`' list, over [menuTheme]'s.
+  /// The style of the list of every [RetroDesktopMentions], over [menuTheme].
   RetroDesktopStyle get mentionsTheme => _components.mentions;
 
-  /// The image viewer's appearance.
+  /// The style of every image viewer.
   RetroDesktopStyle get imageViewerTheme => _components.imageViewer;
 
-  /// The cards' appearance on a `RetroDesktopBoard`, over [cardTheme]'s.
+  /// The style of the cards on every [RetroDesktopBoard], over [cardTheme].
   RetroDesktopStyle get boardTheme => _components.board;
 }
 
-/// [theme] with [motion]: Retro Desktop's own tests time its parts in motions an app does not set (the look is
-/// instant). Not exported.
+/// [theme] with [motion], for Retro Desktop's own tests.
 @visibleForTesting
 RetroDesktopThemeData retroDesktopThemeWith(
   RetroDesktopThemeData theme, {
   required RetroDesktopMotion motion,
 }) => theme.copyWith(motion: motion);
 
-/// Where a route opened from [context] takes its themes: outside the part of the
-/// look [context] stands in. What a part makes of the theme round it, as for the words
-/// of a lit row, stays in the part. Not exported.
+/// The context whose theme a route takes that is opened from [context].
 BuildContext retroDesktopThemesFrom(BuildContext context) {
   var from = context;
   context.visitAncestorElements((element) {
@@ -2374,29 +2344,26 @@ class _RetroDesktopScope extends InheritedTheme
   }
 }
 
-/// Installs Retro Desktop under MaterialApp, CupertinoApp or WidgetsApp.
-/// Captured inherited themes preserve nested palettes across overlays and routes.
+/// Gives the widgets below it a theme.
 ///
 /// ```dart
 /// RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: page)
 /// ```
 class RetroDesktopTheme extends StatelessWidget {
-  /// Styles [child] with [data].
+  /// Gives [child] the theme [data].
   const RetroDesktopTheme({super.key, required this.data, required this.child});
 
-  /// The palette and component themes.
+  /// The theme.
   final RetroDesktopThemeData data;
 
-  /// The subtree to style.
+  /// What has the theme.
   final Widget child;
 
-  /// The nearest installed theme, or null.
+  /// The theme at [context]; null if there is none.
   static RetroDesktopThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_RetroDesktopScope>()?.data;
 
-  /// The nearest installed theme, else the look's default (classic, in light mode) at the screen's width, as `Theme.of`
-  /// falls back: a part built above the theme (a text field's selection handles in the root overlay, when the theme
-  /// sits under the app's home rather than in its builder) still draws. [maybeOf] gives null there.
+  /// The theme at [context]; the light default one if there is none.
   static RetroDesktopThemeData of(BuildContext context) {
     final installed = maybeOf(context);
     if (installed != null) return installed;
@@ -2545,13 +2512,13 @@ class _RetroDesktopScrollBehavior extends ScrollBehavior {
       delegate.shouldNotify(oldDelegate.delegate);
 }
 
-/// Transitions between themes, with instant changes by default.
+/// A [RetroDesktopTheme] that can animate the change to another theme. By default the change is immediate.
 ///
 /// ```dart
 /// AnimatedRetroDesktopTheme(data: RetroDesktopThemeData.classic(Brightness.dark), child: page)
 /// ```
 class AnimatedRetroDesktopTheme extends StatelessWidget {
-  /// Interpolates the theme for [child].
+  /// Gives [child] the theme [data], with an animation.
   const AnimatedRetroDesktopTheme({
     super.key,
     required this.data,
@@ -2561,19 +2528,19 @@ class AnimatedRetroDesktopTheme extends StatelessWidget {
     this.onEnd,
   });
 
-  /// Target theme.
+  /// The theme.
   final RetroDesktopThemeData data;
 
-  /// Styled subtree.
+  /// What has the theme.
   final Widget child;
 
-  /// Transition duration; ignored under Reduce Motion.
+  /// How long the change takes. It is immediate if the device asks for less motion.
   final Duration duration;
 
-  /// Transition curve.
+  /// The curve of the change.
   final Curve curve;
 
-  /// Called when the transition finishes.
+  /// Called when the change is complete.
   final VoidCallback? onEnd;
   @override
   Widget build(BuildContext context) =>
@@ -2606,40 +2573,39 @@ class AnimatedRetroDesktopTheme extends StatelessWidget {
   }
 }
 
-/// A value tween for a complete Retro Desktop theme.
+/// Animates between two themes.
 class RetroDesktopThemeDataTween extends Tween<RetroDesktopThemeData> {
-  /// Interpolates from [begin] to [end].
+  /// Animates from [begin] to [end].
   RetroDesktopThemeDataTween({super.begin, super.end});
   @override
   RetroDesktopThemeData lerp(double t) => (begin ?? end!).lerp(end, t);
 }
 
-/// Re-scopes everything under it to the highlight's palette: a selected row does this, so what stands in it reads.
+/// Gives [child] the colours that can be read on the accent colour, as in a selected row.
 ///
 /// ```dart
 /// RetroDesktopOnHighlight(child: const Text('Selected item'))
 /// ```
 class RetroDesktopOnHighlight extends StatelessWidget {
-  /// Creates a [RetroDesktopOnHighlight].
+  /// Gives [child] these colours.
   const RetroDesktopOnHighlight({super.key, required this.child});
 
-  /// The widget displayed inside this part.
+  /// What is on the accent colour.
   final Widget child;
   @override
   Widget build(BuildContext context) =>
       RetroDesktopLitRow(lit: true, child: child);
 }
 
-/// Internal, not exported: [child] on the highlight while [lit], and in the theme round it while not, in the same boxes,
-/// so what stands in a row keeps its state as the row is chosen.
+/// A [RetroDesktopOnHighlight] that can be turned on and off, for a row that can be selected.
 class RetroDesktopLitRow extends StatelessWidget {
-  /// Puts [child] on the highlight while [lit].
+  /// Gives [child] the colours for the accent colour while [lit].
   const RetroDesktopLitRow({super.key, required this.lit, required this.child});
 
-  /// Whether the row is chosen.
+  /// Whether the row is selected.
   final bool lit;
 
-  /// The row's words and controls.
+  /// What is in the row.
   final Widget child;
 
   @override
@@ -2667,10 +2633,8 @@ class RetroDesktopLitRow extends StatelessWidget {
   }
 }
 
-/// Internal: the theme for the words of a part that draws no ground of its own. Straight on the desk, with no window
-/// round it, its inks are the desk's, as those of the app's own words are there; in a window they are the window's.
-///
-/// Only for what the part writes and rules itself: what it is given stands in the theme round it.
+/// The theme for a component without a background: directly on the desktop its text has the colour that can be read
+/// there.
 RetroDesktopThemeData retroDesktopThemeHere(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
@@ -2680,7 +2644,7 @@ RetroDesktopThemeData retroDesktopThemeHere(BuildContext context) {
       : t._onDesk(desk);
 }
 
-/// Internal: the text's ink or the paper's, whichever stands further from the desk.
+/// The colour of text directly on the desktop.
 Color retroDesktopDeskInk(RetroDesktopColors c) {
   double ratio(Color a, Color b) {
     final x = a.computeLuminance(), y = b.computeLuminance();
@@ -2692,17 +2656,16 @@ Color retroDesktopDeskInk(RetroDesktopColors c) {
       : c.paper;
 }
 
-/// Internal, not exported: [child] back in [data], the theme from outside a lit row, so a control in a chosen row keeps
-/// its own surface (on the highlight's theme a task's checkbox lost its paper and read as a hollow outline).
+/// Gives a control in a selected row the colours it has in any other row.
 class RetroDesktopOffHighlight extends StatelessWidget {
-  /// Puts [child] back in [data].
+  /// Gives [child] the theme [data].
   const RetroDesktopOffHighlight({
     super.key,
     required this.data,
     required this.child,
   });
 
-  /// The theme from outside the highlighted row.
+  /// The theme outside the selected row.
   final RetroDesktopThemeData data;
 
   /// The control.
@@ -2727,9 +2690,9 @@ class RetroDesktopOffHighlight extends StatelessWidget {
   }
 }
 
-/// Reads the Retro Desktop theme in scope from a context: `context.retroDesktopTheme`.
+/// Gives a [BuildContext] the theme, as `context.retroDesktopTheme`.
 extension RetroDesktopThemeContext on BuildContext {
-  /// Reads the current Retro Desktop theme.
+  /// The theme at this context.
   RetroDesktopThemeData get retroDesktopTheme => RetroDesktopTheme.of(this);
 }
 
@@ -2812,12 +2775,9 @@ RetroDesktopColors _retroDesktopColorsFrom({
   );
 }
 
-/// The look's page change on every platform, for your app's `ThemeData.pageTransitionsTheme`, Flutter's `MaterialApp`
-/// or material_ui's: a `MaterialPageRoute` then changes as a [RetroDesktopPageRoute] does, in place and at once, where
-/// the platform's slid in from the side or zoomed (on macOS, the Cupertino slide). The look's own pages and raised
-/// windows change this way already. On iOS the swipe back from
-/// the screen's edge still pops a page (ui_core's [SwipeBackPageTransitionsBuilder] round the look's change):
-/// the page follows the finger while it swipes, and stands in place otherwise.
+/// Retro Desktop's page transitions for each platform, for the `PageTransitionsTheme` of a `MaterialApp`.
+///
+/// A new page is there at once. On iOS one can also swipe back.
 ///
 /// ```dart
 /// PageTransitionsTheme(builders: retroDesktopPageTransitions)

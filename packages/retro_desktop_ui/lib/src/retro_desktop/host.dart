@@ -15,13 +15,13 @@ import 'desk.dart' show RetroDesktopDesk;
 import 'behavior.dart';
 import 'places.dart';
 
-/// What every page under the shell reads: the app's name and its places.
+/// Gives the pages of an app its name, its navigation and its main action. A [RetroDesktopAppShell] adds it by itself.
 ///
 /// ```dart
 /// RetroDesktopChromeScope(brand: 'Workspace', nav: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], active: 0, child: const Text('Files'))
 /// ```
 class RetroDesktopChromeScope extends InheritedWidget {
-  /// Creates a [RetroDesktopChromeScope].
+  /// Around [child].
   const RetroDesktopChromeScope({
     super.key,
     required this.brand,
@@ -34,28 +34,28 @@ class RetroDesktopChromeScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The brand content shown in the desktop chrome.
+  /// The app's name.
   final String brand;
 
-  /// The navigation content for this shell.
+  /// The pages of the app's navigation.
   final List<RetroDesktopNavItem> nav;
 
-  /// The index of the active place in [nav].
+  /// The open page in [nav].
   final int active;
 
-  /// The app's one act, at the menu bar's end on a desk and in the middle of a phone's strip.
+  /// The main action of the app.
   final RetroDesktopAppAction? action;
 
-  /// The shell's facts, at the end of each page's menu bar on a phone.
+  /// Small facts at the end of the menu bar on a phone.
   final List<RetroDesktopUtility> utility;
 
-  /// The shell's account letters, at the end of each page's menu bar on a phone.
+  /// The initials of the user, at the end of the menu bar on a phone.
   final String? initials;
 
-  /// Whether a `RetroDesktopAppShell` draws the menu bar on a desk, so each page draws only its own bar under it.
+  /// Whether a [RetroDesktopAppShell] shows the menu bar on a wide window; the pages then don't.
   final bool shellDrawn;
 
-  /// Returns the nearest matching scope, or null when none is installed.
+  /// The nearest one, or null.
   static RetroDesktopChromeScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RetroDesktopChromeScope>();
   @override
@@ -90,12 +90,12 @@ class RetroDesktopChromeScope extends InheritedWidget {
   }
 }
 
-/// The router's page for a route pushed off a root, on the desk.
+/// A page for a `Navigator` with a list of pages, or for a router.
 class RetroDesktopPage<T> extends Page<T> {
-  /// A page with neutral Flutter navigation data.
+  /// A page that shows [child].
   const RetroDesktopPage({super.key, super.name, required this.child});
 
-  /// The page content.
+  /// What it shows.
   final Widget child;
   @override
   Route<T> createRoute(BuildContext context) => _RetroDesktopPageRoute<T>(
@@ -156,10 +156,12 @@ class _RetroDesktopPageRoute<T> extends PageRouteBuilder<T> {
   }
 }
 
-/// The router's page for a sheet, raised on the root navigator over the shell: from a phone's foot, as a window in the
-/// middle of a desktop. [drawer] stands it as tall as its content. The screen inside derives its close.
+/// A sheet for a `Navigator` with a list of pages, or for a router: at the bottom of a phone, and a window in the
+/// middle from 1024 wide.
+///
+/// Its close button comes by itself.
 class RetroDesktopSheetPage<T> extends Page<T> {
-  /// Creates a [RetroDesktopSheetPage].
+  /// A sheet that shows [child].
   const RetroDesktopSheetPage({
     required this.child,
     this.drawer = false,
@@ -168,13 +170,13 @@ class RetroDesktopSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The widget displayed inside this part.
+  /// What it shows.
   final Widget child;
 
-  /// Whether the sheet stands only as tall as its content, rather than most of the screen.
+  /// Whether it is only as high as its content, and not most of the screen.
   final bool drawer;
 
-  /// Whether this surface occupies the full screen.
+  /// Whether it takes the whole screen.
   final bool fullScreen;
   @override
   Route<T> createRoute(BuildContext context) {

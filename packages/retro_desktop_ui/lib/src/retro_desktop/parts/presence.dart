@@ -7,19 +7,16 @@ import 'package:flutter/widgets.dart';
 
 import '../behavior.dart' show RetroDesktopMotion;
 
-/// [child], a panel ui_core raises on [animation], whole from its first frame while it opens or stands, and gone (no
-/// paint, no hit, no semantics; its size kept) from the first frame its spring falls. A motion with a
-/// [RetroDesktopMotion.raise] fades it in on the spring; one with a [RetroDesktopMotion.leave] fades it out; Reduce
-/// Motion makes both instant.
+/// Shows a panel while it opens and hides it as soon as it starts to close.
 class RetroDesktopPresence extends StatefulWidget {
-  /// Shows [child] on [animation].
+  /// Shows [child] for [animation].
   const RetroDesktopPresence({
     super.key,
     required this.animation,
     required this.child,
   });
 
-  /// ui_core's presence: 0 to 1 as the panel opens, 1 to 0 as it closes.
+  /// From 0 to 1 while it opens, and back to 0 while it closes.
   final Animation<double> animation;
 
   /// The panel.

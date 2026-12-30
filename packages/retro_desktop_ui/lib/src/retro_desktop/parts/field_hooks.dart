@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The widest a field stands, its label and its note with it: about seventy characters of the reading typeface, a line
-/// that reads. Across a wide window a form's fields keep to it at the window's start; a narrower space takes them whole.
+/// The greatest width of a field with its label and its help text.
 const double retroDesktopFieldMeasure = 520;
 
-/// [field] at most [widest] wide ([retroDesktopFieldMeasure] unless said), at the start of a wider space: a parent that
-/// centres its children centres it.
+/// Makes [field] at most [widest] wide, at the start of its space.
 Widget retroDesktopMeasured(
   Widget field, {
   double widest = retroDesktopFieldMeasure,
@@ -20,11 +18,9 @@ Widget retroDesktopMeasured(
   ),
 );
 
-/// How a form that says a field's text itself wires the text field under
-/// it: the look's own fields (a search field's input, a code field's) and kit
-/// adapters, never a page. A text field reads the nearest one.
+/// Lets a component that has a text field in it name that field itself.
 class RetroDesktopFieldHooks extends InheritedWidget {
-  /// Hooks for the text field in [child].
+  /// For the text field in [child].
   const RetroDesktopFieldHooks({
     super.key,
     this.decorate,
@@ -33,17 +29,16 @@ class RetroDesktopFieldHooks extends InheritedWidget {
     required super.child,
   });
 
-  /// Wraps the editable in the form's own name and hint. The field then says
-  /// none of its text itself.
+  /// Gives the field its name and its help text for a screen reader.
   final Widget Function(Widget editable)? decorate;
 
-  /// Wraps the drawn error line, which is then no live region of its own.
+  /// Builds the error text.
   final Widget Function(Widget failure)? failureLine;
 
-  /// Draws the label while leaving its accessible name to [decorate].
+  /// Whether the label is shown but [decorate] names the field for a screen reader.
   final bool nameOnly;
 
-  /// The hooks round [context], or null.
+  /// The nearest one, or null.
   static RetroDesktopFieldHooks? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RetroDesktopFieldHooks>();
 

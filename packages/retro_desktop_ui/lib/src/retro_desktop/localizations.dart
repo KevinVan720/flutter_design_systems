@@ -5,22 +5,20 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The text only Retro Desktop's parts say when the caller gives none (a pager's name, a time picker's wheels, a
-/// stepper's buttons), and the locale its dates and numbers are formatted in. English ships
-/// ([RetroDesktopLocalizationsEn]); another language is a subclass and a delegate that loads it. [delegate] takes every
-/// locale: in another language than English it loads the English text with the app's locale's dates and numbers, and
-/// with no delegate installed the parts speak English. Either way, a text menu says the app's own editing labels, and a
-/// time picker's text ([hour], [minute], [period], [am], [pm]) are the app's `RawWidgetsLocalizations`' (ui_core's in the
-/// app's language, where it installs none). The text every look shares come from `RawWidgetsLocalizations` instead.
+/// The texts of Retro Desktop's components that ui_core doesn't have, such as "Drop files here".
+///
+/// They are English. For another language, extend this class and load it with a `LocalizationsDelegate` of your own.
+/// Common texts, such as Cancel and Close, are those of `RawWidgetsLocalizations` and come in 30 languages. Numbers and
+/// dates are in the language of the app.
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [RetroDesktopLocalizations.delegate], home: home)
 /// ```
 abstract class RetroDesktopLocalizations {
-  /// Const constructor, for subclasses.
+  /// For a class that extends it.
   const RetroDesktopLocalizations();
 
-  /// The text in force at [context]: the installed delegate's, else English.
+  /// The texts at [context].
   static RetroDesktopLocalizations of(BuildContext context) {
     final installed = Localizations.of<RetroDesktopLocalizations>(
       context,
@@ -42,25 +40,23 @@ abstract class RetroDesktopLocalizations {
     );
   }
 
-  /// Loads Retro Desktop's text for any locale: English, with the locale's dates and numbers.
+  /// Loads the English texts for every language, with the numbers and dates of that language.
   static const LocalizationsDelegate<RetroDesktopLocalizations> delegate =
       _RetroDesktopLocalizationsDelegate();
 
-  /// The locale the built-in number and date formats follow, written as [Locale.toString] writes it ('en_US', 'de').
+  /// The language and the country of the numbers and dates, such as "en_US" or "de".
   String get localeName => 'en_US';
 
   // ui_core's formats in [localeName]'s language: its digits, separators, month names and date orders.
   RawWidgetsLocalizations get _formats =>
       RawWidgetsLocalizations.forLocale(_localeFromName(localeName));
 
-  /// A count or reading with the locale's digits, grouping and decimal separator, to three decimals at most:
-  /// "1,234.5" in English, "1.234,5" in German.
+  /// A number with up to three decimals, such as "1,234.5".
   String formatNumber(num value) => _formats.formatDecimal(
     value is int ? value : (value * 1000).round() / 1000,
   );
 
-  /// Calendar and clock digits, ungrouped and zero-padded to [digits], in the locale's digits: "07" ("٠٧" in
-  /// Arabic).
+  /// A whole number without separators, with zeros before it up to [digits], such as "07".
   String formatInteger(int value, {int digits = 1}) {
     assert(digits > 0);
     final shown = StringBuffer(value < 0 ? '-' : '');
@@ -70,164 +66,161 @@ abstract class RetroDesktopLocalizations {
     return shown.toString();
   }
 
-  /// A month heading in the locale's date order: "November 2026".
+  /// A month and its year, such as "November 2026".
   String formatMonthYear(DateTime value) => _formats.formatMonthYear(value);
 
-  /// A complete date for a calendar cell's accessible name, as ui_core's `RawWidgetsLocalizations.formatFullDate`
-  /// writes it: "Thursday, November 26, 2026".
+  /// A full date, such as "Thursday, November 26, 2026".
   String formatDate(DateTime value) => _formats.formatFullDate(value);
 
-  /// A ratio as a percent in the locale's form: "42%" ("42 %" in French).
+  /// A fraction as a percentage: 0.42 is "42%".
   String formatPercent(double value) => _formats.formatPercent(value);
 
-  /// Describes a priority level without relying on its bar drawing.
+  /// The name of a priority for a screen reader.
   String priorityLabel(int level) => 'Priority ${formatInteger(level)}';
 
-  /// Describes a completed count and the total number of items.
+  /// How many of a number of things are done.
   String completedCount(int done, int total) =>
       '${formatInteger(done)} of ${formatInteger(total)}';
 
-  /// A chart with nothing to plot.
+  /// What a chart without values shows.
   String get noData => 'Nothing to show yet';
 
-  /// The trail of places above the current page, as a screen reader names it.
+  /// The name of a breadcrumb for a screen reader.
   String get breadcrumbs => 'Breadcrumbs';
 
-  /// A pager's name, and its buttons.
+  /// The name of a pagination for a screen reader.
   String get pages => 'Pages';
 
-  /// One page of [total], for a page button's accessible name.
+  /// The name of a page's button for a screen reader.
   String pageOf(int page, int total) =>
       'Page ${formatInteger(page)} of ${formatInteger(total)}';
 
-  /// Goes to the slide before.
+  /// The text "Previous slide"; no component shows it.
   String get previousSlide => 'Previous slide';
 
-  /// Goes to the slide after.
+  /// The text "Next slide"; no component shows it.
   String get nextSlide => 'Next slide';
 
-  /// Starts a carousel playing.
+  /// The text "Play"; no component shows it.
   String get play => 'Play';
 
-  /// Stops a playing carousel.
+  /// The text "Pause"; no component shows it.
   String get pause => 'Pause';
 
-  /// One slide of [total].
+  /// A slide and how many there are; no component shows it.
   String slideOf(int slide, int total) =>
       'Slide ${formatInteger(slide)} of ${formatInteger(total)}';
 
-  /// A rating read aloud: [value] of [most].
+  /// A rating for a screen reader.
   String ratingOf(num value, int most) =>
       '${formatNumber(value)} of ${formatInteger(most)}';
 
-  /// What a file drop invites.
+  /// The text of a file upload.
   String get dropFiles => 'Drop files here';
 
-  /// The button that opens the system's file chooser.
+  /// The button of a file upload.
   String get chooseFiles => 'Choose files';
 
-  /// Removes a chosen file from a file drop.
+  /// The button that removes a file.
   String get removeFile => 'Remove';
 
-  /// A data table's check that chooses one row.
+  /// The checkbox of a table's row.
   String get selectRow => 'Select row';
 
-  /// A data table's check that chooses every row on the page.
+  /// The checkbox for all rows of a table's page.
   String get selectAllRows => 'Select all rows on this page';
 
-  /// A reorderable row's grip.
+  /// The handle of a row that can be moved.
   String get reorder => 'Reorder';
 
-  /// The error state's way to try again.
+  /// The button that loads a page again after an error.
   String get tryAgain;
 
-  /// A message's send button.
+  /// The button that sends a message.
   String get send;
 
-  /// A stepper's two buttons.
+  /// The text "Less"; no component shows it.
   String get less;
 
-  /// A stepper's more button.
+  /// The button for a greater number.
   String get more;
 
-  /// A select's prompt and a picker's confirming button.
+  /// What a select shows while nothing is chosen, and the button that confirms a date or a time.
   String get choose;
 
-  /// A date picker's title and its month steps; in another language, `RawWidgetsLocalizations`' `datePickerHelpText`.
+  /// The title of a dialog for a date.
   String get chooseDate;
 
-  /// A time picker's title and its three wheels; in another language, `RawWidgetsLocalizations`'
-  /// `timePickerDialHelpText`.
+  /// The title of a dialog for a time.
   String get chooseTime;
 
-  /// A time picker's hours. With no Retro Desktop text for the app's language, `RawWidgetsLocalizations`'
-  /// `timePickerHourLabel`.
+  /// The hours of a time picker.
   String get hour;
 
-  /// A time picker's minutes; else `RawWidgetsLocalizations`' `timePickerMinuteLabel`.
+  /// The minutes of a time picker.
   String get minute;
 
-  /// A time picker's AM and PM; else `RawWidgetsLocalizations`' `timeFieldDayPeriodLabel`.
+  /// The choice between AM and PM in a time picker.
   String get period;
 
-  /// The time picker's two halves of the day.
+  /// The time before noon.
   String get am;
 
-  /// The afternoon half: 'PM'.
+  /// The time after noon.
   String get pm;
 
-  /// The side navigation's and the tabs' names.
+  /// The name of the app's navigation for a screen reader.
   String get mainNavigation;
 
-  /// The tabs' name.
+  /// The name of a row of tabs for a screen reader.
   String get tabs;
 
-  /// The arrows of a row of tabs too wide for its space: show the tabs before, and after, those in view.
+  /// The button that scrolls a row of tabs back.
   String get earlierTabs;
 
-  /// See [earlierTabs].
+  /// The button that scrolls a row of tabs on.
   String get laterTabs;
 
-  /// A chart's average line.
+  /// The text "Average"; no component shows it.
   String get average;
 
-  /// The text menu's text: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
+  /// "Cut" in the menu of selected text.
   String get cut;
 
-  /// The text menu's Copy.
+  /// "Copy" in the menu of selected text.
   String get copy;
 
-  /// The text menu's Paste.
+  /// "Paste" in the menu of selected text.
   String get paste;
 
-  /// The text menu's Select all.
+  /// "Select all" in the menu of selected text.
   String get selectAll;
 
-  /// The text menu's Look up.
+  /// "Look up" in the menu of selected text.
   String get lookUp;
 
-  /// The text menu's Search the web.
+  /// "Search the web" in the menu of selected text.
   String get searchWeb;
 
-  /// The text menu's Share.
+  /// "Share" in the menu of selected text.
   String get share;
 
-  /// The text menu's Scan text.
+  /// "Scan text" in the menu of a text field.
   String get scanText;
 
-  /// The twelve months, January first, and the week's days as two letters, Monday first.
+  /// The names of the months, January first.
   List<String> get months;
 
-  /// The week's abbreviated names, Monday first.
+  /// The names of the days, Monday first.
   List<String> get weekdays => weekdaysShort;
 
-  /// The week's days as two letters, Monday first.
+  /// The names of the days in two letters, Monday first.
   List<String> get weekdaysShort;
 }
 
-/// Retro Desktop's English text.
+/// The English texts.
 class RetroDesktopLocalizationsEn extends RetroDesktopLocalizations {
-  /// English, as the delegate loads it.
+  /// The English texts, with the numbers and dates of [localeName].
   const RetroDesktopLocalizationsEn({this.localeName = 'en_US'});
   @override
   final String localeName;

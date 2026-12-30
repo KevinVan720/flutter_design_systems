@@ -15,8 +15,8 @@ A toolbar gathers the tools that work on one thing in a single strip.
 `RetroDesktopToolbar(…)`
 
 - `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `double gap = 8`: Space between adjacent items in logical pixels.
-- `EdgeInsetsGeometry padding`: Insets around the content.
+- `double gap = 8`: The space between them.
+- `EdgeInsetsGeometry padding`: The space around them.
 - `String? semanticLabel`: Names the toolbar for assistive technology.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopIconButton`](icon-button.md).

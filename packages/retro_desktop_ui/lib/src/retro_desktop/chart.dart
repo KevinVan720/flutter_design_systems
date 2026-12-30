@@ -19,18 +19,16 @@ import 'tokens.dart';
 import 'raised.dart' show RetroDesktopTooltipSurface;
 import 'chart_table.dart' show retroDesktopChartTableCell;
 
-/// A named series. Missing values leave a gap in a line and no bar.
+/// A series in a chart. A null value is a gap.
 @immutable
 class RetroDesktopChartSeries {
-  /// Creates a [RetroDesktopChartSeries].
-  ///
-  /// [values] is kept as given, not copied: it must not be changed afterwards.
+  /// The series [label]. Don't change the list [values] afterwards.
   const RetroDesktopChartSeries(this.label, this.values);
 
-  /// The visible or accessible name of this part.
+  /// Its name.
   final String label;
 
-  /// The values plotted in their supplied order. Not to be changed once given.
+  /// Its values, in their order. Don't change the list.
   final List<double?> values;
   @override
   bool operator ==(Object other) =>
@@ -41,34 +39,31 @@ class RetroDesktopChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values));
 }
 
-/// Straight pixel lines, hatched bars and areas, or a ringed donut; data marks
-/// keep square ends, as plotted data does.
+/// The kind of a [RetroDesktopChart].
 enum RetroDesktopChartType {
-  /// Draws connected line series with gaps for missing values.
+  /// A line for each series.
   line,
 
-  /// Draws grouped bars with distinct hatch patterns.
+  /// A group of bars for each label.
   bar,
 
-  /// Draws each series as a line over a hatched fill down to the baseline.
+  /// A line for each series, with the area below it filled.
   area,
 
-  /// Draws the first series' values as a ring, one segment per label.
+  /// A ring with a segment for each value of the first series.
   donut,
 }
 
-/// A data chart in a desktop plot well: its axes' readings, a legend, and one readable summary. Pointing at the plot
-/// (or tapping it, or the arrow keys once it has focus) shows the reading at that place in a tooltip. With no values it
-/// says so in the well; [loading] holds the well while data comes.
+/// A chart of any [kind]. [RetroDesktopLineChart], [RetroDesktopBarChart], [RetroDesktopAreaChart] and
+/// [RetroDesktopPieChart] are each for one of them.
+///
+/// A mouse, a finger or the arrow keys pick a value.
 ///
 /// ```dart
 /// const RetroDesktopChart(semanticLabel: 'Weekly activity', series: [RetroDesktopChartSeries('Visits', [12, 18, 9])], labels: ['Mon', 'Tue', 'Wed'])
 /// ```
 class RetroDesktopChart extends StatefulWidget {
-  /// Creates a [RetroDesktopChart].
-  ///
-  /// [series] and [labels] are kept as given, not copied: they must not be
-  /// changed afterwards (build a new list to change the data).
+  /// A chart of [series]. Don't change the lists afterwards; give new ones.
   const RetroDesktopChart({
     super.key,
     required this.semanticLabel,
@@ -93,40 +88,37 @@ class RetroDesktopChart extends StatefulWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The named data series shown on the plot.
+  /// The series.
   final List<RetroDesktopChartSeries> series;
 
-  /// Labels corresponding to the supplied data positions (a donut's segments).
+  /// The labels of the horizontal axis, or of the segments of a ring.
   final List<String> labels;
 
-  /// The visual category used to draw this item.
+  /// The kind of chart.
   final RetroDesktopChartType kind;
 
-  /// The height in logical pixels.
+  /// Its height.
   final double height;
 
-  /// Formats a value for display and accessibility.
+  /// Writes a value with its unit; null writes only the number.
   final String Function(double)? format;
 
-  /// An optional accessible summary in place of the generated one.
+  /// What a screen reader says about the chart; null makes a text from the values.
   final String? summary;
 
-  /// The lower edge of the optional reference band.
+  /// The bottom of a band that is shaded, such as for normal values. Give it together with [bandHigh].
   final double? bandLow;
 
-  /// The upper edge of the optional reference band.
+  /// The top of the shaded band.
   final double? bandHigh;
 
-  /// Holds the well, quietly hatched, while the data is on its way.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether everyone gets a button that shows the values as a table; a screen reader always has it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column in that table, such as "Month"; null leaves it empty.
   final String? labelHeader;
 
   @override
@@ -824,14 +816,13 @@ class _ChartState extends State<RetroDesktopChart> {
   }
 }
 
-/// A small line of recent values with no axes, for a row or a figure: the
-/// last value marked in the highlight, as the reading now.
+/// A small line chart without axes, for a row or beside a number.
 ///
 /// ```dart
 /// RetroDesktopSparkline(semanticLabel: 'Visits this week', values: const [3, 5, 4, 8, 6, 9, 7])
 /// ```
 class RetroDesktopSparkline extends StatelessWidget {
-  /// Creates a [RetroDesktopSparkline].
+  /// A line of [values].
   const RetroDesktopSparkline({
     super.key,
     this.style,
@@ -842,25 +833,25 @@ class RetroDesktopSparkline extends StatelessWidget {
     this.format,
   });
 
-  /// The line's accessible name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values, oldest first; null leaves a gap.
+  /// The values, the oldest first. A null value is a gap.
   final List<double?> values;
 
-  /// The width in logical pixels.
+  /// Its width.
   final double width;
 
-  /// The height in logical pixels.
+  /// Its height.
   final double height;
 
-  /// Formats a value for the accessible reading.
+  /// Writes a value for a screen reader; null writes only the number.
   final String Function(double)? format;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1032,7 +1023,7 @@ class _DonutPainter extends CustomPainter {
   // are on (before the first arrow, the first) stands out and is ringed.
   final RetroDesktopFocusRing? focus;
 
-  /// The ring as ui_core lays it out: each segment's angles, the picked one.
+  /// The segments of the ring and which one is picked.
   final RawPieChartDetails pie;
   final List<Color> inks;
   final RetroDesktopColors colors;
@@ -1361,9 +1352,7 @@ class _ChartPainter extends CustomPainter {
       rtl != old.rtl;
 }
 
-/// Round gridline values holding [low] to [high], on ui_core's scale ([RawLinearScale.nice]): a step of 1, 2 or 5
-/// times a power of ten, about four steps to a chart, from the last round value at or under [low] to the first at or
-/// over [high]. A range too wide to subtract keeps its two ends.
+/// Round values for the lines of a chart from [low] to [high].
 List<double> _roundTicks(
   RawWidgetsLocalizations words,
   double low,
@@ -1415,8 +1404,7 @@ extension on Rect {
   );
 }
 
-/// A raised block's 1 px bevel: lit along its top and start edges, shaded
-/// along its bottom and end (the light mirrored right to left).
+/// Paints the bevel of a bar.
 void _bevel(Canvas canvas, Rect r, RetroDesktopColors c, {required bool rtl}) {
   if (r.width < 3 || r.height < 3) return;
   final lit = Paint()..color = c.bevelLight;

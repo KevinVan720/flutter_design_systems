@@ -1,5 +1,5 @@
-/// A dashboard figure, [RetroDesktopStat], and a chat message, [RetroDesktopMessageBubble],
-/// on ui_core's [RawStat] and [RawChatMessage].
+/// [RetroDesktopStat], a number with its change, and
+/// [RetroDesktopMessageBubble], a message in a chat.
 library;
 
 import 'dart:math' as math;
@@ -19,23 +19,10 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatRunPosition, RawChatStatus, RawStatGroup, RawStatValuePart;
 
-/// A dashboard figure on a bevelled plate: the label in the caption grey, the
-/// figure in the pixel face at a stat's size, the change after its mark and
-/// what it is measured against, an optional sparkline and a note. The look
-/// has no red: a change reads by its mark and its words, in the text colour.
+/// A number on a panel, such as a revenue, with how it changed.
 ///
-/// [delta] is the change's magnitude and [deltaUp] its direction; a sign
-/// already on [delta] is dropped. [deltaGood] owns the colour and defaults
-/// to [deltaUp] (higher is better): set it when the two part ways, as for
-/// latency or an error rate. The change is never colour alone: it carries
-/// its sign and a triangle that points the way it moved.
-///
-/// A screen reader hears one node: the label, then the figure, its change in
-/// words, the comparison, the sparkline's phrase and the footnote ("Revenue,
-/// \$12,400, up 12%, vs last month, Updated 5 min ago").
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several beside each other into a [RawStatGroup]: their numbers then have
+/// the same size.
 ///
 /// ```dart
 /// RetroDesktopStat(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')
@@ -43,7 +30,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Display}
 class RetroDesktopStat extends StatelessWidget {
-  /// A figure and what it counts.
+  /// The number [value], called [label].
   const RetroDesktopStat({
     super.key,
     required this.label,
@@ -58,40 +45,38 @@ class RetroDesktopStat extends StatelessWidget {
     this.historySummary,
   });
 
-  /// What the figure counts.
+  /// What the number is.
   final String label;
 
-  /// The figure, already formatted (`\$12,400`, `7h 45m`).
+  /// The number as text, such as "7h 45m".
   final String value;
 
-  /// The figure in parts, so a unit prints smaller and quieter on the
-  /// figure's baseline (`7h 45m` as `7`, `h`, ` 45`, `m`); null prints
-  /// [value] as one run. A screen reader hears [value].
+  /// The number in pieces, to make a unit smaller; null writes [value]. A
+  /// screen reader still reads [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// The change's magnitude, already formatted (`12%`); a leading sign is
-  /// dropped: [deltaUp] says which way.
+  /// How much it changed, such as "12%". Don't write a plus or a minus:
+  /// [deltaUp] adds it.
   final String? delta;
 
-  /// Which way the figure moved.
+  /// Whether it went up.
   final bool deltaUp;
 
-  /// Whether that move is good news; null takes [deltaUp].
+  /// Whether the change is a good one; null takes [deltaUp]. Retro Desktop
+  /// shows good and bad changes in the same colour.
   final bool? deltaGood;
 
-  /// What the change is measured against (`vs last month`), or with no
-  /// change a fact about the figure.
+  /// What the change is compared with, such as "vs last month".
   final String? detail;
 
-  /// A line under everything, read last (`Updated 5 min ago`).
+  /// A small text at the bottom, such as "Updated 5 min ago".
   final String? footnote;
 
-  /// The figure over time, oldest first, the last now: a sparkline that a
-  /// screen reader skips.
+  /// Earlier values, the oldest first, for a small line chart. A screen reader
+  /// doesn't read it.
   final List<double>? history;
 
-  /// [history] in one phrase (`rising for 6 weeks`), heard in place of the
-  /// sparkline.
+  /// What [history] shows, such as "rising for 6 weeks", for a screen reader.
   final String? historySummary;
 
   @override
@@ -228,8 +213,7 @@ class RetroDesktopStat extends StatelessWidget {
   }
 }
 
-/// The change's triangle: up or down, whichever way the figure moved, in the
-/// news's colour. Not mirrored right to left: up is up in every script.
+/// The triangle that shows whether the number went up or down.
 class _TrendMark extends StatelessWidget {
   const _TrendMark({required this.up, required this.color});
 
@@ -278,21 +262,10 @@ class _TrendPainter extends CustomPainter {
   bool shouldRepaint(_TrendPainter old) => old.up != up || old.color != color;
 }
 
-/// One message of a conversation as a balloon of the desk: another's on the
-/// paper inside a 1 px outline, yours in the highlight with its own ink. At
-/// most four fifths of the thread's width; the time and status under the run.
+/// A message in a chat.
 ///
-/// A run of messages from one sender reads as one block: the corners on the
-/// sender's side tighten where the run goes on. The sender's name stands over
-/// the first incoming message of a run; the time and, for yours, what became
-/// of it (sending, sent, delivered, read, not sent) stand under the last. A
-/// message that failed says so in the danger colour, with a Try again control
-/// when [onRetry] is given.
-///
-/// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
-/// "You, See you at six, 9:41 AM, Read"). Work out [position] for a list with
-/// [RawChatMessage.runPositionsOf], and where a time heading goes with
-/// [RawChatMessage.breaksOf].
+/// Give messages from the same person that follow each other their [position]:
+/// the name is then above the first, and the time below the last.
 ///
 /// ```dart
 /// RetroDesktopMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt)
@@ -300,7 +273,7 @@ class _TrendPainter extends CustomPainter {
 ///
 /// {@category Display}
 class RetroDesktopMessageBubble extends StatelessWidget {
-  /// A message bubble that shows [text].
+  /// A message that says [text].
   const RetroDesktopMessageBubble({
     super.key,
     required this.text,
@@ -316,27 +289,26 @@ class RetroDesktopMessageBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Whether you sent it: at the end, in the highlight.
+  /// Whether the user sent it.
   final bool outgoing;
 
-  /// Where it sits in a run of messages from one sender.
+  /// Whether it is the first, a middle or the last of several from the same
+  /// person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of its run.
+  /// Who sent it, above the message; not for one that the user sent.
   final String? sender;
 
-  /// When it was sent, under the last of its run, on the reader's clock.
+  /// When it was sent.
   final DateTime? time;
 
-  /// What became of an outgoing message, under the last of its run; an
-  /// incoming message ignores it.
+  /// Whether it was sent, delivered or read; only for one that the user sent.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again control under it, and the same
-  /// action for a screen reader.
+  /// Called when "Try again" is pressed on a message that failed.
   final VoidCallback? onRetry;
 
-  /// Whether the time prints on a 24-hour clock; null follows the platform.
+  /// Whether the time is written with 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
   @override

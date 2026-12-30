@@ -2,9 +2,9 @@
 
 ## `showRetroDesktopDialog`
 
-Opens a dialog and waits for its answer.
+Opens a dialog and returns what it was closed with.
 
-`showRetroDesktopDialog<T>(context, …)` gives `Future<T?>`: Opens a dialog, returning the value supplied to Navigator.pop.
+`showRetroDesktopDialog<T>(context, …)` gives `Future<T?>`: Opens a dialog and returns what it was closed with.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`
@@ -15,37 +15,37 @@ Opens a dialog and waits for its answer.
 
 ## `RetroDesktopDialogAction`
 
-One button of a dialog and the answer it gives.
+A button of a dialog, with what it returns.
 
 `RetroDesktopDialogAction<T>(label, …)`
 
-- `Widget label`: The visible or accessible name of this part.
-- `T? value`: The current value to display or edit.
+- `Widget label`: Its label.
+- `T? value`: What the dialog returns.
 - `VoidCallback? onPressed`
 - `bool enabled = true`: Whether it can be used.
-- `bool isDefaultAction = false`: Whether this action receives the primary emphasis.
-- `bool isDestructiveAction = false`: Whether the action destroys something (Discard, Don't Save): it carries the stop sign before its text, as a destructive `RetroDesktopButton` does, and stands apart at the row's start, as the period's alerts set Don't Save, so it never reads as Cancel beside it.
+- `bool isDefaultAction = false`: Whether it is the main button.
+- `bool isDestructiveAction = false`: Whether it deletes something: a stop sign is before its label.
 
 ## `RetroDesktopAlert`
 
-A warning with an icon, a line and its buttons, in a page or a dialog.
+A message in a page with an icon and buttons.
 
 `RetroDesktopAlert(…)`
 
-- `required Widget title`: The heading displayed above the content.
-- `Widget? body`: The main content shown beneath the heading.
-- `Widget icon = const RetroDesktopGlyph(RawGlyph.warning)`: The glyph shown with the content.
-- `Widget? meta`: Secondary information displayed with the main content.
-- `List<Widget> actions = const []`: The actions displayed after the content.
-- `bool liveRegion = true`: Whether changes are announced as a live region.
-- `Widget? mark`: An identifying glyph or caller-supplied widget.
-- `bool floating = true`: Whether it stands as a window of its own, casting a window's hard shadow.
+- `required Widget title`: The title.
+- `Widget? body`: The text below the title.
+- `Widget icon = const RetroDesktopGlyph(RawGlyph.warning)`: The icon.
+- `Widget? meta`: A small text beside the buttons, such as a time.
+- `List<Widget> actions = const []`: The buttons.
+- `bool liveRegion = true`: Whether a screen reader reads it when it appears.
+- `Widget? mark`: A picture in place of `icon`.
+- `bool floating = true`: Whether it has a shadow, as a window has.
 
 ## `showRetroDesktopBottomSheet`
 
 Opens a sheet.
 
-`showRetroDesktopBottomSheet<T>(context, …)` gives `Future<T?>`: Opens a bottom sheet: on a phone it stands on the shell's strip and a page's foot, or on the keyboard, and a drag down closes it; on a desk the same panel opens as a window a third of the way down the display, as an alert does.
+`showRetroDesktopBottomSheet<T>(context, …)` gives `Future<T?>`: Opens a sheet at the bottom of a phone, or a window from 1024 wide, and returns what it was closed with.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`

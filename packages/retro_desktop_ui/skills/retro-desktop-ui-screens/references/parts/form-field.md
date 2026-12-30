@@ -13,18 +13,18 @@ A form field puts a label, a hint and an error message around one input.
 
 `RetroDesktopFormField(…)`
 
-- `required Widget child`: The control: a field, a select, a group of boxes.
+- `required Widget child`: The control, such as a select or a group of checkboxes.
 - `String? labelText`: Visible name for the entry.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: Instruction displayed beside the entry.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: Validation message for a one-letter project name.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `bool required = false`: Whether it has to be filled in.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`: The control's focus, so a press on the name reaches it.
-- `String? requiredHint`: The word a screen reader hears for a required field.
-- `bool? mergeSemantics`: Whether the label, help and error join `child`'s one node.
+- `FocusNode? focusNode`: The focus node of `child`; a press on the label then moves the focus there.
+- `String? requiredHint`: What a screen reader says for a field that must be filled in; null takes "required" in the app's language.
+- `bool? mergeSemantics`: Whether a screen reader reads `child` and its texts as one; null decides it by itself.
 
 Used with it: [`RetroDesktopSurface`](page.md), [`RetroDesktopTextField`](text-field.md).
 

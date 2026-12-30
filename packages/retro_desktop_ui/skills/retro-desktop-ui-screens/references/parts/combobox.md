@@ -14,21 +14,21 @@ A combobox is a field that suggests matching items from a list as people type.
 `RetroDesktopCombobox<T>(…)`
 
 - `List<T> options = const []`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Finds the options for the text typed, in place of `options`; it may take time (a future) and fail.
-- `Duration? debounceDuration`: How long typing rests before `search` runs; null (the default) runs it at every change.
-- `String Function(T)? displayString`: Each option's text; null uses its `toString`.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? optionBuilder`: An option as a widget, drawn in its row of the list in `displayString`'s place (a `Text` in the row's capitals); `displayString` stays what the box shows and a screen reader reads.
+- `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
+- `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
+- `String Function(T)? displayString`: The text of an option; null takes its `toString`.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? optionBuilder`: Builds a widget for an option in the list.
 - `T? value`: The chosen option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `bool requireSelection = false`: Whether the box keeps only an option (it clears free text on leaving).
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool requireSelection = false`: Whether it must be one of the options: any other text is removed when the field loses the focus.
 - `bool enabled = true`: Whether it can be used.
 - `TextEditingController? controller`
 - `FocusNode? focusNode`

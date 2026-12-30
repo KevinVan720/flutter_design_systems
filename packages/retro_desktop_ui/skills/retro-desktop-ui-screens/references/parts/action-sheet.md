@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showRetroDesktopActionSheet(context, …)` gives `Future<void>`: Opens a `RetroDesktopActionSheet` in a bottom sheet; a choice closes it and then runs.
+`showRetroDesktopActionSheet(context, …)` gives `Future<void>`: Opens a `RetroDesktopActionSheet`, which closes when an action is chosen, before that is called.
 
 - `BuildContext context`
 - `required List<RetroDesktopActionSheetAction> actions`: Buttons shown in the sheet.
@@ -24,10 +24,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `RetroDesktopActionSheetAction(label, …)`
 
-- `String label`: The choice's text.
-- `required VoidCallback onPressed`: What it does.
-- `bool destructive = false`: Whether it destroys something (its button is the danger button).
-- `Widget? icon`: A glyph before the text.
+- `String label`: Its label.
+- `required VoidCallback onPressed`: Called when pressed.
+- `bool destructive = false`: Whether it deletes something.
+- `Widget? icon`: The icon before its label.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

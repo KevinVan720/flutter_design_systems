@@ -6,16 +6,10 @@ import 'component_themes.dart';
 import 'parts/steps.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. The gap for a new
-/// row opens in steps, an outline zooms up in it as an opening window's does,
-/// and the row stands there; one that goes zooms back. Changed half way, each
-/// row goes on from where it is. Under Reduce Motion every row stands in its
-/// place at once.
+/// A column of rows that animates when an item is added, removed or moved.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// Give it the new list each time. It builds all rows at once: for more than a
+/// few hundred, use a `ListView`.
 ///
 /// ```dart
 /// RetroDesktopAnimatedRows<String>(
@@ -25,7 +19,7 @@ import 'theme.dart';
 /// )
 /// ```
 class RetroDesktopAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A row for each of [items].
   const RetroDesktopAnimatedRows({
     super.key,
     required this.items,
@@ -35,22 +29,22 @@ class RetroDesktopAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
+  /// What identifies an item from list to list, such as its id; null takes the
   /// item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [RetroDesktopThemeData.animatedRowsTheme].
+  /// Its style, over [RetroDesktopThemeData.animatedRowsTheme].
   ///
-  /// Reads only `edge` (the outline) and `motion`.
+  /// Uses only `sideColor` and `motion`.
   final RetroDesktopStyle? style;
 
   @override
