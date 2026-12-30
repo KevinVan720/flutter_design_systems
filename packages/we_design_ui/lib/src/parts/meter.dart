@@ -335,6 +335,8 @@ class _PartsMeter extends StatelessWidget {
           face: WeFace(
             radius: part.corners.tag,
             focus: picked && details.states.contains(WidgetState.focused),
+            // Clear of the dot before the name and of the last figure.
+            focusGap: 4,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),

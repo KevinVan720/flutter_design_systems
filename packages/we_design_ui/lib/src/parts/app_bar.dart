@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icon_data.dart';
 import '../icons/icons.dart';
+import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -178,7 +179,8 @@ class WeBreadcrumb extends StatelessWidget {
               children: [
                 if (index > 0)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    // Room for the line of focus round the word beside it.
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: ExcludeSemantics(
                       child: WeRowArrow(color: c.inkFaint),
                     ),
@@ -232,9 +234,13 @@ class WeBreadcrumb extends StatelessWidget {
       builder: (context, states, _) {
         final part = WePart(context, layers, states);
         return WePressable(
-          child: part.surface(
-            weLinkFace(part),
-            rim: false,
+          child: WeSurface(
+            face: part.face(weLinkFace(part), rim: false),
+            // As far before the first word as after it.
+            overhang: !first || part.look.padding(part.direction) != null
+                ? EdgeInsets.zero
+                : const EdgeInsetsDirectional.only(start: 4)
+                      .resolve(part.direction),
             child: words(part, here: false),
           ),
         );

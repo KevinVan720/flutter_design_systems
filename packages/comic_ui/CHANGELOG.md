@@ -1,3 +1,11 @@
+## 5.11.1
+
+### Fixed
+
+- The corners of a `ComicBalloon`, and so of a `ComicMessageBubble`, are at most the theme's corner scale's
+  `fullMaxRadius`. They were 24, whatever the scale. An oval, a cloud and a shout keep their form, and a balloon's
+  `shape` its own corners.
+
 ## 5.11.0
 
 ### Changed

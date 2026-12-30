@@ -767,6 +767,13 @@ class _CapPainter extends CustomPainter {
       Rect.fromLTRB(0, dy, size.width, size.height),
       Radius.circular(r),
     );
+    // Light that reaches past the foot keeps its corners' distance.
+    void light(RRect rr, Paint paint) => shape == null
+        ? canvas.drawRRect(rr, paint)
+        : canvas.drawPath(
+            keycapLightOutline(shape, foot.outerRect, rr.outerRect, direction),
+            paint,
+          );
     final faceRect = Rect.fromLTRB(
       side,
       walls.back + dy,
@@ -943,13 +950,13 @@ class _CapPainter extends CustomPainter {
             ).createShader(cut),
         );
       }
-      paintKeycapFootLight(canvas, foot, f.focus, draw: draw);
+      paintKeycapFootLight(canvas, foot, f.focus, draw: light);
     }
     if (seat != null) canvas.restore();
     // And comes up over the socket's front lip onto the host.
     if (seat != null && f.focus.a > 0) {
-      draw(
-        foot.inflate(2).shift(const Offset(0, 5)),
+      light(
+        RawCornerBorder.outsetRRect(foot, 2).shift(const Offset(0, 5)),
         Paint()
           ..color = f.focus.withValues(alpha: f.focus.a * 0.9)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
@@ -1625,7 +1632,17 @@ class _WellPainter extends CustomPainter {
     if (under) {
       // Keyboard focus: the backlight shows through the cut round the well,
       // deepest along its front, with no line round it.
-      paintKeycapFootLight(canvas, well, look.light, draw: draw);
+      paintKeycapFootLight(
+        canvas,
+        well,
+        look.light,
+        draw: (rr, paint) => shape == null
+            ? canvas.drawRRect(rr, paint)
+            : canvas.drawPath(
+                keycapLightOutline(shape, rect, rr.outerRect, direction),
+                paint,
+              ),
+      );
       draw(well, Paint()..color = look.floor);
       return;
     }

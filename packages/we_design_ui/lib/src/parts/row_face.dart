@@ -3,12 +3,17 @@ import 'package:flutter/widgets.dart';
 import '../icons/icon_data.dart';
 import '../icons/icons.dart';
 import '../surface/face.dart';
+import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'row_layout.dart';
 import 'row_place.dart';
 
 // What the rows of a list, a table and a tree share. Not exported.
+
+/// The ground of a chosen row: as grey as one that is held. Paler, on a white
+/// block, it was the page's own grey, and the row gone. Not exported.
+Color weRowChosen(WeColors colors) => colors.line;
 
 /// The face of a row: none at rest, grey while it is held, and a pale grey for
 /// the one [selected] of many.
@@ -18,7 +23,7 @@ WeFace weRowFace(
   double? radius,
   BorderRadius? corners,
 }) => WeFace(
-  fill: selected ? part.colors.fill : const Color(0x00000000),
+  fill: selected ? weRowChosen(part.colors) : const Color(0x00000000),
   veil: part.veil,
   radius: radius ?? part.corners.control,
   corners: corners,

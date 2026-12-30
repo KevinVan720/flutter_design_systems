@@ -1584,6 +1584,7 @@ class _Tag extends StatelessWidget {
             child: GlossGlazePointerSurface(
               enabled: enabled,
               decoration: GlossSurfaceDecoration.pearl(c).copyWith(
+                corners: glossRoundEnds(theme),
                 foreground: enabled ? c.text : c.textDisabled,
                 lens: enabled ? null : 0.25,
                 focus: glossFocusOf(c, focused: tag.focused),

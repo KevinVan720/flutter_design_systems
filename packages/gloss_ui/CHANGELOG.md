@@ -9,6 +9,10 @@
 - The jade words of a chosen row can be read under the pointer in dark mode.
 - With several lines in a `GlossTextField` the `suffix` keeps to the last one, and the words stand in the middle of the
   field, at 200 % text too.
+- A corner scale's `fullMaxRadius` is the most a round end reaches, in buttons, icon buttons, chips, tags, counts,
+  segments, tabs, search fields, chosen labels, a stepper's keys, skeletons and days. It did nothing in Gloss. A switch, a slider, a progress bar,
+  a radio button and a person's picture stay round.
+- The colour strip in a `GlossColorPicker` is round as its groove, whatever the theme's corners.
 
 ## 5.8.0
 

@@ -162,7 +162,7 @@ class _Count extends StatelessWidget {
         alignment: Alignment.center,
         decoration: ShapeDecoration(
           color: waits ? t.action : t.secondaryFill,
-          shape: const StadiumBorder(),
+          shape: t.shapeScheme.corners.border(RawCorner.full),
         ),
         child: Text(
           context.words.number(count),

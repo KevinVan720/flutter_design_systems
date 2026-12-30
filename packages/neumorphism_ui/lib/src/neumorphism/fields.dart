@@ -1628,7 +1628,7 @@ class NeumorphicRangeSlider extends StatelessWidget {
                     painter: _RangeTrack(
                       colors: t.colors,
                       elevation: neumorphicElevation(t, look),
-                      border: neumorphicCut(context, look, t.shapes.capsule),
+                      border: neumorphicCut(context, look, neumorphicTrack(t)),
                       span: look.backgroundColor,
                       start: track.start,
                       end: track.end,
@@ -1911,7 +1911,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
       t.colorPickerStyle,
     ], const {});
     final area = neumorphicCut(context, look, t.shapes.corner(t.shapes.well));
-    final strip = t.shapes.capsule;
+    final strip = neumorphicTrack(t);
     final picker = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

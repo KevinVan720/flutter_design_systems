@@ -186,18 +186,25 @@ class HyperChatBubble extends StatelessWidget {
                 if (about.isNotEmpty)
                   Text(
                     about,
-                    style: type.caption.copyWith(
+                    // As small as the name over the message, and quieter.
+                    style: type.secondary.copyWith(
+                      fontSize: type.caption.fontSize,
+                      height: type.caption.height,
                       color: details.isFailed ? c.danger : null,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 if (retry != null)
-                  DefaultTextStyle(
-                    style: type.caption,
-                    child: HyperLink(
-                      onPressed: retry,
-                      child: Text(
-                        RawWidgetsLocalizations.of(context).retryButtonLabel,
+                  Padding(
+                    // The line of focus round it touches no word.
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: DefaultTextStyle(
+                      style: type.caption,
+                      child: HyperLink(
+                        onPressed: retry,
+                        child: Text(
+                          RawWidgetsLocalizations.of(context).retryButtonLabel,
+                        ),
                       ),
                     ),
                   ),

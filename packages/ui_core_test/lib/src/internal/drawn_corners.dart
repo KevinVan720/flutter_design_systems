@@ -19,8 +19,25 @@ typedef DrawnCorner = ({Rect rect, double radius, double border});
 /// anybody sees, and is left out.
 List<DrawnCorner> drawnCorners(RenderObject box) {
   final canvas = _CornerCanvas();
-  TestRecordingPaintingContext(canvas).paintChild(box, Offset.zero);
+  _CornerContext(canvas).paintChild(box, Offset.zero);
   return canvas.found;
+}
+
+class _CornerContext extends TestRecordingPaintingContext {
+  _CornerContext(super.canvas);
+
+  // A part drawn through a colour filter, out of use say, which the recorder of
+  // flutter_test leaves out.
+  @override
+  ColorFilterLayer pushColorFilter(
+    Offset offset,
+    ColorFilter colorFilter,
+    PaintingContextCallback painter, {
+    ColorFilterLayer? oldLayer,
+  }) {
+    painter(this, offset);
+    return oldLayer ?? ColorFilterLayer();
+  }
 }
 
 class _CornerCanvas implements Canvas {

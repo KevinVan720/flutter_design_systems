@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
+import '../../parts/corner.dart';
 import '../../theme.dart';
 import '../nav_bar.dart';
 import '../pressable/pressable.dart';
@@ -186,7 +187,7 @@ class _RailDestination extends StatelessWidget {
           semanticLabel: frostedPlainText(item.label),
           role: FrostedPressRole.link,
           selected: selected,
-          radius: pill.height / 2,
+          radius: t.roundEnd(pill.height / 2),
           // 56 tall, and taller as large text needs it.
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -205,7 +206,7 @@ class _RailDestination extends StatelessWidget {
                   width: pill.width,
                   height: pill.height,
                   decoration: ShapeDecoration(
-                    shape: FrostedCorners.full.copyWith(
+                    shape: (t.heldRoundEnds ?? FrostedCorners.full).copyWith(
                       side: selected
                           ? BorderSide(
                               color: t.glass.edge,

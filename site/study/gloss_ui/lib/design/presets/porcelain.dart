@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 import 'grand_piano.dart';
 
@@ -135,11 +136,10 @@ GlossThemeData glossEdition(
       brightness == Brightness.light ? .57 : .64,
     )!,
   );
-  final shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(corner),
-  );
+  // The corner of a field, which its keys have too.
+  const corners = RawCorners.all(RawCorner.small);
   final key = GlossButton.styleFrom(
-    shape: shape,
+    corners: corners,
     side: side,
     depth: depth,
     padding: EdgeInsets.symmetric(horizontal: keyPadding),
@@ -164,15 +164,11 @@ GlossThemeData glossEdition(
     ),
     buttonStyle: key,
     filledButtonStyle: key,
-    checkboxStyle: GlossCheckbox.styleFrom(
-      fixedSize: choice,
-      borderRadius: BorderRadius.circular(corner * .45),
-      side: side,
-    ),
+    checkboxStyle: GlossCheckbox.styleFrom(fixedSize: choice, side: side),
     radioStyle: GlossRadio.styleFrom(fixedSize: choice, side: side),
-    textFieldStyle: GlossTextField.styleFrom(shape: shape, side: side),
+    textFieldStyle: GlossTextField.styleFrom(corners: corners, side: side),
     segmentedButtonStyle: GlossSegmentedButton.styleFrom(
-      shape: shape,
+      corners: corners,
       side: side,
     ),
   );

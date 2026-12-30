@@ -41,3 +41,16 @@ class WeRowPlace extends InheritedWidget {
   bool updateShouldNotify(WeRowPlace old) =>
       corners != old.corners || apart != old.apart || last != old.last;
 }
+
+/// Of [block], the corners of a place that holds several rows, those of its
+/// first and its last row; square where there is no such place. Not exported.
+BorderRadius weRowCorners(
+  BorderRadius? block, {
+  required bool isFirst,
+  required bool isLast,
+}) => BorderRadius.only(
+  topLeft: isFirst ? block?.topLeft ?? Radius.zero : Radius.zero,
+  topRight: isFirst ? block?.topRight ?? Radius.zero : Radius.zero,
+  bottomLeft: isLast ? block?.bottomLeft ?? Radius.zero : Radius.zero,
+  bottomRight: isLast ? block?.bottomRight ?? Radius.zero : Radius.zero,
+);

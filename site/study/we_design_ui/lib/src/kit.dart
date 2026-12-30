@@ -1163,7 +1163,8 @@ class _WeKit extends StudioKit {
     required WidgetBuilder builder,
   }) => WePopover(
     semanticLabel: label,
-    width: 440,
+    // Two groups beside each other, each choice on one line.
+    width: 480,
     alignEnd: true,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),

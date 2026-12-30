@@ -10,6 +10,15 @@
 
 - A `NeumorphicRoundButton` is drawn as large as its style's `fixedSize` says, filled or not. The style gave it the room,
   and the disc stood in its corner, 44 across.
+- A corner scale's `fullMaxRadius` under 24 holds round keys too: a `NeumorphicRoundButton`, filled or not, a composer's
+  send button, a round check, the knob of a `NeumorphicSlideToConfirm`, and the figure's groove in a
+  `NeumorphicNumberField`. They stayed round beside chips and tags that followed it. The groove of a switch, a slider, a
+  meter and a progress bar keeps its round ends, and is square only where `fullMaxRadius` is 0.
+- The bubbles of a chat, the keys of a `NeumorphicKbd`, a mention, the outline round a link and the panel of a sheet take
+  their corners from the theme's scale. Their corners were the same in every theme.
+- A style's `shape`, `borderRadius` and `corners` hold for the whole of a `NeumorphicSplitButton`, a
+  `NeumorphicToggleGroup`, a `NeumorphicButtonGroup`, a `NeumorphicLatchGroup` and a `NeumorphicTabBar`, and the lift
+  under the focus and a pointer nests in it. In most of them the lift alone took the shape, and the body kept the look's.
 
 ## 5.10.0
 

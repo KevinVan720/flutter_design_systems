@@ -74,6 +74,8 @@ class WeMentions extends StatelessWidget {
     final c = theme.colors;
     return RawMentions(
       triggers: triggers,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       gap: 10,
       pieceStyle: (mention) =>
           TextStyle(color: colorOf?.call(mention) ?? c.link),

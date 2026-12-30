@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -66,8 +67,9 @@ class WePressPlace extends StatefulWidget {
   /// The app's pages.
   final Widget child;
 
-  /// Where a menu opens for what was just pressed: at the pointer, or after a
-  /// key at the foot of what has the focus.
+  /// Where a menu opens for what was just pressed: under it, or at the pointer
+  /// where that is no button or row, and after a key at the foot of what has
+  /// the focus.
   static Offset of(BuildContext context) {
     final pressed = context
         .findAncestorStateOfType<_WePressPlaceState>()
@@ -78,9 +80,11 @@ class WePressPlace extends StatefulWidget {
     if (focused == null || focused.height > window.height / 2) {
       return window.center(Offset.zero);
     }
-    return Directionality.of(context) == TextDirection.ltr
+    final foot = Directionality.of(context) == TextDirection.ltr
         ? focused.bottomLeft
         : focused.bottomRight;
+    // Clear of the line of focus.
+    return foot.translate(0, 8);
   }
 
   @override
@@ -107,9 +111,36 @@ class _WePressPlaceState extends State<WePressPlace> {
     return false;
   }
 
+  // Under the button or the row at [press], which a menu there would hide:
+  // from where a button begins, and from the pointer on in a wide row.
+  Offset _under(Offset press) {
+    final page = context.findRenderObject()! as RenderBox;
+    final hit = BoxHitTestResult();
+    page.hitTest(hit, position: page.globalToLocal(press));
+    for (final entry in hit.path) {
+      final piece = entry.target;
+      if (piece is! RenderWeSurface) continue;
+      final box = MatrixUtils.transformRect(
+        piece.getTransformTo(null),
+        Offset.zero & piece.size,
+      );
+      if (box.height > _tallest) break;
+      final x = box.width > _widest
+          ? press.dx
+          : Directionality.of(context) == TextDirection.ltr
+          ? box.left
+          : box.right;
+      return Offset(x, box.bottom + _gap);
+    }
+    return press;
+  }
+
+  // What is taller is a card or a page and no button; what is wider, a row.
+  static const double _tallest = 120, _widest = 274, _gap = 4;
+
   @override
   Widget build(BuildContext context) => Listener(
-    onPointerDown: (event) => _place = event.position,
+    onPointerDown: (event) => _place = _under(event.position),
     child: widget.child,
   );
 }

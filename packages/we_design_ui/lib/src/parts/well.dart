@@ -56,16 +56,24 @@ class WeFieldButton extends StatelessWidget {
   final WeStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: semanticLabel,
-    semanticSelected: isSelected,
-    selected: isSelected ?? false,
-    builder: (context, states, _) => WePressable(
-      minSize: Size.square(
-        RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: context
+        .getInheritedWidgetOfExactType<_WellScope>()
+        ?.onButton,
+    child: RawButton(
+      onPressed: onPressed,
+      semanticLabel: semanticLabel,
+      semanticSelected: isSelected,
+      selected: isSelected ?? false,
+      builder: (context, states, _) => WePressable(
+        minSize: Size.square(
+          RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
+        ),
+        child: weFieldKey(context, icon, states, style: style),
       ),
-      child: weFieldKey(context, icon, states, style: style),
     ),
   );
 
@@ -197,6 +205,13 @@ class _WeWellState extends State<WeWell> {
   );
   bool _hovered = false;
   bool _focused = false;
+  // The buttons in it that have the focus: the line is theirs then.
+  int _onButton = 0;
+
+  void _button(bool has) {
+    if (!mounted) return;
+    setState(() => _onButton = math.max(0, _onButton + (has ? 1 : -1)));
+  }
 
   @override
   void dispose() {
@@ -215,9 +230,10 @@ class _WeWellState extends State<WeWell> {
 
   @override
   Widget build(BuildContext context) {
+    final focused = _focused && _onButton == 0;
     final states = {
       if (_hovered) WidgetState.hovered,
-      if (_focused || widget.active) WidgetState.focused,
+      if (focused || widget.active) WidgetState.focused,
       if (widget.isError || RawInputDecorator.isErrorOf(context))
         WidgetState.error,
       if (!widget.enabled) WidgetState.disabled,
@@ -254,7 +270,10 @@ class _WeWellState extends State<WeWell> {
     return Focus(
       focusNode: _inside,
       includeSemantics: false,
-      onFocusChange: (has) => setState(() => _focused = has),
+      onFocusChange: (has) => setState(() {
+        _focused = has;
+        if (!has) _onButton = 0;
+      }),
       child: MouseRegion(
         cursor: press == null || !widget.enabled
             ? MouseCursor.defer
@@ -262,22 +281,35 @@ class _WeWellState extends State<WeWell> {
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: WeFocusLine(
-          focused: _focused,
+          focused: focused,
           builder: (context, line) => WeSurface(
             face: weWellFace(context, part, line: line || widget.active),
-            child: press == null
-                ? box
-                : GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    excludeFromSemantics: true,
-                    onTap: widget.enabled ? press : null,
-                    child: box,
-                  ),
+            child: _WellScope(
+              onButton: _button,
+              child: press == null
+                  ? box
+                  : GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      excludeFromSemantics: true,
+                      onTap: widget.enabled ? press : null,
+                      child: box,
+                    ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _WellScope extends InheritedWidget {
+  const _WellScope({required this.onButton, required super.child});
+
+  // Told as a button takes the focus, and as it gives it away.
+  final ValueChanged<bool> onButton;
+
+  @override
+  bool updateShouldNotify(_WellScope old) => false;
 }
 
 /// A line of typed text without a box of its own, for a [WeWell]. Not

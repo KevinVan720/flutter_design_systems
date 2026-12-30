@@ -81,7 +81,7 @@ class NeumorphicMentions extends StatelessWidget {
       ),
       pieceDecoration: (mention) => BoxDecoration(
         color: colorOf?.call(mention).withValues(alpha: .13) ?? c.wash,
-        borderRadius: const BorderRadius.all(Radius.circular(6)),
+        borderRadius: BorderRadius.circular(t.shapes.least),
       ),
       piecePadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
       surfaceBuilder: (context, list) => SizedBox(

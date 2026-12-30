@@ -107,7 +107,7 @@ class FrostedRadio<T> extends StatelessWidget {
     final live = enabled && slot.takesChoice;
     Widget draw(Set<WidgetState> states, bool on) {
       final s = layers.at(states);
-      final shape = s.cut(FrostedCorners.full);
+      final shape = s.cut(FrostedCorners.full, alwaysRound: true);
       final fill = s.fill;
       final side = s.side;
       // The opening is a small bead of glass in a field's language: a well a

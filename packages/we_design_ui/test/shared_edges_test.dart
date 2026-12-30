@@ -73,7 +73,7 @@ void main() {
         'with "$first"', (tester) async {
       await _show(tester, _form(born: born));
       final line = tester.getRect(find.text('A4')).left;
-      expect(line, _side + 105);
+      expect(line, _side + 109);
       expect(
         tester.getRect(find.text(first)).left,
         moreOrLessEquals(line, epsilon: 0.5),
@@ -113,7 +113,7 @@ void main() {
     );
     expect(
       tester.getSize(find.byType(EditableText)).width,
-      greaterThan(390 - 2 * _side - 105 - 40),
+      greaterThan(390 - 2 * _side - 109 - 40),
     );
   }, variant: platforms);
 

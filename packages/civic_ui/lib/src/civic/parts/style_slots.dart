@@ -171,6 +171,18 @@ OutlinedBorder civicInset(
   };
 }
 
+/// [outline] drawn [by] outside it, its corners as far out with it and a square
+/// one square: a focus ring's, or a halo's.
+ShapeBorder civicOutset(ShapeBorder outline, double by) {
+  final corners = RawCornerBorder.maybeFrom(outline);
+  if (corners == null) {
+    return outline is OutlinedBorder
+        ? outline.copyWith(side: BorderSide.none)
+        : outline;
+  }
+  return corners.copyWith(side: BorderSide.none).outset(EdgeInsets.all(by));
+}
+
 /// The outline of a part nested in a frame that clips it (a row in a group,
 /// a segment in its band): its own style's ([own], the part's `style:`),
 /// never its theme slot's, so its corners stay the frame's, concentric;

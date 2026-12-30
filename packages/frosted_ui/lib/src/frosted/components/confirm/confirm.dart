@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -5,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
 import '../../parts/cap.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/press_timing.dart';
@@ -123,7 +126,8 @@ class FrostedSlideToConfirm extends StatelessWidget {
     final waits = state == RawWorkState.waiting;
     final failed = state == RawWorkState.failed;
     final knob = height - _track + _knob;
-    final radius = BorderRadius.circular(height / 2);
+    final corner = t.roundEnd(height / 2);
+    final radius = BorderRadius.circular(corner);
     final trail = s.fill == null
         ? _trailOf(t, isDestructiveAction)
         : [s.fill!, s.fill!];
@@ -215,7 +219,12 @@ class FrostedSlideToConfirm extends StatelessWidget {
                     level: 0,
                     child: FrostedGlass(
                       material: FrostedMaterial.paint,
-                      radius: BorderRadius.circular(knob / 2),
+                      // Concentric in the track; round while that is.
+                      radius: BorderRadius.circular(
+                        corner < height / 2
+                            ? math.max(0, corner - (height - knob) / 2)
+                            : knob / 2,
+                      ),
                       gradients: [t.colorScheme.buttonFill],
                       sheen: t.colorScheme.buttonSheen,
                       shadows: t.shadows.button,
@@ -241,7 +250,7 @@ class FrostedSlideToConfirm extends StatelessWidget {
     );
     track = FrostedFocusRing(
       shown: details.states.contains(WidgetState.focused),
-      radius: height / 2,
+      radius: corner,
       child: track,
     );
     return FrostedDim(off: onConfirm == null, child: track);
@@ -398,7 +407,8 @@ class FrostedHoldToConfirm extends StatelessWidget {
       t.controlHeights.atDensity(t.density).medium,
       plain,
     );
-    final radius = BorderRadius.circular(height / 2);
+    final corner = t.roundEnd(height / 2);
+    final radius = BorderRadius.circular(corner);
     final ink =
         s.foreground ??
         (isDestructiveAction
@@ -510,7 +520,7 @@ class FrostedHoldToConfirm extends StatelessWidget {
           details.states.contains(WidgetState.hovered) &&
           details.state == RawWorkState.waiting &&
           !pressed,
-      radius: height / 2,
+      radius: corner,
       child: pill,
     );
     return FrostedDim(off: onConfirm == null, child: pill);

@@ -507,8 +507,8 @@ final Map<String, Widget Function()> everyPart = {
     duration: Duration(seconds: 9),
     onSeek: _any,
   ),
-  'data table': () => HyperDataTable<(String, int)>(
-    controller: HyperDataTableController<(String, int)>(
+  'data table': () => _Owned<HyperDataTableController<(String, int)>>(
+    create: () => HyperDataTableController(
       columns: [
         HyperDataColumn(id: 'name', label: 'Paper', sortKey: (row) => row.$1),
         HyperDataColumn(
@@ -520,9 +520,12 @@ final Map<String, Widget Function()> everyPart = {
       ],
       rows: const [('Matt, heavy', 420), ('Matt, light', 1200), ('Linen', 80)],
     ),
-    onActivate: _any,
-    cellBuilder: (context, row, column) =>
-        Text(column.id == 'name' ? row.$1 : '${row.$2}'),
+    builder: (papers) => HyperDataTable(
+      controller: papers,
+      onActivate: _any,
+      cellBuilder: (context, row, column) =>
+          Text(column.id == 'name' ? row.$1 : '${row.$2}'),
+    ),
   ),
   'table': () => const HyperTable(
     semanticLabel: 'Plans',
@@ -713,16 +716,20 @@ final Map<String, Widget Function()> everyPart = {
     caption: Text('The studio from the yard'),
   ),
   'arriving text': () => HyperArrivingText('The prints are ready.', done: true),
-  'tree': () => HyperTree<String>(
-    semanticLabel: 'Folders',
-    controller: HyperTreeController<String>(
+  'tree': () => _Owned<HyperTreeController<String>>(
+    create: () => HyperTreeController(
       roots: const ['Maps', 'Prints'],
       childrenOf: (folder) =>
           folder == 'Maps' ? const ['Old town', 'Harbour'] : const [],
       expanded: const ['Maps'],
     ),
-    labelOf: (folder) => folder,
-    iconOf: (folder, {required expanded}) => const HyperIcon(HyperIcons.folder),
+    builder: (folders) => HyperTree(
+      semanticLabel: 'Folders',
+      controller: folders,
+      labelOf: (folder) => folder,
+      iconOf: (folder, {required expanded}) =>
+          const HyperIcon(HyperIcons.folder),
+    ),
   ),
 };
 

@@ -382,9 +382,15 @@ class _WeTextFieldState extends State<WeTextField> {
       top: under ? 4 : room.top,
       bottom: room.bottom,
     );
+    // The room over a line and under it differs under a name: what is centred
+    // beside it moves with the line.
+    Widget level(Widget child) => Transform.translate(
+      offset: Offset(0, (tall.top - tall.bottom) / 2),
+      child: child,
+    );
     // Beside a line: in its middle. Beside several: at the first.
     Widget beside(Widget child) =>
-        oneLine ? child : Padding(padding: tall, child: child);
+        oneLine ? level(child) : Padding(padding: tall, child: child);
     final text = Row(
       crossAxisAlignment: oneLine
           ? CrossAxisAlignment.center
@@ -453,7 +459,7 @@ class _WeTextFieldState extends State<WeTextField> {
                     child: Center(
                       widthFactor: 1,
                       heightFactor: 1,
-                      child: widget.trailing,
+                      child: level(widget.trailing!),
                     ),
                   ),
                 ],

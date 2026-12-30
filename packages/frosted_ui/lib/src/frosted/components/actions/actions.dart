@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/cap.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/keys.dart';
@@ -131,7 +132,7 @@ class FrostedButtonGroup extends StatelessWidget {
         ),
         decoration: item.selected == true
             ? ShapeDecoration(
-                shape: plate ?? FrostedCorners.full,
+                shape: plate ?? t.heldRoundEnds ?? FrostedCorners.full,
                 color: t.glass.tint,
               )
             : null,
@@ -175,14 +176,14 @@ class FrostedButtonGroup extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: FrostedGlass(
         material: FrostedMaterial.paint,
-        radius: BorderRadius.circular(h / 2),
+        radius: BorderRadius.circular(t.roundEnd(h / 2)),
         color: frostedWash(context, t.glass.fillHigh),
         edge: t.glass.edge,
         sheen: t.glass.rim,
         // Acts too wide for their row (long words, large text) scroll along
         // the capsule, cut at its rounded ends, rather than spill out of it.
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(h / 2),
+          borderRadius: BorderRadius.circular(t.roundEnd(h / 2)),
           // No scrollbar over the acts, as over a strip of tabs.
           child: ScrollConfiguration(
             behavior: ScrollConfiguration.of(context)

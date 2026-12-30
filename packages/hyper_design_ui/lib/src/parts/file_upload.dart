@@ -105,6 +105,8 @@ class HyperFileUpload extends StatelessWidget {
           enabled: enabled,
           isError: errorText != null,
           active: dragging && enabled,
+          // Its button has the line of the keyboard: nothing is written here.
+          takesCaret: false,
           padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,

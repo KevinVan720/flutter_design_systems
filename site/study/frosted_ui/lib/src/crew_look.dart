@@ -8,6 +8,10 @@ extension _Look on BuildContext {
 
   /// The corners of what Stint draws itself.
   RawCornerScale get corners => frostedTheme.shapeScheme.corners;
+
+  /// One that is no step of theirs: a row's, an agent's sign.
+  double cornerOf(double own) => cornerWith(corners, own);
+
   FrostedColorScheme get ink => frostedTheme.colorScheme;
 
   // One size for each of a page's words, wherever it stands: 16 for a name and
@@ -86,7 +90,9 @@ class _Face extends StatelessWidget {
                 )
               : DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(size * .3),
+                    borderRadius: BorderRadius.circular(
+                      context.cornerOf(size * .3),
+                    ),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,

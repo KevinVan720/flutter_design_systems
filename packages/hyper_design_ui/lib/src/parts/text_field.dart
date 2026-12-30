@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,7 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
-import 'well.dart' show HyperFieldButton;
+import 'well.dart' show HyperFieldButton, hyperKeySide;
 
 /// A text field: a grey box with its name over it, and a line in the accent
 /// round it while it has the caret.
@@ -334,15 +336,32 @@ class _HyperTextFieldState extends State<HyperTextField> {
       minHeight: least?.height ?? part.height(shape?.height ?? 54),
     );
     final button = widget.trailing is HyperFieldButton;
+    final end = button ? hyperKeySide(context) : null;
     final room = part.padding(
       shape == null
-          ? EdgeInsetsDirectional.fromSTEB(16, 15, button ? 8 : 16, 15)
-          : EdgeInsetsDirectional.fromSTEB(14, 9, button ? 6 : 14, 9),
+          ? EdgeInsetsDirectional.fromSTEB(16, 15, end ?? 16, 15)
+          : EdgeInsetsDirectional.fromSTEB(14, 9, end ?? 14, 9),
     );
-    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
-    // Beside a line: in its middle. Beside several: at the first.
-    Widget beside(Widget child) =>
-        oneLine ? child : Padding(padding: tall, child: child);
+    final line = _lineHeight(context, words);
+    // One line fills a field for several as it does a field for one, so that
+    // the last of several stands as far from the foot.
+    final more = oneLine
+        ? 0.0
+        : math.max(0.0, size.minHeight - room.vertical - line) / 2;
+    final tall = EdgeInsets.only(
+      top: room.top + more,
+      bottom: room.bottom + more,
+    );
+    // Beside a line: in its middle. Beside several: in the first one's.
+    Widget beside(Widget child) => oneLine
+        ? child
+        : Padding(
+            padding: tall,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: line),
+              child: Center(widthFactor: 1, heightFactor: 1, child: child),
+            ),
+          );
     Widget row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: Row(
@@ -392,7 +411,8 @@ class _HyperTextFieldState extends State<HyperTextField> {
             const SizedBox(width: 4),
             ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: oneLine ? 0 : size.minHeight,
+                // In the middle of the last line.
+                minHeight: oneLine ? 0 : line + 2 * tall.bottom,
               ),
               child: Center(
                 widthFactor: 1,
@@ -556,6 +576,18 @@ Widget hyperEntry(
   ],
 );
 
+// How high a line of [words] is.
+double _lineHeight(BuildContext context, TextStyle words) {
+  final painter = TextPainter(
+    text: TextSpan(text: '0', style: words),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}
+
 // [words] in the direction of their own first letter, whatever the field's:
 // "https://" stays as written from right to left.
 String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
@@ -575,7 +607,7 @@ HyperFace hyperWellFace(HyperPart part, {double radius = 16}) {
   final edge = part.isError
       ? c.danger
       : part.isFocused
-      ? part.accent
+      ? part.ring
       : null;
   // The line inside the box says that it has the caret: no outline round it.
   // A search field shows a finger its caret alone.
@@ -592,6 +624,5 @@ HyperFace hyperWellFace(HyperPart part, {double radius = 16}) {
   return part.rimmedField(
     face.copyWith(line: 0, edge: edge, edgeWidth: width),
     says: edge,
-    width: width,
   );
 }

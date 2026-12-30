@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../parts/act_row.dart';
 import '../../parts/cap.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/field_room.dart';
@@ -347,7 +348,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
       width: expand ? double.infinity : null,
       child: FrostedGlass(
         material: FrostedMaterial.paint,
-        radius: BorderRadius.circular(height / 2),
+        radius: BorderRadius.circular(t.roundEnd(height / 2)),
         color: t.colorScheme.danger,
         sheen: t.colorScheme.buttonSheen,
         shadows: onTap == null
@@ -378,7 +379,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
     final act = FrostedPressable(
       onPressed: onTap,
       semanticLabel: frostedPlainText(label),
-      radius: height / 2,
+      radius: t.roundEnd(height / 2),
       child: FrostedDim(off: onTap == null, child: face),
     );
     // A compact act stands in the whole target round its face, as a button

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter/widgets.dart';
@@ -52,16 +54,24 @@ class HyperFieldButton extends StatelessWidget {
   final HyperStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: semanticLabel,
-    semanticSelected: isSelected,
-    selected: isSelected ?? false,
-    builder: (context, states, _) => HyperPressable(
-      minSize: Size.square(
-        RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: context
+        .getInheritedWidgetOfExactType<_WellScope>()
+        ?.onButton,
+    child: RawButton(
+      onPressed: onPressed,
+      semanticLabel: semanticLabel,
+      semanticSelected: isSelected,
+      selected: isSelected ?? false,
+      builder: (context, states, _) => HyperPressable(
+        minSize: Size.square(
+          RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
+        ),
+        child: hyperFieldKey(context, icon, states, style: style),
       ),
-      child: hyperFieldKey(context, icon, states, style: style),
     ),
   );
 
@@ -76,6 +86,11 @@ class HyperFieldButton extends StatelessWidget {
       );
   }
 }
+
+/// The room after a [HyperFieldButton] at a field's end, so that its icon ends
+/// where the arrows of a select do. Not exported.
+double hyperKeySide(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch ? 3 : 10;
 
 /// The face of a small button in a field. Not exported.
 Widget hyperFieldKey(
@@ -114,6 +129,7 @@ class HyperWell extends StatefulWidget {
     this.enabled = true,
     this.isError = false,
     this.active = false,
+    this.takesCaret = true,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     this.onTap,
     required this.child,
@@ -131,6 +147,10 @@ class HyperWell extends StatefulWidget {
   /// Whether it has its line without the focus: a file is held over it.
   final bool active;
 
+  /// Whether something in it is written in: its line says that the caret is
+  /// there.
+  final bool takesCaret;
+
   /// The room inside.
   final EdgeInsetsGeometry padding;
 
@@ -147,10 +167,20 @@ class HyperWell extends StatefulWidget {
 class _HyperWellState extends State<HyperWell> {
   bool _focused = false;
 
+  // How many of its buttons have the focus: one, or for a moment two. Such a
+  // button has a line of its own.
+  int _onButton = 0;
+
+  void _button(bool has) {
+    if (!mounted) return;
+    setState(() => _onButton = math.max(0, _onButton + (has ? 1 : -1)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final states = {
-      if (_focused || widget.active) WidgetState.focused,
+      if (widget.active || widget.takesCaret && _focused && _onButton == 0)
+        WidgetState.focused,
       if (widget.isError || RawInputDecorator.isErrorOf(context))
         WidgetState.error,
       if (!widget.enabled) WidgetState.disabled,
@@ -166,7 +196,7 @@ class _HyperWellState extends State<HyperWell> {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
-          child: widget.child,
+          child: _WellScope(onButton: _button, child: widget.child),
         ),
       ),
     );
@@ -174,9 +204,12 @@ class _HyperWellState extends State<HyperWell> {
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
-      onFocusChange: (has) => setState(() => _focused = has),
+      onFocusChange: (has) => setState(() {
+        _focused = has;
+        // A button that was taken away with the focus on it doesn't say so.
+        if (!has) _onButton = 0;
+      }),
       child: MouseRegion(
-        opaque: false,
         cursor: widget.onTap == null || !widget.enabled
             ? MouseCursor.defer
             : SystemMouseCursors.text,
@@ -197,6 +230,17 @@ class _HyperWellState extends State<HyperWell> {
       ),
     );
   }
+}
+
+// The box round a field's small buttons.
+class _WellScope extends InheritedWidget {
+  const _WellScope({required this.onButton, required super.child});
+
+  // Told as a button takes the focus, and as it gives it away.
+  final ValueChanged<bool> onButton;
+
+  @override
+  bool updateShouldNotify(_WellScope old) => false;
 }
 
 /// A line of typed text without a box of its own, for a [HyperWell]. Not

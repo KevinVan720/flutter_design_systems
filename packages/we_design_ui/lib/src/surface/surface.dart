@@ -231,10 +231,10 @@ class RenderWeSurface extends RenderProxyBox {
     }
   }
 
-  // A line inside a row is a little round at every corner, also where the row
-  // is not.
+  // A line inside a row is at every corner as round as a block's, one in from
+  // its edge: words under a field end the block at any row.
   static RRect _inside(RRect box) {
-    Radius round(Radius own) => Radius.circular(math.max(own.x, 4));
+    Radius round(Radius own) => Radius.circular(math.max(own.x, 7));
     return RRect.fromRectAndCorners(
       box.outerRect,
       topLeft: round(box.tlRadius),
@@ -300,7 +300,9 @@ class RenderWeSurface extends RenderProxyBox {
     if (f.focus) {
       final out = f.focusGap + _ring / 2;
       context.canvas.drawRRect(
-        out >= 0 ? box.inflate(out) : _inside(box.deflate(-out)),
+        out >= 0
+            ? RawCornerBorder.outsetRRect(box, out)
+            : _inside(box.deflate(-out)),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
@@ -337,10 +339,13 @@ void wePaintShadows(
   }
   for (final shadow in shadows) {
     final color = shadow.color;
-    canvas.drawRRect(
-      box.shift(shadow.offset).inflate(shadow.spreadRadius),
-      shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
-    );
+    canvas.drawRRect(switch (shadow.spreadRadius) {
+      >= 0 && final out => RawCornerBorder.outsetRRect(
+        box.shift(shadow.offset),
+        out,
+      ),
+      final further => box.shift(shadow.offset).inflate(further),
+    }, shadow.toPaint()..color = color.withValues(alpha: color.a * shown));
   }
   if (isClear) canvas.restore();
 }

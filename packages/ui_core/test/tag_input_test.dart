@@ -678,7 +678,8 @@ void main() {
     // A tag input in a field: tags 44 tall, a text line [line] tall, laid
     // out in a Wrap [pad] in from the field's edges; [floor] the look's
     // touch target, [lane] the look's own node round the line (as tall as
-    // it, more above and below), if any.
+    // it, more above and below), if any. [lets]: the look has a region that
+    // lets a press through round them.
     Future<void> pumpField(
       WidgetTester tester,
       List<String> tags, {
@@ -686,6 +687,7 @@ void main() {
       double pad = 12,
       Size? floor,
       double? lane,
+      bool lets = false,
       List<String>? removed,
     }) {
       Widget entryLine(Widget text) => SizedBox(
@@ -719,15 +721,18 @@ void main() {
               lane == null ? text : _LaneNode(reach: lane, child: text),
             );
           },
-          layoutBuilder: (context, tags, entry) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: pad),
-            child: Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [...tags, entry],
-            ),
-          ),
+          layoutBuilder: (context, tags, entry) {
+            final laid = Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: pad),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [...tags, entry],
+              ),
+            );
+            return lets ? MouseRegion(opaque: false, child: laid) : laid;
+          },
           optionBuilder: (context, option, states) => Text(option),
           tagBuilder: (context, value, tag) => Row(
             mainAxisSize: MainAxisSize.min,
@@ -772,6 +777,25 @@ void main() {
     Rect tag(WidgetTester tester, String value) => tester.getRect(
       find.ancestor(of: find.text('tag $value'), matching: find.byType(Row)),
     );
+
+    testWidgets('a region round them that lets a press through: the entry has '
+        'it once', (tester) async {
+      await pumpField(tester, const ['Red'], lets: true);
+      final line = tester.getRect(find.byKey(entryKey));
+      for (final at in [
+        line.center,
+        // Under the line, inside the target.
+        line.bottomCenter + const Offset(0, 6),
+      ]) {
+        final met = tester.hitTestOnBinding(at).path.map((hit) => hit.target);
+        expect(met.whereType<RenderEditable>(), hasLength(1), reason: '$at');
+        await tester.tapAt(at);
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.hasAnyClients, isTrue, reason: '$at');
+        FocusManager.instance.primaryFocus!.unfocus();
+        await tester.pumpAndSettle();
+      }
+    });
 
     testWidgets('a line shorter than the touch target: the node is the '
         'target, about the line, and a tap in it reaches the field', (

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corner.dart';
 import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../editing.dart';
@@ -1696,12 +1697,14 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
         role: widget.onClear == null
             ? FrostedPressRole.button
             : FrostedPressRole.link,
-        radius: FrostedChromeMetrics.searchClear / 2,
+        radius: t.roundEnd(FrostedChromeMetrics.searchClear / 2),
         child: SizedBox.square(
           dimension: FrostedChromeMetrics.searchClear,
           child: FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(FrostedChromeMetrics.searchClear / 2),
+            radius: BorderRadius.circular(
+              t.roundEnd(FrostedChromeMetrics.searchClear / 2),
+            ),
             color: t.glass.tint,
             child: Center(
               child: FrostedGlyph(
@@ -1843,7 +1846,7 @@ class FrostedSearchLink extends StatelessWidget {
       semanticLabel: labelText ?? hint,
       value: typed ? value : null,
       role: FrostedPressRole.link,
-      radius: FrostedChromeMetrics.search / 2,
+      radius: context.frostedTheme.roundEnd(FrostedChromeMetrics.search / 2),
       child: _SearchPill(
         typed: typed,
         child: Align(
@@ -2831,6 +2834,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
           semanticLabel: label == null ? words.select : null,
           value: frostedPlainText(chosen?.label),
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+          shape: _wellCut(t, layers),
           child: ConstrainedBox(
             constraints: layers.constraintsOr(frostedFieldHeight(context)),
             child: FrostedWell(
@@ -3282,6 +3286,14 @@ class FrostedDateRangeField extends StatelessWidget {
   }
 }
 
+// The outline a style cuts a field's well to, as [FrostedWell] draws it: what a
+// pointer, a finger and the focus bring follows it. Null for the theme's corner.
+OutlinedBorder? _wellCut(FrostedThemeData t, FrostedStyleLayers layers) =>
+    layers.given(
+      FrostedCorners.small,
+      own: t.corner(RawCorner.medium, FrostedCorners.r12),
+    );
+
 // A value chosen in a card, in a field's well: the date fields' one well.
 // [shown] (or the hint, in the tertiary text colour) with the calendar glyph
 // at its end, the error mark taking its place while the field is wrong; the
@@ -3313,6 +3325,7 @@ Widget _frostedPickedField(
     // Under its label the field names the press; the value is its value.
     value: shown,
     radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+    shape: _wellCut(t, layers),
     child: ConstrainedBox(
       constraints: layers.constraintsOr(frostedFieldHeight(context)),
       child: FrostedWell(

@@ -191,6 +191,7 @@ class HyperDonutChart extends StatelessWidget {
     return HyperFocusFrame(
       part: part,
       radius: size / 2,
+      gap: 2.5,
       child: Stack(
         children: [
           // The others step back while one is picked.

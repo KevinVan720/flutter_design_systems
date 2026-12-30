@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
 import '../parts/chosen_plate.dart';
+import '../parts/corner.dart';
 import '../parts/css_shadow.dart';
 import '../parts/dim.dart';
 import '../parts/face.dart';
@@ -282,12 +283,12 @@ class FrostedSidebarAction extends StatelessWidget {
       semanticLabel: frostedPlainText(label),
       role: FrostedPressRole.link,
       selected: selected ? true : null,
-      radius: h / 2,
+      radius: t.roundEnd(h / 2),
       child: SizedBox(
         height: h,
         child: FrostedGlass(
           material: FrostedMaterial.paint,
-          radius: BorderRadius.circular(h / 2),
+          radius: BorderRadius.circular(t.roundEnd(h / 2)),
           gradients: [t.colorScheme.buttonFill],
           sheen: t.colorScheme.buttonSheen,
           shadows: [
@@ -403,7 +404,7 @@ class _Link extends StatelessWidget {
       onPressed: onTap,
       semanticLabel: frostedPlainText(item.label),
       selected: selected,
-      radius: h / 2,
+      radius: t.roundEnd(h / 2),
       child: SizedBox(
         height: h,
         // Under the page shown the bar's own glass is lit, level with it;
@@ -412,7 +413,7 @@ class _Link extends StatelessWidget {
         // leading keyline).
         child: selected
             ? FrostedChosenPlate(
-                radius: BorderRadius.circular(h / 2),
+                radius: BorderRadius.circular(t.roundEnd(h / 2)),
                 padding: const EdgeInsets.symmetric(
                   horizontal: FrostedChromeMetrics.navLinkInset,
                 ),
@@ -420,7 +421,7 @@ class _Link extends StatelessWidget {
               )
             : FrostedGlass(
                 material: FrostedMaterial.paint,
-                radius: BorderRadius.circular(h / 2),
+                radius: BorderRadius.circular(t.roundEnd(h / 2)),
                 padding: const EdgeInsets.symmetric(
                   horizontal: FrostedChromeMetrics.navLinkInset,
                 ),
@@ -450,13 +451,13 @@ class _Foot extends StatelessWidget {
     ).resolve(Directionality.of(context));
     Widget plate({required Widget child}) => current
         ? FrostedChosenPlate(
-            radius: BorderRadius.circular(FrostedCorners.rFull),
+            radius: BorderRadius.circular(t.roundEnd(FrostedCorners.rFull)),
             padding: footInset,
             child: child,
           )
         : FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(FrostedCorners.rFull),
+            radius: BorderRadius.circular(t.roundEnd(FrostedCorners.rFull)),
             padding: footInset,
             child: child,
           );
@@ -500,7 +501,7 @@ class _Foot extends StatelessWidget {
       ].join(', '),
       role: FrostedPressRole.link,
       selected: current ? true : null,
-      radius: FrostedCorners.rFull,
+      radius: t.roundEnd(FrostedCorners.rFull),
       child: foot,
     );
   }

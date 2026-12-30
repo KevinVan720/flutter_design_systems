@@ -521,7 +521,7 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
             NeumorphicFlatScope.of(context),
             t.highContrast,
             neumorphicElevation(t, look),
-            neumorphicCut(context, look, t.shapes.capsule),
+            neumorphicCut(context, look, neumorphicTrack(t)),
             look.backgroundColor,
             look.side,
           ),
@@ -786,7 +786,11 @@ class NeumorphicSkeleton extends StatelessWidget {
     final shaped =
         look.shape != null || look.corners != null || look.borderRadius != null;
     final cut = shaped
-        ? neumorphicCut(context, look, t.shapes.corner(4))
+        ? neumorphicCut(
+            context,
+            look,
+            t.shapes.corner(math.min(4, t.shapes.least)),
+          )
         : null;
     return Semantics(
       container: true,
@@ -988,6 +992,7 @@ class NeumorphicSuccessState extends StatelessWidget {
                 child: NeumorphicSurface(
                   cast: NeumorphicSurfaceLevel.groove,
                   round: true,
+                  shape: neumorphicHeldKey(t),
                   outlined: true,
                   style: style,
                   themeStyle: t.stateViewStyle,
@@ -1183,7 +1188,7 @@ class NeumorphicBadge extends StatelessWidget {
           builder: (context, fresh) => AnimatedNeumorphicShape(
             shape: shape,
             builder: (context, border) {
-              final outline = border ?? t.shapes.corner(6);
+              final outline = border ?? t.shapes.corner(t.shapes.least);
               final rim =
                   look.side ??
                   (look.sideColor == null

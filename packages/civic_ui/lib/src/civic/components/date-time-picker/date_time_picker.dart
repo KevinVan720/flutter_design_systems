@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
@@ -193,7 +194,10 @@ class CivicDateTimePicker extends StatelessWidget {
               color: face,
               hairline: t.floatingEdge,
               dark: t.isDark,
-              shape: t.shapeScheme.corners.border(RawCorner.small),
+              shape: civicFieldPanelOutline(
+                t,
+                RawStyleOf([t.textFieldStyle], const {}),
+              ),
             ),
             child: CivicTheme(
               data: t.copyWith(background: face),

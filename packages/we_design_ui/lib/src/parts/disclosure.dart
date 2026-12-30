@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
 import 'row_layout.dart';
+import 'row_place.dart';
 
 /// A row that opens what stands under it.
 ///
@@ -107,8 +108,9 @@ class WeDisclosure extends StatelessWidget {
       headerBuilder: (context, details) => RawButton(
         onPressed: details.toggle,
         mouseCursor: WePart.cursor(layers, enabled: details.toggle != null),
-        builder: (context, states, _) =>
-            WePressable(child: _row(WePart(context, layers, states), details)),
+        builder: (context, states, _) => WePressable(
+          child: _row(context, WePart(context, layers, states), details),
+        ),
       ),
       bodyBuilder: (context, details) => AnimatedBuilder(
         animation: details.animation,
@@ -138,13 +140,25 @@ class WeDisclosure extends StatelessWidget {
     );
   }
 
-  Widget _row(WePart part, RawDisclosureDetails details) {
+  Widget _row(BuildContext context, WePart part, RawDisclosureDetails details) {
+    // In a group it has the corners of its place, and open none at its foot:
+    // its body goes on there.
+    final place =
+        WeRowPlace.maybeOf(context)?.resolve(part.direction) ??
+        BorderRadius.circular(part.corners.control);
     final c = part.colors;
     final type = part.type;
     final quiet = part.isDisabled ? c.inkOff : c.inkMuted;
     final least = part.look.minimumSize;
     return part.surface(
-      weRowFace(part),
+      weRowFace(
+        part,
+        corners: weRowCorners(
+          place,
+          isFirst: true,
+          isLast: !details.isExpanded,
+        ),
+      ),
       rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(

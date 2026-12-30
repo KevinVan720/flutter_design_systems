@@ -221,7 +221,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         : state.states.contains(WidgetState.hovered)
                         ? theme.glass.tint
                         : null,
-                    borderRadius: BorderRadius.circular(bar ? 16 : 24),
+                    borderRadius: BorderRadius.circular(
+                      context.cornerOf(bar ? 16 : 24),
+                    ),
                     border: Border.all(
                       color: focus
                           ? colors.textPrimary
@@ -269,7 +271,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: theme.glass.fill,
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(
+                            context.cornerOf(18),
+                          ),
                           border: Border.all(color: theme.glass.rim),
                           boxShadow: theme.shadows.raised,
                         ),

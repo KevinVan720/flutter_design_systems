@@ -2,6 +2,8 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:ui_core/ui_core.dart' show RawCornerBorder;
+
 // The outline of a piece: straight sides and corners that are quarter circles
 // or run into the sides more smoothly. Not exported.
 
@@ -36,10 +38,13 @@ class HyperOutline {
   /// Which corners are round.
   final HyperRoundedCorners corners;
 
-  /// The outline [by] further in; further out when negative.
+  /// The outline [by] further in; further out when negative, round a nearly
+  /// square corner nearly square.
   HyperOutline deflate(double by) => HyperOutline(
     rect.deflate(by),
-    radius <= 0 ? 0 : math.max(0, radius - by),
+    by < 0
+        ? RawCornerBorder.outsetRadius(radius, -by)
+        : math.max(0, radius - by),
     smooth: smooth,
     corners: corners,
   );

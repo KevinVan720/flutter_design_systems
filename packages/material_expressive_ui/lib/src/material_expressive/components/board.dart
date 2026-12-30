@@ -13,10 +13,16 @@ import '../parts/change.dart';
 import '../parts/part_style.dart';
 import '../parts/state_container.dart';
 import '../spacing.dart';
+import '../states.dart' show ExpressiveFocusRing;
 import '../theme.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
+
+// How far over the first card its focus ring reaches: the cards scroll in a box
+// that begins there.
+const double _ringRoom =
+    ExpressiveFocusRing.offset + ExpressiveFocusRing.thickness;
 
 /// A board: columns of cards that move within a column and from one to another,
 /// like the steps of a job. A column is a container with its name and
@@ -118,14 +124,16 @@ class ExpressiveBoard<T extends Object> extends StatelessWidget {
       motion: expressiveMotionOf(context, ExpressiveMotionKey.fastSpatial),
       itemsPadding: const EdgeInsets.fromLTRB(
         ExpressiveSpacing.s8,
-        ExpressiveSpacing.s4,
+        _ringRoom,
         ExpressiveSpacing.s8,
         ExpressiveSpacing.s12,
       ),
       slotBuilder: (context) => DecoratedBox(
         decoration: ShapeDecoration(
           color: c.primaryContainer,
-          shape: t.shapes.large,
+          shape:
+              ExpressivePartStyle(t.boardTheme, style, const {}).shape ??
+              t.shapes.large,
         ),
       ),
       columnBuilder: (context, column, cards) => ExpressiveSpringColor(
@@ -275,12 +283,16 @@ class _Heading extends StatelessWidget {
     final c = t.colors;
     final column = details.column;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: ExpressiveSpacing.s48),
+      // With the cards' room, the first card stands [ExpressiveSpacing.s4] under
+      // [ExpressiveSpacing.s48].
+      constraints: const BoxConstraints(
+        minHeight: ExpressiveSpacing.s48 + ExpressiveSpacing.s4 - _ringRoom,
+      ),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
           start: ExpressiveSpacing.s20,
           end: ExpressiveSpacing.s8,
-          top: ExpressiveSpacing.s4,
+          top: _ringRoom,
         ),
         child: Row(
           children: [

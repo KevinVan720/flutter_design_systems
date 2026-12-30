@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 import 'paint.dart';
@@ -28,6 +29,9 @@ class CivicFocusFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
+    // Its ring is square round a square corner, which Flutter's own borders
+    // round by the ring's width.
+    final outline = RawCornerBorder.maybeFrom(shape) ?? shape;
     return CivicSpringValue(
       value: shown ? 1 : 0,
       role: CivicMotionRole.focus,
@@ -36,7 +40,7 @@ class CivicFocusFrame extends StatelessWidget {
       builder: (context, focus, child) => DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(
-          shape: shape.copyWith(
+          shape: outline.copyWith(
             side: BorderSide(
               color: t.focus.withValues(alpha: focus.clamp(0.0, 1.0)),
               width: CivicMetrics.focusRing,

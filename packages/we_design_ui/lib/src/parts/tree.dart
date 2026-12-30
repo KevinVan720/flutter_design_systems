@@ -10,6 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
+import 'row_place.dart';
 
 /// The nodes of a [WeTree], which of them are open and which are chosen.
 ///
@@ -86,8 +87,17 @@ class WeTree<T extends Object> extends StatelessWidget {
     // Room for the arrow, which grows with the words.
     final room = math.max(24.0, MediaQuery.textScalerOf(context).scale(24));
     final into = weSide + item.row.depth * 24;
+    final rows = controller.rows;
+    final isFirst = rows.isNotEmpty && rows.first.node == item.row.node;
+    final isLast = rows.isNotEmpty && rows.last.node == item.row.node;
+    // In a group its first and last rows have the corners of the block.
+    final place = WeRowPlace.maybeOf(context)?.resolve(part.direction);
     final row = part.surface(
-      weRowFace(part, selected: item.selected, radius: 0),
+      weRowFace(
+        part,
+        selected: item.selected,
+        corners: weRowCorners(place, isFirst: isFirst, isLast: isLast),
+      ),
       rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -125,6 +135,8 @@ class WeTree<T extends Object> extends StatelessWidget {
         ),
       ),
     );
+    // The last row has no other to be parted from.
+    if (isLast) return row;
     return Stack(
       children: [
         row,

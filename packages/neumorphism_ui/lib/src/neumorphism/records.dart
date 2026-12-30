@@ -605,7 +605,7 @@ class NeumorphicMeter extends StatelessWidget {
                 painter: _MeterPainter(
                   colors: c,
                   elevation: neumorphicElevation(t, look),
-                  border: neumorphicCut(context, look, t.shapes.capsule),
+                  border: neumorphicCut(context, look, neumorphicTrack(t)),
                   tone: look.backgroundColor,
                   value: at(value),
                   marks: [
@@ -770,7 +770,7 @@ class _PartsMeter extends StatelessWidget {
       painter: _FloorPainter(
         colors: t.colors,
         elevation: neumorphicElevation(t, look),
-        border: neumorphicCut(context, look, t.shapes.capsule),
+        border: neumorphicCut(context, look, neumorphicTrack(t)),
         tone: tone,
         from: from,
         to: to,
@@ -849,7 +849,7 @@ class _PartsMeter extends StatelessWidget {
                     painter: _FloorPainter(
                       colors: c,
                       elevation: elevation,
-                      border: t.shapes.corner(4),
+                      border: t.shapes.corner(math.min(4, t.shapes.least)),
                       // What is free is a groove left empty, as in the meter.
                       tone: i == details.parts.length
                           ? null

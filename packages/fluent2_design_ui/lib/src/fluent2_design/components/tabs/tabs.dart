@@ -652,7 +652,9 @@ class _Tab extends StatelessWidget {
       minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), base),
       child: Fluent2KeyRing(
         focused: states.contains(WidgetState.focused),
-        radius: _circular ? 10000 : t.radiusMedium,
+        radius: _circular
+            ? t.shapeScheme.corners.fullMaxRadius ?? 10000
+            : t.radiusMedium,
         child: Builder(
           builder: (context) {
             final press = states.press;
@@ -730,7 +732,9 @@ class _Tab extends StatelessWidget {
                   children: [?icon, words],
                 );
                 final shape = BorderRadius.circular(
-                  _circular ? 10000 : t.radiusMedium,
+                  _circular
+                      ? t.shapeScheme.corners.fullMaxRadius ?? 10000
+                      : t.radiusMedium,
                 );
                 final rim = side == null
                     ? (_circular

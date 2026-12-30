@@ -511,7 +511,11 @@ class WeIconButton extends StatelessWidget {
               ? WeRing(size: 20, color: primary ? ink : c.inkMuted)
               : IconTheme.merge(
                   data: IconThemeData(color: ink, size: glyph),
-                  child: icon,
+                  // A letter for an icon is in its colour too.
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: ink),
+                    child: icon,
+                  ),
                 ),
         ),
       ),

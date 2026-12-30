@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 /// Loads the optional Instrument face from the example's assets before runApp.
 Future<void> loadPorcelainFonts() async {
@@ -108,11 +109,10 @@ GlossThemeData porcelainEdition(
       brightness == Brightness.light ? .57 : .64,
     )!,
   );
-  final border = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(corner),
-  );
+  // The corner of a field, which its keys have too.
+  const corners = RawCorners.all(RawCorner.small);
   final key = GlossButton.styleFrom(
-    shape: border,
+    corners: corners,
     side: side,
     depth: depth,
     padding: EdgeInsets.symmetric(
@@ -127,7 +127,6 @@ GlossThemeData porcelainEdition(
           ? 21
           : 26,
     ),
-    borderRadius: BorderRadius.circular(corner * .45),
     side: side,
   );
   final label = base.textTheme.label.copyWith(
@@ -158,9 +157,9 @@ GlossThemeData porcelainEdition(
       fixedSize: choice.fixedSize?.resolve({}),
       side: side,
     ),
-    textFieldStyle: GlossTextField.styleFrom(shape: border, side: side),
+    textFieldStyle: GlossTextField.styleFrom(corners: corners, side: side),
     segmentedButtonStyle: GlossSegmentedButton.styleFrom(
-      shape: border,
+      corners: corners,
       side: side,
     ),
   );

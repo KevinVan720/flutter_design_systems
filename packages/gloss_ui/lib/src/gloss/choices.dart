@@ -638,6 +638,7 @@ class _RadioSocket extends StatelessWidget {
               layered,
               RawCorner.full,
               Directionality.of(context),
+              alwaysRound: true,
             ),
             t: t,
             round: true,
@@ -1370,6 +1371,7 @@ class _GlossSwitchState extends State<GlossSwitch>
                         layered,
                         RawCorner.full,
                         Directionality.of(context),
+                        alwaysRound: true,
                       ),
                       colors: c,
                       t: _position.value,
@@ -2141,10 +2143,12 @@ class GlossStepper extends StatelessWidget {
                 child: AnimatedGlossSurface(
                   decoration: can
                       ? GlossSurfaceDecoration.pearl(c).copyWith(
+                          corners: glossRoundEnds(theme),
                           focus: glossGlazeOf(c, states),
                           travel: states.contains(WidgetState.pressed) ? 1 : 0,
                         )
-                      : GlossSurfaceDecoration.pearlOff(c),
+                      : GlossSurfaceDecoration.pearlOff(c)
+                            .copyWith(corners: glossRoundEnds(theme)),
                   child: Center(child: GlossRoleIcon(glyph, size: 18)),
                 ),
               ),
@@ -2445,6 +2449,7 @@ class _GlossSliderState extends State<GlossSlider> {
       theme,
       trackStyleOf,
       direction,
+      alwaysRound: true,
     );
 
     final enabled = widget.onChanged != null;
@@ -2550,6 +2555,7 @@ class _GlossSliderState extends State<GlossSlider> {
                                 theme,
                                 thumb.at(states),
                                 direction,
+                                alwaysRound: true,
                               ).copyWith(
                                 travel: _dragging ? 0.6 : 0,
                                 lens: enabled ? null : 0.3,

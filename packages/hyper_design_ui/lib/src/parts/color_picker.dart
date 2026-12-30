@@ -9,6 +9,7 @@ import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'scroll_area.dart' show HyperFocusFrame, hyperGroundColor;
 
 /// A field of shades with a strip of hues under it, to pick any colour.
 ///
@@ -159,29 +160,36 @@ class _HyperColorPickerState extends State<HyperColorPicker> {
     const white = Color(0xFFFFFFFF);
     final held =
         states.contains(WidgetState.pressed) ||
-        states.contains(WidgetState.dragged) ||
-        states.contains(WidgetState.focused);
+        states.contains(WidgetState.dragged);
     return Center(
       child: HyperSprung(
         value: held ? 1.12 : 1,
         motion: HyperMotion.grow,
         builder: (context, size, child) =>
             Transform.scale(scale: size, child: child),
-        child: HyperSurface(
-          feel: part.feel,
-          face: HyperFace(
-            fill: part.look.iconColor ?? white,
-            radius: 12,
-            lift: HyperLift.low,
-          ),
-          child: SizedBox.square(
-            dimension: 24,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: color.withAlpha(1).toColor(),
-                  shape: BoxShape.circle,
+        child: HyperFocusFrame(
+          part: HyperPart(context, const [], states),
+          radius: 12,
+          gap: 2.5,
+          // One of the two shows on every shade.
+          color: part.colors.ink.withValues(alpha: 1),
+          halo: hyperGroundColor(part),
+          child: HyperSurface(
+            feel: part.feel,
+            face: HyperFace(
+              fill: part.look.iconColor ?? white,
+              radius: 12,
+              lift: HyperLift.low,
+            ),
+            child: SizedBox.square(
+              dimension: 24,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color.withAlpha(1).toColor(),
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
             ),

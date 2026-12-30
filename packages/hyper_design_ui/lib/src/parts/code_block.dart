@@ -168,7 +168,7 @@ class HyperCodeBlock extends StatelessWidget {
                     start: part.direction == TextDirection.ltr
                         ? padding.left
                         : padding.right,
-                    end: 5,
+                    end: 7,
                   ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
@@ -204,7 +204,8 @@ class HyperCodeBlock extends StatelessWidget {
   ) => HyperButton.text(
     onPressed: details.copy,
     style: part.feel.asStyle().copyWith(
-      minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
+      // As high as its line of keyboard focus has room for in the row.
+      minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       ),

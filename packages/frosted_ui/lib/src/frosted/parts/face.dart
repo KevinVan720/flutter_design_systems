@@ -1671,7 +1671,7 @@ class _FacePainter extends CustomPainter {
       // CSS stacks a box's shadows with the first on top.
       for (final s in shadows.reversed) {
         canvas.drawRRect(
-          outer.shift(s.offset).inflate(s.spreadRadius),
+          RawCornerBorder.outsetRRect(outer.shift(s.offset), s.spreadRadius),
           s.toPaint(),
         );
       }
@@ -1717,7 +1717,11 @@ class _FacePainter extends CustomPainter {
     canvas
       ..save()
       ..clipRRect(face)
-      ..drawDRRect(face.inflate(by.distance), face.shift(by), paint)
+      ..drawDRRect(
+        RawCornerBorder.outsetRRect(face, by.distance),
+        face.shift(by),
+        paint,
+      )
       ..restore();
   }
 

@@ -10,6 +10,9 @@
   `ApplianceSkeleton` are square too. They kept corners of 4 and 5.
 - The lamp of a latching `ApplianceIconButton` whose style names its `corners` keeps clear of them. It stood where the
   theme's corner would have left room.
+- A part whose style has a `shape` has it at its edge, too: the groove and the recess round a square key are square,
+  those round a cut key are cut, and the place that opens for a drawer in an `ApplianceBoard` has the drawer's shape.
+  Round a square key they had round corners.
 
 ## 5.9.1
 

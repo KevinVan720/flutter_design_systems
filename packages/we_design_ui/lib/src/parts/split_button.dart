@@ -200,11 +200,16 @@ class _WeSplitButtonState extends State<WeSplitButton> {
     final main = details.part == RawSplitPart.main;
     final outer = WePart(context, layers, details.states);
     final ink = _ink(outer);
-    return WeSurface(
+    final half = WeSurface(
       face: WeFace(
         veil: widget._primary ? part.mask : part.veil,
-        radius: outer.corners.control,
+        // Of the button's corners each half has its own two.
+        corners: BorderRadiusDirectional.horizontal(
+          start: main ? Radius.circular(outer.corners.control) : Radius.zero,
+          end: main ? Radius.zero : Radius.circular(outer.corners.control),
+        ).resolve(outer.direction),
         focus: part.isFocused && !part.isDisabled,
+        focusGap: -4,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -244,6 +249,14 @@ class _WeSplitButtonState extends State<WeSplitButton> {
           ),
         ),
       ),
+    );
+    if (!widget._primary) return half;
+    // On the green the line of focus is black in the dark look too.
+    return WeTheme(
+      data: outer.theme.copyWith(
+        colors: outer.colors.copyWith(ink: const Color(0xFF000000)),
+      ),
+      child: half,
     );
   }
 }

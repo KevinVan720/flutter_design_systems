@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -128,6 +130,7 @@ class WeFocusFrame extends StatelessWidget {
     super.key,
     required this.part,
     required this.radius,
+    this.gap = 0,
     required this.child,
   });
 
@@ -137,11 +140,25 @@ class WeFocusFrame extends StatelessWidget {
   /// The corner of the line, where the part's look sets none.
   final double radius;
 
+  /// How far outside [child] the line stands; 0 for one on its edge.
+  final double gap;
+
   /// What it stands round.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    if (gap > 0) {
+      return WeSurface(
+        face: WeFace(
+          radius: radius,
+          corners: part.look.borderRadius?.resolve(part.direction),
+          focus: part.isFocused,
+          focusGap: gap,
+        ),
+        child: child,
+      );
+    }
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(

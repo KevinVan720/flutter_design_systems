@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 
 enum _Slot { name, value }
 
+/// The room between a name in its column and what is beside it. Not exported.
+const double weNameGap = 8;
+
 /// A field's name and its value beside it; over it, where the value has no room
 /// on one line there. Not exported.
 class WeNameBeside
@@ -130,8 +133,10 @@ class _RenderNamed extends RenderBox
     final over = _value.getMaxIntrinsicWidth(double.infinity) > beside;
     final name = lay(
       _name,
-      // Beside [value] it ends where the first word of that begins.
-      BoxConstraints(maxWidth: over ? math.max(whole - _lead, 0) : _column),
+      // Beside [value] it ends just before the first word of that.
+      BoxConstraints(
+        maxWidth: over ? math.max(whole - _lead, 0) : _column - weNameGap,
+      ),
     );
     final value = lay(
       _value,

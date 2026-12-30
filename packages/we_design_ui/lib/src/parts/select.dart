@@ -169,6 +169,8 @@ class WeSelect<T extends Object> extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel: labelText ?? semanticLabel,
       displayStringForOption: _label,
+      // Opened with a press the keys go on from the choice made.
+      pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
       isOptionEnabled: (option) =>
           items.firstWhere((item) => item.value == option).enabled,
       presentation: sheet
@@ -297,6 +299,7 @@ class WeMenuPanel extends StatelessWidget {
     super.key,
     this.animation,
     this.style,
+    this.linedAlike = false,
     required this.child,
   });
 
@@ -305,6 +308,10 @@ class WeMenuPanel extends StatelessWidget {
 
   /// Its look over [WeThemeData.menuStyle].
   final WeStyle? style;
+
+  /// Whether every row has a line over it, the first one too: that is then out
+  /// of sight, under the panel's own edge.
+  final bool linedAlike;
 
   /// The rows.
   final Widget child;
@@ -318,26 +325,56 @@ class WeMenuPanel extends StatelessWidget {
       WeTheme.of(context).menuStyle,
     ], const {});
     final face = part.face(
-      WeFace(fill: part.colors.raised, radius: part.corners.menu, lift: 1),
+      WeFace(
+        fill: part.colors.raised,
+        // White over a white card: the shadow alone gives no edge.
+        line: part.colors.line,
+        lineWidth: weLine,
+        radius: part.corners.menu,
+        lift: 1,
+      ),
     );
     return WeOpening(
       face: face,
       animation: animation,
       child: ClipRRect(
         borderRadius: face.corners ?? BorderRadius.circular(part.corners.menu),
-        child: WeGround.raised(child: child),
+        child: WeGround.raised(
+          child: linedAlike
+              ? Stack(
+                  children: [
+                    child,
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: weLine,
+                      child: IgnorePointer(
+                        child: ColoredBox(
+                          color: Color.alphaBlend(
+                            face.line ?? const Color(0x00000000),
+                            face.fill,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : child,
+        ),
       ),
     );
   }
 }
 
-/// A menu of choices found by typing: [list]'s rows, each with a line over it,
-/// the first of which stays out of sight. Not exported.
+/// A menu of choices found by typing: [list]'s rows, each with a line over it.
+/// Not exported.
 Widget weOptions(Widget list, {Animation<double>? animation, WeStyle? style}) =>
     WeMenuPanel(
       animation: animation,
       style: style,
-      child: Transform.translate(offset: const Offset(0, -weLine), child: list),
+      linedAlike: true,
+      child: list,
     );
 
 /// A row of a menu, across its whole width: 48 high, a green tick at the end of
@@ -547,7 +584,8 @@ class WeMenu extends StatelessWidget {
     required bool lined,
   }) {
     final run = entry.onPressed;
-    return RawButton(
+    // The row under the pointer and the row the arrow keys are at are one.
+    return RawMenuRow(
       onPressed: run == null
           ? null
           : () {
@@ -556,8 +594,7 @@ class WeMenu extends StatelessWidget {
             },
       checked: entry.checked,
       semanticLabel: entry.label,
-      excludeSemantics: true,
-      builder: (context, states, _) =>
+      builder: (context, states) =>
           weMenuEntryRow(entry, states, lined: lined, style: style),
     );
   }

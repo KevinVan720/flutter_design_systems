@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'pill_row.dart';
+import 'row_face.dart' show hyperRowHover;
 import 'segmented.dart';
 
 // What a group's pieces lie in: one long [face].
@@ -45,6 +46,7 @@ Widget _piece(
   required Widget? icon,
   required bool iconOnly,
   required Color ink,
+  double hoverBy = 1,
 }) {
   final alone = iconOnly && icon != null;
   final words = Text(label, textAlign: TextAlign.center);
@@ -55,6 +57,7 @@ Widget _piece(
       child: part.surface(
         face,
         rim: false,
+        hoverBy: hoverBy,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.height(39) - 6,
@@ -335,6 +338,7 @@ class HyperToggleGroup<T> extends StatelessWidget {
           icon: option.icon,
           iconOnly: iconsOnly,
           ink: part.ink(on ? part.accent : part.colors.ink),
+          hoverBy: on ? 1 : hyperRowHover,
         );
       },
     );

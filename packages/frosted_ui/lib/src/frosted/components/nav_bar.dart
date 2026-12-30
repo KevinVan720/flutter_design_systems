@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../chrome_metrics.dart';
 import '../parts/chosen_plate.dart';
+import '../parts/corner.dart';
 import '../parts/css_shadow.dart';
 import '../parts/dim.dart';
 import '../parts/face.dart';
@@ -649,7 +650,7 @@ class FrostedNavAction extends StatelessWidget {
           focusNode: focusNode,
           autofocus: autofocus,
           enabled: press != null,
-          radius: h / 2,
+          radius: t.roundEnd(h / 2),
           keys: {
             if (press != null) ...{
               LogicalKeyboardKey.enter: press,
@@ -683,7 +684,7 @@ class FrostedNavAction extends StatelessWidget {
     child: lit
         ? FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(h / 2),
+            radius: BorderRadius.circular(t.roundEnd(h / 2)),
             gradients: [t.colorScheme.buttonFill],
             sheen: t.colorScheme.buttonSheen,
             shadows: [
@@ -700,7 +701,7 @@ class FrostedNavAction extends StatelessWidget {
           )
         : FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(h / 2),
+            radius: BorderRadius.circular(t.roundEnd(h / 2)),
             color: t.glass.fillHigh,
             edge: t.glass.edge,
             sheen: t.glass.rim,

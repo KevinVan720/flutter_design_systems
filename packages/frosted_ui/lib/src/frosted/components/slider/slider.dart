@@ -144,7 +144,9 @@ class FrostedSlider extends StatelessWidget {
     }, t);
     final active = s.fill ?? t.colorScheme.accentText;
     final thumb = s.shape;
-    final cut = thumb is CircleBorder ? null : s.cut(FrostedCorners.full);
+    final cut = thumb is CircleBorder
+        ? null
+        : s.cut(FrostedCorners.full, alwaysRound: true);
     // The knob at a style's size (the thumb's), else the look's 22; the
     // slider stands at least as tall as its knob.
     const look = Size.square(FrostedChromeMetrics.sliderThumb);

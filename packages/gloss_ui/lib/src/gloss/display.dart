@@ -1371,7 +1371,13 @@ class GlossAvatar extends StatelessWidget {
     // across it), apart from the beads a finger meets.
     // An app's corners for the disc (a picture clipped to them), else round.
     final direction = Directionality.of(context);
-    final corners = glossCornersOf(theme, layered, RawCorner.full, direction);
+    final corners = glossCornersOf(
+      theme,
+      layered,
+      RawCorner.full,
+      direction,
+      alwaysRound: true,
+    );
     var face = GlossSurfaceDecoration.pearl(c)
         .copyWith(lift: 0, lens: 0, corners: corners);
     if (layered.backgroundColor != null) {
@@ -2191,10 +2197,11 @@ class _GlossSkeletonState extends State<GlossSkeleton>
   );
 
   Widget _buildPart(BuildContext context) {
-    final c = GlossTheme.of(context).colors;
+    final theme = GlossTheme.of(context), c = theme.colors;
+    final round = widget.radius ?? theme.shapeScheme.corners.fullMaxRadius;
     final well = GlossSurfaceDecoration.well(
       c,
-      radius: widget.radius,
+      radius: round,
     ).copyWith(lift: -0.5);
     final light = c.brightness == Brightness.light;
     return Semantics(
@@ -2208,9 +2215,7 @@ class _GlossSkeletonState extends State<GlossSkeleton>
           child: GlossSurface(
             decoration: well,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                widget.radius ?? widget.height / 2,
-              ),
+              borderRadius: BorderRadius.circular(round ?? widget.height / 2),
               child: AnimatedBuilder(
                 animation: _sweep,
                 builder: (context, _) => DecoratedBox(
@@ -2377,6 +2382,7 @@ class GlossMeter extends StatelessWidget {
       layered,
       RawCorner.full,
       Directionality.of(context),
+      alwaysRound: true,
     );
     return RawPartsMeter(
       parts: parts!,
@@ -2483,6 +2489,7 @@ class GlossMeter extends StatelessWidget {
       layered,
       RawCorner.full,
       Directionality.of(context),
+      alwaysRound: true,
     );
     final inner = glossCornersInset(groove, GlossMetrics.borderPadding);
     var gel =

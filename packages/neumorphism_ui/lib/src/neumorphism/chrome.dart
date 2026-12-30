@@ -1490,12 +1490,14 @@ class _ActKey extends StatelessWidget {
   final NeumorphicShellAction action;
   @override
   Widget build(BuildContext context) {
-    final c = NeumorphicTheme.of(context).colors;
+    final t = NeumorphicTheme.of(context), c = t.colors;
+    final held = neumorphicHeldKey(t);
     return NeumorphicTap(
       key: action.key,
       onPressed: () => action.onPressed(context),
       semanticLabel: action.label,
       round: true,
+      shape: held,
       // A plain key sinks through one depth under a press, as every moulded part does.
       pressRelief: action.accent,
       style: action.accent
@@ -1506,13 +1508,13 @@ class _ActKey extends StatelessWidget {
               width: 44,
               height: 44,
               child: Container(
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   gradient: LinearGradient(
                     begin: c.light,
                     end: -c.light,
                     colors: [c.pigment, c.pigmentDk],
                   ),
-                  shape: BoxShape.circle,
+                  shape: held ?? t.shapes.circle(44),
                 ),
                 child: Icon(action.icon, size: 20, color: c.onPigment),
               ),
@@ -1528,6 +1530,7 @@ class _ActKey extends StatelessWidget {
                       ? NeumorphicSurfaceLevel.groove
                       : NeumorphicSurfaceLevel.part,
                   round: true,
+                  shape: held,
                   child: Center(
                     child: Icon(action.icon, size: 20, color: c.text),
                   ),
