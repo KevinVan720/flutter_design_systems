@@ -603,7 +603,14 @@ class _Day extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   style: style.copyWith(
-                    color: Color.lerp(ink, onKey, v.on.clamp(0.0, 1.0)),
+                    color: RawPalette.lerpForeground(
+                      ink,
+                      onKey,
+                      v.on.clamp(0.0, 1.0),
+                      onA: run ? c.neutral : base.withValues(alpha: 0),
+                      onB: base,
+                      page: m.enamel,
+                    ),
                   ),
                 ),
               ),
