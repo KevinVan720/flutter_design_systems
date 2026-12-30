@@ -15,6 +15,8 @@
   lines.
 - A button in a `HologramInputGroup` takes the field's height, 40. It made the field 52. A `HologramTagInput` is 40
   under a finger too, with a tag as without one.
+- At 200 % text size a `HologramSelect`, a `HologramDatePicker` and a `HologramTimeField` grow as a `HologramTextField`
+  does, to 62. They were 44 to 60.
 - The words and the check of a chosen row can be read while it is held, in light mode. The row went as dark as the
   check.
 

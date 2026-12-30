@@ -441,9 +441,7 @@ class HologramSelect<T extends Object> extends StatelessWidget {
             effects: look.effects,
             radius: hologramRadiusOf(look, theme.controlRadius),
             child: RawControlBox(
-              minHeight:
-                  look.minimumSize?.height ??
-                  theme.density.height(theme.controlHeight),
+              minHeight: hologramFieldHeight(context, look),
               child: Padding(
                 padding:
                     look.padding(Directionality.of(context)) ??

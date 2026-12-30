@@ -363,3 +363,18 @@ class _HologramPointedState extends State<HologramPointed> {
     child: widget.builder(context, _on),
   );
 }
+
+/// How high a field of one line is: a control's height, and more where the reader's
+/// letters are larger. Not exported.
+double hologramFieldHeight(BuildContext context, RawStyleOf look) {
+  final theme = HologramTheme.of(context);
+  final words = theme.textTheme.body;
+  return look.minimumSize?.height ??
+      math.max(
+        theme.density.height(theme.controlHeight),
+        (MediaQuery.textScalerOf(context).scale(words.fontSize ?? 15) *
+                    (words.height ?? 22 / 15))
+                .roundToDouble() +
+            18,
+      );
+}
