@@ -65,6 +65,20 @@ void main() {
     expect(page.pixels, 0);
   });
 
+  testWidgets('the count beside Comments is whole in letters twice as large', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=detail&scale=2', width: 402);
+    final views = tester.getRect(find.byType(PixelTabBar));
+    final count = tester.getRect(
+      find.descendant(
+        of: find.byType(PixelTabBar),
+        matching: find.byType(PixelBadge),
+      ),
+    );
+    expect(count.right, lessThan(views.right - 4));
+  });
+
   testWidgets('what everybody does now is read whole on a small phone', (
     tester,
   ) async {
