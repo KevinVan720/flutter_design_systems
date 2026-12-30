@@ -94,6 +94,17 @@ void main() {
         value: 0,
         onChanged: (_) {},
       ),
+    },
+  );
+  // A date field has its name in its edge, and grows as a text field with one does.
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'material_expressive_ui'),
+    app: (child) => ExpressiveApp(home: child),
+    fields: {
+      'text field in its name': () => ExpressiveTextField(
+        labelText: 'Date',
+        controller: _words('6/18/2026'),
+      ),
       'date field': () => const ExpressiveDockedDatePicker(),
     },
   );

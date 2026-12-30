@@ -24,7 +24,6 @@ import '../internal/tokens/chips_tokens.g.dart';
 import '../internal/tokens/divider_tokens.g.dart';
 import '../internal/tokens/input_chip_tokens.g.dart';
 import '../internal/tokens/list_tokens.g.dart';
-import '../internal/tokens/outlined_text_field_tokens.g.dart';
 import '../internal/tokens/menu_tokens.g.dart';
 import '../internal/tokens/segmented_menu_tokens.g.dart';
 import '../internal/tokens/standard_menu_tokens.g.dart';
@@ -4039,9 +4038,7 @@ class _ExpressiveMultiSelectState<T extends Object>
     // One line of tags in a field as high as a text field.
     final inset = math.max(
       padding / 2,
-      (t.density.height(ExpressiveOutlinedTextFieldTokens.containerHeight) -
-              chipHeight) /
-          2,
+      (expressiveFieldHeight(context) - chipHeight) / 2,
     );
     final tagLine = math.max(
       chipHeight,

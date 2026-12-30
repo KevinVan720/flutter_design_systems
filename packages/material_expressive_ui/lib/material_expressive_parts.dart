@@ -37,7 +37,8 @@ export 'src/material_expressive/parts/shape/library.dart';
 export 'src/material_expressive/parts/shell_destinations.dart';
 export 'src/material_expressive/parts/snack_host.dart';
 export 'src/material_expressive/parts/squeeze_limit.dart';
-export 'src/material_expressive/parts/state_container.dart';
+export 'src/material_expressive/parts/state_container.dart'
+    hide expressiveFieldHeight;
 export 'src/material_expressive/parts/style_layers.dart';
 export 'src/material_expressive/parts/style_side.dart';
 export 'src/material_expressive/parts/styled_content.dart';

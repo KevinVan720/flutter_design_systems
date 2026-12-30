@@ -323,10 +323,7 @@ class ExpressiveFieldFrame extends StatelessWidget {
     // when compact), not a fixed 56dp that stood out among them; a style's
     // own or most size holds (an app's 40dp frame is 40dp).
     final bounds = expressiveStyleBounds(
-      Size(
-        0,
-        t.density.height(ExpressiveOutlinedTextFieldTokens.containerHeight),
-      ),
+      Size(0, expressiveFieldHeight(context)),
       minimum: own?.minimumSize,
       maximum: own?.maximumSize,
       fixed: own?.fixedSize,
@@ -650,4 +647,15 @@ class ExpressiveFocusRingBox extends StatelessWidget {
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
       ..add(DiagnosticsProperty<OutlinedBorder>('shape', shape));
   }
+}
+
+/// How high a field of one line is: M3's container at the theme's density, and higher by as much as a line of
+/// `bodyLarge` grows with the reader's letters.
+double expressiveFieldHeight(BuildContext context) {
+  final t = context.expressiveTheme;
+  final words = t.type.bodyLarge;
+  final size = words.fontSize ?? 16;
+  final more = MediaQuery.textScalerOf(context).scale(size) - size;
+  return t.density.height(ExpressiveOutlinedTextFieldTokens.containerHeight) +
+      math.max(0, more * (words.height ?? 1.5));
 }
