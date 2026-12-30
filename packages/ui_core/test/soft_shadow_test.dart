@@ -482,6 +482,60 @@ void main() {
     });
   }
 
+  test('a shader colours it, as strong as the colour is opaque', () async {
+    final box = _box(70, 50, const Radius.circular(12));
+    const clear = Color(0x00000000);
+    // From nothing at the top of the picture to all at its foot.
+    const height = _side / _ratio;
+    final shader = const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [clear, _black],
+    ).createShader(const Rect.fromLTWH(0, 0, height, height));
+    const half = Color(0x80FFFFFF);
+    final outer = box.inflate(3), inner = box.deflate(3);
+    for (final (paint, all) in <(void Function(Canvas), Float32List)>[
+      (
+        (canvas) =>
+            paintSoftShadow(canvas, box, color: half, sigma: 4, shader: shader),
+        _blurred(box, 4),
+      ),
+      (
+        (canvas) => paintSoftShadow(
+          canvas,
+          box,
+          color: half,
+          sigma: 4,
+          shape: _shapes['a star'],
+          shader: shader,
+        ),
+        _soft(_shapes['a star']!.getOuterPath(box.outerRect).contains, 4),
+      ),
+      (
+        (canvas) => paintSoftBorder(
+          canvas,
+          box,
+          color: half,
+          width: 6,
+          sigma: 4,
+          shader: shader,
+        ),
+        _soft((at) => outer.contains(at) && !inner.contains(at), 4),
+      ),
+    ]) {
+      expect(
+        _apart(
+          await _drawn(paint),
+          Float32List.fromList([
+            for (var i = 0; i < all.length; i++)
+              all[i] * (i ~/ _side + 0.5) / _side * 128 / 255,
+          ]),
+        ),
+        lessThan(5),
+      );
+    }
+  });
+
   test('a shape that is a rounded box is drawn as one', () async {
     final box = _box(70, 40, Radius.zero);
     expect(

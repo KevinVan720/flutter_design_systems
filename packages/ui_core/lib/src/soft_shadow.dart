@@ -5,7 +5,7 @@ library;
 
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show VertexMode, Vertices;
+import 'dart:ui' show Shader, VertexMode, Vertices;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
@@ -29,7 +29,8 @@ import 'shapes.dart' show RawCornerBorder;
 /// (`MediaQuery.devicePixelRatioOf`), 3 where it isn't said, as on most phones.
 ///
 /// Corners other than round are the [shape]'s: its outline on [box]'s rectangle
-/// counts then and not [box]'s own, laid out for [textDirection].
+/// counts then and not [box]'s own, laid out for [textDirection]. With a [shader]
+/// the colours are its own, as strong as [color] is opaque.
 ///
 /// ```dart
 /// paintSoftShadow(
@@ -53,6 +54,7 @@ void paintSoftShadow(
   double pixelRatio = 3,
   ShapeBorder? shape,
   TextDirection? textDirection,
+  Shader? shader,
 }) {
   if (color.a <= 0) return;
   if (shape != null) {
@@ -72,6 +74,7 @@ void paintSoftShadow(
         spread: spread,
         outside: outside,
         textDirection: textDirection,
+        shader: shader,
       );
       return;
     }
@@ -87,7 +90,7 @@ void paintSoftShadow(
   if (outside && !box.isEmpty) {
     if (sigma <= 0) {
       if (offset.distance <= spread) {
-        canvas.drawDRRect(cast, box, Paint()..color = color);
+        canvas.drawDRRect(cast, box, _fill(color, shader));
       } else {
         canvas
           ..save()
@@ -99,16 +102,23 @@ void paintSoftShadow(
               )
               ..addRRect(box),
           )
-          ..drawRRect(cast, Paint()..color = color)
+          ..drawRRect(cast, _fill(color, shader))
           ..restore();
       }
       return;
     }
-    _paintRings(canvas, box, _Soft(_Box(cast), sigma), color, 0.5 / pixelRatio);
+    _paintRings(
+      canvas,
+      box,
+      _Soft(_Box(cast), sigma),
+      color,
+      0.5 / pixelRatio,
+      shader,
+    );
     return;
   }
   if (sigma <= 0) {
-    canvas.drawRRect(cast, Paint()..color = color);
+    canvas.drawRRect(cast, _fill(color, shader));
     return;
   }
   _paintNet(
@@ -117,6 +127,7 @@ void paintSoftShadow(
     cast.outerRect.inflate(3 * sigma),
     color,
     inside: false,
+    shader: shader,
   );
 }
 
@@ -130,6 +141,7 @@ void _paintShaped(
   required double spread,
   required bool outside,
   required TextDirection? textDirection,
+  required Shader? shader,
 }) {
   final (cast, on) = _grown(shape, rect, spread);
   if (outside) {
@@ -153,7 +165,7 @@ void _paintShaped(
   if (sigma <= 0) {
     canvas.drawPath(
       cast.getOuterPath(on.shift(offset), textDirection: textDirection),
-      Paint()..color = color,
+      _fill(color, shader),
     );
   } else if (_Outline.of(cast, on.shift(offset), textDirection)
       case final form?) {
@@ -163,10 +175,23 @@ void _paintShaped(
       form.rect.inflate(3 * sigma),
       color,
       inside: false,
+      shader: shader,
     );
   }
   if (outside) canvas.restore();
 }
+
+Paint _fill(Color color, Shader? shader) => Paint()
+  ..color = color
+  ..shader = shader;
+
+// The points' own colours, or [shader]'s, as strong as those are.
+void _draw(Canvas canvas, Vertices points, Shader? shader) =>
+    canvas.drawVertices(
+      points,
+      shader == null ? BlendMode.dst : BlendMode.srcIn,
+      Paint()..shader = shader,
+    );
 
 // [shape] on [rect], its outline [by] further out.
 (ShapeBorder, Rect) _grown(ShapeBorder shape, Rect rect, double by) => by == 0
@@ -181,8 +206,8 @@ void _paintShaped(
 /// edge as soft as a [MaskFilter.blur] of [sigma] makes it.
 ///
 /// Clip [canvas] to [box] first: the shade fills the box's corners, too. A [shape]
-/// is laid out on [box]'s rectangle for [textDirection], as in [paintSoftShadow];
-/// clip to its outline.
+/// is laid out on [box]'s rectangle for [textDirection], and a [shader] colours it,
+/// as in [paintSoftShadow]; clip to the shape's outline.
 ///
 /// It costs a frame no pass of its own. Taken out of a layer, or drawn as one
 /// blurred outline with a hole, a shade like this costs several, again in every
@@ -216,6 +241,7 @@ void paintInnerShadow(
   double spread = 0,
   ShapeBorder? shape,
   TextDirection? textDirection,
+  Shader? shader,
 }) {
   if (color.a <= 0 || box.isEmpty) return;
   if (shape != null) {
@@ -231,7 +257,7 @@ void paintInnerShadow(
           ? null
           : _Outline.of(hole, on.shift(offset), textDirection);
       if (form == null) {
-        canvas.drawRect(area, Paint()..color = color);
+        canvas.drawRect(area, _fill(color, shader));
       } else if (sigma <= 0) {
         canvas.drawPath(
           Path()
@@ -241,10 +267,17 @@ void paintInnerShadow(
               hole.getOuterPath(on.shift(offset), textDirection: textDirection),
               Offset.zero,
             ),
-          Paint()..color = color,
+          _fill(color, shader),
         );
       } else {
-        _paintNet(canvas, _Soft(form, sigma), area, color, inside: true);
+        _paintNet(
+          canvas,
+          _Soft(form, sigma),
+          area,
+          color,
+          inside: true,
+          shader: shader,
+        );
       }
       return;
     }
@@ -253,7 +286,7 @@ void paintInnerShadow(
   box = box.scaleRadii();
   final lit = (spread == 0 ? box : box.deflate(spread)).shift(offset);
   if (lit.width <= 0 || lit.height <= 0) {
-    canvas.drawRect(box.outerRect, Paint()..color = color);
+    canvas.drawRect(box.outerRect, _fill(color, shader));
     return;
   }
   if (sigma <= 0) {
@@ -262,7 +295,7 @@ void paintInnerShadow(
         ..fillType = PathFillType.evenOdd
         ..addRect(box.outerRect)
         ..addRRect(lit),
-      Paint()..color = color,
+      _fill(color, shader),
     );
     return;
   }
@@ -272,6 +305,7 @@ void paintInnerShadow(
     box.outerRect,
     color,
     inside: true,
+    shader: shader,
   );
 }
 
@@ -281,7 +315,7 @@ void paintInnerShadow(
 /// [box], a rim that rolls away.
 ///
 /// It costs a frame no pass of its own, as [paintSoftShadow] doesn't, and takes a
-/// [shape] as that does.
+/// [shape] and a [shader] as that does.
 ///
 /// ```dart
 /// paintSoftBorder(
@@ -302,6 +336,7 @@ void paintSoftBorder(
   required double sigma,
   ShapeBorder? shape,
   TextDirection? textDirection,
+  Shader? shader,
 }) {
   if (color.a <= 0 || width <= 0 || box.isEmpty) return;
   if (shape != null) {
@@ -318,7 +353,8 @@ void paintSoftBorder(
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = width
-            ..color = color,
+            ..color = color
+            ..shader = shader,
         );
         return;
       }
@@ -337,6 +373,7 @@ void paintSoftBorder(
         inside: false,
         without: inner == null ? null : _Soft(inner, sigma),
         more: width,
+        shader: shader,
       );
       return;
     }
@@ -348,7 +385,8 @@ void paintSoftBorder(
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
-        ..color = color,
+        ..color = color
+        ..shader = shader,
     );
     return;
   }
@@ -364,6 +402,7 @@ void paintSoftBorder(
         ? null
         : _Soft(_Box(inner), sigma),
     more: width,
+    shader: shader,
   );
 }
 
@@ -517,6 +556,7 @@ void _paintNet(
   Rect area,
   Color color, {
   required bool inside,
+  required Shader? shader,
   _Soft? without,
   double more = 0,
 }) {
@@ -614,7 +654,7 @@ void _paintNet(
     colors: Int32List.fromList(colors),
     indices: Uint16List.fromList(net),
   );
-  canvas.drawVertices(points, BlendMode.dst, Paint());
+  _draw(canvas, points, shader);
   points.dispose();
 }
 
@@ -627,6 +667,7 @@ void _paintRings(
   _Soft soft,
   Color color,
   double half,
+  Shader? shader,
 ) {
   final cast = soft.form.rect, reach = 3 * soft.sigma;
   final far =
@@ -674,7 +715,7 @@ void _paintRings(
     colors: colors,
     indices: Uint16List.fromList(net),
   );
-  canvas.drawVertices(points, BlendMode.dst, Paint());
+  _draw(canvas, points, shader);
   points.dispose();
 }
 
