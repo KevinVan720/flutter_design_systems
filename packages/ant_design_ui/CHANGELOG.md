@@ -19,6 +19,8 @@
 - In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
   compiled a program for each kind of soft shadow. The shadow of a card, a menu, a drawer, a dialog or a slider's handle
   is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- In a browser the first scroll and the first change of page of a visit compile fewer programs: every rounded clip takes
+  the same one now, wherever it lies (`RawClipRRect` of ui_core 3.22.0).
 
 ## 1.2.0
 

@@ -30,6 +30,8 @@
 - The third line of a chart can be told from the glass of every display, an LCD's too.
 - A `StudioPaletteSwatch` shows a palette's second colour as the metal. It showed the last one, which is another in a
   palette of three or four colours.
+- In a browser the first change of page of a visit no longer stops while a program is compiled for what is drawn in a
+  rounded clip: every clip takes the same one now (`RawClipRRect` of ui_core 3.22.0).
 
 ## 5.8.1
 
