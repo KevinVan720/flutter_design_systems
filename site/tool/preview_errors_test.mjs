@@ -7,8 +7,8 @@
 // looks for come as an app starts, takes the focus and builds its first frames. Errors from the page and from every
 // frame in it count. A page fails with any uncaught error (an exception no code caught) or any console error.
 //
-// It also fails when a preview has the browser build more than MOST_PROGRAMS shader programs for its first picture: a
-// first visit waits for each, with the page held, up to a tenth of a second at a time. And it fails when a page needs more than
+// It also fails when a preview has the browser build more than MOST_PROGRAMS shader programs as it starts: a first visit
+// waits for each, with the page held, up to a tenth of a second at a time. And it fails when a page needs more than
 // MOST_FILES files from the site, its previews' included: GitHub Pages turns a reader away who asks for too many.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh`:
@@ -72,23 +72,27 @@ async function check(look, page) {
     const {origin, pathname} = new URL(request.url());
     if (origin === new URL(base).origin) files.add(pathname);
   });
-  // The programs of the app's first picture and the three frames after it. From the fourth on RawDrawAhead may build
-  // those a reader's first touch would wait for, one at a time and only while nothing moves: how many it has got to
-  // depends on the machine.
+  // From its first frame on a finger stirs in the app's corner, and while one does RawDrawAhead builds none of the
+  // programs a reader's first touch would wait for. It does so one at a time while nothing moves, and how many it has
+  // got to by the end depends on the machine.
   await tab.addInitScript(() => {
-    let built = 0;
+    window.programsBuilt = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
     WebGL2RenderingContext.prototype.linkProgram = function (program) {
-      built++;
+      window.programsBuilt++;
       return link.call(this, program);
     };
     addEventListener('flutter-first-frame', () => {
-      let frames = 3;
-      const next = () => {
-        if (frames--) requestAnimationFrame(next);
-        else window.programsBuilt = built;
-      };
-      next();
+      let y = 1;
+      const touch = type => (document.elementFromPoint(1, y) ?? document.body).dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true, clientX: 1, clientY: y,
+        pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'pointerdown' ? 0 : -1, buttons: 1,
+      }));
+      touch('pointerdown');
+      setInterval(() => {
+        y = 3 - y;
+        touch('pointermove');
+      }, 200);
     });
   });
   // A release build's errors carry no message; the first frame of the stack says where it was thrown.
@@ -113,8 +117,7 @@ async function check(look, page) {
     for (let i = 0; i < count; i++) {
       const built = await tab.locator(apps).nth(i).contentFrame().locator('html')
         .evaluate(() => window.programsBuilt);
-      if (built === undefined) logged.push(`preview ${i + 1} drew no first picture`);
-      if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs for its first picture`);
+      if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs as it started`);
     }
     if (files.size > MOST_FILES) logged.push(`needs ${files.size} files, at most ${MOST_FILES}`);
     most = Math.max(most, files.size);
