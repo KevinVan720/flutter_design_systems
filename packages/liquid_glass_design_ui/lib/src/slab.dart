@@ -177,7 +177,7 @@ class GlassSlab implements Pane {
     }
     final to = placed(builder.page);
     if (!_box(
-          _laws!.reach(),
+          _laws!.reach.under,
           to,
         ).overlaps(ui.Offset.zero & builder.page.size * builder.page.dpr) ||
         !builder.sees(this)) {
@@ -234,7 +234,7 @@ class GlassSlab implements Pane {
   // One look fades into the other without a dip between them.
   ui.Picture _mix(GlassSlab other) {
     final area = (ui.Offset.zero & _rect.size).inflate(
-          math.max(_laws!.reach(), other._laws!.reach()) + 1,
+          math.max(_laws!.reach.under, other._laws!.reach.under) + 1,
         ),
         rec = ui.PictureRecorder(),
         c = ui.Canvas(rec)..saveLayer(area, ui.Paint());
@@ -595,12 +595,7 @@ class GlassSlab implements Pane {
       s.setImageSampler(i, image, filterQuality: ui.FilterQuality.low);
     }
     final rec = ui.PictureRecorder(), c = ui.Canvas(rec)..scale(1 / _dpr);
-    c.drawRect(
-      (ui.Offset.zero & _rect.size * _dpr).inflate(
-        (laws.reach() * _dpr).ceilToDouble(),
-      ),
-      GlassPrograms.paint(s),
-    );
+    c.drawRect(laws.painted(_rect.size, _dpr), GlassPrograms.paint(s));
     return rec.endRecording();
   }
 
