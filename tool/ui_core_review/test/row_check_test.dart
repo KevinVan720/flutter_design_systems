@@ -835,6 +835,44 @@ void main() {
     });
   });
 
+  testWidgets('a painter that draws nothing gives a control no face', (
+    tester,
+  ) async {
+    // As a ruler's: strokes from the top of its box, in a frame that is clear.
+    // Read as the control's face, they were 40 high beside a button of 48.
+    Widget scale(Color frame) => _button(
+      'Weight',
+      CustomPaint(
+        painter: _Frame(frame),
+        child: SizedBox(
+          width: 150,
+          height: 48,
+          child: Stack(
+            children: [
+              for (final x in const [20.0, 130.0])
+                Positioned(
+                  left: x,
+                  width: 2,
+                  height: 40,
+                  child: const ColoredBox(color: Color(0xFF16181D)),
+                ),
+            ],
+          ),
+        ),
+      ),
+      text: _label('60'),
+    );
+    expect(
+      await _check(
+        tester,
+        surface: _light,
+        cancel: scale(const Color(0x00000000)),
+        ok: _button('OK', _face(fill: _blue)),
+      ),
+      isEmpty,
+    );
+  });
+
   group('on a dark dialog', () {
     final ok = _button('OK', _face(fill: const Color(0xFF8AB4F8)));
 
@@ -2832,4 +2870,23 @@ class _FolderTabs extends StatelessWidget {
       ],
     ),
   );
+}
+
+// A frame [colour] draws round what it holds: none at all in a clear one.
+class _Frame extends CustomPainter {
+  const _Frame(this.colour);
+
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    (Offset.zero & size).deflate(1),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = colour,
+  );
+
+  @override
+  bool shouldRepaint(_Frame old) => old.colour != colour;
 }

@@ -307,12 +307,25 @@ class DesignWidthCheck {
 
     visit(root);
     final readers = <RenderRepaintBoundary, _RowReader>{};
-    Future<_RowReader?> readerFor(RenderObject node) async {
+    final clear = <RenderBox, bool>{};
+    // The reader of what [node] is drawn in, for the faces of [controls].
+    Future<_RowReader?> readerFor(
+      RenderObject node, [
+      Iterable<RenderBox> controls = const [],
+    ]) async {
       final boundary = _drawnIn(node);
       if (boundary == null) return null;
-      if (readers[boundary] case final r?) return r;
-      final pixels = await DrawnPixels.read(boundary, pixelRatio, runAsync);
-      return readers[boundary] = _RowReader(_drawn, boundary, pixels, marked);
+      final reader = readers[boundary] ??= _RowReader(
+        _drawn,
+        boundary,
+        await DrawnPixels.read(boundary, pixelRatio, runAsync),
+        marked,
+        clear,
+      );
+      for (final control in controls) {
+        await reader._askPaints(control, runAsync);
+      }
+      return reader;
     }
 
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
@@ -371,7 +384,7 @@ class DesignWidthCheck {
         return rect;
       }
 
-      var reader = await readerFor(c);
+      var reader = await readerFor(c, [c]);
       // An entry's face is read in the layer round it when the boundary it
       // is drawn in is no larger than the field: Flutter's TextField paints
       // its EditableText in a repaint boundary of its own, the face round it
@@ -391,7 +404,7 @@ class DesignWidthCheck {
         final parent = boundary.parent;
         final up = parent == null ? null : _drawnIn(parent);
         if (up == null) break;
-        reader = await readerFor(up);
+        reader = await readerFor(up, [c]);
       }
       if (reader == null) continue;
       fields.add((boundary: reader.boundary, laid: faceOf(reader)));
@@ -399,7 +412,7 @@ class DesignWidthCheck {
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
       if (!_formKinds.contains(item.kind)) continue;
-      final reader = await readerFor(item.box);
+      final reader = await readerFor(item.box, item.held);
       if (reader == null) continue;
       final ({Rect laid, Rect drawn})? field;
       if (item.kind == DesignWidthKind.choiceGroup) {
@@ -457,7 +470,7 @@ class DesignWidthCheck {
     );
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
-      final reader = await readerFor(item.box);
+      final reader = await readerFor(item.box, item.held);
       if (reader == null) continue;
       if (formFields[i] case final field?
           when inForm(reader.boundary, field.laid)) {
@@ -625,15 +638,28 @@ class DesignWidthCheck {
       root = root.parent!;
     }
     final readers = <RenderRepaintBoundary, _RowReader>{};
-    Future<_RowReader?> readerFor(RenderObject node) async {
+    final clear = <RenderBox, bool>{};
+    // The reader of what [node] is drawn in, for the faces of [controls].
+    Future<_RowReader?> readerFor(
+      RenderObject node, [
+      Iterable<RenderBox> controls = const [],
+    ]) async {
       final boundary = _drawnIn(node);
       if (boundary == null) return null;
-      if (readers[boundary] case final r?) return r;
-      final pixels = await DrawnPixels.read(boundary, pixelRatio, runAsync);
-      return readers[boundary] = _RowReader(_drawn, boundary, pixels, marked);
+      final reader = readers[boundary] ??= _RowReader(
+        _drawn,
+        boundary,
+        await DrawnPixels.read(boundary, pixelRatio, runAsync),
+        marked,
+        clear,
+      );
+      for (final control in controls) {
+        await reader._askPaints(control, runAsync);
+      }
+      return reader;
     }
 
-    final fieldReader = await readerFor(control);
+    final fieldReader = await readerFor(control, {box, control, ...controls});
     if (fieldReader == null) return DesignReport(look, const []);
     // What a field or its list stands on is the page under it. One drawn
     // in a repaint boundary of its own size (RawPopover draws

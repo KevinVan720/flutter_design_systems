@@ -173,7 +173,12 @@ String _testFontProblem(List<String> fallback) {
 // Reads controls and their faces from a drawn frame: shared by the keyline
 // check and the label check.
 class _DrawnReader {
-  _DrawnReader(this.boundary, this.pixels, this.marked);
+  _DrawnReader(
+    this.boundary,
+    this.pixels,
+    this.marked, [
+    this.clear = const {},
+  ]);
 
   final RenderRepaintBoundary? boundary;
   final DrawnPixels? pixels;
@@ -181,6 +186,23 @@ class _DrawnReader {
   // The boxes marked as faces (a widget of a type in a check's faces, a
   // RawKeylineFace): faces whatever their pixels show.
   final Set<RenderBox> marked;
+
+  // The custom paints asked so far, and whether each draws nothing that shows
+  // ([drawsNothing]): one that doesn't paints no face, whatever is drawn in it.
+  final Map<RenderBox, bool> clear;
+
+  // Asks the paint that [_face] takes for [control]'s face, and where it draws
+  // nothing, the next one it takes.
+  Future<void> _askPaints(
+    RenderBox control,
+    Future<T?> Function<T>(Future<T> Function() work)? runAsync,
+  ) async {
+    var paint = _face(control)?.box;
+    while (paint is RenderCustomPaint && !clear.containsKey(paint)) {
+      if (!(clear[paint] = await drawsNothing(paint, runAsync))) return;
+      paint = _face(control)?.box;
+    }
+  }
 
   // Every word, icon and text entry drawn in the boundary, global.
   late final List<(RenderBox, Rect)> _shownRects = [
@@ -252,6 +274,7 @@ class _DrawnReader {
   // it is not the colour around it.
   bool _showsFace(RenderBox n) {
     if (marked.contains(n)) return true;
+    if (clear[n] ?? false) return false;
     if (!_paintsFace(n)) return false;
     if (!_isColoredBox(n)) return true;
     if (pixels == null || boundary == null) return true;

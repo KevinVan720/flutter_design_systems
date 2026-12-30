@@ -852,6 +852,41 @@ void main() {
       );
     });
 
+    testWidgets('a painter that draws nothing is no face of a button', (
+      tester,
+    ) async {
+      // Two strokes at the ends of its box are its face no more than its words.
+      await _pump(
+        tester,
+        _stretched(
+          Semantics(
+            button: true,
+            label: 'Save',
+            child: GestureDetector(
+              onTap: () {},
+              child: CustomPaint(
+                painter: const _Clear(),
+                child: SizedBox(
+                  height: 40,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (var i = 0; i < 2; i++)
+                        const ColoredBox(
+                          color: _ink,
+                          child: SizedBox(width: 2, height: 30),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(await _widths(tester), isEmpty);
+    });
+
     testWidgets('a select that keeps to its content passes', (tester) async {
       await _pump(tester, _hugging(_select('Apple')));
       expect(await _widths(tester), isEmpty);

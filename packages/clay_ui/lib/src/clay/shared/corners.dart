@@ -369,7 +369,8 @@ ClaySurfaceDecoration clayReliefOf(
 /// How far the plate of a row [height] tall stands in from a slab with corners
 /// of [radius]: [ClaySpacing.tight], and more in a rounder slab. A plate is
 /// round by half its own height at most, so it would reach out of rounder
-/// corners.
+/// corners. The lowest row a slab can have gives the [height], a taller one's
+/// plate too, so that all plates on a slab share their edges.
 double clayPlateInset(double radius, double height) => math.min(
   ClaySpacing.medium,
   math.max(
