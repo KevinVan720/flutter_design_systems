@@ -440,6 +440,81 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a finger that the system takes away at the end confirms '
+        'nothing', (tester) async {
+      await tester.pumpWidget(slide());
+      final finger = await tester.startGesture(knob(tester));
+      for (var i = 0; i < 25; i++) {
+        await finger.moveBy(const Offset(10, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(details.progress, 1);
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(details.progress, 0);
+      expect(details.states, isNot(contains(WidgetState.pressed)));
+      expect(confirmed, 0);
+
+      // The next one is let go of.
+      await tester.dragFrom(knob(tester), const Offset(250, 0));
+      await tester.pumpAndSettle();
+      expect(confirmed, 1);
+    });
+
+    testWidgets('turned off with the knob at the end, it goes back', (
+      tester,
+    ) async {
+      await tester.pumpWidget(slide());
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pumpAndSettle();
+      expect(details.progress, 1);
+      expect(details.label, isNot('Slide to pay'));
+      await tester.pumpWidget(slide(enabled: false));
+      await tester.pumpAndSettle();
+      expect(details.progress, 0);
+      expect(details.label, 'Slide to pay');
+    });
+
+    testWidgets('turned off once it is done, it stays at the end', (
+      tester,
+    ) async {
+      await tester.pumpWidget(slide());
+      await tester.dragFrom(knob(tester), const Offset(250, 0));
+      await tester.pumpAndSettle();
+      expect(details.state, RawWorkState.done);
+      await tester.pumpWidget(slide(enabled: false));
+      await tester.pumpAndSettle();
+      expect(details.progress, 1);
+      expect(details.label, 'Paid');
+    });
+
+    for (final drags in [false, true]) {
+      final how = drags ? 'drags it' : 'rests on it';
+      testWidgets('it can be turned off while a finger $how', (tester) async {
+        await tester.pumpWidget(slide());
+        final finger = await tester.startGesture(knob(tester));
+        if (drags) await finger.moveBy(const Offset(250, 0));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpWidget(slide(enabled: false));
+        await tester.pumpAndSettle();
+        await finger.up();
+        await tester.pumpAndSettle();
+        expect(details.progress, 0);
+        expect(confirmed, 0);
+      });
+
+      testWidgets('it can go while a finger $how', (tester) async {
+        await tester.pumpWidget(slide());
+        final finger = await tester.startGesture(knob(tester));
+        if (drags) await finger.moveBy(const Offset(250, 0));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpWidget(const SizedBox());
+        await finger.up();
+        expect(confirmed, 0);
+      });
+    }
+
     testWidgets('disabled: no focus, no drag', (tester) async {
       await tester.pumpWidget(slide(enabled: false));
       expect(details.states, {WidgetState.disabled});
@@ -574,6 +649,40 @@ void main() {
       expect(confirmed, 0);
       await scroll.up();
       await tester.pumpAndSettle(const Duration(seconds: 1));
+    });
+
+    testWidgets('a finger that the system takes away confirms nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(hold());
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(RawHoldToConfirm)),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(details.progress, greaterThan(.4));
+      await finger.cancel();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(details.progress, 0);
+      expect(confirmed, 0);
+    });
+
+    testWidgets('it can be turned off, and go, while a finger holds it', (
+      tester,
+    ) async {
+      for (final next in [hold(enabled: false), const SizedBox()]) {
+        await tester.pumpWidget(hold());
+        final finger = await tester.startGesture(
+          tester.getCenter(find.byType(RawHoldToConfirm)),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpWidget(next);
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        await finger.up();
+        await tester.pumpAndSettle();
+        expect(confirmed, 0);
+      }
     });
 
     testWidgets('a mouse holds it, its second button does not', (tester) async {
