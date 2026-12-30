@@ -234,6 +234,8 @@ class WeBreadcrumb extends StatelessWidget {
       builder: (context, states, _) {
         final part = WePart(context, layers, states);
         return WePressable(
+          // No more room beside a short word than beside a long one.
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
           child: WeSurface(
             face: part.face(weLinkFace(part), rim: false),
             // As far before the first word as after it.
