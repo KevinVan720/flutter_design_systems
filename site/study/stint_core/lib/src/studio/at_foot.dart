@@ -10,7 +10,8 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// What joins it pushes up what was said before, as the [RawFollowEnd] round it
 /// scrolls a longer one: on the same motion, and with less motion at once.
-/// With the [room] and the [padding] it goes at once, as the field does.
+/// With the [room] and the [padding] it goes at once, as the field does; only on
+/// its way up it doesn't first go down with them.
 class StandsAtFoot extends StatefulWidget {
   const StandsAtFoot({
     super.key,
@@ -42,10 +43,10 @@ class _StandsAtFootState extends State<StandsAtFoot>
   double _speed = 0;
 
   // Called as the talk is laid out: it is drawn after that.
-  void _push(double by) {
+  void _push(double below) {
     if (_motion == RawMotion.none || rawReduceMotionOf(context)) return;
-    _below.value = math.max(0, _below.value + by);
-    if (_ticker.isActive) return;
+    _below.value = below;
+    if (_ticker.isActive || below == 0) return;
     _speed = 0;
     _last = Duration.zero;
     _ticker.start();
@@ -124,10 +125,13 @@ class _RenderAtFoot extends RenderShiftedBox {
   final ValueChanged<double> onPushed;
   final _clip = LayerHandle<ClipRectLayer>();
 
-  // The talk's size when it was last drawn. It may be laid out more than once
-  // before it is drawn, in another room to measure it: only the last push counts.
+  // The talk's size when it was last drawn, and its place below the room's top.
   Size? _talk;
-  double _pushed = 0;
+  double _top = 0;
+
+  // How far below its place it was before it was laid out. That may be more than
+  // once before it is drawn, in another room to measure it: the last one counts.
+  double? _from;
 
   double _room;
   set room(double value) {
@@ -190,14 +194,16 @@ class _RenderAtFoot extends RenderShiftedBox {
     size = _sizeFor(talk, constraints);
     final top = _topOf(talk.height);
     (child!.parentData! as BoxParentData).offset = Offset(_padding.left, top);
+    final from = _from ??= below.value;
+    var push = 0.0;
     // In another width its lines are others, and nothing joined it.
-    final joined =
-        before != null &&
-        before.width == talk.width &&
-        before.height < talk.height;
-    final push = joined ? _topOf(before.height) - top : 0.0;
-    if (push != _pushed) onPushed(push - _pushed);
-    _pushed = push;
+    if (before != null && before.width == talk.width) {
+      final stands = _topOf(before.height);
+      if (before.height < talk.height) push = stands - top;
+      push -= math.max(0, stands - _top);
+    }
+    final now = math.max(0.0, from + push);
+    if (now != below.value) onPushed(now);
   }
 
   @override
@@ -219,7 +225,8 @@ class _RenderAtFoot extends RenderShiftedBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     _talk = child!.size;
-    _pushed = 0;
+    _top = (child!.parentData! as BoxParentData).offset.dy;
+    _from = null;
     if (below.value == 0) {
       _clip.layer = null;
       return super.paint(context, offset);

@@ -104,11 +104,28 @@ void main() {
     await show(tester, 2);
     await show(tester, 2, room: 250);
     expect(top(tester, 0), 90);
-    // The field gives back 30 as a line of 80 joins, and only the line slides.
+  });
+
+  testWidgets('on its way up it never goes down', (tester) async {
+    // The field gives back 30 as a line of 80 joins.
+    await show(tester, 2, room: 250);
     await show(tester, 3, room: 280);
-    expect(top(tester, 0), 120);
+    expect(top(tester, 0), 90);
     await tester.pumpAndSettle();
     expect(top(tester, 0), 40);
+    // Or it gives them back a frame later.
+    await show(tester, 4, room: 480);
+    await tester.pumpAndSettle();
+    expect(top(tester, 0), 160);
+    await show(tester, 5, room: 480);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final before = top(tester, 0);
+    expect(before, inExclusiveRange(110, 160));
+    await show(tester, 5, room: 510);
+    expect(top(tester, 0), moreOrLessEquals(before, epsilon: .1));
+    await tester.pumpAndSettle();
+    expect(top(tester, 0), 110);
   });
 
   testWidgets('it goes with what the room keeps free under it at once', (
@@ -120,11 +137,10 @@ void main() {
     expect(top(tester, 0), 226);
     await show(tester, 2, under: 60);
     expect(top(tester, 0), 180);
-    // Only the line that joins slides.
-    await show(tester, 3, under: 20);
-    expect(top(tester, 0), 220);
+    await show(tester, 3, under: 70);
+    expect(top(tester, 0), 170);
     await tester.pumpAndSettle();
-    expect(top(tester, 0), 140);
+    expect(top(tester, 0), 90);
   });
 
   testWidgets('with less motion, or where the list has none, it is there at '

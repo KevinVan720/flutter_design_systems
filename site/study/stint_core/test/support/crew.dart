@@ -209,6 +209,24 @@ void checkCrew({
     await letWork(tester);
   });
 
+  testWidgets('a short talk only goes up as an agent begins', (tester) async {
+    await studio.open(tester, 'page=chat', width: phone);
+    final talk = tester.widget<TalkView>(find.byType(TalkView)).talk;
+    final said = find.byKey(ObjectKey(talk.messages.last));
+    double top() => tester.getTopLeft(said).dy;
+    await tester.enterText(find.byType(EditableText).last, 'On the map now.');
+    await settle(tester);
+    tester.semantics.tap(control(starting(w.send)).last);
+    // The offers over the field go as the agent begins, half a second later.
+    var before = top();
+    for (var frame = 0; frame < 60; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(top(), lessThan(before + 1), reason: 'frame $frame');
+      before = top();
+    }
+    await letWork(tester);
+  });
+
   for (final language in ['ar', 'zh', 'es']) {
     testWidgets('nothing is said in English in $language', (tester) async {
       final own = StintWords(
