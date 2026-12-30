@@ -185,7 +185,11 @@ void main() {
         await show(t, sheet: sheet, nested: nested);
         final at = t.getRect(field);
         final said = await ask(t, pushes());
-        for (final to in [const Offset(20, 60), at.center]) {
+        // On the page beside it, and on it beside the alert.
+        for (final to in [
+          const Offset(20, 60),
+          sheet ? at.centerLeft + const Offset(4, 0) : at.center,
+        ]) {
           await t.tapAt(to);
           await t.dragFrom(to, const Offset(0, 200));
           await t.pumpAndSettle();
