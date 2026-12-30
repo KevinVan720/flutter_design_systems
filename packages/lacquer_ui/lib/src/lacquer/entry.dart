@@ -1045,8 +1045,11 @@ class LacquerNumberField extends StatelessWidget {
 }
 
 // The lacquer panel a field's options float in.
-Widget _optionPanel(BuildContext context, Widget list) =>
-    LacquerMenuPanel(child: list);
+Widget _optionPanel(BuildContext context, Widget list) => Padding(
+  // As far from its field as a select's, on both sides: it may open upwards.
+  padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.tight + 2),
+  child: LacquerMenuPanel(child: list),
+);
 
 // Nothing matches.
 Widget _nothing(BuildContext context) {
@@ -1066,6 +1069,7 @@ LacquerMenuRow _option(String label, Set<WidgetState> states) => LacquerMenuRow(
   enabled: !states.contains(WidgetState.disabled),
   highlighted:
       states.contains(WidgetState.focused) ||
+      states.contains(WidgetState.hovered) ||
       states.contains(WidgetState.pressed),
 );
 
@@ -1202,6 +1206,7 @@ class _LacquerComboboxState<T extends Object>
         // One lit row, as the select's menu: the pointer moves it and the
         // keys go on from there.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         semanticLabel: widget.semanticLabel ?? widget.labelText,
         fieldBuilder: (context, field) => LacquerEntryWell(
           controller: field.controller,
@@ -1214,9 +1219,8 @@ class _LacquerComboboxState<T extends Object>
           expanded: field.isOpen,
           enabled: enabled,
           onEditingComplete: field.submit,
-          trailing: AnimatedRotation(
-            turns: field.isOpen ? 0.5 : 0,
-            duration: const Duration(milliseconds: 180),
+          trailing: LacquerListArrow(
+            open: field.isOpen,
             child: lacquerGlyph(
               context,
               RawGlyph.dropdown,
@@ -1348,6 +1352,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
       focusNode: focusNode,
       debounceDuration: debounceDuration,
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       semanticLabel: semanticLabel ?? labelText,
       // The line: its whole slot takes a tap; alone in the well its words
       // stand where every field's do, beside tags it follows the last.

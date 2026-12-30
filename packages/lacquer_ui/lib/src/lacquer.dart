@@ -51,6 +51,7 @@ export 'lacquer/sliders.dart';
 export 'lacquer/text_field.dart'
     hide
         LacquerFieldLabel,
+        LacquerListArrow,
         LacquerMenuPanel,
         LacquerMenuReveal,
         LacquerMenuRow,
