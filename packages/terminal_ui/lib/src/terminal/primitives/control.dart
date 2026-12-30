@@ -121,10 +121,10 @@ double termCursorMarkWidth(TermThemeData theme, TermGrid grid) =>
 double termStrokeWidth(TermThemeData theme, TermGrid grid) =>
     theme.strokeWidth * grid.fontSize / theme.grid.fontSize;
 
-/// The text's colour as the keyboard's focus comes ([focus], 0 to 1): from
-/// [rest] towards the text colour text takes on the cursor's accent, or on a part
-/// the cursor hollows ([hollow]: one in inverse video already, its fill
-/// cleared) towards the accent on the background.
+/// The text's colour as the keyboard's focus comes ([focus], 0 to 1): [rest]
+/// until the block has come so far that the text's colour on its accent reads
+/// better, then that one; or, on a part the cursor hollows ([hollow]: one in
+/// inverse video already, its fill cleared), the accent on the background.
 Color termCursorTextColor(
   TermThemeData theme,
   Color rest,
@@ -132,11 +132,29 @@ Color termCursorTextColor(
   bool hollow = false,
 }) => theme.cursor.shape != TermCursorShape.block
     ? rest
-    : Color.lerp(
+    : RawPalette.lerpForeground(
         rest,
         hollow ? theme.cursorColor : theme.onAccent,
-        focus.clamp(0, 1),
-      )!;
+        focus,
+        onA: hollow ? theme.foreground : theme.cursorColor.withValues(alpha: 0),
+        onB: hollow ? theme.background : theme.cursorColor,
+        page: theme.background,
+      );
+
+/// [focus] for what turns with such text under a block of [block], or of the
+/// theme's own colour: 0 until it does ([termCursorTextColor]), then 1.
+double termCursorTurned(TermThemeData theme, double focus, {Color? block}) {
+  final ground = block ?? theme.cursorColor;
+  final ink = RawPalette.lerpForeground(
+    theme.foreground,
+    theme.onAccent,
+    focus,
+    onA: ground.withValues(alpha: 0),
+    onB: ground,
+    page: theme.background,
+  );
+  return ink == theme.foreground ? 0 : 1;
+}
 
 /// The colour of words in [rest] on cells going to inverse video ([amount], 0 to
 /// 1): the background's from the moment it reads better on the [fill] as it
@@ -189,6 +207,9 @@ TermThemeData termUnderCursor(
   if (focus <= 0) return theme;
   if (!fills && theme.cursor.shape != TermCursorShape.block) return theme;
   final ground = block ?? theme.cursorColor;
+  if (focus < 1 && termCursorTurned(theme, focus, block: ground) == 0) {
+    return theme;
+  }
   var under = switch (_underCursor[theme]) {
     (final on, final under) when on == ground => under,
     _ => null,
@@ -230,7 +251,7 @@ TermThemeData termUnderCursor(
     );
     _underCursor[theme] = (ground, under);
   }
-  return focus >= 1 ? under : TermThemeData.lerp(theme, under, focus);
+  return under;
 }
 
 /// The [fill] of a part in inverse video as the keyboard's focus comes ([focus],
