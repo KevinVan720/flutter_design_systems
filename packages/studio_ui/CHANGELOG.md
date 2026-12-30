@@ -12,6 +12,7 @@
 - The arrows of a `StudioBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `StudioBreadcrumb` stand in the middle of the words. They were 1 px over it.
+- The figures of a time and a date stand together: 8:30, not 8 : 30.
 - The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
 - The shadows of keys and pills, the shade in a recess and the light round a lamp cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn

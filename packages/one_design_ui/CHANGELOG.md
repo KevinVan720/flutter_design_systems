@@ -20,6 +20,8 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The strokes of a date are as close to a day or a month of one figure as to one of two, and the first figure starts
   where the words of a `OneTextField` do. A press beside the figures goes to the nearest.
+- The colon of a time is as close to an hour of one figure as to one of two.
+- The numbers of a `OneRulerPicker` are whole in a browser. The foot of the "g" in "60 kg" was cut off.
 - The number of a step in a `OneStepProgress` can be read as the step is reached, and the sign or the letter of a
   `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
 - A `OneIconButton` in a `OneTextField` takes the field's height under a pointer, 36, and so does a tag in a
