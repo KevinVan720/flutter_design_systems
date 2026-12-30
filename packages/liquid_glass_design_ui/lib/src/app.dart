@@ -22,6 +22,7 @@ import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
+import 'staged.dart';
 import 'style.dart' show GlassSettings, GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
@@ -1117,7 +1118,9 @@ class GlassPageRoute<T> extends PageRoute<T> {
     child: RawStatusBarScrollToTop(
       child: PageGround(
         own: pageColor,
-        child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
+        child: _bars.wrap(
+          ScreenHolder(child: Staged.of(Builder(builder: builder))),
+        ),
       ),
     ),
   );
