@@ -11,6 +11,8 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
 
 ### Fixed
 
@@ -18,7 +20,6 @@
 - The colon of a time is in the middle between the hour and the minutes. It was further from an hour of one digit.
 - The highlight of a `CyberdeckDisclosure`'s header filled the cut corners of its panel, in a `CyberdeckAccordion` too.
   Now it stays inside them.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - Taking tabs out of a `CyberdeckTabBar` while it was still scrolling threw "Build scheduled during frame." in a debug
   build.
 - A button in a `CyberdeckTextField`, a `CyberdeckInputGroup` or a `CyberdeckDateTimePicker` takes the field's height,
@@ -26,7 +27,6 @@
 - The `hintText` of a `CyberdeckInputGroup` didn't show, and a screen reader didn't read it. Now it shows while the
   field is empty.
 - An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` threw an error. Now it makes them equally high.
-- An app's first visit in a browser has shorter pauses.
 - At a large text size a `CyberdeckDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 

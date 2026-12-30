@@ -7,22 +7,23 @@
 - The package exports `RawMenuEntry`, `RawOtpController`, `RawOverlayAnchor`, `RawSheetEdge` and `RawToastController`
   now, so you don't have to import ui_core for them.
 
+### Changed
+
+- Pages scroll more smoothly in a phone's browser. They look the same.
+
 ### Fixed
 
 - The space between the steps of a `SpectrumBreadcrumbs` is even now, also beside a short one.
-- On a phone `SpectrumSliverAppBar` without a back button or actions showed its title twice at the top of the page. Now
-  the small title comes when the large one has gone.
+- On a phone a `SpectrumSliverAppBar` without a back button or actions showed its title twice at the top of the page.
+  Now the small title comes when the large one has gone.
 - The inside of the ring round a picked point in a line or area chart had the page's colour, also on a card. Now it
   shows what is behind the chart.
 - A screen reader read text beside a `SpectrumPromptField`, such as the title of a chat, as part of the field's name.
   Now it reads the field on its own.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
-- A `SpectrumTextField` that grows with its lines was 4 px higher than the other fields with one line, and on a touch
-  screen a `SpectrumTagInput` was 2 px higher. Now all have the same height.
-- A `SpectrumActionButton` in a `SpectrumTextField` has 4 px above and below it now. It was too near the field's edge.
-- The space after such a button is 4 px now, the same as above it. It was larger. A button with a text is exactly in the
-  middle; it was slightly too low, and at 200 % text size it filled the field.
-- At 200 % text size a `SpectrumTagInput` is as high as a `SpectrumTextField`. It was 6 px higher.
+- A `SpectrumTextField` that grows with its lines and a `SpectrumTagInput` are as high as the other fields, also at
+  200 % text size. They were 2 to 6 px higher.
+- A `SpectrumActionButton` in a `SpectrumTextField` has 4 px above, below and after it now. It was too near the field's
+  edge, with a larger space after it, and a button with a text filled the field at 200 % text size.
 - A screen reader now reads the `semanticLabel` of a `SpectrumDateRangePicker`.
 
 ## 1.1.1

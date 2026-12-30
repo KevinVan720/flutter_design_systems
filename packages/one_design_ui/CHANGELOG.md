@@ -14,16 +14,16 @@
 
 - On a phone a sheet and an action sheet cover the navigation bar of every app shell, also one of `ui_core`. In a
   `OneScaffold` they did so already.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
 
 ### Fixed
 
-- Pages scroll more smoothly in a phone's browser: what is behind the glass is blurred only when it changes.
 - On a page without a navigation bar, a pale shade still covered what is at the bottom, such as a message field. Now it
   is gone.
 - The space between the steps of a `OneBreadcrumb` is even now, also beside a short one.
-- The slashes of a date are as close to a day or a month of one digit as to one of two, and the first digit starts where
-  the text of a `OneTextField` does. A press beside the digits goes to the nearest part.
-- The space beside the colon of a time is even now, also after an hour of one digit.
+- The spaces beside the slashes of a date and the colon of a time are even now, also after one digit, and the first
+  digit of a date starts where the text of a `OneTextField` does. A press beside the digits goes to the nearest part.
 - In a browser the bottom of the "g" in "60 kg" was cut off in a `OneRulerPicker`.
 - In light mode the number of a step in a `OneStepProgress` and the icon of a `OneIconButton` couldn't be seen for a
   moment while they turned blue. Now they can be read all the time.
@@ -34,8 +34,6 @@
 - At 200 % text size a `OneNumberField` and a `OneTagInput` are as high as a `OneTextField`, 60. They were 48 to 68.
 - In dark mode the part of a `OneSlider` past `warnFrom` was a pale pink, the brightest thing on the slider. Now it is a
   darker red. It also fades when the slider is disabled.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
-- An app's first visit in a browser has shorter pauses.
 
 ## 1.0.2
 

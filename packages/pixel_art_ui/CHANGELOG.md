@@ -13,8 +13,8 @@
 
 ### Fixed
 
-- The space between the steps of a `PixelBreadcrumb` is even now, also beside a short one.
-- The arrows of `PixelBreadcrumb` are vertically centred on the text. They were one art pixel too high.
+- The steps of a `PixelBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were one art pixel too high.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
 - On a phone a `PixelTimeField` is as high as a `PixelTextField`. It was two pixels higher.
@@ -24,16 +24,14 @@
   time. Before, the selected row and the row under the mouse were both highlighted.
 - The list of a `PixelSelect` covered the brackets round a select that has the focus. Now there is a gap, also for a
   list that opens upwards.
-- A `PixelIconButton` in a `PixelTextField` touched the field's lines. Now it is 2 art pixels away from them.
+- A `PixelIconButton` or a `PixelButton` in a `PixelTextField` leaves the field's lines free now, with 2 art pixels
+  after it. An icon button touched them, a button with a text filled the field, and the space after both was larger.
 - A screen reader now reads the `semanticLabel` or the title of a `PixelDialog` as it opens.
 - `PixelIcons.sliders` showed a clock. Now it shows sliders.
 - An `IntrinsicHeight` round a row of `PixelStat`s threw an error, and so did a `PixelText` with `fit` in one. Now both
   work.
 - What a `PixelDisclosure` shows, in a `PixelAccordion` too, begins under its heading in every density. In a compact one
   it began 4 px further in.
-- The space after a `PixelIconButton` or a `PixelButton` at the end of a `PixelTextField` is 2 art pixels now, the same
-  as above it. It was larger.
-- A `PixelButton` in a `PixelTextField` filled the field from edge to edge. Now it leaves the field's lines free.
 
 ## 5.7.2
 

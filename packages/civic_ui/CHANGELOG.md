@@ -11,12 +11,12 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- The first menu of a visit opens much faster in a browser.
 
 ### Fixed
 
-- The space between the steps of `CivicBreadcrumbs` is even now, also beside a short one.
-- The page you are on is on one line with the links before it in `CivicBreadcrumbs`, and the arrows are vertically
-  centred on the text. The page was 2 px lower.
+- The steps of `CivicBreadcrumbs` have even spaces between them now, also beside a short one, and all are on one line,
+  with the arrows vertically centred on the text. The page you are on was 2 px lower.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
 - A chosen `CivicIconButton` lost its blue under the mouse and while it was pressed, and in dark mode its icon couldn't
@@ -28,7 +28,6 @@
   the stripes of a pattern had the page's colour, also on a card. Now it shows what is behind the chart.
 - A `CivicCard` with only a `url` looks like a link now, also under the mouse and with the focus.
 - A screen reader now says that a `CivicCheckbox` in a form field with an error is invalid.
-- The first menu of a visit opens without a pause in a browser.
 
 ## 5.9.1
 

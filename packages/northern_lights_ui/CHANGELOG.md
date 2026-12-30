@@ -12,6 +12,7 @@
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. A sheet is as wide as the
   phone and round only at its top.
+- The first visit to an app in a browser has shorter pauses.
 
 ### Fixed
 
@@ -23,13 +24,10 @@
   touched it. Now it has its light when it is shown.
 - Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an
   `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.
-- An `AuroraIconButton` or an `AuroraButton` in an `AuroraTextField` has 4 px above and below it now. It was too near
-  the field's edge.
-- The space after such a button is the same as above it now, 5 px on a touch screen and 4 with a mouse. It was larger.
-  With a mouse an `AuroraButton` had only 2 px above it.
+- An `AuroraIconButton` or an `AuroraButton` in an `AuroraTextField` was too near the field's edge, with a larger space
+  after it. Now it has the same space above, below and after it: 5 px on a touch screen and 4 with a mouse.
 - At 200 % text size an `AuroraNumberField`, an `AuroraDateField`, an `AuroraTimeField` and an `AuroraTagInput` grow as
   an `AuroraTextField` does, to 62. They were 46 to 56.
-- An app's first visit in a browser has shorter pauses.
 
 ## 1.0.2
 

@@ -13,33 +13,31 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
+- The dots of a `ClayPageDots` for the other pages are a little darker in light mode, so that they are easy to see on a
+  phone too.
 
 ### Fixed
 
-- The space between the steps of a `ClayBreadcrumb` is even now, also beside a short one.
-- The last step of a `ClayBreadcrumb` is on one line with the links before it. It was half a pixel lower.
-- The last step of a `ClayBreadcrumb` is as far from its arrow as the others. It was 4 px nearer.
+- The steps of a `ClayBreadcrumb` have even spaces between them now, also beside a short one, and all are on one line.
+  The last one was 4 px nearer to its arrow and half a pixel lower.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
 - In a theme with corners rounder than Clay's own, the highlighted row of a menu, a list of options, a command palette
   or a card reached out of the corners. Now it stays inside.
 - In dark mode the number of a day in a `ClayCalendar` couldn't be seen for a moment as the day was chosen. Now it can
   be read all the time.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - The lists of a `ClayCombobox` and a `ClayTagInput` look and work like the list of a `ClaySelect`: rows as high, one
   row lit at a time, and the arrow keys go on from the row under the mouse.
 - With a mouse a `ClayTagInput` grew by 2 px when it had a tag. Now it stays as high as a `ClayTextField`.
-- A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` has 4 px above and below it now. It
-  was too near the field's edge.
-- The space after such a button in a `ClayTextField` is 4 px now, the same as above it. It was larger.
+- A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` has 4 px above and below it now, and
+  in a `ClayTextField` also after it. It was too near the field's edge, and the space after it was larger.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high on a touch screen. It stayed 48.
 - At 200 % text size a `ClayNumberField` cut off a number with four digits. Now it gets wider than its `width` if the
   number needs it.
 - A `ClayDatePicker` and a `ClayDateRangePicker` didn't show a `hint` given as a widget. Now they do.
 - An `IntrinsicHeight` round a row of `ClayStat`s with a `history` threw an error. Now it makes them equally high.
-- An app's first visit in a browser has shorter pauses.
-- The dots of a `ClayPageDots` for the other pages are a little darker in light mode, so that they are easy to see on a
-  phone too.
 
 ## 5.9.1
 

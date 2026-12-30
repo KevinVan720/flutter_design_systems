@@ -6,14 +6,15 @@
 - The skill `frosted-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
 - The package exports `RawCornerStyle`, `RawOtpController`, `RawPopoverPlacement`, `RawPopoverSide`, `RawShapeScheme`,
   `RawTapTargetScope` and `RawTimeOfDay` now, so you don't have to import ui_core for them.
+- `FrostedGlass.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
 - Pages with glass scroll much more smoothly in a browser: what is behind the glass is blurred only when it changes.
   They look the same. `FrostedApp` and `FrostedHost` do this for you.
-- In a browser the first scroll, the first menu and the first new page of a visit have no pause any more.
-- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. Set
-  `FrostedGlass.extendBelow` for a panel of your own at the bottom of the screen, so that no edge shows there.
+- The first visit to an app in a browser has shorter pauses: as a page opens, at the first scroll, at the first menu and
+  at the first change of page.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
@@ -30,17 +31,12 @@
 - A press at the edge of a `FrostedMultiSelect` did nothing. Now it goes to the field.
 - With a mouse a `FrostedMultiSelect` is 36 high, as a `FrostedTextField` is, with a tag as without one. It was 40, and
   44 with a tag.
-- A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` has 4 px above and below it now. It was too
-  near the field's edge.
+- A `FrostedIconButton` or a `FrostedButton` in a `FrostedTextField` or a `FrostedInputGroup` has 4 px above, below and
+  after it now. It was too near the field's edge, or filled the field from edge to edge, and the space after it was
+  larger.
 - An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` threw an error. Now it makes them equally high.
-- The space after a `FrostedIconButton` or a `FrostedButton` at the end of a `FrostedTextField` or a `FrostedInputGroup`
-  is 4 px now, the same as above it. It was larger.
-- A `FrostedButton` in a field filled the field from edge to edge. Now it has 4 px above and below it.
 - With a style for text fields that has a `minimumSize`, a `FrostedInputGroup` is as high as a `FrostedTextField`; with
   one that has a `side`, so is a `FrostedTextField` that grows with its lines. They were 4 and 2 px higher.
-- An app's first visit in a browser has shorter pauses.
-- In a browser a page of glass opens with shorter pauses, and the first scroll, the first menu and the first change of
-  page of a visit have almost none.
 
 ## 5.11.1
 

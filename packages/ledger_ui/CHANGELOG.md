@@ -10,6 +10,7 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- The first menu of a visit opens much faster in a browser.
 
 ### Fixed
 
@@ -21,7 +22,6 @@
   languages it is ui_core's translation; it was English.
 - The thin gap between the shares of a `LedgerPieChart` and beside the mark for the pace of a `LedgerGauge` had the
   page's colour, also on a card. Now it shows what is behind the chart.
-- The first menu of a visit opens without a pause in a browser.
 
 ## 5.8.1
 

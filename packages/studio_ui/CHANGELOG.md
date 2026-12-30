@@ -10,14 +10,15 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- Pages scroll more smoothly in a browser, and the first visit to an app has shorter pauses, also at the first change of
+  page. This doesn't change how your app looks.
 
 ### Fixed
 
-- The space between the steps of a `StudioBreadcrumb` is even now, also beside a short one.
-- The arrows of `StudioBreadcrumb` are vertically centred on the text. They were 1 px too high.
+- The steps of a `StudioBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were 1 px too high.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - The lamp of the highlighted row in the lists of a `StudioCombobox` and a `StudioTagInput` was brighter than in that of
   a `StudioSelect`. Now both are the same.
 - The arrow of a `StudioCombobox` is lit while its list is open, like that of a `StudioSelect`.
@@ -27,15 +28,10 @@
   green; now it is dark. In light mode lit text was hard to read on a fluorescent, an LED or an OLED display; now it has
   the display's own bright colour. Secondary text on an LCD is darker.
 - A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` filled the field from edge to
-  edge. Now it has 4 px above and below it.
-- The space after such a button is 4 px now, the same as above it. It was larger.
+  edge, with a larger space after it. Now it has 4 px above, below and after it.
 - The third line of a chart was hard to see on some displays, such as an LCD. Now it can be seen on all of them.
 - A `StudioPaletteSwatch` shows a palette's second colour as the metal. It showed the last one, which is another in a
   palette of three or four colours.
-- In a browser the first change of page of a visit no longer pauses.
-- An app's first visit in a browser has shorter pauses.
-- Pages scroll more smoothly in a browser: the thin light along the edge of a key, a panel or a card is drawn in a
-  faster way.
 
 ## 5.8.1
 

@@ -11,6 +11,8 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
 
 ### Fixed
 
@@ -20,10 +22,8 @@
 - In light mode the text on something that turns to lacquer or brass couldn't be read for a moment: a calendar's day, a
   page number, a segment, a chip, the menu of a menu bar, the part of a date that you type in and the destinations of
   the navigation. Now it can be read all the time.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - The gap round the points of a line or area chart, between the slices of a pie chart and round a sparkline's end had
   the page's colour, also on a card. Now it shows what is behind the chart.
-- An app's first visit in a browser has shorter pauses.
 
 ## 5.10.1
 

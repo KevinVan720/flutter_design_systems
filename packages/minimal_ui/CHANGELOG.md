@@ -13,6 +13,7 @@
 
 - On a phone a sheet and an action sheet cover the navigation bar and keep clear of the home indicator. They ended above
   the bar before.
+- The first menu of a visit opens much faster in a browser.
 
 ### Fixed
 
@@ -20,8 +21,7 @@
 - As the message in a `MinimalComposer` grew, its buttons could go out of sight at the bottom of a window. Now the page
   scrolls until all of it is in view.
 - In the list of a `MinimalSelect` that a click opened, the first press of an arrow key seemed to do nothing. Now it
-  moves on from the selected row.
-- In a `MinimalMenu` with a chosen item the arrow keys start from that item too.
+  moves on from the selected row, and in a `MinimalMenu` from the chosen item.
 - A `MinimalIconButton` in a `MinimalTextField` or a `MinimalInputGroup` takes the field's height, and with a mouse a
   `MinimalMultiSelect` is as high as the other fields. They were 2 to 4 px higher.
 - At 200 % text size a `MinimalNumberField` is as high as the other fields on a touch screen, 52. It was 48.
@@ -45,7 +45,6 @@
   do.
 - `MinimalFormat.weekday` and `MinimalLocalizations.weekdays` were always in English. Now they are in the language of
   the app.
-- The first menu of a visit opens without a pause in a browser.
 
 ## 5.8.1
 

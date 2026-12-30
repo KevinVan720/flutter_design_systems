@@ -6,11 +6,14 @@
 - The skill `keycap-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
 - The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawShapeScheme`, `RawTapTargetScope` and
   `RawToastController` now, so you don't have to import ui_core for them.
+- `KeycapPanel.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. Set
-  `KeycapPanel.extendBelow` for a panel of your own at the bottom of the screen, so that no edge shows there.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, also with continuous or cut corners or the matte grain of
+  `KeycapFinish.pbt`, and the first visit to an app has shorter pauses. This doesn't change how your app looks, only the
+  grains are in other places.
 
 ### Fixed
 
@@ -20,17 +23,12 @@
 - In a `KeycapTimePicker` AM and PM touched each other and were higher than the wheels. Now there is a space between
   them, and they end where the wheels do. The keys of a `KeycapSegmentedButton` on a card or a sheet have a space
   between them too.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - A press on the arrow of a `KeycapCombobox` opens its list. It did nothing.
-- A `KeycapIconButton` or a `KeycapButton` in a `KeycapTextField` filled the field from edge to edge. Now it has 4 px
-  above and below it.
-- The space after such a button is 4 px now, the same as above it. It was larger.
+- A `KeycapIconButton` or a `KeycapButton` in a `KeycapTextField` filled the field from edge to edge, with a larger
+  space after it. Now it has 4 px above, below and after it.
 - At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
   `KeycapTextField`, 72 on a touch screen. They were 68 to 84.
 - At 200 % text size a `KeycapStepper` cut off a number with four digits. Now it gets wider if its number needs it.
-- Pages with keycaps that have continuous or cut corners, or the matte grain of `KeycapFinish.pbt`, scroll more smoothly
-  in a phone's browser. They look the same, but the grains are in other places.
-- An app's first visit in a browser has shorter pauses.
 - At a large text size a `KeycapDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 

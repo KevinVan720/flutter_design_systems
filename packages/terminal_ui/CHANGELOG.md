@@ -12,6 +12,7 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the window list and the status line. They ended above them before.
+- A `TermCombobox` has a `▾` at its end, as a `TermSelect` has.
 
 ### Fixed
 
@@ -27,7 +28,6 @@
   with the text size. It always had the same size.
 - The last label under a `TermLineChart` or a `TermAreaChart` could reach past the axis. Now it ends where the axis
   does.
-- A `TermCombobox` has a `▾` at its end, as a `TermSelect` has.
 - With large text, a field that grows with its text stayed two lines high after something was written, if its hint had
   two lines. Now it is as high as what is written.
 - A `TermTextField` told screen readers and browsers a frame that was half a line larger at the top and at the bottom.

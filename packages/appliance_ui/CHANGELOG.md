@@ -11,28 +11,26 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, also with a perforated background
+  (`ApplianceTextureKind.perforated`), and the first visit to an app has shorter pauses. This doesn't change how your
+  app looks.
 
 ### Fixed
 
-- The space between the steps of an `ApplianceBreadcrumb` is even now, also beside a short one.
-- The arrows of `ApplianceBreadcrumb` are vertically centred on the text. They were 1 px too high.
-- The last step of an `ApplianceBreadcrumb` is as far from its arrow as the others. It was 2 px nearer.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
+- The steps of an `ApplianceBreadcrumb` have even spaces between them now, also beside a short one and before the last.
+  The arrows are vertically centred on the text; they were 1 px too high.
 - The lists of an `ApplianceCombobox` and an `ApplianceTagInput` look and work like the list of an `ApplianceSelect`:
   rows as high, the lamp as bright, and the selected row not held down as the list opens.
 - With a mouse an `ApplianceTagInput` and an `ApplianceDateTimePicker` are 40 high, as an `ApplianceTextField` is. They
   were 44.
-- An `ApplianceIconButton` or an `ApplianceButton` in an `ApplianceTextField` filled the field from edge to edge. Now it
-  has 4 px above and below it.
-- The space after such a button is 4 px now, the same as above it. It was larger.
+- An `ApplianceIconButton` or an `ApplianceButton` in an `ApplianceTextField` filled the field from edge to edge, with a
+  larger space after it. Now it has 4 px above, below and after it.
 - The space after the button that clears an `ApplianceSearchField`, or that shows the text of an
   `AppliancePasswordField`, is 10 px on a touch screen and 6 with a mouse now, the same as above it. It was 18 and 12.
-- A page with a perforated background (`ApplianceTextureKind.perforated`) scrolls more smoothly in a browser.
 - An `IntrinsicHeight` round a row of `ApplianceStat`s with a `history` threw an error. Now it makes them equally high.
 - An `AppliancePaletteSwatch` shows a palette's second colour as the plastic, as the theme of
   `ApplianceThemeData.fromPalette` has it. It showed the last one, which is another in a palette of three or four
   colours. A palette of one colour is shown on Appliance's own plastic.
-- An app's first visit in a browser has shorter pauses.
 
 ## 5.9.2
 

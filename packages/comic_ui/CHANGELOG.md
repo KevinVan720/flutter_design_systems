@@ -11,6 +11,9 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- Pages with pen lines and halftone dots scroll more smoothly in a phone's browser: `ComicPen`, `ComicLines`,
+  `ComicCrosshatch`, `ComicDots` and `ComicStipple`. They look the same, but the grains of a `ComicStipple` are in other
+  places.
 
 ### Fixed
 
@@ -18,8 +21,7 @@
 - A time in a `ComicDateTimePicker` has no gaps between its digits any more: 8:30, not 8 : 30. A press beside them goes
   to the nearest part.
 - In the list of a `ComicSelect` that a click opened, the first press of an arrow key seemed to do nothing. Now it moves
-  on from the selected row.
-- In a `ComicMenu` with a chosen item the arrow keys start from that item too.
+  on from the selected row, and in a `ComicMenu` from the chosen item.
 - From right to left the hint of an empty `ComicTextField` moves in a little as the caret shows, as it does from left to
   right.
 - The numbers of a `ComicPagination` and the labels of a `ComicSegmentedButton` change colour as the yellow comes to
@@ -30,20 +32,14 @@
 - A press beside the tags of a `ComicMultiSelect` goes to its field. Only the row that you type in took it before.
 - With compact density a `ComicInputGroup`, a `ComicNumberField` and a `ComicMultiSelect` are as high as a
   `ComicTextField`, 40. They were 44.
-- A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` covered the field's thick line. Now it is smaller
-  there, and so is its icon.
-- The space after a `ComicIconButton` or a `ComicButton` at the end of a `ComicTextField` or a `ComicInputGroup` is the
-  same as above it now. It was larger.
-- A `ComicButton` in a `ComicTextField` filled the field from edge to edge. Now it is 35 high and leaves the field's
-  thick line free.
+- A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup`, and a `ComicButton` in a `ComicTextField`, covered
+  the field's thick line. Now they are smaller there and leave it free, and the space after them is the same as above
+  them. It was larger.
 - A `ComicTextField` of several lines didn't show its `leading`, `prefixText` and `trailing`. Now the first two are on
   its first line and `trailing` is on its last.
 - A screen reader outlines the whole of a `ComicInputGroup` and of a `ComicMultiSelect`, with the thick line. It
   outlined only the inside.
 - At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.
-- Pages with pen lines and halftone dots scroll more smoothly in a phone's browser: `ComicPen`, `ComicLines`,
-  `ComicCrosshatch`, `ComicDots` and `ComicStipple`. They look the same, but the grains of a `ComicStipple` are in other
-  places.
 - An `IntrinsicHeight` round a row of `ComicStat`s threw an error. Now it makes them equally high.
 
 ## 5.11.1
