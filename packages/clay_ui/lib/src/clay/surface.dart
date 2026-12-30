@@ -1117,15 +1117,29 @@ class AnimatedClaySurface extends StatefulWidget {
     super.key,
     required this.decoration,
     this.child,
+    this.foreground,
+    this.builder,
     this.clipBehavior = Clip.none,
     this.stiffness,
-  });
+  }) : assert(child == null || builder == null, 'child or builder, not both'),
+       assert(
+         (foreground == null) == (builder == null),
+         'builder is given the foreground',
+       );
 
   /// The clay to arrive at.
   final ClaySurfaceDecoration decoration;
 
   /// What sits on it.
   final Widget? child;
+
+  /// The colour of the words that [builder] builds.
+  final Color? foreground;
+
+  /// Builds what sits on it, in place of [child], with the [foreground] of the
+  /// moment: where the clay goes from light to dark it changes on the way, when
+  /// both colours can be read, not before.
+  final Widget Function(BuildContext context, Color foreground)? builder;
 
   /// Whether [child] is cut to the clay's outline.
   final Clip clipBehavior;
@@ -1158,10 +1172,26 @@ class _AnimatedClaySurfaceState extends State<AnimatedClaySurface>
       ? widget.decoration
       : ClaySurfaceDecoration.lerp(_from, widget.decoration, _t.value);
 
+  late Color? _fromForeground = widget.foreground;
+
+  Color? _foreground(AnimatedClaySurface to) =>
+      switch ((_fromForeground, to.foreground)) {
+        (final a?, final b?) => RawPalette.lerpForeground(
+          a,
+          b,
+          _t.value,
+          onA: _from.color,
+          onB: to.decoration.color,
+          page: ClayTheme.of(context).colors.background,
+        ),
+        (_, final b) => b,
+      };
+
   @override
   void didUpdateWidget(AnimatedClaySurface old) {
     super.didUpdateWidget(old);
     if (old.decoration == widget.decoration) return;
+    _fromForeground = _foreground(old);
     _from = ClaySurfaceDecoration.lerp(_from, old.decoration, _t.value);
     _t.value = 0;
     final policy = RawMotionPolicy.of(context);
@@ -1189,7 +1219,7 @@ class _AnimatedClaySurfaceState extends State<AnimatedClaySurface>
     builder: (context, child) => ClaySurface(
       decoration: _now,
       clipBehavior: widget.clipBehavior,
-      child: child,
+      child: widget.builder?.call(context, _foreground(widget)!) ?? child,
     ),
   );
 }
