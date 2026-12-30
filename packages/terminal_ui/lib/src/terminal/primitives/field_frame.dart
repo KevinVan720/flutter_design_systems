@@ -39,6 +39,7 @@ class TermFieldFrame extends StatefulWidget {
     this.edge,
     this.lines = 1,
     this.grows = false,
+    this.padded = false,
     this.label,
     this.helper,
     this.error,
@@ -82,6 +83,11 @@ class TermFieldFrame extends StatefulWidget {
   /// field's time under its day, the day broken at large text): the frame
   /// then grows by whole lines to hold it. Else [child] is held to [lines].
   final bool grows;
+
+  /// Whether [child], in a frame that [grows], is an input: whole lines high,
+  /// with a line's room over and under its words itself, so that a tap there
+  /// reaches it. The frame follows it as it is typed in.
+  final bool padded;
 
   /// The field's line: the input, or the chosen value.
   final Widget child;
@@ -325,7 +331,18 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                 // line: a tap anywhere in the frame reaches it (three lines,
                 // over a finger's floor), and a screen reader outlines the
                 // frame.
-                if (widget.grows)
+                if (widget.grows && widget.padded)
+                  ConstrainedBox(
+                    key: _inputSlot,
+                    constraints: BoxConstraints(minHeight: box.height),
+                    child: Padding(
+                      padding:
+                          inset ??
+                          EdgeInsetsDirectional.symmetric(horizontal: cw * 2),
+                      child: child,
+                    ),
+                  )
+                else if (widget.grows)
                   _TermLinesFit(
                     key: _inputSlot,
                     minHeight: box.height,

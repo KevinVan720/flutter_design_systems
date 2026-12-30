@@ -1,4 +1,10 @@
-## 5.10.2
+## 5.11.0
+
+### Added
+
+- `TermTextField.maxLines`: the frame is as high as its words, line by line, from `lines` up to `maxLines`, and scrolls
+  from there on. A message field that starts on one line has `maxLines: 6`; its `prompt` keeps to the first line and its
+  `suffix` to the last. Without it a frame keeps its `lines`, as before.
 
 ### Fixed
 

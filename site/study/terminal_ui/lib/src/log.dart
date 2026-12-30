@@ -217,37 +217,22 @@ class _Prompt extends StatelessWidget {
   final ValueChanged<String> onSend;
   final VoidCallback? onVoice;
 
-  void _send() {
-    final words = controller.text.trim();
-    if (words.isEmpty) return;
-    controller.clear();
-    onSend(words);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final w = context.words;
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final empty = controller.text.trim().isEmpty;
-        return TermTextField(
-          controller: controller,
-          focusNode: focusNode,
-          prompt: const Text('>'),
-          hintText: hint,
-          textInputAction: TextInputAction.send,
-          // Return on a phone's screen; it keeps the focus.
-          onEditingComplete: _send,
-          suffix: empty && onVoice != null
-              ? _SignKey('●', label: w.speak, onPressed: onVoice)
-              : _SignKey(
-                  _sendSign,
-                  label: w.send,
-                  onPressed: empty ? null : _send,
-                ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => CommentField(
+    controller: controller,
+    onSend: onSend,
+    builder: (context, text, send) {
+      final w = context.words;
+      return TermTextField(
+        controller: text,
+        focusNode: focusNode,
+        prompt: const Text('>'),
+        hintText: hint,
+        maxLines: 6,
+        suffix: send == null && onVoice != null
+            ? _SignKey('●', label: w.speak, onPressed: onVoice)
+            : _SignKey(_sendSign, label: w.send, onPressed: send),
+      );
+    },
+  );
 }
