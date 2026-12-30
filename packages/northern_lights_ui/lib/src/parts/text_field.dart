@@ -15,6 +15,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'in_field.dart';
 import 'well.dart' show AuroraFieldButton;
 
 /// A text field: a dark well whose lower edge is lit under the caret, and
@@ -426,7 +427,13 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
                         )
                       : Center(
                           widthFactor: 1,
-                          child: IconTheme.merge(data: glyphs, child: trailing),
+                          child: AuroraInField(
+                            most: line + more - 8,
+                            child: IconTheme.merge(
+                              data: glyphs,
+                              child: trailing,
+                            ),
+                          ),
                         ),
                 ),
               ],

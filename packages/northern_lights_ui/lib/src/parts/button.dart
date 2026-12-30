@@ -7,6 +7,7 @@ import '../light/lights.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'in_field.dart';
 
 enum _Kind { neutral, primary, text }
 
@@ -162,6 +163,7 @@ class AuroraButton extends StatelessWidget {
               : c.ink,
         );
         final least = part.look.minimumSize;
+        final height = AuroraInField.heightOf(context, part.height);
         final glyph = icon;
         return AuroraPressable(
           child: part.surface(
@@ -169,8 +171,8 @@ class AuroraButton extends StatelessWidget {
             busy: loading,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minWidth: least?.width ?? part.height,
-                minHeight: least?.height ?? part.height,
+                minWidth: least?.width ?? height,
+                minHeight: least?.height ?? height,
               ),
               child: Padding(
                 padding: part.padding(
@@ -447,7 +449,9 @@ class AuroraIconButton extends StatelessWidget {
               ? c.inkMuted
               : c.ink,
         );
-        final size = part.look.minimumSize ?? Size.square(part.height);
+        final size =
+            part.look.minimumSize ??
+            Size.square(AuroraInField.heightOf(context, part.height));
         return AuroraPressable(
           child: part.surface(
             face,

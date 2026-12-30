@@ -204,8 +204,7 @@ class _AuroraWellState extends State<AuroraWell> {
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
         minHeight:
-            part.look.minimumSize?.height ??
-            part.height + (part.isTouch ? 2 : 4),
+            part.look.minimumSize?.height ?? auroraFieldHeight(context, part),
       ),
       child: Padding(
         padding: part.padding(widget.padding),
