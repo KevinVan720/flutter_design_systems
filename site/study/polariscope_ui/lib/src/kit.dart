@@ -622,15 +622,33 @@ class _ModelKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) => AnimatedScale(
-        scale: states.contains(WidgetState.pressed)
-            ? .94
-            : states.contains(WidgetState.focused)
-            ? 1.1
-            : 1,
+        scale: states.contains(WidgetState.pressed) ? .94 : 1,
         duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),
-        child: child,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // For the keyboard it lies on a plate that is lit round it.
+            if (states.contains(WidgetState.focused))
+              const Positioned(
+                key: ValueKey('focus'),
+                left: -5,
+                top: -5,
+                right: -5,
+                bottom: -5,
+                child: PolariscopeCard(
+                  focused: true,
+                  padding: EdgeInsets.zero,
+                  style: PolariscopeStyle(
+                    shape: WidgetStatePropertyAll(StadiumBorder()),
+                  ),
+                  child: SizedBox.expand(),
+                ),
+              ),
+            KeyedSubtree(key: const ValueKey('face'), child: child),
+          ],
+        ),
       ),
     ),
   );

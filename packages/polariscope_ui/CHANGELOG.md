@@ -1,3 +1,10 @@
+## 5.8.0
+
+### Added
+
+- `PolariscopeCard.focused`: the tint of the focus slides over a card, as over a key, for one that an app presses as a
+  whole.
+
 ## 5.7.0
 
 ### Added
