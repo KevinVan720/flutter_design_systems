@@ -1,5 +1,6 @@
 // The pickers' windows on short screens: each opens on the side that holds
-// it, or the roomier one, and keeps its keys in view, its calendar scrolling.
+// it, or whole over its field, and keeps its keys in view, its calendar
+// scrolling on a screen lower than itself.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_parts.dart' show RawButton, RawTimeField;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
@@ -81,29 +82,42 @@ void main() {
     });
   }
 
-  testWidgets('a date-time window short of room scrolls its calendar', (
-    tester,
-  ) async {
-    await _show(
-      tester,
-      const Size(1280, 640),
-      PixelDateTimePicker(
-        value: DateTime(2026, 12, 14, 9, 30),
-        firstDate: _first,
-        lastDate: _last,
-        currentDate: _today,
-        onChanged: (_) {},
-      ),
-    );
-    final scroll = tester.state<ScrollableState>(
-      find
-          .descendant(
-            of: find.byType(PixelPopoverWindow),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(scroll.position.maxScrollExtent, greaterThan(0));
+  testWidgets('a date-time window that neither side of its field holds shows '
+      'whole, and scrolls its calendar on a lower screen', (tester) async {
+    for (final (height, isWhole) in const [(640.0, true), (300.0, false)]) {
+      final size = Size(1280, height);
+      await _show(
+        tester,
+        size,
+        PixelDateTimePicker(
+          value: DateTime(2026, 12, 14, 9, 30),
+          firstDate: _first,
+          lastDate: _last,
+          currentDate: _today,
+          onChanged: (_) {},
+        ),
+      );
+      final scroll = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(PixelPopoverWindow),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(
+        scroll.position.maxScrollExtent,
+        isWhole ? 0 : greaterThan(0),
+        reason: '$height high',
+      );
+      expect(_within(Offset.zero & size, _window(tester)), isTrue);
+      final ok = tester.getRect(
+        find.ancestor(of: find.text('OK'), matching: find.byType(PixelButton)),
+      );
+      expect(_within(_window(tester), ok), isTrue);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('a date-time window opens over its field where only that side '
