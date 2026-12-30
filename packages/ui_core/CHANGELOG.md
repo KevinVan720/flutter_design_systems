@@ -7,6 +7,8 @@
   the moment the background is as far from the one colour as from the other.
 - `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever
   and no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+  A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
+  (`RawTapTargets.reachOn`), and half way to the next target at most.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the window's foot the send button under the words stayed out of sight.
 - `RawStatGroup` draws the figures of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
@@ -40,6 +42,8 @@
 - The parts of a `RawDateField` and a `RawTimeField` share one tap target, the field: a press beside them goes to the
   nearest, or to the first empty one. It always went to the first. So the least size their builders read has no width
   any more (`RawTapTargets.inLine`), which had moved the figures of a time apart: 8 : 30.
+- The whole frame of a `RawDateTimeField` takes a press, as a `RawDateField`'s does, and gives it to the nearest part.
+  Beside the figures nothing happened.
 - The numbers of a `RawRulerPicker` are whole in a browser under a mask that fades the scale out. A "g" had lost its
   foot.
 - Right to left the words of a `RawTextField` begin at its edge, in line with its hint and its label, and the caret of an

@@ -32,7 +32,7 @@ import 'touch.dart';
 ///
 /// ```dart
 /// AuroraSurface(
-///   face: AuroraTheme.of(context).colors.panelFace,
+///   face: AuroraFace(fill: AuroraTheme.of(context).colors.panel),
 ///   child: const Padding(padding: EdgeInsets.all(20), child: Text('Today')),
 /// )
 /// ```

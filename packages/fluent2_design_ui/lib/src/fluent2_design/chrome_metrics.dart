@@ -221,8 +221,9 @@ abstract final class Fluent2ChromeMetrics {
 
   /// A menu item's least height, Fluent's 32, under a finger too; where an
   /// app raises the minimum touch target past it an item stands the base
-  /// (`Fluent2Layout.touchFace`), so a row's surface fills its target and the
-  /// row's fill stands as far from the menu's top and foot as from its sides.
+  /// (`Fluent2Layout.controlExtent`), so a row's surface fills its target and
+  /// the row's fill stands as far from the menu's top and foot as from its
+  /// sides.
   static const double menuItem = 32;
 
   /// The space round a menu item's parts: Fluent's spacingHorizontalSNudge

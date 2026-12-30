@@ -1279,10 +1279,11 @@ class NeumorphicBreadcrumb extends StatelessWidget {
       style,
       t.breadcrumbStyle,
     ], NeumorphicStatesScope.of(context));
-    // As wide as its words: a chevron stands as far from a short step as from a long one.
-    final floor =
-        look.tapTargetSize ??
-        Size(0, NeumorphicChromeMetrics.targetOf(context).height);
+    // As wide as its words: a chevron stands as far from a short step as from a long one, and a tap beside a short one
+    // still reaches it.
+    final touch = NeumorphicChromeMetrics.targetOf(context);
+    final targets = RawTapTargets.of(context).copyWith(pointer: touch).inLine;
+    final floor = look.tapTargetSize ?? targets.touch;
     // The links take the trail's style over their own.
     final link = NeumorphicStyle.layered([style, t.breadcrumbStyle]);
     return Semantics(
@@ -1291,48 +1292,53 @@ class NeumorphicBreadcrumb extends StatelessWidget {
       label: NeumorphicLocalizations.of(context).breadcrumbs,
       // A chip group: each link's target takes the room between the words, so the crumbs and their chevrons stand 4
       // apart as drawn, and a trail that wraps starts each line at its start edge.
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 4,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i < crumbs.length - 1) ...[
-              RawTapTargetPadding(
-                minSize: floor,
-                child: NeumorphicTargetOutside(
-                  child: NeumorphicLink(
-                    onPressed: crumb.onPressed,
-                    style: link,
-                    child: crumb.label,
+      child: RawTapTargetScope(
+        targets: targets,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i < crumbs.length - 1) ...[
+                RawTapTargetPadding(
+                  minSize: floor,
+                  child: NeumorphicTargetOutside(
+                    child: NeumorphicLink(
+                      onPressed: crumb.onPressed,
+                      style: link,
+                      child: crumb.label,
+                    ),
                   ),
                 ),
-              ),
-              ExcludeSemantics(
-                child: neumorphicGlyph(
-                  context,
-                  RawGlyph.chevronEnd,
-                  size: look.iconSize ?? 16,
-                  color: look.foregroundColor ?? t.colors.textTertiary,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: neumorphicGlyph(
+                      context,
+                      RawGlyph.chevronEnd,
+                      size: look.iconSize ?? 16,
+                      color: look.foregroundColor ?? t.colors.textTertiary,
+                    ),
+                  ),
                 ),
-              ),
-            ] else
-              // The place you are on. Its words are its face, in a slot as tall as its links' targets, so a trail that
-              // wraps keeps one rhythm and one start when the place takes a line of its own.
-              RawTapTargetPadding(
-                minSize: Size(0, floor.height),
-                child: neumorphicText(
-                  crumb.label,
-                  style: t.textTheme.caption
-                      .copyWith(
-                        color: t.colors.text,
-                        fontWeight: FontWeight.w700,
-                      )
-                      .merge(look.textStyle)
-                      .copyWith(color: look.foregroundColor),
+              ] else
+                // The place you are on. Its words are its face, in a slot as tall as its links' targets, so a trail that
+                // wraps keeps one rhythm and one start when the place takes a line of its own.
+                RawTapTargetPadding(
+                  minSize: Size(0, floor.height),
+                  child: neumorphicText(
+                    crumb.label,
+                    style: t.textTheme.caption
+                        .copyWith(
+                          color: t.colors.text,
+                          fontWeight: FontWeight.w700,
+                        )
+                        .merge(look.textStyle)
+                        .copyWith(color: look.foregroundColor),
+                  ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

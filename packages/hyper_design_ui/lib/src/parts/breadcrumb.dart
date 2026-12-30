@@ -62,37 +62,43 @@ class HyperBreadcrumb extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 4,
-        children: [
-          for (final (index, crumb) in crumbs.indexed)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (index > 0)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: ExcludeSemantics(
-                      child: HyperIcon(
-                        HyperIcons.chevronEnd,
-                        size: 14,
-                        color: c.mark,
+      child: RawTapTargetScope(
+        // As wide as its word: a wider step moves it away from its arrow.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
+          children: [
+            for (final (index, crumb) in crumbs.indexed)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (index > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: HyperIcon(
+                            HyperIcons.chevronEnd,
+                            size: 14,
+                            color: c.mark,
+                          ),
+                        ),
                       ),
                     ),
+                  Flexible(
+                    child: _crumb(
+                      context,
+                      layers,
+                      crumb,
+                      first: index == 0,
+                      last: index == crumbs.length - 1,
+                    ),
                   ),
-                Flexible(
-                  child: _crumb(
-                    context,
-                    layers,
-                    crumb,
-                    first: index == 0,
-                    last: index == crumbs.length - 1,
-                  ),
-                ),
-              ],
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -130,8 +136,7 @@ class HyperBreadcrumb extends StatelessWidget {
       builder: (context, states, _) {
         final part = HyperPart(context, layers, states);
         return HyperPressable(
-          // As wide as its word: a wider one moves it away from its arrow.
-          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          minSize: RawTapTargets.of(context).sizeOn(),
           child: part.surface(
             hyperLinkFace(part),
             rim: false,

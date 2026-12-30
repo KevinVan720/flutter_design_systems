@@ -295,6 +295,9 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
 /// or with the day out of range. [separatorBuilder] paints what stands
 /// between the day and the time (a space; a calendar glyph, a gap).
 ///
+/// The whole frame is one tap target: a press beside the segments goes to the
+/// nearest, or to the first empty one.
+///
 /// Each part takes its own keys. Typing goes on from the day's last segment to
 /// the time's first, as Tab does, and a Backspace in an empty first segment of
 /// the time goes back to the day. A screen reader hears one node named
@@ -521,6 +524,33 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
     widget.onChanged?.call(next);
   }
 
+  // A press on the frame, beside the day and the time: to the one with an empty
+  // segment, else to the nearer, on its own line first.
+  void _pressBeside(Offset position) {
+    double off(double at, double from, double to) =>
+        (at - at.clamp(from, to)).abs();
+    (double, double) away(SegmentedField field) {
+      final Rect(:left, :top, :right, :bottom) = field.place;
+      return (off(position.dy, top, bottom), off(position.dx, left, right));
+    }
+
+    final [day!, time!] = _joined;
+    final SegmentedField field;
+    if (day.isIncomplete) {
+      field = day;
+    } else if (time.isIncomplete) {
+      field = time;
+    } else {
+      final (dayLine, dayGap) = away(day);
+      final (timeLine, timeGap) = away(time);
+      final isTime = dayLine == timeLine
+          ? timeGap < dayGap
+          : timeLine < dayLine;
+      field = isTime ? time : day;
+    }
+    field.pressBeside(position);
+  }
+
   bool get _outOfRange {
     final day = _day;
     if (day == null) return false;
@@ -599,16 +629,29 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
         includeSemantics: false,
         onFocusChange: (focused) => setState(() => _focused = focused),
         child: MouseRegion(
+          // As over a RawDateField's frame: a click anywhere on it types.
+          cursor: switch (widget.mouseCursor) {
+            null => enabled ? SystemMouseCursors.text : MouseCursor.defer,
+            final cursor => WidgetStateProperty.resolveAs(cursor, states),
+          },
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
-          child: FocusTraversalGroup(
-            policy: ReadingOrderTraversalPolicy(
-              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                  ?.requestFocusCallback,
-            ),
-            child: JoinedSegments(
-              fields: _joined,
-              child: widget.frameBuilder?.call(context, states, parts) ?? parts,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapUp: enabled
+                ? (press) => _pressBeside(press.globalPosition)
+                : null,
+            child: FocusTraversalGroup(
+              policy: ReadingOrderTraversalPolicy(
+                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                    ?.requestFocusCallback,
+              ),
+              child: JoinedSegments(
+                fields: _joined,
+                child:
+                    widget.frameBuilder?.call(context, states, parts) ?? parts,
+              ),
             ),
           ),
         ),

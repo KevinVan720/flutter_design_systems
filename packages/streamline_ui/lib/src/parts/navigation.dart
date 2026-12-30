@@ -782,11 +782,13 @@ class StreamlineBreadcrumb extends StatelessWidget {
               if (i > 0)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: ExcludeSemantics(
-                    child: StreamlineIcon(
-                      StreamlineIcons.chevronEnd,
-                      size: 16,
-                      color: c.engraved,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: StreamlineIcon(
+                        StreamlineIcons.chevronEnd,
+                        size: 16,
+                        color: c.engraved,
+                      ),
                     ),
                   ),
                 ),

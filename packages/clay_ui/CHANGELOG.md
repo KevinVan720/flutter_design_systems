@@ -10,11 +10,13 @@
 ### Fixed
 
 - The arrows of a `ClayBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The last step of a `ClayBreadcrumb` stands on one line with the links before it. It was half a pixel lower.
 - The last step of a `ClayBreadcrumb` is as far from its arrow as the others. It was 4 px nearer.
 - The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
   than from the minutes. A press beside them goes to the nearest.
+- The row under the pointer keeps inside its menu, its list of options, its command palette and its card in a theme with
+  corners rounder than Clay's own. It reached out of them at the corners.
 - The figure of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
   coloured.
 

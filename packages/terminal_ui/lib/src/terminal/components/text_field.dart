@@ -404,6 +404,9 @@ class _TermTextFieldState extends State<TermTextField> {
         ? math.max(lh, floor)
         : lh * (widget.lines + 2);
     final pad = multiline ? lh : (tall - lh) / 2;
+    // The frame is drawn along the middle of its first and last line: the input,
+    // which a screen reader and a browser outline, ends there.
+    final rim = widget.framed && !widget.inline ? lh / 2 : 0.0;
     final words = theme.textStyle
         .merge(own.textStyle)
         .copyWith(
@@ -506,10 +509,17 @@ class _TermTextFieldState extends State<TermTextField> {
       magnifierConfiguration: TermTextMagnifier.configuration,
       builder: (context, field) {
         Widget control = Padding(
-          padding: EdgeInsets.symmetric(vertical: pad),
+          padding: EdgeInsets.symmetric(vertical: pad - rim),
           child: hintLine == null
               ? field.editableText
-              : RawTextFieldHint(field: field, hint: hintLine),
+              : RawTextFieldHint(
+                  field: field,
+                  // A hint of two lines, in large letters, doesn't hold a
+                  // field that grows two lines high once something is written.
+                  hint: grows && !field.isEmpty
+                      ? const SizedBox.shrink()
+                      : hintLine,
+                ),
         );
         if (gap > 0) {
           control = Transform.translate(offset: Offset(gap, 0), child: control);
@@ -669,13 +679,16 @@ class _TermTextFieldState extends State<TermTextField> {
                     SizedBox(width: grid.cellWidth),
                   ],
                   Expanded(
-                    child: multiline || widget.obscureText
-                        ? parts.control
-                        : _EndMark(
-                            controller: _controller,
-                            focus: _focus,
-                            child: parts.control,
-                          ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: rim),
+                      child: multiline || widget.obscureText
+                          ? parts.control
+                          : _EndMark(
+                              controller: _controller,
+                              focus: _focus,
+                              child: parts.control,
+                            ),
+                    ),
                   ),
                   if (widget.suffixText != null) ...[
                     SizedBox(width: grid.cellWidth),

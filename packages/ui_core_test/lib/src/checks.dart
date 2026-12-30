@@ -47,6 +47,7 @@ import 'package:flutter_test/flutter_test.dart'
 
 import 'package:ui_core/ui_core.dart';
 
+import 'internal/clear_paint.dart';
 import 'internal/drawn_pixels.dart';
 import 'internal/drawn_shapes.dart';
 import 'internal/label_line.dart';
@@ -350,6 +351,7 @@ class DesignLabelCheck implements DesignCheck {
     final marked = _markedFaces(context, faces);
     final (:held, :marks, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
+    final clear = <RenderBox, bool>{};
     final found = <String>[];
     final fallback = <String>[];
     for (final MapEntry(key: control, value: texts) in held.entries) {
@@ -363,7 +365,8 @@ class DesignLabelCheck implements DesignCheck {
         pixelRatio,
         runAsync,
       );
-      final reader = _LabelReader(this, boundary, drawn, marked);
+      final reader = _LabelReader(this, boundary, drawn, marked, clear);
+      await reader._askPaints(control, runAsync);
       if (chosen) found.addAll(reader.chosenFill(control));
       if (texts.isNotEmpty) {
         found.addAll(reader.problems(control, texts, marks[control]!));
@@ -839,7 +842,13 @@ class DesignClipCheck implements DesignCheck {
 
 // Reads one control's labels against its face.
 class _LabelReader extends _DrawnReader {
-  _LabelReader(this.check, super.boundary, super.pixels, super.marked);
+  _LabelReader(
+    this.check,
+    super.boundary,
+    super.pixels,
+    super.marked,
+    super.clear,
+  );
 
   final DesignLabelCheck check;
 

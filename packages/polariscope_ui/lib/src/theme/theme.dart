@@ -1222,7 +1222,7 @@ class PolariscopeTheme extends InheritedTheme
   /// guideline round its app:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: PolariscopeApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: PolariscopeApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
 

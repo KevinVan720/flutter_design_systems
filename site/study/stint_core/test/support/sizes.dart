@@ -8,7 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:ui_core/ui_core.dart' show RawBoard;
+import 'package:ui_core/ui_core.dart'
+    show RawBoard, RawDateField, RawDateTimeField, RawTimeField;
 
 import 'screen.dart';
 
@@ -235,6 +236,7 @@ class DrawnPage {
     final picture = await _Picture.of(tester);
     final signs = <Rect>[], words = wordsOn(tester, signs);
     final keys = <DrawnKey>[], rows = <DrawnRow>[], middles = <DrawnWords>[];
+    final typed = <Element>{};
     final pressed = [
       for (final node in heard(tester))
         if (node.getSemanticsData() case final data
@@ -248,12 +250,22 @@ class DrawnPage {
       for (final said in words) said.box,
     ].any((other) => !other.overlaps(box) && other.contains(Offset(x, y)));
     for (final node in heard(tester)) {
-      final data = node.getSemanticsData(), box = placeOf(node);
-      final field = data.flagsCollection.isTextField;
+      final data = node.getSemanticsData();
+      var box = placeOf(node);
+      var field = data.flagsCollection.isTextField;
       if (!data.hasAction(SemanticsAction.tap) && !field) continue;
       if (box.isEmpty || !window.overlaps(box)) continue;
       final under = _under(tester, box.center);
       if (under.isEmpty) continue;
+      // The hour and the minute of a time are parts of one field, which is
+      // measured once.
+      if (!data.flagsCollection.isButton) {
+        if (_typedField(under.first) case final own?) {
+          if (!typed.add(own)) continue;
+          box = _placed(own.renderObject! as RenderBox);
+          field = true;
+        }
+      }
       // What scrolls is not at rest under a bar that floats, and may get fainter
       // there.
       if (_scrolls(node) &&
@@ -392,6 +404,21 @@ class DrawnPage {
     }
     return DrawnPage(words, keys, rows, middles);
   }
+}
+
+// The field of a typed day or time that [element] is a part of; the outer one,
+// where a day and a time are one field.
+Element? _typedField(Element element) {
+  Element? field;
+  element.visitAncestorElements((up) {
+    if (up.widget is RawDateField ||
+        up.widget is RawTimeField ||
+        up.widget is RawDateTimeField) {
+      field = up;
+    }
+    return true;
+  });
+  return field;
 }
 
 bool _onBoard(Element element) {

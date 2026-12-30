@@ -10,11 +10,15 @@
 ### Fixed
 
 - The arrows of a `OneBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The strokes of a date are as close to a day or a month of one figure as to one of two, and the first figure starts
   where the words of a `OneTextField` do. A press beside the figures goes to the nearest.
 - The number of a step in a `OneStepProgress` can be read as the step is reached, and the sign or the letter of a
   `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
+- The part of an `OneSlider` past `warnFrom` is a quiet red in dark mode. It was the pale pink of light mode, the
+  brightest thing on the bar. It also fades with a slider that is off.
+- The documentation of `OneTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with a
+  cross for what went wrong.
 
 ## 1.0.2
 

@@ -8,7 +8,7 @@
 ### Fixed
 
 - The arrows of `CivicBreadcrumbs` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The page you are on stands on one line with the links before it in `CivicBreadcrumbs`, and the arrows in the middle of
   the words. It was 2 px lower.
 - With a finger the figures of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
@@ -16,6 +16,7 @@
 - A chosen `CivicIconButton` keeps its blue under a pointer and a press, with the veil over it. The veil took the
   blue's place, and in dark mode the glyph was lost as it was chosen.
 - In dark mode the part of a date or a time that takes the typing can be read as the yellow comes.
+- The examples of `CivicMentions` and `CivicToolbar` compile. Each gave a part an argument it does not have.
 
 ## 5.9.1
 

@@ -1049,7 +1049,7 @@ class WeTheme extends StatelessWidget {
   /// declares the app's own:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: WeApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: WeApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets.cupertino;
 

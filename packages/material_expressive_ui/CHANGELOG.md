@@ -5,6 +5,11 @@
 - `RawStatGroup` round `ExpressiveStat`s that stand beside each other draws their figures in one size. Each shrank to
   its own tile, so the longer figure was the smaller one.
 
+### Fixed
+
+- The README says where an app's own fallback fonts go: into the typefaces given to `ExpressiveTextTheme`. It named a
+  property that does not exist.
+
 ## 5.6.3
 
 ### Fixed

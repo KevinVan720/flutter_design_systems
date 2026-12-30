@@ -416,7 +416,12 @@ class _OverKeyboard extends StatelessWidget {
 /// AntSider(
 ///   collapsed: narrow,
 ///   onCollapsed: (next) => setState(() => narrow = next),
-///   child: AntMenu(collapsed: narrow, items: places, ...),
+///   child: AntMenu(
+///     collapsed: narrow,
+///     items: places,
+///     value: place,
+///     onChanged: (next) => setState(() => place = next),
+///   ),
 /// )
 /// ```
 ///

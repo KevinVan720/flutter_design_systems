@@ -107,7 +107,7 @@ class KeycapBreadcrumb extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
-              if (i > 0) ExcludeSemantics(child: sep),
+              if (i > 0) IgnorePointer(child: ExcludeSemantics(child: sep)),
               _Crumb(
                 label: crumb.label,
                 semanticLabel: crumb.semanticLabel,

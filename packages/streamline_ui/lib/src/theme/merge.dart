@@ -127,7 +127,9 @@ class StreamlineMerges with Diagnosticable {
 /// ```dart
 /// StreamlineMergeScope(
 ///   merge: StreamlineMerge.separate,
-///   child: StreamlineCard(child: const StreamlineSlider(value: 0.4)),
+///   child: StreamlineCard(
+///     child: StreamlineSlider(value: volume, onChanged: (v) => setState(() => volume = v)),
+///   ),
 /// )
 /// ```
 ///

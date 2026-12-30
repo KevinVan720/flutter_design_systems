@@ -48,12 +48,12 @@ abstract final class PageShadow {
     final scale = _points * size;
     canvas
       ..save()
+      // Both outlines in one path: round some outlines a browser fills the hole that Path.combine cuts.
       ..clipPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRect(page.inflate(3 * blur + below)),
-          outline,
-        ),
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(page.inflate(3 * blur + below))
+          ..addPath(outline, Offset.zero),
       )
       ..translate(page.left, page.top + below * size)
       ..scale(scale)

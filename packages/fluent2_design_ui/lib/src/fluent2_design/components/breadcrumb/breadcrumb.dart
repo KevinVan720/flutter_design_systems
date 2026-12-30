@@ -198,8 +198,14 @@ class Fluent2Breadcrumb extends StatelessWidget {
         }
         final parts = <Widget>[];
         void divider() => parts.add(
-          ExcludeSemantics(
-            child: Icon(_chevronGlyph, size: _chevron, color: t.textSecondary),
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: Icon(
+                _chevronGlyph,
+                size: _chevron,
+                color: t.textSecondary,
+              ),
+            ),
           ),
         );
         for (final (n, i) in shown.indexed) {

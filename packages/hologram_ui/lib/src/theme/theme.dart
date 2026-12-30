@@ -354,7 +354,7 @@ class HologramThemeData with Diagnosticable {
   /// round its app:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: HologramApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: HologramApp(home: home))
   /// ```
   static const RawTapTargets defaultTapTargets = RawTapTargets(
     touch: Size.square(32),

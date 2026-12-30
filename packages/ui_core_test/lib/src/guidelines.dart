@@ -14,11 +14,17 @@
 /// field nodes check, which compares a field before and after it is typed in.
 library;
 
+// Flutter keeps MinimumTapTargetGuideline for tests, which is what this is for.
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawDateField, RawDateTimeField, RawTimeField;
 
 import 'checks.dart';
 
@@ -48,6 +54,94 @@ class DesignCheckGuideline extends AccessibilityGuideline {
         ? const Evaluation.pass()
         : Evaluation.fail(problems.join('\n'));
   }
+}
+
+/// Flutter's [MinimumTapTargetGuideline], for screens with typed dates and
+/// times too.
+///
+/// The parts of a [RawDateField], a [RawTimeField] or a [RawDateTimeField], a day
+/// or an hour, are as wide as their figures: they share one target, the field,
+/// and a press beside them goes to the nearest. So the field has to have [size],
+/// and each part is left out. A button in the field, its calendar's or its
+/// clock's, is held to [size] as any other.
+///
+/// ```dart
+/// await expectLater(
+///   tester,
+///   meetsGuideline(const DesignTapTargetGuideline(size: Size.square(40))),
+/// );
+/// ```
+///
+/// It reads the semantics boxes. [tapTargetReachGuideline] reads how far a tap
+/// reaches.
+class DesignTapTargetGuideline extends MinimumTapTargetGuideline {
+  /// A guideline that asks for [size], and names [link] where it fails.
+  const DesignTapTargetGuideline({
+    required super.size,
+    super.link =
+        'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
+  });
+
+  @override
+  Future<Evaluation> evaluate(WidgetTester tester) async {
+    var fields = const Evaluation.pass();
+    final parts = <SemanticsNode>{};
+    for (final element in collectAllElementsFrom(
+      tester.binding.rootElement!,
+      skipOffstage: false,
+    )) {
+      if (!_isTyped(element.widget)) continue;
+      // A day and a time in one frame are one field.
+      if (element.findAncestorWidgetOfExactType<RawDateTimeField>() != null) {
+        continue;
+      }
+      final box = element.renderObject;
+      final field = box?.debugSemantics;
+      if (box is! RenderBox || field == null) continue;
+      var takesTaps = false;
+      bool visit(SemanticsNode node) {
+        final data = node.getSemanticsData();
+        final flags = data.flagsCollection;
+        if (!flags.isButton &&
+            !flags.isTextField &&
+            data.hasAction(SemanticsAction.tap)) {
+          parts.add(node);
+          takesTaps = true;
+        }
+        node.visitChildren(visit);
+        return true;
+      }
+
+      visit(field);
+      if (takesTaps &&
+          (box.size.width < size.width - precisionErrorTolerance ||
+              box.size.height < size.height - precisionErrorTolerance)) {
+        fields += Evaluation.fail(
+          '$field: expected a typed field of at least $size, one target for '
+          'all its parts, but found ${box.size}\n'
+          'See also: $link',
+        );
+      }
+    }
+    return fields + await _Others(this, parts).evaluate(tester);
+  }
+}
+
+bool _isTyped(Widget widget) =>
+    widget is RawDateField ||
+    widget is RawTimeField ||
+    widget is RawDateTimeField;
+
+// [of], with [parts] left out.
+class _Others extends MinimumTapTargetGuideline {
+  _Others(this.of, this.parts) : super(size: of.size, link: of.link);
+
+  final MinimumTapTargetGuideline of;
+  final Set<SemanticsNode> parts;
+
+  @override
+  bool shouldSkipNode(SemanticsNode node) =>
+      parts.contains(node) || of.shouldSkipNode(node);
 }
 
 // The topmost widget of each view: the one whose box the view holds.

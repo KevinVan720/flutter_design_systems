@@ -104,7 +104,7 @@ class TermSpinner extends StatelessWidget {
               painter: _SpinnerFrame(
                 grid: grid,
                 glyph: theme.spinner.frames[step % theme.spinner.frames.length],
-                style: theme.textStyle,
+                style: _signs(context, theme, null),
                 color:
                     color ??
                     RawStyleOf([
@@ -223,7 +223,7 @@ class TermProgressBar extends StatelessWidget {
                         track: track,
                         direction: direction,
                         glyphs: theme.bars,
-                        style: theme.textStyle.merge(own.textStyle),
+                        style: _signs(context, theme, own.textStyle),
                       ),
                     );
                   },
@@ -351,6 +351,16 @@ class _Bounce extends CustomPainter {
       old.direction != direction ||
       old.glyphs != glyphs ||
       old.style != style;
+}
+
+// The text signs are painted in: a line of the grid, which grows with the
+// reader's text; a size the app gives grows as much.
+TextStyle _signs(BuildContext context, TermThemeData theme, TextStyle? own) {
+  final size = own?.fontSize;
+  final style = termGridStyle(theme.textStyle, context.termGrid).merge(own);
+  return size == null
+      ? style
+      : style.copyWith(fontSize: MediaQuery.textScalerOf(context).scale(size));
 }
 
 class _SpinnerFrame extends CustomPainter {

@@ -2800,7 +2800,7 @@ class NeumorphicRating extends StatelessWidget {
       NeumorphicOutOfUse(
         off: !enabled,
         // Each star stands at its target, the targets edge to edge, so a press anywhere on the row is one star's; its
-        // face stands at the target's start (NeumorphicFacePlace), so the first star's face is on the row's edge.
+        // face stands at the target's start (NeumorphicSurfacePlace), so the first star's face is on the row's edge.
         child: _RatingRise(
           count: count,
           target: target,

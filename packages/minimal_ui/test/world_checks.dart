@@ -1,9 +1,10 @@
 // Checks a design system's tests run on its screens and parts, so every look
 // tests the same way: right to left, at twice the text size, and against
 // Flutter's accessibility guidelines. Copy this file into your package's
-// test/ folder; it needs only flutter_test.
+// test/ folder; it needs flutter_test and ui_core_test.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 /// Pumps [build] left to right, then right to left, and expects each of
 /// [parts] mirrored: its right edge's distance from the screen's right in
@@ -104,12 +105,7 @@ Future<void> expectMeetsGuidelines(
   }
   await expectLater(
     tester,
-    meetsGuideline(
-      MinimumTapTargetGuideline(
-        size: floor,
-        link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
-      ),
-    ),
+    meetsGuideline(DesignTapTargetGuideline(size: floor)),
   );
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));

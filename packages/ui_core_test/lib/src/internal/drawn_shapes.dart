@@ -22,6 +22,8 @@ class DrawnShape {
     this.corners, {
     required this.isLine,
     this.covers = 0,
+    this.cuts = const [],
+    this.isSoft = false,
   });
 
   /// Its box, in the screen's logical pixels.
@@ -36,6 +38,48 @@ class DrawnShape {
   /// How far an opaque line reaches to either side of the outline; 0 for a fill
   /// and for a line one sees through.
   final double covers;
+
+  /// Whether its edge is blurred: a shadow or a glow.
+  final bool isSoft;
+
+  /// The outlines that cut it, and its own where one of them took its place.
+  final List<DrawnShape> cuts;
+
+  /// How far it is drawn out of a corner of [panel], which it lies in: 0 where
+  /// it stays inside, or is cut to the panel's shape.
+  double outOf(DrawnShape panel) {
+    var out = 0.0;
+    for (var i = 0; i < 4; i++) {
+      out = math.max(
+        out,
+        [
+          _past(panel, i),
+          for (final cut in cuts) cut._past(panel, i),
+        ].reduce(math.min),
+      );
+    }
+    return out;
+  }
+
+  // How far its corner [i] lies past the one of [panel].
+  double _past(DrawnShape panel, int i) {
+    final atLeft = i == 0 || i == 3, atTop = i < 2;
+    final round = panel.corners[i], own = corners[i];
+    // From the middle of the panel's corner to the middle of its own.
+    final x =
+        round -
+        own -
+        (atLeft ? box.left - panel.box.left : panel.box.right - box.right);
+    final y =
+        round -
+        own -
+        (atTop ? box.top - panel.box.top : panel.box.bottom - box.bottom);
+    return x <= 0 || y <= 0 ? 0 : math.sqrt(x * x + y * y) + own - round;
+  }
+
+  /// Whether [other]'s box lies in its own.
+  bool holds(DrawnShape other) =>
+      _ShapeCanvas._holds(box.inflate(0.6), other.box);
 
   /// How far [other]'s sides lie outside its own, where it is the same all round;
   /// null where it isn't.
@@ -64,6 +108,31 @@ class DrawnShape {
     }
     return true;
   }
+}
+
+/// The fills in [now] that weren't there [before] and are drawn out of a corner of
+/// the panel they lie in, and how far: the light of a row past the round corner of
+/// its list.
+List<(DrawnShape, double)> drawnPastCorners(
+  List<DrawnShape> before,
+  List<DrawnShape> now,
+) => [
+  for (final fill in now)
+    if (!fill.isLine && !fill.isSoft && !before.any(fill.isLike))
+      if (_panelRound(fill, before) case final panel?)
+        if (fill.outOf(panel) case final out when out > 0.8) (fill, out),
+];
+
+// The smallest fill that [fill] lies in.
+DrawnShape? _panelRound(DrawnShape fill, List<DrawnShape> all) {
+  double size(DrawnShape of) => of.box.width * of.box.height;
+  DrawnShape? round;
+  for (final shape in all) {
+    if (shape.isLine || shape.isSoft || !shape.holds(fill)) continue;
+    if (round == null || size(shape) <= size(round)) round = shape;
+  }
+  // One that goes round it at one distance is its own ground, not a panel.
+  return round?.outsideOf(fill) == null ? round : null;
 }
 
 /// Draws a frame of [tester]'s screen, and gives the closed outlines in it.
@@ -227,6 +296,7 @@ class _ShapeCanvas implements Canvas {
       corners,
       isLine: isLine,
       covers: isLine && paint.color.a > 0.98 ? paint.strokeWidth / 2 : 0,
+      isSoft: paint.maskFilter != null,
     );
     if (shape == null) return;
     // A fill has the corners of what cuts it.
@@ -235,10 +305,16 @@ class _ShapeCanvas implements Canvas {
         if (!_holds(shape!.box.inflate(0.6), cut.box)) continue;
         final own = shape;
         final same = own.outsideOf(cut)?.abs() ?? 1;
-        shape = DrawnShape(cut.box, [
-          for (final (i, corner) in cut.corners.indexed)
-            same < 0.6 ? math.max(corner, own.corners[i]) : corner,
-        ], isLine: false);
+        shape = DrawnShape(
+          cut.box,
+          [
+            for (final (i, corner) in cut.corners.indexed)
+              same < 0.6 ? math.max(corner, own.corners[i]) : corner,
+          ],
+          isLine: false,
+          cuts: [...own.cuts, own],
+          isSoft: own.isSoft,
+        );
       }
     }
     found.add(shape!);
@@ -249,6 +325,7 @@ class _ShapeCanvas implements Canvas {
     List<double> corners, {
     bool isLine = false,
     double covers = 0,
+    bool isSoft = false,
   }) {
     if (!rect.isFinite || rect.shortestSide < _least) return null;
     final box = MatrixUtils.transformRect(_at, rect);
@@ -260,6 +337,8 @@ class _ShapeCanvas implements Canvas {
       [for (final corner in corners) math.min(corner * scale, half)],
       isLine: isLine,
       covers: covers * scale,
+      cuts: _cuts,
+      isSoft: isSoft,
     );
   }
 
@@ -297,10 +376,16 @@ class _ShapeCanvas implements Canvas {
     if (!box.isFinite || box.shortestSide < _least) return null;
     const step = 0.125;
     double? round(Offset corner, double right, double down) {
+      bool holds(double i) =>
+          path.contains(corner + Offset(right * i, down * i));
       for (var i = step; i < box.shortestSide / 2; i += step) {
-        if (path.contains(corner + Offset(right * i, down * i))) {
-          return (i - step) / (1 - math.sqrt1_2);
+        if (!holds(i)) continue;
+        var (out, inside) = (i - step, i);
+        for (var half = 0; half < 4; half++) {
+          final middle = (out + inside) / 2;
+          holds(middle) ? inside = middle : out = middle;
         }
+        return out / (1 - math.sqrt1_2);
       }
       return null;
     }

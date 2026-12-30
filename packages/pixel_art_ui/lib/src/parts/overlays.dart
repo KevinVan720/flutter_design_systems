@@ -263,7 +263,14 @@ class _RenderUnrolled extends RenderProxyBox {
 /// never stands up from the page.
 ///
 /// ```dart
-/// PixelTooltip(message: 'Add to the shelf', child: PixelIconButton(...))
+/// PixelTooltip(
+///   message: 'Add to the shelf',
+///   child: PixelIconButton(
+///     icon: const PixelIcon(PixelIcons.add),
+///     semanticLabel: 'Add to the shelf',
+///     onPressed: add,
+///   ),
+/// )
 /// ```
 ///
 /// {@category Overlays}

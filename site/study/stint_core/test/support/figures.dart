@@ -78,7 +78,10 @@ double _closer(InlineSpan text) {
 /// How high the first letter of [said] is drawn, wherever that stands alone, from
 /// the top of the page down.
 List<double> drawnHigh(WidgetTester tester, String said) {
-  String plain(String text) => text.replaceAll(RegExp(r'\s'), ' ').trim();
+  // A figure on one line is drawn without the joiners it is written with.
+  final joiner = RegExp(r'\u{2060}', unicode: true);
+  String plain(String text) =>
+      text.replaceAll(joiner, '').replaceAll(RegExp(r'\s'), ' ').trim();
   final all = <Rect>[
     for (final words in tester.allRenderObjects.whereType<RenderParagraph>())
       if (words.attached &&

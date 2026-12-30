@@ -147,7 +147,9 @@ class MinimalBreadcrumb extends StatelessWidget {
         final children = <Widget>[];
         for (final (i, crumb) in crumbs.indexed) {
           final current = i == crumbs.length - 1;
-          if (i > 0) children.add(ExcludeSemantics(child: slash));
+          if (i > 0) {
+            children.add(IgnorePointer(child: ExcludeSemantics(child: slash)));
+          }
           Widget label = Text(
             crumb.label,
             style: styleOf(crumb, current),

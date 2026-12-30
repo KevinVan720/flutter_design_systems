@@ -8,7 +8,11 @@
 ### Fixed
 
 - The arrows of a `KeycapBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- The example at `KeycapTone.colorIn` names the method as it is.
+- The rows of a `KeycapTagInput` stand equally far apart. The row you type in stood 2 px further from the others.
+- In a `KeycapTimePicker` the sockets of AM and PM stand apart and end where the wheels do. They touched, and stood out
+  past the wheels. The keys of a `KeycapSegmentedButton` on a card or a sheet stand as far apart.
 
 ## 5.9.1
 

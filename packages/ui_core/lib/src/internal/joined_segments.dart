@@ -14,6 +14,16 @@ abstract interface class SegmentedField {
 
   /// A Backspace in the empty first segment of the field after this one.
   void typeBack();
+
+  /// Where it stands on the screen.
+  Rect get place;
+
+  /// Whether a segment of it is empty.
+  bool get isIncomplete;
+
+  /// A press at [position] on the screen, beside the segments: to the first
+  /// empty one while there is one, else to the nearest.
+  void pressBeside(Offset position);
 }
 
 /// Joins the fields below it.

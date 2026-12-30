@@ -116,29 +116,33 @@ class _Page extends StatelessWidget {
               : type.display,
         ),
       ),
-      title: Row(
-        spacing: 12,
-        children: [
-          ?mark,
-          Expanded(
-            child: facts == null
-                ? name
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      name,
-                      Text(
-                        facts!,
-                        // Large words go on under each other.
-                        maxLines: largeText(context) ? 2 : 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.secondary,
-                      ),
-                    ],
-                  ),
-          ),
-        ],
+      title: Padding(
+        // The buttons stand 8 apart. Words keep twice that from them.
+        padding: EdgeInsetsDirectional.only(end: acts.isEmpty ? 0 : 8),
+        child: Row(
+          spacing: 12,
+          children: [
+            ?mark,
+            Expanded(
+              child: facts == null
+                  ? name
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        name,
+                        Text(
+                          facts!,
+                          // Large words go on under each other.
+                          maxLines: largeText(context) ? 2 : 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.secondary,
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
       actions: acts,
     );

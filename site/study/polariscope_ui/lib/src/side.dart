@@ -137,7 +137,7 @@ class _SideList extends StatelessWidget {
             child: _SideRow(
               c.personName('maya'),
               spoken: '${w.settings}, ${c.personName('maya')}',
-              mark: const _Face('maya', size: 28),
+              mark: const ExcludeSemantics(child: _Face('maya', size: 28)),
               open: c.place == Place.settings,
               end: kit.sign(
                 StudioSign.settings,

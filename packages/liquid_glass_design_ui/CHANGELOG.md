@@ -10,6 +10,8 @@
   dark the list was black on the sheet's grey.
 - **A `GlassSheet` that all but reaches its full height is as at that**, opaque and as wide as the screen, as an iPhone's, by itself or raised by the
   keyboard. It stayed glass, set in from the sides.
+- **A `GlassSheet`'s height given as a share is as high as SwiftUI's `.fraction`**: a share of the room above the safe area, which lies under it.
+  Such a sheet stands a little higher on a phone, a low one more than a high one, and a little lower in a window without a safe area.
 - **The keyboard raises a sheet of several heights that has no full one**, at its highest. Its content was squeezed over the keyboard.
 - **The hint of a `GlassComposer` is one line**, cut short where it is too long. At a large size of text it took two, and a short message stood
   over an empty line.
@@ -21,6 +23,12 @@
 - **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
   there on a phone and an iPad.
 - **Right to left a field's words and its hint begin at its edge**, in line with what stands over it. Both began 3 px further in.
+
+### Fixed
+
+- The `semanticLabel` of a `GlassSidebarItem`, a `GlassColumnItem` and a `GlassListRow` is said in place of the row's
+  words, as documented. The words and the count were said after it once more.
+- **The example of `GlassEditMenu` compiles.**
 
 ## 1.0.1
 

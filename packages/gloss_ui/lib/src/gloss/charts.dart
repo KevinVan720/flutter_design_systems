@@ -28,7 +28,8 @@ class GlossSeries {
   /// Its figures.
   final List<double> values;
 
-  /// Its gel; null: the next in Gloss's set (jade, lagoon, amber, plum).
+  /// Its gel; null: the next in Gloss's set (jade, then a blue, an amber, a
+  /// violet and a rose turned from it).
   final Color? color;
 }
 

@@ -327,7 +327,7 @@ class GlossListTile extends StatelessWidget {
   /// starts after it, and a [GlossWell] of such rows starts its rules there.
   ///
   /// ```dart
-  /// GlossListTile(leadingSize: 48, leading: GlossMedia(image: photo, aspectRatio: 1), title: Text('step-free-route.jpg'))
+  /// GlossListTile(leadingSize: 48, leading: GlossMedia(image: photo, semanticLabel: 'The ramp', aspectRatio: 1), title: Text('step-free-route.jpg'))
   /// ```
   final double leadingSize;
 

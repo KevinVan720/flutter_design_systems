@@ -38,7 +38,7 @@ const double _holdWidth = 170, _held = .98;
 /// confirms at the end. In a right-to-left page it runs to the left.
 ///
 /// ```dart
-/// FrostedSlideToConfirm(label: 'Slide to pay $48.00', doneLabel: 'Paid $48.00', onConfirm: pay)
+/// FrostedSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: pay)
 /// ```
 class FrostedSlideToConfirm extends StatelessWidget {
   /// A track that says [label] and calls [onConfirm] at its end.

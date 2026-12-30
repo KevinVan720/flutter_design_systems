@@ -1,6 +1,6 @@
 // What Clay draws on a chosen part, in Clay's palette and a brand's, by day
 // and by night: a chosen row's second words and value wear the chosen
-// secondary ink (ClayColors.chosenInkSecondary: by night Clay's palette
+// secondary ink (ClayColors.chosenTextSecondary: by night Clay's palette
 // gives a lighter lilac for the warm plate), and the chosen place's glyph in
 // a sidebar the accent's ink.
 import 'package:clay_ui/clay_parts.dart';

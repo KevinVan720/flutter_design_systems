@@ -745,7 +745,7 @@ void main() {
         (t) async {
           screen(t);
           await t.pumpWidget(
-            app(by: _Asks.bar, heights: const [.5645, 1], top: top, dark: dark),
+            app(by: _Asks.bar, heights: const [.558, 1], top: top, dark: dark),
           );
           set(() => open = true);
           await t.pumpAndSettle();
@@ -781,7 +781,7 @@ void main() {
     t,
   ) async {
     screen(t);
-    await t.pumpWidget(app(by: _Asks.bar, heights: const [.5645, 1]));
+    await t.pumpWidget(app(by: _Asks.bar, heights: const [.558, 1]));
     set(() => open = true);
     await t.pumpAndSettle();
     set(() => open = false);

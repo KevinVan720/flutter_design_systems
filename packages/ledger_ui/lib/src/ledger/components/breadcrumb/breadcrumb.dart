@@ -67,12 +67,14 @@ class LedgerBreadcrumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.topBar], const {});
-    final slash = ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s4),
-        child: Text(
-          '/',
-          style: so.textStyleIn(t.meta, so.sideColor ?? t.textFaint),
+    final slash = IgnorePointer(
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s4),
+          child: Text(
+            '/',
+            style: so.textStyleIn(t.meta, so.sideColor ?? t.textFaint),
+          ),
         ),
       ),
     );

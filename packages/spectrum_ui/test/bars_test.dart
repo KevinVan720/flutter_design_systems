@@ -41,6 +41,40 @@ void main() {
     );
   }
 
+  testWidgets('a title without buttons beside it is there once', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const SpectrumApp(
+        home: CustomScrollView(
+          slivers: [
+            SpectrumSliverAppBar(title: 'Tasks'),
+            SliverToBoxAdapter(child: SizedBox(height: 2000)),
+          ],
+        ),
+      ),
+    );
+    double small() => tester
+        .widget<Opacity>(
+          find
+              .ancestor(
+                of: find.text('Tasks').last,
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+    expect(small(), 0);
+
+    // It takes the large one's place on the way.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(small(), 1);
+  });
+
   testWidgets('a title stands under its bar on a phone, and in it once the '
       'page has scrolled', (tester) async {
     tester.view.devicePixelRatio = 1;

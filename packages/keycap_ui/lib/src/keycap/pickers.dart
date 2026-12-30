@@ -677,6 +677,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
                     child: RawChipGroup(
                       spacing: KeycapMetrics.keyGap,
                       runSpacing: KeycapMetrics.keyGap,
+                      runAlignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         ...tags,
@@ -716,7 +717,14 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
               child: _BareField(
                 controller: field.controller,
                 focusNode: field.focusNode,
-                minHeight: tall - 2 * inset,
+                // Beside tags it is as high as they are: the rows stand
+                // equally far apart.
+                minHeight: widget.values.isEmpty
+                    ? tall - 2 * inset
+                    : math.max(
+                        _TagCap.heightOf(context),
+                        RawTapTargets.of(context).sizeOn().height,
+                      ),
                 textStyle: sized.textStyle,
                 hint: widget.values.isNotEmpty
                     ? null
@@ -761,10 +769,16 @@ class _TagCap extends StatelessWidget {
   final double? depth;
   final List<BoxShadow>? shadows;
 
+  static double heightOf(BuildContext context) => KeycapMetrics.grown(
+    context,
+    32,
+    KeycapTheme.of(context).textTheme.secondary,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final h = KeycapMetrics.grown(context, 32, theme.textTheme.secondary);
+    final h = heightOf(context);
     return RawButton(
       onPressed: onRemove,
       semanticLabel: removeLabel,

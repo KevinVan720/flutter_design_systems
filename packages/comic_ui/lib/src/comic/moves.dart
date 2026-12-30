@@ -1184,11 +1184,13 @@ class ComicBreadcrumb extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ExcludeSemantics(
-                        child: ComicGlyph(
-                          RawGlyph.chevronEnd,
-                          size: 16,
-                          color: c.textSecondary,
+                      IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: ComicGlyph(
+                            RawGlyph.chevronEnd,
+                            size: 16,
+                            color: c.textSecondary,
+                          ),
                         ),
                       ),
                       step(i),

@@ -8,7 +8,9 @@
 ### Fixed
 
 - The arrows of a `CyberdeckBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- What a pointer and a press bring on the header of a `CyberdeckDisclosure` keeps to the cut corners of its panel, in a
+  `CyberdeckAccordion` too. It filled them.
 
 ## 5.11.1
 

@@ -1124,7 +1124,7 @@ class SpectrumTheme extends StatelessWidget {
   /// a `RawTapTargetScope` over it declares the app's own:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: SpectrumApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: SpectrumApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 

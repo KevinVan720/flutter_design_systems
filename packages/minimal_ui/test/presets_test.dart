@@ -15,6 +15,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawCorners;
+import 'package:ui_core_test/guidelines.dart';
 
 import '../example/lib/kit_gallery/apps/habits_app.dart';
 import '../example/lib/presets/minimal_presets.dart';
@@ -258,12 +259,7 @@ void main() {
       await _pump(tester, preset.theme(Brightness.light), partsStrip());
       await expectLater(
         tester,
-        meetsGuideline(
-          const MinimumTapTargetGuideline(
-            size: Size.square(40),
-            link: 'the touch floor',
-          ),
-        ),
+        meetsGuideline(const DesignTapTargetGuideline(size: Size.square(40))),
       );
       semantics.dispose();
     });

@@ -188,7 +188,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
         (style.height ?? 1);
     // Under a finger the words keep a hairline over and under where they
-    // fill the target, as a text field's do (fluent2TouchWordsLine).
+    // fill the target, as a text field's do (fluent2TouchTextLine).
     final line = math.max(
       touch ? target : math.max(h - strokes.vertical, 0.0),
       touch ? fluent2TouchTextLine(context, style) : wordsTall,

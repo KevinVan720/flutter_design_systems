@@ -1,6 +1,5 @@
-/// What Gloss's gauge, heatmap and scatter share: the gels a series takes
-/// in turn, a gel for any colour, the well a chart lies in and the smoke
-/// capsule of a readout.
+/// What Gloss's gauge, heatmap and scatter share: the amber of a reading, the
+/// well a chart lies in and the smoke capsule of a readout.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -11,40 +10,11 @@ import '../theme.dart';
 import 'corners.dart';
 import 'menu_parts.dart';
 
-/// Gloss's gels for series in turn (jade, lagoon, amber, plum), in light and
-/// dark mode: the line, bar and pie charts' set.
-List<Color> glossSeriesGels(GlossColors c) => c.brightness == Brightness.light
-    ? const [
-        Color(0xFF1FA77A),
-        Color(0xFF2F86C8),
-        Color(0xFFE09A22),
-        Color(0xFF9A5AB8),
-      ]
-    : const [
-        Color(0xFF3CC596),
-        Color(0xFF55A6E2),
-        Color(0xFFEDB04A),
-        Color(0xFFB57DD0),
-      ];
-
-/// A gel surface for [color]: lighter at the top, deeper at the foot, the
-/// lens's sheen on it.
-GlossSurfaceDecoration glossGelOf(Color color, {double? radius}) {
-  final hsl = HSLColor.fromColor(color);
-  Color by(double d) =>
-      hsl.withLightness((hsl.lightness + d).clamp(0.0, 1.0)).toColor();
-  return GlossSurfaceDecoration(
-    top: by(0.16),
-    middle: color,
-    bottom: by(-0.06),
-    edge: by(-0.22),
-    glow: by(0.3).withValues(alpha: 0.45),
-    foreground: const Color(0xFFFFFFFF),
-    lens: 0.7,
-    lift: 0.4,
-    radius: radius,
-  );
-}
+/// The amber of a reading a step from where it is best, in light and dark mode:
+/// a status, so a brand's own jade leaves it as it is.
+Color glossChartAmber(GlossColors c) => c.brightness == Brightness.light
+    ? const Color(0xFFE09A22)
+    : const Color(0xFFEDB04A);
 
 /// The shallow well a chart lies in; while the keyboard is on the chart the
 /// jade light glows up from its foot, as the keys' row does, and no edge

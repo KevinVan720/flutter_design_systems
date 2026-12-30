@@ -8,9 +8,12 @@
 ### Fixed
 
 - The arrows of a `NeumorphicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
   head is that one line. It stood 7 px over it.
+- The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
+  covered half of the icon.
+- The figure of a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.
 
 ## 5.10.1
 

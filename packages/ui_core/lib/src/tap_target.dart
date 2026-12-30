@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 import 'internal/face_scope.dart';
+import 'internal/line_target.dart';
 import 'platform.dart';
 
 /// What reaches a design system's controls: a finger, or a pointer (a
@@ -72,7 +73,18 @@ class RawTapTargets with Diagnosticable {
     this.touch = const Size.square(40),
     this.pointer = const Size.square(24),
     this.input,
+  }) : _outOfLine = null;
+
+  // These in a line of words, and what they were outside it.
+  const RawTapTargets._(
+    this._outOfLine, {
+    required this.touch,
+    required this.pointer,
+    required this.input,
   });
+
+  // The targets [inLine] was asked of; null out of a line.
+  final RawTapTargets? _outOfLine;
 
   /// The sizes when nothing sets its own: 40 for a finger, 24 for a pointer,
   /// the input by platform.
@@ -115,6 +127,14 @@ class RawTapTargets with Diagnosticable {
   /// one when null).
   Size sizeOn([TargetPlatform? platform]) => sizeFor(inputOn(platform));
 
+  /// How wide a tap reaches on a control for what reaches it on [platform] (the
+  /// running one when null): [sizeOn]'s width, and in a line of words
+  /// ([inLine]), where a control is no wider than its words, the width it has
+  /// outside one. A `RawButton` and a [RawTapTargetPadding] take the taps beside
+  /// them that far.
+  double reachOn([TargetPlatform? platform]) =>
+      (_outOfLine ?? this).sizeFor(inputOn(platform)).width;
+
   /// The old name of [sizeFor].
   @Deprecated('Use sizeFor. This was renamed in ui_core 3.1.0.')
   Size floorFor(RawInput input) => sizeFor(input);
@@ -144,7 +164,8 @@ class RawTapTargets with Diagnosticable {
 
   /// These for controls that stand in a line of words, the steps of a
   /// breadcrumb or the parts of a date: as high as ever, and as wide as their
-  /// words alone.
+  /// words alone. A tap beside a short word still reaches it, as far as the
+  /// least width is ([reachOn]) and at most half way to the next.
   ///
   /// A least width stands round a short word as empty room, so that what comes
   /// between two words, an arrow or a colon, is further from a short one than
@@ -156,16 +177,22 @@ class RawTapTargets with Diagnosticable {
   ///   child: const Text('Files / A / Drafts'),
   /// )
   /// ```
-  RawTapTargets get inLine =>
-      copyWith(touch: Size(0, touch.height), pointer: Size(0, pointer.height));
+  RawTapTargets get inLine => RawTapTargets._(
+    _outOfLine ?? this,
+    touch: Size(0, touch.height),
+    pointer: Size(0, pointer.height),
+    input: input,
+  );
 
   /// This with the given fields changed.
-  RawTapTargets copyWith({Size? touch, Size? pointer, RawInput? input}) =>
-      RawTapTargets(
-        touch: touch ?? this.touch,
-        pointer: pointer ?? this.pointer,
-        input: input ?? this.input,
-      );
+  RawTapTargets copyWith({Size? touch, Size? pointer, RawInput? input}) {
+    return RawTapTargets._(
+      _outOfLine,
+      touch: touch ?? this.touch,
+      pointer: pointer ?? this.pointer,
+      input: input ?? this.input,
+    );
+  }
 
   /// Between [a] and [b], for a theme that lerps: the minimum sizes move,
   /// never under nothing (a curve past either end), and [input] steps at half
@@ -190,10 +217,11 @@ class RawTapTargets with Diagnosticable {
       other.touch == touch &&
       other.pointer == pointer &&
       other.input == input &&
+      other._outOfLine == _outOfLine &&
       other._platform == _platform;
 
   @override
-  int get hashCode => Object.hash(touch, pointer, input, _platform);
+  int get hashCode => Object.hash(touch, pointer, input, _outOfLine, _platform);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -217,10 +245,18 @@ class RawTapTargets with Diagnosticable {
 // RawPlatformScope: the scope's platform stands for the device's.
 class _PlatformTapTargets extends RawTapTargets {
   _PlatformTapTargets(RawTapTargets targets, this._platform)
-    : super(touch: targets.touch, pointer: targets.pointer);
+    : super._(
+        targets._outOfLine,
+        touch: targets.touch,
+        pointer: targets.pointer,
+        input: null,
+      );
 
   @override
   final TargetPlatform _platform;
+
+  @override
+  RawTapTargets get inLine => _PlatformTapTargets(super.inLine, _platform);
 
   @override
   RawTapTargets copyWith({Size? touch, Size? pointer, RawInput? input}) {
@@ -367,15 +403,23 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   Size _floor(BuildContext context) =>
       minSize ?? RawTapTargets.of(context).sizeOn();
 
+  // In a line of words, with no least width: how wide a tap reaches it.
+  double _reach(BuildContext context) {
+    final targets = RawTapTargets.of(context);
+    return targets._outOfLine == null || _floor(context).width > 0
+        ? 0
+        : targets.reachOn();
+  }
+
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      RenderTapTargetPadding(
-        _floor(context),
-        alignment: alignment,
-        textDirection: Directionality.maybeOf(context),
-        devicePixelRatio: _ratio(context),
-        mergeSemantics: mergeSemantics,
-      ).._merged = FaceScope.isIn(context);
+  RenderObject createRenderObject(BuildContext context) => _RenderPadding(
+    _reach(context),
+    _floor(context),
+    alignment: alignment,
+    textDirection: Directionality.maybeOf(context),
+    devicePixelRatio: _ratio(context),
+    mergeSemantics: mergeSemantics,
+  ).._merged = FaceScope.isIn(context);
 
   static double _ratio(BuildContext context) =>
       MediaQuery.maybeDevicePixelRatioOf(context) ??
@@ -387,6 +431,9 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
     BuildContext context,
     RenderTapTargetPadding renderObject,
   ) {
+    if (renderObject is _RenderPadding) {
+      renderObject.reachWidth = _reach(context);
+    }
     renderObject
       ..minSize = _floor(context)
       ..alignment = alignment
@@ -693,6 +740,41 @@ class RenderTapTargetPadding extends RenderShiftedBox
         ),
       );
   }
+}
+
+// The target a [RawTapTargetPadding] makes, which reaches past its box in a line
+// of words.
+class _RenderPadding extends RenderTapTargetPadding with LineReach {
+  _RenderPadding(
+    this._reachWidth,
+    super.minSize, {
+    super.alignment,
+    super.textDirection,
+    super.devicePixelRatio,
+    super.mergeSemantics,
+  });
+
+  @override
+  double get reachWidth => _reachWidth;
+  double _reachWidth;
+  set reachWidth(double value) {
+    if (_reachWidth == value) return;
+    _reachWidth = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  Rect get semanticBounds =>
+      _merged || !mergeSemantics ? super.semanticBounds : reach;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      super.hitTest(result, position: position) ||
+      hitBeside(
+        result,
+        position,
+        (result, position) => super.hitTest(result, position: position),
+      );
 }
 
 /// How compact a design system's controls stand, as Material's

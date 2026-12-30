@@ -19,8 +19,8 @@ import 'text_field.dart';
 /// ```dart
 /// SpectrumTag(
 ///   label: const Text('Print'),
-///   selected: print,
-///   onSelected: (on) => setState(() => print = on),
+///   selected: printed,
+///   onSelected: (on) => setState(() => printed = on),
 /// )
 /// ```
 ///

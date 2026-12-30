@@ -1192,11 +1192,11 @@ class _TabFace extends StatelessWidget {
               color: look.foregroundColor ?? (on ? c.mark : c.textTertiary),
             ),
             // Held by its foot on the icon's shoulder, so a larger text grows it up and away from the icon: held
-            // by its top, twice the text hung it down over the whole icon.
+            // by its top, twice the text hung it down over the whole icon. It lies over the icon's corner alone.
             if (item.badge != null)
               PositionedDirectional(
-                bottom: (look.iconSize ?? 22) - 14,
-                start: 12,
+                bottom: (look.iconSize ?? 22) - 12,
+                start: (look.iconSize ?? 22) - 6,
                 child: _Badge(item.badge!),
               ),
           ],

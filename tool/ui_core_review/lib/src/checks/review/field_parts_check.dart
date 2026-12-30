@@ -117,27 +117,37 @@ class DesignFieldPartsCheck {
 
     visit(context as Element);
     final readers = <RenderRepaintBoundary, _DrawnReader>{};
-    Future<_DrawnReader?> readerOf(RenderObject node) async {
-      final boundary = _drawnIn(node);
+    final clear = <RenderBox, bool>{};
+    // The reader of what [field] is drawn in, for its face and its [parts]'.
+    Future<_DrawnReader?> readerOf(
+      RenderBox field,
+      List<RenderBox> parts,
+    ) async {
+      final boundary = _drawnIn(field);
       if (boundary == null) return null;
-      return readers[boundary] ??= _DrawnReader(
+      final reader = readers[boundary] ??= _DrawnReader(
         boundary,
         await DrawnPixels.read(boundary, pixelRatio, runAsync),
         marked,
+        clear,
       );
+      for (final box in [field, ...parts]) {
+        await reader._askPaints(box, runAsync);
+      }
+      return reader;
     }
 
     final found = <String>[];
     final held = <RenderBox>{};
     for (final (field, segments, kind) in dates) {
       held.add(field);
-      final reader = await readerOf(field);
+      final reader = await readerOf(field, segments);
       if (reader == null || segments.isEmpty) continue;
       found.addAll(_dateField(reader, field, segments, kind));
     }
     for (final (field, buttons) in numbers) {
       held.add(field);
-      final reader = await readerOf(field);
+      final reader = await readerOf(field, buttons);
       if (reader == null || buttons.length != 2) continue;
       final value = _entryIn(field, buttons);
       if (value == null) continue;
@@ -145,7 +155,7 @@ class DesignFieldPartsCheck {
     }
     final root = context.findRenderObject()!;
     for (final (node, value, buttons) in _steppersUnder(root, held)) {
-      final reader = await readerOf(node);
+      final reader = await readerOf(node, [value, ...buttons]);
       if (reader == null) continue;
       found.addAll(_stepper(reader, node, value, buttons));
     }

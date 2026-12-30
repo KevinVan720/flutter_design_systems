@@ -40,8 +40,8 @@ const int _knob = 5;
 ///
 /// ```dart
 /// TermSlideToConfirm(
-///   label: 'slide to pay $48.00',
-///   doneLabel: 'paid $48.00',
+///   label: r'slide to pay $48.00',
+///   doneLabel: r'paid $48.00',
 ///   onConfirm: pay,
 /// )
 /// ```

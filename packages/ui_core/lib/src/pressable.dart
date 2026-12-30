@@ -35,9 +35,11 @@ import 'focus_shown.dart';
 import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/focus_semantics.dart';
+import 'internal/line_target.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 import 'press_reach.dart';
+import 'tap_target.dart' show RawTapTargets;
 import 'upper_case.dart';
 
 // A design system's own pressable shows its focus as ui_core's parts do.
@@ -1129,10 +1131,16 @@ class RawButtonState extends State<RawButton> {
           ? RowActionsTarget(child: node)
           : node,
     );
-    return ChatRetryScope.mark(
-      merges ? MergeSemantics(child: node) : node,
-      sends: resends,
-    );
+    if (merges) node = MergeSemantics(child: node);
+    if (widget.excludeSemantics || widget.mergeSemantics) {
+      // A short word in a line takes the taps beside it.
+      final targets = RawTapTargets.of(context);
+      final width = targets.reachOn();
+      if (width > targets.sizeOn().width) {
+        node = LineTarget(width: width, child: node);
+      }
+    }
+    return ChatRetryScope.mark(node, sends: resends);
   }
 }
 

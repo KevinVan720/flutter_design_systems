@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'arc_words.dart';
 import 'parts/chart_gels.dart';
+import 'parts/gels.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -109,9 +110,7 @@ class GlossGauge extends StatelessWidget {
         final zoned = low != null || high != null;
         final fill = switch (d.zone) {
           RawMeterZone.critical when zoned => GlossSurfaceDecoration.ruby(c),
-          RawMeterZone.suboptimal when zoned => glossGelOf(
-            glossSeriesGels(c)[2],
-          ),
+          RawMeterZone.suboptimal when zoned => glossGelOf(glossChartAmber(c)),
           _ => GlossSurfaceDecoration.gel(c),
         };
         // The arc's thickness, its radius and where its ends stand: the

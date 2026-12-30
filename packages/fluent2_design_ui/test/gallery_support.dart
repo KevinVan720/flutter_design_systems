@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 // The gallery is the example app; a test reads its pages from there.
 // ignore_for_file: avoid_relative_lib_imports
@@ -31,9 +32,8 @@ void releaseImages() {
 /// Fluent 2's finger floor as Flutter's guideline reads it: every target at least Fluent's own 24 by 24
 /// (`Fluent2Layout.tapTargets`, WCAG 2.2's target size minimum), the floor `Fluent2Host` declares. An app raises it
 /// with the theme's `tapTargets`; Flutter's Android 48 and iOS 44 guidelines ask more than the floor.
-final touchFloorGuideline = MinimumTapTargetGuideline(
+final touchFloorGuideline = DesignTapTargetGuideline(
   size: Fluent2Layout.tapTargets.touch,
-  link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
 
 /// Fluent2 Text, the bundled face drawn to Segoe UI's measures, under the

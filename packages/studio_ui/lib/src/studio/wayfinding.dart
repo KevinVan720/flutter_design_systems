@@ -79,16 +79,18 @@ class StudioBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: StudioGlyph(
-                    RawGlyph.chevronEnd,
-                    size:
-                        RawStyleOf([
-                          style,
-                          theme.components.breadcrumb,
-                        ], const {}).iconSize ??
-                        StudioIconSizes.small,
-                    color: c.legendMuted,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: StudioGlyph(
+                      RawGlyph.chevronEnd,
+                      size:
+                          RawStyleOf([
+                            style,
+                            theme.components.breadcrumb,
+                          ], const {}).iconSize ??
+                          StudioIconSizes.small,
+                      color: c.legendMuted,
+                    ),
                   ),
                 ),
               if (i == crumbs.length - 1 || crumb.onPressed == null)

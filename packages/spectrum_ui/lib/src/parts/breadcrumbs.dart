@@ -151,12 +151,14 @@ class SpectrumBreadcrumbs extends StatelessWidget {
   TextStyle _words(SpectrumPart part, bool here) =>
       here ? spectrumWeight(part.words, 700) : part.words;
 
-  Widget _next(SpectrumPart part) => ExcludeSemantics(
-    child: SpectrumMark(
-      SpectrumMarks.chevron100,
-      width: _mark(part),
-      color: enabled ? part.colors.body : part.colors.disabled,
-      directional: true,
+  Widget _next(SpectrumPart part) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: SpectrumMark(
+        SpectrumMarks.chevron100,
+        width: _mark(part),
+        color: enabled ? part.colors.body : part.colors.disabled,
+        directional: true,
+      ),
     ),
   );
 

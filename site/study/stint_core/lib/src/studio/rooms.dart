@@ -361,7 +361,7 @@ class GiveTo extends StatelessWidget {
                 StudioChoice(
                   id,
                   c.personName(id),
-                  leading: kit.face(context, id, size: 24),
+                  leading: kit.quietFace(context, id, size: 24),
                   chosen: id == who,
                 ),
             ],

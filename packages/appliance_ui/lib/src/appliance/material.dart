@@ -963,7 +963,7 @@ void paintApplianceSurface(
   }
 }
 
-// [paintApplianceFace] along [outline], an app's own border: the same
+// [paintApplianceSurface] along [outline], an app's own border: the same
 // plastic, light, shade, parting line, rim, edge and focus light, each laid
 // along the border's path.
 void _paintShapedFace(

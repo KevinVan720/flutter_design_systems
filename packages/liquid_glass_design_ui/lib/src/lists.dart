@@ -138,16 +138,28 @@ class _StepCard extends GlassStep {
       old.tinted != tinted;
 }
 
-// Separators: one point, a tint, so that a row on a colour of its own shows through (232, 131, 43 on 255, 141, 40; in the dark 169, 115, 68
-// on 255, 146, 48).
-const _rule = OnSheet.line;
-// And a Mac's, a tint as well: 235 on its white card, 47 on its dark one.
+// A Mac's separators, on its light grey card as on a white one. The others are [OnSheet.line].
 const _deskRule = Tones(
-  Color(0x14000000),
-  Color(0x0CFFFFFF),
-  Color(0x14000000),
-  Color(0x0CFFFFFF),
+  Color(0xFFEBEBEB),
+  Color(0xFF2F2F2F),
+  Color(0xFFEBEBEB),
+  Color(0xFF2F2F2F),
 );
+
+// What black or white makes the greys [line] of [card], for a line that lets a row's own colour through.
+Color _tintOn(Color card, Color line) => line.r <= card.r
+    ? Color.from(
+        alpha: card.r == 0 ? 0 : 1 - line.r / card.r,
+        red: 0,
+        green: 0,
+        blue: 0,
+      )
+    : Color.from(
+        alpha: (line.r - card.r) / (1 - card.r),
+        red: 1,
+        green: 1,
+        blue: 1,
+      );
 
 // A row held down: at once, and back on a spring of 0.28 s when let go.
 const _held = Tones(
@@ -1123,22 +1135,20 @@ class _Place extends InheritedWidget {
   // How far a row's words stand in from its sides.
   double edge(BuildContext context) => column?.words ?? Sizes.of(context).inset;
 
-  // The separators' colour: on a column of glass a tint of the card; on a grouped sheet's glass a tint too, turning into the opaque line as
-  // the card turns opaque.
-  Color rules(BuildContext context, double dark, double strong) => !onCard
-      ? columnRule.at(dark, strong)
-      : OnGlass.of(context)
-      ? OnGlass.rule.at(dark, strong)
-      : OnSheet.overGlass(
-          context,
-          OnSheet.rule.at(dark, strong),
-          (OnSheet.of(context)
-                  ? OnSheet.line
-                  : GlassSizes.isDesktopOf(context)
-                  ? _deskRule
-                  : _rule)
-              .at(dark, strong),
-        );
+  // The separators' colour, a tint of the card wherever that is known, so that a row on a colour of its own shows through. On a grouped
+  // sheet's glass it turns into the opaque card's as that comes.
+  Color rules(BuildContext context, double dark, double strong) {
+    if (!onCard) return columnRule.at(dark, strong);
+    if (OnGlass.of(context)) return OnGlass.rule.at(dark, strong);
+    final desk = !OnSheet.of(context) && GlassSizes.isDesktopOf(context),
+        line = (desk ? _deskRule : OnSheet.line).at(dark, strong),
+        card = desk ? RowExit.groundOf(context)?.color : null;
+    return OnSheet.overGlass(
+      context,
+      OnSheet.rule.at(dark, strong),
+      card == null ? line : _tintOn(card, line),
+    );
+  }
 
   static _Place of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Place>() ??
@@ -2738,6 +2748,7 @@ class _GlassListRowState extends State<GlassListRow>
       subtitle: widget.subtitle,
       value: widget.additionalInfo,
       badge: widget.badge,
+      said: widget.semanticLabel == null,
       trailing: widget.trailing,
       accessory: widget.accessory,
       role: widget.role,
@@ -2791,12 +2802,18 @@ class _GlassListRowState extends State<GlassListRow>
 // Words keep the direction of their first letter, as Apple's do ('Stops show on the map in this order.' stays so on a right-to-left
 // page, its full stop at the end), and still stand at the page's start, as SwiftUI's leading alignment sets them.
 class _Own extends StatelessWidget {
-  const _Own(this.child);
+  const _Own(this.child, {this.said = true});
 
   final Widget child;
 
+  // Whether a screen reader hears them.
+  final bool said;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ExcludeSemantics(excluding: !said, child: _words(context));
+
+  Widget _words(BuildContext context) {
     final child = this.child;
     final words = switch (child) {
       Text(textDirection: null, :final data?) => data,
@@ -2968,6 +2985,7 @@ class _Row extends StatelessWidget {
     this.subtitle,
     this.value,
     this.badge,
+    this.said = true,
     this.trailing,
     this.accessory = GlassRowAccessory.none,
     this.role = GlassRowRole.plain,
@@ -2982,6 +3000,9 @@ class _Row extends StatelessWidget {
 
   final Widget? leading, subtitle, value, badge, trailing;
   final Widget title;
+
+  // Whether a screen reader hears its words: not where the row has a label of its own, which is said in their place.
+  final bool said;
   final GlassRowAccessory accessory;
   final GlassRowRole role;
 
@@ -3093,7 +3114,7 @@ class _Row extends StatelessWidget {
               scaled,
               desk: desk,
             ).merge(greyed(color, value: value)),
-            child: _Own(child),
+            child: _Own(child, said: said),
           ),
         );
         final value = this.value,
@@ -3153,7 +3174,7 @@ class _Row extends StatelessWidget {
                                 s,
                                 desk: desk,
                               ).copyWith(color: words),
-                              child: _Own(title),
+                              child: _Own(title, said: said),
                             ),
                             if (subtitle case final subtitle?)
                               MediaQuery(
@@ -3194,7 +3215,7 @@ class _Row extends StatelessWidget {
                               greyed(_second.at(dark, strong), value: true),
                             ),
                             textAlign: TextAlign.end,
-                            child: _Own(value),
+                            child: _Own(value, said: said),
                           ),
                         ),
                       );
@@ -3215,7 +3236,7 @@ class _Row extends StatelessWidget {
                         s,
                         desk: desk,
                       ).merge(greyed(_half.at(dark, strong))),
-                      child: _Own(badge),
+                      child: _Own(badge, said: said),
                     ),
                   ),
                 if (trailing case final trailing?)

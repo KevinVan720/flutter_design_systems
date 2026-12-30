@@ -134,7 +134,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
     final ownStyle = widget.style;
     final outline = ownStyle == null ? null : termOutlineOf(ownStyle);
     // The app's line read with the field's error and while it is off: a
-    // plain one keeps the state's ink at its width ([termKeepsStateInk]).
+    // plain one keeps the state's ink at its width ([termKeepsStateColor]).
     final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
     final side = line == null ? null : termSideGiven(line);
     final kept = line != null && termKeepsStateColor(line);

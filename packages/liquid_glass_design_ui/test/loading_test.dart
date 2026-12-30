@@ -3,14 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer;
-import 'package:liquid_glass_design_ui/src/programs.dart';
 import 'package:material_ui/material_ui.dart'
     show CircularProgressIndicator, MaterialApp, MaterialPageRoute;
 
 import 'scene.dart';
 
-// Glass whose shaders come late, fail to load or have no page. The tests share the shaders of this file's process, so the order matters:
-// the first two start without them.
+// Glass whose shaders come late or have no page. What starts without any shader is in loading_fails_test, in a process of its own.
 void main() {
   SceneBinding.instance;
 
@@ -20,58 +18,6 @@ void main() {
       shape: const GlassShape.rounded(20),
       child: SizedBox(width: 200, height: 100, child: child),
     ),
-  );
-  void phone(WidgetTester t) {
-    t.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(440, 480);
-    addTearDown(t.view.reset);
-  }
-
-  testWidgets(
-    'shaders that fail to load are reported once, and asked for until they come',
-    (t) async {
-      phone(t);
-      GlassPrograms.folder = 'nowhere';
-      GlassPrograms.awaited = true;
-      final told = <FlutterErrorDetails>[], before = FlutterError.onError;
-      FlutterError.onError = told.add;
-      final binding = RendererBinding.instance;
-      // Black under white glass, so that the fill shows.
-      await t.pumpWidget(
-        stage(
-          glass(const DefaultGlassTextTone(tone: .secondary, child: Text('A'))),
-          color: const Color(0xFF000000),
-        ),
-      );
-      await t.pump(const Duration(milliseconds: 2900));
-      expect(binding.sendFramesToEngine, isFalse);
-      await t.pump(
-        const Duration(milliseconds: 1100),
-      ); // tried again after 1 and 2 s
-      expect(
-        binding.sendFramesToEngine,
-        isTrue,
-        reason: 'three seconds at most',
-      );
-      binding.scheduleFrame(); // which that does by itself outside a test
-      FlutterError.onError = before;
-      expect(told, hasLength(1));
-      expect(told.single.library, 'liquid_glass_design_ui');
-      expect(GlassPrograms.ready, isFalse);
-
-      final plain = await see(t);
-      expect(plain.at(middle), greaterThan(200), reason: 'a fill until then');
-      expect(plain.at(const Offset(40, 240)), 0);
-      expect(PageLayer.captures, 0, reason: 'and none of the page is captured');
-
-      GlassPrograms.folder = 'shaders';
-      await t.pump(const Duration(seconds: 8));
-      expect(GlassPrograms.ready, isTrue);
-      final there = await see(t);
-      expect(PageLayer.captures, greaterThan(0));
-      expect(there.at(middle), lessThan(plain.at(middle) - 40));
-    },
   );
 
   testWidgets(

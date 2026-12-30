@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/chart_gels.dart';
+import 'parts/gels.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -21,12 +22,12 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat;
 
 /// Points on two number scales (weight by height, time by distance): each
-/// a small bead of gel in its series' colour (jade, lagoon, amber, plum)
-/// over engraved grid lines in a shallow well, each series also its own
-/// shape (round, square, a tall capsule) so colour is never the only
-/// channel. The x scale is rounded out so no bead sits on the edge; the y
-/// scale fits the data (it need not reach zero). A legend names the series
-/// when there are two or more.
+/// a small bead of gel in its series' colour (jade, then a blue, an amber,
+/// a violet and a rose turned from it) over engraved grid lines in a shallow
+/// well, each series also its own shape (round, square, a tall capsule) so
+/// colour is never the only channel. The x scale is rounded out so no bead
+/// sits on the edge; the y scale fits the data (it need not reach zero). A
+/// legend names the series when there are two or more.
 ///
 /// A mouse picks the nearest point in both directions, a finger scrubs, a
 /// tap holds; the picked bead swells, lit by the jade glow, and the
@@ -110,8 +111,7 @@ class GlossScatter extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final palette = [
-      for (var i = 0; i < series.length; i++)
-        glossSeriesGels(c)[i % glossSeriesGels(c).length],
+      for (var i = 0; i < series.length; i++) glossGelAt(c, null, i),
     ];
     String writtenX(double v) => formatX?.call(v) ?? l.formatDecimal(v);
     String writtenY(double v) =>

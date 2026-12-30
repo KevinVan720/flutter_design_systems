@@ -104,6 +104,45 @@ void main() {
     }
   });
 
+  testWidgets("so does a Mac's", (t) async {
+    await ready(t, size: size);
+    for (final (page, on) in [
+      (const Color(0xFFFFFFFF), [243, 0, 0]),
+      (const Color(0xFFECECEC), [235, 0, 0]),
+    ]) {
+      await t.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: size),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: GlassSizes.desktop(
+              child: GlassHost(
+                pageColor: page,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 40),
+                    child: GlassListSection(
+                      margin: EdgeInsets.zero,
+                      children: [row(red, 'One'), row(blue, 'Two')],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final seen = await see(t),
+          box = t.getRect(find.byKey(const ValueKey('One')));
+      final colour = seen.colour(Offset(box.center.dx, box.bottom - .5));
+      for (var i = 0; i < 3; i++) {
+        expect(colour[i], closeTo(on[i], 2), reason: '$page $colour');
+      }
+    }
+  });
+
   testWidgets('one alone is cut at all four', (t) async {
     await ready(t, size: size);
     await show(t, GlassListSection(children: [row(red, 'One')]));

@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 import 'gallery_support.dart' show loadBundledFonts;
 import 'parts_board.dart';
@@ -76,9 +77,7 @@ void main() {
       );
       await expectLater(
         tester,
-        meetsGuideline(
-          const MinimumTapTargetGuideline(size: Size(40, 40), link: ''),
-        ),
+        meetsGuideline(const DesignTapTargetGuideline(size: Size(40, 40))),
       );
     } finally {
       handle.dispose();

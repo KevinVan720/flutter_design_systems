@@ -2,6 +2,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+/// A target that lays out as ui_core's, with a render object of its own.
+class _OwnPadding extends RawTapTargetPadding {
+  const _OwnPadding({required Size super.minSize, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOwnPadding(minSize!);
+}
+
+class _RenderOwnPadding extends RenderTapTargetPadding {
+  _RenderOwnPadding(super.minSize);
+}
+
 void main() {
   group('RawTapTargets', () {
     test('a finger by default on phones, a pointer on desks', () {
@@ -99,14 +112,14 @@ void main() {
 
     test('in a line of words: as high as ever, no width of their own', () {
       const targets = RawTapTargets(touch: Size(44, 40), input: RawInput.touch);
-      expect(
-        targets.inLine,
-        const RawTapTargets(
-          touch: Size(0, 40),
-          pointer: Size(0, 24),
-          input: RawInput.touch,
-        ),
-      );
+      expect(targets.inLine.touch, const Size(0, 40));
+      expect(targets.inLine.pointer, const Size(0, 24));
+      expect(targets.inLine.input, RawInput.touch);
+      // A tap reaches as wide as it did, however often it is asked.
+      expect(targets.reachOn(), 44);
+      expect(targets.inLine.reachOn(), 44);
+      expect(targets.inLine.inLine, targets.inLine);
+      expect(targets.inLine.copyWith(input: RawInput.pointer).reachOn(), 24);
     });
 
     test('equality, copyWith and diagnostics', () {
@@ -116,6 +129,103 @@ void main() {
       final description = a.toDiagnosticsNode().toStringDeep();
       expect(description, contains('touch: Size(48.0, 48.0)'));
       expect(description, isNot(contains('pointer')));
+    });
+  });
+
+  group('in a line of words', () {
+    // Steps as wide as [widths], a sign of 24 between each two, in a line that
+    // starts at 100, 100.
+    Future<List<int>> show(
+      WidgetTester tester,
+      List<double> widths, {
+      bool padded = false,
+    }) async {
+      final taps = List.filled(widths.length, 0);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(100),
+              child: RawTapTargetScope(
+                targets: RawTapTargets.fallback.inLine,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, width) in widths.indexed) ...[
+                      if (i > 0) const SizedBox(width: 24),
+                      if (padded)
+                        RawTapTargetPadding(
+                          child: RawButton(
+                            onPressed: () => taps[i]++,
+                            semanticLabel: 'step $i',
+                            builder: (_, _, _) =>
+                                SizedBox(width: width, height: 20),
+                          ),
+                        )
+                      else
+                        RawButton(
+                          onPressed: () => taps[i]++,
+                          semanticLabel: 'step $i',
+                          builder: (_, _, _) => RawTapTargetPadding(
+                            child: SizedBox(width: width, height: 20),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return taps;
+    }
+
+    for (final padded in const [false, true]) {
+      final how = padded ? 'a button in its target' : 'a target in its button';
+      testWidgets('$how takes the taps beside a short word, up to the least '
+          'width', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final taps = await show(tester, const [80, 28, 80], padded: padded);
+        // At 204 to 232, with 6 more at each side.
+        await tester.tapAt(const Offset(199, 120));
+        await tester.tapAt(const Offset(237, 120));
+        expect(taps, [0, 2, 0]);
+        await tester.tapAt(const Offset(196, 120));
+        await tester.tapAt(const Offset(240, 120));
+        expect(taps, [0, 2, 0], reason: 'past the least width');
+        final node = tester.getSemantics(find.bySemanticsLabel('step 1'));
+        expect(node.rect.size, const Size(40, 40));
+        expect(tester.getSize(find.byType(Row)), const Size(236, 40));
+        semantics.dispose();
+      });
+
+      testWidgets('$how at an end of the line reaches into it, and no further '
+          'than half way to the next', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final taps = await show(tester, const [30, 8, 80], padded: padded);
+        await tester.tapAt(const Offset(98, 120));
+        expect(taps, [0, 0, 0], reason: 'out of the line');
+        // 30 wide, and all it lacks at its right.
+        await tester.tapAt(const Offset(139, 120));
+        expect(taps, [1, 0, 0]);
+        await tester.tapAt(const Offset(143, 120));
+        expect(taps, [1, 1, 0], reason: 'nearer to the next');
+        // At 154 to 162, and 12 at each side.
+        final node = tester.getSemantics(find.bySemanticsLabel('step 1'));
+        expect(node.rect.size, const Size(32, 40));
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('a word as wide as a target has its own box alone', (
+      tester,
+    ) async {
+      final taps = await show(tester, const [80, 80]);
+      await tester.tapAt(const Offset(184, 120));
+      expect(taps, [0, 0]);
     });
   });
 
@@ -401,6 +511,20 @@ void main() {
         tester.getSize(find.byType(RawTapTargetPadding)),
         const Size(120, 32),
       );
+    });
+
+    testWidgets('one with a render object of its own takes a new size', (
+      tester,
+    ) async {
+      Widget target(double size) => Center(
+        child: _OwnPadding(
+          minSize: Size.square(size),
+          child: const SizedBox.square(dimension: 16),
+        ),
+      );
+      await tester.pumpWidget(target(40));
+      await tester.pumpWidget(target(48));
+      expect(tester.getSize(find.byType(_OwnPadding)), const Size(48, 48));
     });
 
     testWidgets('it takes the floor from the scope and its input', (

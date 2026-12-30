@@ -262,8 +262,15 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      // The room is 600 less 8 above and below.
-      expect(t.getRect(list), const Rect.fromLTWH(8, 600 - 8 - 292, 424, 292));
+      // Half of what is under the full height, drawn as much smaller as the sheet stands in from the sides.
+      const half = .5 * (600 - GlassNavigationBar.bareTop) * 424 / 440;
+      expect(
+        t.getRect(list),
+        rectMoreOrLessEquals(
+          const Rect.fromLTRB(8, 600 - 8 - half, 432, 600 - 8),
+          epsilon: .01,
+        ),
+      );
       final finger = await t.startGesture(t.getCenter(list));
       for (var i = 0; i < 40; i++) {
         await finger.moveBy(const Offset(0, -10));
@@ -309,7 +316,7 @@ void main() {
         closeTo(600 - GlassNavigationBar.bareTop, .5),
       );
       await pull(250);
-      expect(t.getRect(list).height, closeTo(292, .5));
+      expect(t.getRect(list).height, closeTo(half, .5));
       expect(asked, isEmpty);
       await pull(200);
       expect(asked, [false]);
@@ -388,7 +395,7 @@ void main() {
             Overlay.wrap(
               child: GlassSheet(
                 open: true,
-                heights: const [.532, .94],
+                heights: const [.56, .94],
                 onOpenChanged: (_) {},
                 content: (context) => kind == 'ListView'
                     ? ListView(key: const Key('list'), children: rows)

@@ -1100,14 +1100,6 @@ class _MenuAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    // A menu that picks one says its choice as Minimal says one: the chosen
-    // item's words in the full ink at medium weight, with its check, and the
-    // others muted.
-    final ink = item.isDestructiveAction
-        ? t.destructiveText
-        : choosing && !item.selected
-        ? t.mutedForeground
-        : t.foreground;
     final enabled = item.onPressed != null;
     final shortcut = item.shortcut;
     final icon = item.icon;
@@ -1125,39 +1117,63 @@ class _MenuAction extends StatelessWidget {
           enabled: enabled,
           shape: shape,
           selected: choosing ? item.selected : null,
-          child: Container(
-            constraints: BoxConstraints(minHeight: rowHeight),
-            decoration: minimalFrame(shape, fill: place ? t.muted : null),
-            foregroundDecoration: minimalFrame(
-              shape,
-              side: ring
-                  ? minimalLineSide(
-                      t.ring,
-                      t.focusWidth,
-                    ).copyWith(strokeAlign: BorderSide.strokeAlignInside)
-                  : BorderSide.none,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MinimalSpacing.s8,
-                vertical: MinimalSpacing.s4,
+          builder: (context, states) {
+            // A menu that picks one says its choice as Minimal says one: the
+            // chosen item's words in the full ink at medium weight, with its
+            // check, and the others muted. Held, an item is darker, and its words
+            // are in the full ink too.
+            final ink = item.isDestructiveAction
+                ? t.destructiveText
+                : choosing &&
+                      !item.selected &&
+                      !states.contains(WidgetState.pressed)
+                ? t.mutedForeground
+                : t.foreground;
+            return Container(
+              constraints: BoxConstraints(minHeight: rowHeight),
+              decoration: minimalFrame(shape, fill: place ? t.muted : null),
+              foregroundDecoration: minimalFrame(
+                shape,
+                side: ring
+                    ? minimalLineSide(
+                        t.ring,
+                        t.focusWidth,
+                      ).copyWith(strokeAlign: BorderSide.strokeAlignInside)
+                    : BorderSide.none,
               ),
-              child: Row(
-                children: [
-                  if (icon != null) ...[
-                    minimalGlyph(
-                      icon,
-                      size: MinimalIconSize.i16,
-                      color: item.isDestructiveAction
-                          ? t.destructiveText
-                          : t.mutedForeground,
-                    ),
-                    const SizedBox.square(dimension: MinimalSpacing.s8),
-                  ],
-                  Expanded(
-                    child: switch (item.labelWidget) {
-                      final Text words => minimalCapLabel(
-                        minimalText(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MinimalSpacing.s8,
+                  vertical: MinimalSpacing.s4,
+                ),
+                child: Row(
+                  children: [
+                    if (icon != null) ...[
+                      minimalGlyph(
+                        icon,
+                        size: MinimalIconSize.i16,
+                        color: item.isDestructiveAction
+                            ? t.destructiveText
+                            : t.mutedForeground,
+                      ),
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
+                    ],
+                    Expanded(
+                      child: switch (item.labelWidget) {
+                        final Text words => minimalCapLabel(
+                          minimalText(
+                            words,
+                            style:
+                                (item.selected
+                                        ? t.bodySmall.medium
+                                        : t.bodySmall)
+                                    .c(ink),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            semanticsLabel: item.label,
+                          ),
+                        ),
+                        final words? => minimalText(
                           words,
                           style:
                               (item.selected ? t.bodySmall.medium : t.bodySmall)
@@ -1166,45 +1182,38 @@ class _MenuAction extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           semanticsLabel: item.label,
                         ),
-                      ),
-                      final words? => minimalText(
-                        words,
-                        style:
-                            (item.selected ? t.bodySmall.medium : t.bodySmall)
-                                .c(ink),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        semanticsLabel: item.label,
-                      ),
-                      null => minimalCapLabel(
-                        Text(
-                          item.label,
-                          style:
-                              (item.selected ? t.bodySmall.medium : t.bodySmall)
-                                  .c(ink),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        null => minimalCapLabel(
+                          Text(
+                            item.label,
+                            style:
+                                (item.selected
+                                        ? t.bodySmall.medium
+                                        : t.bodySmall)
+                                    .c(ink),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    },
-                  ),
-                  if (shortcut != null) ...[
-                    const SizedBox.square(dimension: MinimalSpacing.s8),
-                    MinimalKbd.shortcut(shortcut),
-                  ],
-                  if (item.selected) ...[
-                    const SizedBox.square(dimension: MinimalSpacing.s8),
-                    // The chosen row's check is in its words' ink, not the accent's.
-                    MinimalGlyph(
-                      RawGlyph.check,
-                      size: MinimalIconSize.i16,
-                      color: ink,
+                      },
                     ),
+                    if (shortcut != null) ...[
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
+                      MinimalKbd.shortcut(shortcut),
+                    ],
+                    if (item.selected) ...[
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
+                      // The chosen row's check is in its words' ink, not the accent's.
+                      MinimalGlyph(
+                        RawGlyph.check,
+                        size: MinimalIconSize.i16,
+                        color: ink,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

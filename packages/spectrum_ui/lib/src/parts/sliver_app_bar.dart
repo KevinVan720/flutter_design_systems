@@ -180,8 +180,9 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     final c = part.colors;
     final page = part.look.backgroundColor ?? c.base;
     final way = maxExtent - minExtent;
-    // The small name comes as the large one goes under the bar.
-    final gone = _start + height - _bar;
+    // The small name comes as the large one goes under the bar, and never
+    // before the page scrolls: a large one alone lies nearly within the bar.
+    final gone = math.max(12, _start + height - _bar);
     final small = ((shrinkOffset - gone + 12) / 12).clamp(0.0, 1.0);
     final under = shrinkOffset > way - 0.5 ? 1.0 : 0.0;
     final bar = Stack(

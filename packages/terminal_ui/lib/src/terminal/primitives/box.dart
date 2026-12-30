@@ -311,7 +311,7 @@ class TermFramePainter extends CustomPainter {
         size,
         grid,
         glyphs,
-        (glyphStyle ?? termGlyphStyle(grid)).copyWith(color: color),
+        termGridStyle(glyphStyle, grid).copyWith(color: color),
         top: top,
         bottom: bottom,
       );
@@ -584,7 +584,7 @@ class TermRulePainter extends CustomPainter {
       final text = TextPainter(
         text: TextSpan(
           text: across ? glyphs.horizontal : glyphs.vertical,
-          style: (glyphStyle ?? termGlyphStyle(g)).copyWith(color: color),
+          style: termGridStyle(glyphStyle, g).copyWith(color: color),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -655,6 +655,12 @@ TextStyle termGlyphStyle(TermGrid grid) => TextStyle(
   fontSize: grid.fontSize,
   height: grid.heightFactor,
 );
+
+/// [style] at the size of [grid]'s cells, which grow with the reader's text, for
+/// signs painted on a canvas: a [TextStyle] by itself stays there as it is.
+TextStyle termGridStyle(TextStyle? style, TermGrid grid) => style == null
+    ? termGlyphStyle(grid)
+    : style.copyWith(fontSize: grid.fontSize, height: grid.heightFactor);
 
 // What is left of a line from [from] to [to] with [gaps] cut out.
 List<TermGap> _between(double from, double to, List<TermGap> gaps) {
@@ -956,9 +962,10 @@ class TermBracketPainter extends CustomPainter {
     if (brackets.isNone) return;
     final open = brackets.open;
     if (open != null) {
-      final style = (glyphStyle ?? termGlyphStyle(grid)).copyWith(
-        color: paint.color,
-      );
+      final style = termGridStyle(
+        glyphStyle,
+        grid,
+      ).copyWith(color: paint.color);
       for (final (s, left) in [
         (open, 0.0),
         (brackets.close!, size.width - cw),
@@ -1378,7 +1385,7 @@ class TermBlocksPainter extends CustomPainter {
         value: value,
         color: color,
         track: track,
-        style: glyphStyle,
+        style: termGridStyle(glyphStyle, grid),
         rtl: textDirection == TextDirection.rtl,
       );
       return;

@@ -317,6 +317,10 @@ class OneValueTrack extends StatelessWidget {
     final radius = given ?? (part.feel.corners == 0 ? 0 : thickness / 2);
     final fill = part.look.backgroundColor ?? part.accent;
     final own = steps;
+    // A warm red as quiet beside the empty bar in the dark as in the light.
+    final warn = c.isDark
+        ? Color.alphaBlend(c.danger.withValues(alpha: 0.35), c.track)
+        : const Color(0xFFF7C0BD);
     return Center(
       child: SizedBox(
         height: thickness,
@@ -336,7 +340,9 @@ class OneValueTrack extends StatelessWidget {
                   child: FractionallySizedBox(
                     alignment: AlignmentDirectional.centerEnd,
                     widthFactor: 1 - from,
-                    child: const ColoredBox(color: Color(0xFFF7C0BD)),
+                    child: ColoredBox(
+                      color: part.isDisabled ? c.fade(warn) : warn,
+                    ),
                   ),
                 ),
               // The value ends straight: a knob covers it, or the bar shows it

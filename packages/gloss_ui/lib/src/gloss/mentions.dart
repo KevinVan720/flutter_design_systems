@@ -31,7 +31,7 @@ export 'package:ui_core/ui_core.dart'
 /// with their places in the text.
 ///
 /// ```dart
-/// GlossMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: GlossTextArea(semanticLabel: 'Comment', controller: comment))
+/// GlossMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: GlossTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class GlossMentions extends StatelessWidget {
   /// Builds the style for this part from Flutter values.

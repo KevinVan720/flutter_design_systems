@@ -8,12 +8,15 @@
 ### Fixed
 
 - The slashes of a `MinimalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A page scrolls with a growing message until the whole `MinimalComposer` is in view. The assistant's, whose buttons stand
   under the words, had them out of sight near a window's foot.
 - An arrow key goes on from the value in the list of a `MinimalSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `MinimalMenu` with a chosen item the arrow keys go on from that item, too.
+- The words of a row in a menu, a select or a combobox can be read while it is held. They were grey on a darker grey, 4
+  to 1.
+- The example of `MinimalToolbar` compiles, and the documentation says `RawTapTargets.sizeOn`, where it said `floorOn`.
 
 ## 5.8.1
 

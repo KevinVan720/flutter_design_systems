@@ -4,7 +4,7 @@
 // page is held to the same at 390.
 import 'dart:io';
 
-import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+import 'package:flutter/gestures.dart' show HitTestResult, TapGestureRecognizer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -125,9 +125,40 @@ List<(String, Rect)> _reaches(
       box.getTransformTo(null),
       Offset.zero & box.size,
     );
-    out.add(('${w.runtimeType} ${e.toStringShort()}'.split('(').first, rect));
+    out.add((
+      '${w.runtimeType} ${e.toStringShort()}'.split('(').first,
+      _felt(box, rect),
+    ));
   }
   return out;
+}
+
+/// Where taps reach [box], drawn at [rect]: past the sides of one narrower than the
+/// floor, a word in a line, as far as a tap there still lands on it.
+Rect _felt(RenderBox box, Rect rect) {
+  final floor = RawTapTargets.fallback.touch.width;
+  if (rect.width >= floor) return rect;
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  bool lands(double x) {
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      result,
+      Offset(x, rect.center.dy),
+      view.viewId,
+    );
+    return result.path.any((entry) => identical(entry.target, box));
+  }
+
+  var (left, right) = (rect.left, rect.right);
+  for (final step in const [1.0, .1, .01]) {
+    while (right - left < floor && lands(left - step)) {
+      left -= step;
+    }
+    while (right - left < floor && lands(right + step)) {
+      right += step;
+    }
+  }
+  return Rect.fromLTRB(left, rect.top, right, rect.bottom);
 }
 
 bool _inside(Rect a, Rect b) =>

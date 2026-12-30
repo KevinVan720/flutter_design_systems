@@ -366,6 +366,36 @@ ClaySurfaceDecoration clayReliefOf(
   return depth == null ? shadowed : clayAtDepth(shadowed, depth);
 }
 
+/// How far the plate of a row [height] tall stands in from a slab with corners
+/// of [radius]: [ClaySpacing.tight], and more in a rounder slab. A plate is
+/// round by half its own height at most, so it would reach out of rounder
+/// corners. The lowest row a slab can have gives the [height], a taller one's
+/// plate too, so that all plates on a slab share their edges.
+double clayPlateInset(double radius, double height) => math.min(
+  ClaySpacing.medium,
+  math.max(
+    ClaySpacing.tight,
+    (radius - height / 2) * (math.sqrt2 - 1) + _cornerRoom,
+  ),
+);
+
+/// The corner of a panel whose rows are [height] tall and stand [inset] inside
+/// it: [radius], and no more than the end of a lit row can follow
+/// ([clayPlateInset]).
+double clayPanelRadius(
+  double radius, {
+  required double height,
+  required double inset,
+}) {
+  final end = height / 2;
+  final most =
+      ((inset + end) * math.sqrt2 - end - _cornerRoom) / (math.sqrt2 - 1);
+  return math.min(radius, math.max(most, inset));
+}
+
+// What stays between a corner and the plate in it, where they are nearest.
+const double _cornerRoom = 2;
+
 /// How tall a control [height] tall stands at the reader's text size: every
 /// control grows by the body line, so a field, a select and a button side by
 /// side stay one height and large text stays clear of their edges.

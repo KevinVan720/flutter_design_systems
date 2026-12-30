@@ -520,7 +520,7 @@ abstract final class MinimalLayout {
   /// Minimal's minimum tap targets, declared by [MinimalTheme] for the parts under it:
   /// 40 by 40 for a finger, 24 by 24 for a pointer (WCAG 2.5.8). Density
   /// never moves them. They are ui_core's own minimum tap targets; a part reads them with
-  /// `RawTapTargets.of(context).floorOn()`.
+  /// `RawTapTargets.of(context).sizeOn()`.
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   /// Whether the screen is narrower than [compact].

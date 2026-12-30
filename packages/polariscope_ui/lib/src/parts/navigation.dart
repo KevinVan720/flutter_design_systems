@@ -923,11 +923,13 @@ class PolariscopeBreadcrumb extends StatelessWidget {
               if (i > 0)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ExcludeSemantics(
-                    child: PolariscopeIcon(
-                      PolariscopeIcons.chevronEnd,
-                      size: 16,
-                      color: c.inkFaint,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: PolariscopeIcon(
+                        PolariscopeIcons.chevronEnd,
+                        size: 16,
+                        color: c.inkFaint,
+                      ),
                     ),
                   ),
                 ),

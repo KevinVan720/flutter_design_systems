@@ -18,9 +18,18 @@ import 'corners.dart';
 /// a row's own inset, its text starts where a field's do.
 const double clayMenuInset = ClaySpacing.tight;
 
-/// The panel's corner radius in [theme] (its large step); a row's is this
-/// less [clayMenuInset], so the two curves run side by side.
-double clayMenuRadius(ClayThemeData theme) => theme.shapeScheme.corners.large;
+/// The panel's corner radius in [theme]: its large step, as far as a row can
+/// follow it. A row's is this less [clayMenuInset], so the two curves run side
+/// by side.
+double clayMenuRadius(ClayThemeData theme) => clayPanelRadius(
+  theme.shapeScheme.corners.large,
+  height: clayMenuRowHeight(theme),
+  inset: clayMenuInset,
+);
+
+/// How tall a row of a menu or a palette is in [theme].
+double clayMenuRowHeight(ClayThemeData theme) =>
+    theme.density.height(ClayMetrics.controlHeight - 4, least: 16);
 
 /// One row of a [ClayMenuList].
 @immutable
@@ -147,7 +156,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     // The menu floats a shade lighter than the clay in dark mode, so it stands
-    // off the page it covers without a glow ([clayMenuFace]); an app's fill
+    // off the page it covers without a glow ([clayMenuDecoration]); an app's fill
     // tints it as a context menu's.
     final layered = RawStyleOf([widget.style, theme.menuStyle], const {});
     final fill = layered.backgroundColor;
@@ -241,7 +250,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
           final well = row;
           final show = lit || pressed;
           // The chosen row's accent words, on the well that comes up under
-          // the pointer or the keys ([ClayColors.wellAccentInk]).
+          // the pointer or the keys ([ClayColors.wellAccentText]).
           final words = !e.enabled
               ? c.textDisabled
               : e.isDestructiveAction
@@ -465,7 +474,7 @@ class ClayMenuRow extends StatelessWidget {
         this.well ??
         clayMenuRowWell(theme, layered, Directionality.of(context));
     // Chosen words on the well that comes up under the pointer or the keys
-    // ([ClayColors.wellAccentInk]).
+    // ([ClayColors.wellAccentText]).
     final words = disabled
         ? c.textDisabled
         : isDestructiveAction
@@ -475,9 +484,7 @@ class ClayMenuRow extends StatelessWidget {
         : c.text;
     final weight = chosen ? FontWeight.w600 : FontWeight.w400;
     return SizedBox(
-      height:
-          height ??
-          theme.density.height(ClayMetrics.controlHeight - 4, least: 16),
+      height: height ?? clayMenuRowHeight(theme),
       child: AnimatedClaySurface(
         decoration: well.copyWith(
           color: show ? null : well.color.withValues(alpha: 0),

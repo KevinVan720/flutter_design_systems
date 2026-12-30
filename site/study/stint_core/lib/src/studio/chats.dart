@@ -383,7 +383,7 @@ class _PeopleAbout extends StatelessWidget {
           for (final id in talk.members)
             kit.row(
               context,
-              leading: kit.face(context, id),
+              leading: kit.quietFace(context, id),
               title: c.personName(id),
               facts: c.roleOf(id),
               onPressed: () => context.host.message(id),
@@ -507,7 +507,7 @@ class _AgentOffer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: kit.along(14),
         children: [
-          kit.face(context, agent.id, size: 40),
+          kit.quietFace(context, agent.id, size: 40),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -551,7 +551,7 @@ class TeamList extends StatelessWidget {
       VoidCallback? onPressed,
     }) => kit.row(
       context,
-      leading: kit.face(context, who),
+      leading: kit.quietFace(context, who),
       title: c.personName(who),
       facts: [
         w.metaLine([c.roleOf(who), w.weekHours(crew.weekOf(who))]),

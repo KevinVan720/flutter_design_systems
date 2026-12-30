@@ -14,7 +14,7 @@ import 'common.dart';
 /// ```dart
 /// SpectrumSectionHeader(
 ///   title: const Text('This week'),
-///   trailing: SpectrumButton.text(onPressed: showAll, child: const Text('All')),
+///   trailing: SpectrumActionButton(quiet: true, onPressed: showAll, child: const Text('All')),
 /// )
 /// ```
 ///

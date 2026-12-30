@@ -121,7 +121,9 @@ class _Face extends StatelessWidget {
           _tints[who] ?? context.colors.fill,
         ),
         foregroundColor: WidgetStatePropertyAll(
-          more > 0 ? context.colors.inkHalf : _white,
+          more > 0
+              ? context.colors.inkHalf
+              : lettersOn(_tints[who]!, dark: const Color(0xE6000000)),
         ),
         borderRadius: WidgetStatePropertyAll(BorderRadius.circular(size / 9)),
       ),

@@ -10,10 +10,15 @@
 ### Fixed
 
 - The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `GlossBreadcrumb` stand in the middle of the words. They were 1 px over it.
 - The figure of a day in a `GlossCalendar` can be read as the day is chosen. In light mode it was gone while the day
   filled.
+- `GlossScatter` and `GlossHeatmap` take the app's own gel, as the other charts do. They kept four gels of their own,
+  so a series had one colour in a bar chart and another in a scatter chart.
+- A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
+  name.
+- The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
 
 ## 5.8.1
 

@@ -8,7 +8,7 @@
 ### Fixed
 
 - The slashes of a `TermBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A title in a border keeps the same gap behind it in Chinese, Japanese and Korean. `TermGrid.widthOf` counted two cells
   for each of their signs, which are drawn narrower than that: it measures them as they are drawn, as it does Arabic.
 - A long line of Arabic in a `TermListTile` breaks between its words. It broke inside a word, at a wide letter.
@@ -16,6 +16,15 @@
   back. They faded with the bar and were gone for some 70 ms.
 - The words under the cursor's block can be read as it comes and goes: the value of a date field and of a select under
   a finger, and any control the keys come to. They faded with the block and were gone for some 80 ms.
+- Signs that are painted as letters (the bars of a chart, a progress bar and a meter, a spinner, and frames and
+  brackets made of glyphs) grow with the reader's text. They kept their size, so at 200 % text a `#` stood in a cell
+  twice its width.
+- The last word under a `TermLineChart` or a `TermAreaChart` ends where the axis does. It stood up to a letter past it.
+- A `TermCombobox` has the `▾` of a list at its end, as a `TermSelect` has.
+- A hint of two lines, in large text, no longer holds a field that grows two lines high once something is written.
+- A `TermTextField` tells a screen reader, and a browser, the frame it draws. It told them half a line more over it and
+  under it, so that a field at the foot of a page counted as covered by a phone's keyboard.
+- The example of `TermSlideToConfirm` compiles.
 
 ## 5.11.0
 

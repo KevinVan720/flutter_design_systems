@@ -102,6 +102,9 @@ class _Face extends StatelessWidget {
             initials: initialsOf(context.words.avatarName(name)),
             style: HyperStyle(
               backgroundColor: WidgetStatePropertyAll(_faceColors[who]),
+              foregroundColor: WidgetStatePropertyAll(
+                lettersOn(_faceColors[who]!, dark: const Color(0xE6000000)),
+              ),
             ),
           )
         // Round, however little room it has.

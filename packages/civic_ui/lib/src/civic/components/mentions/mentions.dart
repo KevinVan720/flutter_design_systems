@@ -29,7 +29,7 @@ export 'package:ui_core/ui_core.dart'
 /// their places in the text.
 ///
 /// ```dart
-/// CivicMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: CivicTextArea(semanticLabel: 'Comment', controller: comment))
+/// CivicMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: CivicTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class CivicMentions extends StatelessWidget {
   /// Mentions for the field in [child].

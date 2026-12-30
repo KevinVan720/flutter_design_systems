@@ -1275,7 +1275,7 @@ class _FrostedKit extends StudioKit {
             Row(
               spacing: _slotGap,
               children: [
-                _Face(who),
+                ExcludeSemantics(child: _Face(who)),
                 Expanded(
                   child: Text(c.personName(who), style: context.rowStyle),
                 ),

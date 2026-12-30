@@ -1,9 +1,10 @@
 // Checks a design system's tests run on its screens and parts, so every look
 // tests the same way: right to left, at twice the text size, and against
 // Flutter's accessibility guidelines. Copy this file into your package's
-// test/ folder; it needs only flutter_test.
+// test/ folder; it needs flutter_test and ui_core_test.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 /// Pumps [build] left to right, then right to left, and expects each of
 /// [parts] mirrored: its right edge's distance from the screen's right in
@@ -91,11 +92,9 @@ Future<void> expectNoOverflowAtTextScale(
 /// Flutter's tap-target guideline at ui_core's touch floor, 40 x 40 px
 /// (`RawTapTargets.fallback`): the floor Expressive holds for a finger and
 /// a pointer alike.
-final AccessibilityGuideline floorTapTargetGuideline =
-    MinimumTapTargetGuideline(
-      size: const Size.square(40),
-      link: (androidTapTargetGuideline as MinimumTapTargetGuideline).link,
-    );
+const AccessibilityGuideline floorTapTargetGuideline = DesignTapTargetGuideline(
+  size: Size.square(40),
+);
 
 /// Expects what is on screen to meet Flutter's accessibility guidelines:
 /// tap targets at the touch floor ([floorTapTargetGuideline]), a label on

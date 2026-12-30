@@ -93,6 +93,9 @@ test passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a g
 guidelines, since a guideline reads a screen without changing it: the radio group check presses keys, the field nodes
 check types, the drag cursor check drags and the navigation check needs a page pushed.
 
+`DesignTapTargetGuideline` is Flutter's `MinimumTapTargetGuideline` for screens with typed dates and times: a day or an
+hour is as wide as its figures and belongs to its field, so the field is held to the size and its parts are left out.
+
 ## A design system's small parts
 
 `package:ui_core_test/small_parts.dart` tests the parts a design system draws on `RawSwap`, `RawAnimatedRows`,

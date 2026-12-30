@@ -27,7 +27,7 @@ import '../helpers/tap_band.dart';
 /// handles its own interactions.
 ///
 /// The hit target is at least the minimum tap target in force
-/// (`RawTapTargets.of(context).floorOn()`): 40 px for touch, 24 px for a
+/// (`RawTapTargets.of(context).sizeOn()`): 40 px for touch, 24 px for a
 /// pointer.
 /// [tapAlignment] places the painted control inside it. A larger control
 /// can provide a shared target for its parts with [tapTarget] false.

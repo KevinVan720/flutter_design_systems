@@ -95,19 +95,21 @@ class GlossBreadcrumb extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                         horizontal: GlossMetrics.borderPadding,
                       ),
-                      child: ExcludeSemantics(
-                        child: GlossRoleIcon(
-                          rtl
-                              ? LucideIcons.chevronLeft
-                              : LucideIcons.chevronRight,
-                          size: 14,
-                          color: c.textSecondary,
-                          shadows: [
-                            Shadow(
-                              color: c.letterpress,
-                              offset: Offset(0, c.letterpressBelow ? 1 : -1),
-                            ),
-                          ],
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: GlossRoleIcon(
+                            rtl
+                                ? LucideIcons.chevronLeft
+                                : LucideIcons.chevronRight,
+                            size: 14,
+                            color: c.textSecondary,
+                            shadows: [
+                              Shadow(
+                                color: c.letterpress,
+                                offset: Offset(0, c.letterpressBelow ? 1 : -1),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

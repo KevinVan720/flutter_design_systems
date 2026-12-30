@@ -10,10 +10,13 @@
 ### Fixed
 
 - The slashes of a `BrutalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The words of a part that turns black, or back, can be read all the way: a `BrutalListTile`, a `BrutalDisclosure`,
   segments, a button group, toggles, tabs and the navigation's places. They changed at once while the black faded in,
   and were gone for some 60 ms at every tap.
+- A series has the same colour in every chart: blue, pink, the lead block's colour, violet, the signal. In
+  `BrutalScatter` and in the parts of a meter the third and the fourth stood the other way round, and the fifth was
+  blue again.
 
 ## 5.8.1
 

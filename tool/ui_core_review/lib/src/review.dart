@@ -58,6 +58,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import 'package:ui_core_test/src/internal/clear_paint.dart';
 import 'package:ui_core_test/src/internal/drawn_pixels.dart';
 import 'package:ui_core_test/src/internal/label_line.dart';
 import 'package:ui_core_test/ui_core_test.dart';

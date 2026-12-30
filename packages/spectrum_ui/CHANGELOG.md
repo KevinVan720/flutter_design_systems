@@ -13,7 +13,15 @@
 ### Fixed
 
 - The arrows of a `SpectrumBreadcrumbs` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- `SpectrumSliverAppBar` without a back button or actions showed its title twice on a phone while the page was at its
+  top. The small one now comes when the large one has gone.
+- The ring of a picked point in a line or area chart is open: it shows the card or the colour the chart stands on,
+  where it was filled with the page's colour.
+- A `SpectrumPromptField` is a stop of its own for a screen reader. Words that stood beside it, the name over a talk
+  say, were read as part of its name.
+- The examples of `SpectrumToolbar`, `SpectrumSwipeActions`, `SpectrumSectionHeader`, `SpectrumTag` and
+  `showSpectrumImageViewer` compile. Most named a button this package does not have.
 
 ## 1.1.1
 

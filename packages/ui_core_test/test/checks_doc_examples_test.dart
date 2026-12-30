@@ -1489,8 +1489,17 @@ Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
 }
 
+/// [DesignTapTargetGuideline]'s example.
+Future<void> _tapTargetGuideline(WidgetTester tester) async {
+  await expectLater(
+    tester,
+    meetsGuideline(const DesignTapTargetGuideline(size: Size.square(40))),
+  );
+}
+
 void main() {
   test('the checks the examples call are compiled here', () {
+    expect(_tapTargetGuideline, isNotNull);
     expect(_fontManifest, isNotNull);
     expect(_labelCheck, isNotNull);
     expect(_dragCursorCheck, isNotNull);

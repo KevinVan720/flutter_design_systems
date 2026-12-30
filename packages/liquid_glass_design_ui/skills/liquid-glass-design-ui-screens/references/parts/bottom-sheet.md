@@ -25,7 +25,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `Size cardSize = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
 - `Color? barrierColor`: What lies over the page under it.
 - `String? semanticLabel`: What a screen reader calls it.
-- `List<double>? heights`: The heights it can rest at, each a share of the room there is, from 0 to 1; it opens at the lowest.
+- `List<double>? heights`: The heights it can rest at, each a share of the room above the safe area, from 0 to 1; it opens at the lowest.
 - `double? height`: The one of `heights` it is at.
 - `ValueChanged<double>? onHeightChanged`: Asks for another of `heights`, after a finger has let the sheet go near that, or its grabber was pressed.
 - `double? undimmedUpTo`: Up to which of `heights` the page keeps its light and answers: it can be scrolled and pressed beside the sheet, the keyboard and a screen reader reach it, and only a pull or the app closes the sheet, not a tap beside it.

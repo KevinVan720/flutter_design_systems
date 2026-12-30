@@ -94,23 +94,28 @@ class CivicBreadcrumbs extends StatelessWidget {
             for (final (i, item) in items.indexed) ...[
               if (i > 0)
                 _onLine(
-                  ExcludeSemantics(
-                    child: CivicGlyph(
-                      RawGlyph.chevronEnd,
-                      size: _chevron,
-                      applyTextScaling: true,
-                      color: so.iconColor ?? t.textSecondary,
+                  IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: CivicGlyph(
+                        RawGlyph.chevronEnd,
+                        size: _chevron,
+                        applyTextScaling: true,
+                        color: so.iconColor ?? t.textSecondary,
+                      ),
                     ),
                   ),
                 ),
               if (item.onPressed case final go?)
-                CivicLink.quiet(
-                  onPressed: go,
-                  url: item.url,
-                  textStyle: ink == null ? small : small.copyWith(color: ink),
-                  child: RawCapCenter(
-                    capHeightFactor: context.civicText.capHeight,
-                    child: item.labelWidget ?? Text(item.label),
+                // Round the link, whose own box hugs its words.
+                RawTapTargetPadding(
+                  child: CivicLink.quiet(
+                    onPressed: go,
+                    url: item.url,
+                    textStyle: ink == null ? small : small.copyWith(color: ink),
+                    child: RawCapCenter(
+                      capHeightFactor: context.civicText.capHeight,
+                      child: item.labelWidget ?? Text(item.label),
+                    ),
                   ),
                 )
               else

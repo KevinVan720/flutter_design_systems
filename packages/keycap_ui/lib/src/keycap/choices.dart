@@ -841,7 +841,11 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final wide = expand ?? MediaQuery.widthOf(context) < 600;
     final tray = this.tray ?? theme.tabTray;
-    final gap = tray ? 0.0 : KeycapMetrics.keyGap;
+    // On a card or a sheet each key has a socket: the sockets stand a key's gap
+    // apart, as the keys do on the plate.
+    final gap = tray
+        ? 0.0
+        : KeycapMetrics.keyGap + 2 * keycapSocketReach(context);
     Widget laid(Widget row) => tray ? KeycapTray(child: row) : row;
     String labelOf(T v) {
       final s = segments.firstWhere((s) => s.value == v);
@@ -880,7 +884,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
         );
         if (fits) return laid(line(keys));
         // As few rows as hold the keys, balanced, the longer rows first.
-        final sizes = _balancedRows(need, box.maxWidth, wide);
+        final sizes = _balancedRows(need, box.maxWidth, wide, gap);
         final rows = <Widget>[];
         var at = 0;
         for (final count in sizes) {
@@ -894,7 +898,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
               : CrossAxisAlignment.start,
           children: [
             for (final (i, row) in rows.indexed) ...[
-              if (i > 0) const SizedBox(height: KeycapMetrics.keyGap),
+              if (i > 0) SizedBox(height: math.max(gap, KeycapMetrics.keyGap)),
               laid(row),
             ],
           ],
@@ -1179,7 +1183,12 @@ class KeycapRowKey extends StatelessWidget {
 // fit one row [width] wide: the fewest rows that hold them, the counts as
 // even as they go, the longer rows first. Sharing a row ([share]), its keys
 // take the widest one's width each; else each its own.
-List<int> _balancedRows(List<double> need, double width, bool share) {
+List<int> _balancedRows(
+  List<double> need,
+  double width,
+  bool share,
+  double gap,
+) {
   final n = need.length;
   List<int> split(int rows) => [
     for (var i = 0; i < rows; i++) n ~/ rows + (i < n % rows ? 1 : 0),
@@ -1192,7 +1201,7 @@ List<int> _balancedRows(List<double> need, double width, bool share) {
       final keys = share
           ? row.reduce(math.max) * count
           : row.fold(0.0, (a, b) => a + b);
-      if (keys + KeycapMetrics.keyGap * (count - 1) > width) return false;
+      if (keys + gap * (count - 1) > width) return false;
     }
     return true;
   }

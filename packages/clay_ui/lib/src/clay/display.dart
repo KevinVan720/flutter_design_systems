@@ -142,7 +142,6 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
       );
     }
 
-    const inset = EdgeInsets.all(ClaySpacing.tight);
     final spring = theme.motion.panelSpring;
     final body = RawDisclosure(
       value: widget.value,
@@ -175,6 +174,10 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
         builder: (context, states, _) {
           final layered = styleOf(open: details.isExpanded);
           final slab = slabOf(open: details.isExpanded);
+          final around = clayPlateInset(slab.radius, theme.rowHeight);
+          final inset = EdgeInsets.all(around);
+          // The words stay where they are, however far in the well stands.
+          const least = ClaySpacing.tight;
           // Under a style's outline the header's well keeps to the slab's
           // corners less its inset (family rule 8); else Clay's own.
           final well = (slabGroup?.outlined ?? clayOutlines(layered))
@@ -198,16 +201,14 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
                   ),
               child: ConstrainedBox(
                 constraints: layered.boxOf(
-                  BoxConstraints(minHeight: theme.rowHeight - 8),
+                  BoxConstraints(minHeight: theme.rowHeight - 2 * around),
                 ),
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      const EdgeInsetsDirectional.only(
-                        start: ClaySpacing.medium,
-                        end: ClaySpacing.medium,
-                        top: ClaySpacing.small,
-                        bottom: ClaySpacing.small,
+                      EdgeInsets.symmetric(
+                        horizontal: ClaySpacing.medium + least - around,
+                        vertical: ClaySpacing.small + least - around,
                       ),
                   child: Row(
                     children: [
@@ -1651,7 +1652,7 @@ class ClayTag extends StatelessWidget {
                     _keyHueFamily
             ? clayGlyph(context, _statusGlyphs[tone]!)
             : null);
-    // The word in its tone's ink ([ClayColors.tagInks]).
+    // The word in its tone's ink ([ClayColors.tagTextColors]).
     final words = layered.foregroundColor ?? c.tagTextColors[tone]!;
     // 26 high, and taller with a large text size, as Material's chips grow:
     // the word is never cut. Any height is a pill.

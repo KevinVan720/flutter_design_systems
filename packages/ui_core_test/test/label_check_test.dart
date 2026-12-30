@@ -188,6 +188,22 @@ Future<List<String>> _underEach(
   return report.problems;
 }
 
+// A line along the foot of its box, in [color].
+class _Line extends CustomPainter {
+  const _Line(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Rect.fromLTWH(0, size.height - 1, size.width, 1),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_Line old) => old.color != color;
+}
+
 // A ruled page: paper with a hairline across it every 32 px from [first],
 // as a look's empty state draws one behind its words.
 class _Ruling extends CustomPainter {
@@ -638,6 +654,38 @@ void main() {
       )).problems,
       ['no density to check under'],
     );
+  });
+
+  testWidgets('a paint that draws nothing is no face, whatever is drawn in it: '
+      'a scale in a clear line', (tester) async {
+    // As a ruler's: a line round the scale, two long strokes, and a figure low
+    // between them.
+    Widget scale(Color line) => Semantics(
+      slider: true,
+      label: 'Weight',
+      child: CustomPaint(
+        painter: _Line(line),
+        child: SizedBox(
+          width: 200,
+          height: 48,
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              for (final x in const [40.0, 158.0])
+                Positioned(
+                  left: x,
+                  width: 2,
+                  height: 40,
+                  child: const ColoredBox(color: _black),
+                ),
+              Positioned(top: 18, child: _words('60')),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(await _labels(tester, [scale(const Color(0x00000000))]), isEmpty);
+    expect(await _labels(tester, [scale(_black)]), hasLength(1));
   });
 
   testWidgets('a face the colour of the ground is read where a look marks '

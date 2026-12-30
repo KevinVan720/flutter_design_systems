@@ -742,7 +742,7 @@ class SketchAvatarGroup extends StatelessWidget {
 }
 
 // A face's ring in a pile: its drawn circle (the same seed, size and
-// wobble SketchInkPainter draws it with) stroked wide in the paper.
+// wobble SketchDecorationPainter draws it with) stroked wide in the paper.
 class _PileRingPainter extends CustomPainter {
   const _PileRingPainter({
     required this.seed,

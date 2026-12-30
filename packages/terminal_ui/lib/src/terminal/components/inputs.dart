@@ -836,6 +836,15 @@ class TermCombobox<T extends Object> extends StatelessWidget {
           helper: helper,
           autocorrect: false,
           style: style,
+          // As a select's: a list opens from it.
+          suffix: Builder(
+            builder: (context) => ExcludeSemantics(
+              child: Text(
+                context.termGlyphs.dropdown,
+                style: theme.textStyle.copyWith(color: theme.accent),
+              ),
+            ),
+          ),
           // Return takes the lit option and keeps the focus: no
           // onSubmitted, whose restarted input would take no more typing in
           // a browser.

@@ -89,16 +89,20 @@ class SketchBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: CustomPaint(
-                    size: const Size(8, 16),
-                    painter: _SlashPainter(
-                      color: side?.style == BorderStyle.none
-                          ? const Color(0x00000000)
-                          : side?.color ?? layered.sideColor ?? c.disabledLine,
-                      width: side?.width ?? 1.3,
-                      seed: i,
-                      roughness: theme.effects.line,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: CustomPaint(
+                      size: const Size(8, 16),
+                      painter: _SlashPainter(
+                        color: side?.style == BorderStyle.none
+                            ? const Color(0x00000000)
+                            : side?.color ??
+                                  layered.sideColor ??
+                                  c.disabledLine,
+                        width: side?.width ?? 1.3,
+                        seed: i,
+                        roughness: theme.effects.line,
+                      ),
                     ),
                   ),
                 ),

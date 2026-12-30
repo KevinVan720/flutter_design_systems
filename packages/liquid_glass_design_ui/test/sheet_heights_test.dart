@@ -143,7 +143,8 @@ void main() {
   double topOf(double high) => 874 - 8 - high;
   // What lies on it, the safe area's strip too, is drawn as much smaller as the sheet stands in from the screen's sides.
   double points(double high) => 874 - 8 - (high + 34) * (402 - 16) / 402;
-  const half = .5 * (874 - 16 - 62);
+  // A share of what is between the full height, 62 from the top, and the safe area, which lies under it.
+  const half = (.5 * (874 - 62 - 34) + 34) * (402 - 16) / 402;
 
   // How dark the page beside it is.
   double shade(WidgetTester t) {

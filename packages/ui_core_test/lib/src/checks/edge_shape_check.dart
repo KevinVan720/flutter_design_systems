@@ -15,6 +15,10 @@ part of '../checks.dart';
 /// the corner less the distance, or rounder, as a design system may draw the ring
 /// in a list's row.
 ///
+/// What a pointer, a finger or the focus brings in a card or a list has to stay in
+/// its corners, too: `what a pointer brings on a button "Delivery" is drawn 4 px
+/// out of the corner of the panel round it`.
+///
 /// It goes through the page with Tab, one round, and reads what is drawn as a
 /// control has the focus, as a mouse rests on it and as a finger is on it, and an
 /// outline that is there without any of them, such as an error's. It reads
@@ -127,6 +131,12 @@ class DesignEdgeShapeCheck implements DesignCheck {
     List<DrawnShape> now,
   ) {
     final near = place.inflate(64);
+    for (final (fill, out) in drawnPastCorners(before, now)) {
+      if (!near.contains(fill.box.center)) continue;
+      found.add(
+        '$what is drawn ${_px(out)} px out of the corner of the panel round it',
+      );
+    }
     for (final line in now) {
       if (!near.contains(line.box.center)) continue;
       if (before.any(line.isLike)) continue;

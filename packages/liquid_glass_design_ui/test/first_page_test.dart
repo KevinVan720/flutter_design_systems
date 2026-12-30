@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,42 +6,10 @@ import 'package:liquid_glass_design_ui/src/programs.dart';
 import 'first_use.dart';
 import 'scene.dart';
 
-// An app that has just been started. The tests share the shaders of this file's process, so the order matters: the first starts without any,
-// and each of the others uses one that isn't there yet.
+// An app that has just been started; its first frame is in first_frame_test, a tab in first_tab_test. The tests share the shaders of this
+// file's process: each uses one that no other of them does.
 void main() {
   SceneBinding.instance;
-  Set<GlassProgram> there() =>
-      GlassProgram.values.where(GlassPrograms.has).toSet();
-
-  testWidgets(
-    'the first frame waits for the shaders it is drawn with, and for no others',
-    (t) async {
-      final binding = RendererBinding.instance;
-      unawaited(loadGlass());
-      await showApp(t);
-      expect(binding.sendFramesToEngine, isFalse);
-      await t.pump();
-      expect(binding.sendFramesToEngine, isTrue);
-      expect(there(), {GlassProgram.blur, GlassProgram.bar});
-      await develop(t);
-      await t.pumpAndSettle();
-      expect(
-        there(),
-        hasLength(2),
-        reason: 'nor does a page at rest ask for more',
-      );
-      // The bar's shader draws the buttons too. That of plain glass, which takes over later, makes the same of them.
-      final before = await see(t);
-      await GlassPrograms.bring([GlassProgram.still]);
-      await t.pumpWidget(const SizedBox());
-      await showApp(t);
-      await t.pumpAndSettle();
-      expect((await see(t)).changed(before, by: 2), Rect.zero);
-    },
-    variant: phone,
-  );
-
-  sameOnFirstUse('tab', GlassProgram.lens);
 
   testWidgets(
     'a press asks for no shader; one that began without its light ends without it',

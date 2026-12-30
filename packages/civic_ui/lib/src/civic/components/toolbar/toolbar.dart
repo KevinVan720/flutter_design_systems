@@ -20,7 +20,7 @@ import '../../theme.dart';
 /// CivicToolbar(
 ///   semanticLabel: 'Text formatting',
 ///   children: [
-///     CivicIconButton(icon: const Icon(LucideIcons.bold), tooltip: 'Bold', isSelected: bold, onPressed: toggleBold),
+///     CivicIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', isSelected: bold, onPressed: toggleBold),
 ///   ],
 /// )
 /// ```

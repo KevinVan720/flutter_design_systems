@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
@@ -507,12 +508,7 @@ void main() {
           await settle(tester);
           await expectLater(
             tester,
-            meetsGuideline(
-              const MinimumTapTargetGuideline(
-                size: Size(40, 40),
-                link: 'Lacquer\'s touch floor',
-              ),
-            ),
+            meetsGuideline(const DesignTapTargetGuideline(size: Size(40, 40))),
           );
           // The guideline takes a word's ink to be its commonest dark
           // pixel. Where the rasterizer doesn't darken stems (FreeType, on

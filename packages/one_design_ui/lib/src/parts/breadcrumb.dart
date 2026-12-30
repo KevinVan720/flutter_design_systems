@@ -77,11 +77,13 @@ class OneBreadcrumb extends StatelessWidget {
                   if (index > 0)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: ExcludeSemantics(
-                        child: OneIcon(
-                          OneIcons.chevronEnd,
-                          size: 14,
-                          color: c.inkMuted,
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: OneIcon(
+                            OneIcons.chevronEnd,
+                            size: 14,
+                            color: c.inkMuted,
+                          ),
                         ),
                       ),
                     ),

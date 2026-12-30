@@ -1071,7 +1071,7 @@ class NothingTheme extends StatelessWidget {
   /// declares the app's own:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: NothingApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: NothingApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size(40, 36));
 

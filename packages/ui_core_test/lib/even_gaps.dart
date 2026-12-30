@@ -35,7 +35,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawDateField, RawTimeField;
+import 'package:ui_core/ui_core.dart'
+    show RawDateField, RawTapTargets, RawTimeField;
 
 /// A breadcrumb whose steps are [words], each a link but the last.
 typedef BreadcrumbOf = Widget Function(List<String> words);
@@ -56,6 +57,10 @@ typedef DateFieldOf = Widget Function(DateTime day);
 ///
 /// The steps stand on one line, the last one as the links before it, and an arrow is in the
 /// middle of their capitals, [within] as many. A slash that is text stands as the font has it.
+///
+/// A short step is as easy to press as any other: a tap beside its word reaches it, as far as
+/// the least width of a tap target is, or half way to the next step. A screen reader outlines
+/// as much.
 ///
 /// [loadFonts] loads the design system's own fonts first
 /// (`loadFontManifest(package: …)`).
@@ -90,13 +95,13 @@ void testCrumbGaps({
         for (final (i, gap) in gaps.indexed) {
           expect(
             (gap.before - gap.after).abs() / 2,
-            lessThanOrEqualTo(within * letters + .05),
+            lessThanOrEqualTo(within * letters + _pixel),
             reason: 'arrow ${i + 1} is out of the middle: $drawn',
           );
         }
         expect(
           room.reduce(math.max) - room.reduce(math.min),
-          lessThanOrEqualTo(2 * within * letters + .05),
+          lessThanOrEqualTo(2 * within * letters + _pixel),
           reason: 'one arrow has more room than another: $drawn',
         );
         final feet = [for (final step in steps) step.bottom];
@@ -108,13 +113,75 @@ void testCrumbGaps({
         for (final (i, gap) in gaps.indexed) {
           expect(
             gap.low?.abs() ?? 0,
-            lessThanOrEqualTo(within * letters + .05),
+            lessThanOrEqualTo(within * letters + _pixel),
             reason:
                 'arrow ${i + 1} is over or under the middle of the words: ${gap.low}',
           );
         }
       }, variant: _hands);
     }
+    testWidgets('breadcrumb: a tap beside a short step reaches it, '
+        '${direction.name}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _show(
+        tester,
+        app(
+          Directionality(
+            textDirection: direction,
+            child: Center(child: breadcrumb(const ['HHH', 'H', 'HHH', 'HHHH'])),
+          ),
+        ),
+      );
+      final short = _paragraphs(tester, 'H').first;
+      final word = _box(tester, [short]);
+      // Beside it the steps before it and after it.
+      final beside = [
+        for (final step in _paragraphs(tester, 'HHH')) _box(tester, [step]),
+      ];
+      final least = RawTapTargets.of(
+        tester.element(find.text('H', findRichText: true).first),
+      ).reachOn();
+      List<Object> at(Offset place) {
+        final result = HitTestResult();
+        WidgetsBinding.instance.hitTestInView(
+          result,
+          place,
+          tester.view.viewId,
+        );
+        return [for (final entry in result.path) entry.target];
+      }
+
+      // What takes the taps of the word: the pointer's innermost region round it.
+      final taker = at(word.center).firstWhere(
+        (target) =>
+            target is RenderPointerListener || target is RenderMouseRegion,
+        orElse: () => fail('Nothing takes a tap on a step.'),
+      );
+      double room(Iterable<double> gaps) =>
+          gaps.where((gap) => gap > 0).reduce(math.min) / 2;
+      final before = room(beside.map((b) => word.left - b.right));
+      final after = room(beside.map((b) => b.left - word.right));
+      var reached = word.width;
+      for (final (toward, room) in [(-1, before), (1, after)]) {
+        for (var far = .5; far < room; far++) {
+          final x = toward < 0 ? word.left - far : word.right + far;
+          if (!at(Offset(x, word.center.dy)).contains(taker)) break;
+          reached++;
+        }
+      }
+      // As far as it can be on the one side, where the line has no more.
+      final wanted = math.min(least, word.width + math.min(before, after));
+      expect(
+        reached,
+        greaterThanOrEqualTo(wanted - 1),
+        reason:
+            'A tap reaches a step ${word.width.toStringAsFixed(1)} px wide over '
+            '${reached.toStringAsFixed(1)} px. With the room beside it, '
+            '${before.toStringAsFixed(1)} and ${after.toStringAsFixed(1)}, it can '
+            'be ${wanted.toStringAsFixed(1)}.',
+      );
+      semantics.dispose();
+    }, variant: _hands);
   }
 }
 
@@ -181,7 +248,7 @@ void testTypedGaps({
         for (final gap in gaps) {
           expect(
             (gap.before - gap.after).abs() / 2,
-            lessThanOrEqualTo(within + .05),
+            lessThanOrEqualTo(within + _pixel),
             reason: 'out of the middle: $drawn',
           );
           expect(
@@ -263,6 +330,10 @@ const _hands = TargetPlatformVariant({
 });
 
 const _ratio = 3.0;
+
+// What a drawing may be off by: a pixel of the screen, as text and shapes are
+// rounded to whole ones, not everywhere the same way.
+const _pixel = 1 / _ratio;
 
 Future<void> _show(
   WidgetTester tester,

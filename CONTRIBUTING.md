@@ -31,6 +31,8 @@ the workspace fails: add it to the members in the root `pubspec.yaml`. CI also r
 - `dart format --output=none --set-exit-if-changed packages tool`;
 - `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs, and
   has light and dark mode called that wherever somebody reads of them;
+- `dart tool/doc_examples.dart`, which compiles every example in the packages' doc comments, READMEs and guides, and
+  looks up the members their sentences name (`dart tool/doc_examples.dart packages/ui_core` for one package);
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;

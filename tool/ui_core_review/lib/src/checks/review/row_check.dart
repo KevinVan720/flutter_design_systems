@@ -183,12 +183,14 @@ class DesignRowCheck {
     final regionBoxes = _regionBoxes(context, regions);
     final viewId = View.maybeOf(context)?.viewId;
     final readers = <RenderRepaintBoundary, _RowReader>{};
+    final clear = <RenderBox, bool>{};
     Future<_RowReader> read(RenderRepaintBoundary boundary) async =>
         readers[boundary] ??= _RowReader(
           this,
           boundary,
           await DrawnPixels.read(boundary, pixelRatio, runAsync),
           marked,
+          clear,
         );
     final found = <String>[];
     final fallback = <String>[];
@@ -234,6 +236,9 @@ class DesignRowCheck {
         final up = parent == null ? null : _drawnIn(parent);
         if (up == null) break;
         reader = await read(up);
+      }
+      for (final control in shown) {
+        await reader._askPaints(control, runAsync);
       }
       found.addAll(reader.problems(node, shown));
       fallback.addAll(reader.fallback);
@@ -406,7 +411,13 @@ typedef _Middle = ({
 });
 
 class _RowReader extends _DrawnReader {
-  _RowReader(this.check, super.boundary, super.pixels, super.marked);
+  _RowReader(
+    this.check,
+    super.boundary,
+    super.pixels,
+    super.marked, [
+    super.clear,
+  ]);
 
   final DesignRowCheck check;
 

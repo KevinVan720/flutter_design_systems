@@ -116,12 +116,14 @@ class ApplianceBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ApplianceSpacing.tight,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ApplianceSpacing.tight,
+                      ),
+                      child: _Chevron(color: c.textDisabled),
                     ),
-                    child: _Chevron(color: c.textDisabled),
                   ),
                 ),
               if (i == last || crumb.onPressed == null)

@@ -412,7 +412,8 @@ class ClayListTile extends StatelessWidget {
   /// 36 px badge and the gap after it.
   static const double leadingExtent = inset + 36 + ClaySpacing.medium;
 
-  /// The inset a row's plate keeps from the row's edges, all round.
+  /// The inset a row's plate keeps from the row's edges, all round. In a slab
+  /// too round for the plate to follow, it is more.
   static const double plateInset = ClaySpacing.tight;
 
   @override
@@ -454,13 +455,19 @@ class ClayListTile extends StatelessWidget {
       // The plate keeps to the slab's corners less its inset (family rule
       // 8), unless the row's own style gives it an outline.
       final onSlab = claySlabFor(context, ClayListTile);
+      final slabRadius = onSlab?.radius ?? theme.shapeScheme.corners.large;
+      final around = EdgeInsets.all(
+        onSlab == null
+            ? plateInset
+            : clayPlateInset(slabRadius, theme.rowHeight),
+      );
       final nested = clayNestedIn(
         ClaySurfaceDecoration.well(c),
         ClaySurfaceDecoration.well(
           c,
-          radius: onSlab?.radius ?? theme.shapeScheme.corners.large,
+          radius: slabRadius,
         ).copyWith(shape: onSlab?.shape),
-        const EdgeInsets.all(plateInset),
+        around,
       );
       final plateRadius = nested.radius;
       final ClaySurfaceDecoration plate;
@@ -497,7 +504,7 @@ class ClayListTile extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(plateInset),
+              padding: around,
               child: AnimatedClaySurface(decoration: shown),
             ),
           ),

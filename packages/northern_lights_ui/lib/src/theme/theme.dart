@@ -1039,7 +1039,7 @@ class AuroraTheme extends StatelessWidget {
   /// declares the app's own:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: AuroraApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: AuroraApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets.cupertino;
 

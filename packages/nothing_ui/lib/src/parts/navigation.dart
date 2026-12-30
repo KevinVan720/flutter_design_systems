@@ -53,7 +53,8 @@ class NothingDestination {
 /// page, a column with names beside a desktop's.
 ///
 /// On the bar a disc lies under the open place and glides to the next. An
-/// [action] stands beside the bar: the page's main one, such as a new task.
+/// [action] stands beside the bar: the page's main one, such as a new task. Under
+/// both a soft shade lies along the window's foot.
 ///
 /// ```dart
 /// NothingScaffold(
@@ -270,17 +271,22 @@ class NothingScaffold extends StatelessWidget {
     BuildContext context,
     List<NothingStyle?> layers,
     RawNavigationDetails details,
-  ) => Padding(
-    padding: EdgeInsets.fromLTRB(12, 12, 12, _Floating.foot(context)),
-    child: Center(
-      heightFactor: 1,
-      child: _barAndAction(
-        details.group(
-          _discs(context, layers, details.destinations, selectedIndex),
+  ) => Stack(
+    children: [
+      const Positioned(left: 0, right: 0, bottom: 0, child: _Shade()),
+      Padding(
+        padding: EdgeInsets.fromLTRB(12, 12, 12, _Floating.foot(context)),
+        child: Center(
+          heightFactor: 1,
+          child: _barAndAction(
+            details.group(
+              _discs(context, layers, details.destinations, selectedIndex),
+            ),
+            action,
+          ),
         ),
-        action,
       ),
-    ),
+    ],
   );
 
   Widget _column(
@@ -397,6 +403,17 @@ class _Floating extends StatelessWidget {
         ),
         if (row != null)
           Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: AnimatedOpacity(
+              opacity: shown ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: const _Shade(),
+            ),
+          ),
+        if (row != null)
+          Positioned(
             left: 12,
             right: 12,
             bottom: foot,
@@ -436,6 +453,34 @@ class _Floating extends StatelessWidget {
   Widget _keepsClear(Widget child) => TickerMode(
     enabled: shown,
     child: RawToasterKeepClear(child: child),
+  );
+}
+
+// The shade along the window's foot that the bar stands on, as in Nothing's own
+// apps: the page shows less under the bar, and at its sides.
+class _Shade extends StatelessWidget {
+  const _Shade();
+
+  @override
+  Widget build(BuildContext context) => const IgnorePointer(
+    child: SizedBox(
+      height: 90,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0x00000000),
+              Color(0x08000000),
+              Color(0x14000000),
+              Color(0x24000000),
+            ],
+            stops: [0, .39, .71, 1],
+          ),
+        ),
+      ),
+    ),
   );
 }
 

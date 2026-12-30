@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
     show RawButton, RawCalendarDatePicker, RawTapTargets, RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 import '../example/lib/gallery_pages.dart';
@@ -161,9 +162,5 @@ AccessibilityGuideline touchFloorTargets(WidgetTester tester) {
       );
     }
   }
-  return MinimumTapTargetGuideline(
-    size: RawTapTargets.fallback.touch,
-    link:
-        'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
-  );
+  return DesignTapTargetGuideline(size: RawTapTargets.fallback.touch);
 }

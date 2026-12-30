@@ -8,9 +8,10 @@
 ### Fixed
 
 - The arrows of a `StreamlineBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `StreamlineBreadcrumb` stand in the middle of the words. They were 1 px under it.
 - The figure of a day in a `StreamlineCalendar` can be read as its key comes. It faded together with the key.
+- The example of `StreamlineMergeScope` compiles, and the README says how a `StreamlineFinish` becomes a style.
 
 ## 5.8.0
 
