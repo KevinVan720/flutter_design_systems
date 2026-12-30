@@ -915,15 +915,13 @@ _Net? _net(
 // The first two are [half] on either side of the box's edge, which so is as smooth
 // as the box's own.
 _Net? _rings(RRect box, _Soft soft, double step, double half) {
-  final cast = soft.form.rect, reach = 3 * soft.sigma;
+  final cast = soft.form.rect;
+  // Towards a corner a shadow goes as far as it is moved, not only as far as it
+  // is moved across or down.
   final far =
-      reach +
-      [
-        box.left - cast.left,
-        box.top - cast.top,
-        cast.right - box.right,
-        cast.bottom - box.bottom,
-      ].reduce(math.max);
+      3 * soft.sigma +
+      (cast.center - box.center).distance +
+      math.max(cast.width - box.width, cast.height - box.height) / 2;
   if (far <= 0) return null;
   final count = math.min(_most, (far / step).ceil());
   final rings = [
@@ -933,6 +931,10 @@ _Net? _rings(RRect box, _Soft soft, double step, double half) {
       if (far * i / count > half) far * i / count,
   ];
   final edge = _edge(box, soft, step);
+  // The net counts its points in 16 bits.
+  if (edge.length * rings.length > 0xFFFF) {
+    return _rings(box, soft, 2 * step, half);
+  }
   final places = Float32List(edge.length * rings.length * 2);
   final shares = Uint8List(edge.length * rings.length);
   final net = <int>[];
@@ -961,11 +963,11 @@ _Net? _rings(RRect box, _Soft soft, double step, double half) {
 // the shadow of [soft] falls off along the edge, too.
 List<(Offset, Offset)> _edge(RRect box, _Soft soft, double step) {
   final all = <(Offset, Offset)>[];
+  final moved = (soft.form.rect.center - box.center).distance;
   void side(Offset from, Offset to, Offset away) {
     final length = (to - from).distance;
     if (length <= 0) return;
-    final close =
-        4 * soft.sigma + (soft.form.rect.center - box.center).distance;
+    final close = 4 * soft.sigma + moved;
     final at = <double>[
       for (var d = step; d < close && d < length / 2; d += step) d,
     ];
@@ -977,10 +979,11 @@ List<(Offset, Offset)> _edge(RRect box, _Soft soft, double step) {
   void corner(Offset middle, Radius radius, double start) {
     final r = math.max(radius.x, radius.y);
     // A corner is round to a twentieth of a pixel, and as far out as the shadow
-    // reaches its points are no further apart than elsewhere.
+    // reaches its points are no further apart than elsewhere. On the way round
+    // it they cross the edge of a shadow that is moved.
     final count = math.max(
       r <= 0 ? 0 : (math.pi / 4 / math.sqrt(0.1 / math.max(r, 0.1))).ceil(),
-      (math.pi / 2 * (r + 1.5 * soft.sigma) / (2 * step)).ceil(),
+      (math.pi / 2 * ((r + 1.5 * soft.sigma) / 2 + moved) / step).ceil(),
     );
     for (var i = 0; i <= count; i++) {
       final angle = start + math.pi / 2 * i / count;

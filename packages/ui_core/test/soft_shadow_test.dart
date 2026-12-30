@@ -359,6 +359,64 @@ void main() {
     }
   });
 
+  test('moved towards a corner, one round a box runs out softly', () async {
+    for (final MapEntry(key: name, value: box) in {
+      'a circle': _box(24, 24, const Radius.circular(12)),
+      'a card': _box(50, 40, const Radius.circular(10)),
+      'square corners': _box(50, 40, Radius.zero),
+    }.entries) {
+      for (final by in const [Offset(9, 9), Offset(-7, 8), Offset(0, -9)]) {
+        final right = _blurred(box.shift(by), 2.5);
+        final round = await _drawn(
+          (canvas) => paintSoftShadow(
+            canvas,
+            box,
+            color: _black,
+            sigma: 2.5,
+            offset: by,
+            outside: true,
+          ),
+        );
+        expect(
+          _apart(round, right, (i) {
+            final at = Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio;
+            return !box.inflate(1).contains(at);
+          }),
+          lessThan(4),
+          reason: '$name, $by',
+        );
+      }
+    }
+  });
+
+  test('a sharp shadow moved far from a large round box is drawn', () async {
+    final box = _box(900, 900, const Radius.circular(450));
+    final to =
+        const Offset(_side / _ratio, _side / _ratio) -
+        box.outerRect.bottomRight;
+    final moved = await _drawn(
+      (canvas) => paintSoftShadow(
+        canvas..translate(to.dx + 100, to.dy + 100),
+        box,
+        color: _black,
+        sigma: 0.6,
+        offset: const Offset(30, 30),
+        outside: true,
+      ),
+    );
+    final cast = box.shift(to + const Offset(130, 130));
+    final under = box.shift(to + const Offset(100, 100));
+    for (var i = 0; i < moved.length; i++) {
+      final at = Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio;
+      if (cast.deflate(3).contains(at) && !under.inflate(3).contains(at)) {
+        expect(moved[i], greaterThan(200), reason: '$at');
+      } else if (!cast.inflate(3).contains(at) ||
+          under.deflate(3).contains(at)) {
+        expect(moved[i], lessThan(50), reason: '$at');
+      }
+    }
+  });
+
   test('a hard line round a box, and a hard shadow beside it', () async {
     for (final box in _boxes.values) {
       for (final (by, spread) in [
