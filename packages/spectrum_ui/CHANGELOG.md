@@ -27,6 +27,8 @@
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 
 ## 1.1.1
+- A `SpectrumTextField` that grows with its lines is as high with one of them as the other fields. It was 4 px higher.
+  So is a `SpectrumTagInput` under a finger; it was 2 px higher.
 
 ### Fixed
 

@@ -169,6 +169,13 @@ class _SpectrumTagInputState<T extends Object>
     // The tags are a step smaller than the field, and keep as far from its
     // edge at its end as over them.
     final room = (part.height - 4 - part.px(24)) / 2;
+    // A line of them is as high as what a finger needs for the words after them,
+    // and the field no higher than another with it.
+    final tall = math.max(
+      part.px(24),
+      math.min(32.0, RawTapTargets.of(context).sizeOn().height),
+    );
+    final air = (tall - part.px(24)) / 2;
     return spectrumField(
       size: own,
       labelText: widget.labelText,
@@ -238,13 +245,17 @@ class _SpectrumTagInputState<T extends Object>
                 end: part.edge,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: room),
+                padding: EdgeInsets.symmetric(vertical: room - air),
                 child: RawWrap(
                   spacing: 4,
-                  runSpacing: 4,
+                  runSpacing: math.max(0, 4 - 2 * air),
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    ...tags,
+                    for (final tag in tags)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: air),
+                        child: tag,
+                      ),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                         // The hint of an empty field has the whole line.

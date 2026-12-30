@@ -349,7 +349,8 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
       },
       child: Padding(
         padding: EdgeInsets.symmetric(
-          vertical: oneLine ? 0 : (part.height - part.line) / 2,
+          // The box has 2 of it, its edge's.
+          vertical: oneLine ? 0 : (part.height - part.line) / 2 - 2,
         ),
         child: spectrumEntry(
           details,
