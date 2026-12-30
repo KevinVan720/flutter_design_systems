@@ -894,8 +894,17 @@ _Net? _net(
       }
       final a = point(row, column), b = point(row, next);
       final c = point(row + 1, column), d = point(row + 1, next);
-      // Each cell is halved along the corner it lies in, not across it.
-      if ((xs[column] + xs[next] > 2 * middle.dx) == low) {
+      // A cell in a corner is halved along it, not across it. Elsewhere it is all
+      // one, and halved the way that Skia draws on a processor without fault: a
+      // side that runs down to the left ends up to a 64th of a pixel off there,
+      // and beyond the next cell's a pixel would be painted twice.
+      final at = row * columns;
+      final bend =
+          shade[at + column] +
+          shade[at + columns + next] -
+          shade[at + next] -
+          shade[at + columns + column];
+      if (bend.abs() > 2 && (xs[column] + xs[next] > 2 * middle.dx) == low) {
         net.addAll([a, b, c, b, d, c]);
       } else {
         net.addAll([a, b, d, a, d, c]);
@@ -1070,6 +1079,12 @@ Float32List _knots(
     close(in2, far + reach);
   }
   if (all.last < end) all.add(end);
+  // None on the middle of a pixel, where a page on whole pixels has one of a screen
+  // with one, two or three of them to a logical one: see where cells are halved.
+  for (var i = 1; i < all.length - 1; i++) {
+    final twelfths = all[i] * 12, whole = twelfths.roundToDouble();
+    if ((twelfths - whole).abs() < .25) all[i] = (whole + .25) / 12;
+  }
   return Float32List.fromList(all);
 }
 

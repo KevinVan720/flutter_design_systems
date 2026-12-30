@@ -111,8 +111,6 @@ void neumorphicPaintInside(
 }) {
   final box = _boxes[shape];
   if (box != null) {
-    void draw(Canvas canvas, Color color) =>
-        paintInnerShadow(canvas, box, color: color, sigma: blur, offset: by);
     if (kept != null && _oneCorner(box)) {
       kept.paint(
         canvas,
@@ -120,10 +118,18 @@ void neumorphicPaintInside(
         (by, blur),
         color,
         reach: 1,
-        draw: (canvas) => draw(canvas, const Color(0xFFFFFFFF)),
+        // A pixel past the edge, or the picture would run out to nothing on it.
+        draw: (canvas) => paintInnerShadow(
+          canvas,
+          RawCornerBorder.outsetRRect(box, 1),
+          color: const Color(0xFFFFFFFF),
+          sigma: blur,
+          offset: by,
+          spread: 1,
+        ),
       );
     } else {
-      draw(canvas, color);
+      paintInnerShadow(canvas, box, color: color, sigma: blur, offset: by);
     }
     return;
   }

@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/figures.dart';
@@ -1173,6 +1174,24 @@ void _messageInView() {
   );
 }
 
+/// [readDrawnHole]'s example.
+Future<void> _drawnHole(WidgetTester tester) async {
+  final part = Offset.zero & const Size(120, 44);
+  final edge = await readDrawnHole(
+    tester,
+    (canvas) => paintSoftShadow(
+      canvas,
+      RRect.fromRectAndRadius(part, const Radius.circular(12)),
+      color: const Color(0x66000000),
+      sigma: 4,
+      outside: true,
+    ),
+    area: part.inflate(20),
+  );
+  expect(edge!.getBounds().width, closeTo(120, .5));
+  expect(edge.contains(const Offset(1, 1)), isFalse, reason: 'it is round');
+}
+
 /// The states_read library's example.
 void _statesRead() {
   testStatesRead(
@@ -1564,6 +1583,8 @@ void main() {
     expect(testExecutable, isNotNull);
     expect(_testerChecks, isNotNull);
   });
+
+  testWidgets("readDrawnHole's example", _drawnHole);
 
   testDocExamples(
     self: 'test/checks_doc_examples_test.dart',
