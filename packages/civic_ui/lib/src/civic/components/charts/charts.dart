@@ -648,12 +648,63 @@ class _CartesianPainter extends CustomPainter {
   // Whether the keys are on the chart (their focus shows).
   bool get focused => chart.states.contains(WidgetState.focused);
 
+  // How many points a line has at most for each to have its mark.
+  static const _marked = 24;
+
+  // The mark of a line's point, null where it has no value.
+  CivicPlacedMark? _mark(int s, int i, double radius, {double gap = 2}) {
+    final points = chart.series[s].points;
+    if (i >= points.length) return null;
+    final RawChartPoint(:x, :y) = points[i];
+    if (y == null) return null;
+    return CivicPlacedMark(
+      Offset(chart.x.map(x), chart.y.map(y)),
+      radius,
+      looks[s].mark,
+      looks[s].color,
+      gap: gap,
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final plot = chart.plotArea;
     final hair = Paint()
       ..color = rule
       ..strokeWidth = 1;
+    final zero = chart.y.map(
+      chart.y.min <= 0 && chart.y.max >= 0 ? 0 : chart.y.min,
+    );
+    // The marks of the lines, and of the picked points over them. What is under
+    // them is left out round each, for the chart may stand on any colour: all of
+    // it where they rest, and as far as they have come where they are picked.
+    final marks = [
+      for (final (s, data) in chart.series.indexed)
+        <CivicPlacedMark?>[
+          if (kind != _Kind.bar && data.points.length <= _marked)
+            for (var i = 0; i < data.points.length; i++) _mark(s, i, 4),
+        ],
+    ];
+    final picked = [
+      for (final (s, own) in marks.indexed)
+        if (kind != _Kind.bar && shown >= 0.01)
+          _mark(s, index, 6, gap: 2 - (1 - shown) * (own.isEmpty ? 8 : 2))
+        else
+          null,
+    ];
+    void clear(int from) => clipOut(canvas, (Offset.zero & size).inflate(24), [
+      for (final own in marks.skip(from))
+        for (final mark in own) ?mark?.room,
+      for (final mark in picked) ?mark?.room,
+      // The rules don't show in the stripes of the bars, down to the zero line.
+      if (kind == _Kind.bar)
+        for (final (s, data) in chart.series.indexed)
+          for (final (i, p) in data.points.indexed)
+            if (p.y case final y?)
+              Path()..addRect(_bar(s, i, y, y < 0 ? zero + 1 : zero - 1)),
+    ]);
+    canvas.save();
+    clear(0);
     // The numbers up the start, each on its hairline: every hairline, and
     // as many of the numbers, counted from the one nearest zero, as stand
     // clear of each other.
@@ -694,9 +745,6 @@ class _CartesianPainter extends CustomPainter {
       p.dispose();
     }
     // Zero, the line the bars and the areas stand on, in ink.
-    final zero = chart.y.map(
-      chart.y.min <= 0 && chart.y.max >= 0 ? 0 : chart.y.min,
-    );
     canvas.drawLine(
       Offset(plot.left, zero),
       Offset(plot.right, zero),
@@ -705,13 +753,27 @@ class _CartesianPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     _labelsAlong(canvas, plot);
+    canvas.restore();
     if (kind == _Kind.bar) {
       _group(canvas, plot);
       _bars(canvas, zero);
     } else {
-      _lines(canvas, zero);
+      for (final (s, own) in marks.indexed) {
+        canvas.save();
+        clear(s);
+        _line(canvas, s, zero);
+        canvas.restore();
+        for (final (i, mark) in own.indexed) {
+          mark?.paint(canvas, [
+            ...own.skip(i + 1).nonNulls,
+            for (final later in marks.skip(s + 1)) ...later.nonNulls,
+            for (final (other, mark) in picked.indexed)
+              if (other != s || i != index) ?mark,
+          ]);
+        }
+      }
     }
-    _picked(canvas, size, plot);
+    _picked(canvas, size, plot, picked);
   }
 
   // The labels along the foot, each under its place but kept within the
@@ -763,76 +825,61 @@ class _CartesianPainter extends CustomPainter {
     }
   }
 
-  void _lines(Canvas canvas, double zero) {
-    for (final (s, data) in chart.series.indexed) {
-      final look = looks[s];
-      final path = Path();
-      final area = Path();
-      var open = false;
-      double? firstX;
-      double? lastX;
-      void closeArea() {
-        if (firstX != null && lastX != null) {
-          area
-            ..lineTo(lastX!, zero)
-            ..lineTo(firstX!, zero)
-            ..close();
-        }
-        firstX = null;
-        lastX = null;
+  void _line(Canvas canvas, int s, double zero) {
+    final data = chart.series[s];
+    final look = looks[s];
+    final path = Path();
+    final area = Path();
+    var open = false;
+    double? firstX;
+    double? lastX;
+    void closeArea() {
+      if (firstX != null && lastX != null) {
+        area
+          ..lineTo(lastX!, zero)
+          ..lineTo(firstX!, zero)
+          ..close();
       }
-
-      for (final p in data.points) {
-        final y = p.y;
-        if (y == null) {
-          open = false;
-          closeArea();
-          continue;
-        }
-        final at = Offset(chart.x.map(p.x), chart.y.map(y));
-        if (!open) {
-          path.moveTo(at.dx, at.dy);
-          area.moveTo(at.dx, at.dy);
-          firstX = at.dx;
-          open = true;
-        } else {
-          path.lineTo(at.dx, at.dy);
-          area.lineTo(at.dx, at.dy);
-        }
-        lastX = at.dx;
-      }
-      closeArea();
-      if (kind == _Kind.area) {
-        canvas.drawPath(
-          area,
-          Paint()..color = look.color.withValues(alpha: t.isDark ? 0.28 : 0.16),
-        );
-      }
-      civicStrokeDashed(
-        canvas,
-        path,
-        Paint()
-          ..color = look.color
-          ..strokeWidth = 3
-          ..style = PaintingStyle.stroke
-          ..strokeJoin = StrokeJoin.round,
-        look.dash,
-      );
-      if (data.points.length <= 24) {
-        for (final p in data.points) {
-          final y = p.y;
-          if (y == null) continue;
-          civicMark(
-            canvas,
-            Offset(chart.x.map(p.x), chart.y.map(y)),
-            4,
-            look.mark,
-            look.color,
-            t.background,
-          );
-        }
-      }
+      firstX = null;
+      lastX = null;
     }
+
+    for (final p in data.points) {
+      final y = p.y;
+      if (y == null) {
+        open = false;
+        closeArea();
+        continue;
+      }
+      final at = Offset(chart.x.map(p.x), chart.y.map(y));
+      if (!open) {
+        path.moveTo(at.dx, at.dy);
+        area.moveTo(at.dx, at.dy);
+        firstX = at.dx;
+        open = true;
+      } else {
+        path.lineTo(at.dx, at.dy);
+        area.lineTo(at.dx, at.dy);
+      }
+      lastX = at.dx;
+    }
+    closeArea();
+    if (kind == _Kind.area) {
+      canvas.drawPath(
+        area,
+        Paint()..color = look.color.withValues(alpha: t.isDark ? 0.28 : 0.16),
+      );
+    }
+    civicStrokeDashed(
+      canvas,
+      path,
+      Paint()
+        ..color = look.color
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round,
+      look.dash,
+    );
   }
 
   double get _band {
@@ -888,13 +935,7 @@ class _CartesianPainter extends CustomPainter {
         final box = bar.height >= 2
             ? bar
             : Rect.fromLTRB(bar.left, zero - 2, bar.right, zero);
-        civicFillHatched(
-          canvas,
-          Path()..addRect(box),
-          look.color,
-          look.hatch,
-          t.background,
-        );
+        civicFillHatched(canvas, Path()..addRect(box), look.color, look.hatch);
         final w = civicChartTextPainter(
           say(y),
           small.copyWith(color: t.textPrimary),
@@ -960,7 +1001,12 @@ class _CartesianPainter extends CustomPainter {
     );
   }
 
-  void _picked(Canvas canvas, Size size, Rect plot) {
+  void _picked(
+    Canvas canvas,
+    Size size,
+    Rect plot,
+    List<CivicPlacedMark?> marks,
+  ) {
     if (shown < 0.01) return;
     final x = chart.x.map(along);
     final fading = shown < 0.99;
@@ -972,13 +1018,17 @@ class _CartesianPainter extends CustomPainter {
     }
     // A line through the picked label; bars have their group's tint.
     if (kind != _Kind.bar) {
-      canvas.drawLine(
-        Offset(x, plot.top),
-        Offset(x, plot.bottom),
-        Paint()
-          ..color = t.textPrimary
-          ..strokeWidth = 1,
-      );
+      canvas.save();
+      clipOut(canvas, plot.inflate(1), [for (final mark in marks) ?mark?.room]);
+      canvas
+        ..drawLine(
+          Offset(x, plot.top),
+          Offset(x, plot.bottom),
+          Paint()
+            ..color = t.textPrimary
+            ..strokeWidth = 1,
+        )
+        ..restore();
     }
     // The card stands over the highest of the picked points.
     var anchorY = plot.bottom;
@@ -1004,7 +1054,7 @@ class _CartesianPainter extends CustomPainter {
       }
       anchorY = math.min(anchorY, at.dy);
       if (kind != _Kind.bar) {
-        civicMark(canvas, at, 6, looks[s].mark, looks[s].color, t.background);
+        marks[s]?.paint(canvas, marks.skip(s + 1).nonNulls);
         // The keys' focus on the point they are on: the ink edge and the
         // yellow ring outside it.
         if (focused && s == (chart.active?.series ?? 0)) {
@@ -1132,7 +1182,6 @@ class CivicSparkline extends StatelessWidget {
             painter: _Spark(
               values: values,
               color: so.foregroundColor ?? t.action,
-              ground: t.background,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
@@ -1167,16 +1216,10 @@ class CivicSparkline extends StatelessWidget {
 }
 
 class _Spark extends CustomPainter {
-  _Spark({
-    required this.values,
-    required this.color,
-    required this.ground,
-    required this.rtl,
-  });
+  _Spark({required this.values, required this.color, required this.rtl});
 
   final List<double> values;
   final Color color;
-  final Color ground;
   final bool rtl;
 
   @override
@@ -1200,28 +1243,28 @@ class _Spark extends CustomPainter {
     for (var i = 1; i < values.length; i++) {
       path.lineTo(at(i).dx, at(i).dy);
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..strokeWidth = 2
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round,
-    );
-    civicMark(
-      canvas,
+    final end = CivicPlacedMark(
       at(values.length - 1),
       3.5,
       CivicMarkShape.circle,
       color,
-      ground,
     );
+    canvas.save();
+    clipOut(canvas, (Offset.zero & size).inflate(2), [end.room]);
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..strokeWidth = 2
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round,
+      )
+      ..restore();
+    end.paint(canvas);
   }
 
   @override
   bool shouldRepaint(_Spark old) =>
-      !listEquals(old.values, values) ||
-      old.color != color ||
-      old.ground != ground ||
-      old.rtl != rtl;
+      !listEquals(old.values, values) || old.color != color || old.rtl != rtl;
 }

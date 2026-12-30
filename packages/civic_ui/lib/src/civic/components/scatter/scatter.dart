@@ -381,6 +381,26 @@ class _ScatterPainter extends CustomPainter {
     final grid = Paint()
       ..color = t.rule
       ..strokeWidth = 1;
+    CivicPlacedMark mark(RawChartPointRef ref, double radius) =>
+        CivicPlacedMark(
+          d.positionOf(ref),
+          radius,
+          CivicSeriesLook.of(t, ref.series).mark,
+          palette[ref.series],
+        );
+    final active = d.active;
+    final marks = [
+      for (final (i, s) in d.series.indexed)
+        for (final (j, p) in s.points.indexed)
+          if (p.y != null && RawChartPointRef(i, j) != active)
+            mark(RawChartPointRef(i, j), 4),
+      if (active != null) mark(active, 6),
+    ];
+    // Each stands clear of the grid, on a ground of any colour.
+    canvas.save();
+    clipOut(canvas, (Offset.zero & size).inflate(16), [
+      for (final mark in marks) mark.room,
+    ]);
     _paintAxes(
       canvas,
       d,
@@ -395,40 +415,19 @@ class _ScatterPainter extends CustomPainter {
         ..color = t.textPrimary
         ..strokeWidth = 2,
     );
-    for (final (i, s) in d.series.indexed) {
-      final shape = CivicSeriesLook.of(t, i).mark;
-      for (final (j, p) in s.points.indexed) {
-        if (p.y == null) continue;
-        final ref = RawChartPointRef(i, j);
-        if (ref == d.active) continue;
-        civicMark(
-          canvas,
-          d.positionOf(ref),
-          4,
-          shape,
-          palette[i],
-          t.background,
+    canvas.restore();
+    for (final (i, mark) in marks.indexed) {
+      if (active != null && i == marks.length - 1) {
+        canvas.drawCircle(
+          mark.centre,
+          11,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = t.textPrimary,
         );
       }
-    }
-    if (d.active case final a?) {
-      final at = d.positionOf(a);
-      canvas.drawCircle(
-        at,
-        11,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = t.textPrimary,
-      );
-      civicMark(
-        canvas,
-        at,
-        6,
-        CivicSeriesLook.of(t, a.series).mark,
-        palette[a.series],
-        t.background,
-      );
+      mark.paint(canvas, marks.skip(i + 1));
     }
   }
 
@@ -462,7 +461,6 @@ class _DotPainter extends CustomPainter {
     size.shortestSide / 2 - 2,
     CivicSeriesLook.of(colors, shape).mark,
     color,
-    colors.background,
   );
 
   @override

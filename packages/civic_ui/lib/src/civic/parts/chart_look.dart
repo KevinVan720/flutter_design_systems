@@ -127,71 +127,169 @@ void civicStrokeDashed(
   }
 }
 
-/// Draws a [shape] mark [radius] about [centre], in [fill] on a ring of
-/// [ring] (the background, so a mark stands clear of the line under it).
+/// The outline of a [shape] mark [radius] about [centre].
+Path civicMarkPath(CivicMarkShape shape, Offset centre, double radius) =>
+    switch (shape) {
+      CivicMarkShape.circle =>
+        Path()..addOval(Rect.fromCircle(center: centre, radius: radius)),
+      CivicMarkShape.square =>
+        Path()..addRect(Rect.fromCircle(center: centre, radius: radius * 0.9)),
+      CivicMarkShape.triangle =>
+        Path()
+          ..moveTo(centre.dx, centre.dy - radius * 1.15)
+          ..lineTo(centre.dx + radius * 1.1, centre.dy + radius * 0.8)
+          ..lineTo(centre.dx - radius * 1.1, centre.dy + radius * 0.8)
+          ..close(),
+      CivicMarkShape.diamond =>
+        Path()
+          ..moveTo(centre.dx, centre.dy - radius * 1.2)
+          ..lineTo(centre.dx + radius * 1.2, centre.dy)
+          ..lineTo(centre.dx, centre.dy + radius * 1.2)
+          ..lineTo(centre.dx - radius * 1.2, centre.dy)
+          ..close(),
+    };
+
+/// Draws a [shape] mark [radius] about [centre], in [fill]; on a ring of [ring],
+/// where it is given, so that the mark stands clear of the line under it. On a
+/// ground of any colour, clip the line to leave the mark's place out instead
+/// (`clipOut` of ui_core, [civicMarkPath] 2 px wider).
 void civicMark(
   Canvas canvas,
   Offset centre,
   double radius,
   CivicMarkShape shape,
-  Color fill,
-  Color ring,
-) {
-  Path outline(double r) => switch (shape) {
-    CivicMarkShape.circle =>
-      Path()..addOval(Rect.fromCircle(center: centre, radius: r)),
-    CivicMarkShape.square =>
-      Path()..addRect(Rect.fromCircle(center: centre, radius: r * 0.9)),
-    CivicMarkShape.triangle =>
-      Path()
-        ..moveTo(centre.dx, centre.dy - r * 1.15)
-        ..lineTo(centre.dx + r * 1.1, centre.dy + r * 0.8)
-        ..lineTo(centre.dx - r * 1.1, centre.dy + r * 0.8)
-        ..close(),
-    CivicMarkShape.diamond =>
-      Path()
-        ..moveTo(centre.dx, centre.dy - r * 1.2)
-        ..lineTo(centre.dx + r * 1.2, centre.dy)
-        ..lineTo(centre.dx, centre.dy + r * 1.2)
-        ..lineTo(centre.dx - r * 1.2, centre.dy)
-        ..close(),
-  };
-  canvas
-    ..drawPath(outline(radius + 2), Paint()..color = ring)
-    ..drawPath(outline(radius), Paint()..color = fill);
+  Color fill, [
+  Color? ring,
+]) {
+  if (ring != null) {
+    canvas.drawPath(
+      civicMarkPath(shape, centre, radius + 2),
+      Paint()..color = ring,
+    );
+  }
+  canvas.drawPath(civicMarkPath(shape, centre, radius), Paint()..color = fill);
 }
 
-/// Fills [area] in [color] with [hatch]'s stripes in [background] over it.
+/// A mark in its place in a chart.
+@immutable
+class CivicPlacedMark {
+  /// A [shape] mark [radius] about [centre], in [color], clear by [gap] of what is
+  /// under it.
+  const CivicPlacedMark(
+    this.centre,
+    this.radius,
+    this.shape,
+    this.color, {
+    this.gap = 2,
+  });
+
+  /// Its middle.
+  final Offset centre;
+
+  /// Its size, from the middle.
+  final double radius;
+
+  /// Its shape.
+  final CivicMarkShape shape;
+
+  /// Its colour.
+  final Color color;
+
+  /// How wide it stands clear of what is under it.
+  final double gap;
+
+  /// The place to leave out of what is under it.
+  Path get room => civicMarkPath(shape, centre, math.max(0, radius + gap));
+
+  /// Draws it, less the room of the marks [over] it. The room is cut out of its
+  /// outline, not painted over: the chart may stand on any colour.
+  void paint(Canvas canvas, [Iterable<CivicPlacedMark> over = const []]) {
+    var path = civicMarkPath(shape, centre, radius);
+    for (final other in over) {
+      final near = 1.4 * (radius + other.radius + other.gap);
+      if ((other.centre - centre).distanceSquared > near * near) continue;
+      path = Path.combine(PathOperation.difference, path, other.room);
+    }
+    canvas.drawPath(path, Paint()..color = color);
+  }
+}
+
+/// Fills [area] in [color] with [hatch]'s stripes in [background] over it. With no
+/// [background] the stripes are left out, and show what the fill stands on.
 void civicFillHatched(
   Canvas canvas,
   Path area,
   Color color,
-  CivicHatch hatch,
-  Color background,
-) {
-  canvas.drawPath(area, Paint()..color = color);
+  CivicHatch hatch, [
+  Color? background,
+]) {
+  final fill = Paint()..color = color;
+  if (background != null || hatch == CivicHatch.none) {
+    canvas.drawPath(area, fill);
+  }
   if (hatch == CivicHatch.none) return;
   final box = area.getBounds();
-  final stripe = Paint()
-    ..color = background
-    ..strokeWidth = 2;
+  // One stripe every 7 px, 2 px wide: the hatch's pitch, a painter's measure.
+  const pitch = 7.0, stripe = 2.0;
+  final level = hatch != CivicHatch.diagonal;
+  final slanted = hatch != CivicHatch.horizontal;
+  final levels = [
+    if (level)
+      for (var y = box.top + pitch / 2; y < box.bottom; y += pitch) y,
+  ];
   canvas
     ..save()
     ..clipPath(area);
-  // One stripe every 7 px: the hatch's pitch, a painter's measure.
-  const pitch = 7.0;
-  if (hatch == CivicHatch.diagonal || hatch == CivicHatch.cross) {
-    for (var x = box.left - box.height; x < box.right; x += pitch) {
+  // The slanted lines run from foot to top and on past both, a pitch apart.
+  void slants(double from, Paint paint) {
+    for (var x = from; x < box.right + pitch; x += pitch) {
       canvas.drawLine(
-        Offset(x, box.bottom),
-        Offset(x + box.height, box.top),
-        stripe,
+        Offset(x - pitch, box.bottom + pitch),
+        Offset(x + box.height + pitch, box.top - pitch),
+        paint,
       );
     }
   }
-  if (hatch == CivicHatch.horizontal || hatch == CivicHatch.cross) {
-    for (var y = box.top + pitch / 2; y < box.bottom; y += pitch) {
-      canvas.drawLine(Offset(box.left, y), Offset(box.right, y), stripe);
+
+  final first = box.left - box.height;
+  if (background != null) {
+    final line = Paint()
+      ..color = background
+      ..strokeWidth = stripe;
+    if (slanted) slants(first, line);
+    for (final y in levels) {
+      canvas.drawLine(Offset(box.left, y), Offset(box.right, y), line);
+    }
+  } else {
+    // What stands between the stripes.
+    if (level) {
+      final between = Path();
+      var from = box.top;
+      for (final y in [...levels, box.bottom + stripe]) {
+        if (y - stripe / 2 > from) {
+          between.addRect(
+            Rect.fromLTRB(
+              box.left,
+              from,
+              box.right,
+              math.min(y - stripe / 2, box.bottom),
+            ),
+          );
+        }
+        from = y + stripe / 2;
+      }
+      canvas.clipPath(between);
+    }
+    if (slanted) {
+      final apart = pitch * math.sqrt1_2;
+      slants(
+        first - pitch / 2,
+        Paint()
+          ..color = color
+          ..strokeWidth = apart - stripe,
+      );
+    } else {
+      canvas.drawRect(box, fill);
     }
   }
   canvas.restore();
@@ -211,26 +309,32 @@ class CivicSeriesSample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.civicTheme;
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     return CustomPaint(
       size: Size(32 * scale, 16 * scale),
-      painter: _Sample(look, line, t.background),
+      painter: _Sample(look, line),
     );
   }
 }
 
 class _Sample extends CustomPainter {
-  _Sample(this.look, this.line, this.ground);
+  _Sample(this.look, this.line);
 
   final CivicSeriesLook look;
   final bool line;
-  final Color ground;
 
   @override
   void paint(Canvas canvas, Size size) {
     final mid = size.height / 2;
     if (line) {
+      final mark = CivicPlacedMark(
+        Offset(size.width / 2, mid),
+        4,
+        look.mark,
+        look.color,
+      );
+      canvas.save();
+      clipOut(canvas, Offset.zero & size, [mark.room]);
       civicStrokeDashed(
         canvas,
         Path()
@@ -242,28 +346,20 @@ class _Sample extends CustomPainter {
           ..style = PaintingStyle.stroke,
         look.dash,
       );
-      civicMark(
-        canvas,
-        Offset(size.width / 2, mid),
-        4,
-        look.mark,
-        look.color,
-        ground,
-      );
+      canvas.restore();
+      mark.paint(canvas);
     } else {
       civicFillHatched(
         canvas,
         Path()..addRect(Offset.zero & size),
         look.color,
         look.hatch,
-        ground,
       );
     }
   }
 
   @override
-  bool shouldRepaint(_Sample old) =>
-      old.look != look || old.line != line || old.ground != ground;
+  bool shouldRepaint(_Sample old) => old.look != look || old.line != line;
 }
 
 /// The series' names, each after its sample, wrapping as the space needs.
@@ -748,7 +844,7 @@ void civicPaintReadout(
     var x = rtl ? left + width - pad : left + pad;
     if (look != null) {
       final c = Offset(rtl ? x - sample / 2 : x + sample / 2, y + p.height / 2);
-      civicMark(canvas, c, sample / 3, look.mark, look.color, t.background);
+      civicMark(canvas, c, sample / 3, look.mark, look.color);
       x += rtl ? -(sample + CivicSpacing.s8) : sample + CivicSpacing.s8;
     }
     p.paint(canvas, Offset(rtl ? x - p.width : x, y));

@@ -19,6 +19,8 @@
 - The examples of `CivicMentions` and `CivicToolbar` compile. Each gave a part an argument it does not have.
 - The tabs of a `CivicTabBar` may go while the strip still runs from a fling. In a debug build that was the error "Build
   scheduled during frame."
+- The gap round the marks of a line, area or scatter chart and of a sparkline, between the slices of a pie chart and
+  in the stripes of a pattern shows the card or the colour the chart stands on, where it had the page's colour.
 
 ## 5.9.1
 
