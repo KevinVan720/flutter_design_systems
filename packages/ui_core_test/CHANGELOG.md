@@ -1,3 +1,10 @@
+## 2.13.0
+
+### Added
+
+- `select_keys.dart` with `testSelectKeys`: the arrow keys go on from a select's value, whether its list was opened with a
+  click, with Return or with Space.
+
 ## 2.12.0
 
 ### Added

@@ -143,6 +143,9 @@ with a message, with a rich message and round a button of the same name, and tha
 a tag input mark their value, the row under the pointer and the row the keyboard is on as the select does, at the same
 distance from the field, and that a menu and a command palette mark one row at most.
 
+`package:ui_core_test/select_keys.dart` tests a select: `testSelectKeys` holds that the arrow keys go on from its value,
+whether its list was opened with a click, with Return or with Space.
+
 `package:ui_core_test/field_line.dart` tests every part that holds words in a field: `testFieldLine` holds that one line
 stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
 lines it keeps to the last one, at 100 % and at 200 % text size, and at a finger's sizes as at a pointer's.
