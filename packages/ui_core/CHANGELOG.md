@@ -21,7 +21,7 @@
 
 - A ring outside a corner that is smaller than its distance is less round than before, and round a nearly square corner
   nearly square: `RawCornerBorder.outset`, and so every focus ring drawn with it. Round a corner of 1 it had a radius of 1
-  and its distance, and round a square one 0.
+  and its distance, and round a square one 0. Round the end of a bar or a dot that is round all across it stays round.
 - A surface with `RawPopoverFit.whole` that neither side of its anchor holds has the screen's whole height, and lies over
   the anchor as far as it must: in a low window a picker's buttons stay in view. It shrank to the roomier side and
   scrolled. Over an on-screen keyboard it still does, so that what is typed stays in view.

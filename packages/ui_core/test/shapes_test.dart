@@ -625,6 +625,45 @@ void main() {
       );
     });
 
+    test('round the round end of a thin bar the ring is round too', () {
+      const bar = Rect.fromLTWH(10, 10, 2, 40), dot = Rect.fromLTWH(0, 0, 6, 6);
+      RRect pill(Rect rect) =>
+          RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2));
+      for (final part in [bar, dot]) {
+        expect(
+          RawCornerBorder.outsetRRect(pill(part), 5),
+          pill(part.inflate(5)),
+        );
+        final half = part.shortestSide / 2;
+        for (final border in [
+          RawCornerBorder(borderRadius: BorderRadius.circular(half)),
+          const RawCornerBorder(full: true),
+          RawCornerBorder(full: true, maxRadius: half),
+        ]) {
+          expect(
+            (Canvas c) => border
+                .outset(const EdgeInsets.all(5))
+                .paintInterior(c, part.inflate(5), _paint),
+            paints..rrect(rrect: pill(part.inflate(5))),
+          );
+        }
+      }
+      // One round end: the other's corners go by their own radius.
+      final tab = RawCornerBorder.outsetRRect(
+        RRect.fromRectAndCorners(
+          const Rect.fromLTWH(0, 0, 20, 4),
+          topLeft: const Radius.circular(2),
+          bottomLeft: const Radius.circular(2),
+          topRight: const Radius.circular(1),
+        ),
+        5,
+      );
+      expect(tab.tlRadius, const Radius.circular(7));
+      expect(tab.blRadius, const Radius.circular(7));
+      expect(tab.trRadius, Radius.circular(RawCornerBorder.outsetRadius(1, 5)));
+      expect(tab.brRadius, Radius.zero);
+    });
+
     test('a round rectangle further out, each corner by its own radius', () {
       expect(
         RawCornerBorder.outsetRRect(
