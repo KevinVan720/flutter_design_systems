@@ -87,6 +87,10 @@ const STEP_MS = 3000;
 
 const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 
+// Where Stint in [look] is opened on [page].
+const address = (look, page) =>
+  `${base}${lookData[look].wasm ? 'examples-wasm' : 'examples'}/?stint=${look}&page=${page}&theme=day`;
+
 // Stint in [look] on [page] in a window of its own, with what it draws counted in window.drawing.
 async function open(look, size, page) {
   const tab = await browser.newPage(WINDOWS[size]);
@@ -169,10 +173,7 @@ async function open(look, size, page) {
       };
     }
   });
-  const app = lookData[look].wasm ? 'examples-wasm' : 'examples';
-  // The field to write in is found by what a screen reader is told.
-  const heard = page === 'chat' ? '&a11y=1' : '';
-  await tab.goto(`${base}${app}/?stint=${look}&page=${page}&theme=day${heard}`);
+  await tab.goto(address(look, page));
   await tab.waitForFunction(() => window.drawing.frames > 3, null, {timeout: LOAD_MS});
   await tab.waitForTimeout(3000);
   return tab;
@@ -259,21 +260,38 @@ async function scroll(tab, size, deep, running) {
   }
 }
 
-// Ten letters in a chat.
-async function write(tab, size) {
-  const field = tab.locator('textarea, input').last();
-  const box = await field.boundingBox({timeout: LOAD_MS});
-  await tab.touchscreen.tap(box.x + 40, box.y + box.height / 2);
+// Where a finger finds the field of a chat, by what a screen reader is told. In a visit of its own: the one whose frames
+// are counted is a plain one.
+async function chatField(look) {
+  const tab = await browser.newPage({...WINDOWS.phone, deviceScaleFactor: 1});
+  try {
+    await tab.goto(address(look, 'chat') + '&a11y=1');
+    const box = await tab.locator('textarea, input').last().boundingBox({timeout: LOAD_MS});
+    return [box.x + 40, box.y + box.height / 2];
+  } finally {
+    await tab.close();
+  }
+}
+
+// Ten letters in a chat, whose [field] is there, the page's clocks held or [running].
+async function write(tab, field, running) {
+  await tab.touchscreen.tap(...field);
   await tab.waitForTimeout(800);
-  await tab.evaluate(() => {
-    window.drawing.still = true;
-  });
+  await tab.evaluate(still => {
+    window.drawing.still = still;
+  }, !running);
   await tab.keyboard.type('T');
   await tab.waitForTimeout(300);
   await restart(tab);
   let letters = 0;
-  for (const letter of 'he sign is') if (await drawn(tab, () => tab.keyboard.type(letter))) letters++;
-  const found = await perFrame(tab, size);
+  let missed = 0;
+  for (const letter of 'he sign is') {
+    // Written to its end all the same: what is written is what is deleted.
+    if (missed > 2) await tab.keyboard.type(letter);
+    else if (await drawn(tab, () => tab.keyboard.type(letter))) letters++;
+    else missed++;
+  }
+  const found = await perFrame(tab, 'phone');
   for (let i = 0; i < 11; i++) await tab.keyboard.press('Backspace');
   if (letters < 8) throw new Error(`only ${letters} letters were drawn: the chat's field didn't take them`);
   return found;
@@ -294,13 +312,13 @@ function lost(look, size, doing, error) {
   console.log(`FAIL ${look} ${size}, ${doing}: ${error.message.split('\n')[0]}`);
 }
 
-// Now and then HyperOS's page, which isn't really drawn here, is scrolled and draws no more until a clock ticks. A page
-// that stops is counted again with its clocks running.
-async function scrolled(tab, size, deep) {
+// Now and then a page, which isn't really drawn here, takes a step or a letter and draws no more until a clock ticks. One
+// that stops is counted again with its clocks running. What [count] finds, and a word on how.
+async function steadily(count) {
   try {
-    return [await scroll(tab, size, deep, false), ''];
+    return [await count(false), ''];
   } catch {
-    return [await scroll(tab, size, deep, true), 'its clocks running'];
+    return [await count(true), 'its clocks running'];
   }
 }
 
@@ -316,7 +334,7 @@ async function onPhone(tab, look, doing, limits, count) {
     const notes = new Set();
     for (const theme of ['day', 'night']) {
       if (preset !== 'default' || theme !== 'day') await change(tab, preset, theme);
-      let [counts, note] = await count(tab);
+      let [counts, note] = await steadily(count);
       if (over(counts)) notes.add(`${counts.passes.toFixed(1)} before it had rested`);
       for (const rest of [6000, 12000]) {
         if (!over(counts)) break;
@@ -324,7 +342,7 @@ async function onPhone(tab, look, doing, limits, count) {
           window.drawing.still = false;
         });
         await tab.waitForTimeout(rest);
-        [counts, note] = await count(tab);
+        [counts, note] = await steadily(count);
       }
       if (note) notes.add(note);
       for (const what of Object.keys(found)) found[what] = Math.max(found[what], counts[what]);
@@ -337,20 +355,21 @@ async function today(look, size) {
   const tab = await open(look, size, 'today');
   try {
     if (!lookData[look].wasm) {
-      const [found, note] = await scrolled(tab, size, false);
+      const [found, note] = await steadily(running => scroll(tab, size, false, running));
       const most = MOST[look]?.[Object.keys(WINDOWS).indexOf(size)] ?? 1;
       tell(look, size, 'default', 'scrolled step by step', found, {pictures: most}, note ? [note] : []);
     }
-    if (size === 'phone') await onPhone(tab, look, 'scrolled', SCROLLED, tab => scrolled(tab, size, true));
+    if (size === 'phone') await onPhone(tab, look, 'scrolled', SCROLLED, running => scroll(tab, size, true, running));
   } finally {
     await tab.close();
   }
 }
 
 async function chat(look) {
+  const field = await chatField(look);
   const tab = await open(look, 'phone', 'chat');
   try {
-    await onPhone(tab, look, 'typed in', TYPED_IN, async tab => [await write(tab, 'phone'), '']);
+    await onPhone(tab, look, 'typed in', TYPED_IN, running => write(tab, field, running));
   } finally {
     await tab.close();
   }
