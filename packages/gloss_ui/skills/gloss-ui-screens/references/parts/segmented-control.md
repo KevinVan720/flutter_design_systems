@@ -7,7 +7,7 @@ A segmented control is a row of short options, one of which is always on.
 **Use instead:**
 
 - [`GlossTabBar`](tabs.md) for sections with content of their own.
-- [`GlossRadio`](radio-group.md) for an answer in a form.
+- [`GlossRadioGroup`](radio-group.md) for an answer in a form.
 - [`GlossToggleGroup`](toggle-group.md) for options that can be on together.
 
 ## How it is made

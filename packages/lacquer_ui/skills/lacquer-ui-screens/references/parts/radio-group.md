@@ -1,4 +1,4 @@
-# Radio group: `LacquerRadio`
+# Radio group: `LacquerRadioGroup`
 
 A radio group is one question with a few answers, one of which can be chosen.
 
@@ -12,14 +12,17 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## How it is made
 
-`LacquerRadio<T>(…)`
+`LacquerRadioGroup<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required T? groupValue`: The chosen value of the group.
-- `required ValueChanged<T>? onChanged`: Called with `value` when chosen; null disables the button.
+- `required List<T> options`: The options, in order.
+- `required T? groupValue`: The chosen one.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the option that is chosen; null disables all of them.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null means that all can.
+- `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
 - `String? semanticLabel`: The name for a screen reader.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `bool isError = false`: Whether the choice is wrong; it then has the colour of errors.
+- `Widget? Function(T)? secondaryOf`: Builds something at the end of an option, such as a `LacquerPaletteSwatch`; null for an option without one.
+- `String? errorText`: The error text under it; null when there is no error.
 
 ## Choose a delivery method
 
@@ -43,35 +46,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      LacquerRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
-                      ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        LacquerRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          groupValue: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),

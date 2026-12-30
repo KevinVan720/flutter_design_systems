@@ -1,10 +1,10 @@
 {
-  "widget": "LacquerRadio",
+  "widget": "LacquerRadioGroup",
   "parameters": [
-    "value",
+    "semanticLabel",
     "groupValue",
     "onChanged",
-    "semanticLabel",
-    "focusNode"
+    "options",
+    "labelOf"
   ]
 }

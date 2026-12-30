@@ -1,9 +1,10 @@
 {
-  "widget": "StudioRadio",
+  "widget": "StudioRadioGroup",
   "parameters": [
     "semanticLabel",
     "value",
-    "groupValue",
-    "onChanged"
+    "onChanged",
+    "options",
+    "labelOf"
   ]
 }

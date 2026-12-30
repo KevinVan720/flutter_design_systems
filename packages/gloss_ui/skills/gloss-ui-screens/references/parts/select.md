@@ -6,7 +6,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 **Use instead:**
 
-- [`GlossRadio`](radio-group.md) for a few answers that can all be in view.
+- [`GlossRadioGroup`](radio-group.md) for a few answers that can all be in view.
 - [`GlossCombobox`](combobox.md) for a list long enough to search.
 - [`GlossTagInput`](multi-select.md) for several answers.
 

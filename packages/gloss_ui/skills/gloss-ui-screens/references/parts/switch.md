@@ -7,7 +7,7 @@ A switch turns one setting on or off, at once.
 **Use instead:**
 
 - [`GlossCheckbox`](checkbox.md) for a choice in a form that is sent later.
-- [`GlossRadio`](radio-group.md) for a setting with more than two answers.
+- [`GlossRadioGroup`](radio-group.md) for a setting with more than two answers.
 
 ## How it is made
 

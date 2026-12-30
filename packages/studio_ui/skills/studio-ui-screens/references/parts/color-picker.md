@@ -6,7 +6,7 @@ A colour picker takes a colour and shows its hex code.
 
 **Use instead:**
 
-- [`StudioRadio`](radio-group.md) for a few set colours.
+- [`StudioRadioGroup`](radio-group.md) for a few set colours.
 
 ## How it is made
 

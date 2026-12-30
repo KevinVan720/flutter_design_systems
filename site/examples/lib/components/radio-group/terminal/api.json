@@ -3,8 +3,6 @@
   "parameters": [
     "label",
     "value",
-    "groupValue",
-    "onChanged"
-  ],
-  "keyboardNote": "Tab to Pickup or Courier and press Space to select it."
+    "enabled"
+  ]
 }

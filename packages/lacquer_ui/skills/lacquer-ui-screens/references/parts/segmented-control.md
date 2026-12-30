@@ -7,7 +7,7 @@ A segmented control is a row of short options, one of which is always on.
 **Use instead:**
 
 - [`LacquerTabBar`](tabs.md) for sections with content of their own.
-- [`LacquerRadio`](radio-group.md) for an answer in a form.
+- [`LacquerRadioGroup`](radio-group.md) for an answer in a form.
 - [`LacquerToggleGroup`](toggle-group.md) for options that can be on together.
 
 ## How it is made

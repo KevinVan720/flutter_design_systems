@@ -6,7 +6,7 @@ A checkbox group is one question with several answers, any number of which can b
 
 **Use instead:**
 
-- [`StudioRadio`](radio-group.md) when only one answer can be chosen.
+- [`StudioRadioGroup`](radio-group.md) when only one answer can be chosen.
 - [`StudioTagInput`](multi-select.md) for a list too long to show.
 - [`StudioCheckbox`](checkbox.md) for a single yes or no.
 
