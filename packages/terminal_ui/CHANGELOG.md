@@ -14,6 +14,8 @@
 - A long line of Arabic in a `TermListTile` breaks between its words. It broke inside a word, at a wide letter.
 - The words of a row, a button, a chip and a menu's button can be read as they go to inverse video under a press, and
   back. They faded with the bar and were gone for some 70 ms.
+- The words under the cursor's block can be read as it comes and goes: the value of a date field and of a select under
+  a finger, and any control the keys come to. They faded with the block and were gone for some 80 ms.
 
 ## 5.11.0
 

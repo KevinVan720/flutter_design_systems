@@ -1121,10 +1121,11 @@ class _ActionRowState extends State<_ActionRow> {
                     turned,
                   );
             if (block && cursor > 0) {
+              final block = own.sideColor ?? theme.cursorColor;
               ink = TermThemeData.lerp(
                 ink,
-                termInverseOf(theme, own.sideColor ?? theme.cursorColor),
-                cursor,
+                termInverseOf(theme, block),
+                termCursorTurned(theme, cursor, block: block),
               );
             }
             return ColoredBox(
