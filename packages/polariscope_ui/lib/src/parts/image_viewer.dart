@@ -563,7 +563,7 @@ class _StripState extends State<_Strip> {
                 semanticSelected: chosen,
                 excludeSemantics: true,
                 builder: (context, states, _) => _Picture(
-                  radius: 10,
+                  radius: cornerOf(PolariscopeTheme.of(context), 10),
                   rim: 3,
                   states: states,
                   chosen: chosen,

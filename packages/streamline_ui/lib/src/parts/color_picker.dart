@@ -308,7 +308,7 @@ class _Plate extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final r = Offset.zero & s;
-    final outer = rr(r.inflate(frame), 10);
+    final outer = rr(r.inflate(frame), m.corner(10));
     m.frame(c, outer, frame, seated);
     final face = outer.deflate(frame);
     final pure = HSVColor.fromAHSV(1, hue, 1, 1).toColor();

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corners.dart';
 import '../../parts/sizes.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
@@ -317,7 +318,8 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
   }
 }
 
-/// One day's circle for RawCalendarDatePicker's grid: [live] is whether it can be chosen
+/// One day's circle for RawCalendarDatePicker's grid, with round ends of the
+/// scale's (a `fullMaxRadius` squares it): [live] is whether it can be chosen
 /// (or, in a calendar that only [shows], whether it is in bounds).
 class _Day extends StatelessWidget {
   const _Day({
@@ -397,6 +399,8 @@ class _Day extends StatelessWidget {
           : c.neutralForeground1;
     }
     final type = (isToday || chosen) ? t.body1Strong : t.body1;
+    final corner = fluent2RoundEnd(t.shapeScheme.corners, disc);
+    final round = corner >= disc / 2;
     // As tall as the look's tap floor where the month is narrower than
     // seven of it.
     return SizedBox(
@@ -408,7 +412,8 @@ class _Day extends StatelessWidget {
           height: disc,
           decoration: BoxDecoration(
             color: fill,
-            shape: BoxShape.circle,
+            shape: round ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius: round ? null : BorderRadius.circular(corner),
             border: chosen && isToday
                 ? Border.all(color: c.neutralForegroundOnBrand)
                 : null,
@@ -442,9 +447,7 @@ class _Day extends StatelessWidget {
               // the ring.
               if (states.contains(WidgetState.focused))
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: Fluent2FocusRing(radius: disc / 2),
-                  ),
+                  child: IgnorePointer(child: Fluent2FocusRing(radius: corner)),
                 ),
             ],
           ),

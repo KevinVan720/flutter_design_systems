@@ -7,7 +7,8 @@
   The example's preset Brushed has 8.
 - `StreamlineShapes.fullMaxRadius`: the most a round end's corner may be, on a key, a chip, a tag, a badge, a floating
   action button, a navigation bar's place and a calendar's day. Null, as before, is half their height. Under 24 the
-  corners of the small parts, a tick box, a segment, a key's cap, a page's number, shrink alike.
+  corners of the small parts, a tick box, a segment, a key's cap, a page's number, the plate of a colour picker, shrink
+  alike.
 
 ### Fixed
 

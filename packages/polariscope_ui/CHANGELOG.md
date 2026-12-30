@@ -10,9 +10,10 @@
 
 ### Fixed
 
-- A tag, a key's cap, a navigation bar and rail, a page's number, a swiped action, a wheel's lens, a ruler, a skeleton and
-  the press of a link and a breadcrumb keep their corner in proportion to `PolariscopeShapes.control`. It was the same
-  whatever the theme's shapes said.
+- A tag, a key's cap, a navigation bar and rail, a page's number, a swiped action, a wheel's lens, a ruler, a skeleton, a
+  chat bubble, the row of an open list, the small pictures under an image viewer's, the plate of a heatmap and the press
+  of a link and a breadcrumb keep their corner in proportion to `PolariscopeShapes.control`. It was the same whatever the
+  theme's shapes said.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - `PolariscopeDialPicker`: the value stands clear of the figures round it. "20.5 °C" lay against "15 °C" and "25 °C".
 - The row that Enter chooses is marked as soon as a `PolariscopeCommandPalette` opens, and as you type in a

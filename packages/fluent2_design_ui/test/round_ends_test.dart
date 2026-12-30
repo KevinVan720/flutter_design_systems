@@ -1,7 +1,8 @@
 // A scale's fullMaxRadius is the most a round end reaches: a circular button's,
-// tag's and badge's, a floating button's and a finger's segments. A person's
-// picture, a switch and a slider stay as they are.
+// tag's and badge's, a floating button's, a day's and a finger's segments. A
+// person's picture, a switch and a slider stay as they are.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/round_ends.dart';
 
 const _full = Fluent2Style(
@@ -69,4 +70,33 @@ void main() {
       "a person's picture": () => const Fluent2Avatar(name: 'Ana Ruiz'),
     },
   );
+
+  testWidgets("a calendar's day goes along with the round ends", (
+    tester,
+  ) async {
+    for (final (most, corner) in [(null, null), (6.0, 6.0), (0.0, 0.0)]) {
+      await tester.pumpWidget(
+        _app(
+          most,
+          Fluent2Calendar(
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 11, 30),
+            today: DateTime(2026, 11, 12),
+            value: DateTime(2026, 11, 20),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final day = tester.widget<Container>(
+        find
+            .ancestor(of: find.text('20'), matching: find.byType(Container))
+            .first,
+      );
+      expect(
+        (day.decoration! as BoxDecoration).borderRadius,
+        corner == null ? isNull : BorderRadius.circular(corner),
+      );
+    }
+  });
 }
