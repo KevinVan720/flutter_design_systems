@@ -62,6 +62,39 @@ void main() {
     expect(worst, lessThan(4));
   });
 
+  test(
+    'square specks between two pixels stay sharp, or are smoothed',
+    () async {
+      Future<int> between(FilterQuality quality) async {
+        final shot = await _shot(
+          (canvas) =>
+              (canvas..translate(area.left + 0.17, area.top + 0.17)).drawRect(
+                const Rect.fromLTWH(1, 1, 40, 40),
+                Paint()
+                  ..shader = tileShader(
+                    'specks',
+                    size: const Size.square(6),
+                    pixelRatio: 3,
+                    filterQuality: quality,
+                    draw: (canvas) => canvas.drawRect(
+                      const Rect.fromLTWH(2, 2, 1, 1),
+                      Paint()..color = const Color(0xFF000000),
+                    ),
+                  ),
+              ),
+        );
+        // Pixels that are neither paper nor ink.
+        return [
+          for (var i = 0; i < shot.length; i += 4)
+            if (shot[i] > 8 && shot[i] < 247) i,
+        ].length;
+      }
+
+      expect(await between(FilterQuality.none), 0);
+      expect(await between(FilterQuality.low), greaterThan(0));
+    },
+  );
+
   test('it is drawn once for a key, a size and a screen', () {
     var drawn = 0;
     void ask(Object key, {double side = 8, double pixelRatio = 2}) =>

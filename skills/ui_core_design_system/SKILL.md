@@ -559,4 +559,5 @@ report it to the ui_core maintainers with a test that shows it.
 - **Hundreds of small things in one painter.** A browser draws each dot, hatch
   line and speck by itself, again in every frame. Repeat a pattern with
   `tileShader`, draw dots, lines and a pen's outline at once with `RawMarks`,
-  and shadows with `paintSoftShadow` (ui_core 3.22).
+  shadows with `paintSoftShadow`, and continuous or cut corners with
+  `paintShape` (ui_core 3.22).

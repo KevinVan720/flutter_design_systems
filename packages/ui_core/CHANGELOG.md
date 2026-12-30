@@ -24,6 +24,11 @@
 - `RawMarks` draws any number of dots, lines and ribbons of a changing width in one color at once, and `tileShader` draws
   a pattern once and repeats it. A browser draws a thousand dots one by one, again in every frame a page scrolls, and a
   long outline with many corners in script. `RawPattern` draws its lines and dots so.
+- `paintShape` paints any border's outline, filled or as a line, for shapes of which a page has many: continuous corners,
+  cut ones, an app's own. In a browser each is worked out once for its size and then drawn like a box, where the engine
+  goes along the outline in script in every frame that scrolls it. Elsewhere it is `Canvas.drawPath`.
+- `paintInnerShadow` takes `clip`, and keeps the shade within the box or the shape by itself. A hard shade (`sigma` 0)
+  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame.
 - `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.
 - `RawBackdropScope`, `RawBackdropSurface` and `RawBackdropBlur`: panes of glass that cost a browser little. Flutter's
