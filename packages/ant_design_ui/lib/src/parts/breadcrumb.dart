@@ -80,29 +80,33 @@ class AntBreadcrumb extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          for (final (i, item) in items.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: part.metrics.xs),
-                  child: DefaultTextStyle(
-                    style: quiet,
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        color: quiet.color,
-                        size: part.type.small.fontSize,
+      child: RawTapTargetScope(
+        // A slash stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final (i, item) in items.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: part.metrics.xs),
+                    child: DefaultTextStyle(
+                      style: quiet,
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: quiet.color,
+                          size: part.type.small.fontSize,
+                        ),
+                        child: separator ?? const Text('/'),
                       ),
-                      child: separator ?? const Text('/'),
                     ),
                   ),
                 ),
-              ),
-            _Step(item, isLast: i == items.length - 1, style: style),
+              _Step(item, isLast: i == items.length - 1, style: style),
+            ],
           ],
-        ],
+        ),
       ),
     );
     return AntLeadsBack(leads: items.length > 1, child: way);
