@@ -1534,18 +1534,21 @@ class LacquerChip extends StatelessWidget {
       ink: c.textDisabled,
     );
   }
+  final rest = c.brightness == Brightness.dark ? c.background : c.raised;
   if (lacquer) {
-    final ink = Color.lerp(c.text, c.onLacquer, t)!;
+    final ink = RawPalette.lerpForeground(
+      c.text,
+      c.onLacquer,
+      t,
+      onA: rest,
+      onB: c.lacquer,
+    );
     return (
       plate: LacquerPlate(
         shape: shape,
         colors: c,
         side: side,
-        fill: Color.lerp(
-          c.brightness == Brightness.dark ? c.background : c.raised,
-          c.lacquer,
-          t,
-        ),
+        fill: Color.lerp(rest, c.lacquer, t),
         edge: bordered ? Color.lerp(c.lineStrong, c.metal, t)! : _clear,
         stroke: theme.stroke,
         // The chosen one keeps its face under a pointer: polished, it would
@@ -1574,13 +1577,19 @@ class LacquerChip extends StatelessWidget {
       ink: ink,
     );
   }
-  final ink = Color.lerp(c.text, c.onMetal, t)!;
+  final ink = RawPalette.lerpForeground(
+    c.text,
+    c.onMetal,
+    t,
+    onA: rest,
+    onB: c.metal,
+  );
   return (
     plate: LacquerPlate(
       shape: shape,
       colors: c,
       side: side,
-      fill: c.brightness == Brightness.dark ? c.background : c.raised,
+      fill: rest,
       brass: t,
       edge: bordered
           ? Color.lerp(

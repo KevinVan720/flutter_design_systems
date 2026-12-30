@@ -392,8 +392,7 @@ class _PageKey extends StatelessWidget {
           );
           final rest = onPressed == null && !current ? c.textDisabled : c.text;
           final ink =
-              layered.foregroundColor ??
-              Color.lerp(rest, c.onLacquer, v.select)!;
+              layered.foregroundColor ?? lacquerInkOnPlaque(c, rest, v.select);
           return lacquerTarget(
             layered,
             Padding(
@@ -987,7 +986,7 @@ class LacquerMenuBar extends StatelessWidget {
             final named = RawStyleOf([style, theme.menuStyle], states);
             final ink =
                 named.foregroundColor ??
-                Color.lerp(c.text, c.onLacquer, v.select)!;
+                lacquerInkOnPlaque(c, c.text, v.select);
             return CustomPaint(
               painter: LacquerPlatePainter(
                 lacquerPlaque(
