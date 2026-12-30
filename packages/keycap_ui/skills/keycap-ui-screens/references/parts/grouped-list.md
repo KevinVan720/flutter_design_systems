@@ -16,7 +16,7 @@ A grouped list puts rows that belong together under one name.
 
 - `required List<Widget> children`: The rows: usually KeycapListTiles.
 - `Widget? header`: The capitals over the group.
-- `Widget? headerTrailing`: A key at the header's end.
+- `Widget? headerTrailing`: A widget at the end of the heading.
 - `Widget? footer`: A note under the group.
 
 Used with it: [`KeycapListTile`](list-row.md).

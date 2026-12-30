@@ -17,8 +17,8 @@ A banner is a message in the page that stays while it matters.
 - `required Widget title`: Its headline.
 - `Widget? message`: More text under it.
 - `KeycapTone tone = KeycapTone.info`: What kind of news it is.
-- `List<Widget> actions = const []`: What can be done about it: printed keys (`KeycapButton.text`) or one key.
-- `VoidCallback? onDismissed`: Puts it away; no close key when null.
+- `List<Widget> actions = const []`: Buttons below the text, or beside it in a window of 600 or wider, usually `KeycapButton.text`.
+- `VoidCallback? onDismissed`: Called when the close button is pressed; null shows no such button.
 
 ## Its pieces
 

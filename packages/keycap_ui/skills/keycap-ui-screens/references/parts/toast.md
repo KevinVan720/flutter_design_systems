@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showKeycapToast(context, message, …)` gives `RawToastController`: Shows a toast at the foot of the screen: `message` (and a `title`), with an `actionLabel` key calling `onAction`.
+`showKeycapToast(context, message, …)` gives `RawToastController`: Shows a toast with `message` at the bottom of the screen, and with a button if you give `actionLabel` and `onAction`.
 
 - `BuildContext context`
 - `Widget message`

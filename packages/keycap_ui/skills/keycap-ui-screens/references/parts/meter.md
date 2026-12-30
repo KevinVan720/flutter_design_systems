@@ -15,11 +15,11 @@ A meter shows how much of a limited amount is in use.
 
 - `required Widget label`: What it measures.
 - `required double value`: How full, 0 to 1.
-- `Widget? valueLabel`: The amount as text ("7.2 of 10 GB"); the percentage, in the reader's digits, when null.
+- `Widget? valueLabel`: The text for the value; null shows a percentage, or nothing with `parts`.
 - `double? high`: Past this the bar turns to the danger plastic; never when null.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
-`KeycapMeter.parts(…)`: A meter of several `parts`: a row of keys in the chart's colours, each as wide as its share, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `high`.
+`KeycapMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with the name and the value of each below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `high`.
 
 Used with it: [`KeycapButton`](button.md).
 

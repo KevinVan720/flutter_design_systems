@@ -1,15 +1,15 @@
-/// How a thing comes and goes in Keycap: down like a key that is pressed and up
-/// like one let go, and a counter's digits on a thumb wheel.
+/// How a widget appears and disappears: up and down like a button, or with the
+/// turn of a wheel.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// [child] going down in the first half of a change and coming up in the
-/// second, so that one of two pieces is up at a time.
+/// Moves [child] down as it disappears, and up as it appears. Of two widgets
+/// that change places, one shows at a time.
 class KeycapStroke extends StatelessWidget {
-  /// [child], up as far as [presence].
+  /// [child], shown as far as [presence].
   const KeycapStroke({
     super.key,
     required this.presence,
@@ -18,16 +18,16 @@ class KeycapStroke extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How much of a newer widget shows, from 0 to 1; null if there is none.
   final ValueGetter<double>? covered;
 
   /// How far down it goes.
   final double travel;
 
-  /// What comes or goes.
+  /// The widget that appears or disappears.
   final Widget child;
 
   @override
@@ -48,10 +48,10 @@ class KeycapStroke extends StatelessWidget {
   );
 }
 
-/// [child] on the rim of a wheel behind a window: it turns in from one edge and
-/// away over the other, flatter the further it has turned.
+/// Turns [child] in on one side and out on the other, like a digit on a wheel,
+/// such as in a counter.
 class KeycapThumbWheel extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const KeycapThumbWheel({
     super.key,
     required this.presence,
@@ -61,19 +61,19 @@ class KeycapThumbWheel extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it is the one that comes.
+  /// Whether it is the new one.
   final bool isAhead;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How much of a newer widget shows, from 0 to 1.
   final ValueGetter<double> covered;
 
-  /// Whether the wheel turns up.
+  /// Whether the wheel turns upwards.
   final bool isUp;
 
-  /// What comes or goes.
+  /// The widget that appears or disappears.
   final Widget child;
 
   @override

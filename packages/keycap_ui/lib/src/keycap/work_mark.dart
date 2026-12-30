@@ -9,17 +9,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A small key: a light one with three dots waits, a darker one latched
-/// half way down with two bars is a pause, the accent key with a question mark
-/// needs its reader, a light one with a green check is done and the danger key
-/// with a cross has failed. At work it is the light of [KeycapSpinner] on its
-/// track.
+/// A small mark for the state of some work, such as an upload or a step of a
+/// plan: waiting, working, paused, done, failed or with a question for the
+/// user.
 ///
-/// When [state] changes, the key goes down and comes up as the next one. Under
-/// Reduce Motion only their colours pass into each other and the light stands
-/// still. A screen reader hears the state in words, or [semanticLabel]; beside
-/// words that say it already, give an empty one and the mark is silent.
+/// A screen reader reads the state. If a text beside the mark says it already,
+/// set [semanticLabel] to an empty text.
 ///
 /// ```dart
 /// const KeycapWorkMark(state: RawWorkState.working)
@@ -37,18 +32,18 @@ class KeycapWorkMark extends StatelessWidget {
   /// Where the work stands.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size. It grows with the user's
+  /// text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language,
+  /// and an empty text says nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [KeycapThemeData.workMarkStyle]: `fill` the light
-  /// key, `foreground` the legends on it, `iconColor` the light of work under
-  /// way.
-  ///
-  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
+  /// The style; it overrides [KeycapThemeData.workMarkStyle]. `backgroundColor`
+  /// is for the light surface, `foregroundColor` for the signs on it, and
+  /// `iconColor` for the light while it is working. Uses only
+  /// `backgroundColor`, `foregroundColor`, `iconColor` and `motion`.
   final KeycapStyle? style;
 
   @override

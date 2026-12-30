@@ -16,7 +16,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - `required Widget first`: The first pane.
 - `required Widget second`: The second.
 - `Axis axis = Axis.horizontal`: Side by side (horizontal) or stacked.
-- `double? fraction`: The first pane's share; its own when null.
+- `double? fraction`: The share of the first pane, from 0 to 1; null keeps it inside.
 - `double initialFraction = 0.4`: Its share to start.
 - `ValueChanged<double>? onChanged`: Called with the new share.
 - `double minFirst = 200`: The first pane's least extent.

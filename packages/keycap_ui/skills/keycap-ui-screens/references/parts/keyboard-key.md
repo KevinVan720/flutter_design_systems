@@ -9,9 +9,9 @@ A keyboard key label shows which key runs a command.
 `KeycapKbd(label, …)`
 
 - `Widget label`: The one key's legend.
-- `String? semanticLabel`: What a screen reader says; the legends, joined, when null.
+- `String? semanticLabel`: The name for a screen reader; null reads the keys.
 
-`KeycapKbd.shortcut(…)`: Every key of `shortcut`, in the order they are pressed. Also takes `MenuSerializableShortcut? shortcut`. Without `label`.
+`KeycapKbd.shortcut(…)`: The keys of `shortcut`. Also takes `MenuSerializableShortcut? shortcut`. Without `label`.
 
 Used with it: [`KeycapButton`](button.md).
 

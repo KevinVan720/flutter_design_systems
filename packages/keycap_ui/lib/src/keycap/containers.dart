@@ -1,9 +1,5 @@
-/// Keycap's containers: what holds and arranges content, each a well cut
-/// into the case (read it) with keys where something is pressed.
-/// [KeycapDisclosure], [KeycapTable], [KeycapDataTable],
-/// [KeycapScrollArea], [KeycapSplitView], [KeycapCarousel],
-/// [KeycapReorderableList], [KeycapSwipeActions], [KeycapRefresh],
-/// [KeycapTree] and [KeycapTimeline].
+/// Keycap's sections that open and close, tables, scroll area, split view,
+/// carousel, reorderable list, swipe actions, refresh, tree and timeline.
 library;
 
 import 'dart:math' as math;
@@ -39,10 +35,7 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
-/// A row's background in a well (or a page, [KeycapWell.isPage]) for [states]:
-/// a shade off its ground while pressed (in dark mode the page's pressed shade
-/// wherever the row lies: the well's own is too near the case to see), a
-/// plate of modifier plastic while [selected].
+/// The background of a row in its [states].
 Color _rowFloor(
   BuildContext context,
   KeycapColors c,
@@ -66,7 +59,8 @@ Color _rowFloor(
   return (page ? c.page : c.well).withValues(alpha: 0);
 }
 
-/// A row's floor, lit from under while the keyboard's focus is on it.
+/// The background of a row in the colour [floor], with a light while it has the
+/// keyboard focus.
 Decoration _rowBand(
   KeycapColors c,
   Set<WidgetState> states,
@@ -86,7 +80,8 @@ Decoration _rowBand(
   );
 }
 
-/// A chevron that turns a quarter as [turn] goes from 0 to 1.
+/// An arrow that turns from pointing to the end ([turn] 0) to pointing down
+/// ([turn] 1).
 class _Hinge extends StatelessWidget {
   const _Hinge({required this.turn, required this.color});
 
@@ -103,18 +98,14 @@ class _Hinge extends StatelessWidget {
   }
 }
 
-/// A section that opens and closes: its title on a row in a well, a
-/// chevron turning as its content slides out under it, calmly. Built on
-/// Keycap's press and ui_core's RawDisclosure; the state is its own unless
-/// [expanded] is given. A screen reader hears the row expanded or not, and
-/// the open content as a region named by the title. In a [KeycapAccordion]
-/// its [value] makes it one of the accordion's sections.
+/// A section that opens and closes with a press on its title. In a
+/// [KeycapAccordion] it is one of its sections, named by its [value].
 ///
 /// ```dart
 /// KeycapDisclosure(title: const Text('Advanced export'), child: options)
 /// ```
 class KeycapDisclosure extends StatefulWidget {
-  /// A disclosure.
+  /// A section with [title] and [child].
   const KeycapDisclosure({
     super.key,
     required this.title,
@@ -129,43 +120,42 @@ class KeycapDisclosure extends StatefulWidget {
     this.headingLevel,
   });
 
-  /// Which section of a [KeycapAccordion] it is: the accordion keeps its
-  /// open state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// What stands for it in a [KeycapAccordion]. If null, it keeps by itself
+  /// whether it is open.
   final Object? value;
 
-  /// The title's level as a heading (1 to 6), as the page's outline places
-  /// it; a [KeycapAccordion]'s sections take the accordion's. Given, or in an
-  /// accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading, from 1 to 6, for a screen reader.
+  /// Null uses that of the [KeycapAccordion]; without one the title isn't a
+  /// heading.
   final int? headingLevel;
 
-  /// Overrides, over [KeycapThemeData.disclosureStyle]: [RawStyle.backgroundColor] the
-  /// well's background, [RawStyle.foregroundColor] the title's colour and the hinge's,
-  /// [RawStyle.textStyle] the title's style, [RawStyle.padding] the space
-  /// round what opens.
+  /// The style; it overrides [KeycapThemeData.disclosureStyle].
+  /// `foregroundColor` and `textStyle` are for the title, and `padding` for the
+  /// space round the content.
   ///
-  /// Doesn't use `overlay`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// Its title.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// Text under the title.
+  /// A second text below the title.
   final Widget? subtitle;
 
-  /// What a screen reader calls it: [title]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [title].
   final String? semanticLabel;
 
-  /// What opens.
+  /// The content shown while it is open.
   final Widget child;
 
-  /// Whether it is open; its own state when null.
+  /// Whether it is open, if you keep the state yourself; null lets it keep its
+  /// own.
   final bool? expanded;
 
-  /// Called with its new state.
+  /// Called when it opens or closes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether it starts open (when [expanded] is null).
+  /// Whether it is open at first, if you don't give [expanded].
   final bool initiallyExpanded;
 
   @override
@@ -306,18 +296,12 @@ class _KeycapDisclosureState extends State<KeycapDisclosure> {
   }
 }
 
-/// Sections stacked in one well's run, a key gap between them: an
-/// export's options, a settings page's groups. Several may be open at once
-/// ([multiple], the default) or one ([multiple] false), the open one
-/// closing on its own press unless [collapsible] is false.
+/// Sections that open and close, several at once or, if [multiple] is false,
+/// one at a time.
 ///
-/// Give each [KeycapDisclosure] a `value`: the accordion keeps which are
-/// open, from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each row is a tab stop; with one focused, Up and
-/// Down move to the previous and next row, Home and End to the first and
-/// last, wrapping at the ends. A screen reader hears each row as a heading
-/// (at [headingLevel]), expanded or collapsed. Built on ui_core's
-/// RawAccordion.
+/// Give each [KeycapDisclosure] a `value`. The accordion keeps which ones are
+/// open, unless you set [expanded]. The up and down arrow keys, Home and End
+/// move between the titles.
 ///
 /// ```dart
 /// KeycapAccordion<String>(multiple: false, children: const [KeycapDisclosure(value: 'export', title: Text('Export'), child: Text('PNG at 2x')), KeycapDisclosure(value: 'share', title: Text('Share'), child: Text('Anyone with the link'))])
@@ -335,28 +319,26 @@ class KeycapAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections, in order.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open sections. If null, the accordion keeps them itself.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the sections that are open at first, if [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or closes one.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// closes on its own press. Defaults to true.
+  /// Whether the open section can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of the titles as headings, from 1 to 6. A section's own
+  /// `headingLevel` comes first.
   final int? headingLevel;
 
   @override
@@ -425,18 +407,16 @@ class _KeycapAccordionScope extends InheritedWidget {
       headingLevel != old.headingLevel;
 }
 
-/// A column of a [KeycapTable]: its heading, whether it holds figures
-/// (set to the end, in tabular figures), its share of the width.
+/// A column of a [KeycapTable].
 @immutable
 class KeycapTableColumn {
-  /// A column headed [label].
+  /// A column with [label].
   const KeycapTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// Its heading: a [Text] is printed in capitals; any other widget is laid
-  /// out as given.
+  /// The label above the column. A [Text] is shown in capital letters.
   final Widget label;
 
-  /// Whether it holds figures.
+  /// Whether it holds numbers, which are then at the end of the column.
   final bool numeric;
 
   /// Its share of the width.
@@ -473,15 +453,14 @@ Widget _cell(
   );
 }
 
-/// Rows of text under headings, in a well: the headings in the legend's
-/// small capitals, the rows divided by hairlines, figures set to the end.
-/// Read, never pressed.
+/// A simple table. For one whose rows can be sorted and selected, use
+/// [KeycapDataTable].
 ///
 /// ```dart
 /// KeycapTable(columns: const [KeycapTableColumn(Text('Folder')), KeycapTableColumn(Text('Notes'), numeric: true)], rows: const [[Text('Garden'), Text('12')], [Text('Work'), Text('40')]])
 /// ```
 class KeycapTable extends StatelessWidget {
-  /// A table.
+  /// A table with [columns] and [rows].
   const KeycapTable({
     super.key,
     required this.columns,
@@ -489,18 +468,17 @@ class KeycapTable extends StatelessWidget {
     this.style,
   });
 
-  /// The columns.
+  /// The columns, in order.
   final List<KeycapTableColumn> columns;
 
-  /// The rows, a widget per column: a [Text] is set in the body's type
-  /// (figures in a numeric column at tabular widths).
+  /// The rows, each with a widget for every column.
   final List<List<Widget>> rows;
 
-  /// Overrides, over [KeycapThemeData.tableStyle]: [RawStyle.backgroundColor] the
-  /// well's background.
+  /// The style; it overrides [KeycapThemeData.tableStyle]. It is for the
+  /// recessed area round the table.
   ///
-  /// Doesn't use `foreground`, `overlay`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -608,19 +586,15 @@ class _SortPainter extends CustomPainter {
   bool shouldRepaint(_SortPainter old) => old.up != up || old.down != down;
 }
 
-/// A table that sorts, selects and opens: a sortable heading is pressed
-/// to sort by it (its arrow in the accent's colour), each row has a checkbox
-/// key when [selectable], a pressed row's background darkens, a chosen row
-/// stands on a plate of modifier plastic. The arrows move between rows;
-/// Space chooses, Enter opens ([onActivate]). With [detailBuilder] a row has
-/// something inside: a chevron at its start, or the right and left arrow keys, open
-/// it below the row. Built on ui_core's `RawDataTable`.
+/// A table whose rows can be sorted, selected and shown in pages. A press on
+/// the name of a column sorts by it, and with [detailBuilder] a row opens to
+/// show more below it.
 ///
 /// ```dart
 /// KeycapDataTable<String>(controller: table, cellText: (title, column) => column.id == 'title' ? title : '${title.length}')
 /// ```
 class KeycapDataTable<R> extends StatelessWidget {
-  /// A data table over [controller].
+  /// A table with the rows of [controller].
   const KeycapDataTable({
     super.key,
     required this.controller,
@@ -632,29 +606,30 @@ class KeycapDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, rows, sort and selection.
+  /// The rows and columns, with their sorting, selection and page.
   final RawDataTableController<R> controller;
 
-  /// A cell's text.
+  /// Returns the text of a cell.
   final String Function(R row, RawDataColumn<R> column) cellText;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds more content for a row, which an arrow at its start opens below it.
+  /// Null for a row without more.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// Opens a row.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// A row's name, for its checkbox's label.
+  /// Returns the name of a row, for a screen reader on its checkbox.
   final String Function(R row)? rowLabel;
 
-  /// Overrides, over [KeycapThemeData.tableStyle].
+  /// The style; it overrides [KeycapThemeData.tableStyle]. It is for the
+  /// recessed area round the table.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   static const double _box = 48;
@@ -910,16 +885,14 @@ class _Roomy extends StatelessWidget {
   }
 }
 
-/// A scrolling region with a scrollbar of its own: a small cap riding in a
-/// slot cut along its end edge, shown while it scrolls or a pointer is
-/// near; the region takes focus and scrolls by the arrows. Built on
-/// ui_core's `RawScrollArea`.
+/// A scrolling area with a scroll bar, which shows while the area scrolls or a
+/// mouse is over it. The arrow keys, Page Up and Page Down scroll it too.
 ///
 /// ```dart
 /// KeycapScrollArea(controller: scroll, child: SingleChildScrollView(controller: scroll, child: body))
 /// ```
 class KeycapScrollArea extends StatelessWidget {
-  /// A scroll area over [child], a scroll view on [controller].
+  /// A scroll area round [child], which scrolls with [controller].
   const KeycapScrollArea({
     super.key,
     required this.controller,
@@ -929,18 +902,17 @@ class KeycapScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the bar's cap, over [KeycapThemeData.scrollAreaStyle],
-  /// per state, as a key's: fill (its top), edge, side, shape.
-  ///
-  /// `textStyle` and `iconSize` don't apply: the bar has no text or glyph.
+  /// The style; it overrides [KeycapThemeData.scrollAreaStyle]. It is for the
+  /// scroll bar.
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
-  /// The scroll view's controller.
+  /// The scroll controller. Give the same one to [child], and dispose it
+  /// yourself.
   final ScrollController controller;
 
-  /// The scroll view.
+  /// The scrolling widget.
   final Widget child;
 
   /// Which way it scrolls.
@@ -1025,15 +997,14 @@ class KeycapScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes side by side (or stacked) with a seam between them that
-/// moves: a hairline with a small cap on it to drag, or to step with the
-/// arrows once focused. Built on ui_core's `RawSplitView`.
+/// Two panes with a line between them that can be dragged to change their
+/// sizes. The arrow keys move it too.
 ///
 /// ```dart
 /// KeycapSplitView(first: notesList, second: editor, initialFraction: 0.36)
 /// ```
 class KeycapSplitView extends StatelessWidget {
-  /// A split view.
+  /// [first] and [second] side by side, or one above the other.
   const KeycapSplitView({
     super.key,
     required this.first,
@@ -1048,38 +1019,38 @@ class KeycapSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.splitViewStyle], per state: the
-  /// handle as a key's (fill its top, edge, side, shape), [RawStyle.foregroundColor]
-  /// the rule between the panes.
+  /// The style; it overrides [KeycapThemeData.splitViewStyle]. It is for the
+  /// handle, and `foregroundColor` is for the line.
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
-  /// The first pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The second.
+  /// The other pane.
   final Widget second;
 
-  /// Side by side (horizontal) or stacked.
+  /// Whether they are side by side ([Axis.horizontal]) or one above the other.
   final Axis axis;
 
-  /// The first pane's share; its own when null.
+  /// The share of the first pane, from 0 to 1; null keeps it inside.
   final double? fraction;
 
-  /// Its share to start.
+  /// The share of the space that the first pane has at first, from 0 to 1.
   final double initialFraction;
 
-  /// Called with the new share.
+  /// Called with the new share of the first pane while the line moves.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The smallest width of the first pane, or its smallest height.
   final double minFirst;
 
-  /// The second's.
+  /// The smallest width of the second pane, or its smallest height.
   final double minSecond;
 
-  /// The seam's name, for a screen reader.
+  /// The name of the line for a screen reader; null uses a text in the user's
+  /// language.
   final String? semanticLabel;
 
   @override
@@ -1148,9 +1119,8 @@ class KeycapSplitView extends StatelessWidget {
   }
 }
 
-/// Slides one at a time in a well, with keys to the slide before and after
-/// and dots for where it is. A swipe, the keys and a screen reader turn
-/// them. Built on ui_core's `RawCarousel`.
+/// Slides shown one at a time, with buttons for the previous and the next one
+/// and a dot for each. A swipe moves it too.
 ///
 /// ```dart
 /// KeycapCarousel(itemCount: 3, itemBuilder: (context, i) => KeycapMedia(image: tipImages[i], semanticLabel: tips[i]))
@@ -1169,10 +1139,11 @@ class KeycapCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.carouselStyle]: [RawStyle.backgroundColor] the
-  /// well's background, [RawStyle.sideColor] its border.
+  /// The style; it overrides [KeycapThemeData.carouselStyle]. It is for the
+  /// recessed area round the slides.
   ///
-  /// Doesn't use `foreground`, `overlay`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `textStyle`, `depth` and
+  /// `shadows`.
   final KeycapStyle? style;
 
   /// How many slides.
@@ -1181,19 +1152,14 @@ class KeycapCarousel extends StatelessWidget {
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The well's height.
+  /// The height.
   final double height;
 
-  /// Whether it wraps round.
+  /// Whether the first slide follows the last.
   final bool loop;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Moves the carousel from outside, as a [PageController] does with a
+  /// [PageView], and tells which slide is shown. You create it and dispose it.
   ///
   /// ```dart
   /// KeycapCarousel(
@@ -1204,7 +1170,7 @@ class KeycapCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called with each new slide.
+  /// Called with the index of the slide that comes into view.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
@@ -1349,16 +1315,14 @@ class _Grip extends StatelessWidget {
   }
 }
 
-/// Rows in a well that can be put in order: drag a row by its grip (or
-/// long-press it); while carried it lifts out as a panel of keycap
-/// plastic. A screen reader's actions and the keys move a row up or down
-/// one. Built on ui_core's `RawReorderableList`.
+/// A list whose rows can be moved, each with a handle. A long press on a row
+/// moves it too, and so do the arrow keys.
 ///
 /// ```dart
 /// KeycapReorderableList<String>(items: folders, title: (f) => f, onReorder: (from, to) => setState(() => move(from, to)))
 /// ```
 class KeycapReorderableList<T extends Object> extends StatelessWidget {
-  /// A reorderable list of [items].
+  /// A list of [items].
   const KeycapReorderableList({
     super.key,
     required this.items,
@@ -1369,28 +1333,27 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.reorderableListStyle]: [RawStyle.backgroundColor]
-  /// the well's background, [RawStyle.sideColor] the rules between rows,
-  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] a row's text.
+  /// The style; it overrides [KeycapThemeData.reorderableListStyle].
+  /// `sideColor` is for the lines between the rows, and `foregroundColor` and
+  /// `textStyle` for their text.
   ///
-  /// Doesn't use `overlay`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// The rows.
+  /// The rows, in order.
   final List<T> items;
 
-  /// A row's text: what a screen reader hears, and what the row shows
-  /// unless [itemBuilder] gives it a widget.
+  /// Returns the text of a row.
   final String Function(T item) title;
 
-  /// A row's text as a widget, in place of [title]'s and [subtitle]'s: set
-  /// in the row's text style.
+  /// Builds the content of a row in place of [title] and [subtitle]. A screen
+  /// reader still reads [title].
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// Text under a row's.
+  /// Returns a second text below the first one; null shows none.
   final String? Function(T item)? subtitle;
 
-  /// Called to move a row from one place to another.
+  /// Called with the old and the new index of a row that was moved.
   final void Function(int oldIndex, int newIndex) onReorder;
 
   @override
@@ -1474,16 +1437,14 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A row with actions under it, uncovered by a swipe: each action a slab
-/// of key plastic as tall as the row (the danger plastic for one that
-/// destroys), its text printed on it; a full swipe runs the first. Built
-/// on ui_core's `RawSwipeActions`.
+/// A row that shows actions when it is swiped. A swipe all the way runs the
+/// first action. A screen reader has the actions too.
 ///
 /// ```dart
 /// KeycapSwipeActions(endActions: [RawSwipeAction(label: 'Delete', isDestructiveAction: true, onPressed: delete)], child: row)
 /// ```
 class KeycapSwipeActions extends StatelessWidget {
-  /// [child] with actions under it.
+  /// [child] with [startActions] and [endActions] behind it.
   const KeycapSwipeActions({
     super.key,
     required this.child,
@@ -1492,22 +1453,18 @@ class KeycapSwipeActions extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the action keys, over
-  /// [KeycapThemeData.swipeActionsStyle], per state (a destructive action
-  /// is in error): [RawStyle.backgroundColor] the key's top, [RawStyle.foregroundColor] its
-  /// text, [RawStyle.textStyle] their style.
-  ///
-  /// Uses only `fill`, `foreground`, `side`, `shape`, `borderRadius`, `corners`
-  /// and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.swipeActionsStyle]. It is for the
+  /// actions. Uses only `backgroundColor`, `foregroundColor`, `side`, `shape`,
+  /// `borderRadius`, `corners` and `textStyle`.
   final KeycapStyle? style;
 
-  /// The row.
+  /// The row, such as a `KeycapListTile`.
   final Widget child;
 
-  /// The actions under its start edge.
+  /// The actions that a swipe towards the end shows.
   final List<RawSwipeAction> startActions;
 
-  /// The actions under its end edge.
+  /// The actions that a swipe towards the start shows.
   final List<RawSwipeAction> endActions;
 
   @override
@@ -1575,15 +1532,14 @@ class KeycapSwipeActions extends StatelessWidget {
   }
 }
 
-/// A list refreshed by a pull: a small key comes down with the pull, its
-/// arc filling, and turns while the refresh runs. Built on ui_core's
-/// `RawRefreshIndicator`.
+/// Refreshes a list when it is pulled down. A ring shows how far, and turns
+/// while [onRefresh] runs.
 ///
 /// ```dart
 /// KeycapRefresh(onRefresh: sync, child: ListView(children: rows))
 /// ```
 class KeycapRefresh extends StatelessWidget {
-  /// [child], a scroll view, refreshed by [onRefresh].
+  /// [child], refreshed by [onRefresh].
   const KeycapRefresh({
     super.key,
     required this.onRefresh,
@@ -1591,17 +1547,16 @@ class KeycapRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.refreshStyle]: the key it turns on,
-  /// as a key's (fill its top, edge, side, shape); [RawStyle.foregroundColor]
-  /// the spinner's arc.
+  /// The style; it overrides [KeycapThemeData.refreshStyle]. It is for the
+  /// small surface behind the ring, and `foregroundColor` is for the ring.
   ///
   /// Doesn't use `padding` and `textStyle`.
   final KeycapStyle? style;
 
-  /// Refreshes; the key turns until it completes.
+  /// Refreshes the content; the ring turns until the Future completes.
   final Future<void> Function() onRefresh;
 
-  /// The scroll view.
+  /// The scrolling widget.
   final Widget child;
 
   @override
@@ -1646,10 +1601,8 @@ class KeycapRefresh extends StatelessWidget {
   }
 }
 
-/// Nested rows in a well that open and close (folders in folders): a
-/// chevron turning beside each row with rows under it, a pressed row's
-/// background darkening, the chosen row on a plate of modifier plastic. The
-/// arrows move, open and close. Built on ui_core's `RawTree`.
+/// A tree: rows that open to show the rows inside them. The arrow keys move
+/// through it and open and close the rows, and Enter calls [onActivate].
 ///
 /// ```dart
 /// KeycapTree<String>(controller: tree, labelOf: (folder) => folder, onActivate: open)
@@ -1667,31 +1620,30 @@ class KeycapTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows and which are open and chosen.
+  /// The rows, and which are open and selected.
   final RawTreeController<T> controller;
 
-  /// A row's text.
+  /// Returns the text of a row.
   final String Function(T node) labelOf;
 
-  /// Opens a row.
+  /// Called with a row on Enter, or when a row with nothing inside is pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A row's glyph.
+  /// The icon of a row.
   final Widget Function(T node, bool expanded)? iconOf;
 
-  /// A row's text as a widget, in place of [labelOf]'s (which a screen
-  /// reader and the type-ahead still read), set in the row's text style.
+  /// Builds the content of a row in place of the text from [labelOf]. A screen
+  /// reader still reads that text.
   final Widget Function(BuildContext context, T node)? itemBuilder;
 
-  /// Overrides, over [KeycapThemeData.treeStyle]: [RawStyle.backgroundColor] the
-  /// well's background; per row state (a chosen row is selected)
-  /// [RawStyle.foregroundColor] the text colour and [RawStyle.textStyle] their
-  /// style.
+  /// The style; it overrides [KeycapThemeData.treeStyle]. `backgroundColor` is
+  /// for the recessed area round the rows, and `foregroundColor` and
+  /// `textStyle` for their text.
   ///
-  /// Doesn't use `overlay` and `shadows`. Also uses `iconSize`.
+  /// Doesn't use `overlayColor` and `shadows`. Also uses `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -1811,22 +1763,22 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Where an entry of a [KeycapTimeline] stands.
+/// The state of a [KeycapTimelineEntry].
 enum KeycapTimelineState {
-  /// It happened.
+  /// Done.
   done,
 
-  /// It is under way.
+  /// Happening now.
   current,
 
-  /// It is to come.
+  /// Still to come.
   upcoming,
 }
 
 /// One entry of a [KeycapTimeline].
 @immutable
 class KeycapTimelineEntry {
-  /// An entry titled [title].
+  /// An entry with [title].
   const KeycapTimelineEntry({
     required this.title,
     this.detail,
@@ -1839,45 +1791,43 @@ class KeycapTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// More about it.
+  /// A second text below the title.
   final Widget? detail;
 
-  /// When.
+  /// The time, as text.
   final Widget? time;
 
-  /// What a screen reader hears of it before its state: its [Text]s' text
-  /// when null.
+  /// The name for a screen reader, which reads the [state] after it; null reads
+  /// the texts.
   final String? semanticLabel;
 
-  /// Where it stands.
+  /// Whether it is done, current or still to come.
   final KeycapTimelineState state;
 
-  /// A small mark on the rail in the tab's place, 20 across at the reader's normal text size: a `KeycapWorkMark`. Its
-  /// words say how far it is then, in place of [state]'s; [state] still colours the rail.
+  /// A small widget in place of the dot, such as a `KeycapWorkMark`, 20 wide at
+  /// the normal text size. A screen reader then reads the name of that widget
+  /// and not the [state].
   final Widget? mark;
 }
 
-/// What happened, in order (a note's history, a sync's steps): each entry
-/// a small mark on a slot cut down the start edge, done marks a tab of
-/// accent plastic, the current one ringed in the accent, the slot lit as
-/// far as it has gone. Each entry is one node to a screen reader.
+/// Events in order along a line, each with a dot, which is filled if it has
+/// happened.
 ///
 /// ```dart
 /// KeycapTimeline(entries: const [KeycapTimelineEntry(title: Text('Created'), time: Text('9:02')), KeycapTimelineEntry(title: Text('Synced'), state: KeycapTimelineState.current)])
 /// ```
 class KeycapTimeline extends StatelessWidget {
-  /// A timeline of [entries].
+  /// A timeline with [entries].
   const KeycapTimeline({super.key, required this.entries, this.style});
 
-  /// Overrides, over [KeycapThemeData.timelineStyle]: [RawStyle.backgroundColor] a
-  /// done entry's tab and the lane as far as the work has gone,
-  /// [RawStyle.sideColor] the current entry's ring, [RawStyle.textStyle] the
-  /// entries' titles.
+  /// The style; it overrides [KeycapThemeData.timelineStyle]. `backgroundColor`
+  /// is for what is done, `sideColor` for the ring of the current entry, and
+  /// `textStyle` for the titles.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// The entries, first to last.
+  /// The entries, in order.
   final List<KeycapTimelineEntry> entries;
 
   static const double _rail = 28;
@@ -2088,10 +2038,8 @@ Widget _titleWithTime(Widget title, Widget? time) => time == null
         drop: KeycapSpacing.hairline,
       );
 
-/// A timeline entry's [title] with its [time] at the end of its line, the two on
-/// one baseline, while the title keeps room there for its longest word; when
-/// it doesn't, the time on a line of its own under the title, at its start, so
-/// a long time (a date in words, at twice the text) never runs past the entry.
+/// A title with its time at the end of its line, or below it where there is no
+/// space.
 class _TitleTime extends MultiChildRenderObjectWidget {
   _TitleTime({
     required Widget title,
@@ -2100,10 +2048,10 @@ class _TitleTime extends MultiChildRenderObjectWidget {
     required this.drop,
   }) : super(children: [title, time]);
 
-  /// The room between the two beside each other.
+  /// The space between them side by side.
   final double gap;
 
-  /// The room between the two, one under the other.
+  /// The space between them one above the other.
   final double drop;
 
   @override

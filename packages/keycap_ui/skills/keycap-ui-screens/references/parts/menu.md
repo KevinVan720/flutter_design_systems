@@ -17,7 +17,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required List<RawMenuEntry> entries`: The rows. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws the key that opens it.
 - `String? semanticLabel`: The menu's name, for a screen reader.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opens it: with its start, its middle or its end.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Whether it is in line with the start, the middle or the end of the button.
 
 Used with it: [`KeycapButton`](button.md).
 

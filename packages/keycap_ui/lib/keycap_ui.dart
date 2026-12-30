@@ -1,4 +1,4 @@
-/// Keycap: an app's controls as keycaps on a mechanical keyboard.
+/// Keycap, a design system with buttons like the keys of a mechanical keyboard.
 library;
 
 export 'package:flutter/services.dart'

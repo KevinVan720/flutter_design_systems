@@ -19,14 +19,14 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last.
 - `String? labelText`: The label above the well.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: What the well says before a day is chosen; null says "Choose a day" in English and ui_core's `datePickerHelpText` in another language.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? hintText`: Shown while no day is chosen; null uses a text in the user's language.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
-- `bool Function(DateTime)? selectable`: Which days can be chosen; every day when null.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `bool Function(DateTime)? selectable`: Whether a day can be chosen; null allows all.
 - `DateTime? currentDate`: Today; the clock's when null.
 
 ## Set a due date

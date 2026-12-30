@@ -1,14 +1,13 @@
-/// Words that break only between words.
+/// Text whose words stay whole.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], one text, laid out as given while its longest word fits the width;
-/// where that word is wider (large text on a small button) the whole text is set
-/// smaller, just enough for it, before the word breaks in two.
+/// Makes the text in [child] smaller when its longest word is wider than the space, such as large text on a small
+/// button.
 class KeycapWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps the words of [child] whole.
+  /// [child] with whole words.
   const KeycapWholeWords({super.key, required Widget super.child});
 
   @override

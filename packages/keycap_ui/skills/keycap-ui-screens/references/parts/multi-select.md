@@ -17,22 +17,22 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: The choices made.
 - `required ValueChanged<List<T>> onChanged`: Called with the choices after a change.
 - `List<T> options = const []`: What can be chosen.
-- `RawOptionSearch<T>? search`: Looks the text up instead of filtering `options`.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs.
-- `T? Function(String)? onCreate`: Makes a choice of text that match no option; null: options only.
-- `String Function(T)? displayStringForOption`: An option's text; `toString` otherwise.
+- `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
+- `T? Function(String)? onCreate`: Makes a new value from the text; null allows only `options`.
+- `String Function(T)? displayStringForOption`: Returns the text of an option; null uses its `toString`.
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
-- `String? deleteLabel`: A remove key's name for a screen reader; Keycap's "Delete" when null.
-- `int? maxTags`: The most choices.
-- `bool enabled = true`: Whether it takes choices.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `String? deleteLabel`: The name of the button that removes a value, for a screen reader; null uses a text in the user's language.
+- `int? maxTags`: How many values it can hold; null sets no limit.
+- `bool enabled = true`: Whether it can be used.
 
 ## Tag a draft
 

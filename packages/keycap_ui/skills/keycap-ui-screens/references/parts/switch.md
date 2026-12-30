@@ -16,7 +16,7 @@ A switch turns one setting on or off, at once.
 - `required bool value`: On or off.
 - `required ValueChanged<bool>? onChanged`: Called with the new value; null turns the switch off.
 - `String? semanticLabel`: What it switches, for a screen reader.
-- `FocusNode? focusNode`: The switch's focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders

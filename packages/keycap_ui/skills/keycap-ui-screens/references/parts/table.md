@@ -21,8 +21,8 @@ A table sets the same facts of several items side by side.
 
 `KeycapTableColumn(label, …)`
 
-- `Widget label`: Its heading: a `Text` is printed in capitals; any other widget is laid out as given.
-- `bool numeric = false`: Whether it holds figures.
+- `Widget label`: The label above the column.
+- `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.
 - `int flex = 1`: Its share of the width.
 
 Used with it: [`KeycapButton`](button.md).

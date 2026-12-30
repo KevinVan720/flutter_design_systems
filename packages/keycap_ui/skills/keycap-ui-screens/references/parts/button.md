@@ -21,13 +21,13 @@ A button runs an action on the current screen.
 - `bool isDestructiveAction = false`: Whether the action destroys something.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader says, when the legend is not enough.
+- `String? semanticLabel`: The name for a screen reader, if the label isn't enough.
 
-`KeycapButton.modifier(…)`: A darker modifier key: a secondary action beside the main one.
+`KeycapButton.modifier(…)`: A darker button, for a less important action beside the main one.
 
-`KeycapButton.accent(…)`: The one coloured key: the screen's main action.
+`KeycapButton.accent(…)`: A button in the accent colour, for the main action of a screen.
 
-`KeycapButton.text(…)`: A legend printed on the case, with no cap: the least of a screen's actions.
+`KeycapButton.text(…)`: A button without a surface, for the least important actions.
 
 ## Save a draft
 

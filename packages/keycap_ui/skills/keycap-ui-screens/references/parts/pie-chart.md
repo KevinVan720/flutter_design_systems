@@ -16,12 +16,12 @@ A pie or donut chart shows how a whole is divided.
 - `required List<(String, double)> slices`: The shares: a label and a value each.
 - `required String semanticLabel`: What it shows, for a screen reader.
 - `double size = 200`: The chart's size.
-- `String? centerLabel`: The text under the total in its middle ("Notes", "Total").
-- `String Function(double)? valueText`: How a value reads, with its unit ("4 h", "€12"); plain figures in the reader's digits when null.
-- `bool loading = false`: Whether its values are on their way.
-- `Widget? empty`: What the well says with nothing to show.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String? centerLabel`: A text below the number in the middle, such as "Total".
+- `String Function(double)? valueText`: Writes a value with its unit; null writes the number in the user's language.
+- `bool loading = false`: Whether the values are still loading.
+- `Widget? empty`: Shown if there are no values; null says "No results" in the user's language.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
 Used with it: [`KeycapButton`](button.md).
 

@@ -17,9 +17,9 @@ A status view says what happened to a part of the page and what people can do ab
 - `required KeycapStatus status`: What it shows.
 - `required Widget title`: Its headline.
 - `Widget? message`: More text.
-- `Widget? icon`: The glyph; the status's own when null.
+- `Widget? icon`: The icon; null uses the one of `status`.
 - `Widget? action`: The one thing to do about it: a key.
-- `Widget? secondaryAction`: A lesser thing to do: a printed key (`KeycapButton.text`).
+- `Widget? secondaryAction`: A second button, for something less important.
 
 ## Its pieces
 

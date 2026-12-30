@@ -14,11 +14,11 @@ A command palette finds a command by its name and runs it.
 `KeycapCommandPalette(…)`
 
 - `required List<RawCommand> commands`: What can be run.
-- `ValueChanged<RawCommand>? onSelected`: Called with the command run.
+- `ValueChanged<RawCommand>? onSelected`: Called with the command that the user chose.
 - `String? hintText`: What the empty field says; "Search" when null.
-- `Widget? empty`: What the list says when nothing fits; Keycap's "No results" when null.
+- `Widget? empty`: Shown if nothing matches; null says "No results" in the user's language.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `double maxHeight = 320`: The tallest the list stands.
+- `double maxHeight = 320`: The largest height of the list, from which on it scrolls.
 
 Used with it: [`KeycapButton`](button.md).
 
