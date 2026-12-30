@@ -359,7 +359,7 @@ class _TwoWayPainter extends CustomPainter {
         if (lit) {
           _raisePicked(
             canvas,
-            Path()..addRRect(shape),
+            neumorphicRound(shape),
             ink,
             c,
             focused: focused,
@@ -411,7 +411,7 @@ class _TwoWayPainter extends CustomPainter {
         // Nothing to raise (a slot still to come, or none either way): a knob on the axis where the keys are.
         _raisePicked(
           canvas,
-          Path()..addOval(
+          neumorphicOval(
             Rect.fromCircle(
               center: Offset(x + barW / 2, _axis - 4),
               radius: 3.5,
@@ -890,10 +890,9 @@ class _ColumnPainter extends CustomPainter {
         if (h > 0) {
           // In the bars' one flat ink, never a lit, shaded tube: only its edges catch the light and cast a shadow.
           final r = Rect.fromLTWH(x, base - h, w, h);
-          final shape = Path()
-            ..addRRect(
-              RRect.fromRectAndRadius(r, Radius.circular(round ? w / 2 : 0)),
-            );
+          final shape = neumorphicRound(
+            RRect.fromRectAndRadius(r, Radius.circular(round ? w / 2 : 0)),
+          );
           if (i == picked) {
             _raisePicked(
               canvas,
@@ -919,7 +918,7 @@ class _ColumnPainter extends CustomPainter {
           // A zero has nothing to raise: a knob at the foot of its groove where the keys are.
           _raisePicked(
             canvas,
-            Path()..addOval(
+            neumorphicOval(
               Rect.fromCircle(
                 center: Offset(x + w / 2, base - w / 2),
                 radius: w / 2,
@@ -1419,7 +1418,7 @@ class _StepPainter extends CustomPainter {
       // The point picked raised out of the wall as a knob on the curve; now's own in the pigment.
       _raisePicked(
         canvas,
-        Path()..addOval(
+        neumorphicOval(
           Rect.fromCircle(center: Offset(_x(mark.$1), _y(mark.$2)), radius: 6),
         ),
         mark == nowAt ? c.mark : c.text,

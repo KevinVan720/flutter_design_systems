@@ -4,12 +4,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawLinearGradient;
+import 'package:ui_core/ui_core.dart' show RawLinearGradient, paintSoftShadow;
 
 import 'controls.dart';
 import 'frames.dart';
 import 'component_themes.dart';
 import 'shapes.dart';
+import 'helpers/geometry.dart' show neumorphicStrokePaint;
 import 'helpers/part_layout.dart';
 import 'localizations.dart';
 import 'theme.dart';
@@ -540,30 +541,41 @@ class _Creases extends CustomPainter {
     final y = size.height / 2;
     // The neck's half height: from the axis to where the fillet comes closest.
     final reach = math.max(0.0, cluster.neck);
-    final line = Paint()..style = PaintingStyle.stroke;
-    if (edge) {
-      line
-        ..strokeWidth = neumorphicEdgeWidth
-        ..color = c.edge;
-    } else {
-      line
-        ..strokeWidth = 1.5
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1)
-        ..shader = RawLinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            c.shadowInset.withValues(alpha: 0),
-            c.shadowInset.withValues(alpha: c.shadowInset.a * .45),
-            c.shadowInset.withValues(alpha: c.shadowInset.a * .45),
-            c.shadowInset.withValues(alpha: 0),
-          ],
-          stops: const [0, .3, .7, 1],
-        ).createShader(Rect.fromLTRB(0, y - reach, size.width, y + reach));
-    }
+    final crease = Rect.fromLTWH(0, 0, 1.5, 2 * reach);
+    final shade = edge
+        ? null
+        : RawLinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              c.shadowInset.withValues(alpha: 0),
+              c.shadowInset.withValues(alpha: c.shadowInset.a * .45),
+              c.shadowInset.withValues(alpha: c.shadowInset.a * .45),
+              c.shadowInset.withValues(alpha: 0),
+            ],
+            stops: const [0, .3, .7, 1],
+          ).createShader(crease);
     for (var i = 0; i < cluster.count - 1; i++) {
       final x = (cluster.centre(i, rtl) + cluster.centre(i + 1, rtl)) / 2;
-      canvas.drawLine(Offset(x, y - reach), Offset(x, y + reach), line);
+      if (shade == null) {
+        canvas.drawLine(
+          Offset(x, y - reach),
+          Offset(x, y + reach),
+          neumorphicStrokePaint(c.edge, neumorphicEdgeWidth, round: false),
+        );
+        continue;
+      }
+      canvas
+        ..save()
+        ..translate(x - crease.width / 2, y - reach);
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectAndRadius(crease, Radius.zero),
+        color: const Color(0xFF000000),
+        sigma: 1,
+        shader: shade,
+      );
+      canvas.restore();
     }
   }
 
