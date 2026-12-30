@@ -46,6 +46,8 @@ final Map<String, FieldOfWords> _messageFields = {
     maxLines: 4,
     trailing: _button(mark),
   ),
+  'message field with an icon at its end': (words, mark) =>
+      OneTextField(controller: words, minLines: 1, maxLines: 6, trailing: mark),
 };
 
 final Map<String, Widget Function()> _oneLine = {

@@ -10,7 +10,7 @@
 - A field's name is blue only while you write in the field, not when a list opens from it or a button in it has the
   focus.
 - One line of words stands in the middle of a field for several, with the button beside it, and a button keeps to the
-  last of more lines. The words stood up to 9 too low.
+  last of more lines, as does anything else at the end. The words stood up to 9 too low.
 - The words in a floating field are regular, as in any other field. They were semibold.
 - The time under a message is grey. It was as dark as the message.
 - Every field of one line is one height. With a finger one with a button at its end was higher.
