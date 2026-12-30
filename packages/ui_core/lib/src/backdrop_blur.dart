@@ -11,8 +11,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'clip_rrect.dart';
 import 'internal/drawn_ahead.dart';
 import 'internal/flutter_portal.dart';
+import 'internal/steady_round.dart';
+import 'shapes.dart' show RawCornerBorder;
 
 /// Round a whole app whose parts blur what lies behind them
 /// ([RawBackdropBlur]): on the web they cost far less under it.
@@ -69,6 +72,12 @@ class RawBackdropScope extends StatelessWidget {
     kept: _ScopeLayer._drawn,
     made: _ScopeLayer._made,
   );
+
+  /// How large, in pixels, the blur of a pane of [sigma] is drawn where a point has
+  /// [fine] pixels, for tests: the web engine has a program for each range of them.
+  @visibleForTesting
+  static double debugBlurDrawn(double sigma, double fine) =>
+      sigma * fine * _ScopeLayer._small(sigma, fine);
 
   @override
   Widget build(BuildContext context) => shares
@@ -262,7 +271,7 @@ class RawBackdropBlur extends StatelessWidget {
       RoundedRectangleBorder(borderRadius: BorderRadius.zero) => ClipRect(
         child: blurred,
       ),
-      RoundedRectangleBorder(:final borderRadius) => ClipRRect(
+      RoundedRectangleBorder(:final borderRadius) => RawClipRRect(
         borderRadius: borderRadius,
         child: blurred,
       ),
@@ -598,9 +607,18 @@ class _RenderBlur extends RenderProxyBox {
     layer
       ..outline = switch (shape) {
         RoundedRectangleBorder(borderRadius: BorderRadius.zero) => box,
-        RoundedRectangleBorder(:final borderRadius) =>
+        RoundedRectangleBorder(:final borderRadius) => steadyRound(
           borderRadius.resolve(_of.direction).toRRect(box),
-        _ => shape.getOuterPath(box, textDirection: _of.direction),
+        ),
+        // Out of a path the engine reads a round box back a millionth from round.
+        _ => switch (RawCornerBorder.maybeRRect(
+          shape,
+          box,
+          textDirection: _of.direction,
+        )) {
+          final round? => steadyRound(round),
+          null => shape.getOuterPath(box, textDirection: _of.direction),
+        },
       }
       ..sigma = _of.sigma
       ..colors = _of.colors
@@ -1611,13 +1629,19 @@ class _ScopeLayer extends ContainerLayer {
 
   // How small something is drawn to be blurred. The engine halves a picture before
   // it blurs it by more than four pixels, a pass each time; drawn this small from
-  // the start it needs none. In whole 64ths, which leave the ends of a pill round:
-  // the engine draws an oval, even one by a hair, with programs of its own.
-  // [fine] is how many pixels a point has where it is drawn.
+  // the start it needs none. It has one program for a blur of 2.4 to 3.6 pixels and
+  // others for a smaller and a larger one, so all come to lie in there. In whole
+  // 64ths or finer halves of them, which leave the ends of a pill round. Glass under
+  // other glass is blurred in a drawing that is small already, and may have to be
+  // drawn larger for it. [fine] is how many pixels a point has where it is drawn.
   static double _small(double sigma, double fine) {
-    final most = 4 / (sigma * fine);
-    if (sigma <= 0 || most >= 1) return 1;
-    return math.max(1, (most * 64).ceil() - 1) / 64;
+    final most = 3.6 / (sigma * fine);
+    if (sigma <= 0 || most >= 1 && fine >= 1) return 1;
+    var parts = 64.0;
+    while (most * parts < 4 && parts < 65536) {
+      parts *= 2;
+    }
+    return (most * parts).floor() / parts;
   }
 
   // [size] to its last whole pixel, [fine] to a point. One that the window covers

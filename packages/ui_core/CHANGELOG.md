@@ -28,7 +28,11 @@
   cut ones, an app's own. In a browser each is worked out once for its size and then drawn like a box, where the engine
   goes along the outline in script in every frame that scrolls it. Elsewhere it is `Canvas.drawPath`.
 - `paintInnerShadow` takes `clip`, and keeps the shade within the box or the shape by itself. A hard shade (`sigma` 0)
-  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame.
+  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame,
+  and compiles a program for what is drawn in it.
+- `RawClipRRect`: a `ClipRRect` for what a page scrolls or moves. A browser cuts by a circle at some places of a page and
+  by an oval at most others, and compiles each kind of drawing in the clip once for the one and once for the other, while
+  the page stands still. This one it always cuts the same way.
 - `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so, and
   `paintBoxShadow`, which draws one `BoxShadow` so, for a painter of your own.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.

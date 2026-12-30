@@ -467,6 +467,18 @@ RRect _still(RRect box, [Offset? corner]) {
   );
 }
 
+ShapeBorder _bordered(RRect box) {
+  final fits = box.scaleRadii();
+  return RoundedRectangleBorder(
+    borderRadius: BorderRadius.only(
+      topLeft: fits.tlRadius,
+      topRight: fits.trRadius,
+      bottomLeft: fits.blRadius,
+      bottomRight: fits.brRadius,
+    ),
+  );
+}
+
 Size _size(Rect rect) => Size(_whole(rect.width), _whole(rect.height));
 
 double _whole(double value) => (value * 1024).round() / 1024;
@@ -531,14 +543,14 @@ void paintInnerShadow(
     final round = shape == null
         ? box
         : RawCornerBorder.maybeRRect(shape, area, textDirection: textDirection);
-    if (round == null &&
-        sigma <= 0 &&
-        spread == 0 &&
-        _asNet(canvas, area, shape!, textDirection, (
-          band: offset,
-          line: null,
-        ), _fill(color, shader))) {
-      return;
+    if (sigma <= 0 && spread == 0) {
+      final outline = shape ?? _bordered(box);
+      if (_asNet(canvas, area, outline, textDirection, (
+        band: offset,
+        line: null,
+      ), _fill(color, shader))) {
+        return;
+      }
     }
     canvas.save();
     if (round != null) {

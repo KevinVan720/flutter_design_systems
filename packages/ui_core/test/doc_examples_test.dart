@@ -54,6 +54,13 @@ final Map<String, DocExample> _examples = {
     );
     return SizedBox(width: step + size, height: size);
   },
+  'RawClipRRect': (context) {
+    const photo = SizedBox(width: 44, height: 44);
+    return const RawClipRRect(
+      borderRadius: BorderRadius.all(Radius.circular(22)),
+      child: photo,
+    );
+  },
   'RawArrivingText': (context) {
     final fadeIn = _FadeIn();
     return RawArrivingText(

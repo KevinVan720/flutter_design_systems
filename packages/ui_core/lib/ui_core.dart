@@ -31,6 +31,7 @@ export 'src/chat.dart';
 export 'src/chart_scale.dart';
 export 'src/checkbox_group.dart';
 export 'src/chip_group.dart';
+export 'src/clip_rrect.dart';
 export 'src/code_block.dart';
 export 'src/color_picker.dart';
 export 'src/combobox.dart';
