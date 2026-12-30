@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'ahead_none.dart' if (dart.library.js_interop) 'ahead_web.dart' as layer;
 import 'around_none.dart' if (dart.library.js_interop) 'around_web.dart';
+import 'lull.dart';
 import 'programs.dart';
 import 'warm_up.dart';
 
@@ -84,29 +83,12 @@ abstract final class Ahead {
       _drawing((c) => c.drawImage(image, ui.Offset.zero, ui.Paint())),
     );
 
-    final still = Stopwatch()..start();
-    var idle = 1000;
-    void stirred() {
-      still.reset();
-      idle = 0;
-    }
+    // A finger, a key or words that arrive stop it until there has been none for a second. What never rests, such as a caret or a spinner, puts it off
+    // for three seconds at most.
+    final lull = Lull(null, const Duration(seconds: 3), true);
+    Future<void> quiet() =>
+        lull.next(soon: true, waits: () => trial.value = null);
 
-    void touched(PointerEvent event) {
-      if (event is PointerDownEvent ||
-          event is PointerMoveEvent ||
-          event is PointerUpEvent ||
-          event is PointerSignalEvent) {
-        stirred();
-      }
-    }
-
-    bool typed(KeyEvent _) {
-      stirred();
-      return false;
-    }
-
-    GestureBinding.instance.pointerRouter.addGlobalRoute(touched);
-    HardwareKeyboard.instance.addHandler(typed);
     // All of them at once: they are made beside the page, where nobody waits for them.
     clock.reset();
     await _read(_asOne(_drawing(_eye)), dry: true);
@@ -126,35 +108,24 @@ abstract final class Ahead {
       await _pause(50);
     }
 
-    // A finger or a key stops it until nobody has done anything for a second. What never rests, such as a caret or a spinner, puts it off for three
-    // seconds at most.
-    Future<void> lull() async {
-      while (idle + still.elapsedMilliseconds < 1000 ||
-          binding.hasScheduledFrame && still.elapsedMilliseconds < 3000) {
-        if (trial.value != null) trial.value = null;
-        await _pause(20);
-      }
-    }
-
     for (final (:program, :draw, :onPage) in all) {
       // The glass has more time to itself: it is the longest.
       final glass = program != null;
       if (!onPage) {
-        await lull();
+        await quiet();
         trial.value = null;
         await _read(_asOne(_drawing(draw)));
-        await _pause(glass ? 100 : 12);
+        await _pause(glass ? 100 : 17);
       }
       for (final inLayer in [false, if (onPage) true]) {
-        await lull();
+        await quiet();
         trial.value = (c) => _underThePage(c, draw, inLayer: inLayer);
         await binding.endOfFrame;
         await _pause(glass ? 150 : 4);
       }
     }
     trial.value = null;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(touched);
-    HardwareKeyboard.instance.removeHandler(typed);
+    lull.dispose();
     image.dispose();
     page.dispose();
     layer.through();

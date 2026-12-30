@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'lull.dart';
 import 'soft.dart';
 
 /// Text that is still being written: an answer that comes in pieces, live captions, a translation while someone speaks. New words clear out
@@ -86,6 +87,7 @@ class _Clearing extends RawArrivalPainter {
 
   @override
   void paintArrival(Canvas canvas, RawArrival arrival) {
+    Lull.read();
     final there = arrival.presence.clamp(0.0, 1.0),
         blur = Soft.points(arrival.box.height / 6 * (1 - there)),
         paint = Paint()..color = Color.fromRGBO(0, 0, 0, there);

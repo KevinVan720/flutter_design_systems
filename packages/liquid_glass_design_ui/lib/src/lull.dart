@@ -13,11 +13,26 @@ import 'around.dart';
 class Lull {
   /// Starts to listen, also to the page [around] the app, whose lulls are longer unless the app is the main thing there. [dispose] ends it.
   /// What moves without an end, such as a spinner, holds a lull off for good, or for [_most] after the last touch where it is asked for soon.
-  Lull([this._around, this._most]) {
+  ///
+  /// [_briefly] is for much work of a moment each, whose programs are there already: one such follows another at once, also while something
+  /// moves, and waits for no news of the frames.
+  Lull([this._around, this._most, this._briefly = false]) {
     GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
     HardwareKeyboard.instance.addHandler(_key);
-    if (frames) SchedulerBinding.instance.addTimingsCallback(_tell);
+    if (frames && !_briefly) {
+      SchedulerBinding.instance.addTimingsCallback(_tell);
+    }
     _around?.listen(() => _quiet = _main ? 0 : _still - _reading);
+    _all.add(this);
+  }
+
+  static final _all = <Lull>{};
+
+  /// Tells that something comes in that is read as it does, such as the words of an answer. A stop would be seen there, so it counts as a touch.
+  static void read() {
+    for (final lull in _all) {
+      lull._quiet = 0;
+    }
   }
 
   // Ours, in ms. A lull is a second with nobody doing anything: who taps or scrolls does so again before long. Who reads a page with examples
@@ -34,6 +49,7 @@ class Lull {
 
   final Around? _around;
   final Duration? _most;
+  final bool _briefly;
 
   final _held = <int>{};
 
@@ -96,6 +112,7 @@ class Lull {
   /// Whether the last frame has been drawn.
   bool get drawn =>
       !frames ||
+      _briefly ||
       !RendererBinding.instance.sendFramesToEngine ||
       _told == PlatformDispatcher.instance.frameData.frameNumber;
 
@@ -143,7 +160,7 @@ class Lull {
         SchedulerBinding.instance.scheduleFrame();
       }
     }
-    if (_most case final most? when _moves) {
+    if (_most case final most? when _moves && !_briefly) {
       _quiet = math.min(_quiet, most.inMilliseconds - _still);
     }
     return waited;
@@ -153,7 +170,10 @@ class Lull {
   void dispose() {
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_pointer);
     HardwareKeyboard.instance.removeHandler(_key);
-    if (frames) SchedulerBinding.instance.removeTimingsCallback(_tell);
+    if (frames && !_briefly) {
+      SchedulerBinding.instance.removeTimingsCallback(_tell);
+    }
     _around?.leave();
+    _all.remove(this);
   }
 }

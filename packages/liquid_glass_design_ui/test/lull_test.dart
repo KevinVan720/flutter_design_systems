@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/around.dart';
 import 'package:liquid_glass_design_ui/src/lull.dart';
 
@@ -29,11 +30,12 @@ void main() {
     Widget child = const SizedBox.expand(),
     Around? around,
     Duration? most,
+    bool briefly = false,
   ]) async {
     await tester.pumpWidget(
       Directionality(textDirection: TextDirection.ltr, child: child),
     );
-    final lull = Lull(around, most);
+    final lull = Lull(around, most, briefly);
     addTearDown(lull.dispose);
     return lull;
   }
@@ -346,6 +348,60 @@ void main() {
     expect(await other(10000), false);
     await tester.pumpWidget(const SizedBox.expand());
     expect(await other(100), true);
+  });
+
+  testWidgets('of what is brief one follows another beside a spinner too', (
+    tester,
+  ) async {
+    Lull.frames = true;
+    addTearDown(() => Lull.frames = false);
+    final lull = await start(
+          tester,
+          const _Spinner(),
+          null,
+          const Duration(seconds: 3),
+          true,
+        ),
+        after = watch(tester, lull, soon: true);
+    expect(await after(1500), false);
+    expect(await after(1000), true);
+    for (var i = 0; i < 5; i++) {
+      expect(await watch(tester, lull, soon: true)(20), true);
+    }
+    await tester.tapAt(const Offset(200, 200));
+    final next = watch(tester, lull, soon: true);
+    expect(await next(2500), false);
+    expect(await next(1000), true);
+  });
+
+  testWidgets('waits for the last of the words that arrive', (tester) async {
+    const words = 'A stop would be seen in words that are read as they come';
+    Widget answer(int count) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: GlassArrivingText(
+        words.split(' ').take(count).join(' '),
+        done: count == 12,
+        isNew: true,
+      ),
+    );
+    for (final briefly in [false, true]) {
+      final lull = await start(
+        tester,
+        answer(2),
+        null,
+        const Duration(seconds: 3),
+        briefly,
+      );
+      final after = watch(tester, lull, soon: true);
+      for (var i = 3; i <= 12; i++) {
+        expect(await after(500), false, reason: 'before word $i');
+        await tester.pumpWidget(answer(i));
+      }
+      // The last one takes a third of a second.
+      expect(await after(1200), false);
+      expect(await after(300), true);
+      await tester.pumpWidget(const SizedBox.expand());
+    }
   });
 
   testWidgets('waits while a spinner turns, however long', (tester) async {
