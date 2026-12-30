@@ -14,8 +14,6 @@
 - The rows of a `RetroDesktopCombobox`'s list are a `RetroDesktopSelect`'s: as high, with their check at the same place.
   They were 2 px lower each.
 - A press on the arrows of a `RetroDesktopCombobox` opens its list. It did nothing.
-
-## 5.10.0
 - A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height. Under a pointer it made
   the field 4 px higher. A `RetroDesktopDateTimePicker` is as high as the other fields, and so is a `RetroDesktopSelect`
   under a finger.
