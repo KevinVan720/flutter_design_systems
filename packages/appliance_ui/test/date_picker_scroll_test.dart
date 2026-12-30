@@ -37,10 +37,10 @@ Future<void> _show(
 
 void main() {
   setUpAll(applianceLoadFonts);
-  // A sheet takes most of a phone's height: a short window makes it scroll.
+  // A sheet takes most of a phone's height, a plate the whole of a low window's: lower still, either scrolls.
   for (final (screen, holder) in [
     (const Size(390, 480), ApplianceSheet),
-    (const Size(640, 620), ApplianceMenuPlate),
+    (const Size(640, 380), ApplianceMenuPlate),
   ]) {
     for (final range in [false, true]) {
       testWidgets(
