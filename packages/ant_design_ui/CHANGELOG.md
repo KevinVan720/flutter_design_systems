@@ -21,6 +21,8 @@
   is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
 - In a browser the first scroll and the first change of page of a visit compile fewer programs: every rounded clip takes
   the same one now, wherever it lies (`RawClipRRect` of ui_core 3.22.0).
+- In a browser the gradients of a skeleton, a picker and a heatmap are compiled sooner (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 1.2.0
 

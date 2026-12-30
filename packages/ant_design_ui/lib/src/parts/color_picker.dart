@@ -530,13 +530,13 @@ class _Shades extends StatelessWidget {
       borderRadius: corners,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             colors: [_white, HSVColor.fromAHSV(1, hue, 1, 1).toColor()],
           ),
         ),
         child: const DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0x00000000), Color(0xFF000000)],
@@ -597,7 +597,7 @@ class _Strip extends CustomPainter {
     canvas.drawRRect(
       strip,
       Paint()
-        ..shader = LinearGradient(colors: along)
+        ..shader = RawLinearGradient(colors: along)
             .createShader(Offset.zero & size),
     );
   }

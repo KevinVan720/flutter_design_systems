@@ -370,7 +370,7 @@ class _Edges extends StatelessWidget {
         blendMode: BlendMode.dstIn,
         shaderCallback: (box) {
           final edge = math.min(30 / math.max(1, box.width), 0.5);
-          return LinearGradient(
+          return RawLinearGradient(
             colors: [left ? none : all, all, all, right ? none : all],
             stops: [0, edge, 1 - edge, 1],
           ).createShader(box);

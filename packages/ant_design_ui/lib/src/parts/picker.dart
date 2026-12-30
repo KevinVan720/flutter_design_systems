@@ -199,7 +199,7 @@ class _VeilPainter extends BoxPainter {
     void half(Rect part, Alignment from, Alignment to) => canvas.drawRect(
       part,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: from,
           end: to,
           colors: [
