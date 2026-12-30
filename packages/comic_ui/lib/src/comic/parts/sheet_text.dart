@@ -2,9 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text style a sheet gives what an app puts on it: Material's body text
-/// in Comic's text face and colour, as the transparent Material surface 4.x
-/// laid there gave it.
+/// The default text style in a sheet.
 TextStyle comicSheetTextStyle(ComicThemeData t) => TextStyle(
   inherit: false,
   fontFamily: t.typeface.text.fontFamily,

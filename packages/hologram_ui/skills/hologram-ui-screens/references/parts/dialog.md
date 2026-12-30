@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showHologramDialog<T>(…)` gives `Future<T?>`: Shows `builder`'s dialog over the page: the page dims under the room's dark, and the dialog builds up from its emitter line (a short crossfade under Reduce Motion).
+`showHologramDialog<T>(…)` gives `Future<T?>`: Shows the dialog of `builder` over the page, and completes with the value it is closed with.
 
 - `required BuildContext context`: Where it opens.
 - `required WidgetBuilder builder`: Builds the dialog: usually a `HologramDialog` with a title, content and actions, the main one last.

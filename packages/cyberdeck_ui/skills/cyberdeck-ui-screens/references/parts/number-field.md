@@ -21,9 +21,9 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: Step delta per button press or arrow key.
 - `int? fractionDigits`: Decimal digits to display.
 - `String? labelText`: Optional label above the stepper.
-- `Widget? label`: The label above the stepper, any widget, in place of `labelText`.
+- `Widget? label`: A widget above it, in place of `labelText`.
 - `String? semanticLabel`: Screen-reader label.
-- `String? errorText`: What is wrong, under the field; it draws the field in error and says it is invalid.
+- `String? errorText`: The error text under it.
 
 ## Choose a quantity
 

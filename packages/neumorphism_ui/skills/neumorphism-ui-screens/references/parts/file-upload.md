@@ -9,14 +9,14 @@ A file upload takes a file from someone’s device.
 `NeumorphicFileUpload(…)`
 
 - `Widget? title`: Identifies the attachment field.
-- `Widget? hint`: What the well takes: kinds and sizes.
-- `Widget? buttonLabel`: The chooser button's text; null says 'Choose files'.
+- `Widget? hint`: The text below the title, such as which files can be used.
+- `Widget? buttonLabel`: The label of the button; null says "Choose files" in the user's language.
 - `VoidCallback? onPressed`: Opens the browser’s file chooser.
-- `bool active = false`: Whether files are being held over the well.
-- `bool acceptsDrops = true`: Whether the app takes files dropped on the well.
+- `bool active = false`: Whether a file is held over it.
+- `bool acceptsDrops = true`: Whether the app accepts dropped files.
 - `List<String> files = const []`: Files already selected.
 - `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
-- `String? errorText`: What is wrong, said under the drop area as a field says it: the look's error mark leads the words, and a screen reader hears the drop area as invalid, the words as its hint.
+- `String? errorText`: The error text under it.
 
 ## Attach a file
 

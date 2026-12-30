@@ -1,8 +1,5 @@
-/// Cyberdeck: flat, boxy parts whose corners are cut at 45 degrees, three
-/// text colours with fixed jobs, and the keyboard's focus as corner pips.
-///
-/// The surfaces, painters and helpers the parts are drawn with, for a part of
-/// your own, are in `cyberdeck_parts.dart`.
+/// Cyberpunk: flat boxes with cut corners in bright colours on black. The
+/// building blocks for a component of your own are in `cyberdeck_parts.dart`.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `ComicTimelineEntry(title, …)`
 
 - `Widget title`: What happened.
-- `Widget? time`: When, in the caller's words.
+- `Widget? time`: The time or the date.
 - `Widget? body`: More about it.
-- `ComicTimelineStatus step = ComicTimelineStatus.done`: Done, now, or to come.
-- `Widget? mark`: A small mark on the rail in the dot's place, 20 across at the reader's normal text size: a `ComicWorkMark`.
+- `ComicTimelineStatus step = ComicTimelineStatus.done`: Whether it is done, current or still to come.
+- `Widget? mark`: A mark of your own in place of the dot, 20 px at normal text size, such as a `ComicWorkMark`.
 
 Used with it: [`ComicButton`](button.md).
 

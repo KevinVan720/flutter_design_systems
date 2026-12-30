@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showComicActionSheet<T>(context, …)` gives `Future<T?>`: Raises a `ComicActionSheet` and returns the chosen value, or null on cancel or dismissal.
+`showComicActionSheet<T>(context, …)` gives `Future<T?>`: Opens a `ComicActionSheet` and completes with the value of the chosen action, or with null.
 
 - `BuildContext context`
 - `required List<ComicSheetAction<T>> actions`: Lists the choices in reading order.
@@ -26,10 +26,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 `ComicSheetAction<T>(label, …)`
 
 - `String label`: Its text.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `required T value`: What `showComicActionSheet` returns for it.
-- `Widget? icon`: An optional glyph before the text.
-- `bool isDestructiveAction = false`: Destroys something: the danger tone.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `required T value`: What the sheet returns when it is pressed.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`ComicButton`](button.md).

@@ -9,12 +9,12 @@ import 'frames.dart';
 import 'helpers/inner_shade.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded. Each bar is a groove, and the accent fills them as far as they are
-/// heard. It plays and records nothing itself: give it the [levels] and where
-/// the player stands, and put the play button and the time beside it. A press,
-/// a drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// The sound of a voice message as bars, to play it and move through it, or one
+/// that is being recorded ([NeumorphicSoundBars.recording]).
+///
+/// It doesn't play or record: give it the [levels] and the [position], and put
+/// the play button and the time beside it. With [onSeek], a press, a drag and
+/// the arrow keys move through it.
 ///
 /// ```dart
 /// NeumorphicSoundBars(
@@ -24,7 +24,7 @@ import 'theme.dart';
 /// )
 /// ```
 class NeumorphicSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const NeumorphicSoundBars({
     super.key,
     required this.levels,
@@ -35,8 +35,8 @@ class NeumorphicSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is being recorded, at [level] now, from 0 to 1. Ten times a
+  /// second a new bar comes in at the end.
   const NeumorphicSoundBars.recording(
     double this.level, {
     super.key,
@@ -47,29 +47,28 @@ class NeumorphicSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is over its length, from 0 to 1, in as many steps as you have.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The current position.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null doesn't let the user move
+  /// through it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says "Voice message" or "Recording" in
+  /// the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [NeumorphicThemeData.soundBarsStyle]: `fill` the
-  /// bars that were heard, `edge` the others.
-  ///
-  /// Reads only `fill` and `edge`.
+  /// The style; it overrides [NeumorphicThemeData.soundBarsStyle]. Uses only
+  /// `backgroundColor`, for what was played, and `sideColor`, for the rest.
   final NeumorphicStyle? style;
 
   @override

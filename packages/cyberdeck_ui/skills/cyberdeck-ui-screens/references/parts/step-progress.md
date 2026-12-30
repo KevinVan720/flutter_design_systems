@@ -21,8 +21,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `CyberdeckStep(…)`
 
-- `required Widget label`: Step heading: a `Text` is set in condensed capitals; any other widget is laid out as given.
-- `Widget? subtitle`: Optional supporting detail.
+- `required Widget label`: The label.
+- `Widget? subtitle`: More text below the label.
 
 Used with it: [`CyberdeckButton`](button.md).
 

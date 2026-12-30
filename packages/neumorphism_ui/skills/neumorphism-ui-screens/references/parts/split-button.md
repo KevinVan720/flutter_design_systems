@@ -22,9 +22,9 @@ A split button joins an action with a menu of its variants.
 
 `NeumorphicSplitAction(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback? onPressed`: What it runs; null puts it out of use.
-- `Widget? icon`: A glyph before its text.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when it is picked, after the menu has closed; null disables it.
+- `Widget? icon`: An icon before the label.
 
 ## Choose how to save
 

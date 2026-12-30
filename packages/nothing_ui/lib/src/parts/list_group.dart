@@ -10,9 +10,9 @@ import 'ground.dart';
 import 'row_place.dart';
 import 'section_header.dart';
 
-/// Rows that belong together: each on a card of its own, a hair apart, the
-/// first and the last with the group's round corners. A name stands over them
-/// and a note under them.
+/// Rows that belong together, each on a card, with a title above and a note
+/// below. For a long list in a [CustomScrollView], use a
+/// [NothingSliverListGroup].
 ///
 /// ```dart
 /// NothingListGroup(
@@ -36,17 +36,17 @@ class NothingListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The rows.
   final List<Widget> children;
 
-  /// The group's name, over the rows.
+  /// The title above the rows.
   final Widget? header;
 
-  /// A note under the rows.
+  /// The note below the rows.
   final Widget? footer;
 
-  /// Its look over [NothingThemeData.listGroupStyle]: the cards, the group's
-  /// corners and the padding round the rows.
+  /// Its style, over [NothingThemeData.listGroupStyle]: the cards, the corners
+  /// and the space around the rows.
   final NothingStyle? style;
 
   @override
@@ -97,8 +97,8 @@ class NothingListGroup extends StatelessWidget {
   }
 }
 
-/// A [NothingListGroup] for a long list in a [CustomScrollView]: only the rows
-/// in view are built.
+/// A [NothingListGroup] for a long list in a [CustomScrollView]. It builds only
+/// the rows that can be seen.
 ///
 /// ```dart
 /// NothingSliverListGroup(
@@ -125,11 +125,11 @@ class NothingSliverListGroup extends StatelessWidget {
   /// Builds the row at an index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Where the row with a key stands now, so that a row keeps its state when
-  /// the list changes round it.
+  /// The index of the row with a key, so that a row keeps its state when the
+  /// list changes.
   final int? Function(Key key)? findChildIndexCallback;
 
-  /// Its look over [NothingThemeData.listGroupStyle].
+  /// Its style, over [NothingThemeData.listGroupStyle].
   final NothingStyle? style;
 
   @override
@@ -177,12 +177,12 @@ class NothingSliverListGroup extends StatelessWidget {
   }
 }
 
-/// The rows of a group, each on a card. Not exported.
+/// The cards below the rows of a group.
 class NothingPanel extends StatelessWidget {
-  /// [part]'s cards under [children].
+  /// The cards of [part] with [children].
   const NothingPanel({super.key, required this.part, required this.children});
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final NothingPart part;
 
   /// The rows.
@@ -210,9 +210,10 @@ class NothingPanel extends StatelessWidget {
   );
 }
 
-/// The card under one row of a group. Not exported.
+/// The card below one row of a group.
 class NothingRowPiece extends StatelessWidget {
-  /// A card with the group's corners where it is the [first] or the [last].
+  /// A card with [child], with rounder corners if it is the [first] or the
+  /// [last].
   const NothingRowPiece({
     super.key,
     required this.part,
@@ -221,13 +222,13 @@ class NothingRowPiece extends StatelessWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The group it belongs to.
   final NothingPart part;
 
-  /// Whether nothing stands over it.
+  /// Whether it is the first one.
   final bool first;
 
-  /// Whether nothing stands under it.
+  /// Whether it is the last one.
   final bool last;
 
   /// The row.

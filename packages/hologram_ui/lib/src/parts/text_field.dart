@@ -17,14 +17,15 @@ import 'common.dart'
         hologramGlyphSize;
 import 'editing.dart';
 
-/// A form field's frame: the label over the control, the help or the error
-/// under it, and a tap on the label focusing the control (ui_core's
-/// `RawInputDecorator`). [HologramTextField] and [HologramSelect] stand in
-/// one; any control of an app's own can.
+/// The label, the help text and the error text of a field, for a component of
+/// your own.
+///
+/// [HologramTextField] and [HologramSelect] have them already. A tap on the
+/// label focuses the field.
 ///
 /// {@category Parts}
 class HologramField extends StatelessWidget {
-  /// [child] framed.
+  /// A label and texts for [child].
   const HologramField({
     super.key,
     required this.child,
@@ -38,7 +39,7 @@ class HologramField extends StatelessWidget {
     this.counter,
   });
 
-  /// The control.
+  /// The field.
   final Widget child;
 
   /// The label above it.
@@ -47,25 +48,24 @@ class HologramField extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error under it, in place of the help; '' for an error with no
-  /// words.
+  /// The error text under it, shown instead of the help text; '' shows an error
+  /// without a text.
   final String? errorText;
 
-  /// Whether a value is required (a star after the label).
+  /// Whether it has to be filled in. There is a star after the label.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus node, for the label's tap.
+  /// The focus node of the field, which a tap on the label focuses.
   final FocusNode? focusNode;
 
-  /// Whether the label and [child] are one node to a screen reader: by
-  /// default when [child] is one control. A field of several controls
-  /// (a list of files, each with its key) passes false.
+  /// Whether a screen reader reads the label and [child] as one, as for a
+  /// single control. Use false for a field with several controls.
   final bool? mergeSemantics;
 
-  /// What stands at the end of the line under it: a count of characters.
+  /// What is at the end of the line under it, such as the number of characters.
   final Widget? counter;
 
   @override
@@ -164,9 +164,9 @@ class HologramField extends StatelessWidget {
   );
 }
 
-/// A text field: a control's plane of light whose bottom edge burns into a
-/// bar while it is being typed in, with a label over it and help or an error
-/// under it. Words typed stay solid and crisp.
+/// A text field, with a label above it and a help or error text below.
+///
+/// While the user types, a bar lights up at its bottom edge.
 ///
 /// ```dart
 /// HologramTextField(labelText: 'Task', hintText: 'What are you working on?', onChanged: (v) => task = v)
@@ -210,7 +210,7 @@ class HologramTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text's controller; the field keeps its own when null.
+  /// The controller for the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -225,88 +225,90 @@ class HologramTextField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error under it; '' for an error with no words.
+  /// The error text under it; '' shows an error without a text.
   final String? errorText;
 
-  /// A glyph at its start (a search's lens).
+  /// An icon at the start.
   final Widget? leading;
 
-  /// A glyph or button at its end.
+  /// An icon or a button at the end.
   final Widget? trailing;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether its text is hidden (a password).
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The type of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What Enter does on a phone's keyboard, such as "Next" or "Search".
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// When the keyboard starts with a capital letter.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run on every change.
+  /// Change the text while the user types.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What autofill can put in it.
+  /// What autofill can fill in.
   final Iterable<String> autofillHints;
 
-  /// The most lines it shows; null to grow.
+  /// The most lines to show; null grows with the text.
   final int? maxLines;
 
-  /// The least lines it shows.
+  /// The fewest lines to show.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The most characters.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small key beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on.
+  ///
+  /// While the cursor is at the end, the rest of it is shown in a fainter
+  /// colour. Tab takes all of it, Alt (Ctrl on Windows) with the arrow key
+  /// takes a word, and Escape hides it. On a phone there is a small button for
+  /// it. Null suggests nothing.
   final String? suggestion;
 
-  /// Called on every change.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing completes.
+  /// Called when the user is done.
   final VoidCallback? onEditingComplete;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, for a field without a label.
   final String? semanticLabel;
 
-  /// Checks its text in a form.
+  /// Checks the text in a form.
   final FormFieldValidator<String>? validator;
 
-  /// Saves its text in a form.
+  /// Saves the text in a form.
   final FormFieldSetter<String>? onSaved;
 
-  /// When the form checks it.
+  /// When a form checks it.
   final AutovalidateMode? autovalidateMode;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The menu over a selection: Hologram's ([HologramTextContextMenu])
-  /// unless given; null shows none.
+  /// Builds the menu for selected text; null shows none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Its style over the theme's: `sideColor`, `foregroundColor` (the text),
-  /// `textStyle`, `padding`, `minimumSize`.
+  /// Its style, over [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `foregroundColor` and
+  /// `textStyle` for the text, `padding` and `minimumSize`.
   final RawStyle? style;
 
   @override

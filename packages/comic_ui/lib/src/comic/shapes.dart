@@ -1,4 +1,4 @@
-/// Conventional Flutter borders on Comic's corner scale.
+/// The shapes of Comic's components.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -6,20 +6,17 @@ import 'package:flutter/painting.dart';
 import 'package:ui_core/ui_core.dart'
     show RawCorner, RawCornerStyle, RawShapeScheme;
 
-/// The outlines Comic's parts draw, read from a theme's `shapeScheme` ([ComicShapes.of]): an app sets the scheme,
-/// and these follow it.
+/// The shape of each kind of component. [ComicThemeData.shapes] has those of
+/// the theme's `shapeScheme`.
 ///
-/// Buttons and fields use [small], cards and menus use [medium], and dialogs
-/// and sheets use [large]. [capsule], the scheme's extra small step, is for
-/// chips, tags, switches, segmented choices and tracks; [full] stays round for
-/// identity and circular interaction affordances. Comic's own are square.
+/// Comic's own are square.
 ///
 /// ```dart
 /// ComicTheme.of(context).shapes.medium
 /// ```
 @immutable
 class ComicShapes with Diagnosticable {
-  /// Creates the scale with conventional square controls and surfaces.
+  /// Creates the shapes, square unless you give others.
   const ComicShapes({
     this.small = const RoundedRectangleBorder(),
     this.medium = const RoundedRectangleBorder(),
@@ -28,9 +25,7 @@ class ComicShapes with Diagnosticable {
     this.full = const StadiumBorder(),
   });
 
-  /// The outlines [scheme]'s corners draw: its small, medium and large steps, its extra small step as [capsule], and
-  /// [full] always a stadium. Round corners are [RoundedRectangleBorder]s; any other corner style (a bevel, a notch) is
-  /// the scale's own border in that style.
+  /// The shapes with the corners of [scheme].
   factory ComicShapes.of(RawShapeScheme scheme) {
     final c = scheme.corners;
     if (c.style != RawCornerStyle.round) {
@@ -54,23 +49,22 @@ class ComicShapes with Diagnosticable {
     );
   }
 
-  /// The corner for buttons, fields and compact rectangular marks.
+  /// Buttons, fields and other small controls.
   final OutlinedBorder small;
 
-  /// The corner for cards, menus, snack bars and tooltips.
+  /// Cards, menus, snack bars and tooltips.
   final OutlinedBorder medium;
 
-  /// The corner for dialogs and sheets.
+  /// Dialogs and sheets.
   final OutlinedBorder large;
 
-  /// Square in the square family; a capsule in the rounded family.
-  /// Used by chips, badges, switches, segmented choices and progress tracks.
+  /// Chips, badges, switches, segmented buttons and progress bars.
   final OutlinedBorder capsule;
 
-  /// The capsule for round affordances; square bounds produce a circle.
+  /// Round things, such as avatars.
   final OutlinedBorder full;
 
-  /// This with the named levels replaced.
+  /// A copy with the given shapes replaced.
   ComicShapes copyWith({
     OutlinedBorder? small,
     OutlinedBorder? medium,
@@ -85,7 +79,7 @@ class ComicShapes with Diagnosticable {
     full: full ?? this.full,
   );
 
-  /// Interpolates the scale using Flutter's border interpolation.
+  /// Between [a] and [b] at [t].
   static ComicShapes lerp(ComicShapes a, ComicShapes b, double t) {
     if (t == 0) return a;
     if (t == 1) return b;

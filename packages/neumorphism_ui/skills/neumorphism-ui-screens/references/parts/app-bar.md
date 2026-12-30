@@ -15,8 +15,8 @@ An app bar names the current page and holds its main actions.
 `NeumorphicAppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? subtitle`: Secondary information displayed beside the heading.
-- `Widget? leading`: Optional content before the main text.
+- `Widget? subtitle`: A second text with the title.
+- `Widget? leading`: A widget at the start; null shows the button from `autoLeading`.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
 
 Used with it: [`NeumorphicButton`](button.md).

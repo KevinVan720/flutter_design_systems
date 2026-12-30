@@ -21,11 +21,11 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Optional factory for creating new tags from typed text.
 - `String? labelText`: Optional field label.
 - `String? hintText`: Placeholder text.
-- `String? errorText`: What is wrong, under the field; it draws the field in error and says it is invalid.
-- `Widget? label`: The label above the field, any widget, in place of `labelText`.
-- `Widget? hint`: The placeholder, any widget, in place of `hintText`.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds a suggestion's row content, in the row's states (its fill and text colour stay the look's); null: `displayStringForOption`'s words.
-- `CyberdeckStyle? menuStyle`: Overrides for its suggestions, over `CyberdeckThemeData.menuStyle`, as `CyberdeckMenu.style`.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what is in a row of the list; null shows the `displayStringForOption` text.
+- `CyberdeckStyle? menuStyle`: The style of its list, over `CyberdeckThemeData.menuStyle`, as `CyberdeckMenu.style`.
 
 ## Tag a draft
 

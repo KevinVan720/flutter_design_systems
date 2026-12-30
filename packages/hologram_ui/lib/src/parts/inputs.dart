@@ -62,12 +62,11 @@ class _GlyphKeyFace extends StatelessWidget {
   }
 }
 
-/// A key inside a field's end or start: clear, reveal, step. Its glyph
-/// lights under a pointer, a press or the keyboard's focus.
+/// A small button in a text field, as to clear it.
 ///
 /// {@category Inputs}
 class HologramFieldButton extends StatelessWidget {
-  /// A key showing [icon] that does [onPressed].
+  /// A button with an [icon].
   const HologramFieldButton({
     super.key,
     required this.icon,
@@ -78,22 +77,23 @@ class HologramFieldButton extends StatelessWidget {
     this.style,
   });
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What it does; null disables it.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
   /// What a screen reader says for it.
   final String? semanticLabel;
 
-  /// Whether it is on, for a key that toggles; null for one that doesn't.
+  /// Whether it is on, for a button that switches something; null for all
+  /// others.
   final bool? selected;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style: `sideColor`, `iconColor` (per state), `mouseCursor`.
+  /// Its style: `sideColor` for the surface, `iconColor` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -121,8 +121,8 @@ class HologramFieldButton extends StatelessWidget {
   }
 }
 
-/// A search field: the search glyph at its start, a clear key at its end
-/// once there are words, the keyboard's Search action.
+/// A search field, with a search icon, a button to clear it, and the keyboard's
+/// Search key.
 ///
 /// {@category Inputs}
 class HologramSearchField extends StatefulWidget {
@@ -153,13 +153,14 @@ class HologramSearchField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// What a screen reader calls it: the localized Search without a label.
+  /// The name for a screen reader; null uses the label, or "Search" in the
+  /// user's language.
   final String? semanticLabel;
 
-  /// Called as the words change, and with '' when they are cleared.
+  /// Called when the text changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words on the keyboard's Search.
+  /// Called with the text when the user presses the keyboard's Search key.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -237,8 +238,7 @@ class _HologramSearchFieldState extends State<HologramSearchField> {
   }
 }
 
-/// A password field: its words hidden, a key at its end to show them, and
-/// the platform's password autofill.
+/// A password field, with a button that shows the password, and with autofill.
 ///
 /// {@category Inputs}
 class HologramPasswordField extends StatelessWidget {
@@ -279,16 +279,16 @@ class HologramPasswordField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Called as the words change.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the words on the keyboard's action.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the words in a form.
+  /// Checks the text in a form.
   final FormFieldValidator<String>? validator;
 
-  /// Saves the words in a form.
+  /// Saves the text in a form.
   final FormFieldSetter<String>? onSaved;
 
   /// Whether it has to be filled in.
@@ -297,7 +297,7 @@ class HologramPasswordField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// What the platform may fill it with.
+  /// What autofill can fill in.
   final Iterable<String> autofillHints;
 
   /// Its style, as [HologramTextField.style].
@@ -336,12 +336,13 @@ class HologramPasswordField extends StatelessWidget {
   );
 }
 
-/// A one-time code: a cell of light per figure, the next to fill lit at its
-/// edge; a paste fills them all. Built on ui_core's `RawOtpField`.
+/// A field for a code, with a box for each digit.
+///
+/// A pasted code fills all boxes.
 ///
 /// {@category Inputs}
 class HologramOtpField extends StatelessWidget {
-  /// A code of [length] figures.
+  /// A code of [length] digits.
   const HologramOtpField({
     super.key,
     this.length = 6,
@@ -359,19 +360,19 @@ class HologramOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many figures.
+  /// The number of digits.
   final int length;
 
-  /// Its code.
+  /// The controller for the code; null creates one.
   final RawOtpController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as the code changes.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code when every cell is full.
+  /// Called with the code when all boxes are filled.
   final ValueChanged<String>? onCompleted;
 
   /// The label above it.
@@ -383,7 +384,7 @@ class HologramOtpField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether the figures show as points.
+  /// Whether dots are shown instead of the digits.
   final bool obscureText;
 
   /// Whether it can be used.
@@ -395,9 +396,11 @@ class HologramOtpField extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.otpFieldStyle], then the text
-  /// field's: `sideColor`, `foregroundColor`, `textStyle`, `minimumSize`
-  /// (a cell's).
+  /// Its style, over [HologramThemeData.otpFieldStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the boxes, `foregroundColor` and `textStyle` for the
+  /// digits, and `minimumSize` for the size of a box.
   final RawStyle? style;
 
   @override
@@ -539,13 +542,14 @@ class _OtpCell extends StatelessWidget {
   }
 }
 
-/// A number field: the figure in a field, steps down and up at its end,
-/// the arrows and Page keys to step, and a screen reader's adjust.
-/// Built on ui_core's `RawNumberField`.
+/// A field for a number, with buttons for less and more.
+///
+/// The arrow keys, Page Up and Page Down change it too, and so can a screen
+/// reader.
 ///
 /// {@category Inputs}
 class HologramNumberField extends StatelessWidget {
-  /// A field of [value].
+  /// A field with the number [value].
   const HologramNumberField({
     super.key,
     required this.value,
@@ -570,22 +574,22 @@ class HologramNumberField extends StatelessWidget {
   /// The number; null when the field is empty.
   final double? value;
 
-  /// Called with the new number; null disables the field.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it takes.
+  /// The smallest number.
   final double? min;
 
-  /// The most it takes.
+  /// The largest number.
   final double? max;
 
-  /// One step of the keys and the arrows.
+  /// How much the buttons and the arrow keys change it.
   final double step;
 
-  /// One step of Page Up and Page Down.
+  /// How much Page Up and Page Down change it.
   final double? pageStep;
 
-  /// The figures after the point it shows.
+  /// The number of decimal places.
   final int? fractionDigits;
 
   /// The text; null creates a controller.
@@ -615,8 +619,10 @@ class HologramNumberField extends StatelessWidget {
   /// What a screen reader says for a number.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its style over [HologramThemeData.numberFieldStyle]: the step keys'
-  /// `sideColor` and `iconColor`.
+  /// The style of the buttons, over [HologramThemeData.numberFieldStyle].
+  ///
+  /// Uses `sideColor`, `iconColor` and `mouseCursor`. The field itself uses
+  /// [HologramThemeData.textFieldStyle].
   final RawStyle? style;
 
   @override
@@ -692,13 +698,13 @@ class HologramNumberField extends StatelessWidget {
   }
 }
 
-/// A field that offers what matches its words, in a panel under it; the
-/// arrows move through the matches and Enter takes one. Built on ui_core's
-/// `RawCombobox`.
+/// A text field with a list of the options that match.
+///
+/// The arrow keys move through the list, and Enter chooses.
 ///
 /// {@category Inputs}
 class HologramCombobox<T extends Object> extends StatefulWidget {
-  /// A field offering [options].
+  /// A field for [options].
   const HologramCombobox({
     super.key,
     required this.options,
@@ -718,16 +724,16 @@ class HologramCombobox<T extends Object> extends StatefulWidget {
 
   static String _words(Object option) => option.toString();
 
-  /// What it offers.
+  /// The options.
   final Iterable<T> options;
 
-  /// Called with the option taken.
+  /// Called with the chosen option.
   final ValueChanged<T>? onSelected;
 
-  /// The option taken.
+  /// The chosen option.
   final T? value;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
   /// The label above it.
@@ -742,8 +748,8 @@ class HologramCombobox<T extends Object> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether words that match no option go back to the option taken when
-  /// the field loses focus.
+  /// Whether a text that matches no option changes back to the chosen one when
+  /// the field loses the focus.
   final bool requireSelection;
 
   /// Whether it can be used.
@@ -752,10 +758,10 @@ class HologramCombobox<T extends Object> extends StatefulWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The field's style, as [HologramTextField.style].
+  /// The style of the field, as [HologramTextField.style].
   final RawStyle? style;
 
-  /// The panel's and its rows' style, as [HologramMenu.style].
+  /// The style of the list and its rows, as [HologramMenu.style].
   final RawStyle? menuStyle;
 
   @override
@@ -838,14 +844,14 @@ class _HologramComboboxState<T extends Object>
   }
 }
 
-/// A place to add files: a dashed frame of light to press (the app opens
-/// the platform's picker in [onPressed]), and the files added, each with a
-/// key to take it away. An app that takes drops sets [dragging] while a file
-/// is over the frame, which lights as under a pointer.
+/// A frame to add files, with a list of the files below it.
+///
+/// The app opens the platform's file picker in [onPressed]. In an app that
+/// takes dropped files, set [dragging] while a file is over the frame.
 ///
 /// {@category Inputs}
 class HologramFileUpload extends StatelessWidget {
-  /// A place to add files.
+  /// A frame to add files.
   const HologramFileUpload({
     super.key,
     required this.onPressed,
@@ -860,22 +866,23 @@ class HologramFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the picker; null disables it.
+  /// Called to choose files; null disables it.
   final VoidCallback? onPressed;
 
-  /// The frame's words: Choose files, say.
+  /// The label of the frame, such as "Choose files".
   final Widget buttonLabel;
 
-  /// The files added, by name.
+  /// The names of the files.
   final List<String> files;
 
-  /// Called with the index of a file taken away; null shows no keys.
+  /// Called with the index of a file to remove; without it there are no buttons
+  /// for that.
   final ValueChanged<int>? onRemoved;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it takes, over the frame.
+  /// A text above the frame, as about the files that it takes.
   final Widget? message;
 
   /// The help text under it.
@@ -884,13 +891,14 @@ class HologramFileUpload extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether a dragged file is over the frame: its plane and dashes light
-  /// as under a pointer, until the file leaves or is let go. A frame that is
-  /// off stays as it is.
+  /// Whether a file is dragged over the frame, which lights up then, unless it
+  /// is disabled.
   final bool dragging;
 
-  /// Its style over [HologramThemeData.fileUploadStyle]: `sideColor`,
-  /// `foregroundColor`, `padding`, `minimumSize`.
+  /// Its style, over [HologramThemeData.fileUploadStyle].
+  ///
+  /// Uses `sideColor` for the frame, `foregroundColor` for the label,
+  /// `padding`, `minimumSize` for the height, and `mouseCursor`.
   final RawStyle? style;
 
   @override

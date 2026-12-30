@@ -17,9 +17,9 @@ import '../theme.dart';
 import 'corners.dart';
 import 'relief.dart';
 
-/// What a cell of a bank knows about itself: its outline and whether it is the chosen one.
+/// The outline of a cell in a group, and whether the cell is chosen.
 class NeumorphicCellScope extends InheritedWidget {
-  /// Publishes [border] and [chosen] to a cell's [child].
+  /// Gives [border] and [chosen] to [child].
   const NeumorphicCellScope({
     super.key,
     required this.border,
@@ -27,18 +27,17 @@ class NeumorphicCellScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The cell's outline, concentric with the bank.
+  /// The outline of the cell.
   final NeumorphicCellBorder border;
 
-  /// Whether this cell is the bank's chosen one.
+  /// Whether it is the chosen cell.
   final bool chosen;
 
-  /// The cell [context] stands in.
+  /// The cell round [context].
   static NeumorphicCellScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicCellScope>()!;
 
-  /// Whether [shape] is the outline of the cell [context] stands in: its bank has the style's shape already, and the cell
-  /// keeps its place in it.
+  /// Whether [shape] is the outline of the cell round [context], which then keeps it.
   static bool isCell(BuildContext context, OutlinedBorder? shape) =>
       shape is NeumorphicCellBorder &&
       shape ==
@@ -51,14 +50,11 @@ class NeumorphicCellScope extends InheritedWidget {
       old.border != border || old.chosen != chosen;
 }
 
-/// The most a choice control (a select, a bank of segments, latches or buttons) takes in a column wider than it, from a
-/// medium window up.
+/// The largest width of a select or a group of buttons that has more space, in a window of 600 or wider.
 const double neumorphicWideControlMax = 320;
 
-/// The width a choice control takes in [available] when its own is [own]. From a medium window (600) up it is a control,
-/// not a band, since a select stretched across a wide form reads as a bar rather than a choice: in a column wider
-/// than [neumorphicWideControlMax] it takes its own width, at most the column; a column no wider (a rail, a cell of a
-/// form's grid) it fills. On a phone it spans its column, as every field there does.
+/// The width of a select or a group of buttons in a space of [available], if it needs [own] by itself. On a phone it
+/// fills the space, and in a wider window only a space up to [neumorphicWideControlMax].
 double neumorphicControlWidth(
   BuildContext context,
   double available,
@@ -72,10 +68,8 @@ double neumorphicControlWidth(
   return math.min(available, own);
 }
 
-/// A wide button's space: its whole column on a phone, and from a medium window up a column no wider than half again a
-/// control's most ([most], a control's unless a part needs more: a month's seven days of the medium line); in a wider one it takes
-/// that most, at [alignment]. Capped in a column a little wider than its most, it would stand at three quarters of it,
-/// under a card of that column and aligned to neither (a checkout's Pay key under its order).
+/// Lays out a wide button: as wide as its space on a phone, and in a wider window at most [most], at [alignment]. A
+/// space that is only a little wider than that is filled too.
 Widget neumorphicWideButtonSpace(
   AlignmentGeometry alignment,
   Widget child, {
@@ -93,11 +87,10 @@ Widget neumorphicWideButtonSpace(
   },
 );
 
-/// A bank of [children] in equal cells. [minCellWidth] is the least a cell may be before the bank wraps to another row
-/// (or, with [scroll], scrolls sideways); [contentHeight] gives a cell's content height at a cell width, so every row
-/// is as tall as its tallest cell and never under a field's height.
+/// Cells of the same size in one frame, such as the options of a segmented button. If a cell would be narrower than
+/// [minCellWidth], they are in several rows or, with [scroll], they scroll sideways.
 class NeumorphicCellBank extends StatelessWidget {
-  /// A bank of [children], [selected] chosen.
+  /// The [children] as cells, with the one at [selected] chosen.
   const NeumorphicCellBank({
     super.key,
     this.children = const [],
@@ -123,62 +116,57 @@ class NeumorphicCellBank extends StatelessWidget {
     this.cell,
   }) : assert(strip == null || (scroll && count != null));
 
-  /// The style whose `shape`, `borderRadius` or `corners` the bank's outline takes, its cells nested in it, concentric; the
-  /// seams between cells stay. Null, or with none of them: the look's capsule, or its rounded frame when the bank wraps.
+  /// The style for the outline of the group; null uses the default.
   final RawStyleOf? look;
 
-  /// The steps of the bank's outer corners; [look] says them in a style.
+  /// The corners of the group; set them in [look] instead.
   @Deprecated(
     'Give look, a style with these corners. This was deprecated after neumorphism_ui 5.10.0.',
   )
   final RawCorners? corners;
 
-  /// The bank's outline; [look] says it in a style.
+  /// The outline of the group; set it in [look] instead.
   @Deprecated(
     'Give look, a style with this shape. This was deprecated after neumorphism_ui 5.10.0.',
   )
   final OutlinedBorder? shape;
 
-  /// A cell's size an app gives, from a style's `fixedSize`, `minimumSize` and `maximumSize`
-  /// (neumorphicSizeConstraints), as Material's segmented button gives each segment its button style's sizes. A row
-  /// made lower than the minimum touch target reaches past its surface to it. Null: the look's own.
+  /// The size of a cell from a style; null uses the default. The area that can be pressed stays large enough for a
+  /// finger.
   final BoxConstraints? cell;
 
-  /// The cells, in reading order; not read with [strip].
+  /// The content of the cells, in order. Not used with [strip].
   final List<Widget> children;
 
-  /// How many cells a [strip] lays out; null: as many as [children].
+  /// The number of cells with a [strip]; null uses that of the [children].
   final int? count;
 
-  /// Lays the cells out itself, one row of equal cells in reading order, in place of the bank placing [children]: for
-  /// ui_core's tab bar, whose tabs it lays out and drives. It is given `cell`, which wraps the surface of the cell at an
-  /// index in its outline ([NeumorphicCellScope]), and stands where the cells would, their reach with them. A scrolling
-  /// bank's ([scroll]) only.
+  /// Lays out the cells itself, in place of [children], such as for the tabs of ui_core. It gets a function that puts
+  /// the surface of the cell at an index into its outline. Use it only with [scroll].
   final Widget Function(Widget Function(int index, Widget face) cell)? strip;
 
-  /// The chosen cell's index, or -1 for none.
+  /// The index of the chosen cell; -1 for none.
   final int selected;
 
-  /// The least a cell may be before the bank wraps (or scrolls).
+  /// The smallest width of a cell.
   final double minCellWidth;
 
-  /// A cell's content height at a cell width.
+  /// The height that the content needs in a cell of a given width.
   final double Function(double cellWidth) contentHeight;
 
-  /// One row that scrolls sideways when its cells don't fit, as a tab bar does; else the bank wraps.
+  /// Whether the cells scroll sideways if they don't fit, as tabs do.
   final bool scroll;
 
-  /// The bank's own outline width and colour, from a style.
+  /// The outline from a style.
   final BorderSide? side;
 
-  /// The edge's colour alone, from a style; it prints the edge at the look's width.
+  /// The colour of the outline from a style.
   final Color? edge;
 
-  /// The width to take when the bank has no bound: the cells at their least, by default.
+  /// The width in a space without a limit; null uses the smallest one.
   final double? naturalWidth;
 
-  /// Wraps the bank itself, inside any sideways scroll: the semantics that group its cells (a tab bar's role) go here, so
-  /// no scrolling node comes between the group and its cells.
+  /// Puts a widget round all cells, such as a [Semantics] for a group of tabs.
   final Widget Function(Widget bank)? group;
 
   @override
@@ -441,7 +429,7 @@ class _BankFace extends CustomPainter {
       o.flat != flat;
 }
 
-/// The bank's edge, drawn over the cells so the chosen one never covers it.
+/// Draws the outline of the group over its cells.
 class _BankRim extends CustomPainter {
   _BankRim(this.shape, this.side);
   final OutlinedBorder shape;
@@ -455,8 +443,7 @@ class _BankRim extends CustomPainter {
   bool shouldRepaint(_BankRim o) => o.shape != shape || o.side != side;
 }
 
-/// The engraved seams between cells: a crease and a catch-light, full height between edges, clipped to the bank's
-/// inner outline. A short last row's cells share its width, so its seams stand where its own cells meet.
+/// Draws the lines between the cells.
 class _Seams extends CustomPainter {
   _Seams(
     this.c, {
@@ -474,9 +461,7 @@ class _Seams extends CustomPainter {
   final NeumorphicColors c;
   final int columns, rows, count;
 
-  /// The chosen cell: no seam is cut along its well. Its well is rounded where it meets a neighbour, and a straight
-  /// seam beside that round left a notch of the bank's surface at each of its corners; without it the well reads as one
-  /// pressed shape set in the bank.
+  /// The index of the chosen cell, which has no lines round it.
   final int chosen;
   final double cellWidth, rowHeight, width;
   final bool rtl, flat;
@@ -561,16 +546,15 @@ class _Seams extends CustomPainter {
       o.outline != outline;
 }
 
-/// The chosen cell's surface: the cell pressed in, edge to edge inside its outline, with one even tint of the pigment.
-/// It eases in and out with the theme's state motion. Unchosen, it paints nothing: the bank's raised surface shows.
+/// The surface of a cell: pressed in with a tint of the accent colour when the cell is chosen, and otherwise nothing.
 class NeumorphicCellSurface extends StatelessWidget {
-  /// The cell's surface under [child].
+  /// The surface for [child].
   const NeumorphicCellSurface({super.key, required this.child, this.chosen});
 
-  /// What the cell shows: its label, glyph or mark.
+  /// The content.
   final Widget child;
 
-  /// Whether the cell is in; null asks its bank (a bank of one choice). A toggle group, where any number are in, says.
+  /// Whether it is chosen; null asks its group. Set it in a group where several can be chosen.
   final bool? chosen;
 
   @override
@@ -599,10 +583,9 @@ class NeumorphicCellSurface extends StatelessWidget {
   }
 }
 
-/// A chosen row's band: the chosen cell's well (the groove's pair inside [border], under the tint) behind [child], run
-/// [outset] past it (in, where negative), as a grouped list's row is a band of its card inside its edge.
+/// The surface behind a chosen row of a list: pressed in, with a tint of the accent colour.
 class NeumorphicChosenBand extends StatelessWidget {
-  /// The band behind [child], in when [chosen].
+  /// The surface behind [child], which shows when [chosen].
   const NeumorphicChosenBand({
     super.key,
     required this.chosen,
@@ -611,13 +594,13 @@ class NeumorphicChosenBand extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether the row is the chosen one.
+  /// Whether the row is chosen.
   final bool chosen;
 
-  /// The band's outline.
+  /// The outline of the surface.
   final ShapeBorder border;
 
-  /// How far the band runs past [child], side by side.
+  /// How far the surface reaches outside [child] on each side.
   final EdgeInsets outset;
 
   /// The row.
@@ -701,8 +684,7 @@ class _ChosenCell extends CustomPainter {
       o.outset != outset;
 }
 
-/// [child] as it is laid out, its intrinsic width [width]: what its content takes, where the child (cells placed by
-/// hand) cannot say.
+/// Gives [child] the intrinsic width [width].
 class _ContentWidth extends SingleChildRenderObjectWidget {
   const _ContentWidth({required this.width, required super.child});
 
@@ -754,30 +736,28 @@ class _RenderContentWidth extends RenderShiftedBox {
   }
 }
 
-/// [child] in a sideways scroll whose ends fade out where more lies beyond them, inside [padding]: for a part of
-/// another library (a table wider than its space). Hidden from the barrel.
+/// Lets [child] scroll sideways, and fades out its ends where there is more. Not exported.
 Widget neumorphicFadedScroll({
   EdgeInsets padding = const EdgeInsets.all(8),
   required Widget child,
 }) => _FadedScroll(padding: padding, child: child);
 
-/// A sideways scroll whose ends fade out where more lies beyond them: a tab bar's bank, a table wider than its space.
+/// An area that scrolls sideways, and fades out its ends where there is more.
 class _FadedScroll extends StatefulWidget {
-  /// Scrolls [child] sideways inside [padding].
+  /// Scrolls [child] inside [padding].
   const _FadedScroll({
     this.padding = const EdgeInsets.all(8),
     this.shown,
     required this.child,
   });
 
-  /// Space inside the scroll's clip round [child] (a bank's own cast).
+  /// The space round [child], such as for its shadow.
   final EdgeInsets padding;
 
-  /// The run of [child] kept in view (a bank's chosen cell), from its start
-  /// edge; null: none.
+  /// The start and the end of what stays in view, such as the chosen cell; null for nothing.
   final (double, double)? shown;
 
-  /// What scrolls.
+  /// The content.
   final Widget child;
   @override
   State<_FadedScroll> createState() => _FadedScrollState();

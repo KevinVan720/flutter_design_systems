@@ -8,17 +8,15 @@ import 'package:flutter/widgets.dart';
 import 'lut.dart';
 import 'resting.dart';
 
-/// The program's asset. The package's own tests know it without the package's
-/// name.
+/// The path of the shader. The package's own tests use one without the
+/// package's name.
 @visibleForTesting
 String programAsset = 'packages/polariscope_ui/shaders/polariscope.frag';
 
-/// The material's one shader program and its colour table.
+/// The shader that draws the plastic, and its table of colours.
 ///
-/// Every Polariscope part draws through this program, with the same paint, so
-/// the renderer compiles it once. Flutter tests cannot load a package's
-/// shader asset: [load] then completes with null, and every part lays out
-/// and paints its content without the material.
+/// Widget tests can't load it. Components are then laid out and show their
+/// content, but no plastic.
 abstract final class PolariscopeMaterial {
   static ui.FragmentProgram? _program;
   static ui.Image? _lut;
@@ -26,31 +24,30 @@ abstract final class PolariscopeMaterial {
   static Future<void>? _warming;
   static bool _warm = false;
 
-  /// The program, once loaded.
+  /// The shader; null until it is loaded.
   static ui.FragmentProgram? get programOrNull => _program;
 
-  /// The colour table, once uploaded.
+  /// The table of colours; null until it is loaded.
   static ui.Image? get colorTableOrNull => _lut;
 
-  /// Whether the program and the table are loaded.
+  /// Whether the shader and the table are loaded.
   static bool get isLoaded => _program != null && _lut != null;
 
-  /// Whether [warmUp] has finished, successfully or not.
+  /// Whether [warmUp] has finished, with or without success.
   static bool get isWarm => _warm;
 
-  /// Floats the program takes: 27 vec4 uniform declarations.
+  /// The number of values that the shader takes.
   static const int uniformFloats = 27 * 4;
 
   // Lives as long as the app: a listenable of its own, not a ChangeNotifier
   // (which leak tracking would count as never disposed).
   static final _Ready _ready = _Ready();
 
-  /// True once the program and the table are loaded; parts listen to it so the
-  /// material appears in the first frame after loading.
+  /// Whether the shader and the table are loaded, for a widget that has to
+  /// rebuild then.
   static ValueListenable<bool> get ready => _ready;
 
-  /// Loads the program and uploads the colour table; completes with whether
-  /// both are available.
+  /// Loads the shader and the table. The result is whether both are there.
   static Future<bool> load() {
     if (isLoaded) return Future<bool>.value(true);
     return _loading ??= _load();
@@ -97,11 +94,10 @@ abstract final class PolariscopeMaterial {
     return done.future;
   }
 
-  /// Loads the program and runs it once off screen, so the renderer builds its
-  /// pipeline before the first part paints.
+  /// Loads the shader and draws with it once, so that the first press doesn't
+  /// have to wait.
   ///
-  /// Call it before `runApp` to keep the first touch of every part free of a
-  /// compile; [PolariscopeApp] holds its first frame for it on its own.
+  /// [PolariscopeApp] calls it by itself. Another app calls it before `runApp`.
   ///
   /// ```dart
   /// Future<void> main() async {
@@ -112,9 +108,8 @@ abstract final class PolariscopeMaterial {
   /// ```
   static Future<void> warmUp() => _warming ??= _warmUp();
 
-  /// The program with every feature off, on eight pixels, clear: the cheapest
-  /// run, but a run, which is what makes the renderer build it. Null until it is
-  /// loaded.
+  /// The shader with everything turned off, to draw with it once; null until it
+  /// is loaded.
   static ui.FragmentShader? shaderAtRest() {
     if (!isLoaded) return null;
     final shader = _program!.fragmentShader();
@@ -169,29 +164,21 @@ abstract final class PolariscopeMaterial {
   }
 }
 
-/// The one paint every part draws its material with.
+/// The paint that every component uses for the plastic.
 abstract final class PolariscopePaint {
-  /// A paint for [shader]: not anti-aliased (the shader computes coverage),
-  /// source-over, its opacity a uniform scaled by [opacityScale].
-  ///
-  /// On the web the renderer builds the program twice over, once for an
-  /// opaque paint and once for a paint with alpha (it folds a fading layer
-  /// round a single draw into that draw's alpha). So there the paint is a
-  /// hair short of opaque, every draw takes the one program, and the shader
-  /// makes up the difference: the first visit builds one program, not two.
+  /// A paint for [shader].
   static Paint forShader(ui.FragmentShader shader) => Paint()
     ..shader = shader
     ..isAntiAlias = false
     ..color = const Color.fromARGB(kIsWeb ? 254 : 255, 0, 0, 0);
 
-  /// What a part's opacity is scaled by in the shader, to make up for the
-  /// paint's own alpha.
+  /// By how much the shader multiplies its opacity in a browser, where the
+  /// paint isn't quite opaque.
   static const double opacityScale = kIsWeb ? 255 / 254 : 1;
 }
 
-/// Loads the Polariscope material and runs it once before the first frame.
-///
-/// See [PolariscopeMaterial.warmUp].
+/// Loads the shader and draws with it once, before the first frame. See
+/// [PolariscopeMaterial.warmUp].
 Future<void> warmUpPolariscope() => PolariscopeMaterial.warmUp();
 
 class _Ready implements ValueListenable<bool> {

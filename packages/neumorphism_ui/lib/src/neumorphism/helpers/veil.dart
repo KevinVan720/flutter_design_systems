@@ -5,15 +5,15 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The veil over the page behind a called-up surface: the wall's colour at 72%.
+/// The colour over the page behind a dialog or a sheet.
 Color neumorphicVeil(NeumorphicColors c) => c.background.withValues(alpha: .72);
 
-/// The veil as it comes in with [animation], in the wall's colour of the moment.
+/// The colour over the page behind a dialog or a sheet, faded in with [animation].
 class NeumorphicVeil extends StatelessWidget {
-  /// A veil that comes in with [animation].
+  /// A cover that fades in with [animation].
   const NeumorphicVeil({super.key, required this.animation});
 
-  /// How far the surface over it has come in.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> animation;
 
   @override

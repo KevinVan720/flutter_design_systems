@@ -23,11 +23,10 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// A page's bar: its name on the room, with a line of light along its foot,
-/// a back key when the page was pushed, and the page's keys at the end.
+/// The bar at the top of a page, with a title, buttons and a line below.
 ///
-/// The back key comes when [leading] is null, [automaticallyImplyLeading] is
-/// true and the route can pop.
+/// A page that was opened from another one gets a back button, unless [leading]
+/// is given or [automaticallyImplyLeading] is false.
 ///
 /// ```dart
 /// HologramAppBar(title: const Text('Tasks'), actions: [searchKey])
@@ -35,7 +34,7 @@ bool _reachesItsEdge(Widget key) => switch (key) {
 ///
 /// {@category Navigation}
 class HologramAppBar extends StatelessWidget {
-  /// A bar titled [title].
+  /// A bar with a [title].
   const HologramAppBar({
     super.key,
     this.title,
@@ -45,21 +44,23 @@ class HologramAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name, one line, in [HologramTextTheme.title].
+  /// The title of the page, on one line.
   final Widget? title;
 
-  /// What stands at the start, in place of the back key.
+  /// What is at the start instead of the back button.
   final Widget? leading;
 
-  /// The page's keys, at the end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a pushed page gets a back key when [leading] is null.
+  /// Whether there is a back button when the page can be closed and [leading]
+  /// is null.
   final bool automaticallyImplyLeading;
 
-  /// Its style over [HologramThemeData.appBarStyle]: `backgroundColor` (the
-  /// bar's ground), `sideColor` (its line), `foregroundColor` and
-  /// `textStyle` (the title).
+  /// Its style, over [HologramThemeData.appBarStyle].
+  ///
+  /// Uses `backgroundColor` for the bar, `sideColor` for the line, and
+  /// `foregroundColor` and `textStyle` for the title.
   final RawStyle? style;
 
   @override
@@ -140,12 +141,12 @@ class HologramAppBar extends StatelessWidget {
   }
 }
 
-/// One of an app's places: a glyph and a name.
+/// A section of the app in the navigation, with an icon and a name.
 ///
 /// {@category Navigation}
 @immutable
 class HologramDestination {
-  /// A place called [label], shown by [icon].
+  /// A section with an [icon] and a [label].
   const HologramDestination({
     required this.icon,
     required this.label,
@@ -153,17 +154,17 @@ class HologramDestination {
     this.key,
   });
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its name, also what a screen reader says unless [semanticLabel] is given.
+  /// The name.
   final String label;
 
-  /// What a screen reader says for it, where the icon says more than the name
-  /// does: "Today, 3 questions" for one with a badge.
+  /// What a screen reader says instead of the name, as "Today, 3 questions" for
+  /// one with a badge.
   final String? semanticLabel;
 
-  /// A key for the place's own widget, to find it in a test or a tour.
+  /// The key of its widget, to find it in a test.
   final Key? key;
 }
 
@@ -418,15 +419,14 @@ TextScaler _fitAll(
   return TextScaler.linear(lo);
 }
 
-/// The widest a bar's place stands, at 100 % text.
+/// The greatest width of an item in the bar, with a normal text size.
 const double _placeWidth = 168;
 
-/// A phone's places: a bar of light along the foot of the window, the
-/// current place a lit segment.
+/// The navigation at the bottom of a phone's screen.
 ///
 /// {@category Navigation}
 class HologramNavigationBar extends StatelessWidget {
-  /// A bar of [destinations].
+  /// A bar with [destinations].
   const HologramNavigationBar({
     super.key,
     required this.destinations,
@@ -447,18 +447,20 @@ class HologramNavigationBar extends StatelessWidget {
   final List<Widget>? _items;
   final List<String>? _labels;
 
-  /// The places.
+  /// The sections.
   final List<HologramDestination> destinations;
 
-  /// The current place.
+  /// The index of the current section.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the chosen section.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Its style over [HologramThemeData.navigationStyle]: `sideColor` (the
-  /// light), `foregroundColor` and `textStyle` (each place's words and
-  /// glyph, per state).
+  /// Its style, over [HologramThemeData.navigationStyle].
+  ///
+  /// Uses `backgroundColor` for the bar, `sideColor` for the line and the
+  /// current item, and `foregroundColor` and `textStyle` for the names and
+  /// icons.
   final RawStyle? style;
 
   @override
@@ -547,14 +549,15 @@ class HologramNavigationBar extends StatelessWidget {
   }
 }
 
-/// A wider window's places: a rail of light down its start, the places
-/// stacked; or, [extended], a sidebar of rows under a [header], with a
-/// [footer]. The sidebar is 248 wide, wider with the reader's text (up to
-/// 372), and at most the screen less 56.
+/// The navigation at the start of a wider window: icons with names below them,
+/// or with [extended] a sidebar of rows, with a [header] and a [footer].
+///
+/// The sidebar is 248 wide, and up to 372 with a larger text size of the user,
+/// but always leaves 56 of the window.
 ///
 /// {@category Navigation}
 class HologramNavigationRail extends StatelessWidget {
-  /// A rail of [destinations].
+  /// A rail with [destinations].
   const HologramNavigationRail({
     super.key,
     required this.destinations,
@@ -580,29 +583,29 @@ class HologramNavigationRail extends StatelessWidget {
 
   final List<Widget>? _items;
 
-  /// The places.
+  /// The sections.
   final List<HologramDestination> destinations;
 
-  /// The current place.
+  /// The index of the current section.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the chosen section.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Whether the places are rows of glyph and name, in a sidebar.
+  /// Whether it is a sidebar.
   final bool extended;
 
-  /// The sidebar's header: the app's name, one line.
+  /// What is at the top of the sidebar, such as the name of the app.
   final Widget? header;
 
-  /// A key over the places: the main action.
+  /// A button above the sections, for the main action.
   final Widget? action;
 
-  /// The sidebar's foot.
+  /// What is at the bottom.
   final Widget? footer;
 
-  /// Its style over [HologramThemeData.navigationStyle], as
-  /// [HologramNavigationBar.style] reads it.
+  /// Its style, over [HologramThemeData.navigationStyle], as in
+  /// [HologramNavigationBar.style].
   final RawStyle? style;
 
   @override
@@ -730,12 +733,11 @@ class HologramNavigationRail extends StatelessWidget {
   }
 }
 
-/// An app's places round its pages, as its window's width asks: a bar along
-/// the foot under 600, a rail to 1024, a sidebar past it. Built on ui_core's
-/// `RawAdaptiveShell`, which keeps the places' keyboard order and semantics.
+/// The navigation of an app round its pages.
 ///
-/// While a phone's keyboard is up the page ends at its top. The bar stays
-/// where it is, under the keyboard.
+/// It is a bar at the bottom in a window up to 600 wide, a rail up to 1024, and
+/// a sidebar above that. When the keyboard of a phone opens, the page gets
+/// shorter, and the bar stays behind the keyboard.
 ///
 /// ```dart
 /// HologramScaffold(
@@ -751,7 +753,7 @@ class HologramNavigationRail extends StatelessWidget {
 ///
 /// {@category Navigation}
 class HologramScaffold extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// The navigation round [body].
   const HologramScaffold({
     super.key,
     required this.destinations,
@@ -770,8 +772,8 @@ class HologramScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on
-  /// its [branches] page.
+  /// The navigation with pages of its own for each section, which start with
+  /// one of [branches].
   const HologramScaffold.branches({
     super.key,
     required this.destinations,
@@ -790,61 +792,64 @@ class HologramScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// The places for a shell [width] wide: the bar under 600, the rail to
-  /// 1024, the sidebar past it.
+  /// The kind of navigation for a [width]: a bar below 600, a rail below 1024,
+  /// and a sidebar from there.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places.
+  /// The sections.
   final List<HologramDestination> destinations;
 
-  /// The current place.
+  /// The index of the current section.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the chosen section.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages; null for [HologramScaffold.branches].
+  /// The page; null for [HologramScaffold.branches].
   final Widget? body;
 
-  /// Each place's first page; null round a [body].
+  /// The first page of each section; null with a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it.
+  /// The keys of the sections' navigators, to open a page in one from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where back goes from the first page of a section.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's bar steps away while a page is pushed over a
-  /// place's first page; the rail and the sidebar stay.
+  /// Whether the bar on a phone is hidden while a page is open over the first
+  /// one of a section. The rail and the sidebar stay.
   final bool hideBarOnPush;
 
-  /// The sidebar's header (from 1024): the app's name, one line.
+  /// What is at the top of the sidebar, such as the name of the app.
   final Widget? header;
 
-  /// The main action: a key over the rail's places, and on a phone (the
-  /// bar) a [HologramFloatingButton] at the page's bottom end.
+  /// A button for the main action: above the sections in the rail, and on a
+  /// phone at the bottom end of the page, as a [HologramFloatingButton].
   final Widget? action;
 
-  /// The same action as a key with words, in the sidebar.
+  /// The same action as a button with a label, for the sidebar; null uses
+  /// [action].
   final Widget? wideAction;
 
-  /// The sidebar's foot.
+  /// What is at the bottom of the sidebar.
   final Widget? footer;
 
-  /// Whether the places show.
+  /// Whether the navigation is shown.
   final bool showNavigation;
 
-  /// How the places show for the shell's width: [modeFor] by default.
+  /// Chooses the kind of navigation for a width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Its style over [HologramThemeData.scaffoldStyle], then
-  /// [HologramThemeData.navigationStyle], as [HologramNavigationBar.style]
-  /// reads it; `backgroundColor` is the room behind the body.
+  /// Its style, over [HologramThemeData.scaffoldStyle] and then
+  /// [HologramThemeData.navigationStyle].
+  ///
+  /// Uses `backgroundColor` for the page and the navigation, and the rest as
+  /// [HologramNavigationBar.style].
   final RawStyle? style;
 
   Widget _destination(

@@ -5,21 +5,17 @@ import 'package:ui_core/ui_core.dart';
 import 'bands.dart';
 import 'style.dart';
 
-/// How strongly Polariscope's material shows: the interference colours of the
-/// stress in every part, at rest and under a touch.
+/// How strongly the colours in the plastic show, both on a press and without
+/// one.
 ///
-/// The presets run from [vivid] (thick, strongly birefringent plastic: several
-/// orders of colour under a press) through [standard] (the default) and
-/// [quiet] (thin plastic: first and second order only) down to [plain], where
-/// stress shows as greys of the first order alone. Text stays solid and its
-/// contrast holds in every preset: labels sit on relieved material.
+/// The presets go from [vivid] over [standard] and [quiet] to [plain], which
+/// has only greys. Text is easy to read in all of them.
 ///
 /// ```dart
 /// PolariscopeThemeData.dark(effects: PolariscopeEffects.quiet)
 /// ```
 ///
-/// One part, or one kind of part on the theme, takes its own through its
-/// style ([asStyle]):
+/// One component, or all of a kind, gets its own with [asStyle]:
 ///
 /// ```dart
 /// PolariscopeButton(style: PolariscopeEffects.vivid.asStyle(), onPressed: start, child: const Text('Start'))
@@ -28,7 +24,7 @@ import 'style.dart';
 /// {@category Theme}
 @immutable
 class PolariscopeEffects with Diagnosticable {
-  /// Every knob given explicitly; the defaults are [standard]'s.
+  /// Effects with every value given; the defaults are those of [standard].
   const PolariscopeEffects({
     this.orders = 2.4,
     this.press = 1.0,
@@ -38,8 +34,7 @@ class PolariscopeEffects with Diagnosticable {
        assert(press >= 0),
        assert(silhouette >= 0 && silhouette <= 1);
 
-  /// Thick, strongly birefringent plastic: a press shows five orders of colour,
-  /// and the bands, [PolariscopeBands.rich]'s, wander slowly by themselves.
+  /// Many colours, with bands that move slowly by themselves.
   static const PolariscopeEffects vivid = PolariscopeEffects(
     orders: 5.0,
     bands: PolariscopeBands(
@@ -52,50 +47,49 @@ class PolariscopeEffects with Diagnosticable {
     ),
   );
 
-  /// Polariscope's default: about two and a half orders under a press.
+  /// The default.
   static const PolariscopeEffects standard = PolariscopeEffects();
 
-  /// Thin plastic: first and second order only.
+  /// Fewer colours, and fainter bands.
   static const PolariscopeEffects quiet = PolariscopeEffects(
     orders: 1.2,
     bands: PolariscopeBands.calm,
   );
 
-  /// Stress as greys of the first order: no interference colours, outlines
-  /// and touches still shown.
+  /// Only greys, and only on a press.
   static const PolariscopeEffects plain = PolariscopeEffects(
     orders: 0.42,
     silhouette: 1.0,
     bands: PolariscopeBands.none,
   );
 
-  /// Fringe orders a full press produces: birefringence times thickness.
+  /// How often the colours repeat between the edge and the middle of a full
+  /// press.
   ///
-  /// The colour of a retardation follows the Michel-Levy chart: up to about
-  /// 0.5 order greys and whites, then yellow, red and blue of the first and
-  /// second orders, paler pinks and greens beyond.
+  /// Up to about 0.5 there are only greys, up to 2 yellow, red and blue, and
+  /// after that paler pinks and greens.
   final double orders;
 
-  /// The load a touch puts on a part, relative to Polariscope's own.
+  /// How strongly a touch presses the plastic; 1 is Polariscope's own.
   final double press;
 
-  /// How strongly a part's moulded edge refracts a thin line, 0 to 1.
+  /// How clearly the edge of a component shows, from 0 to 1.
   final double silhouette;
 
-  /// The bands of colour each piece holds at rest.
+  /// The bands of colour while nobody touches it.
   final PolariscopeBands bands;
 
-  /// Carries a part's own effects in its style ([asStyle]).
+  /// The place of the effects in a style. [asStyle] fills it.
   static const RawStyleSlot<PolariscopeEffects> slot =
       RawStyleSlot<PolariscopeEffects>('polariscope.effects', lerp: lerp);
 
-  /// These effects as a part's style: on the part, or on the theme for every
-  /// part of its kind, in place of the theme's own.
+  /// These effects as a style, for one component or, in the theme, for all of
+  /// its kind, in place of the theme's.
   PolariscopeStyle asStyle() => PolariscopeStyle(
     slots: {slot: WidgetStatePropertyAll<PolariscopeEffects>(this)},
   );
 
-  /// A copy with the given knobs replaced.
+  /// A copy with the given values replaced.
   PolariscopeEffects copyWith({
     double? orders,
     double? press,
@@ -108,7 +102,7 @@ class PolariscopeEffects with Diagnosticable {
     bands: bands ?? this.bands,
   );
 
-  /// Interpolates every knob.
+  /// The effects at [t] between [a] and [b].
   static PolariscopeEffects lerp(
     PolariscopeEffects a,
     PolariscopeEffects b,

@@ -20,18 +20,18 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `BrutalMenuBarMenu(label, items)`
 
-- `String label`: Its name on the bar.
-- `List<BrutalMenuItem> items`: Its commands.
+- `String label`: The name in the bar.
+- `List<BrutalMenuItem> items`: The items.
 
 `BrutalMenuItem(…)`
 
-- `required Widget label`: The text.
-- `required VoidCallback? onPressed`: What choosing it does; null disables it.
-- `Widget? icon`: A glyph before the text.
-- `bool? checked`: Whether it is the choice in force, in a menu, a context menu or a menu bar: its text bold with a square mark at the row's end, as a select's chosen item, and a screen reader says so.
-- `String? shortcut`: The keys that run it, shown at the row's end as written (`⌘S`); see `activator`.
-- `MenuSerializableShortcut? activator`: The shortcut that runs it, shown at the row's end in the platform's order and the reader's words when there is no `shortcut` (ui_core's `rawShortcutLabel`: `⌘S` on a Mac, `Ctrl+S` elsewhere).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger colour.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether the item is the current choice; its text is then bold, with a mark at the end.
+- `String? shortcut`: The shortcut shown at the end, as a text such as `⌘S`.
+- `MenuSerializableShortcut? activator`: The shortcut shown at the end when there is no `shortcut`, as the platform writes it: `⌘S` on a Mac and `Ctrl+S` elsewhere.
+- `bool isDestructiveAction = false`: Whether the item destroys something.
 
 ## Run an editing command
 

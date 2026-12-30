@@ -22,9 +22,9 @@ An avatar group shows several people in little room.
 
 `ComicAvatarGroupMember(initials, …)`
 
-- `String initials`: Fallback initials.
-- `ImageProvider<Object>? image`: Optional image.
-- `String? name`: Accessible name.
+- `String initials`: The initials.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `String? name`: The person's name for a screen reader; `initials` when null.
 
 Used with it: [`ComicButton`](button.md).
 

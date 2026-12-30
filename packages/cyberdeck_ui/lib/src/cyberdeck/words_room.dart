@@ -1,19 +1,15 @@
-/// The room over and under a button's words that gives way when the button is held
-/// lower than it would stand.
+/// The space above and below the label of a button that is lower than usual.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Puts [room] over and under [child], a button's words in at most [lines] lines
-/// of [line] each.
+/// Puts [room] above and below the label [child], which has at most [lines] lines of the height [line].
 ///
-/// In a button that is held lower than it would stand (in a bar, in a box an app
-/// gives it) the words come first: the room gives way, and of the lines only
-/// those are set that stand there whole, so the last one ends in the words' own
-/// ellipsis and is not cut off by the button's edge.
+/// In a button that is lower than usual the space gets smaller first, and then the label has fewer lines, so that none
+/// is cut in the middle.
 class CyberdeckWordsRoom extends SingleChildRenderObjectWidget {
-  /// [child] with [room] over and under it, where there is any.
+  /// [child] with the space [room] above and below it.
   const CyberdeckWordsRoom({
     super.key,
     required this.room,
@@ -22,13 +18,13 @@ class CyberdeckWordsRoom extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// What is left free over the words, and under them.
+  /// The space above the label, and below it.
   final double room;
 
-  /// One line's height, at the reader's text size.
+  /// The height of a line, with the device's text size.
   final double line;
 
-  /// The most lines the words may take.
+  /// How many lines the label can have.
   final int lines;
 
   @override

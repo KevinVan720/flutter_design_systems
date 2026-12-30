@@ -2,8 +2,8 @@
 
 ### Added
 
-- `StreamlineStatGroup` round `StreamlineStat`s that stand beside each other draws their figures in one size. Each
-  shrank to its own tile, so the longer figure was the smaller one.
+- `StreamlineStatGroup` round `StreamlineStat`s that stand side by side shows their numbers in one size. Each shrank to
+  fit its own tile, so the longer number was the smaller one.
 - The skill `streamline-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 - `StreamlinePaint` and `StreamlineCanvas` paint a widget of your own in Streamline's style: boxes, circles and lines in
@@ -21,16 +21,16 @@
 
 - The arrows of a `StreamlineBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of a `StreamlineBreadcrumb` stand in the middle of the words. They were 1 px under it.
-- The figure of a day in a `StreamlineCalendar` can be read as its key comes. It faded together with the key.
+- The arrows of `StreamlineBreadcrumb` are vertically centred on the text. They were 1 px too low.
+- The number of a day in a `StreamlineCalendar` can be read as its key comes. It faded together with the key.
 - The example of `StreamlineMergeScope` compiles, and the README says how a `StreamlineFinish` becomes a style.
 - A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` is as high as
   the field's own keys, 34, and clear of its rim. It was 3 px from the edge.
 - At 200 % text size a `StreamlineTextField` that grows with its lines is as high with one of them as the other fields,
   67. It stayed 50.
-- Figures that you draw smaller to fit a `StreamlineReadout`, in a `FittedBox` say, stand in the middle of its window.
+- Numbers that you draw smaller to fit a `StreamlineReadout`, in a `FittedBox` say, stand in the middle of its window.
   They stood up to 7 px too high.
-- A page without a navigation bar has no shade along the foot of the window any more.
+- A page without a navigation bar has no shade along the bottom edge of the window any more.
 
 ## 5.8.0
 

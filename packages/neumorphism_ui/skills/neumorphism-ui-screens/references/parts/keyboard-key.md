@@ -9,7 +9,7 @@ A keyboard key label shows which key runs a command.
 `NeumorphicKbd(keys, …)`
 
 - `List<String> keys`: Escape key shown beside the reset command.
-- `String? semanticLabel`: What a screen reader hears; null: the keys joined by plus.
+- `String? semanticLabel`: The name for a screen reader; null reads the keys.
 
 Used with it: [`NeumorphicButton`](button.md).
 

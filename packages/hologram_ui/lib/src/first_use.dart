@@ -10,9 +10,9 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// Draws every plain shape the parts paint besides the light once, too faint to
-/// be seen, after the first picture stands: on the web a first touch doesn't
-/// wait for it then, and neither does the first picture.
+/// Draws every shape the components use once, almost invisible, after the first
+/// frame, so that on the web neither the first frame nor the first tap waits
+/// for it.
 class HologramFirstUse extends StatelessWidget {
   /// Draws them over [child].
   const HologramFirstUse({super.key, required this.child});
@@ -20,7 +20,7 @@ class HologramFirstUse extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Whether it does, as [RawDrawAhead.enabled].
+  /// Whether it does so, as [RawDrawAhead.enabled].
   static bool isOn = kIsWeb && !kDebugMode;
 
   @override

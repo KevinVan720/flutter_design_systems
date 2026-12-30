@@ -3,31 +3,31 @@
 ### Added
 
 - `even_gaps.dart` with `testCrumbGaps` and `testTypedGaps`: the arrow between two steps of a breadcrumb stands in the
-  middle, as far from a step of one letter as from one of ten, and the colon of a time and the strokes of a date as close
-  to the figures before as after. A time or date field is as high as a text field, and its first figure starts where the
-  words of one do. The steps of a breadcrumb stand on one line, with the arrows in the middle of their capitals, and a tap
-  beside a short one reaches it. It needs ui_core 3.22.0.
+  middle, as far from a step of one letter as from one of ten, and the colon of a time and the slashes of a date as
+  close to the digits before as after. A time or date field is as high as a text field, and its first digit starts where
+  the words of one do. The steps of a breadcrumb stand on one line, with the arrows in the middle of their capitals, and
+  a tap beside a short one reaches it. It needs ui_core 3.22.0.
 - `message_in_view.dart` with `testMessageInView`: a message that grows at the bottom of a page stays whole in view,
   with the button that sends it, from one line to six, on a phone and on a computer, at 200 % text size too. A field
   that fails it wants a `RawWholeInView` round it, from ui_core 3.22.0.
-- `DesignTapTargetGuideline` in `guidelines.dart`: Flutter's `MinimumTapTargetGuideline` for screens with typed dates and
-  times too. The parts of one are as wide as their figures and share one target, so the field is held to the size and its
-  parts are left out.
+- `DesignTapTargetGuideline` in `guidelines.dart`: Flutter's `MinimumTapTargetGuideline` for screens with typed dates
+  and times too. The parts of one are as wide as their digits and share one target, so the field is held to the size and
+  its parts are left out.
 - `testRowCorners` in `select_beside_combobox.dart`: the first row and the last of a list, a menu and a command palette
   keep to its corners under the pointer. Run it in the roundest theme a design system has.
 - `shader_pixels.dart` with `shaderScreens`: how many times over a window's pixels go through the design system's own
   fragment programs when the page is painted once. A phone's chip pays for each time, so a test holds it low.
 - `select_keys.dart` with `testSelectKeys`: the arrow keys go on from a select's value, whether its list was opened with a
   click, with Return or with Space.
-- `drawn.dart` with `readDrawnHole`: the outline that a shadow, a glow or a focus ring goes round, read from the picture.
-  A test that a ring follows its part's corners holds whether the light is a blurred shape, a line or the net of points
-  that `paintSoftShadow` draws.
+- `drawn.dart` with `readDrawnHole`: the outline that a shadow, a glow or a focus ring goes round, read from the
+  picture. A test that a ring follows its component's corners holds whether the light is a blurred shape, a line or the
+  net of points that `paintSoftShadow` draws.
 - `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen in a browser. The shadow of a pill, a key or any
   outline that is no large round box it draws in several passes, again in every frame. That of a large round box it
   blurs once, but the first one holds the page while its programs are compiled. Not counted unless it is given.
   `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
   names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
-- `testSelectBesideCombobox` presses the sign at the end of a combobox too: its list opens, as on a press on its words.
+- `testSelectBesideCombobox` presses the arrow at the end of a combobox too: its list opens, as on a press on its text.
 - `field_height.dart` with `testFieldHeight`: a text field, a search field, a select, a tag input and a date field are as
   high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's, at 200 %
   text size too. What lies in a field stands 4 px or more from its edge; `onEdge` names the fields in which it is joined
@@ -41,7 +41,7 @@
 ### Fixed
 
 - `DesignLabelCheck` and `DesignFaceInsetCheck` pass over a `CustomPaint` that draws nothing that shows, such as the one
-  round the scale of a `RawRulerPicker` in ui_core 3.22.0: its box is no face for the words in it.
+  round the scale of a `RawRulerPicker` in ui_core 3.22.0: its box is no surface for the text in it.
 
 ## 2.12.0
 

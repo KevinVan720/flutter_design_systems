@@ -17,7 +17,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T value`: Value represented by this radio.
 - `T? groupValue`: Value currently shared by the group.
 - `ValueChanged<T?>? onChanged`: Updates the current delivery method.
-- `bool? enabled`: Whether it can be chosen.
+- `bool? enabled`: Whether it can be selected; null means yes in a `RadioGroup`, and outside of one when `onChanged` is set.
 - `String? semanticLabel`: Spoken name of this option.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

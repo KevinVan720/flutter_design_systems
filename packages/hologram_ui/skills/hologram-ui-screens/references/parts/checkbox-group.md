@@ -19,7 +19,7 @@ A checkbox group is one question with several answers, any number of which can b
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it in place of the help.
 - `bool required = false`: Whether a choice is required.
-- `bool enabled = true`: Whether its words read as on; the checkboxes turn off on their own.
+- `bool enabled = true`: Whether the heading and the help text look enabled.
 
 Used with it: [`HologramCheckbox`](checkbox.md).
 

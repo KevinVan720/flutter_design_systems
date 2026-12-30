@@ -4,13 +4,11 @@ import 'package:ui_core/ui_core.dart';
 import '../text_field.dart';
 import 'slot.dart';
 
-/// A label over [child] and its help or error under it, as Brutal's fields
-/// stand, through ui_core's [RawInputDecorator]: the label, the help and the
-/// error are read with the control, so the drawn words stay out of the
-/// semantics tree. An error is announced as it appears; where the platform
-/// takes no announcements its line is a live region.
+/// A field with its label above it and a help or error text below it. A screen
+/// reader reads them with the field, and an error when it appears
+/// ([RawInputDecorator]).
 class BrutalFieldFrame extends StatelessWidget {
-  /// [child] with its text.
+  /// [child] with its texts.
   const BrutalFieldFrame({
     super.key,
     required this.child,
@@ -26,41 +24,38 @@ class BrutalFieldFrame extends StatelessWidget {
     this.semantics = true,
   });
 
-  /// The control.
+  /// The field.
   final Widget child;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// What is wrong, under it; empty, the box alone is marked (its text
-  /// stand elsewhere).
+  /// The error text below the field. An empty one marks the field only.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its text.
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, over [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error
-  /// does.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
-  /// Whether the control is on; off, the label is grey.
+  /// Whether the field is enabled. The label of a disabled one is grey.
   final bool enabled;
 
-  /// Wraps the error line ([BrutalFieldMessage.failureLine]).
+  /// Builds something around the error text ([BrutalFieldMessage.failureLine]).
   final Widget Function(Widget line)? failureLine;
 
-  /// How the label, the control and the message line up across.
+  /// How the label, the field and the text below line up.
   final CrossAxisAlignment crossAxisAlignment;
 
-  /// Whether the text is read with the control, through ui_core's
-  /// [RawInputDecorator]; false where the caller names the control itself
-  /// (a field's `decorate`), the text only drawn.
+  /// Whether a screen reader reads the texts with the field; false when the
+  /// field says them itself.
   final bool semantics;
 
   @override
@@ -134,15 +129,12 @@ class BrutalFieldFrame extends StatelessWidget {
   }
 }
 
-/// [child] with [errorText] under it as a text field has it, through
-/// ui_core's [RawInputDecorator] (so the control says it is invalid and the
-/// error is announced): for a part that shows its own error without a label
-/// of the frame's. The same widgets stand with an error and without, so a
-/// control keeps its focus as its error comes and goes.
+/// [child] with [errorText] below it, for a component that has no
+/// [BrutalFieldFrame]. A screen reader reads it with the component.
 ///
-/// [ownSize]: a control of its own size (a stepper, a time picker), the
-/// field as wide as it or its message, so it stands in a row too; else the
-/// control takes the field's width.
+/// The widgets stay the same with and without an error, so that the focus isn't
+/// lost. With [ownSize] the component keeps its own width instead of taking all
+/// of it.
 Widget brutalErrorField({
   required Widget child,
   required String? errorText,

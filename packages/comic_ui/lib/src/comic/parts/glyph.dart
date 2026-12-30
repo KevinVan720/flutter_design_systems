@@ -6,19 +6,19 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Draws [glyph] from the theme's [ComicThemeData.glyphs], at [size] and in [color] when given, else in the
-/// `IconTheme`'s; a directional role mirrors right to left.
+/// The theme's icon for a role, such as closing. In a right-to-left language an
+/// arrow is mirrored.
 class ComicGlyph extends StatelessWidget {
-  /// Creates a [ComicGlyph].
+  /// The theme's icon for [role].
   const ComicGlyph(this.glyph, {super.key, this.size, this.color});
 
-  /// The role drawn.
+  /// The role.
   final RawGlyph glyph;
 
-  /// Its size; null: the `IconTheme`'s.
+  /// The size; the one of the `IconTheme` when null.
   final double? size;
 
-  /// Its colour; null: the `IconTheme`'s.
+  /// The colour; the one of the `IconTheme` when null.
   final Color? color;
 
   @override

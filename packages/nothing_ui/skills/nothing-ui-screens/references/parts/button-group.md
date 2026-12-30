@@ -23,11 +23,11 @@ A button group joins a few buttons that act on the same thing.
 
 `NothingButtonGroupItem(…)`
 
-- `required String label`: Its words; a screen reader's where only the icon shows.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `Widget? icon`: An icon before the words, or in their place.
+- `required String label`: Its label, which a screen reader reads where only the icon is shown.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: The icon before the label, or in place of it.
 
-Used with it: [`NothingIcon`](marks.md).
+Used with it: [`NothingIcon`](icons-and-pictures.md).
 
 ## Adjust zoom
 

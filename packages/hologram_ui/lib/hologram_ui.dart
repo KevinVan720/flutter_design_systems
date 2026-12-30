@@ -1,6 +1,5 @@
-/// Flutter controls drawn as projected light: one hue rising from each
-/// part's emitter (its own bottom edge), lit edges over faint planes, a fine scan raster, and words solid
-/// and crisp above it, in dark or light mode.
+/// Hologram: Flutter components that look like projected light. Every component is drawn in one colour that shines up
+/// from its bottom edge, with bright borders, fine scan lines and clear text, in light and dark mode.
 ///
 /// ```dart
 /// import 'package:hologram_ui/hologram_ui.dart';

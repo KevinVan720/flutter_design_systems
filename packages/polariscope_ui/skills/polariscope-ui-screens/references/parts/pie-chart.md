@@ -18,7 +18,7 @@ A pie or donut chart shows how a whole is divided.
 - `Widget? center`: What stands in the hole.
 - `double size = 200`: The ring's diameter.
 - `String Function(double)? formatValue`: How a value is written in the readout.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `ValueChanged<int?>? onActiveSliceChanged`: Receives the picked slice.
 
 Used with it: [`PolariscopeButton`](button.md).

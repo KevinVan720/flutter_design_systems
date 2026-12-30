@@ -14,15 +14,15 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `ComicBreadcrumb(items, …)`
 
 - `List<ComicCrumb> items`: Path from the outermost folder to the current location.
-- `String? semanticLabel`: Overrides the localized trail name.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `ComicCrumb(label, …)`
 
 - `String label`: The page's name.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `VoidCallback? onPressed`: Goes to that page.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `VoidCallback? onPressed`: Called when pressed; null for the current page, which is no link.
 
 Used with it: [`ComicButton`](button.md).
 

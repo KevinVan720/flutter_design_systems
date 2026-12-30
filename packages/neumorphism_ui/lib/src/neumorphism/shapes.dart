@@ -9,22 +9,20 @@ import 'package:ui_core/ui_core.dart' show RawCornerScale;
 import 'helpers/inner_shade.dart' show neumorphicRound;
 import 'theme.dart' show NeumorphicRadii;
 
-/// Neumorphism's rounded family. A border also describes the inset needed to
-/// keep a rectangular child inside its corners. Round marks use [fit] before
-/// reading [dimensions], because Flutter's dimensions getter has no size.
+/// The base of Neumorphism's outlines: [NeumorphicRoundedBorder], [NeumorphicStadiumBorder] and
+/// [NeumorphicCircleBorder].
 ///
 /// ```dart
 /// final border = const NeumorphicCircleBorder().fit(const Size.square(40));
 /// final padding = border.dimensions;
 /// ```
 abstract class NeumorphicBorder extends OutlinedBorder {
-  /// The printed edge, independent of the relief shadows.
+  /// An outline with the line [side].
   const NeumorphicBorder({super.side});
 
   RRect _outline(Rect rect, [TextDirection? textDirection]);
 
-  /// Resolves size-dependent insets. Rounded and capped stadium borders already
-  /// have an upper bound; a circle's inset follows the square mark's diameter.
+  /// This outline for a surface of [size], so that its [dimensions] are right. Only a circle needs this.
   NeumorphicBorder fit(Size size) => this;
 
   @override
@@ -92,10 +90,8 @@ abstract class NeumorphicBorder extends OutlinedBorder {
 
 double _cut(double radius) => radius * (1 - math.sqrt(.5));
 
-/// A rounded rectangle for any content height, each corner capped at half the shortest side: [radius] on every corner
-/// (`NeumorphicRoundedBorder(radius: 20)`), or [borderRadius], every corner its own (a square one too). Neumorphism's
-/// own parts keep one radius on every corner (the one light reads a slab whose corners differ as tilted); an app's
-/// corners are drawn as given.
+/// An outline with round corners: [radius] for all of them, or a [borderRadius] with one for each. A corner is never
+/// rounder than half the shortest side.
 ///
 /// ```dart
 /// const NeumorphicRoundedBorder(
@@ -103,17 +99,17 @@ double _cut(double radius) => radius * (1 - math.sqrt(.5));
 /// )
 /// ```
 class NeumorphicRoundedBorder extends NeumorphicBorder {
-  /// Rounds every corner by [radius], or each by [borderRadius] when it is given.
+  /// Corners with [radius], or with [borderRadius] if it is given.
   const NeumorphicRoundedBorder({
     super.side,
     this.radius = 12,
     this.borderRadius,
   }) : assert(radius >= 0);
 
-  /// The radius on every corner, in logical pixels: the part's own corner. [borderRadius] wins over it.
+  /// The radius of every corner, unless there is a [borderRadius].
   final double radius;
 
-  /// Each corner's radius, start and end resolved by the reading direction; null: [radius] on every corner.
+  /// The radius of each corner; null uses [radius].
   final BorderRadiusGeometry? borderRadius;
 
   BorderRadiusGeometry get _corners =>
@@ -188,14 +184,14 @@ class NeumorphicRoundedBorder extends NeumorphicBorder {
   int get hashCode => Object.hash(side, radius, borderRadius);
 }
 
-/// A stadium for one-line content. Its radius stops growing at [maxRadius], so
-/// large text cannot consume a short control's straight run.
+/// An outline with round ends, for a control with one line of text. The radius is at most [maxRadius], so that a large
+/// text still has space.
 ///
 /// ```dart
 /// const NeumorphicStadiumBorder(maxRadius: 24)
 /// ```
 class NeumorphicStadiumBorder extends NeumorphicBorder {
-  /// Caps the ends of a pill at [maxRadius].
+  /// Round ends with a radius of at most [maxRadius].
   const NeumorphicStadiumBorder({super.side, this.maxRadius = 24})
     : _given = null,
       assert(maxRadius >= 0);
@@ -211,7 +207,7 @@ class NeumorphicStadiumBorder extends NeumorphicBorder {
   const NeumorphicStadiumBorder._ofTheme(this.maxRadius)
     : _given = maxRadius < 24 ? maxRadius : 24;
 
-  /// The greatest end radius; used to reserve the content's safe inset.
+  /// The largest radius of the ends.
   final double maxRadius;
 
   // The end the content keeps clear of, where it isn't [maxRadius].
@@ -255,26 +251,24 @@ class NeumorphicStadiumBorder extends NeumorphicBorder {
   int get hashCode => Object.hash(side, maxRadius, _end);
 }
 
-/// The pill of a chip in a field: its words keep clear of an end of 16, half of a chip's height, at any text size. A
-/// rounder one's keep further from it, and the chip would be higher. Not exported.
+/// The outline of a chip in a field, which keeps its height with rounder ends. Not exported.
 NeumorphicStadiumBorder neumorphicChipPill(double maxRadius) =>
     NeumorphicStadiumBorder._(
       maxRadius: maxRadius,
       end: math.min(maxRadius, 16),
     );
 
-/// A circle for square marks only. Use [fit] with the final mark size before
-/// adding [dimensions] to its content padding.
+/// A circle, for a square surface. Call [fit] with the size of the surface before you use the [dimensions].
 ///
 /// ```dart
 /// const NeumorphicCircleBorder(diameter: 48)
 /// ```
 class NeumorphicCircleBorder extends NeumorphicBorder {
-  /// Reserves the square safe area of a mark of [diameter].
+  /// A circle for a surface with [diameter].
   const NeumorphicCircleBorder({super.side, this.diameter = 48})
     : assert(diameter >= 0);
 
-  /// The mark's layout diameter, used by [dimensions].
+  /// The diameter, from which the [dimensions] come.
   final double diameter;
 
   @override
@@ -360,11 +354,8 @@ class _RoundedBlend extends NeumorphicBorder {
   int get hashCode => Object.hash(a, b, t, side);
 }
 
-/// One cell of a bank of cells: the bank's own outline, [frame] inside it, clipped to the cell's rectangle. Where the
-/// cell meets the bank's edge its corners are the bank's corners moved in by [frame], around the same centres; where it
-/// meets a neighbour it is square. [reach] is how far the bank runs past the cell on each side, so the outline is
-/// worked out from the cell's own rectangle and stays concentric when it is moved in or out
-/// (`NeumorphicShapes.inset`, `NeumorphicShapes.outset`).
+/// The outline of one cell in a group, such as a row on a card. At the edge of the group, its corners follow those of
+/// [bank]; beside another cell they are square.
 ///
 /// ```dart
 /// // The middle of three equal cells, 100 wide, in a 300 x 48 capsule bank.
@@ -374,7 +365,7 @@ class _RoundedBlend extends NeumorphicBorder {
 /// )
 /// ```
 class NeumorphicCellBorder extends OutlinedBorder {
-  /// A cell of a bank shaped by [bank], which runs [reach] past the cell on each side.
+  /// A cell in a group with the outline [bank], which goes [reach] further than the cell on each side.
   const NeumorphicCellBorder({
     super.side,
     required this.bank,
@@ -384,16 +375,16 @@ class NeumorphicCellBorder extends OutlinedBorder {
   }) : assert(frame >= 0),
        assert(joins >= 0);
 
-  /// The whole bank's outline.
+  /// The outline of the whole group.
   final OutlinedBorder bank;
 
-  /// How far the bank's rectangle runs past the cell's, side by side.
+  /// How much further the group goes than the cell, on each side.
   final EdgeInsets reach;
 
-  /// How far inside the bank's outline the cell's surface starts: the width of the bank's edge.
+  /// The space between the outline of the group and the cell, such as for the line at its edge.
   final double frame;
 
-  /// The bank's rectangle around a cell drawn in [rect].
+  /// The rectangle of the group, round a cell in [rect].
   Rect bankRect(Rect rect) => Rect.fromLTRB(
     rect.left - reach.left,
     rect.top - reach.top,
@@ -401,8 +392,7 @@ class NeumorphicCellBorder extends OutlinedBorder {
     rect.bottom + reach.bottom,
   );
 
-  /// The round of the corners where the cell meets a neighbour: 0 leaves them square, for a cell drawn flush with the
-  /// next one; a cell that sinks on its own (a pressed row, a chosen cell) rounds them by the least corner.
+  /// The radius of the corners beside another cell; 0 makes them square.
   final double joins;
 
   @override
@@ -443,7 +433,7 @@ class NeumorphicCellBorder extends OutlinedBorder {
     side.strokeInset,
   ).getOuterPath(rect.deflate(side.strokeInset), textDirection: textDirection);
 
-  /// This cell moved [by] inward (outward when negative), around the same corner centres.
+  /// This cell, smaller by [by] on each side, or larger if [by] is negative.
   NeumorphicCellBorder inset(double by) =>
       copyWith(bank: NeumorphicShapes.inset(bank, by));
 
@@ -510,48 +500,46 @@ class NeumorphicCellBorder extends OutlinedBorder {
   int get hashCode => Object.hash(side, bank, reach, frame, joins);
 }
 
-/// The look's moulded corners in a theme's [corners] (`NeumorphicThemeData.shapeScheme`), what every part is cut from.
-/// Each of the look's radii ([NeumorphicRadii]) follows its step as the theme moves it; a style sets one part's shape or
-/// its corners' steps.
+/// Neumorphism's outlines with the corner radii of a theme, for components of your own. Read them from
+/// [NeumorphicThemeData.shapes].
 ///
 /// ```dart
 /// final well = NeumorphicTheme.of(context).shapes.corner(NeumorphicTheme.of(context).shapes.well);
 /// ```
 @immutable
 class NeumorphicShapes {
-  /// The look's corners at [corners]' steps.
+  /// The outlines with [corners].
   const NeumorphicShapes(this.corners);
 
-  /// The theme's corner steps.
+  /// The corner radii of the theme.
   final RawCornerScale corners;
 
-  /// The least corner ([NeumorphicRadii.least]), the extra small step: fixed, the minimum every concentric inset stops at.
+  /// The smallest radius of a surface.
   double get least => corners.extraSmall;
 
-  /// A latch's cap inside its bank, a small mark holding a figure ([NeumorphicRadii.cap]): the small step.
+  /// The radius of a button inside a group, and of a small mark.
   double get cap => corners.small;
 
-  /// A control you press or type in, a stat's well, a picture ([NeumorphicRadii.control]): the medium step.
+  /// The radius of a button, a field or a picture.
   double get control => corners.medium;
 
-  /// A chip, an event's tile ([NeumorphicRadii.chip]): as far under [control] as the look's own, never under [least].
+  /// The radius of a chip.
   double get chip => math.max(
     least,
     control - (NeumorphicRadii.control - NeumorphicRadii.chip),
   );
 
-  /// A well holding text or a chart, a bank of buttons ([NeumorphicRadii.well]): as far over [control] as the look's
-  /// own, so a control stays concentric in it.
+  /// The radius of a recessed area, such as the one round a chart, and of a group of buttons.
   double get well => control + (NeumorphicRadii.well - NeumorphicRadii.control);
 
-  /// A slab: a card on the wall, a tab bar's shoulders, the menu and a sheet ([NeumorphicRadii.slab]): the large step.
+  /// The radius of a card, a menu or a sheet.
   double get slab => corners.large;
 
-  /// A frame at [step].
+  /// An outline with the radius [step].
   NeumorphicRoundedBorder corner(double step) =>
       NeumorphicRoundedBorder(radius: step);
 
-  /// A one-line track, chip or badge, capped for enlarged text.
+  /// An outline with round ends, such as for a slider, a chip or a badge.
   OutlinedBorder get capsule =>
       NeumorphicStadiumBorder._ofTheme(corners.fullMaxRadius ?? 24);
 
@@ -562,18 +550,16 @@ class NeumorphicShapes {
   @override
   int get hashCode => corners.hashCode;
 
-  /// A semantic circle: radio, avatar, round key or moving thumb.
+  /// A circle, such as for a radio button or an avatar.
   NeumorphicCircleBorder circle([double diameter = 48]) =>
       NeumorphicCircleBorder(diameter: diameter);
 
-  /// A concentric outer ring around [border], [gap] outside it: its radius is the shape's radius plus [gap], around
-  /// the same corner centres. A square corner stays square in its ring.
+  /// The outline that is [gap] outside [border], with corners that fit it. A square corner stays square.
   static OutlinedBorder outset(OutlinedBorder border, double gap) =>
       inset(border, -gap);
 
-  /// A concentric inner surface, whose radius is the outer radius minus [inset] around the same centres, never below
-  /// [least]: the look's least corner ([NeumorphicRadii.least]) for its own parts, since a moulded surface has no sharp
-  /// corner. A corner made square stays square, inside or out.
+  /// The outline that is [inset] inside [border], with corners that fit it but are never smaller than [least]. A square
+  /// corner stays square.
   static OutlinedBorder inset(
     OutlinedBorder border,
     double inset, {
@@ -613,11 +599,8 @@ class NeumorphicShapes {
     return border;
   }
 
-  /// A nested fill inside [outer], [inset] in from it: each corner the outer one less [inset], never below 0, so the
-  /// gap between them is even round every corner. For an app's corners (a theme's or a group's style); the look's own
-  /// nest by [inset], which holds at its least corner.
-  ///
-  /// A 12 radius nested 4 in is an 8:
+  /// The outline inside [outer], smaller by [inset] on each side, with corners that fit it. A small corner becomes
+  /// square, where `NeumorphicShapes.inset` keeps it round.
   ///
   /// ```dart
   /// final cell = NeumorphicShapes.nested(const NeumorphicRoundedBorder(radius: 12), 4);
@@ -662,8 +645,7 @@ class NeumorphicShapes {
     };
   }
 
-  /// [radius] moved in by [inset], held at [least] (or at [radius] itself, if that was smaller). Moved out, it simply
-  /// grows.
+  /// The [radius] smaller by [inset], but not below [least].
   static double _least(double radius, double inset, double least) => inset <= 0
       ? radius - inset
       : math.max(radius - inset, math.min(radius, least));

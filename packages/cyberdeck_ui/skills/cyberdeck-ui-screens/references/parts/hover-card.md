@@ -16,7 +16,7 @@ A hover card previews what is behind a name while someone points at it.
 - `required Widget child`: The trigger widget.
 - `required Widget content`: Preview content shown inside the cut hover panel.
 - `RawPopoverPlacement placement`: Placement relative to `child`.
-- `MenuController? controller`: Opens and closes the card from outside: a tap on `child` opens it on a phone, where no pointer rests; null keeps one of its own.
+- `MenuController? controller`: Opens and closes it from outside, such as with a tap on a phone; null creates one.
 
 Used with it: [`CyberdeckLink`](link.md).
 

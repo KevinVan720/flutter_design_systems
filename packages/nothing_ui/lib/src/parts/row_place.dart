@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// The corners of the piece a row fills in a group: round where the group
-/// ends, small between two rows. Not exported.
+/// Tells a row which corners it has in its group.
 class NothingRowPlace extends InheritedWidget {
-  /// [child] in a piece with [corners].
+  /// [child] in a row with [corners].
   const NothingRowPlace({
     super.key,
     required this.corners,
@@ -13,7 +12,7 @@ class NothingRowPlace extends InheritedWidget {
   /// The corners.
   final BorderRadiusDirectional corners;
 
-  /// Those round [context]; null outside a group.
+  /// The corners of the row at [context]; null outside of a group.
   static BorderRadiusDirectional? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NothingRowPlace>()?.corners;
 

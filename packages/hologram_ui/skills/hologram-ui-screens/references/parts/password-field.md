@@ -20,12 +20,12 @@ A password field hides what is typed into it, and shows it when asked.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it in the danger light.
 - `ValueChanged<String>? onChanged`: Called as the words change.
-- `ValueChanged<String>? onSubmitted`: Called with the words on the keyboard's action.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `FormFieldValidator<String>? validator`: Checks the words in a form.
-- `FormFieldSetter<String>? onSaved`: Saves the words in a form.
+- `FormFieldSetter<String>? onSaved`: Saves the text in a form.
 - `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform may fill it with.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill can fill in.
 
 ## Check your typing
 

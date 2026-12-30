@@ -15,7 +15,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 - `required List<double> values`: Daily counts in chronological order.
 - `required String semanticLabel`: Names the series and period.
-- `Color? color`: The line's colour; null is the style's `foreground`, or text colour.
+- `Color? color`: The colour of the line; null uses that of the style, or of the text.
 - `double width = 96`: Sets the width of the small plot.
 - `double height = 28`: Sets the height of the small plot.
 

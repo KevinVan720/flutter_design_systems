@@ -7,8 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'style_guard.dart';
 
-/// The outline Comic draws at [step] of its scale for [t]: capsule for the extra small step, then small, medium and
-/// large.
+/// Comic's own shape for the corners [step].
 OutlinedBorder comicOwnShape(ComicThemeData t, RawCorner step) =>
     switch (step) {
       RawCorner.extraSmall => t.shapes.capsule,
@@ -19,9 +18,8 @@ OutlinedBorder comicOwnShape(ComicThemeData t, RawCorner step) =>
       RawCorner.none || RawCorner.extraLarge => const RoundedRectangleBorder(),
     };
 
-/// The outline a part whose own corners stand at [step] draws for [look]: [look]'s shape as given; else its corners
-/// over the part's own, drawn on [t]'s corner scale as given, start and end mirrored right to left; else [own], or
-/// Comic's outline at [step].
+/// The shape of a component whose corners are [step]: that of [look], or else
+/// [own], or else Comic's.
 OutlinedBorder comicPartShape(
   ComicThemeData t,
   RawStyleOf look,
@@ -63,7 +61,7 @@ OutlinedBorder comicPartShape(
   );
 }
 
-/// [own] with [radius] on its corners, in its own corner style: a style's `borderRadius` on a part's outline.
+/// [own] with the corners [radius].
 OutlinedBorder comicRadiusShape(
   OutlinedBorder own,
   BorderRadiusGeometry radius,
@@ -74,8 +72,9 @@ OutlinedBorder comicRadiusShape(
         .copyWith(borderRadius: radius, full: false),
 };
 
-/// [look]'s outline over [own]: its shape as given, else [own] with its `borderRadius`, else, given a theme [t], its
-/// `corners` over [own]'s, which stands at [step] of [t]'s scale ([comicPartShape]), else [own].
+/// The shape of [look], or else [own].
+///
+/// With a theme [t], the `corners` of [look] are used too.
 OutlinedBorder comicShapeOr(
   RawStyleOf look,
   OutlinedBorder own, [
@@ -92,8 +91,8 @@ OutlinedBorder comicShapeOr(
       : comicPartShape(t, look, step, own: own);
 }
 
-/// [shape] with its start and end corners placed for [direction], the page's: for a part drawn in a box that reads
-/// in another direction (a code's boxes read left to right in any app), so its corners mirror with the page's parts.
+/// [shape] with its corners in the page's [direction], for a box that is read
+/// in another one.
 OutlinedBorder comicPlacedShape(
   OutlinedBorder shape,
   TextDirection direction,
@@ -103,7 +102,7 @@ OutlinedBorder comicPlacedShape(
     ? shape.copyWith(borderRadius: shape.borderRadius.resolve(direction))
     : shape;
 
-/// [comicPartShape] at each state, as a press reads its outline for its ring and tint.
+/// [comicPartShape] for each state.
 WidgetStateProperty<OutlinedBorder?> comicPartShapes(
   ComicThemeData t,
   RawStyleOf look,
@@ -112,8 +111,7 @@ WidgetStateProperty<OutlinedBorder?> comicPartShapes(
   (states) => comicPartShape(t, look.at(states), step),
 );
 
-/// A bar's decoration: Comic's own [own] (a rule along one edge) unless [look] gives an outline, then that outline
-/// filled as [own] is, its border [look]'s side where it gives one; [look]'s `shadows` under either.
+/// The decoration of a bar: [own], or the shape that [look] gives it.
 Decoration comicBarDecoration(
   RawStyleOf look,
   ComicThemeData t,

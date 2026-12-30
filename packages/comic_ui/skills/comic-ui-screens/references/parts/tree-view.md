@@ -14,7 +14,7 @@ A tree view shows items within items, which open and close in place.
 
 `ComicTreeView<T>(…)`
 
-- `Widget Function(BuildContext, T)? labelBuilder`: Draws a row's words as a widget in place of `labelOf`'s string, which stays what a screen reader and type-ahead read.
+- `Widget Function(BuildContext, T)? labelBuilder`: Builds the label of an item, in place of the text of `labelOf`.
 - `required RawTreeController<T> controller`: The nodes, what is open and what is picked.
 - `required String Function(T) labelOf`: A node's label.
 - `ValueChanged<T>? onActivate`: Told when a leaf is pressed, or a row gets Enter.

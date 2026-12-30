@@ -15,8 +15,8 @@ A counter rolls from one number to the next, digit by digit.
 
 - `required num value`: The number it goes to.
 - `String Function(num)? format`: Writes the number, with a currency or a unit.
-- `Duration stagger = Duration.zero`: How long each digit that changes waits after the one before it, from the start of the number; zero: all change together.
-- `TextStyle? textStyle`: The digits' style, over the `DefaultTextStyle`.
+- `Duration stagger = Duration.zero`: How long each digit waits after the one before it; zero changes all together.
+- `TextStyle? textStyle`: The text style of the digits, over the `DefaultTextStyle`.
 
 Used with it: [`BrutalButton`](button.md).
 

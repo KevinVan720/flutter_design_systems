@@ -6,16 +6,11 @@ import 'component_themes.dart';
 import 'helpers/coming.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. Room opens for a new
-/// row and the row rises into it; one that goes sinks before its room closes,
-/// and rows in a new order move to their places. Changed half way, each row
-/// goes on from where it is. Under Reduce Motion every row stands in its place
-/// at once.
+/// A column of rows that shows changes of its [items]. Give it the new list: a
+/// new row rises, a removed one sinks, and the others move. With Reduce Motion
+/// all rows change at once.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// It builds every row, so for a very long list use a `ListView`.
 ///
 /// ```dart
 /// NeumorphicAnimatedRows<String>(
@@ -25,7 +20,7 @@ import 'theme.dart';
 /// )
 /// ```
 class NeumorphicAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A row for each of [items].
   const NeumorphicAnimatedRows({
     super.key,
     required this.items,
@@ -41,16 +36,14 @@ class NeumorphicAnimatedRows<T> extends StatelessWidget {
   /// Builds an item's row.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
-  /// item itself.
+  /// What identifies an item when the list changes; null uses the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [NeumorphicThemeData.animatedRowsStyle].
-  ///
-  /// Reads only `motion`.
+  /// The style; it overrides [NeumorphicThemeData.animatedRowsStyle]. Uses only
+  /// `motion`.
   final NeumorphicStyle? style;
 
   @override

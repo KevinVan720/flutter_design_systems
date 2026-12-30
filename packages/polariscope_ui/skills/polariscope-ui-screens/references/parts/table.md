@@ -24,8 +24,8 @@ A table sets the same facts of several items side by side.
 `PolariscopeTableColumn(label, …)`
 
 - `String label`: The heading.
-- `int flex = 1`: Its share of the table's width.
-- `bool numeric = false`: Whether its cells line up at the end, as figures do.
+- `int flex = 1`: Its share of the width.
+- `bool numeric = false`: Whether its cells line up at the end, as numbers do.
 
 Used with it: [`PolariscopeButton`](button.md).
 

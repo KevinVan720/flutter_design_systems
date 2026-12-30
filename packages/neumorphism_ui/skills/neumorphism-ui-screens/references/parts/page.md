@@ -6,38 +6,38 @@ The app itself: the look in light and dark mode, page motion, toasts.
 
 `NeumorphicApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: The key of the app's navigator, to push from outside the tree.
-- `Widget? home`: The app's first page, at `/`.
-- `Map<String, Widget Function(BuildContext)>? routes = const <String, WidgetBuilder>{}`: The app's named pages, each pushed with the look's page change.
-- `String? initialRoute`: The first route the navigator shows.
-- `RouteFactory? onGenerateRoute`: Builds a route `routes` does not name.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: Builds the first routes from `initialRoute`.
-- `RouteFactory? onUnknownRoute`: Builds the route for a name nothing else built.
-- `List<NavigatorObserver>? navigatorObservers = const <NavigatorObserver>[]`: Observers of the app's navigator.
-- `TransitionBuilder? builder`: What stands between Neumorphism and the app's navigator or router (a provider, a banner): it is built under the theme, so it reads the look.
-- `String? title`: The app's one-line name for the task switcher; `onGenerateTitle` gives it in the reader's language.
-- `GenerateAppTitle? onGenerateTitle`: The title in the language in force, built under the localizations.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: What happens when a navigator under the app says whether it can pop, as `WidgetsApp.onNavigationNotification`.
-- `Color? color`: The app's colour in the task switcher; null is the light theme's accent.
-- `NeumorphicThemeData? theme`: The theme in light mode; null is Neumorphism's own, `NeumorphicThemeData.porcelain` (an app's own colours: `NeumorphicThemeData.from`).
-- `NeumorphicThemeData? darkTheme`: The theme in dark mode; null is Porcelain in dark mode.
+- `GlobalKey<NavigatorState>? navigatorKey`: The key of the app's navigator, to open pages from outside the widget tree.
+- `Widget? home`: The first page.
+- `Map<String, Widget Function(BuildContext)>? routes = const <String, WidgetBuilder>{}`: The named pages.
+- `String? initialRoute`: The name of the first route.
+- `RouteFactory? onGenerateRoute`: Builds a route that `routes` doesn't name.
+- `InitialRouteListFactory? onGenerateInitialRoutes`: The first routes, as in `WidgetsApp.onGenerateInitialRoutes`.
+- `RouteFactory? onUnknownRoute`: Builds the route for a name that nothing else builds.
+- `List<NavigatorObserver>? navigatorObservers = const <NavigatorObserver>[]`: The observers of the app's navigator.
+- `TransitionBuilder? builder`: Builds what goes between Neumorphism and the pages, such as a provider or a banner.
+- `String? title`: The app's name for the platform, such as in the app switcher.
+- `GenerateAppTitle? onGenerateTitle`: Builds the `title` in the user's language.
+- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: Called when a navigator inside the app says whether it can go back.
+- `Color? color`: The app's colour in the platform's app switcher; null uses the accent colour of `theme`.
+- `NeumorphicThemeData? theme`: The theme in light mode; null uses `NeumorphicThemeData.light`.
+- `NeumorphicThemeData? darkTheme`: The theme in dark mode; null uses `NeumorphicThemeData.dark`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `NeumorphicDensity? density`: How tight the controls stand, in light and dark mode; null keeps the theme's own (the platform's: compact with a pointer, standard on touch).
-- `RawShapeScheme? shapeScheme`: The corners and the depth, in light and dark mode; null keeps the theme's own.
-- `Locale? locale`: The language the app is in; null follows the device, as resolved against `supportedLocales`.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own text and the languages it adds. ui_core's text and Neumorphism's come after them, so the app's own translations win.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: Picks the language from the device's list, as `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: Picks the language from the device's first, as `WidgetsApp.localeResolutionCallback`.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages the app is in, the first the fallback (`RawWidgetsLocalizations.supportedLocales` for every language ui_core speaks).
-- `bool showPerformanceOverlay = false`: Shows Flutter's performance overlay.
-- `bool showSemanticsDebugger = false`: Shows what a screen reader reads, over the app.
-- `bool debugShowCheckedModeBanner = true`: Shows the DEBUG banner in a debug build.
-- `Map<ShortcutActivator, Intent>? shortcuts`: The app's key presses over the defaults, as `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: The app's actions over the defaults, as `WidgetsApp.actions`.
-- `String? restorationScopeId`: The id of the app's restoration scope; null restores nothing.
-- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll and show their bars; null is the look's (`NeumorphicScrollBehavior`).
+- `NeumorphicDensity? density`: How much space the controls take, in light and dark mode; null uses the themes'.
+- `RawShapeScheme? shapeScheme`: The corners, and how far surfaces are raised, in light and dark mode; null uses the themes'.
+- `Locale? locale`: The app's language; null follows the device.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own localizations.
+- `LocaleListResolutionCallback? localeListResolutionCallback`: Picks the language from the languages of the device.
+- `LocaleResolutionCallback? localeResolutionCallback`: Picks the language from the first language of the device.
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
+- `bool showPerformanceOverlay = false`: Whether Flutter's performance overlay shows.
+- `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads, over the app.
+- `bool debugShowCheckedModeBanner = true`: Whether the debug banner shows in a debug build.
+- `Map<ShortcutActivator, Intent>? shortcuts`: The app's keyboard shortcuts, in place of Flutter's.
+- `Map<Type, Action<Intent>>? actions`: The app's actions for shortcuts, in place of Flutter's.
+- `String? restorationScopeId`: The name under which the app's state is saved and restored; null saves nothing.
+- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null uses `NeumorphicScrollBehavior`.
 
-`NeumorphicApp.router(…)`: An app whose pages a `Router` holds: `routerConfig` (a go_router), or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`NeumorphicApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `NeumorphicScaffold`
 
@@ -45,18 +45,18 @@ Every page: its bar, its scrolling body, its footer with the main act.
 
 `NeumorphicScaffold(…)`
 
-- `required Widget body`: The main page content.
-- `Widget? topBar`: Usually `NeumorphicAppBar`: a pushed page's way back and title, a root's page head.
-- `Widget? footer`: What stands fixed at a pushed page's foot (the one action).
-- `bool scroll = true`: False: `body` takes the height left and scrolls itself.
-- `bool fullBleed = false`: `body` takes the page's whole width, with no column and no inset.
-- `ScrollController? scrollController`: An optional externally owned controller for the page scroll view.
-- `List<Widget> rail = const []`: What this page stands on the sidebar, under the nav: `NeumorphicRailSet`s.
-- `List<Widget> railFoot = const []`: What stands at the sidebar's foot, at the bottom of the wall.
-- `Widget? railAction`: A wide action above the nav, on the sidebar.
-- `Widget? lead`: What stands in the brand's place at a phone root's top (under a `NeumorphicAppShell`, the shell's header's place): a way back, on a page that's a root of its tab and also a child of another.
-- `List<Widget> actions = const []`: At the end of a phone root's top, by the brand or the shell's header: a chip, monograms, a round key.
-- `double maxWidth = neumorphicPageMaxWidth`: How wide the page grows, its margins included: on a wider window it stands centred at this width, and a pushed page's `topBar` and the `footer`'s actions line up with it.
+- `required Widget body`: The content of the page.
+- `Widget? topBar`: The bar at the top, usually a `NeumorphicAppBar`.
+- `Widget? footer`: What stays at the bottom of the page, such as a Save button.
+- `bool scroll = true`: Whether the page scrolls; if false, `body` fills the height and scrolls itself.
+- `bool fullBleed = false`: Whether `body` takes the whole width, without margins.
+- `ScrollController? scrollController`: The controller for the scrolling of the page; null creates one.
+- `List<Widget> rail = const []`: Sections in the sidebar for this page, below the destinations, such as `NeumorphicRailSet`s.
+- `List<Widget> railFoot = const []`: Widgets at the bottom of the sidebar; see `rail`.
+- `Widget? railAction`: A wide button in the sidebar, in place of the app's main action; see `rail`.
+- `Widget? lead`: A widget at the top of the first page on a phone or a tablet, in place of the brand, such as a back button.
+- `List<Widget> actions = const []`: Buttons at the end of the top of the first page on a phone or a tablet.
+- `double maxWidth = neumorphicPageMaxWidth`: The largest width of the page, with its margins.
 
 ## `NeumorphicPageRoute`
 
@@ -78,10 +78,10 @@ One place of the app shell.
 
 `NeumorphicDestination(…)`
 
-- `required Widget label`: Its name, and what a screen reader calls it.
-- `required Widget icon`: Its icon.
-- `Widget? selectedIcon`: Its icon while it is the destination shown; null: `icon`.
-- `bool enabled = true`: Whether it can be chosen; one out of use is skipped by the arrows.
+- `required Widget label`: Its name.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon while its page shows; null uses `icon`.
+- `bool enabled = true`: Whether it can be used.
 
 ## `NeumorphicSections`
 
@@ -89,8 +89,8 @@ The parts of a page under each other, at the distance their shadows need.
 
 `NeumorphicSections(…)`
 
-- `required List<Widget> children`: The content widgets, in reading order.
-- `double gap = 28`: Space between adjacent children, in logical pixels.
+- `required List<Widget> children`: The sections, from top to bottom.
+- `double gap = 28`: The space between them.
 
 ## `NeumorphicRow`
 
@@ -98,9 +98,9 @@ Parts beside each other on 12 columns; under each other on a phone.
 
 `NeumorphicRow(…)`
 
-- `required List<int> spans`: Each child's share of the row, in columns of the 12-column grid when they add up to 12; a child without one takes 1.
-- `required List<Widget> children`: The content widgets, in reading order.
-- `NeumorphicWindow? from`: Below the desk, the narrowest the row itself may be, as a window class of its own width, for its sections to sit side by side: `NeumorphicWindow.medium` for a list beside the item it opens, so a tablet's page (600 wide and up, past its rail) shows both and a choice never changes a pane below the fold, while a narrower one stacks rather than squeeze each section under a phone's column.
+- `required List<int> spans`: The share of each child, in columns if they add up to 12.
+- `required List<Widget> children`: The widgets.
+- `NeumorphicWindow? from`: The size class from which the children are beside each other, measured on the row itself.
 
 ## `NeumorphicPageHead`
 
@@ -108,11 +108,11 @@ A page's title with a small line over and under it.
 
 `NeumorphicPageHead(…)`
 
-- `required Widget title`: The primary heading.
-- `Widget? overline`: Short text displayed above the main heading.
-- `Widget? subtitle`: Supporting text displayed below the main heading.
-- `Widget? trailing`: At the head's end, on a desktop and a phone alike.
-- `List<Widget> chips = const []`: Small raised facts under the title.
+- `required Widget title`: The title.
+- `Widget? overline`: A small text above the title.
+- `Widget? subtitle`: The text below the title.
+- `Widget? trailing`: A widget at the end, such as a button.
+- `List<Widget> chips = const []`: Short facts below the title, such as `NeumorphicTag`s.
 
 ## `NeumorphicWallSet`
 
@@ -120,17 +120,17 @@ A heading and its parts set straight on the wall, with no slab behind them.
 
 `NeumorphicWallSet(…)`
 
-- `Widget? title`: The primary heading.
-- `Widget? subtitle`: Secondary information displayed beside the heading.
-- `Widget? trailing`: Optional content at the end of the section heading.
-- `required Widget child`: The content placed inside this component.
-- `double gap = 14`: Space between adjacent children, in logical pixels.
+- `Widget? title`: The title.
+- `Widget? subtitle`: A second text at the end of the line, or below the title if there is no space.
+- `Widget? trailing`: A widget at the end of the title's line, such as a button.
+- `required Widget child`: The content.
+- `double gap = 14`: The space between the title and `child`.
 
 ## Its pieces
 
 `NeumorphicDensity(…)`
 
-- `double horizontal = 0`: The horizontal step.
-- `double vertical = 0`: The vertical step.
+- `double horizontal = 0`: The steps for the space at the sides.
+- `double vertical = 0`: The steps for the height.
 
 `NeumorphicWindow`: `compact`, `medium`, `expanded`, `large`

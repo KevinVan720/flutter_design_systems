@@ -16,32 +16,14 @@ export 'package:ui_core/ui_core.dart'
         RawShapeRanges,
         RawShapeScheme;
 
-/// How one part looks, as Material's `ButtonStyle` is: every slot resolves for the part's states
-/// ([WidgetState.disabled], [WidgetState.hovered], [WidgetState.focused], [WidgetState.pressed],
-/// [WidgetState.selected], [WidgetState.error]).
+/// The style of a component, as `ButtonStyle` is in Material. For each property, a component's own `style` comes first,
+/// then its style in `NeumorphicThemeData`, then Neumorphism's default.
 ///
-/// A part reads each slot from its own `style:` first, then from its component theme on `NeumorphicThemeData`, then
-/// from the look's own default. A slot that is null, or resolves to null for the states at hand, falls through to the
-/// next.
+/// A component uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`, unless its
+/// `style` says otherwise.
 ///
-/// | slot | what it sets |
-/// |---|---|
-/// | [fill] | the surface or plate |
-/// | [foreground] | the text and icons on it |
-/// | [edge] | the edge's colour, at the look's width: off the look's rule (relief is the only edge), as the fine outline is what high contrast draws, so keep it for a high-contrast edge of your own |
-/// | [overlay] | a tint over the surface for the states you name; the look draws none (a pointer swells the surface, a press sinks it) |
-/// | [side] | the whole edge, colour and width; it wins over [edge], and is off the look's rule as [edge] is |
-/// | [shape] | the outline, drawn as given: Neumorphism's own borders carry the relief (a rounded border, each corner its own if wanted, a stadium, a circle) |
-/// | [padding] | the space between the edge and what stands inside |
-/// | [minimumSize] | the least the surface stands; the touch target stays at the minimum touch target on every platform |
-/// | [textStyle] | the text's style, merged over the look's (its colour comes from [foreground]) |
-/// | [iconSize] | an icon's size |
-///
-/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Where it uses others, its `style` says
-/// so. Its shape animates when a state changes it, as a Material 3 button's does. It is ui_core's [RawStyle] under the
-/// look's name, so every look's parts take the same style, read the same way; [RawStyle.layered] forwards a part's
-/// style and its theme to a part inside it.
+/// Surfaces have no outline of their own; `side` and `sideColor` give them one.
 ///
 /// ```dart
 /// NeumorphicChip(

@@ -17,7 +17,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `required Widget title`: The row's text.
 - `Widget? subtitle`: A second line under title.
 - `Widget? leading`: An icon at the start, 24 px.
-- `double leadingSize = 24`: The side of the square `leading` is seated in: 24 for a glyph or a monogram, more for a thumbnail a person makes out (40 or more), its words moving along with it.
+- `double leadingSize = 24`: The size of the square for `leading`: 24 for an icon, 40 or more for a picture.
 - `Widget? trailing`: Places a widget at the trailing edge.
 - `String? trailingText`: A value at the end, in the muted colour.
 - `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.

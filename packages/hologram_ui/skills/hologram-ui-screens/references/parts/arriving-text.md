@@ -16,9 +16,9 @@ Arriving text shows words as they come in, without moving what is already there.
 - `String text`: All the text so far.
 - `required bool done`: Whether that is all of it.
 - `bool isNew = false`: Whether the words it starts with come in as well.
-- `TextStyle? textStyle`: The text's own style, over the `DefaultTextStyle`.
+- `TextStyle? textStyle`: The style of the text, over the `DefaultTextStyle`.
 
-`HologramArrivingText.rich(…)`: `span`, all of it so far: words in several styles, links, small widgets in the line. Also takes `InlineSpan span`. Without `text`.
+`HologramArrivingText.rich(…)`: The whole `span` so far, for text in several styles or with links. Also takes `InlineSpan span`. Without `text`.
 
 Used with it: [`HologramButton`](button.md).
 

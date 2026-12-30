@@ -16,23 +16,20 @@ import 'swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one. It
-/// is a pane of light with its corners lit, its name and a copy button over it.
-/// A line that a change adds is tinted behind a `+`, one it takes away behind a
-/// `−`.
+/// Code to read and copy, or a change to code.
 ///
-/// It is set in Azeret Mono, a monospaced typeface that Hologram brings along:
-/// the web has none. [style] and the theme's slot set another. Long lines
-/// scroll sideways together, by the arrow keys as well, or [wrap]. A screen
-/// reader hears which lines a change adds and takes away. The copy leaves out
-/// the numbers, the signs and the lines taken away. Colouring the language is
-/// the app's, through [RawCodeLine.span].
+/// An added line has a tint and a "+", and a removed one a "−"; a screen reader
+/// says so too. Long lines scroll, or [wrap]. The copy leaves out the line
+/// numbers, the signs and the removed lines.
+///
+/// The font is Azeret Mono, which comes with the package. For colours in the
+/// code, give each [RawCodeLine] a `span`.
 ///
 /// ```dart
 /// HologramCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class HologramCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// The [code] as it is.
   HologramCodeBlock(
     String code, {
     super.key,
@@ -47,7 +44,7 @@ class HologramCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// The [lines] one by one, for a change or for colours.
   const HologramCodeBlock.lines(
     this.lines, {
     super.key,
@@ -65,38 +62,36 @@ class HologramCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// The name above the code, such as the language or a file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether there are line numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. A changed
-  /// text that is no code takes its own.
+  /// The direction of the lines; null is from left to right, as for code. Set
+  /// it for a text in another direction.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a button to copy the code.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null uses "Copy" in the user's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label of the copy button after a copy; null uses "Copied" in the
+  /// user's language.
   final String? copiedLabel;
 
-  /// This part's style, over [HologramThemeData.codeBlockStyle]: the pane's,
-  /// `edge` its corners' too, `textStyle` and `foreground` the code's.
+  /// Its style, over [HologramThemeData.codeBlockStyle].
   ///
-  /// Reads only `edge`, `borderRadius`, `foreground`, `textStyle` and
-  /// [HologramEffects.asStyle].
+  /// Uses `sideColor` for the bright corners, `borderRadius`, and
+  /// `foregroundColor` and `textStyle` for the code.
   final RawStyle? style;
 
   @override

@@ -2,8 +2,8 @@
 
 ### Added
 
-- `NothingStatGroup` round `NothingStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `NothingStatGroup` round `NothingStat`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
 - The skill `nothing-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
@@ -14,7 +14,7 @@
   (`RawBackdropScope` of ui_core 3.22.0).
 - The arrows of a `NothingBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
+- The slashes of a date are as close to a day or a month of one digit as to one of two. A press beside the digits goes
   to the nearest.
 - The number of a step in a `NothingStepProgress` can be read as the step is reached, while its circle fills.
 - At 200 % text size a `NothingNumberField`, a `NothingDateField`, a `NothingTimeField` and a `NothingTagInput` are as

@@ -19,7 +19,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `required Widget title`: The primary heading.
 - `Widget? subtitle`: Secondary information displayed beside the heading.
 - `Widget? note`: Supporting text displayed with the primary content.
-- `String? semanticLabel`: The accessible name for a tappable row.
+- `String? semanticLabel`: The name for a screen reader; null reads the texts of the row.
 - `Widget? leading`: Places a widget before the main label.
 - `Widget? trailing`: A figure or a NeumorphicStatus beside the title, held to a share of the row.
 - `Widget? action`: Places a secondary action beside the row’s contents.

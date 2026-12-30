@@ -634,6 +634,61 @@ void main() {
         );
       }
     });
+
+    testWidgets('a fitted text tells its size before it is laid out', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      for (final (text, family) in [
+        ('01:42:05', null),
+        ('15h 45m', null),
+        ('Deep focus', 'Roboto'),
+      ]) {
+        for (final ratio in [1.0, 2.0, 3.0]) {
+          tester.view.devicePixelRatio = ratio;
+          tester.view.physicalSize = const Size(2000, 1600) * ratio;
+          for (final width in [double.infinity, 300.0, 131.0, 64.0]) {
+            final reason = '$text in $width at $ratio';
+            await tester.pumpWidget(
+              scaled(
+                2,
+                UnconstrainedBox(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: width),
+                    child: Builder(
+                      builder: (context) => PixelText(
+                        text,
+                        fit: true,
+                        style: PixelTheme.of(context).textTheme.display
+                            .copyWith(fontFamily: family),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final box = tester.renderObject<RenderBox>(find.byType(PixelText));
+            expect(
+              box.getMinIntrinsicHeight(width),
+              moreOrLessEquals(box.size.height),
+              reason: reason,
+            );
+            expect(
+              box.getMaxIntrinsicHeight(width),
+              moreOrLessEquals(box.size.height),
+              reason: reason,
+            );
+            final dry = box.getDryLayout(BoxConstraints(maxWidth: width));
+            expect(
+              dry.height,
+              moreOrLessEquals(box.size.height),
+              reason: reason,
+            );
+            expect(dry.width, moreOrLessEquals(box.size.width), reason: reason);
+          }
+        }
+      }
+    });
   });
   testWidgets('a dialog in a small view scrolls its words', (tester) async {
     tester.view.physicalSize = const Size(480, 320);

@@ -8,15 +8,14 @@ import 'button.dart';
 import 'common.dart';
 import 'projected.dart';
 
-/// Keeps a list at its end while rows come in there (a chat, a log, a live
-/// feed), and leaves it alone once its reader looks elsewhere; an outlined key
-/// over its foot then goes back to the newest row, with the count of those that
-/// came since. The reader lets go with the wheel, a finger, a key, the scroll
-/// bar or by dragging over the text with a mouse. Under Reduce Motion the list
-/// stands at its new end at once.
+/// Keeps a list at its end while new rows come in, as in a chat or a log.
 ///
-/// In a chat, [keepInView] lets a long answer be read from its start: the list
-/// stands still once the question is at the top.
+/// When the user scrolls away it stops, and a button at the bottom goes back to
+/// the newest row, with the number of new ones. With Reduce Motion the list
+/// jumps to the end.
+///
+/// In a chat, [keepInView] stops the list when the question is at the top, so
+/// that a long answer can be read from its start.
 ///
 /// ```dart
 /// HologramFollowEnd(
@@ -26,7 +25,7 @@ import 'projected.dart';
 /// )
 /// ```
 class HologramFollowEnd extends StatelessWidget {
-  /// Follows the end of [child], scrolled by [controller].
+  /// Keeps [child] at its end, which scrolls with [controller].
   const HologramFollowEnd({
     super.key,
     required this.controller,
@@ -40,41 +39,40 @@ class HologramFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The controller [child] scrolls on.
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// A scroll view with its newest row last.
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat; the next question's key follows anew. Null: the list
-  /// always follows its end, as a log or a feed does.
+  /// The key of a row that shouldn't scroll out of view, such as the last
+  /// question in a chat. A new key follows the end again. Null always follows
+  /// the end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list; its distance to the edges stays the
-  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
-  /// rows with buttons of their own.
+  /// Where the button is over the list.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// The number of rows that came in since the user scrolled away; 0 shows
+  /// none.
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called with false when the user scrolls away from the end, and with true
+  /// when the list follows it again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader; null uses the text of ui_core
+  /// in the user's language.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
-  /// `RawWidgetsLocalizations.newCountLabel`.
+  /// The label of the button for a number of new rows; null uses the text of
+  /// ui_core in the user's language.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over [HologramThemeData.followEndStyle].
+  /// Its style, over [HologramThemeData.followEndStyle].
   ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Uses only `motion` and `padding`, the distance of the button from the
+  /// edges.
   final RawStyle? style;
 
   @override

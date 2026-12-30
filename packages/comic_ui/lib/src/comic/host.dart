@@ -11,11 +11,12 @@ import 'parts/sheet_text.dart';
 import 'raised.dart' show ComicBottomSheetRoute, ComicDialogRoute;
 import 'theme.dart';
 
-/// The app-level act beside the tabs: a small balloon in the tab bar's middle on a phone, at the masthead's end on a desktop.
-/// Quieter (a plain square) when [accent] is off. A [ComicChromeScope] carries it to the chrome.
+/// The main action of an app, such as to add something. [ComicAppShell] shows
+/// it in the middle of the bar on a phone and at the end of the top bar on a
+/// desktop.
 @immutable
 class ComicShellAction {
-  /// Creates a [ComicShellAction].
+  /// An action with [icon].
   const ComicShellAction({
     required this.icon,
     required this.onPressed,
@@ -24,23 +25,25 @@ class ComicShellAction {
     this.key,
   });
 
-  /// The glyph the act wears.
+  /// The icon.
   final IconData icon;
 
-  /// What the act does, run with a context under the app's navigator (or router).
+  /// Called when pressed, with a context below the app's navigator or router.
   final void Function(BuildContext context) onPressed;
 
-  /// What the act does, announced for an icon-only control, and printed beside the glyph on a desktop's masthead.
+  /// The label, shown beside the icon on a desktop and read by a screen reader
+  /// everywhere.
   final String? label;
 
-  /// Whether the act is the app's standing invitation, drawn filled rather than as a plain square.
+  /// Whether the button is filled.
   final bool accent;
 
-  /// A key set on the act's hit target, so a test or a driver can find and tap it; null sets none.
+  /// The key of the button; null for none.
   final Key? key;
 }
 
-/// What every page under the app's shell reads: the app's name and its places. [ComicAppShell] mounts it.
+/// The name and the destinations of the app, for the bars of all pages below.
+/// [ComicAppShell] sets it.
 ///
 /// ```dart
 /// ComicChromeScope(brand: const ComicBrand(name: 'The Issue'), nav: const [], active: 0, child: page)
@@ -57,22 +60,23 @@ class ComicChromeScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The application identity shown by its chrome.
+  /// The name of the app and its logo.
   final ComicBrand brand;
 
-  /// Application destinations in display order.
+  /// The destinations, in order.
   final List<ComicNavItem> nav;
 
-  /// The active destination index.
+  /// The index of the current destination.
   final int active;
 
-  /// The optional action beside this content.
+  /// The main action of the app.
   final ComicShellAction? action;
 
-  /// Whether the app's shell draws its places and its act ([ComicAppShell]): a page's top bar leaves them out.
+  /// Whether the navigation around the page shows the destinations and the
+  /// action. The top bar of a page then leaves them out.
   final bool shellDrawn;
 
-  /// The nearest chrome scope, or null when none is installed.
+  /// The nearest scope, or null when there is none.
   static ComicChromeScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicChromeScope>();
   @override
@@ -108,12 +112,13 @@ class ComicChromeScope extends InheritedWidget {
   }
 }
 
-/// The router's page for a route pushed off a root, on the theme's background.
+/// A page for a router, with Comic's transition and, on iOS, swiping back.
+/// Return it from a go_router route's `pageBuilder` with `state.pageKey`.
 class ComicPage<T> extends Page<T> {
-  /// Creates a page on Comic's page background.
+  /// A page with [child].
   const ComicPage({required this.child, super.key, super.name});
 
-  /// Page content, kept by the navigator when the page updates.
+  /// The page's content.
   final Widget child;
   @override
   Route<T> createRoute(BuildContext context) {
@@ -128,10 +133,12 @@ class ComicPage<T> extends Page<T> {
   }
 }
 
-/// The router's page for a sheet, raised on the root navigator over the shell: from a phone's foot, as a card in the
-/// middle of a desktop. [drawer] stands it as tall as its content. The screen inside derives its close.
+/// A page for a router that opens as a sheet: from the bottom on a phone and as
+/// a card in the middle on a desktop.
+///
+/// Give a go_router route's `pageBuilder` one with `state.pageKey`.
 class ComicSheetPage<T> extends Page<T> {
-  /// Creates a [ComicSheetPage].
+  /// A sheet with [child].
   const ComicSheetPage({
     required this.child,
     this.drawer = false,
@@ -140,13 +147,13 @@ class ComicSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// Content placed inside this widget.
+  /// The content of the sheet.
   final Widget child;
 
-  /// Sizes the sheet to its content rather than the usual height.
+  /// Whether it is as high as its content, instead of most of the screen.
   final bool drawer;
 
-  /// Presents the sheet as a full-screen page.
+  /// Whether it covers the whole screen.
   final bool fullScreen;
   @override
   Route<T> createRoute(BuildContext context) {

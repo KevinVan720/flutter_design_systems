@@ -12,34 +12,32 @@ import 'package:ui_core/ui_core.dart'
 
 import 'print.dart' show ComicScreenGrid;
 
-/// The kinds of pen [ComicPen] colours with.
+/// The kinds of a [ComicPen].
 enum ComicPenKind {
-  /// An even line, the same weight all round: Comic's own.
+  /// An even line. This is Comic's own.
   technical,
 
-  /// A brush: the line swells along a side and tapers into the corners, as a letterer's sable does.
+  /// A brush: the line gets thicker and thinner along a side.
   brush,
 
-  /// A felt marker: a fuller, round-ended line with a little bleed along its length.
+  /// A felt pen: a thicker line with round ends and slightly uneven edges.
   marker,
 
-  /// A dip nib: thin where the line runs along the nib's edge, thick across it.
+  /// A pen with a flat nib: the line is thin in one direction and thick across
+  /// it.
   nib,
 }
 
-/// How every border, balloon and burst is drawn: the kind of pen and its weight.
+/// The pen that all outlines are drawn with: its kind and its width.
 ///
-/// Comic's own is [ComicPen.technical], an even line at the shape scheme's stroke. [weight] sets the line's weight in
-/// logical pixels (null: the theme's `shapeScheme.stroke`, 2.5 unless an app sets it); every border and rule follows it in
-/// proportion. A brush, a marker and a nib draw any [OutlinedBorder] in their hand; [seed] moves a brush's swells and a
-/// marker's bleed, [angle] turns a nib.
+/// Set it as [ComicThemeData.pen].
 ///
 /// ```dart
 /// final theme = ComicThemeData(pen: const ComicPen(kind: ComicPenKind.brush, weight: 3));
 /// ```
 @immutable
 class ComicPen with Diagnosticable {
-  /// A pen of [kind] at [weight].
+  /// A pen of [kind].
   const ComicPen({
     this.kind = ComicPenKind.technical,
     this.weight,
@@ -47,31 +45,34 @@ class ComicPen with Diagnosticable {
     this.seed = 0,
   });
 
-  /// Comic's own: an even line.
+  /// An even line. This is Comic's own.
   static const ComicPen technical = ComicPen();
 
-  /// A brush at the theme's weight.
+  /// A brush.
   static const ComicPen brush = ComicPen(kind: ComicPenKind.brush);
 
-  /// A felt marker at the theme's weight.
+  /// A felt pen.
   static const ComicPen marker = ComicPen(kind: ComicPenKind.marker);
 
-  /// A dip nib at the theme's weight.
+  /// A pen with a flat nib.
   static const ComicPen nib = ComicPen(kind: ComicPenKind.nib);
 
-  /// The pen's kind.
+  /// The kind.
   final ComicPenKind kind;
 
-  /// The line's weight in logical pixels; null: the theme's shape scheme's stroke.
+  /// The width of the line in logical pixels; that of the theme's shapes when
+  /// null.
   final double? weight;
 
-  /// A nib's edge, in radians from the horizontal: a line running along it is thinnest.
+  /// For a flat nib, the direction in which the line is thinnest, in radians
+  /// from the horizontal.
   final double angle;
 
-  /// Moves a brush's swells and a marker's bleed: the same seed, the same line.
+  /// Changes where a brush or a felt pen is uneven. The same number always
+  /// gives the same line.
   final int seed;
 
-  /// This pen with the named values changed.
+  /// A copy with the given values replaced.
   ComicPen copyWith({
     ComicPenKind? kind,
     double? weight,
@@ -84,7 +85,7 @@ class ComicPen with Diagnosticable {
     seed: seed ?? this.seed,
   );
 
-  /// Between [a] and [b]: the weight and the nib's angle blend, the kind and the seed switch at the middle.
+  /// Between [a] and [b] at [t].
   static ComicPen lerp(ComicPen a, ComicPen b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -98,8 +99,7 @@ class ComicPen with Diagnosticable {
     );
   }
 
-  /// Colours [path] in [color] at [width] (a border's or a rule's own width), as this pen draws: every contour of it, closed
-  /// or open. A technical pen strokes it plainly.
+  /// Draws [path] with this pen, in [color] and [width] wide.
   void paintPath(Canvas canvas, Path path, Color color, double width) {
     if (width <= 0 || color.a == 0) return;
     if (kind == ComicPenKind.technical) {
@@ -279,9 +279,8 @@ class ComicPen with Diagnosticable {
   }
 }
 
-/// Any [OutlinedBorder] drawn with a [ComicPen]: [border]'s outline and side, drawn in the pen's hand. An app can put
-/// one on any shape (a [ShapeDecoration], a style's `shape`); Comic's parts wear one when the theme's pen is not the
-/// technical one.
+/// An outline drawn with a [ComicPen], for a [ShapeDecoration] or the `shape`
+/// of a style.
 ///
 /// ```dart
 /// DecoratedBox(
@@ -298,10 +297,10 @@ class ComicPenBorder extends OutlinedBorder {
   const ComicPenBorder({required this.border, this.pen = ComicPen.brush})
     : super(side: BorderSide.none);
 
-  /// The outline and its side.
+  /// The outline to draw.
   final OutlinedBorder border;
 
-  /// The pen its side is drawn with.
+  /// The pen.
   final ComicPen pen;
 
   @override
@@ -398,12 +397,11 @@ class ComicPenBorder extends OutlinedBorder {
   String toString() => 'ComicPenBorder($border, $pen)';
 }
 
-/// How a background is tinted: the dots, lines or flat tone Comic prints a lighter shade in.
+/// The pattern that Comic uses for lighter areas: dots, lines, scattered dots
+/// or none.
 ///
-/// A part asks for a tone in Comic's own dots (a pitch and a dot's radius: 9 and 2.2 for a panel's tint, finer for a
-/// chart's), and the theme's screen prints that tone its own way: [ComicDots] as dots at its scale, [ComicLines] and
-/// [ComicCrosshatch] as ruled lines of the same weight of colour, [ComicStipple] as scattered dots, [ComicScreen.flat] as a
-/// flat tint. Comic's own is `ComicDots()`.
+/// Set it as [ComicThemeData.screen]. An area is as dark with one pattern as
+/// with another.
 ///
 /// ```dart
 /// final manga = ComicThemeData(screen: const ComicDots(pitch: 5, radius: 1.2));
@@ -413,11 +411,14 @@ class ComicPenBorder extends OutlinedBorder {
 sealed class ComicScreen with Diagnosticable {
   const ComicScreen();
 
-  /// No screen: a lighter shade is a flat tint of the colour, as strong as the dots it stands for.
+  /// No pattern: an even, lighter colour.
   static const ComicScreen flat = ComicFlatScreen();
 
-  /// Prints the tone a part asks for ([pitch] and [radius] of Comic's own dots, rows [rowFactor] of the pitch apart,
-  /// [staggered] half a pitch) in [color] over [rect], on whole device pixels at [dpr].
+  /// Fills [rect] with the pattern in [color].
+  ///
+  /// The other values describe the area in Comic's own dots, and every pattern
+  /// makes it as dark: dots of [radius], [pitch] apart. [dpr] is the device's
+  /// pixel ratio.
   void paint(
     Canvas canvas,
     Rect rect,
@@ -429,7 +430,7 @@ sealed class ComicScreen with Diagnosticable {
     double rowFactor = .5,
   });
 
-  /// [paint] inside [area] only.
+  /// Fills [area] as [paint] does.
   void paintPath(
     Canvas canvas,
     Path area,
@@ -456,14 +457,14 @@ sealed class ComicScreen with Diagnosticable {
     canvas.restore();
   }
 
-  /// How much of the background the tone a part asks for covers, 0 to 1: a dot's area over its cell's.
+  /// How much of an area dots of [radius] cover, from 0 to 1.
   static double coverage(double pitch, double radius, double rowFactor) =>
       math.min(
         .95,
         math.pi * radius * radius / math.max(1e-6, pitch * pitch * rowFactor),
       );
 
-  /// Between [a] and [b]: two screens of one kind blend, two kinds switch at the middle.
+  /// Between [a] and [b] at [t].
   static ComicScreen lerp(ComicScreen a, ComicScreen b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -492,19 +493,19 @@ sealed class ComicScreen with Diagnosticable {
   }
 }
 
-/// Ben-Day dots: Comic's own screen. [pitch] and [radius] are its scale against Comic's own (9 and 2.2): a finer screen
-/// keeps every part's tone with smaller dots closer together.
+/// Dots. This is Comic's own pattern.
 class ComicDots extends ComicScreen {
-  /// Dots at [pitch] apart and [radius] in size, rows [staggered] half a pitch.
+  /// Dots of [radius], [pitch] apart.
   const ComicDots({this.pitch = 9, this.radius = 2.2, this.staggered = true});
 
-  /// The distance between dots, for a panel's tint (9: Comic's own).
+  /// The distance between the dots on a panel, 9 in Comic's own. Smaller areas
+  /// have finer dots.
   final double pitch;
 
-  /// A dot's radius, for a panel's tint (2.2: Comic's own).
+  /// The radius of the dots on a panel, 2.2 in Comic's own.
   final double radius;
 
-  /// Whether every other row stands half a pitch along.
+  /// Whether every second row is moved by half of [pitch].
   final bool staggered;
 
   @override
@@ -551,19 +552,18 @@ class ComicDots extends ComicScreen {
   }
 }
 
-/// A line screen: parallel rules at [pitch] apart and [angle] from the horizontal, each as heavy as the tone a part asks
-/// for (or [weight], given).
+/// Parallel lines.
 class ComicLines extends ComicScreen {
-  /// Rules [pitch] apart at [angle].
+  /// Lines [pitch] apart at [angle].
   const ComicLines({this.pitch = 6, this.angle = math.pi / 4, this.weight});
 
-  /// The distance between rules for a panel's tint; a part's finer tone keeps the proportion.
+  /// The distance between the lines on a panel. Smaller areas have finer lines.
   final double pitch;
 
-  /// The rules' angle from the horizontal, in radians.
+  /// The angle from the horizontal, in radians.
   final double angle;
 
-  /// Every rule's weight; null: as heavy as the tone a part asks for.
+  /// The width of the lines; null chooses it for each area.
   final double? weight;
 
   @override
@@ -608,23 +608,22 @@ class ComicLines extends ComicScreen {
   }
 }
 
-/// Crosshatching: two line screens crossed, [angle] and a right angle from it, together as heavy as the tone a part asks
-/// for (or each rule [weight], given).
+/// Two sets of lines that cross at a right angle.
 class ComicCrosshatch extends ComicScreen {
-  /// Two sets of rules [pitch] apart, crossed at [angle].
+  /// Lines [pitch] apart at [angle], and the same across them.
   const ComicCrosshatch({
     this.pitch = 7,
     this.angle = math.pi / 4,
     this.weight,
   });
 
-  /// The distance between rules for a panel's tint.
+  /// The distance between the lines on a panel.
   final double pitch;
 
-  /// The first set's angle from the horizontal, in radians; the second crosses it.
+  /// The angle of the first set from the horizontal, in radians.
   final double angle;
 
-  /// Every rule's weight; null: the two sets as heavy together as the tone a part asks for.
+  /// The width of the lines; null chooses it for each area.
   final double? weight;
 
   @override
@@ -671,15 +670,15 @@ class ComicCrosshatch extends ComicScreen {
   }
 }
 
-/// Stipple: dots of one size scattered by hand, as many as the tone a part asks for. [seed] moves them.
+/// Scattered dots.
 class ComicStipple extends ComicScreen {
-  /// Dots of [radius], scattered by [seed].
+  /// Dots of [radius].
   const ComicStipple({this.radius = 1.1, this.seed = 0});
 
-  /// Each dot's radius.
+  /// The radius of the dots.
   final double radius;
 
-  /// Moves the dots: the same seed, the same scatter.
+  /// Changes where the dots are. The same number always gives the same dots.
   final int seed;
 
   @override
@@ -742,9 +741,9 @@ class ComicStipple extends ComicScreen {
   }
 }
 
-/// No screen ([ComicScreen.flat]): a lighter shade is a flat tint of the colour, as strong as the dots it stands for.
+/// An even colour without a pattern. Use it as [ComicScreen.flat].
 class ComicFlatScreen extends ComicScreen {
-  /// The flat tint.
+  /// An even colour.
   const ComicFlatScreen();
 
   @override
@@ -775,18 +774,17 @@ class ComicFlatScreen extends ComicScreen {
   int get hashCode => (ComicFlatScreen).hashCode;
 }
 
-/// The plate a part stands on and how it is printed: [toward] where the plate falls from the part (down and to the end:
-/// Comic's own, mirrored right to left), [depth] how far (null: the theme's `shapeScheme.depth`; 0, no plate), [plate]
-/// its colour (null: the line that reads on any background), [misregister] how far a part's colour plate stands off its line (a
-/// cheap press's slip; none by default), and [focusColor] the colour a focused part's print takes where the plate's would not
-/// show (null: Comic's pick for the background).
+/// The print under a component, which is its solid shadow: where it falls, how
+/// deep, and in which colour.
+///
+/// Set it as [ComicThemeData.print].
 ///
 /// ```dart
 /// final pulp = ComicThemeData(print: const ComicPrint(depth: 1.4, misregister: Offset(1.5, -1)));
 /// ```
 @immutable
 class ComicPrint with Diagnosticable {
-  /// The plate as given.
+  /// Creates a [ComicPrint].
   const ComicPrint({
     this.toward = AlignmentDirectional.bottomEnd,
     this.depth,
@@ -795,28 +793,31 @@ class ComicPrint with Diagnosticable {
     this.focusColor,
   });
 
-  /// Where the plate falls from the part: x along the line (end positive), y down.
+  /// The direction in which the print falls: down and to the end by default.
   final AlignmentDirectional toward;
 
-  /// How far the plate stands off, as a share of Comic's own; null: the theme's shape scheme's depth.
+  /// How deep it is, as a multiple of Comic's own; that of the theme's shapes
+  /// when null, and 0 for none.
   final double? depth;
 
-  /// The plate's colour; null: the line that reads on any background (`colors.darkModeLine`).
+  /// Its colour; `ComicColors.darkModeLine` when null.
   final Color? plate;
 
-  /// How far a part's colour stands off its line, in logical pixels (x toward the end).
+  /// How far the colour of a component is moved from its outline, as in a badly
+  /// printed comic, in logical pixels.
   final Offset misregister;
 
-  /// A focused part's print colour; null: Comic's pick for the background it stands on.
+  /// The colour of the print of a component with the keyboard focus; when null,
+  /// one that shows on the page.
   final Color? focusColor;
 
-  /// The offset [amount] of plate falls at, in [direction].
+  /// How far a print of depth [amount] is moved, in [direction].
   Offset step(double amount, TextDirection direction) => Offset(
     toward.start * amount * (direction == TextDirection.rtl ? -1 : 1),
     toward.y * amount,
   );
 
-  /// This print with the named values changed.
+  /// A copy with the given values replaced.
   ComicPrint copyWith({
     AlignmentDirectional? toward,
     double? depth,
@@ -883,17 +884,17 @@ class ComicPrint with Diagnosticable {
   }
 }
 
-/// How a part shows the keyboard's focus.
+/// How a component shows the keyboard focus.
 enum ComicFocusForm {
-  /// It pops: lifts toward the start and the head off a hard print of its outline. Comic's own.
+  /// It rises off its print. This is Comic's own.
   pop,
 
-  /// A ring of the focus colour round it, a gap away, the part where it stands.
+  /// It gets a ring.
   ring,
 }
 
-/// [decoration] as the theme colours it: its border in [pen]'s hand and its colour [misregister] off its line. With Comic's
-/// own (a technical pen, no slip) it is [decoration] itself.
+/// [decoration] with its outline drawn by [pen] and its colour moved by
+/// [misregister].
 Decoration comicPenDecoration(
   Decoration decoration,
   ComicPen pen,

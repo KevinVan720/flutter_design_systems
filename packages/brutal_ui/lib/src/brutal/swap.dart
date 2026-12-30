@@ -5,15 +5,14 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/bar_wipe.dart';
 import 'theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, a heavy bar runs over the old piece and leaves the new
-/// one behind it; nothing fades, and the width follows. Changed back half way,
-/// it goes back the way it came. Under Reduce Motion the size changes at once
-/// and the pieces fade for a moment.
+/// A small thing that changes in its place, such as a word or an icon.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// When [value] changes, a heavy bar passes over the old one and leaves the new
+/// one behind it, and the width changes gradually. With Reduce Motion the size
+/// changes at once, and the two fade.
+///
+/// The change isn't announced to a screen reader; if it should be, put a
+/// `Semantics(liveRegion: true)` around it.
 ///
 /// ```dart
 /// BrutalSwap<bool>(
@@ -22,7 +21,7 @@ import 'theme.dart';
 /// )
 /// ```
 class BrutalSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] builds for [value].
   const BrutalSwap({
     super.key,
     required this.value,
@@ -31,19 +30,18 @@ class BrutalSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// The value. A new one starts the change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds what is shown for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// The position while the size changes; null keeps that of the old one.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [BrutalThemeData.swapStyle].
+  /// Its style, over [BrutalThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final BrutalStyle? style;
 
   @override

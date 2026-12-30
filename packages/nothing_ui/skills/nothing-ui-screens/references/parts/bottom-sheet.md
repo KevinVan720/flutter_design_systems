@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showNothingBottomSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on a `NothingSheet` that rises from the window's foot.
+`showNothingBottomSheet<T>(…)` gives `Future<T?>`: Opens a `NothingSheet` that `builder` builds, and returns what it was closed with.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.

@@ -4,46 +4,46 @@
 
 ## `HologramTextTheme`: `theme.textTheme.secondary`
 
-- `typeface`: The face every style is set in.
-- `display`: The largest words: a launch screen, an empty state's figure.
-- `headline`: A page's name at the top of a large screen.
-- `title`: A page's, a dialog's or a card's title.
-- `heading`: A section's name, a row's first line.
-- `body`: Reading text.
-- `bodyStrong`: Reading text, emphasised.
-- `secondary`: A row's second line, a description.
-- `label`: A control's words: a button, a tab, a field's label.
-- `labelSmall`: A chip's, a badge's words.
-- `caption`: A hint, a timestamp, a counter.
-- `figure`: A number shown large: a stat, a timer.
+- `typeface`: The font of all styles.
+- `display`: The largest text, as on a launch screen: 34.
+- `headline`: The title of a page on a large screen: 26.
+- `title`: The title of a page, a dialog or a card: 20.
+- `heading`: The heading of a section, or the first line of a row: 16.
+- `body`: Text to read: 15.
+- `bodyStrong`: Text to read, in semibold: 15.
+- `secondary`: The second line of a row, or a description: 13.5.
+- `label`: The label of a button, a tab or a field: 14.
+- `labelSmall`: The label of a chip or a badge: 12.5.
+- `caption`: A hint, a time or a counter: 12.
+- `figure`: A large number, as in a statistic, with all digits of equal width: 32.
 
 ## `HologramColors`: `theme.colors.inkMuted`
 
-- `lightModeStyle`: How dense light is drawn in light mode; dark mode ignores it.
+- `lightModeStyle`: How filled surfaces look in light mode.
 - `brightness`: Light or dark.
-- `room`: The room: the ground under every page.
-- `panel`: What a raised surface blanks the projection behind it with: a menu, a dialog or a sheet stands on it so the page does not show through.
-- `light`: The light.
-- `core`: In dark mode the light's hot core, where light piles up; in light mode its vivid body: dense light (the primary, a checked box, a switch's track), and the tint of a plane's film and its halo.
-- `ink`: Words and glyphs.
-- `inkMuted`: Secondary words: a row's second line, a label.
-- `inkFaint`: The least words: a hint, a caption, a turned-off label.
-- `onSolid`: Words and marks on dense light in light mode, dark on its vivid body (in dark mode, `ink`).
-- `info`: Information: the palette's own light.
-- `success`: Success.
-- `warning`: Warning.
-- `danger`: Danger: an error, a destructive action.
-- `infoCore`: `info`'s core.
-- `successCore`: `success`'s core.
-- `warningCore`: `warning`'s core.
-- `dangerCore`: `danger`'s core.
-- `isDark`: Whether this is the dark palette.
-- `rule`: A thin rule between rows.
-- `inkInLightMode`: Whether dense light is drawn in light mode in the deep ink of `light`, with `onSolid` words on it (`HologramLightModeStyle.ink`).
+- `room`: The background of all pages.
+- `panel`: The background behind a menu, a dialog or a sheet, so that the page doesn't shine through.
+- `light`: The accent colour.
+- `core`: In dark mode the brightest colour, almost white.
+- `ink`: Text and icons.
+- `inkMuted`: Secondary text, as the second line of a row.
+- `inkFaint`: The faintest text, as a hint or a disabled label.
+- `onSolid`: Text and icons on a filled surface in light mode.
+- `info`: The colour for information: the accent colour, or a blue when that is close to a status colour.
+- `success`: The colour for success.
+- `warning`: The colour for a warning.
+- `danger`: The colour for an error or an action that destroys something.
+- `infoCore`: What `core` is for `info`.
+- `successCore`: What `core` is for `success`.
+- `warningCore`: What `core` is for `warning`.
+- `dangerCore`: What `core` is for `danger`.
+- `isDark`: Whether these are the colours of dark mode.
+- `rule`: The thin line between rows.
+- `inkInLightMode`: Whether filled surfaces are dark with white text, in light mode with `HologramLightModeStyle.ink`.
 
 ## `HologramTone`: `HologramTone.success`
 
-- `info`: Information, in the palette's own light.
+- `info`: Information, in the accent colour.
 - `success`: Success.
-- `warning`: Warning.
-- `danger`: Danger.
+- `warning`: A warning.
+- `danger`: An error, or an action that destroys something.

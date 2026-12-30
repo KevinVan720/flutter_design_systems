@@ -1,338 +1,338 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Neumorphism's glyph vocabulary, independent of its icon package.
+/// Neumorphism's icons, from the package lucide_icons_flutter.
 abstract final class NeumorphicGlyphs {
-  /// A favourite or saved item.
+  /// A star, for a favourite.
   static const IconData star = LucideIcons.star;
 
-  /// The armchair glyph.
+  /// An armchair.
   static const IconData armchair = LucideIcons.armchair;
 
-  /// The arrowRight glyph: it points the way the text reads (left in a right-to-left app).
+  /// An arrow to the right, or to the left in a right-to-left language.
   static const IconData arrowRight = LucideIcons.arrowRightDir;
 
-  /// The bell glyph.
+  /// A bell.
   static const IconData bell = LucideIcons.bell;
 
-  /// The bookOpen glyph.
+  /// An open book.
   static const IconData bookOpen = LucideIcons.bookOpen;
 
-  /// An edit: the pencil.
+  /// A pencil, for editing.
   static const IconData pencil = LucideIcons.pencil;
 
-  /// The calendar glyph.
+  /// A calendar.
   static const IconData calendar = LucideIcons.calendar;
 
-  /// The calendarClock glyph.
+  /// A calendar with a clock.
   static const IconData calendarClock = LucideIcons.calendarClock;
 
-  /// The chartColumn glyph.
+  /// A column chart.
   static const IconData chartColumn = LucideIcons.chartColumn;
 
-  /// The check glyph.
+  /// A check mark.
   static const IconData check = LucideIcons.check;
 
-  /// The chevronDown glyph.
+  /// A chevron that points down.
   static const IconData chevronDown = LucideIcons.chevronDown;
 
-  /// The chevronLeft glyph.
+  /// A chevron that points left.
   static const IconData chevronLeft = LucideIcons.chevronLeft;
 
-  /// The chevronRight glyph.
+  /// A chevron that points right.
   static const IconData chevronRight = LucideIcons.chevronRight;
 
-  /// The circleAlert glyph.
+  /// An exclamation mark in a circle.
   static const IconData circleAlert = LucideIcons.circleAlert;
 
-  /// The circleCheck glyph.
+  /// A check mark in a circle.
   static const IconData circleCheck = LucideIcons.circleCheck;
 
-  /// The clapperboard glyph.
+  /// A clapperboard, for films.
   static const IconData clapperboard = LucideIcons.clapperboard;
 
-  /// The clock glyph.
+  /// A clock.
   static const IconData clock = LucideIcons.clock;
 
-  /// The clock3 glyph.
+  /// A clock that shows three.
   static const IconData clock3 = LucideIcons.clock3;
 
-  /// The coffee glyph.
+  /// A cup of coffee.
   static const IconData coffee = LucideIcons.coffee;
 
-  /// The compass glyph.
+  /// A compass.
   static const IconData compass = LucideIcons.compass;
 
-  /// The copy glyph.
+  /// Two sheets, for copying.
   static const IconData copy = LucideIcons.copy;
 
-  /// The doorOpen glyph.
+  /// An open door.
   static const IconData doorOpen = LucideIcons.doorOpen;
 
-  /// The fan glyph.
+  /// A fan.
   static const IconData fan = LucideIcons.fan;
 
-  /// The flame glyph.
+  /// A flame.
   static const IconData flame = LucideIcons.flame;
 
-  /// The flower2 glyph.
+  /// A flower.
   static const IconData flower2 = LucideIcons.flower2;
 
-  /// The gauge glyph.
+  /// A gauge.
   static const IconData gauge = LucideIcons.gauge;
 
-  /// The gem glyph.
+  /// A gem.
   static const IconData gem = LucideIcons.gem;
 
-  /// The house glyph.
+  /// A house.
   static const IconData house = LucideIcons.house;
 
-  /// The inbox glyph.
+  /// An inbox.
   static const IconData inbox = LucideIcons.inbox;
 
-  /// The info glyph.
+  /// An "i" in a circle, for information.
   static const IconData info = LucideIcons.info;
 
-  /// The lamp glyph.
+  /// A lamp.
   static const IconData lamp = LucideIcons.lamp;
 
-  /// The layers glyph.
+  /// Layers, one above the other.
   static const IconData layers = LucideIcons.layers;
 
-  /// The leaf glyph.
+  /// A leaf.
   static const IconData leaf = LucideIcons.leaf;
 
-  /// The lightbulb glyph.
+  /// A light bulb.
   static const IconData lightbulb = LucideIcons.lightbulb;
 
-  /// The lock glyph.
+  /// A lock.
   static const IconData lock = LucideIcons.lock;
 
-  /// The logOut glyph: it leaves the way the text reads.
+  /// An arrow out of a door, for signing out. It is mirrored in a right-to-left language.
   static const IconData logOut = LucideIcons.logOutDir;
 
-  /// The minus glyph.
+  /// A minus.
   static const IconData minus = LucideIcons.minus;
 
-  /// The moon glyph.
+  /// A moon.
   static const IconData moon = LucideIcons.moon;
 
-  /// The moonStar glyph.
+  /// A moon with a star.
   static const IconData moonStar = LucideIcons.moonStar;
 
-  /// The play glyph.
+  /// A triangle, for playing.
   static const IconData play = LucideIcons.play;
 
-  /// The plus glyph.
+  /// A plus.
   static const IconData plus = LucideIcons.plus;
 
-  /// The power glyph.
+  /// A power button.
   static const IconData power = LucideIcons.power;
 
-  /// The search glyph.
+  /// A magnifying glass, for searching.
   static const IconData search = LucideIcons.search;
 
-  /// The send glyph: it flies the way the text reads.
+  /// A paper plane, for sending. It is mirrored in a right-to-left language.
   static const IconData send = LucideIcons.sendDir;
 
-  /// The sendHorizontal glyph: it flies the way the text reads.
+  /// A paper plane that flies sideways, for sending. It is mirrored in a right-to-left language.
   static const IconData sendHorizontal = LucideIcons.sendHorizontalDir;
 
-  /// The settings glyph.
+  /// A cogwheel, for settings.
   static const IconData settings = LucideIcons.settings;
 
-  /// The shieldCheck glyph.
+  /// A shield with a check mark.
   static const IconData shieldCheck = LucideIcons.shieldCheck;
 
-  /// The sun glyph.
+  /// A sun.
   static const IconData sun = LucideIcons.sun;
 
-  /// The sunrise glyph.
+  /// A sunrise.
   static const IconData sunrise = LucideIcons.sunrise;
 
-  /// The trees glyph.
+  /// Trees.
   static const IconData trees = LucideIcons.trees;
 
-  /// The trendingDown glyph.
+  /// A line that goes down.
   static const IconData trendingDown = LucideIcons.trendingDown;
 
-  /// The trendingUp glyph.
+  /// A line that goes up.
   static const IconData trendingUp = LucideIcons.trendingUp;
 
-  /// The triangleAlert glyph.
+  /// An exclamation mark in a triangle.
   static const IconData triangleAlert = LucideIcons.triangleAlert;
 
-  /// The user glyph.
+  /// A person, for a user.
   static const IconData user = LucideIcons.user;
 
-  /// The userPlus glyph.
+  /// A person with a plus, for adding somebody.
   static const IconData userPlus = LucideIcons.userPlus;
 
-  /// The users glyph.
+  /// Several people.
   static const IconData users = LucideIcons.users;
 
-  /// The watch glyph.
+  /// A watch.
   static const IconData watch = LucideIcons.watch;
 
-  /// The x glyph.
+  /// A cross.
   static const IconData x = LucideIcons.x;
 
-  /// The zap glyph.
+  /// A flash of lightning.
   static const IconData zap = LucideIcons.zap;
 
-  /// An open choice list.
+  /// A chevron that points up.
   static const IconData chevronUp = LucideIcons.chevronUp;
 
-  /// Shows a password.
+  /// An eye.
   static const IconData eye = LucideIcons.eye;
 
-  /// Hides a password.
+  /// An eye with a line through it.
   static const IconData eyeOff = LucideIcons.eyeOff;
 
-  /// Returns to the previous page.
+  /// A chevron that points left, for a back button.
   static const IconData back = LucideIcons.chevronLeft;
 
-  /// Closes a raised surface.
+  /// A cross, for closing.
   static const IconData close = LucideIcons.x;
 
-  /// The ellipsis glyph.
+  /// Three dots, for more actions.
   static const IconData ellipsis = LucideIcons.ellipsis;
 
-  /// The externalLink glyph.
+  /// An arrow out of a box, for a link that opens outside the app.
   static const IconData externalLink = LucideIcons.externalLink;
 
-  /// The hourglass glyph.
+  /// An hourglass.
   static const IconData hourglass = LucideIcons.hourglass;
 
-  /// The trash2 glyph.
+  /// A bin, for deleting.
   static const IconData trash2 = LucideIcons.trash2;
 
-  /// The upload glyph.
+  /// An arrow up from a line, for uploading.
   static const IconData upload = LucideIcons.upload;
 
-  /// The share2 glyph.
+  /// Three joined dots, for sharing.
   static const IconData share2 = LucideIcons.share2;
 
-  /// The refreshCw glyph.
+  /// Two arrows in a circle, for refreshing.
   static const IconData refreshCw = LucideIcons.refreshCw;
 
-  /// The mail glyph.
+  /// An envelope.
   static const IconData mail = LucideIcons.mail;
 
-  /// The phone glyph.
+  /// A phone.
   static const IconData phone = LucideIcons.phone;
 
-  /// The keyRound glyph.
+  /// A key.
   static const IconData keyRound = LucideIcons.keyRound;
 
-  /// The smartphone glyph.
+  /// A smartphone.
   static const IconData smartphone = LucideIcons.smartphone;
 
-  /// The mapPin glyph.
+  /// A pin on a map.
   static const IconData mapPin = LucideIcons.mapPin;
 
-  /// The camera glyph.
+  /// A camera.
   static const IconData camera = LucideIcons.camera;
 
-  /// The mic glyph.
+  /// A microphone.
   static const IconData mic = LucideIcons.mic;
 
-  /// The contact glyph.
+  /// A person on a card, for a contact.
   static const IconData contact = LucideIcons.contact;
 
-  /// The images glyph.
+  /// Several pictures.
   static const IconData images = LucideIcons.images;
 
-  /// A menu of places: opens the navigation drawer.
+  /// Three lines, for a menu.
   static const IconData menu = LucideIcons.menu;
 
-  /// Colour and theme.
+  /// A painter's palette, for colours and themes.
   static const IconData palette = LucideIcons.palette;
 
-  /// Type and lettering.
+  /// A letter T, for text and fonts.
   static const IconData type = LucideIcons.type;
 
-  /// A text field.
+  /// A text field with a cursor.
   static const IconData textCursorInput = LucideIcons.textCursorInput;
 
-  /// A checked choice.
+  /// A checkbox that is checked.
   static const IconData squareCheck = LucideIcons.squareCheck;
 
-  /// A date to pick.
+  /// A calendar with its days.
   static const IconData calendarDays = LucideIcons.calendarDays;
 
-  /// A page of navigation.
+  /// A window with panels.
   static const IconData panelsTopLeft = LucideIcons.panelsTopLeft;
 
-  /// Cards in a grid.
+  /// Four boxes in a grid.
   static const IconData layoutGrid = LucideIcons.layoutGrid;
 
-  /// A message or a dialog.
+  /// A speech bubble.
   static const IconData messageSquare = LucideIcons.messageSquare;
 
-  /// A share of a whole.
+  /// A pie chart.
   static const IconData chartPie = LucideIcons.chartPie;
 
-  /// Settings to adjust.
+  /// Sliders, for settings.
   static const IconData slidersHorizontal = LucideIcons.slidersHorizontal;
 
-  /// A payment.
+  /// A credit card.
   static const IconData creditCard = LucideIcons.creditCard;
 
-  /// A list of rows.
+  /// A list.
   static const IconData list = LucideIcons.list;
 
-  /// Something to press.
+  /// A mouse pointer that clicks.
   static const IconData mousePointerClick = LucideIcons.mousePointerClick;
 
-  /// Shapes and their roles.
+  /// A triangle, a square and a circle.
   static const IconData shapes = LucideIcons.shapes;
 
-  /// A confirmed state.
+  /// A badge with a check mark.
   static const IconData badgeCheck = LucideIcons.badgeCheck;
 
-  /// A row's grip: drag it to reorder.
+  /// Six dots, for dragging a row.
   static const IconData gripVertical = LucideIcons.gripVertical;
 
-  /// A carousel's autoplay, while it runs.
+  /// Two bars, for pausing.
   static const IconData pause = LucideIcons.pause;
 
-  /// A folder in a tree, closed.
+  /// A folder.
   static const IconData folder = LucideIcons.folder;
 
-  /// A folder in a tree, open.
+  /// An open folder.
   static const IconData folderOpen = LucideIcons.folderOpen;
 
-  /// A file in a tree.
+  /// A file with text.
   static const IconData file = LucideIcons.fileText;
 
-  /// A colour picker's sampler.
+  /// A pipette, for picking a colour.
   static const IconData pipette = LucideIcons.pipette;
 
-  /// More actions, stood on end.
+  /// Three dots below each other, for more actions.
   static const IconData ellipsisVertical = LucideIcons.ellipsisVertical;
 
-  /// A list that opens both ways: a combobox's or a multi-select's opener.
+  /// Two chevrons, up and down, for a list that opens.
   static const IconData chevronsUpDown = LucideIcons.chevronsUpDown;
 
-  /// The command key, and the command palette.
+  /// The command sign of a Mac.
   static const IconData command = LucideIcons.command;
 
-  /// A side panel.
+  /// A window with a panel at its side.
   static const IconData panelLeft = LucideIcons.panelLeft;
 
-  /// What was done before: a timeline.
+  /// A clock with an arrow back, for what happened earlier.
   static const IconData history = LucideIcons.history;
 
-  /// Things that action together: a group of boxes.
+  /// Two boxes in a frame, for a group.
   static const IconData group = LucideIcons.group;
 
-  /// A field: a box with text in it.
+  /// A box with three dots, for a field.
   static const IconData rectangleEllipsis = LucideIcons.rectangleEllipsis;
 
-  /// A tree of rows.
+  /// A list with branches, for a tree.
   static const IconData listTree = LucideIcons.listTree;
 
-  /// Every part: the parts of a whole.
+  /// Four diamonds, for components.
   static const IconData component = LucideIcons.component;
 }

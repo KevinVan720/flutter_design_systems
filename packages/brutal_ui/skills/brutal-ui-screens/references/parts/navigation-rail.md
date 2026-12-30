@@ -17,15 +17,15 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required List<BrutalDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? leading`: What stands over the cells: the app's mark.
+- `Widget? leading`: What stands above the cells, such as the logo of the app.
 
 ## Its pieces
 
 `BrutalDestination(…)`
 
-- `required Widget icon`: Its glyph (usually an `Icon`), drawn at the cell's icon size in its text colour, as Flutter's `NavigationDestination.icon` is.
-- `Widget? selectedIcon`: Its glyph while chosen; null, `icon`.
-- `required Widget label`: Its name.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.
+- `required Widget label`: The name.
 
 ## Navigate along a rail
 

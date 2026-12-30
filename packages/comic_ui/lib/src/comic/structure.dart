@@ -46,15 +46,16 @@ bool _lit(Set<WidgetState> states) =>
 const Set<WidgetState> _none = {};
 const Set<WidgetState> _focused = {WidgetState.focused};
 
-/// A row of menus across the head of a desktop window, each dropping a list of commands with their keys; arrow keys
-/// walk the bar and the lists. An entry's `leading` stands before its text; without one its `data` does, a widget (an
-/// `Icon`, an image) or an `IconData`.
+/// A row of menus for a desktop window.
+///
+/// The arrow keys move along the bar and through the open menu. An icon goes
+/// into an entry's `leading`.
 ///
 /// ```dart
 /// ComicMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: ComicKbd.labelOf(context, const SingleActivator(LogicalKeyboardKey.keyN, control: true)))])])
 /// ```
 class ComicMenuBar extends StatelessWidget {
-  /// Creates a [ComicMenuBar].
+  /// A menu bar with [menus].
   const ComicMenuBar({
     super.key,
     this.style,
@@ -62,12 +63,12 @@ class ComicMenuBar extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This menu bar's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its border), padding.
+  /// Its style, over [ComicComponentThemes.menuStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `iconSize`.
+  /// Doesn't use `foregroundColor`. Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The menus, in order; each one's `children` are its commands.
+  /// The menus, in order.
   final List<RawMenuEntry> menus;
 
   /// The name for a screen reader.
@@ -304,8 +305,7 @@ RawCommandPalette _palette(
   ),
 );
 
-/// A command palette's field row. Under a pointer it shows the text cursor and takes the page's even tint in a
-/// row's outline, as a field's frame does; none while the keys hold the field.
+/// The search field of a command palette.
 class _PointedField extends StatefulWidget {
   const _PointedField({required this.focusNode, required this.child});
 
@@ -337,7 +337,7 @@ class _PointedFieldState extends State<_PointedField> {
   );
 }
 
-/// Rings its child while the keyboard is anywhere inside it.
+/// Shows the focus around [child] while something in it has the keyboard focus.
 class _FocusWithin extends StatefulWidget {
   const _FocusWithin({required this.shape, required this.child});
 
@@ -366,15 +366,16 @@ class _FocusWithinState extends State<_FocusWithin> {
   );
 }
 
-/// A field over a list of commands that narrows as you type; arrows walk it and Enter runs one. Stands inline on a
-/// page. [showComicCommand] raises the same palette over the page, for Ctrl+K. A command's `data`, a widget (an
-/// `Icon`, an image) or an `IconData`, is drawn beside its text.
+/// A search field over a list of commands, for a page. The arrow keys move
+/// through them and Enter runs one.
+///
+/// [showComicCommand] opens one over the page.
 ///
 /// ```dart
 /// ComicCommand(commands: [RawCommand(label: 'New issue', group: 'Issues', onPressed: create)])
 /// ```
 class ComicCommand extends StatelessWidget {
-  /// Creates a [ComicCommand].
+  /// A palette with [commands].
   const ComicCommand({
     super.key,
     this.style,
@@ -388,33 +389,33 @@ class ComicCommand extends StatelessWidget {
     this.maxHeight = 320,
   });
 
-  /// This command's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its border), padding, iconSize (the search glyph and each command's).
+  /// Its style, over [ComicComponentThemes.menuStyle].
   ///
   /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The commands, in the order they list with no query.
+  /// The commands, in the order they have before a search.
   final List<RawCommand> commands;
 
-  /// The field's prompt.
+  /// The hint in the field; [ComicLocalizations.searchCommands] when null.
   final String? hintText;
 
-  /// What a screen reader calls the field and its results.
+  /// The name for a screen reader; ui_core's when null.
   final String? semanticLabel;
 
-  /// Runs a chosen command; null runs its own `onPressed`.
+  /// Called with the chosen command, in place of its own `onPressed`.
   final ValueChanged<RawCommand>? onRun;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus node, if any; the palette makes its own when null.
+  /// The focus node of the search field; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The results' greatest height before they scroll.
+  /// The most height of the list. Longer lists scroll.
   final double maxHeight;
 
   @override
@@ -485,8 +486,10 @@ class ComicCommand extends StatelessWidget {
   }
 }
 
-/// Raises the [ComicCommand] palette over the page with the field ready for typing. Choosing closes it, then runs the
-/// command; Escape or a press on the scrim closes it and focus goes back where it was.
+/// Opens a [ComicCommand] with [commands] over the page.
+///
+/// Choosing a command closes it and runs the command. Escape or a press outside
+/// only closes it.
 ///
 /// ```dart
 /// showComicCommand(context, commands: [RawCommand(label: 'New issue', onPressed: create)])
@@ -535,15 +538,14 @@ Future<void> showComicCommand(
 
 const double _columnFloor = 104, _checkCell = 52, _openCell = 40;
 
-/// A table of records the reader can sort, page and pick from: press a heading to sort, press a row or its box to pick
-/// it; arrows walk the rows. For a few plain facts use [ComicTable]. Too narrow for its columns, it scrolls sideways.
-/// With [ComicDataTable.detailBuilder] a row has something inside, opened by the arrow at its start.
+/// A table whose rows can be sorted, selected, filtered and paged. With
+/// [detailBuilder] a row opens to show more.
 ///
 /// ```dart
 /// ComicDataTable<Map<String, String>>(controller: issues, cellBuilder: (context, row, column) => Text(row[column.id] ?? ''))
 /// ```
 class ComicDataTable<R> extends StatelessWidget {
-  /// Creates a [ComicDataTable] over [controller].
+  /// A table with the rows of [controller].
   const ComicDataTable({
     super.key,
     this.style,
@@ -554,24 +556,27 @@ class ComicDataTable<R> extends StatelessWidget {
     this.onActivate,
   });
 
-  /// This data table's style, over [ComicComponentThemes.tableStyle]: fill (a row; at selected, a chosen row), side or edge (the rule under the head), shape (a row's focus), foreground and textStyle (the text).
+  /// Its style, over [ComicComponentThemes.tableStyle].
   final ComicStyle? style;
 
-  /// The rows, columns, sort, page and selection.
+  /// The rows, columns, order, page and selection. Dispose it yourself.
   final RawDataTableController<R> controller;
 
-  /// Draws one cell; a [Text] takes the table's type.
+  /// Builds a cell.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. The arrow at the row's start, or the right and left arrow
-  /// keys, open it below the row, over the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what a row shows when it is open; null for a row that can't be
+  /// opened.
+  ///
+  /// An arrow at the start of the row opens it.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether a press and Space pick rows, with a box on each.
+  /// Whether rows can be selected, with a checkbox on each.
   final bool selectable;
 
-  /// A row's Enter, or its press when the table does not pick.
+  /// Called with a row when the user presses Enter on it, or presses it when
+  /// the rows aren't [selectable].
   final ValueChanged<R>? onActivate;
 
   // At least the touch target tall: a heading sorts, a row picks.
@@ -859,14 +864,16 @@ class ComicDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A scrolling region whose bar is drawn in Comic's colour and stays out of the way until it is wanted. Give [child] a
-/// scroll view on [controller]; arrow keys scroll it when it has a [semanticLabel].
+/// A scroll view with a scroll bar that can be dragged.
+///
+/// The arrow keys, Page Up, Page Down, Home and End scroll it while it has the
+/// focus.
 ///
 /// ```dart
 /// ComicScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class ComicScrollArea extends StatelessWidget {
-  /// Creates a [ComicScrollArea].
+  /// A scroll bar for [child].
   const ComicScrollArea({
     super.key,
     this.style,
@@ -879,23 +886,22 @@ class ComicScrollArea extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This scroll area's style, over [ComicComponentThemes.scrollAreaStyle]: fill (the thumb; at pressed, the thumb held), shape.
+  /// Its style, over [ComicComponentThemes.scrollAreaStyle].
   ///
-  /// `side` doesn't apply: the thumb is a solid bar, with no border.
-  ///
-  /// Uses only `shape`, `borderRadius`, `corners` and `padding`.
+  /// Uses only `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `padding` for the bar.
   final ComicStyle? style;
 
-  /// The scroll view's controller.
+  /// The controller of [child]. Give it the same one.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// When the bar shows.
+  /// When the scroll bar shows.
   final RawScrollbarVisibility visibility;
 
   /// The name for a screen reader.
@@ -985,13 +991,17 @@ class ComicScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes with a drawn rule between them that drags to share the space; arrow keys move it when it has the focus.
+/// Two panes with a divider that can be dragged, such as a list beside its
+/// details. For three panes, put one in another.
+///
+/// The arrow keys move the divider too, and Enter closes the first pane or
+/// opens it again.
 ///
 /// ```dart
 /// ComicResizable(first: list, second: detail, minFirst: 200, minSecond: 280)
 /// ```
 class ComicResizable extends StatelessWidget {
-  /// Creates a [ComicResizable].
+  /// [first] and [second] with a divider between them.
   const ComicResizable({
     super.key,
     this.style,
@@ -1011,38 +1021,39 @@ class ComicResizable extends StatelessWidget {
          'the first pane\'s share runs from 0 to 1',
        );
 
-  /// This resizable's style, over [ComicComponentThemes.dividerStyle]: side or edge (the rule between the panes), fill (the grip at rest).
+  /// Its style, over [ComicComponentThemes.dividerStyle].
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes take the space its parent gives, and the rule between them is the theme's stroke.
-  ///
-  /// Doesn't use `foreground`, `padding` and `textStyle`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
-  /// The pane before the rule.
+  /// The first pane, at the start or at the top.
   final Widget first;
 
-  /// The pane after the rule.
+  /// The second pane.
   final Widget second;
 
-  /// How the panes sit: side by side, or stacked.
+  /// Whether the panes stand side by side or below each other.
   final Axis axis;
 
-  /// [first]'s share, when the caller holds it.
+  /// The first pane's share of the size, from 0 to 1; null keeps it inside,
+  /// starting with [initialFraction].
   final double? fraction;
 
-  /// [first]'s share to begin with, when the widget holds it.
+  /// The first pane's share at first, when [fraction] is null.
   final double initialFraction;
 
-  /// Told the new share as the rule moves.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// The least space the first pane keeps.
+  /// The least size of the first pane.
   final double minFirst;
 
-  /// The least space the second pane keeps.
+  /// The least size of the second pane.
   final double minSecond;
 
-  /// What a screen reader calls the rule.
+  /// The divider's name for a screen reader; "Resize" in the app's language
+  /// when null.
   final String? semanticLabel;
 
   /// {@macro comic.focusNode}
@@ -1164,14 +1175,14 @@ class _GripPainter extends CustomPainter {
   bool shouldRepaint(_GripPainter old) => old.color != color;
 }
 
-/// Rows the reader can put in their own order: drag a row by its dots, or long press it; a screen reader gets move up
-/// and move down.
+/// A list whose rows can be moved: by the grip at their start, with a long
+/// press on a touch screen, or with Alt and the Up and Down keys.
 ///
 /// ```dart
 /// ComicReorderableListView<String>(items: names, labelOf: (n) => n, onReorder: move, itemBuilder: (context, n) => Text(n))
 /// ```
 class ComicReorderableListView<T extends Object> extends StatelessWidget {
-  /// Creates a [ComicReorderableListView].
+  /// A list of [items].
   const ComicReorderableListView({
     super.key,
     this.style,
@@ -1185,33 +1196,35 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
     this.padding,
   });
 
-  /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' background), side or edge (the border and the rules).
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ComicStyle? style;
 
-  /// The rows, in their order.
+  /// The items, in their order.
   final List<T> items;
 
-  /// Told the row moved from one index to another.
+  /// Called with the old and the new index of an item. The new one counts
+  /// without the item: remove it first, then insert it there.
   final void Function(int from, int to) onReorder;
 
-  /// Draws a row's words.
+  /// Builds an item.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// What a screen reader calls a row.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's identity, when the item itself is not.
+  /// The key of an item, when the item itself can't be one.
   final Object Function(T item)? keyOf;
 
-  /// Whether the list is only as tall as its rows.
+  /// Whether it is as tall as its rows, for a page that scrolls. Otherwise it
+  /// scrolls itself.
   final bool shrinkWrap;
 
-  /// The scroll position.
+  /// The scroll controller, when it scrolls itself.
   final ScrollController? controller;
 
-  /// Space around the rows.
+  /// The space around the rows.
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -1356,16 +1369,16 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A row with commands hidden behind its edge: slide it to show them, press one, or slide all the way to run the first.
-/// A destructive one is drawn in the danger tone. An action's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn over its text.
-/// In a `ComicListSection` the row slides up to the section's border and its commands run to the border. Keep every action
-/// reachable another way.
+/// A row that shows actions when it is swiped to the side.
+///
+/// A screen reader and the keyboard get the actions as a menu, but not
+/// everybody finds them, so put them in another place too.
 ///
 /// ```dart
 /// ComicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', data: ComicGlyphs.trash2, onPressed: remove, isDestructiveAction: true)], child: row)
 /// ```
 class ComicSwipeActions extends StatefulWidget {
-  /// Creates a [ComicSwipeActions].
+  /// [child] with actions behind it.
   const ComicSwipeActions({
     super.key,
     this.style,
@@ -1378,32 +1391,31 @@ class ComicSwipeActions extends StatefulWidget {
     this.initiallyOpen = false,
   });
 
-  /// This swipe actions's style, over [ComicComponentThemes.listTileStyle]: fill and foreground (each action behind the row but a destructive one).
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// `padding` doesn't apply: each action fills its share of the row, its glyph and words on its middle.
-  ///
-  /// Doesn't use `edge`. Also uses `iconSize`.
+  /// Doesn't use `sideColor` and `padding`. Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The row.
   final Widget child;
 
-  /// The commands behind its start edge.
+  /// The actions at the start of the row, with the outermost first.
   final List<RawSwipeAction> startActions;
 
-  /// The commands behind its end edge.
+  /// The actions at the end of the row, with the outermost first.
   final List<RawSwipeAction> endActions;
 
-  /// Each command's least width; a command whose words need more (at a large text size) takes what they need.
+  /// The least width of an action, in logical pixels. A longer label makes them
+  /// wider.
   final double actionExtent;
 
-  /// Whether a slide all the way runs the first command.
+  /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Told when the commands show and hide.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Whether the end commands show from the start.
+  /// Whether the actions show at first, as a hint that the row can be swiped.
   final bool initiallyOpen;
 
   @override
@@ -1617,10 +1629,8 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
   }
 }
 
-/// Where a list section's border stands from one of its rows, read as `ComicListSection` lays them out: null outside a
-/// section, or beside another row's action. The section pads its rows by its panel's inset at either side and by the
-/// gap its rows' reach leaves of that inset above and below; its first row adds the group's end above itself, its last
-/// below. swipe_row_rim_test measures the panel's border itself, so the two stay tied.
+/// The distance from a row to the outline of the `ComicListSection` it is in;
+/// null outside one.
 ({EdgeInsets edges, bool first, bool last})? _sectionRim(
   BuildContext context,
   ComicThemeData t,
@@ -1649,7 +1659,7 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
 class _SwipeClip extends CustomClipper<Rect> {
   const _SwipeClip(this.room);
 
-  /// How far past the row's edges the cut stands.
+  /// How far the row may paint outside its bounds.
   final EdgeInsets room;
 
   @override
@@ -1659,14 +1669,13 @@ class _SwipeClip extends CustomClipper<Rect> {
   bool shouldReclip(_SwipeClip old) => old.room != room;
 }
 
-/// A list that refreshes when pulled down from its top: the dial fills as it is pulled, spins while [onRefresh] runs and
-/// ticks when done. Give it a scrolling [child].
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// ```dart
 /// ComicRefreshIndicator(onRefresh: load, child: ListView(children: rows))
 /// ```
 class ComicRefreshIndicator extends StatelessWidget {
-  /// Creates a [ComicRefreshIndicator].
+  /// A list that calls [onRefresh].
   const ComicRefreshIndicator({
     super.key,
     this.style,
@@ -1674,15 +1683,15 @@ class ComicRefreshIndicator extends StatelessWidget {
     required this.child,
   });
 
-  /// This refresh indicator's style, over [ComicComponentThemes.progressStyle]: handed to its [ComicCircularProgressIndicator], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.progressStyle].
   ///
-  /// Uses only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor` and `side`.
   final ComicStyle? style;
 
-  /// Runs the refresh.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The list.
   final Widget child;
 
   @override
@@ -1734,14 +1743,16 @@ class ComicRefreshIndicator extends StatelessWidget {
   }
 }
 
-/// A nested list that opens and closes: folders, chapters, an org chart. Press a parent to open it, a leaf to activate
-/// it; arrows walk it and left and right fold it.
+/// A tree of rows that open to show others, such as folders with files.
+///
+/// It is one Tab stop: Up and Down move, Right opens a row, Left closes it,
+/// Space selects it and Enter calls [onActivate].
 ///
 /// ```dart
 /// ComicTreeView<String>(controller: tree, labelOf: (n) => n, onActivate: open)
 /// ```
 class ComicTreeView<T extends Object> extends StatelessWidget {
-  /// Creates a [ComicTreeView].
+  /// A tree with the items of [controller].
   const ComicTreeView({
     this.labelBuilder,
     super.key,
@@ -1752,23 +1763,23 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Draws a row's words as a widget in place of [labelOf]'s string, which stays what a screen reader and type-ahead read.
+  /// Builds the label of an item, in place of the text of [labelOf]. A screen
+  /// reader still reads that text.
   final Widget Function(BuildContext context, T node)? labelBuilder;
 
-  /// This tree view's style, over [ComicComponentThemes.treeStyle]: shape (a row's surface), foreground and textStyle (the rows' words).
+  /// Its style, over [ComicComponentThemes.treeStyle].
   ///
-  /// `side` doesn't apply: a row is a flat band under a pointer or a choice, with no border.
-  ///
-  /// Uses only `foreground`, `shape`, `borderRadius`, `corners` and `textStyle`.
+  /// Uses only `foregroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `textStyle`.
   final ComicStyle? style;
 
-  /// The nodes, what is open and what is picked.
+  /// The items, and which of them are open and selected. Dispose it yourself.
   final RawTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// Told when a leaf is pressed, or a row gets Enter.
+  /// Called with an item on Enter, or when one with nothing inside is pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
@@ -1843,8 +1854,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The mark an entry's `data` carries: a widget as it is (an [Icon], an image, a mark of the app's own), an
-/// [IconData] as an [Icon], anything else none.
+/// The icon in an entry's `data`: a widget or an [IconData].
 // [glyph] at [size] where an app's style gives one, else at its row's own size.
 Widget? _glyphAt(Widget? glyph, double? size) => glyph == null || size == null
     ? glyph

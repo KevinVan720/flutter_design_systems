@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `Fluent2Stat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `Fluent2Stat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
 - The skill `fluent2-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
   like the package's.
 
@@ -21,6 +21,7 @@
 - In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
   compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
   without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
+- The digits of a time and a date stand together: 8:30, not 8 : 30.
 
 ## 5.9.2
 

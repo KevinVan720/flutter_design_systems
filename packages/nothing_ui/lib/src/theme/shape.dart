@@ -3,7 +3,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The corners of Nothing's parts.
+/// The corners of Nothing OS's components.
 ///
 /// ```dart
 /// // Everything square but the switches and the knobs.
@@ -13,7 +13,7 @@ import 'package:flutter/widgets.dart';
 /// {@category Theme}
 @immutable
 class NothingCorners with Diagnosticable {
-  /// The look's own corners, those given changed.
+  /// Corners from single values; the defaults are those of Nothing OS.
   const NothingCorners({
     this.control = double.infinity,
     this.field = 11,
@@ -25,7 +25,7 @@ class NothingCorners with Diagnosticable {
     this.sheet = 24,
   });
 
-  /// [radius] for every part.
+  /// The same [radius] for all components.
   const NothingCorners.all(double radius)
     : control = radius,
       field = radius,
@@ -36,7 +36,7 @@ class NothingCorners with Diagnosticable {
       menu = radius,
       sheet = radius;
 
-  /// A button, a chip, segments, a search field: round ends.
+  /// A button, a chip, segments and a search field.
   final double control;
 
   /// A text field.
@@ -48,7 +48,7 @@ class NothingCorners with Diagnosticable {
   /// The corners between two rows of a group.
   final double inner;
 
-  /// A card that stands by itself.
+  /// A card.
   final double card;
 
   /// A dialog.
@@ -71,7 +71,7 @@ class NothingCorners with Diagnosticable {
     sheet,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static NothingCorners lerp(NothingCorners a, NothingCorners b, double t) {
     if (a == b) return a;
     double l(double x, double y) =>
@@ -110,18 +110,18 @@ class NothingCorners with Diagnosticable {
   }
 }
 
-/// How large the parts and their words are drawn.
+/// How large components and their text are.
 ///
 /// {@category Theme}
 enum NothingDensity {
-  /// A phone's and a tablet's sizes: rows 52 high with words of 18.
+  /// The sizes for a phone and a tablet, with rows 52 high.
   standard,
 
-  /// A desktop's: rows 44 high with words of 15.
+  /// The sizes for a desktop, with rows 44 high.
   compact;
 
-  /// The one a window gets when a theme names none: compact on a desktop that
-  /// is at least 900 wide.
+  /// The density if a theme has none: [compact] on a desktop with a window at
+  /// least 900 wide, [standard] elsewhere.
   static NothingDensity of(
     BuildContext context,
   ) => switch (defaultTargetPlatform) {

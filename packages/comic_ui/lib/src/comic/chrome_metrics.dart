@@ -2,20 +2,20 @@ import 'package:flutter/widgets.dart';
 
 import 'press.dart';
 
-/// Shared measures of Comic's page and controls.
+/// The sizes of Comic's pages and controls.
 abstract final class ComicChromeMetrics {
-  /// The least target at [context]: [comicTargetOf].
+  /// The smallest area to press at [context], as [comicTargetOf].
   static double targetOf(BuildContext context) => comicTargetOf(context);
 
-  /// Single-line editor height.
+  /// The height of a text field with one line.
   static const double field = 48;
 
-  /// Minimum multiline editor height.
+  /// The least height of a text field with several lines.
   static const double area = 92;
 
-  /// Width at which panel tiers become the desktop page.
+  /// The window width from which a page has the layout for a desktop.
   static const double desktop = 1024;
 
-  /// Phone page margin.
+  /// The margin of a page on a phone.
   static const double margin = 16;
 }

@@ -4,12 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A row's text and its figure: the figure beside them, at most [share] of the row, while the text keeps [need] (the
-/// title's longest word), the figure stands on one line in its share and, unless it is a mark, standing beside costs
-/// the text no line; else under them at the start. A figure is never broken: at 390 and twice the text a price beside
-/// its text would break as £32.0 over 0, and a status as On · over 70%.
+/// A text with a value beside it or, if there is too little space, below it. The value is never broken into lines, and
+/// takes at most [share] of the width.
 class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
-  /// Lays out [children]: the text, then the figure.
+  /// The first of the [children] is the text, and the second one the value.
   const NeumorphicBesideOrUnder({
     super.key,
     required this.need,
@@ -22,36 +20,29 @@ class NeumorphicBesideOrUnder extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// The widest word the text must keep beside the figure.
+  /// The width that the text needs beside the value, such as that of its longest word.
   final double need;
 
-  /// Whether, beside the text, the figure stands on their middle (else on their top).
+  /// Whether the value is in the middle of the text's height, and not at its top.
   final bool centre;
 
-  /// The widest a mark stands (an onward glyph, a dot): a mark never moves under the text. 0 for a figure as text
-  /// however short (a toast's action).
+  /// The width up to which the value is only a mark, such as a chevron, which always stays beside the text; 0 for none.
   final double mark;
 
-  /// Words at least this tall stand a [centre]d figure on the middle of their first line ([firstLine] tall), not on
-  /// their middle: beside three lines it stands where a list tile's key and mark stand.
+  /// The height of the text from which the value is in the middle of the first line, with [centre].
   final double topFrom;
 
-  /// The height of the text's first line, for [topFrom].
+  /// The height of the first line of text.
   final double firstLine;
 
-  /// For a list's rows: the least space the text keeps beside the figure. Where they keep it beside the figure's largest
-  /// [share], every figure stands beside; narrower, a figure stands beside while it fits on one line in its share and
-  /// leaves the text this space, else under them, and a mark stands beside at every width. The title's text never
-  /// decide, so the rows of a list whose figures fit (its statuses, a live one with its LED too) stand them alike. Null
-  /// decides by [need], row by row.
+  /// The width that the text keeps beside the value in every row of a list, so that the values of all rows have the
+  /// same place. Null decides each row by [need].
   final double? minTextWidth;
 
-  /// How far a figure standing on the first line of text [topFrom] tall may stand above this box, into the row's
-  /// padding, as the row's mark does there: the text then keep the box's top, so their first line stands level with
-  /// the mark beside them, and go lower only by what the figure needs beyond [reach].
+  /// How far a value on the first line can reach above the text, into the padding of the row.
   final double reach;
 
-  /// The most of the width the figure takes beside the text.
+  /// The largest share of the width for a value beside the text.
   static const share = .4;
 
   @override
@@ -83,12 +74,12 @@ class _BesideData extends ContainerBoxParentData<RenderBox> {}
 
 typedef _Plan = ({bool beside, Size words, Size side});
 
-/// The render box of [NeumorphicBesideOrUnder].
+/// The render object of a [NeumorphicBesideOrUnder].
 class _RenderBesideOrUnder extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BesideData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
-  /// Lays out [NeumorphicBesideOrUnder]'s two children.
+  /// Lays out the text and the value.
   _RenderBesideOrUnder(
     this._need,
     this._centre,
@@ -302,11 +293,8 @@ class _RenderBesideOrUnder extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether the figure stands beside the text in [width]: on one line in its share, the text keeping [need] beside
-  /// it and, for a price or a status, keeping their lines. Otherwise, at twice the text a bulb row would keep £8.00
-  /// beside its text and break 'Warm white, £4.00 each' over three lines, while the lamp's £32.00 above it stands
-  /// under its own.
-  /// (The intrinsic sizes' reading; layout measures the same by laying out.)
+  /// Whether the value fits beside the text in [width]: on one line, and without giving the text more lines. The layout
+  /// decides the same by laying out the children.
   bool _beside(double width) {
     final words = firstChild!, side = childAfter(words)!;
     final natural = side.getMaxIntrinsicWidth(double.infinity);

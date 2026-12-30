@@ -23,7 +23,7 @@ A meter shows how much of a limited amount is in use.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String? semanticValue`: The reading's words for a screen reader; its percentage when null.
 
-`HologramMeter.parts(…)`: A meter of several `parts` of one whole, like what fills a disk: each a plane of light in a colour of its own, side by side, and under them a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
+`HologramMeter.parts(…)`: A meter for the `parts` of a whole, such as what fills a disk, with a line for each below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 
 Used with it: [`HologramButton`](button.md).
 

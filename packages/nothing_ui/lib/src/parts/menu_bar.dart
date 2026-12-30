@@ -9,11 +9,8 @@ import 'common.dart';
 import 'opening.dart';
 import 'select.dart';
 
-/// The menus of a desktop app in a row: File, Edit, View. The one that is open
-/// has a face.
-///
-/// Each entry holds its own menu in `RawMenuEntry.children`; a menu can open
-/// another. The arrow keys go from one to the next.
+/// The menus of a desktop app in a row, such as File, Edit and View. For a menu
+/// inside a menu, use `RawMenuEntry.children`.
 ///
 /// ```dart
 /// NothingMenuBar(
@@ -27,7 +24,7 @@ import 'select.dart';
 ///
 /// {@category Navigation}
 class NothingMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A bar with [menus].
   const NothingMenuBar({
     super.key,
     required this.menus,
@@ -35,14 +32,14 @@ class NothingMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The menus, each an entry with entries of its own.
+  /// The menus, each with its entries.
   final List<NothingMenuEntry> menus;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.menuStyle]: the menus' faces and
-  /// words, the corner and the padding.
+  /// Its style, over [NothingThemeData.menuStyle]: the background and the text
+  /// of the menus, the corners and the space inside.
   final NothingStyle? style;
 
   @override
@@ -116,11 +113,9 @@ class NothingMenuBar extends StatelessWidget {
   }
 }
 
-/// A menu for [child]: a right click opens it where the pointer is, a long
-/// press under the finger, and the keyboard's menu key beside what has the
-/// focus.
-///
-/// Nobody sees that it is there, so put what it holds somewhere else too.
+/// A menu for [child] that opens with a right click, a long press, or the menu
+/// key of a keyboard. Nobody can see that it is there, so offer its actions
+/// elsewhere too.
 ///
 /// ```dart
 /// NothingContextMenu(
@@ -138,7 +133,7 @@ class NothingMenuBar extends StatelessWidget {
 ///
 /// {@category Overlays}
 class NothingContextMenu extends StatelessWidget {
-  /// A menu of [entries] for [child].
+  /// A menu with [entries] for [child].
   const NothingContextMenu({
     super.key,
     required this.entries,
@@ -147,17 +142,17 @@ class NothingContextMenu extends StatelessWidget {
     required this.child,
   });
 
-  /// The menu's rows.
+  /// The entries of the menu.
   final List<NothingMenuEntry> entries;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.menuStyle]: the face, the rows' words and
-  /// icons, the corner and the padding.
+  /// Its style, over [NothingThemeData.menuStyle]: the background, the text and
+  /// the icons of the entries, the corners and the space inside.
   final NothingStyle? style;
 
-  /// What it is for.
+  /// What the menu is for.
   final Widget child;
 
   @override

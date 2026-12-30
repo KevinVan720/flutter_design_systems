@@ -3,22 +3,15 @@ import 'package:ui_core/ui_core.dart';
 import 'bands.dart';
 import 'effects.dart';
 
-/// How one Polariscope part looks: ui_core's [RawStyle], as a part's `style`
-/// and the theme's styles for each kind of part (such as
-/// [PolariscopeThemeData.buttonStyle]) take it. A part reads its own style
-/// first, then its kind's on the theme, then Polariscope's own drawing, field
-/// by field.
+/// The style of a component: ui_core's [RawStyle]. Each value can depend on the
+/// state, such as hovered or pressed.
 ///
-/// * `backgroundColor` is the ink a face is printed in. Clear plastic has
-///   none: it takes its colour from what it lies on and from its bands.
-/// * `foregroundColor` is the words' colour and, without an `iconColor`, the
-///   icons'. On an ink of your own the words are black or white, whichever
-///   reads.
-/// * `borderRadius` is one radius for all four corners, its top start one.
-/// * `padding` and `minimumSize` are taken as they are;
-///   [PolariscopeThemeData.density] does not change them.
-/// * The part's own light: [PolariscopeBands.asStyle] for the bands it holds
-///   at rest, [PolariscopeEffects.asStyle] for all of it.
+/// `backgroundColor` is a colour printed on the plastic; without one it is
+/// clear. With one, the text is black or white, whichever is easier to read,
+/// unless `foregroundColor` is set.
+///
+/// [PolariscopeBands.asStyle] and [PolariscopeEffects.asStyle] change the
+/// colours in the plastic.
 ///
 /// ```dart
 /// PolariscopeButton(
@@ -30,20 +23,20 @@ import 'effects.dart';
 /// )
 /// ```
 ///
-/// Each part's `style` says what it reads.
+/// A component's own `style` says what it uses.
 ///
 /// {@category Theme}
 typedef PolariscopeStyle = RawStyle;
 
-/// The light a part's style layers give it.
+/// The effects and the bands in the styles of a component.
 ///
 /// {@category Theme}
 extension PolariscopeStyleOf on RawStyleOf {
-  /// The nearest layer's [PolariscopeEffects], or null when none gives any.
+  /// The effects of the first style that has any; null when none has.
   PolariscopeEffects? get effects => slot(PolariscopeEffects.slot);
 
-  /// The bands of the nearest layer that gives any: its [PolariscopeBands],
-  /// else its [effects]' own. Null when no layer gives either.
+  /// The bands of the first style that has any, by themselves or in its
+  /// effects; null when none has.
   PolariscopeBands? get bands {
     for (final layer in layers) {
       if (layer == null) continue;

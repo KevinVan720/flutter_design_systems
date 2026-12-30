@@ -5,26 +5,22 @@ import 'package:ui_core/ui_core.dart';
 import 'colors.dart';
 import 'shape.dart';
 
-/// The package that bundles the four typefaces.
+/// The package with the four fonts.
 const String nothingFontPackage = 'nothing_ui';
 
-/// Geist's family name.
+/// The font Geist.
 const String nothingFontFamily = 'Geist';
 
-/// Geist Mono's family name.
+/// The name of the font Geist Mono.
 const String nothingCodeFontFamily = 'Geist Mono';
 
-/// The family name of the typeface pages are named in.
+/// The font for the titles of pages.
 const String nothingTitleFontFamily = 'Page Slab';
 
-/// The family name of the typeface made of dots.
+/// The font made of dots.
 const String nothingFigureFontFamily = 'Figure Dots';
 
-/// Loads the typefaces Nothing bundles into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the fonts in a widget test. An app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(nothingLoadFonts);
@@ -43,37 +39,36 @@ Future<void> nothingLoadFonts() => rawLoadFonts({
     ],
 });
 
-/// What pages are named in.
+/// The font for the titles of pages.
 ///
 /// {@category Theme}
 enum NothingTitles {
-  /// A narrow typeface with slab serifs.
+  /// A narrow font with serifs.
   slab,
 
-  /// The typeface of all other words.
+  /// The same font as other text.
   plain,
 }
 
-/// What large figures are set in.
+/// The font for large numbers.
 ///
 /// {@category Theme}
 enum NothingFigures {
-  /// Dots.
+  /// A font made of dots.
   dots,
 
-  /// The typeface of all other words.
+  /// The same font as other text.
   plain,
 }
 
-/// Nothing's type: Geist for every word, a slab serif for the name of a page,
-/// dots for large figures and Geist Mono for a running clock.
-///
-/// The sizes are a phone's; [compact] gives a desktop's.
+/// The text styles of Nothing OS: in Geist, with a font with serifs for the
+/// titles of pages and one made of dots for large numbers. The sizes are for a
+/// phone; [compact] has those for a desktop.
 ///
 /// {@category Theme}
 @immutable
 class NothingTextTheme with Diagnosticable {
-  /// Every style given.
+  /// All text styles.
   const NothingTextTheme({
     required this.figure,
     required this.clock,
@@ -91,36 +86,36 @@ class NothingTextTheme with Diagnosticable {
     this.density = NothingDensity.standard,
   });
 
-  /// Geist, bundled.
+  /// Geist, which comes with the package.
   static const RawTypeface geist = RawTypeface(
     family: nothingFontFamily,
     package: nothingFontPackage,
     capHeight: 0.71,
   );
 
-  /// Geist Mono, bundled: a fixed-width face for code and clocks.
+  /// Geist Mono, a font for code and clocks, which comes with the package.
   static const RawTypeface geistMono = RawTypeface(
     family: nothingCodeFontFamily,
     package: nothingFontPackage,
     capHeight: 0.71,
   );
 
-  /// The slab serif pages are named in, bundled.
+  /// The font for the titles of pages, which comes with the package.
   static const RawTypeface pageSlab = RawTypeface(
     family: nothingTitleFontFamily,
     package: nothingFontPackage,
     capHeight: 0.75,
   );
 
-  /// The typeface made of dots, bundled.
+  /// The font made of dots, which comes with the package.
   static const RawTypeface figureDots = RawTypeface(
     family: nothingFigureFontFamily,
     package: nothingFontPackage,
     capHeight: 0.7,
   );
 
-  /// The type in [colors]' inks, its words set in [typeface] (Geist when
-  /// null).
+  /// Text styles in the colours of [colors] and in the font [typeface]; null is
+  /// Geist.
   factory NothingTextTheme.from(
     NothingColors colors, {
     RawTypeface? typeface,
@@ -203,50 +198,52 @@ class NothingTextTheme with Diagnosticable {
     );
   }
 
-  /// The face the words are set in.
+  /// The font of the text.
   final RawTypeface typeface;
 
-  /// Whose sizes these are: [compact] gives a desktop's.
+  /// The density these sizes are for.
   final NothingDensity density;
 
-  /// A figure shown large: hours in a week, a day of the month.
+  /// A large number, such as the hours of a week.
   final TextStyle figure;
 
-  /// A clock that runs.
+  /// A running clock.
   final TextStyle clock;
 
-  /// The name of a page over it, which shrinks into the bar as it scrolls.
+  /// The large title of a page, which moves into the bar when the page scrolls.
   final TextStyle display;
 
-  /// A longer name, over a page of its own.
+  /// The title of a page that needs several lines, and the number of a stat
+  /// tile.
   final TextStyle headline;
 
-  /// A dialog's title.
+  /// The title of a dialog.
   final TextStyle title;
 
-  /// A sheet's title.
+  /// The title of a sheet.
   final TextStyle heading;
 
-  /// Words in a row, a field, a menu.
+  /// Text in a row, a field or a menu.
   final TextStyle body;
 
   /// Longer text.
   final TextStyle reading;
 
-  /// A second line, a field's name, a hint.
+  /// A second line, the label of a field or a hint.
   final TextStyle secondary;
 
-  /// The words of a control.
+  /// The label of a control.
   final TextStyle label;
 
-  /// The smallest words: under a chart, beside a badge.
+  /// The smallest text, as below a chart.
   final TextStyle caption;
 
-  /// A short name in capitals over a figure.
+  /// A short label in capitals above a number, for your own text. No component
+  /// uses it.
   final TextStyle caps;
 
-  /// [style] at another [size]: its letters and words stand as close as they did
-  /// for their size, which `copyWith(fontSize: …)` would leave as they were.
+  /// [style] in another [size], with the space between letters and lines that
+  /// fits it. `copyWith(fontSize: …)` keeps the old ones.
   ///
   /// ```dart
   /// Text('26', style: NothingTextTheme.sized(type.figure, 60))
@@ -260,8 +257,7 @@ class NothingTextTheme with Diagnosticable {
     );
   }
 
-  /// These styles for a desktop, each smaller by its own share: the words of
-  /// a row 15, the name of a page 34.
+  /// These styles in the sizes for a desktop.
   NothingTextTheme get compact {
     if (density == NothingDensity.compact) return this;
     TextStyle s(TextStyle style, double share) =>
@@ -280,7 +276,7 @@ class NothingTextTheme with Diagnosticable {
     );
   }
 
-  /// A copy with the styles given changed.
+  /// A copy with the given values replaced.
   NothingTextTheme copyWith({
     RawTypeface? typeface,
     NothingDensity? density,
@@ -347,7 +343,7 @@ class NothingTextTheme with Diagnosticable {
     caps,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static NothingTextTheme lerp(
     NothingTextTheme a,
     NothingTextTheme b,

@@ -17,17 +17,17 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<ComicNavItem> destinations`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `ComicAppAction? action`: The app's one act, a balloon rising from the bar's middle.
+- `ComicAppAction? action`: The app's main action, in the middle of the bar.
 
 ## Its pieces
 
 `ComicAppAction(…)`
 
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `required Widget icon`: Its glyph.
-- `required String label`: Its text: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
-- `required VoidCallback onPressed`: Called when it is pressed.
-- `bool accent = true`: Whether it wears the act's colour (the app's standing invitation); false: a plain square.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `required Widget icon`: The icon.
+- `required String label`: The label, under the icon on a phone and beside it on a desktop.
+- `required VoidCallback onPressed`: Called when pressed.
+- `bool accent = true`: Whether it is filled with the accent colour.
 
 Used with it: [`ComicNavItem`](page.md).
 

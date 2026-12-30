@@ -1,14 +1,13 @@
-/// Words that break only between words.
+/// Text that breaks only between words.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], one text, laid out as given while its longest word fits the width;
-/// where that word is wider (large text on a small button) the whole text is set
-/// smaller, just enough for it, before the word breaks in two.
+/// [child], one text, made smaller where its longest word is wider than the
+/// space, so that no word breaks in two.
 class ComicWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps the words of [child] whole.
+  /// Breaks the text of [child] only between words.
   const ComicWholeWords({super.key, required Widget super.child});
 
   @override

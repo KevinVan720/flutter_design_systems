@@ -1,5 +1,5 @@
-/// A dashboard figure, [NeumorphicStatTile], and a chat message, [NeumorphicMessageBubble],
-/// on ui_core's [RawStat] and [RawChatMessage].
+/// A number with its change, [NeumorphicStatTile], and a chat message,
+/// [NeumorphicMessageBubble].
 library;
 
 import 'dart:math' as math;
@@ -19,23 +19,12 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatRunPosition, RawChatStatus, RawStatGroup, RawStatValuePart;
 
-/// A dashboard figure pressed into the wall as a well: the label, the figure
-/// in the light prominent weight, the change and what it is measured against,
-/// an optional sparkline and a footnote. Named [NeumorphicStatTile]:
-/// [NeumorphicStat] is a figure of a [NeumorphicStats] row.
+/// A number that matters, with its label, how much it changed, a small line
+/// chart and a note. For plain numbers beside each other, use
+/// [NeumorphicStats].
 ///
-/// [delta] is the change's magnitude and [deltaUp] its direction; a sign
-/// already on [delta] is dropped. [deltaGood] owns the colour and defaults
-/// to [deltaUp] (higher is better): set it when the two part ways, as for
-/// latency or an error rate. The change is never colour alone: it carries
-/// its sign and a triangle that points the way it moved.
-///
-/// A screen reader hears one node: the label, then the figure, its change in
-/// words, the comparison, the sparkline's phrase and the footnote ("Revenue,
-/// \$12,400, up 12%, vs last month, Updated 5 min ago").
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put a [RawStatGroup] round several of these beside each other, so that their
+/// numbers have the same size.
 ///
 /// ```dart
 /// NeumorphicStatTile(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')
@@ -43,7 +32,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Display}
 class NeumorphicStatTile extends StatelessWidget {
-  /// A figure and what it counts.
+  /// The number [value], called [label].
   const NeumorphicStatTile({
     super.key,
     required this.label,
@@ -58,40 +47,40 @@ class NeumorphicStatTile extends StatelessWidget {
     this.historySummary,
   });
 
-  /// What the figure counts.
+  /// What the number is.
   final String label;
 
-  /// The figure, already formatted (`\$12,400`, `7h 45m`).
+  /// The number as a text, such as "7h 45m".
   final String value;
 
-  /// The figure in parts, so a unit prints smaller and quieter on the
-  /// figure's baseline (`7h 45m` as `7`, `h`, ` 45`, `m`); null prints
-  /// [value] as one run. A screen reader hears [value].
+  /// The number in pieces, so that its units are smaller, such as the "h" and
+  /// the "m" of "7h 45m"; null shows [value]. A screen reader always reads
+  /// [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// The change's magnitude, already formatted (`12%`); a leading sign is
-  /// dropped: [deltaUp] says which way.
+  /// How much it changed, such as "12%", without a sign. [deltaUp] says in
+  /// which direction.
   final String? delta;
 
-  /// Which way the figure moved.
+  /// Whether it went up.
   final bool deltaUp;
 
-  /// Whether that move is good news; null takes [deltaUp].
+  /// Whether the change is good, which decides its colour. Null is the same as
+  /// [deltaUp]; set it to false for a rise that is bad, such as of costs.
   final bool? deltaGood;
 
-  /// What the change is measured against (`vs last month`), or with no
-  /// change a fact about the figure.
+  /// What the change is compared with, such as "vs last month", or another
+  /// short text about the number.
   final String? detail;
 
-  /// A line under everything, read last (`Updated 5 min ago`).
+  /// A text below everything, such as "Updated 5 min ago".
   final String? footnote;
 
-  /// The figure over time, oldest first, the last now: a sparkline that a
-  /// screen reader skips.
+  /// The values over time, the oldest first, for a small line chart.
   final List<double>? history;
 
-  /// [history] in one phrase (`rising for 6 weeks`), heard in place of the
-  /// sparkline.
+  /// What a screen reader reads for the line chart, such as "rising for 6
+  /// weeks".
   final String? historySummary;
 
   @override
@@ -233,8 +222,7 @@ class NeumorphicStatTile extends StatelessWidget {
   }
 }
 
-/// The change's triangle: up or down, whichever way the figure moved, in the
-/// news's colour. Not mirrored right to left: up is up in every script.
+/// The triangle that shows whether the number went up or down.
 class _TrendMark extends StatelessWidget {
   const _TrendMark({required this.up, required this.color});
 
@@ -283,21 +271,12 @@ class _TrendPainter extends CustomPainter {
   bool shouldRepaint(_TrendPainter old) => old.up != up || old.color != color;
 }
 
-/// One message of a conversation moulded from the wall: another's raised as a
-/// part, yours pressed in as a groove with the pigment's tint, as a key that
-/// is on. At most four fifths of the thread's width.
+/// A message in a chat, at most four fifths of the width wide. [position] says
+/// where it is in a run of messages from one sender: the name is above the
+/// first, and the time and the status are below the last.
 ///
-/// A run of messages from one sender reads as one block: the corners on the
-/// sender's side tighten where the run goes on. The sender's name stands over
-/// the first incoming message of a run; the time and, for yours, what became
-/// of it (sending, sent, delivered, read, not sent) stand under the last. A
-/// message that failed says so in the danger colour, with a Try again control
-/// when [onRetry] is given.
-///
-/// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
-/// "You, See you at six, 9:41 AM, Read"). Work out [position] for a list with
-/// [RawChatMessage.runPositionsOf], and where a time heading goes with
-/// [RawChatMessage.breaksOf].
+/// For a list of messages, get [position] from [RawChatMessage.runPositionsOf],
+/// and the places for dates from [RawChatMessage.breaksOf].
 ///
 /// ```dart
 /// NeumorphicMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt)
@@ -305,7 +284,7 @@ class _TrendPainter extends CustomPainter {
 ///
 /// {@category Display}
 class NeumorphicMessageBubble extends StatelessWidget {
-  /// A message bubble that shows [text].
+  /// A message with [text].
   const NeumorphicMessageBubble({
     super.key,
     required this.text,
@@ -321,27 +300,27 @@ class NeumorphicMessageBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Whether you sent it: at the end, pressed in with the pigment's tint.
+  /// Whether the user sent it. It is then at the end, with a tint of the accent
+  /// colour.
   final bool outgoing;
 
-  /// Where it sits in a run of messages from one sender.
+  /// Its place in a run of messages from one sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of its run.
+  /// Who sent it, shown above the first message of a run from someone else.
   final String? sender;
 
-  /// When it was sent, under the last of its run, on the reader's clock.
+  /// When it was sent, shown below the last message of a run.
   final DateTime? time;
 
-  /// What became of an outgoing message, under the last of its run; an
-  /// incoming message ignores it.
+  /// Whether a sent message is on its way, delivered, read or failed, shown
+  /// below the last message of a run. Not used for a message from someone else.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again control under it, and the same
-  /// action for a screen reader.
+  /// Called by the button to send a failed message again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// Whether the time prints on a 24-hour clock; null follows the platform.
+  /// Whether the time is shown on a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

@@ -16,13 +16,13 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? labelText`: Identifies the value and its unit.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `String? hintText`: Shown while it is empty.
-- `String? prefix`: Text before the value.
+- `String? prefix`: The fixed text before what is typed.
 - `String? suffix`: Fixed kilogram unit beside the editable value.
-- `Widget? leading`: A glyph or small part at the groove's start.
-- `Widget? trailing`: An action at the groove's end.
+- `Widget? leading`: What is at the start, usually an icon.
+- `Widget? trailing`: What is at the end, such as a small button.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Receives the text when the keyboard submits it.
-- `String? errorText`: Validation text; non-null marks the field invalid.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
+- `String? errorText`: The error text under it.
 - `String? helperText`: The help text under it.
 - `bool enabled = true`: Whether it can be used.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.

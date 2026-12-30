@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showBrutalSheet<T>(…)` gives `Future<T?>`: Raises `builder`'s sheet (a `BrutalSheet`: a heavy rule over it, a header row of its title and a square close cell on a shared rule, a footer, a body of slivers).
+`showBrutalSheet<T>(…)` gives `Future<T?>`: Shows the sheet of `builder`, usually a `BrutalSheet`, over a darker page.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the contents of the sheet.

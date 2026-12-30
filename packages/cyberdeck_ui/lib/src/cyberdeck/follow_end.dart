@@ -7,15 +7,11 @@ import 'cut.dart';
 import 'scan.dart';
 import 'theme.dart';
 
-/// Keeps a list at its end while rows come in there (a chat, a log, a live
-/// feed), and leaves it alone once its reader looks elsewhere; an outlined
-/// button over its foot then goes back to the newest row, with the count of
-/// those that came since. The reader lets go with the wheel, a finger, a key,
-/// the scroll bar or by dragging over the text with a mouse. Under Reduce
-/// Motion the list stands at its new end at once.
+/// Keeps a list at its end while new rows are added there, as in a chat or a
+/// log. When somebody scrolls away, the list stays, and a button with the
+/// number of new rows goes back to the end.
 ///
-/// In a chat, [keepInView] lets a long answer be read from its start: the list
-/// stands still once the question is at the top.
+/// In a chat, [keepInView] keeps the start of a long answer in view.
 ///
 /// ```dart
 /// CyberdeckFollowEnd(
@@ -25,7 +21,7 @@ import 'theme.dart';
 /// )
 /// ```
 class CyberdeckFollowEnd extends StatelessWidget {
-  /// Follows the end of [child], scrolled by [controller].
+  /// Follows the end of [child], which [controller] scrolls.
   const CyberdeckFollowEnd({
     super.key,
     required this.controller,
@@ -39,41 +35,36 @@ class CyberdeckFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The controller [child] scrolls on.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// A vertical scroll view with its newest row at the end.
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat; the next question's key follows anew. Null: the list
-  /// always follows its end, as a log or a feed does.
+  /// The key of a row that must stay in view, such as the last question of a
+  /// chat. Null always follows the end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list, as far from every edge. At
-  /// [AlignmentDirectional.bottomEnd] it leaves the middle free, for rows with
-  /// buttons of their own.
+  /// Where the button is.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// How many rows were added since the list stopped following; 0 shows no
+  /// number.
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called when the list stops or starts following its end.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader; null takes
+  /// `RawWidgetsLocalizations.followEndLabel`, in the app's language.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
+  /// The label of the button for a number of new rows; null takes
   /// `RawWidgetsLocalizations.newCountLabel`.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over [CyberdeckThemeData.followEndStyle].
-  ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Its style, over [CyberdeckThemeData.followEndStyle]. Uses only `motion`
+  /// and `padding`, which is the distance from the button to the edges.
   final CyberdeckStyle? style;
 
   @override

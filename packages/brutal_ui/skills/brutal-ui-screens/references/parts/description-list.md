@@ -20,8 +20,8 @@ A description list sets labels and their values in pairs.
 
 `BrutalDescription(term, detail)`
 
-- `Widget term`: The term, in the muted label.
-- `Widget detail`: What it says.
+- `Widget term`: The term, in the colour of secondary text.
+- `Widget detail`: The value.
 
 Used with it: [`BrutalButton`](button.md).
 

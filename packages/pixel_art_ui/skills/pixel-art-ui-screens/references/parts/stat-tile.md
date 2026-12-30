@@ -24,52 +24,67 @@ A stat tile shows one figure with its name, and often its change.
 - `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
 - `String? historySummary`: A sentence about the `history`, for a screen reader.
 
+## Its pieces
+
+`PixelStatGroup(…)`
+
+- `required Widget child`: The stats, such as a `Row` of them.
+
 ## Read the week's figures
 
-Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.
+Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
-// Three tiles in a row: a figure steps down a whole size where its tile is
-// too narrow for it.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static const _stats = [
+    PixelStat(
+      label: 'Revenue',
+      value: r'$12,400',
+      change: '12%',
+      trend: PixelStatTrend.up,
+      comparison: 'vs last month',
+    ),
+    PixelStat(
+      label: 'Refunds',
+      value: r'$310',
+      change: '25%',
+      trend: PixelStatTrend.down,
+      increaseIsPositive: false,
+      comparison: 'vs last month',
+    ),
+    PixelStat(label: 'Focus time', value: '15h 45m', comparison: 'this week'),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: PixelStat(
-            label: 'Revenue',
-            value: r'$12,400',
-            change: '12%',
-            trend: PixelStatTrend.up,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: PixelStat(
-            label: 'Refunds',
-            value: r'$310',
-            change: '25%',
-            trend: PixelStatTrend.down,
-            increaseIsPositive: false,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: PixelStat(
-            label: 'Focus time',
-            value: '15h 45m',
-            comparison: 'this week',
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : PixelStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }

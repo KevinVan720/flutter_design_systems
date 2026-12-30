@@ -18,10 +18,10 @@ import 'glyphs.dart' show ComicGlyphs;
 import 'press.dart' show comicTapTargets;
 import 'parts/lettered.dart';
 
-/// The width where the phone layout becomes the 12-column desktop layout.
+/// The window width from which a page has Comic's layout for a desktop.
 const double comicDeskWidth = 1024;
 
-/// Comic's own [RawShapeScheme]: square corners, a 2.5 border, the print as drawn (`ComicThemeData.shapeScheme`).
+/// Comic's own shapes: square corners, lines 2.5 wide and a print of depth 1.
 const RawShapeScheme comicShapeScheme = RawShapeScheme(
   corners: RawCornerScale(
     extraSmall: 0,
@@ -34,10 +34,9 @@ const RawShapeScheme comicShapeScheme = RawShapeScheme(
   depth: 1,
 );
 
-/// Comic's motion: a page being turned, quick and snappy, with a small overshoot where a panel pops. A press lands in
-/// [press]; a control's state (a switch's thumb, a check drawn in, a selected segment) moves in [state]; what moves across
-/// the page in [move]; what pops over it in [raise] (a dialog, a menu), or [travel] from the page's foot (a sheet), and
-/// leaves in [leave]. Under Reduce Motion, and in every shot, each is a cut: read them through [of] or [durationOf].
+/// Comic's motion: how long things move, and their curves.
+///
+/// Read it with [of], which gives [none] with Reduce Motion on.
 @immutable
 class ComicMotion {
   /// Creates a [ComicMotion].
@@ -56,44 +55,44 @@ class ComicMotion {
     this.standard = Curves.easeInOutCubic,
   });
 
-  /// A press landing.
+  /// For a button that is pressed.
   final Duration press;
 
-  /// A control turning to its new state: a tick drawn in, a switch thrown.
+  /// For a control that changes, such as a switch.
   final Duration state;
 
-  /// Something moving within the page: a plate to the selected tab.
+  /// For something that moves within the page, such as the mark of the selected
+  /// tab.
   final Duration move;
 
-  /// A raised surface arriving: a menu, a dialog.
+  /// For a menu or a dialog that opens.
   final Duration raise;
 
-  /// A sheet arriving from the page's foot.
+  /// For a sheet that comes from the bottom.
   final Duration travel;
 
-  /// Something leaving: quicker than it came.
+  /// For something that closes.
   final Duration leave;
 
-  /// One turn of an indeterminate circular indicator.
+  /// One turn of a spinner.
   final Duration spinner;
 
-  /// One sweep of an indeterminate progress strip.
+  /// One run of a progress bar without a value.
   final Duration progress;
 
-  /// One fade of a skeleton placeholder.
+  /// One change of brightness of a skeleton.
   final Duration pulse;
 
-  /// How something arrives.
+  /// The curve of something that opens.
   final Curve enter;
 
-  /// How something goes.
+  /// The curve of something that closes.
   final Curve exit;
 
-  /// How something moves between two places.
+  /// The curve of everything else.
   final Curve standard;
 
-  /// The same tokens with every duration a cut: Comic with its motion off. An app's `RawMotionScope` of
-  /// `RawMotionMode.off` or `reduced` gives it to every part, as Reduce Motion does.
+  /// No motion: everything changes at once.
   static const ComicMotion none = ComicMotion(
     press: Duration.zero,
     state: Duration.zero,
@@ -106,15 +105,12 @@ class ComicMotion {
     pulse: Duration.zero,
   );
 
-  /// The tokens in force at [context]: [none] under Reduce Motion, whichever platform asked (ui_core's
-  /// `rawReduceMotionOf`: Android's Remove animations, the web's prefers-reduced-motion, iOS's Reduce Motion), and under
-  /// an app's `RawMotionScope` of `RawMotionMode.reduced` or `RawMotionMode.off`.
-  /// [context] builds again when it changes; iOS's change comes as a build, so read it in `build` or as you act.
+  /// The motion at [context]: the theme's, or [none] with Reduce Motion on.
   static ComicMotion of(BuildContext context) => rawReduceMotionOf(context)
       ? none
       : ComicTheme.maybeOf(context)?.motion ?? const ComicMotion();
 
-  /// This with the supplied timing or curves replaced.
+  /// A copy with the given values replaced.
   ComicMotion copyWith({
     Duration? press,
     Duration? state,
@@ -143,7 +139,7 @@ class ComicMotion {
     standard: standard ?? this.standard,
   );
 
-  /// Timings interpolate; curves switch at the midpoint.
+  /// Between [a] and [b] at [t].
   static ComicMotion lerp(ComicMotion a, ComicMotion b, double t) {
     Duration d(Duration x, Duration y) => Duration(
       microseconds: lerpDouble(x.inMicroseconds, y.inMicroseconds, t)!.round(),
@@ -195,31 +191,31 @@ class ComicMotion {
     standard,
   );
 
-  /// [d], or a cut where motion is off at [context].
+  /// [d], or zero with Reduce Motion on.
   static Duration durationOf(BuildContext context, Duration d) =>
       rawReduceMotionOf(context) ? Duration.zero : d;
 }
 
-/// The keyboard's focus colour and space. A focused part pops: it lifts up and to the start off a hard print of its
-/// outline in the plate's colour, [width] down and to the end. [color] colours that print where the plate's colour would not show
-/// on the background beside the part (a light control in dark mode), and a splitter's handle. [width] and [gap] together are
-/// the space a focused part keeps from what stands beside it.
+/// How a component shows that it has the keyboard focus. It rises off a print
+/// of its outline, or gets a ring, as [ComicThemeData.focusForm] says.
 @immutable
 class ComicFocusRing {
   /// Creates a [ComicFocusRing].
   const ComicFocusRing({required this.color, this.width = 3, this.gap = 3});
 
-  /// The focus colour, drawn as given: Comic's own is the most readable of its colours on the page, card and control
-  /// backgrounds.
+  /// The colour of the ring, and of the print where the component's own colour
+  /// wouldn't show.
   final Color color;
 
-  /// How far a focused part's print stands down and to the end of it, in logical pixels.
+  /// How far the print shows below the component and at its end, in logical
+  /// pixels.
   final double width;
 
-  /// The space a focused part keeps from what stands beside it past its print's [width], in logical pixels.
+  /// The space between the print and what is beside the component, in logical
+  /// pixels.
   final double gap;
 
-  /// This focus with the named values changed.
+  /// A copy with the given values replaced.
   ComicFocusRing copyWith({Color? color, double? width, double? gap}) =>
       ComicFocusRing(
         color: color ?? this.color,
@@ -227,7 +223,7 @@ class ComicFocusRing {
         gap: gap ?? this.gap,
       );
 
-  /// The focus [t] of the way from [a] to [b].
+  /// Between [a] and [b] at [t].
   static ComicFocusRing lerp(ComicFocusRing a, ComicFocusRing b, double t) =>
       ComicFocusRing(
         color: Color.lerp(a.color, b.color, t)!,
@@ -246,12 +242,11 @@ class ComicFocusRing {
   int get hashCode => Object.hash(color, width, gap);
 }
 
-/// Colours. Backgrounds first, then what stands on them.
+/// Comic's colours by their use.
 ///
-/// For a small part of an app's own: [background] is the page and [card] a panel's fill; [text] and [textSecondary] are
-/// words on a panel; [divider] rules rows apart; [outline] is the contour, which in dark mode is the black edge of a
-/// light fill; [darkModeLine] is a line that reads on any background, the contour in light mode and the light colour in
-/// dark mode (the edge of [ComicPaletteSwatch]); [primary] fills the thing to press.
+/// For a component of your own: [card] and [text] for a panel, [divider]
+/// between rows, [outline] or [darkModeLine] for lines, and [primary] with
+/// [onPrimary] for the main button.
 @immutable
 class ComicColors with Diagnosticable {
   /// Creates a [ComicColors].
@@ -317,133 +312,123 @@ class ComicColors with Diagnosticable {
        ),
        darkModeLine = darkModeLine ?? nightLine ?? outline;
 
-  /// The colour of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
-  /// cover, a quarter. Denser, the dots run together into a checker.
-  ///
-  /// In light mode it's newsprint ([background]) with a little over a quarter of the text's colour ([text]) in it, and
-  /// [ComicScreenScrim] prints it so it only darkens: a dot that lands on a letter leaves it whole. A quiet tone, as
-  /// dark mode's is; dots in the text's full colour turned the page behind into noise. In dark mode [ComicScreenScrim]
-  /// first dims the page under its own background ([background]), and the dots are the panels' navy ([card]) lifted a
-  /// thirtieth of the way toward the lettering: a quiet screen that keeps the page behind darker than the panel open
-  /// over it. Cream dots made the page behind glare brighter than the dialog, and black ones punched holes in its cream
-  /// lettering.
+  /// The colour of the dots over the page behind a dialog.
   Color get scrim =>
       (dark ? _nightScreen(card, text) : _dayScreen(background, text))
           .withValues(alpha: 0x40 / 0xFF);
 
-  /// Semantic status colours on the current panel background.
+  /// The colours for information, success, a warning and danger.
   ComicTones get tones => status ?? (dark ? ComicTones.dark : ComicTones.light);
 
-  /// Custom semantic colours; null uses the appearance defaults.
+  /// Your own colours for [tones]; Comic's when null.
   final ComicTones? status;
 
-  /// Whether these colours are for a light page or a dark one, as `ThemeData.brightness`.
+  /// Light or dark.
   final Brightness brightness;
 
-  /// The page's background: newsprint in light mode, the black gutter in dark mode.
+  /// The background of the page.
   final Color background;
 
-  /// A panel's fill.
+  /// The background of panels, cards, dialogs and menus.
   final Color card;
 
-  /// A quiet well inside a panel.
+  /// The background of a quieter area inside a panel.
   final Color inset;
 
-  /// The contour. In light mode it reads everywhere. In dark mode it's black, the edge of a light fill: a control in dark mode reads by
-  /// its fill ([control]), not by this line.
+  /// The outline of panels and controls. In dark mode it is black, so use
+  /// [darkModeLine] for a line without a light background.
   final Color outline;
 
-  /// Words on a panel.
+  /// The colour of text and icons.
   final Color text;
 
-  /// Quieter words on a panel.
+  /// The colour of quieter text.
   final Color textSecondary;
 
-  /// The hairline between rows.
+  /// The line between rows.
   final Color divider;
 
-  /// The narrator's lamp: captions, the hero burst, today, the leader.
+  /// The yellow of captions, of today and of the first in a list.
   final Color caption;
 
-  /// The letters on [caption].
+  /// Text on [caption].
   final Color onCaption;
 
-  /// You, and the thing to press: the fill.
+  /// The accent colour: the main button, and what is selected.
   final Color primary;
 
-  /// The letters on [primary].
+  /// Text on [primary].
   final Color onPrimary;
 
-  /// [primary]'s meaning as words on a panel.
+  /// The accent colour for text, such as a link.
   final Color primaryText;
 
-  /// The pale background of the current user's own items (a sent message, your row).
+  /// The background of what belongs to the current user, such as a message they
+  /// sent.
   final Color currentUserBackground;
 
-  /// You, as big lettering: stays lit on dots, where [primaryText] gives way to the colour. Large type only, its bar is 3.
+  /// The accent colour for large text.
   final Color primaryLargeText;
 
-  /// The group and the halftone: bars, links, the cover.
+  /// The second colour: bars, covers and dots.
   final Color shade;
 
-  /// The letters on [shade].
+  /// Text on [shade].
   final Color onShade;
 
-  /// [shade]'s meaning as words on a panel.
+  /// [shade] for text.
   final Color shadeText;
 
-  /// The pale background of a dotted panel, in [shade]'s hue.
+  /// The background of a dotted panel.
   final Color shadeTint;
 
-  /// Drama: the burst's back plate and sound effects. Large or outlined only, and never a status colour.
+  /// The red of bursts and sound effects. For an error, use [tones].
   final Color drama;
 
-  /// Balloons, corner boxes, stamps: paper at any hour.
+  /// The background of balloons and stamps, light in both modes.
   final Color paper;
 
-  /// The text on [paper].
+  /// Text on [paper].
   final Color onPaper;
 
-  /// Quieter words on [paper].
+  /// Quieter text on [paper].
   final Color onPaperSecondary;
 
-  /// A control's fill (paper in dark mode, the light thing).
+  /// The background of controls.
   final Color control;
 
-  /// The text waiting in an empty field.
+  /// The hint in an empty field.
   final Color hint;
 
-  /// An empty bar's background.
+  /// The empty part of a progress bar.
   final Color track;
 
-  /// A mark not lit: a step not reached, a cell not begun. In light mode the well inside its contour; in dark mode the contour is lost
-  /// in the dark, so it's a light grey that reads by itself, with [onPaper] letters.
+  /// The background of something not reached yet, such as a later step.
   final Color inactive;
 
-  /// A chart's own colours, in order: a pie's slices and its key. Each reads on the page and stands apart from the
-  /// others. In dark mode the quiet ones are lit (a grey, the act's pale, paper) where light mode's would sink into the
-  /// dark.
+  /// The colours of a chart's series, in order.
   final List<Color> series;
 
-  /// The dots of a shaded panel.
+  /// The dots of a dotted panel.
   final Color dotTint;
 
-  /// The drama's dots where they stand on the lamp: a lead bar's fill, the month that's now.
+  /// The dots on [caption].
   final Color lampDot;
 
-  /// The cover's background.
+  /// The background of a cover.
   final Color cover;
 
-  /// The cover's action lines.
+  /// The rays of a cover.
   final Color coverRay;
 
-  /// The cover's first halftone.
+  /// The first dots of a cover.
   final Color coverDot;
 
-  /// The cover's second halftone.
+  /// The second dots of a cover.
   final Color coverDotSecondary;
 
-  /// A small head's fill and ring, plain and yours; a monogram's other two fills.
+  /// The background and the ring of a small avatar, those of the current
+  /// user's, and the two other backgrounds for initials.
   final Color head,
       headRing,
       currentUserHead,
@@ -451,51 +436,51 @@ class ComicColors with Diagnosticable {
       monogramSecondary,
       monogramTertiary;
 
-  /// The first art background behind a drawing.
+  /// The first background for a drawing.
   final Color art1;
 
-  /// The second art background behind a drawing.
+  /// The second background for a drawing.
   final Color art2;
 
-  /// The third art background behind a drawing.
+  /// The third background for a drawing.
   final Color art3;
 
-  /// The fourth art background behind a drawing.
+  /// The fourth background for a drawing.
   final Color art4;
 
-  /// The dots laid over the first three art backgrounds.
+  /// The dots on the first three backgrounds for a drawing.
   final Color artDot;
 
-  /// The dots laid over [art4].
+  /// The dots on [art4].
   final Color art4Dot;
 
-  /// A loose line that must read on a dark background: the contour in light mode, the light colour in dark mode.
+  /// A line that shows on any background: [outline] in light mode and a light
+  /// colour in dark mode.
   final Color darkModeLine;
 
   /// The old name of [darkModeLine].
   @Deprecated('Use darkModeLine. This was deprecated after comic_ui 5.5.0.')
   Color get nightLine => darkModeLine;
 
-  /// The scene's sky colour.
+  /// The sky in a drawing.
   final Color sky;
 
-  /// The scene's window colour.
+  /// A window in a drawing.
   final Color window;
 
-  /// The check-mark colour used by the drawing.
+  /// The check mark in a drawing.
   final Color check;
 
-  /// The ray colour used by the drawing.
+  /// The rays in a drawing.
   final Color ray;
 
-  /// The colours a drawing prints in beside the roles (a scene's sun, hills and lake, a kitchen's smoke, wood and chili):
-  /// an app's own art reads them, as the example's illustrations do, so its drawings print in the same run as its
-  /// parts. Left out of the constructor, they come from this run's roles ([ComicSceneColors] says how).
+  /// The colours for drawings, such as a sun or a lake. When you give none,
+  /// they are made from the other colours.
   ComicSceneColors get scene => _scene ?? _sceneInks(this);
 
   final ComicSceneColors? _scene;
 
-  /// Copies the palette, replacing only supplied roles.
+  /// A copy with the given colours replaced.
   ComicColors copyWith({
     ComicTones? status,
     Brightness? brightness,
@@ -608,7 +593,7 @@ class ComicColors with Diagnosticable {
     scene: scene ?? _scene,
   );
 
-  /// Between [a] and [b]: every colour blends; the appearance flips at the middle.
+  /// Between [a] and [b] at [t].
   static ComicColors lerp(ComicColors a, ComicColors b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -821,7 +806,8 @@ class ComicColors with Diagnosticable {
     properties.add(ColorProperty('drama', drama));
   }
 
-  /// A sound effect's fill on an art background, 1 to 4: drama where it shows, the lamp or paper where it wouldn't.
+  /// The colour of a sound effect on one of the backgrounds for a drawing, from
+  /// 1 to 4.
   Color sfxOn(int background) => switch (background) {
     1 => dark ? caption : drama,
     2 => caption,
@@ -830,7 +816,7 @@ class ComicColors with Diagnosticable {
     _ => drama,
   };
 
-  /// The art background, 1 to 4.
+  /// One of the backgrounds for a drawing, from 1 to 4.
   Color artBackground(int background) => switch (background) {
     1 => art1,
     2 => art2,
@@ -839,13 +825,10 @@ class ComicColors with Diagnosticable {
   };
 }
 
-/// The colours a drawing prints in beside the run's roles: a scene's sun, hills, lake, pines and snow, a kitchen's smoke,
-/// wood and chili, and the shadow and light on a drawn thing. No part draws with them; an app's own art does (the
-/// example's illustrations do), so its drawings print in the same run as its parts.
+/// Colours for the drawings of your app: a landscape, a kitchen, and light and
+/// shadow. No component uses them.
 ///
-/// [ComicColors.scene] holds them. A [ComicColors] that leaves them out takes them from its roles: in light mode the sun is
-/// [ComicColors.caption], the hills and the lake [ComicColors.shade], the snow [ComicColors.paper]; in dark mode each is
-/// let down toward the panels' colour, as [ComicThemeData.from] gives them. Comic's own run picks its own.
+/// Read them from [ComicColors.scene].
 @immutable
 class ComicSceneColors with Diagnosticable {
   /// Creates a [ComicSceneColors].
@@ -868,13 +851,13 @@ class ComicSceneColors with Diagnosticable {
     required this.highlight,
   });
 
-  /// The dots laid over [ComicColors.sky].
+  /// The dots on [ComicColors.sky].
   final Color skyDot;
 
   /// The sun.
   final Color sun;
 
-  /// The dots laid over [sun].
+  /// The dots on [sun].
   final Color sunDot;
 
   /// The hills.
@@ -883,40 +866,40 @@ class ComicSceneColors with Diagnosticable {
   /// The lake.
   final Color lake;
 
-  /// The dots laid over [lake].
+  /// The dots on [lake].
   final Color lakeDot;
 
   /// The pines.
   final Color pine;
 
-  /// The snow on the background and the roofs.
+  /// The snow.
   final Color snow;
 
-  /// The falling snowflakes: clear in light mode, white in dark mode.
+  /// The falling snow; it can't be seen in light mode.
   final Color flake;
 
-  /// The smoke over a chimney or a pot.
+  /// The smoke of a chimney or a pot.
   final Color smoke;
 
-  /// The wood: a table, a door, a spoon.
+  /// Wood, such as a table or a door.
   final Color wood;
 
-  /// The chili in the pot.
+  /// The chili in a pot.
   final Color chili;
 
-  /// The shadow a drawn thing casts.
+  /// The shadow of a thing.
   final Color shadow;
 
-  /// The dots laid over the pot.
+  /// The dots on a pot.
   final Color potDot;
 
   /// The amber of a lamp or a jar.
   final Color amber;
 
-  /// The light on a drawn thing's rounded side.
+  /// The light on a round thing.
   final Color highlight;
 
-  /// Copies the colours, replacing only those given.
+  /// A copy with the given colours replaced.
   ComicSceneColors copyWith({
     Color? skyDot,
     Color? sun,
@@ -953,7 +936,7 @@ class ComicSceneColors with Diagnosticable {
     highlight: highlight ?? this.highlight,
   );
 
-  /// Between [a] and [b], as a theme change eases.
+  /// Between [a] and [b] at [t].
   static ComicSceneColors lerp(
     ComicSceneColors a,
     ComicSceneColors b,
@@ -1042,11 +1025,11 @@ class ComicSceneColors with Diagnosticable {
   }
 }
 
-/// Skin tones and their halftone shade, for the drawn cast. They belong to the people drawn, so no preset moves them.
+/// Skin colours for drawn people. They are the same in every theme.
 class ComicSkin {
   const ComicSkin._();
 
-  /// Base colours for fictional skin tones.
+  /// The skin colours.
   static const List<Color> tones = [
     Color(0xFF8B5A3C),
     Color(0xFFF1C7A1),
@@ -1056,7 +1039,7 @@ class ComicSkin {
     Color(0xFFEFC39C),
   ];
 
-  /// Shaded colours corresponding to the fictional skin tones.
+  /// The darker colour for each of [tones].
   static const List<Color> shades = [
     Color(0xFF6A4128),
     Color(0xFFD9A27A),
@@ -1066,11 +1049,11 @@ class ComicSkin {
     Color(0xFFD49E74),
   ];
 
-  /// The freckle colour used by fictional portraits.
+  /// The colour of freckles.
   static const Color freckle = Color(0xFFC47A55);
 }
 
-/// What a designer picks for one appearance of a print run. The rest follows in [_dress].
+/// The colours a palette is made from, for light or dark mode.
 class _Seed {
   const _Seed({
     required this.background,
@@ -1122,7 +1105,7 @@ class _Seed {
   final _Scene? scene;
 }
 
-/// A scene's colours, when a print run wants them exact.
+/// The colours for drawings, when a palette gives them itself.
 class _Scene {
   const _Scene(
     this.sky,
@@ -1280,7 +1263,7 @@ ComicSceneColors _sceneInks(ComicColors c) {
   );
 }
 
-/// One print run, designed in both appearances.
+/// A palette in light and in dark mode.
 class _Palette {
   const _Palette.colors(this.day, this.night);
   _Palette(_Seed day, _Seed night)
@@ -1289,8 +1272,7 @@ class _Palette {
   final ComicColors day, night;
 }
 
-/// Comic: the concept's own. The Sunday edition in light mode: newsprint gutters, white panels, process blue. The dark
-/// issue: black gutters, colour-blue panels, and paper things (balloons, captions, controls) lit like windows.
+/// Comic's own palette.
 final _Palette _offset = _Palette(
   const _Seed(
     background: Color(0xFFF3E8CF),
@@ -1373,47 +1355,50 @@ final _Palette _offset = _Palette(
   ),
 );
 
-/// Line height in whole pixels. Flutter rounds a paragraph's height up, Blink keeps the fraction; asking for a hair
-/// under the nearest whole pixel keeps a stack of text from drifting and keeps rules on whole pixels.
+/// A line height that comes out in whole pixels, so that lines and text stay
+/// sharp.
 double _lh(double size, double ratio) =>
     ((size * ratio).roundToDouble() - .01) / size;
 
-/// The type scale. Bangers is the lettering: titles, numbers from 24 up, buttons. Shantell Sans is the text. Every style is
-/// already right for the current width. Bangers styles are set in caps by the parts; write them in plain case.
+/// Comic's text styles, for the width of the window.
+///
+/// Titles, buttons and large numbers are in Bangers, everything else is in
+/// Shantell Sans. The components show Bangers in capitals; write the text in
+/// normal case.
 class ComicTextTheme {
   ComicTextTheme._(this.colors, this.desk, this.typeface);
 
-  /// Font families and scale used by every generated style.
+  /// The fonts.
   final ComicTypeface typeface;
 
-  /// The hero text role.
+  /// The largest title. Use it once on a page.
   late final TextStyle hero = _letter(desk ? 104 : 60, .95, colors.text);
 
-  /// The section text role.
+  /// The title of a section on the page's background.
   late final TextStyle section = _letter(desk ? 40 : 28, .95, colors.text);
 
-  /// The panel text role.
+  /// The title of a panel.
   late final TextStyle panel = _letter(desk ? 34 : 28, .95, colors.text);
 
-  /// The question text role.
+  /// A question.
   late final TextStyle question = _letter(26, 1.02, colors.text, .04);
 
-  /// The item text role.
+  /// The title of an item in a row of panels.
   late final TextStyle item = _letter(24, 1, colors.text);
 
-  /// The button text role.
+  /// The label of a button.
   late final TextStyle button = _letter(20, 1, colors.text, .05);
 
-  /// The buttonSmall text role.
+  /// The label of a small button.
   late final TextStyle buttonSmall = _letter(18, 1, colors.text, .05);
 
-  /// The body text role.
+  /// Normal text.
   late final TextStyle body = _text(16, 1.45, FontWeight.w500, colors.text);
 
-  /// The title text role.
+  /// The title of a row.
   late final TextStyle title = _text(16, 1.25, FontWeight.w700, colors.text);
 
-  /// The meta text role.
+  /// Quieter text beside a title.
   late final TextStyle meta = _text(
     14,
     1.3,
@@ -1421,7 +1406,7 @@ class ComicTextTheme {
     colors.textSecondary,
   );
 
-  /// The small text role.
+  /// Quieter text below something.
   late final TextStyle small = _text(
     14,
     1.35,
@@ -1429,7 +1414,7 @@ class ComicTextTheme {
     colors.textSecondary,
   );
 
-  /// The label text role.
+  /// A small label. Write it in capitals.
   late final TextStyle label = _text(
     12,
     1.2,
@@ -1438,7 +1423,7 @@ class ComicTextTheme {
     .06,
   );
 
-  /// The balloon text role.
+  /// The text in a balloon.
   late final TextStyle balloon = _text(
     14,
     1.35,
@@ -1447,23 +1432,20 @@ class ComicTextTheme {
     .015,
   );
 
-  /// The data text role.
+  /// A small number.
   late final TextStyle data = _text(15, 1.25, FontWeight.w800, colors.text);
 
-  /// The palette used by the component.
+  /// The colours of the text.
   final ComicColors colors;
 
-  /// Whether the layout uses its expanded form.
+  /// Whether the styles are for a desktop.
   final bool desk;
 
-  /// Bangers. hero: a splash's title, one per screen. section: a head on the gutter. panel: a panel's title. question:
-  /// a question said out loud. item: a row of panels' titles. button: controls.
+  /// The styles in Bangers, for titles and buttons.
 
-  /// Shantell Sans. body 16 plain text; title row titles; meta and small quieter lines; label caps 12 (write them in caps
-  /// or use `ComicCaption`); balloon the text in a balloon; data a number under 24, which stays out of Bangers: its 7
-  /// reads as a 1 when small.
+  /// The styles in Shantell Sans, for everything that is read.
 
-  /// The lettering typeface at any size.
+  /// A style of any size in the font for titles.
   TextStyle letter(
     double size, {
     double lineHeight = .95,
@@ -1471,7 +1453,7 @@ class ComicTextTheme {
     double tracking = .035,
   }) => _letter(size, lineHeight, color ?? colors.text, tracking);
 
-  /// The text typeface at any size.
+  /// A style of any size in the font for text.
   TextStyle text(
     double size,
     double lineHeight, {
@@ -1480,7 +1462,7 @@ class ComicTextTheme {
     double tracking = 0,
   }) => _text(size, lineHeight, weight, color ?? colors.text, tracking);
 
-  /// A number: Bangers from 24 up, Shantell 800 below, whichever a size needs.
+  /// A style of any size for numbers.
   TextStyle number(double size, {Color? color}) => size >= 24
       ? _letter(size, 1, color ?? colors.text, .03)
       : _text(
@@ -1537,23 +1519,25 @@ class ComicTextTheme {
   );
 }
 
-/// Convenient text-style variants used by Comic typography.
+/// Short ways to change a text style.
 extension ComicTextStyle on TextStyle {
-  /// Tabular figures: every number that aligns.
+  /// With digits of the same width, so that numbers align.
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-  /// Tracking in em, like CSS letter-spacing.
+  /// With a letter spacing of [em] times the font size.
   TextStyle tracked(double em) =>
       copyWith(letterSpacing: (fontSize ?? 14) * em);
 
-  /// Exact line height ratio on the whole-pixel grid.
+  /// With a line height of [ratio] times the font size, in whole pixels.
   TextStyle leading(double ratio) =>
       copyWith(height: _lh(fontSize ?? 14, ratio));
 }
 
-/// What `ComicTheme.of(context)` returns: a print run in one appearance, as Material's `ThemeData` is a theme. Immutable,
-/// with [copyWith], [lerp], `==`, `hashCode` and `debugFillProperties`.
+/// The theme: Comic's colours, text styles, shapes and motion, and a style for
+/// each kind of component.
+///
+/// Get it with `context.comicTheme`.
 ///
 /// ```dart
 /// final dark = ComicThemeData.offset(Brightness.dark);
@@ -1583,8 +1567,8 @@ class ComicThemeData with Diagnosticable {
   }) : shapes = shapes ?? ComicShapes.of(shapeScheme),
        type = ComicTextTheme._(colors, width >= comicDeskWidth, typeface);
 
-  /// The theme of [palette] ([defaultPalette] or an app's own, as [ComicThemeData.fromPalette] makes it; null: Comic's
-  /// own) in [brightness], with any knob set, as Material's `ThemeData()` gives its default.
+  /// The theme in the colours of [palette], or Comic's own when null, with the
+  /// values you give.
   ///
   /// ```dart
   /// ComicThemeData(palette: ComicThemeData.defaultPalette, brightness: Brightness.dark)
@@ -1641,15 +1625,15 @@ class ComicThemeData with Diagnosticable {
           );
   }
 
-  /// The offset preset: process yellow, pink and blue on warm newsprint, a Sunday comic.
+  /// Comic's own theme: yellow, pink and blue on warm paper.
   factory ComicThemeData.offset([Brightness brightness = Brightness.light]) =>
       _run('offset', brightness);
 
-  /// Builds a complete print palette from app colours, each printed as given: [primary] is the act (buttons, what is
-  /// chosen). [caption] (the caption boxes) defaults to the look's process yellow and [shade] (the group: tabs, covers,
-  /// links) to its process blue, or, for an act near that blue, to whichever of the other runs' group colours stands
-  /// farthest from it. In dark mode the backgrounds are the dark issue's in [shade]'s hue (a blue group prints a
-  /// colour-blue dark mode, a teal one a deep-sea one); in light mode a dark [background] keeps its hue on light stock.
+  /// A theme from your own colours.
+  ///
+  /// [primary] is the accent colour. [caption] is yellow and [shade] blue
+  /// unless you give them; [shade] is another colour when [primary] is blue.
+  /// [background] is the page in light mode.
   ///
   /// ```dart
   /// ComicThemeData.from(primary: Color(0xffa32d67), caption: Color(0xffffdf57), shade: Color(0xff325e98))
@@ -1677,22 +1661,14 @@ class ComicThemeData with Diagnosticable {
     );
   }
 
-  /// The corners, the line's weight and the print's depth. Comic's own is [comicShapeScheme]: square corners, a 2.5 border,
-  /// the print as drawn. Every value is drawn as given; the table is what Comic's own and its presets keep to, and why.
-  /// Start from it (`comicShapeScheme.copyWith(stroke: 4)`): a bare `RawShapeScheme()` brings ui_core's rounded corners.
+  /// The corners, the width of lines and the depth of the print, which is the
+  /// solid shadow under a component.
   ///
-  /// | Value | Comic's | What it moves | What Comic's presets keep to |
-  /// |---|---|---|---|
-  /// | extraSmall | 0 | Chips, tags, badges, switches, segmented choices and tracks. | 0 to 8 |
-  /// | small | 0 | Buttons and fields. | 0 to 8: rounder, a 40 px control reads as a pill |
-  /// | medium | 0 | Cards, menus, snack bars and tooltips. | 0 to 12: rounder, a panel reads as a bubble |
-  /// | large | 0 | Dialogs and sheets. | 0 to 16: rounder, a panel reads as a balloon, which Comic keeps for speech |
-  /// | extraLarge | 0 | A part's own corners at the extra large step. | 0 |
-  /// | stroke | 2.5 | A part's border, with its rules and the focus print in proportion (at 4: a 4 border, 3.2 rules, a 4.8 print). | 2 to 4 |
-  /// | depth | 1 | The print under a control (3 at 1), a raised panel's plate (4) and a focused part's lift (2); 0 prints none. | 0.5 to 1.5 |
+  /// Small steps are for chips, buttons and fields, larger ones for cards and
+  /// dialogs.
   ///
-  /// A style's `corners` ([RawCorners]) sets each corner of one part to a step of this scale, start and end mirrored right
-  /// to left; a style's `shape` wins, as given.
+  /// Start from Comic's own, [comicShapeScheme]: a `RawShapeScheme()` without
+  /// values has round corners.
   ///
   /// ```dart
   /// final rounder = ComicThemeData(
@@ -1705,89 +1681,91 @@ class ComicThemeData with Diagnosticable {
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// The outlines [shapeScheme]'s corners draw, part by part.
+  /// The outline of each kind of component.
   final ComicShapes shapes;
 
-  /// Density changes the part while preserving accessible targets.
+  /// How high the controls are.
   final ComicDensity density;
 
-  /// Families and scale for all printed type.
+  /// The fonts, and how large they are.
   final ComicTypeface typeface;
 
-  /// Component styles, below a widget's explicit style.
+  /// The style of each component.
   final ComicComponentThemes components;
 
-  /// Timing and curves, cut under Reduce Motion by ComicMotion.of.
+  /// How things move. Read it with [ComicMotion.of], which stops it with Reduce
+  /// Motion on.
   final ComicMotion motion;
 
-  /// The pen every border, balloon and burst is drawn with: its kind and weight. Comic's own is [ComicPen.technical], an
-  /// even line at [shapeScheme]'s stroke.
+  /// The pen of all outlines: an even line, or one that seems drawn by hand.
   ///
   /// ```dart
   /// final brushed = ComicThemeData(pen: const ComicPen(kind: ComicPenKind.brush, weight: 3));
   /// ```
   final ComicPen pen;
 
-  /// The screen a lighter shade is printed in: [ComicDots] (Comic's own Ben-Day dots), [ComicLines],
-  /// [ComicCrosshatch], [ComicStipple] or [ComicScreen.flat].
+  /// The pattern of lighter areas: [ComicDots], [ComicLines],
+  /// [ComicCrosshatch], [ComicStipple], or [ComicScreen.flat] for none.
   final ComicScreen screen;
 
-  /// The plate a part stands on: where it falls, how deep, in what colour, and how far a colour plate slips off its line.
+  /// The print under components: where it is, how deep, and in which colour.
   final ComicPrint print;
 
-  /// How a part shows the keyboard's focus: it pops (Comic's own) or wears a ring.
+  /// Whether a component with the keyboard focus rises or gets a ring.
   final ComicFocusForm focusForm;
 
-  /// The glyphs parts draw by role: the close key, the chevrons, a check, the tones' marks. [ComicGlyphs.roles] unless
-  /// given; `copyWith(glyphs:)` draws an app's roles in place of those and keeps the rest.
+  /// The icons that the components use, such as the one to close.
+  ///
+  /// Those you give with [copyWith] replace Comic's; the others stay.
   final RawGlyphs glyphs;
 
-  /// The least area a tap reaches on a control, for a finger and a pointer. Null: Comic's [comicTapTargets] (40 for
-  /// both: its surfaces are drawn for a thumb on every platform), unless a `RawTapTargetScope` above the theme gives its
-  /// own.
+  /// The smallest area to press; [comicTapTargets] when null, unless there is a
+  /// `RawTapTargetScope` above.
   final RawTapTargets? tapTargets;
 
-  /// An app's own tokens on the theme, found by type (`theme.extensions.get<BrandTokens>()`), lerped with it.
+  /// Your app's own theme values.
   final RawThemeExtensions extensions;
 
-  /// The colour's weight: [pen]'s weight, else [shapeScheme]'s stroke, 2.5 unless an app sets it.
+  /// The width of outlines: that of [pen], or of [shapeScheme], or 2.5.
   double get stroke => pen.weight ?? shapeScheme.stroke ?? 2.5;
 
-  /// The print's depth: [print]'s, else [shapeScheme]'s, 1 (the print as drawn) unless an app sets it.
+  /// The depth of the print: that of [print], or of [shapeScheme], or 1.
   double get depth => print.depth ?? shapeScheme.depth ?? 1;
 
-  /// A contour's width: [own], the part's drawing at a 2.5 [stroke], in proportion to the stroke (a heavier pen draws
-  /// every line heavier, each as much as the next).
+  /// The width of an outline that is [own] wide at Comic's own [stroke].
   double borderWidth([double own = 2.5]) => own * stroke / 2.5;
 
-  /// A rule's width inside a part: [own] at a 2.5 [stroke], in proportion to it, as [borderWidth].
+  /// The width of a line inside a component that is [own] wide at Comic's own
+  /// [stroke].
   double rule([double own = 2]) => own * stroke / 2.5;
 
-  /// Which print run this is (`offset`, `reprint`, ...).
+  /// The name of the theme: `offset` for Comic's own, and the palette's for one
+  /// from [ComicThemeData.fromPalette].
   final String id;
   final _Palette _palette;
 
-  /// Current colours.
+  /// The colours.
   final ComicColors colors;
 
-  /// The type, set for [width].
+  /// The text styles.
   final ComicTextTheme type;
 
-  /// The width of the page this was set for: the type and the window class follow it. [ComicTheme] sets it from the
-  /// window and tells the parts under it when the window class changes, not at every pixel of a resize; a part that
-  /// follows the window's every pixel reads `MediaQuery.widthOf`.
+  /// The width of the window that the text styles are for. [ComicTheme] sets
+  /// it.
+  ///
+  /// It doesn't change with every pixel; for that, use `MediaQuery.widthOf`.
   final double width;
 
-  /// Whether secondary text uses the full-strength colour on a tinted panel.
+  /// Whether the theme is for a dotted or tinted panel, where quieter text is
+  /// as dark as [ComicColors.text].
   final bool onDots;
 
-  /// What's in scope at [context]; the same as [ComicTheme.of].
+  /// The theme above [context], as [ComicTheme.of].
   static ComicThemeData of(BuildContext context) => ComicTheme.of(context);
 
-  /// Comic's own print run, the default, for an app's palette menu: its id (`offset`), its name, and its act, its
-  /// captions, its group colour and its page in light and dark mode (what [ComicPaletteSwatch] draws). An app's own palettes go
-  /// beside it as [RawNamedPalette]s, their swatches in the same order; [ComicThemeData.fromPalette] turns any of them
-  /// into a theme, and [ComicHost.palette] and [ComicApp.palette] take the stored choice.
+  /// Comic's own colours: pink, yellow, blue and the page.
+  ///
+  /// Put your own palettes next to it, with their colours in the same order.
   ///
   /// ```dart
   /// ComicApp(palette: ComicThemeData.defaultPalette, home: const Text('Shelf'))
@@ -1830,11 +1808,12 @@ class ComicThemeData with Diagnosticable {
     );
   }
 
-  /// The theme of [palette] at [brightness]: [defaultPalette] gives Comic's own ([ComicThemeData.offset]); an app's own
-  /// is printed as [ComicThemeData.from] prints its seeds (its act, then its captions, its group colour and its page,
-  /// as many as it names): light mode from its swatches, dark mode from its dark swatches, both on its light page, the
-  /// dark page in the dark group colour's hue. The theme's [id] is the palette's. For a palette whose every colour is
-  /// the app's, build its [ComicColors] and hand `copyWith(colors:)` to the host's `light` and `dark` instead.
+  /// The theme in the colours of [palette].
+  ///
+  /// Its colours are, in this order: the accent colour, that of captions, the
+  /// second colour and the page. Only the first is needed.
+  ///
+  /// To choose every colour, give a [ComicColors] to [copyWith].
   ///
   /// ```dart
   /// ComicThemeData.fromPalette(ComicThemeData.defaultPalette, Brightness.dark)
@@ -1866,22 +1845,20 @@ class ComicThemeData with Diagnosticable {
     );
   }
 
-  /// The same preset and appearance, its type set for [width].
+  /// The same theme with text styles for [width].
   ComicThemeData atWidth(double width) =>
       width == this.width ? this : copyWith(width: width);
 
-  /// A page's title style (`type.panel`).
+  /// The style of a title.
   TextStyle get h1 => type.panel;
 
-  /// Body text: `type.body`.
+  /// The style of normal text.
   TextStyle get body => type.body;
 
-  /// True from 1024 wide up: the 12-column layout.
+  /// Whether the window is as wide as a desktop, from 1024.
   bool get desk => width >= comicDeskWidth;
 
-  /// The window class of the page this theme was built for: ui_core's, Material's breakpoints (compact under 600,
-  /// medium under 840, expanded under 1200, large under 1600, extra large above). Comic's 12-column desktop starts at
-  /// [comicDeskWidth], inside expanded.
+  /// The size class of the window, with Material's widths.
   RawWindowSizeClass get window => RawWindowSizeClass.fromWidth(width);
 
   late final ComicFocusRing _focus = ComicFocusRing(
@@ -1889,27 +1866,27 @@ class ComicThemeData with Diagnosticable {
     width: 3 * stroke / 2.5,
   );
 
-  /// The keyboard's focus colour and space, legible on page, card and control backgrounds.
+  /// How the keyboard focus shows.
   ComicFocusRing get focus => _focus;
 
-  /// Whether this is a light page or a dark one: `colors.brightness`, as `ThemeData.brightness`.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A palette with full-strength secondary text for a tinted panel.
+  /// The theme for a dotted or tinted panel, where quieter text is as dark as
+  /// [ComicColors.text].
   ComicThemeData get dotted {
     if (onDots) return this;
     final c = colors;
     return copyWith(colors: _withInks(c, c.text, c.text), onDots: true);
   }
 
-  /// Rescopes every text colour for a filled background without discarding style knobs.
+  /// The theme with all text in [letters], for a coloured background.
   ComicThemeData lettersOn(Color letters) =>
       copyWith(colors: _withInks(colors, letters, letters));
 
-  /// This theme with the named settings replaced, as `ThemeData.copyWith`. Every value is drawn as given: a
-  /// [shapeScheme] with round corners rounds Comic's panels, a heavier stroke colours every border heavier, a depth of 0 prints
-  /// no plate. A [shapeScheme] without [shapes] makes the outlines from the scheme ([ComicShapes.of]); give [shapes] for
-  /// any [OutlinedBorder] of your own.
+  /// A copy with the values you give.
+  ///
+  /// A new [shapeScheme] also makes new [shapes], unless you give them too.
   ///
   /// ```dart
   /// ComicThemeData.offset().copyWith(shapes: const ComicShapes(small: StadiumBorder()))
@@ -1954,8 +1931,7 @@ class ComicThemeData with Diagnosticable {
     extensions: extensions ?? this.extensions,
   );
 
-  /// Between [a] and [b], as `ThemeData.lerp` takes two themes: colours blend, the width eases, the preset and the
-  /// dots flip at the middle. `AnimatedComicTheme` animates with it.
+  /// Between [a] and [b], to animate a change of theme.
   static ComicThemeData lerp(ComicThemeData a, ComicThemeData b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -2136,15 +2112,11 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       scene: c.scene,
     );
 
-/// Puts Comic in scope for everything under it, its type set for the window's
-/// width, as Material's `Theme` does. It is the whole install: put one in any
-/// app's `builder:`, under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`,
-/// and every look installs the same way
-/// (`<Look>Theme(data: <Look>ThemeData.fromPalette(...))`). Under it, a text
-/// field and the scroll bar wear Comic's caret, selection and bar. `ComicHost`
-/// puts one at the root; another restyles a part of the tree. An
-/// `InheritedTheme`, so what a route or an overlay captures keeps the Comic it
-/// was raised in.
+/// Gives Comic's theme to [child], with its text style, icons, selection
+/// colours and scroll bars.
+///
+/// Put it once in your app's `builder:`. Another one further down changes the
+/// theme there.
 ///
 /// ```dart
 /// MaterialApp(
@@ -2156,8 +2128,6 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
 /// )
 /// ```
 ///
-/// A nested one restyles a part of the tree:
-///
 /// ```dart
 /// ComicTheme(
 ///   data: ComicThemeData.offset(Brightness.dark),
@@ -2166,7 +2136,7 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
 /// ```
 class ComicTheme extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
-  /// Scopes [data] over [child].
+  /// Gives [data] to [child].
   ComicTheme({super.key, required this.data, required Widget child})
     : _ofPart = false,
       super(
@@ -2177,26 +2147,24 @@ class ComicTheme extends InheritedTheme
   const ComicTheme._part({required this.data, required super.child})
     : _ofPart = true;
 
-  /// The theme for what is under it.
+  /// The theme.
   final ComicThemeData data;
 
   // Whether a part put it round what stands on it.
   final bool _ofPart;
 
-  /// The theme in scope at [context]: the nearest [ComicTheme], `ComicDotsScope` or `ComicLetteringScope`, else
-  /// Comic's default ([ComicThemeData.offset] in light mode), as `Theme.of` gives Material's. `context.comicTheme` is the
-  /// same; [maybeOf] tells whether one is there.
+  /// The theme above [context]; the light one when there is none.
   static ComicThemeData of(BuildContext context) =>
       maybeOf(context) ??
       _fallback.atWidth(MediaQuery.maybeWidthOf(context) ?? 0);
 
   static final ComicThemeData _fallback = ComicThemeData.offset();
 
-  /// The theme in scope at [context], or null when no [ComicTheme] is above it.
+  /// The theme above [context], or null.
   static ComicThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicTheme>()?.data;
 
-  /// What an overlay entry or a route carries over: the whole install.
+  /// Gives a route or an overlay the same theme.
   @override
   Widget wrap(BuildContext context, Widget child) => ComicTheme._scope(
     data: data,
@@ -2220,11 +2188,11 @@ class ComicTheme extends InheritedTheme
   }
 }
 
-/// Applies an error outline to field controls below [child] while [error] is true.
+/// Shows the fields below [child] as wrong while [error] is true.
 Widget comicFieldTrouble({required bool error, required Widget child}) =>
     _FieldTrouble(error: error, child: child);
 
-/// Whether an enclosing form field is showing an error.
+/// Whether a form field around [context] shows an error.
 bool comicFieldInError(BuildContext context) =>
     (context.dependOnInheritedWidgetOfExactType<_FieldTrouble>()?.error ??
         false) ||
@@ -2289,14 +2257,11 @@ ComicThemeData _sizedFor(ComicThemeData data, double width) {
   return _sized[data] = data.atWidth(width);
 }
 
-/// Comic's page change for every platform, a map of the widgets layer's
-/// `PageTransitionsBuilder`s: one map fits both Materials'
-/// `PageTransitionsTheme`. Comic's own routes play it without it; an app that
-/// pushes Material's `MaterialPageRoute` under Comic puts it in its own
-/// `ThemeData`, as the example does, or that page flies in. See
-/// [ComicPageTransitionsBuilder]. On iOS the wipe stands in ui_core's
-/// `SwipeBackPageTransitionsBuilder`, so the swipe from the screen's leading
-/// edge still takes a page back, the wipe following the finger.
+/// Comic's page transition on every platform, for the `PageTransitionsTheme` of
+/// a `ThemeData`.
+///
+/// You need it only for pages of Material's `MaterialPageRoute`. On iOS,
+/// swiping back from the edge still works.
 ///
 /// ```dart
 /// MaterialApp(
@@ -2320,23 +2285,19 @@ const Map<TargetPlatform, PageTransitionsBuilder> comicPageTransitions = {
   TargetPlatform.windows: ComicPageTransitionsBuilder(),
 };
 
-/// Comic's page change: a panel wipe, as a motion comic turns to its next panel. The page pushed is drawn whole, at full
-/// colour in every frame, and revealed from the reading start behind a hard rule across [transitionDuration]; popped,
-/// it is wiped back the other way, quicker, in [reverseTransitionDuration]. Nothing travels in from a side, fades or
-/// zooms (laws 1 and 3); under Reduce Motion the change is a cut. [ComicTheme] gives it to the routes it reaches (Comic's
-/// own pages among them); an app's `MaterialApp` gives [comicPageTransitions] to its own theme, so a
-/// `MaterialPageRoute` it pushes wipes too. [comicPageTransitions] wraps it on iOS in ui_core's
-/// `SwipeBackPageTransitionsBuilder`, which keeps the swipe from the leading edge, the wipe following the finger;
-/// a map of your own does the same.
+/// Comic's page transition: the new page is uncovered from the side where
+/// reading starts.
+///
+/// With Reduce Motion on, it is there at once.
 class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Creates Comic's page change.
+  /// Creates Comic's page transition.
   const ComicPageTransitionsBuilder();
 
-  /// [ComicMotion.move]'s 160 ms: the page's turn, as a plate moving within it.
+  /// How long a page takes to open: 160 milliseconds.
   @override
   Duration get transitionDuration => const Duration(milliseconds: 160);
 
-  /// [ComicMotion.leave]'s 110 ms: going is quicker than coming.
+  /// How long a page takes to close: 110 milliseconds.
   @override
   Duration get reverseTransitionDuration => const Duration(milliseconds: 110);
 
@@ -2352,14 +2313,10 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
       : _PanelWipe(animation: animation, child: child);
 }
 
-/// Comic's panel wipe for a pane whose content changes in place: the item open beside a list, a detail that follows a
-/// choice. When [child] becomes another widget (another key or type, as `AnimatedSwitcher` tells them apart), the new
-/// one is revealed over the old from the reading start behind a hard rule, as [ComicPageTransitionsBuilder] turns a
-/// page, in 160 ms; the old one stands whole under it until it is covered, taking no pointer and not heard. Under Reduce
-/// Motion the change is a cut. A child that stays the same widget updates in place, with no wipe.
+/// Animates a change of [child] as a new page does, for the area beside a list.
 ///
-/// Key the child by what it shows, so a change to the item's fields keeps the pane and choosing another item wipes it
-/// in:
+/// It animates only when the new child has another type or key, so give it a
+/// key from what it shows.
 ///
 /// ```dart
 /// ComicPanelSwitcher(
@@ -2371,10 +2328,10 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
 /// )
 /// ```
 class ComicPanelSwitcher extends StatefulWidget {
-  /// Wipes [child] in over the one before it whenever it becomes another widget.
+  /// Shows [child] and animates to the next one.
   const ComicPanelSwitcher({super.key, required this.child});
 
-  /// What the pane shows.
+  /// The content.
   final Widget child;
 
   @override
@@ -2558,8 +2515,9 @@ class _WipeRule extends CustomPainter {
       old.share != share || old.rtl != rtl || old.ink != ink;
 }
 
-/// Animates to a new [data] over [duration] (200 ms, Material's `AnimatedTheme` default), as `AnimatedTheme` does:
-/// colours blend through [ComicThemeData.lerp].
+/// Animates to a new [data] over [duration] (200 ms, Material's `AnimatedTheme`
+/// default), as `AnimatedTheme` does: colours blend through
+/// [ComicThemeData.lerp].
 ///
 /// ```dart
 /// AnimatedComicTheme(
@@ -2568,7 +2526,7 @@ class _WipeRule extends CustomPainter {
 /// )
 /// ```
 class AnimatedComicTheme extends ImplicitlyAnimatedWidget {
-  /// Animates [child]'s theme to [data].
+  /// [child] in a theme that changes to [data].
   const AnimatedComicTheme({
     super.key,
     required this.data,
@@ -2578,10 +2536,10 @@ class AnimatedComicTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme to change to.
   final ComicThemeData data;
 
-  /// What it styles.
+  /// The widgets that use the theme.
   final Widget child;
 
   @override
@@ -2613,13 +2571,13 @@ class _AnimatedComicThemeState
       ComicTheme(data: _data!.evaluate(animation), child: widget.child);
 }
 
-/// How a scroll looks under Comic: a thin bar in the contour's colour (the light one in dark mode) on a desktop, the stretch on Android, and nothing of
-/// Material's. `ComicTheme` installs it.
+/// Comic's scroll bars on a desktop, and Android's stretching on Android.
+/// [ComicTheme] sets it.
 class ComicScrollBehavior extends ScrollBehavior {
-  /// A behaviour whose bar is drawn in [thumb].
+  /// Scroll bars in the colour [thumb].
   const ComicScrollBehavior(this.thumb);
 
-  /// The bar's colour.
+  /// The colour of the scroll bar.
   final Color thumb;
 
   @override
@@ -2658,9 +2616,8 @@ class ComicScrollBehavior extends ScrollBehavior {
       oldDelegate.thumb != thumb;
 }
 
-/// Where a route opened from [context] takes its themes: outside the part of the
-/// look [context] stands in. What a part makes of the theme round it, as for the words
-/// on a lamp panel, stays in the part. Not exported.
+/// The context that a route opened from [context] takes its theme from: outside
+/// a coloured component, such as a toast.
 BuildContext comicThemesFrom(BuildContext context) {
   var from = context;
   context.visitAncestorElements((element) {
@@ -2672,7 +2629,7 @@ BuildContext comicThemesFrom(BuildContext context) {
   return from;
 }
 
-/// A tween between two Comic themes, through [ComicThemeData.lerp].
+/// Between two themes, for an animation.
 class ComicThemeDataTween extends Tween<ComicThemeData> {
   /// From [begin] to [end].
   ComicThemeDataTween({super.begin, super.end});
@@ -2681,7 +2638,8 @@ class ComicThemeDataTween extends Tween<ComicThemeData> {
   ComicThemeData lerp(double t) => ComicThemeData.lerp(begin!, end!, t);
 }
 
-/// Uses the primary text colour for secondary text on a tinted surface.
+/// Makes the quieter text below it as dark as normal text, for a dotted or
+/// tinted background.
 ///
 /// ```dart
 /// ComicDotsScope(child: Text('On the tinted panel'))
@@ -2690,14 +2648,14 @@ class ComicDotsScope extends StatelessWidget {
   /// Creates a [ComicDotsScope].
   const ComicDotsScope({super.key, required this.child});
 
-  /// Content displayed on the tinted surface.
+  /// The content.
   final Widget child;
   @override
   Widget build(BuildContext context) =>
       ComicTheme._part(data: ComicTheme.of(context).dotted, child: child);
 }
 
-/// Re-scopes everything under it for words on a filled background: every colour answers with [letters].
+/// Shows all text and icons below it in one colour, for a coloured background.
 ///
 /// ```dart
 /// ComicLetteringScope(Color(0xFFFFFFFF), child: Text('On the lamp'))
@@ -2706,10 +2664,10 @@ class ComicLetteringScope extends StatelessWidget {
   /// Creates a [ComicLetteringScope].
   const ComicLetteringScope(this.letters, {super.key, required this.child});
 
-  /// The colour every colour answers with.
+  /// The colour of the text and icons.
   final Color letters;
 
-  /// What stands on the filled background.
+  /// The content.
   final Widget child;
   @override
   Widget build(BuildContext context) {
@@ -2737,13 +2695,13 @@ class ComicLetteringScope extends StatelessWidget {
   }
 }
 
-/// The theme in scope as `context.comicTheme`.
+/// Reads the theme as `context.comicTheme`.
 extension ComicThemeContext on BuildContext {
-  /// The Comic theme in scope: `ComicTheme.of(this)`.
+  /// The nearest theme.
   ComicThemeData get comicTheme => ComicTheme.of(this);
 }
 
-/// Default semantic colours for light paper.
+/// The colours of [ComicTones] in light mode.
 // The inks live here, with every colour of the theme; ComicTones.light and .dark name them.
 // ignore: use_named_constants
 const comicLightTones = ComicTones(
@@ -2753,7 +2711,7 @@ const comicLightTones = ComicTones(
   danger: Color(0xffa02028),
 );
 
-/// Default semantic colours for dark paper.
+/// The colours of [ComicTones] in dark mode.
 // ignore: use_named_constants
 const comicDarkTones = ComicTones(
   info: Color(0xff9ccaff),
@@ -2777,8 +2735,8 @@ const Map<int, Color> _ownNightWords = {
   0xFFFFA7AB: Color(0xFF9C9DA8),
 };
 
-/// The colours [colors] keeps for its disabled words by the fill under them, keyed by the fill's ARGB: Comic's own
-/// palette's, else none. Hidden from the barrel.
+/// The colours of disabled text on Comic's own colours, by the background; null
+/// for other palettes.
 Map<int, Color>? comicDisabledTextColors(ComicColors colors) =>
     colors == _offset.day
     ? _ownDayWords
@@ -2815,9 +2773,8 @@ const List<Color> _otherGroupInks = [
   Color(0xFF00A3C4),
 ];
 
-/// The group's colour for an act of [act]'s colour when an app names none: the process blue, as the look's own run
-/// prints it, unless the act is a colour within 40 degrees of that blue's hue (a navy); then whichever of the other
-/// runs' group colours stands farthest from the act in hue.
+/// The second colour when an app gives none: blue, or another colour when [act]
+/// is a blue too.
 Color _groupInkFor(Color act) {
   final blue = _offset.day.shade, own = RawHct.fromColor(act);
   double apart(Color ink) {
@@ -2851,16 +2808,15 @@ double _comicDistance(Color a, Color b) {
   );
 }
 
-/// The look's own shorthand for a dark page, inside the library: `brightness == Brightness.dark`. Hidden from the
-/// barrel; a caller reads `brightness`.
+/// A short way to ask for dark mode.
 extension ComicDarkPage on ComicColors {
-  /// Whether these are the dark colours.
+  /// Whether these are the colours of dark mode.
   bool get dark => brightness == Brightness.dark;
 }
 
-/// The same shorthand on the theme, inside the library.
+/// A short way to ask for dark mode.
 extension ComicDarkTheme on ComicThemeData {
-  /// Whether this is the dark palette.
+  /// Whether this is a theme in dark mode.
   bool get dark => colors.brightness == Brightness.dark;
 }
 

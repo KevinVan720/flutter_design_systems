@@ -8,7 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small count or a dot, alone or on the corner of [child].
+/// A number or a dot, alone or at the corner of [child].
 ///
 /// ```dart
 /// NothingBadge(
@@ -38,24 +38,25 @@ class NothingBadge extends StatelessWidget {
          'a tone has a colour of its own',
        );
 
-  /// The count, in the reader's digits; null for a dot.
+  /// The number, as text; null shows a dot.
   final String? label;
 
-  /// What it stands on the corner of.
+  /// What it is at the corner of; null shows the badge alone.
   final Widget? child;
 
-  /// What it says about the count.
+  /// What it means; it decides the colour.
   final NothingTone tone;
 
-  /// Whether it has the accent: something new, or going on now. One in a
-  /// place.
+  /// Whether it has the accent colour, for something new or something that is
+  /// running. Use it only once at a time.
   final bool active;
 
-  /// What a screen reader hears in place of [label]. A dot says nothing
-  /// without it.
+  /// The name for a screen reader; null reads the [label]. A dot needs one to
+  /// be read.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.badgeStyle]: the face and the words.
+  /// Its style, over [NothingThemeData.badgeStyle]: the background, the text
+  /// and the space inside.
   final NothingStyle? style;
 
   @override

@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `PolariscopeSectionHeader(text, …)`
 
-- `String text`: Its words.
-- `Widget? trailing`: An action at the end (a link, a text button).
+- `String text`: The text.
+- `Widget? trailing`: Something at the end, such as a link.
 
 Used with it: [`PolariscopeButton`](button.md).
 

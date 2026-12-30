@@ -1,30 +1,30 @@
 ## What it stands on
 
-`NothingCard(child: …)`: one step off the page, 16 of room inside, no edge, no shadow. The bare page is right too. A
-track is no box: its empty places are dots.
+`NothingCard(child: …)`: with 16 of space inside, without an outline or a shadow. A drawing can be directly on the page
+too. An empty bar has no box: its empty places are dots.
 
 ## Colours
 
 - Main shape: `theme.colors.ink`.
-- A second and a third kind: greys on the way to `theme.colors.inkFaint`, never a hue. The i-th of three is
+- A second and a third kind: greys between that and `theme.colors.inkFaint`, never a colour. The i-th of three is
   `Color.lerp(theme.colors.ink, theme.colors.inkFaint, i / 2)!`.
-- Empty part: `theme.colors.dotOff`. In a flat bar
+- What is empty: `theme.colors.dotOff`. In a flat bar
   `theme.colors.ink.withValues(alpha: theme.colors.isDark ? .12 : .18)`.
-- Chosen: `theme.colors.accent`, once in a drawing. A chosen bar keeps its ink, and the others go down to
+- Chosen: `theme.colors.accent`, once in a drawing. A chosen bar keeps its colour, and the others get
   `.withValues(alpha: .36)`.
 - Now: `theme.colors.accent` too. Where the chosen one has it, a dot 4 wide in `theme.colors.danger` below its place, as
-  below today in the calendar. A guide in `theme.colors.tick` leads there.
+  for today in the calendar, with a thin line in `theme.colors.tick` to it.
 - Good: `theme.colors.ink`. Late or low: `theme.colors.warning`. Bad, or past a limit: `theme.colors.danger`.
 - Grid: `theme.colors.line`. Marks of a scale: `theme.colors.tick`, the main ones `theme.colors.ink`.
-- Words: `theme.colors.ink` for figures, `theme.colors.inkMuted` for the rest.
+- Text: `theme.colors.ink` for numbers, `theme.colors.inkMuted` for the rest.
 
 ## Line, ends, corners, fill
 
-An amount is dots, a course is a line with fine dots below it, a ring is strokes:
+An amount is made of dots, a change over time is a line with fine dots below it, a ring is made of short lines:
 
 ```dart
 /// Dots in [area], [across] in a row, each in the colour that [of] gives for
-/// its middle. Null leaves it out: so they fill a ring, a plan, any path.
+/// its middle. Null leaves a dot out, so that they can fill any shape.
 void dots(Canvas canvas, Rect area, int across, Color? Function(Offset at) of) {
   final step = area.width / across, paint = Paint();
   final rows = math.max(1, (area.height / step).round());
@@ -36,7 +36,7 @@ void dots(Canvas canvas, Rect area, int across, Color? Function(Offset at) of) {
   }
 }
 
-/// Fine dots in any closed [shape], such as what lies under a curve.
+/// Fine dots in any closed [shape], such as the area below a curve.
 void shaded(Canvas canvas, Path shape, Color color) {
   final box = shape.getBounds();
   final paint = Paint()..color = color.withValues(alpha: .4);
@@ -51,7 +51,7 @@ void shaded(Canvas canvas, Path shape, Color color) {
   canvas.restore();
 }
 
-/// A line from point to point. Wide: curve 2, grid, guide and mark 1.
+/// A line from point to point: a curve is 2 wide, a grid and a mark 1.
 void drawn(Canvas canvas, List<Offset> points, Color color, double width) =>
     canvas.drawPath(
       Path()..addPolygon(points, false),
@@ -66,28 +66,28 @@ void drawn(Canvas canvas, List<Offset> points, Color color, double width) =>
 
 - Dots are 4 to 8 wide, half of their step. A bar is one column of them, in an area 16 wide from the base to the top of
   the scale.
-- A dot is whole, and as strong as its share: half full is `Color.lerp(theme.colors.dotOff, theme.colors.ink, .5)!`.
-- A ring or an arc is no band but strokes, `drawn` from the rim inwards: 60 to a turn, .06 of its width long, 3 wide.
-  They are `theme.colors.ink` as far as the value, then `theme.colors.dotOff`. An arc is open below for a quarter turn.
-  Now is a disc in `theme.colors.accent` inside them, its radius .05 of the width, .7 of the way from the middle to the
-  rim.
-- A point on a curve is a disc of radius 6 on one of 8 in `theme.colors.card`, its guide as high as the plot.
-- Shares of a whole are flat blocks, 40 high, 2 apart, with corners of 2, at both ends `theme.corners.group`.
+- A dot is never cut, and its colour shows its share: half full is `Color.lerp(theme.colors.dotOff, theme.colors.ink, .5)!`.
+- A ring or an arc is made of short lines, `drawn` from its edge inwards: 60 for a whole ring, .06 of its width long, 3 wide.
+  They are `theme.colors.ink` up to the value, then `theme.colors.dotOff`. An arc is open at the bottom for a quarter.
+  Now is a circle in `theme.colors.accent` inside them, its radius .05 of the width, .7 of the way from the middle to the
+  edge.
+- A point on a curve is a circle of radius 6 on one of 8 in `theme.colors.card`, with a thin line as high as the chart.
+- Shares of a whole are flat blocks, 40 high, 2 apart, with corners of 2, and `theme.corners.group` at both ends.
 
 ## Words
 
-- Large figure: `theme.textTheme.figure`, set in dots, once in a card, its unit too. In a ring
+- Large number: `theme.textTheme.figure`, made of dots, once in a card, with its unit. In a ring
   `theme.textTheme.headline`.
-- Label, 16 above the figure: `theme.textTheme.body`.
-- A scale: `theme.textTheme.caption`, 8 off the drawing, muted by itself, with `FontFeature.tabularFigures()`.
+- Label, 16 above the number: `theme.textTheme.body`.
+- A scale: `theme.textTheme.caption`, 8 from the drawing, which is grey by itself, with `FontFeature.tabularFigures()`.
 
 ## Foreign here
 
-- An axis: the base is a line of the grid. Columns of dots have no grid at all.
-- A gradient, a shadow, an outline round a shape.
-- A colour to tell two kinds apart, or a second thing in the accent.
-- A dot cut off at the end of a bar.
-- A curve made smooth: lines go straight from value to value.
+- An axis: the lowest line of the grid is enough. Columns of dots have no grid at all.
+- A gradient, a shadow or an outline around a shape.
+- A colour to tell two kinds apart, or a second thing in the accent colour.
+- A dot that is cut off at the end of a bar.
+- A smooth curve: lines go straight from value to value.
 
 ## One, whole
 

@@ -18,11 +18,7 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // From this width on there is room for keys beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images], in an
-/// edge of light as large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens [showHologramImageViewer] with a tap.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: HologramThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -30,7 +26,7 @@ const double _wideFrom = 700;
 ///
 /// {@category Parts}
 class HologramThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The picture [index] of [images].
   const HologramThumbnail({
     super.key,
     required this.images,
@@ -43,19 +39,19 @@ class HologramThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The pictures to look through in the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of this picture.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget to show instead of the picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called on a tap; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the title of the picture.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -64,8 +60,9 @@ class HologramThumbnail extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [HologramThemeData.mediaStyle]: `sideColor` (its edge's
-  /// light), `borderRadius`.
+  /// Its style, over [HologramThemeData.mediaStyle].
+  ///
+  /// Uses `sideColor` for the border, and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -177,16 +174,15 @@ class _Picture extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its key. Completes with
-/// the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, and completes with the
+/// index of the last one.
 ///
-/// The images stand in the room under their title, with the keys beside it, and
-/// over a row with all of them small. It opens out of the image's
-/// [HologramThumbnail], where one is on the page, and closes into that of the
-/// image shown last. [actionsBuilder] adds keys at the top (share, delete) for
-/// the image shown.
+/// A swipe or the arrow keys go to the next one. A pinch, a double tap or the
+/// mouse wheel zooms. A pull, Escape, Space or the close button closes it. All
+/// pictures are in a row below.
+///
+/// It opens from the [HologramThumbnail] of the picture and closes into that of
+/// the last one. [actionsBuilder] adds buttons at the top.
 ///
 /// ```dart
 /// showHologramImageViewer(context, images: photos, actionsBuilder: (context, index) => [HologramIconButton(onPressed: () {}, icon: const Icon(LucideIcons.upload), semanticLabel: 'Share')])

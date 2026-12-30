@@ -18,18 +18,12 @@ export 'package:ui_core/ui_core.dart'
 // is held.
 const double _rim = 3, _holdWidth = 160;
 
-/// Slide to confirm: a black disc on a grey track, for a step that should never
-/// happen by accident, like paying. It goes with the finger or the mouse and
-/// draws out into a pill, as a thick slider does, until the track is full, and
-/// there it confirms. Let go before, it runs back.
+/// A knob to slide to the end, for a step that must not happen by accident,
+/// such as paying. With a keyboard, the arrow keys and End move it and Enter
+/// confirms.
 ///
-/// [onConfirm] may return a Future: dots run at the pill's end while it works,
-/// then there is a tick, or it runs back when it fails. Done stays done; to
-/// start again, give it a new key.
-///
-/// Without sliding: press the disc, then the one that comes at the end. With the
-/// keyboard, the arrow keys and End move it and Enter confirms at the end. In a
-/// right-to-left page it runs to the left.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that
+/// it is done or has failed. Give it a new key to start again.
 ///
 /// ```dart
 /// NothingSlideToConfirm(
@@ -41,7 +35,7 @@ const double _rim = 3, _holdWidth = 160;
 ///
 /// {@category Actions}
 class NothingSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A slider called [label] that calls [onConfirm] at its end.
   const NothingSlideToConfirm({
     super.key,
     required this.label,
@@ -56,26 +50,26 @@ class NothingSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The label, for what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. While its Future is running, it can't
+  /// be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// The sign on the disc; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it destroys something: it is red.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -84,10 +78,9 @@ class NothingSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.confirmStyle]: the disc and its pill
-  /// ([NothingStyle.backgroundColor]), what stands on them
-  /// ([NothingStyle.iconColor]), the words on the track, the corner and the
-  /// height.
+  /// Its style, over [NothingThemeData.confirmStyle]: the knob
+  /// ([NothingStyle.backgroundColor]), its icon ([NothingStyle.iconColor]), the
+  /// text, the corners and the smallest height.
   final NothingStyle? style;
 
   @override
@@ -335,16 +328,11 @@ Color _onFill(NothingPart part, {required bool danger}) =>
             : const Color(0xFFFFFFFF),
     };
 
-/// Hold to confirm: a button with an edge that fills from its start while it is
-/// held, for a step that should never happen by accident, like deleting. Once it
-/// is full it confirms. Let go before, it goes back and says to keep holding.
+/// A button to hold, for a step that must not happen by accident, such as
+/// deleting. Enter and Space can be held too.
 ///
-/// [onConfirm] may return a Future: dots run beside the words while it works,
-/// then there is a tick, or it says that it failed. Done stays done; to start
-/// again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that
+/// it is done or has failed. Give it a new key to start again.
 ///
 /// ```dart
 /// NothingHoldToConfirm(
@@ -356,7 +344,8 @@ Color _onFill(NothingPart part, {required bool danger}) =>
 ///
 /// {@category Actions}
 class NothingHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button called [label] that calls [onConfirm] when it was held long
+  /// enough.
   const NothingHoldToConfirm({
     super.key,
     required this.label,
@@ -372,29 +361,29 @@ class NothingHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, for what holding does.
   final String label;
 
-  /// Called at the end of [duration]; null turns it off. While the Future it
-  /// returns runs, it can't be held again.
+  /// Called after [duration]; null disables it. While its Future is running, it
+  /// can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: it is red.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -403,10 +392,10 @@ class NothingHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.confirmStyle]: what it fills with
-  /// ([NothingStyle.backgroundColor]) and what stands on that
-  /// ([NothingStyle.iconColor]), the edge, the words, the corner, the padding
-  /// and the least size.
+  /// Its style, over [NothingThemeData.confirmStyle]: what fills it
+  /// ([NothingStyle.backgroundColor]) and what is on that
+  /// ([NothingStyle.iconColor]), the outline, the text, the corners, the space
+  /// inside and the smallest size.
   final NothingStyle? style;
 
   @override

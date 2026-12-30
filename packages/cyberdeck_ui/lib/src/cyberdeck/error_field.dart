@@ -4,13 +4,9 @@ import 'package:ui_core/ui_core.dart';
 import 'message_under.dart';
 import 'text_field.dart' show CyberdeckFieldMessage;
 
-/// [child], a part with an error of its own, inside a field that hands
-/// [errorText] to it (the part reads it with [RawInputDecorator.isErrorOf]),
-/// with the message under it as under a text field. The part keeps the size
-/// and place it has alone.
-///
-/// It stands whether or not [errorText] is set, so the part keeps the
-/// keyboard's focus as an error comes and goes.
+/// [child] with [errorText] below it, for a component that isn't a text field.
+/// The component keeps its size, its place and the keyboard focus when an error
+/// comes or goes.
 Widget cyberdeckErrorField({
   required Widget child,
   required String? errorText,

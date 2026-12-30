@@ -12,12 +12,11 @@ import 'common.dart';
 
 enum _Kind { handle, steps, thick }
 
-/// A slider: a thin line with a round knob on it.
+/// A slider for choosing a value. With [divisions] it has steps and a button at
+/// each end; [stepButtons] can leave the buttons out.
 ///
-/// With [divisions] it is a thick bar with a dot at every step and a thin
-/// upright handle, between a minus and a plus that go one step each;
-/// [stepButtons] leaves those two out. [NothingSlider.steps] is a row of short bars for a few values, and
-/// [NothingSlider.thick] a tall pill that fills up, with an icon in it.
+/// [NothingSlider.steps] is a row of short bars for a few values, and
+/// [NothingSlider.thick] a high bar with an icon in it.
 ///
 /// ```dart
 /// NothingSlider(
@@ -32,7 +31,7 @@ enum _Kind { handle, steps, thick }
 ///
 /// {@category Inputs}
 class NothingSlider extends StatelessWidget {
-  /// A slider at [value], from [min] to [max].
+  /// A slider with [value], between [min] and [max].
   const NothingSlider({
     super.key,
     required this.value,
@@ -56,7 +55,7 @@ class NothingSlider extends StatelessWidget {
        _kind = _Kind.handle,
        icon = null;
 
-  /// A row of [divisions] short bars, those up to [value] filled.
+  /// A row of [divisions] short bars, which are filled up to [value].
   const NothingSlider.steps({
     super.key,
     required this.value,
@@ -80,7 +79,7 @@ class NothingSlider extends StatelessWidget {
        _kind = _Kind.steps,
        icon = null;
 
-  /// A tall pill, full up to [value].
+  /// A high bar that is filled up to [value].
   const NothingSlider.thick({
     super.key,
     required this.value,
@@ -106,44 +105,45 @@ class NothingSlider extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called with each value a drag or a key asks for; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps it moves in; any value when null.
+  /// How many steps it has; null for none.
   final int? divisions;
 
-  /// Whether a minus and a plus stand at the ends of a slider with
-  /// [divisions].
+  /// Whether a slider with [divisions] has a button at each end.
   final bool stepButtons;
 
-  /// What a screen reader calls the minus; [semanticLabel] and "−" when null.
+  /// The name of the button for less, for a screen reader; null takes
+  /// [semanticLabel] and "−".
   final String? decreaseLabel;
 
-  /// What a screen reader calls the plus; [semanticLabel] and "+" when null.
+  /// The name of the button for more, for a screen reader; null takes
+  /// [semanticLabel] and "+".
   final String? increaseLabel;
 
-  /// The value in words, over the knob while it moves.
+  /// The text above the knob while it moves, such as the value.
   final String? label;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; its share of the whole when null.
+  /// What a screen reader reads for a value; null reads it in percent.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called with the value as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value as it ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -155,11 +155,11 @@ class NothingSlider extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// An icon at the start of a thick slider: a sun, a speaker.
+  /// The icon at the start of a high slider, such as a sun or a speaker.
   final Widget? icon;
 
-  /// Its look over [NothingThemeData.sliderStyle]: the filled part
-  /// ([NothingStyle.backgroundColor]) and the handle or the icon
+  /// Its style, over [NothingThemeData.sliderStyle]: the bar
+  /// ([NothingStyle.backgroundColor]) and the knob or the icon
   /// ([NothingStyle.iconColor]).
   final NothingStyle? style;
 
@@ -402,10 +402,9 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// A bar that is filled from [start] to [fraction], open round the handles
-/// that stand there: a slider's and a range's.
+/// The bar of a slider, filled from [start] to [fraction].
 class NothingValueTrack extends StatelessWidget {
-  /// A track with [fraction] of it full.
+  /// A bar that is filled up to [fraction].
   const NothingValueTrack({
     super.key,
     required this.part,
@@ -417,26 +416,25 @@ class NothingValueTrack extends StatelessWidget {
     this.divisions,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final NothingPart part;
 
-  /// Where the value ends, 0 to 1.
+  /// Where the value ends, from 0 to 1.
   final double fraction;
 
-  /// Where a range begins, 0 to 1; null for a value that begins at the start.
+  /// Where a range starts, from 0 to 1; null for a slider with one knob.
   final double? start;
 
-  /// How far the ends of the travel stand from the track's ends.
+  /// How far from the ends of the bar the value can start and end.
   final double inset;
 
-  /// Whether it is a line that runs on under a round knob, rather than a bar
-  /// that stops beside an upright handle.
+  /// Whether it is thin, for a slider with a round knob.
   final bool thin;
 
-  /// How thick the bar is.
+  /// Its height.
   final double thickness;
 
-  /// A dot at every step; none when null.
+  /// How many steps there are, each with a dot; null for none.
   final int? divisions;
 
   @override
@@ -555,8 +553,7 @@ class _TrackPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// The handle of a slider: a thin upright line, thinner while it is held. Not
-/// exported.
+/// The upright handle of a slider with steps.
 Widget nothingKnob(BuildContext context, NothingPart part) {
   final held =
       !part.isDisabled &&
@@ -581,10 +578,10 @@ Widget nothingKnob(BuildContext context, NothingPart part) {
   );
 }
 
-/// How wide the round knob of a slider without steps is. Not exported.
+/// The width of the round knob of a slider without steps.
 const double nothingDotSize = 12;
 
-/// The round knob of a slider without steps. Not exported.
+/// The round knob of a slider without steps.
 Widget nothingDot(BuildContext context, NothingPart part) {
   final color = part.look.iconColor ?? part.look.backgroundColor;
   return Center(

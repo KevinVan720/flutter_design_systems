@@ -1,5 +1,4 @@
-/// Cyberdeck's ruler picker: [CyberdeckRulerPicker], a value set by sliding
-/// a scale under a fixed needle, its readout over it.
+/// [CyberdeckRulerPicker], a value set on a ruler.
 library;
 
 import 'dart:math' as math;
@@ -14,27 +13,17 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A value set by sliding a scale under a fixed needle, such as a weight or
-/// a frequency: a cut well holds the scale, its vernier ticks and mono
-/// figures, under a needle in the fill ink capped with the slider's
-/// diamond, and the readout over it.
+/// A value that is set by moving a ruler under a mark, such as a weight. The
+/// value is above it.
 ///
-/// A drag slides the scale and a fling carries it on, settling on a step.
-/// The arrow keys move it a [step] (mirrored right to left), Page Up and
-/// Page Down by [majorEvery] steps, Home and End to the ends; a screen
-/// reader hears a slider with [semanticLabel] and the value in [format]'s
-/// words. The keyboard's focus sets the pips at the well's corners and
-/// brightens its edge; inside a field in error the edge, the needle and
-/// the readout take the danger ink.
-///
-/// It fills the width it is given and is as tall as its readout, the scale
-/// and the scale's figures at the reader's text size.
+/// With a keyboard, the arrow keys, Page Up, Page Down, Home and End change it.
+/// It is as wide as the space it has.
 ///
 /// ```dart
 /// CyberdeckRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
 /// ```
 class CyberdeckRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A ruler with the value [value].
   const CyberdeckRulerPicker({
     super.key,
     required this.value,
@@ -51,35 +40,35 @@ class CyberdeckRulerPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// The step between two marks.
   final double step;
 
-  /// How many steps between two figured ticks.
+  /// How many steps there are between two numbers.
   final int majorEvery;
 
-  /// The value in words, shown over the scale, under its figured ticks and
-  /// read to a screen reader; null writes the figure alone.
+  /// Writes the value, for the text above, the numbers and a screen reader;
+  /// null writes only the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag or a key starts to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the change is finished.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.

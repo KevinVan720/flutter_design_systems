@@ -21,9 +21,9 @@ A description list sets labels and their values in pairs.
 
 `NeumorphicDescription(…)`
 
-- `required Widget term`: What is described.
-- `required Widget details`: What it is.
-- `bool live = false`: Whether the details are live: pigment text.
+- `required Widget term`: The term.
+- `required Widget details`: The value, usually a `Text`.
+- `bool live = false`: Whether the value is for something that is on, so that it has the accent colour.
 
 Used with it: [`NeumorphicButton`](button.md).
 

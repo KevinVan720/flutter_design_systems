@@ -13,9 +13,7 @@ import 'common.dart';
 import 'menu.dart';
 import 'whole_words.dart';
 
-/// A link: words in the light's colour that underline on hover, with no plane
-/// of their own; a press drives them harder (the light's core in dark mode, the
-/// ink in light mode). Keyboard focus burns a bar along their foot.
+/// A link, in the accent colour and underlined under the pointer.
 ///
 /// ```dart
 /// HologramLink(const Text('Open the timesheet'), onPressed: openTimesheet)
@@ -23,7 +21,7 @@ import 'whole_words.dart';
 ///
 /// {@category Actions}
 class HologramLink extends StatelessWidget {
-  /// A link of [child].
+  /// A link with [child] as its text.
   const HologramLink(
     this.child, {
     super.key,
@@ -34,13 +32,13 @@ class HologramLink extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   /// Called on a tap or Enter; null disables the link.
   final VoidCallback? onPressed;
 
-  /// What a screen reader reads instead of the text.
+  /// What a screen reader says instead of the text.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -49,8 +47,9 @@ class HologramLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [HologramThemeData.linkStyle]: `foregroundColor` (the
-  /// words, per state), `textStyle`, `mouseCursor`.
+  /// Its style, over [HologramThemeData.linkStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -180,11 +179,11 @@ class _GroupFrame extends StatelessWidget {
   }
 }
 
-/// Joined keys in a row, a 1-px rule between each two, all at the tallest
-/// key's height. [expanded], the keys share the row equally. Otherwise each
-/// key keeps its own width while they all fit; where they don't (long words,
-/// large text, a narrow window), the room is shared out, keys that need less
-/// than a share keeping their own width, and the rest wrap their words.
+/// Buttons in a row with a line between them, all as high as the highest.
+///
+/// With [expanded] they share the width equally. Otherwise each is as wide as
+/// its label while they fit; when they don't, they share the width and the
+/// longer labels wrap.
 class _Joined extends MultiChildRenderObjectWidget {
   const _Joined({required this.expanded, required super.children});
 
@@ -232,7 +231,7 @@ class _RenderJoined extends RenderBox
     markNeedsLayout();
   }
 
-  /// The rule between two keys.
+  /// The width of the line between two buttons.
   static const double _rule = 1;
 
   @override
@@ -248,7 +247,7 @@ class _RenderJoined extends RenderBox
   ];
   double get _rules => (_keys.length - 1).clamp(0, 1 << 20) * _rule;
 
-  /// Each key's width in [maxWidth].
+  /// The width of each button in [maxWidth].
   List<double> _widths(double maxWidth) {
     final keys = _keys;
     if (keys.isEmpty) return const [];
@@ -295,10 +294,8 @@ class _RenderJoined extends RenderBox
     return _wholeWords([for (final w in widths) w!], natural, room);
   }
 
-  /// [widths] where each key's longest word fits its own. Where one doesn't,
-  /// every key first takes what its longest word needs; and where [room] is too
-  /// small for that, they are all set smaller by the same (each sets its words
-  /// to its width, [WholeWords]), so no name is smaller than the next.
+  /// [widths], changed so that the longest word of each button fits. Where
+  /// [room] is too small for that, all labels get smaller by the same amount.
   List<double> _wholeWords(
     List<double> widths,
     List<double> natural,
@@ -438,7 +435,8 @@ class _Part extends StatelessWidget {
   final bool iconOnly;
   final bool chosen;
 
-  /// Whether only its words answer a mouse, as where one picks between names.
+  /// Whether only the text changes under the pointer, as for a choice between
+  /// names.
   final bool still;
 
   @override
@@ -522,12 +520,12 @@ class _Part extends StatelessWidget {
   }
 }
 
-/// A key of a [HologramButtonGroup].
+/// A button of a [HologramButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class HologramButtonGroupItem {
-  /// A key reading [label] that does [onPressed].
+  /// A button with a [label] that calls [onPressed].
   const HologramButtonGroupItem({
     required this.label,
     required this.onPressed,
@@ -535,22 +533,24 @@ class HologramButtonGroupItem {
     this.statesController,
   });
 
-  /// Its words; what a screen reader says when the group shows glyphs only.
+  /// The label, or the name for a screen reader when the group shows only
+  /// icons.
   final String label;
 
-  /// What it does; null disables it.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Its glyph.
+  /// The icon.
   final Widget? icon;
 
-  /// Its states, to read or to set.
+  /// The states of the button, to read or to set.
   final WidgetStatesController? statesController;
 }
 
-/// Keys that belong together in one frame of light: Previous and Next,
-/// the alignments of a text. Each key does its own thing; for a choice
-/// among them use [HologramToggleGroup] or [HologramSegmentedButton].
+/// Buttons that belong together in one frame, such as Previous and Next.
+///
+/// Each has an action of its own. To choose between options use a
+/// [HologramToggleGroup] or a [HologramSegmentedButton].
 ///
 /// {@category Actions}
 class HologramButtonGroup extends StatelessWidget {
@@ -563,18 +563,19 @@ class HologramButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The keys.
+  /// The buttons.
   final List<HologramButtonGroupItem> items;
 
-  /// Whether the keys show their glyphs only (their words go to a screen
-  /// reader).
+  /// Whether only the icons are shown.
   final bool iconsOnly;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.buttonGroupStyle]: `sideColor`,
-  /// `foregroundColor`, `iconColor`, `textStyle`, per state.
+  /// Its style, over [HologramThemeData.buttonGroupStyle].
+  ///
+  /// Uses `sideColor` for the frame and the surfaces, `foregroundColor`,
+  /// `iconColor`, `textStyle` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -622,7 +623,7 @@ class HologramButtonGroup extends StatelessWidget {
 /// {@category Actions}
 @immutable
 class HologramToggleOption<T> {
-  /// The option [value], reading [label].
+  /// An option for [value], with a [label].
   const HologramToggleOption({
     required this.value,
     required this.label,
@@ -630,26 +631,28 @@ class HologramToggleOption<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words; what a screen reader says when the group shows glyphs only.
+  /// The label, or the name for a screen reader when the group shows only
+  /// icons.
   final String label;
 
-  /// Its glyph.
+  /// The icon.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Options in one frame that turn on and off, each lit while it is on:
-/// bold, italic and underline; the days of a week. One at a most with
-/// [multiSelectionEnabled] false. Built on ui_core's `RawSegmentedButton`.
+/// Options in one frame to switch on and off, such as bold, italic and
+/// underline.
+///
+/// With [multiSelectionEnabled] false, only one can be on.
 ///
 /// {@category Actions}
 class HologramToggleGroup<T> extends StatelessWidget {
-  /// A group of [options], [selected] on.
+  /// A group of [options], with [selected] on.
   const HologramToggleGroup({
     super.key,
     required this.options,
@@ -665,25 +668,28 @@ class HologramToggleGroup<T> extends StatelessWidget {
   /// The options.
   final List<HologramToggleOption<T>> options;
 
-  /// The options on.
+  /// The options that are on.
   final Set<T> selected;
 
-  /// Called with the options on after a press; null disables the group.
+  /// Called with the options that are on after a tap; null disables the group.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one can be on.
+  /// Whether several can be on.
   final bool multiSelectionEnabled;
 
-  /// Whether none may be on.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether the options show their glyphs only.
+  /// Whether only the icons are shown.
   final bool iconsOnly;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.toggleGroupStyle], per state.
+  /// Its style, over [HologramThemeData.toggleGroupStyle].
+  ///
+  /// Uses `sideColor` for the frame and the surfaces, `foregroundColor`,
+  /// `iconColor`, `textStyle` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -730,9 +736,7 @@ class HologramToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// [HologramSegmentedButton] under the name it had before 5.0.0.
-///
-/// `dart fix --apply` renames it.
+/// The old name of [HologramSegmentedButton]. `dart fix --apply` renames it.
 ///
 /// {@category Actions}
 @Deprecated(
@@ -740,13 +744,14 @@ class HologramToggleGroup<T> extends StatelessWidget {
 )
 typedef HologramSegmented<T> = HologramSegmentedButton<T>;
 
-/// One of a few views or modes, as iOS's segmented control: the options in
-/// one frame, the chosen one lit. [expanded] shares the width among them.
-/// Built on ui_core's `RawSegmentedButton`.
+/// A few options in one frame, of which one is chosen, such as the views of a
+/// page.
+///
+/// With [expanded] they share the width equally.
 ///
 /// {@category Actions}
 class HologramSegmentedButton<T> extends StatelessWidget {
-  /// A choice of [options], [value] chosen.
+  /// The [options], with [value] chosen.
   const HologramSegmentedButton({
     super.key,
     required this.options,
@@ -760,19 +765,22 @@ class HologramSegmentedButton<T> extends StatelessWidget {
   /// The options.
   final List<HologramToggleOption<T>> options;
 
-  /// The option chosen.
+  /// The chosen option.
   final T? value;
 
-  /// Called with the option chosen; null disables the control.
+  /// Called with the new option; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether the options share the width they are given.
+  /// Whether the options share the width equally.
   final bool expanded;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.segmentedStyle], per state.
+  /// Its style, over [HologramThemeData.segmentedStyle].
+  ///
+  /// Uses `sideColor` for the frame and the surface, `foregroundColor`,
+  /// `iconColor`, `textStyle` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -828,17 +836,15 @@ class HologramSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// A command of a [HologramSplitButton]'s menu.
+/// An action in the menu of a [HologramSplitButton].
 typedef HologramSplitAction = RawSplitAction;
 
-/// A key that does one thing, with a second key beside it that opens a
-/// menu of related ones: Save, and Save as. The two stand apart by a hair,
-/// each its own light, as Material's split button. Built on ui_core's
-/// `RawSplitButton`.
+/// A button with a second one beside it that opens a menu with related actions,
+/// such as "Save" and "Save as".
 ///
 /// {@category Actions}
 class HologramSplitButton extends StatelessWidget {
-  /// A split key reading [label].
+  /// A button with a [label] and a menu.
   const HologramSplitButton({
     super.key,
     required this.label,
@@ -849,7 +855,7 @@ class HologramSplitButton extends StatelessWidget {
     this.style,
   }) : _primary = false;
 
-  /// A split key in the vivid light of a primary key.
+  /// A button for the main action of a page, with a menu.
   const HologramSplitButton.primary({
     super.key,
     required this.label,
@@ -862,23 +868,26 @@ class HologramSplitButton extends StatelessWidget {
 
   final bool _primary;
 
-  /// The main key's words.
+  /// The label.
   final String label;
 
-  /// The main key's press; null disables it.
+  /// Called on a tap on the button with the label; null disables it.
   final VoidCallback? onPressed;
 
-  /// The menu's commands.
+  /// The actions in the menu.
   final List<HologramSplitAction> actions;
 
-  /// The main key's glyph.
+  /// The icon of the button with the label.
   final Widget? icon;
 
-  /// What a screen reader calls the menu key: the localized More options by
-  /// default.
+  /// The name of the menu button for a screen reader; null uses "More options"
+  /// in the user's language.
   final String? menuLabel;
 
-  /// Its style over [HologramThemeData.splitButtonStyle], per state.
+  /// Its style, over [HologramThemeData.splitButtonStyle].
+  ///
+  /// Uses `sideColor` for the surfaces and their borders, `foregroundColor`,
+  /// `iconColor`, `textStyle` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -985,25 +994,26 @@ class HologramSplitButton extends StatelessWidget {
   }
 }
 
-/// A key of the keyboard in words: ⌘, Ctrl, K. A screen reader hears
-/// [semanticLabel] or the key's name.
+/// The name of a key on the keyboard, such as Ctrl or K.
 ///
 /// {@category Actions}
 class HologramKbd extends StatelessWidget {
-  /// A key reading [label].
+  /// A key with this [label].
   const HologramKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// The key's words.
+  /// The name of the key.
   final String label;
 
-  /// What a screen reader reads instead of the text.
+  /// What a screen reader says instead of the label.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.kbdStyle]: `sideColor`,
-  /// `foregroundColor`, `textStyle`.
+  /// Its style, over [HologramThemeData.kbdStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `foregroundColor` and
+  /// `textStyle`.
   final RawStyle? style;
 
-  /// The keys of [shortcut] in a row, said as one shortcut.
+  /// The keys of a [shortcut] in a row, which a screen reader reads as one.
   static Widget shortcut(
     BuildContext context,
     MenuSerializableShortcut shortcut,
@@ -1062,14 +1072,14 @@ class HologramKbd extends StatelessWidget {
   }
 }
 
-/// A faint rule between a toolbar's groups of keys.
+/// A thin line between the groups of a [HologramToolbar].
 ///
 /// {@category Actions}
 class HologramToolbarDivider extends StatelessWidget {
-  /// A rule across a toolbar running along [direction].
+  /// A line for a toolbar in this [direction].
   const HologramToolbarDivider({super.key, this.direction = Axis.horizontal});
 
-  /// The toolbar's direction.
+  /// The direction of the toolbar.
   final Axis direction;
 
   @override
@@ -1081,13 +1091,14 @@ class HologramToolbarDivider extends StatelessWidget {
   }
 }
 
-/// A bar of keys for what is on the page, in a frame of light: one tab
-/// stop, the arrows moving along it. With [overflowBuilder], what does not
-/// fit goes to a menu at its end. Built on ui_core's `RawToolbar`.
+/// A bar of buttons for the content of a page.
+///
+/// Tab goes to the bar, and the arrow keys move along it. With
+/// [overflowBuilder] the buttons that don't fit go into a menu.
 ///
 /// {@category Actions}
 class HologramToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const HologramToolbar({
     super.key,
     required this.children,
@@ -1098,23 +1109,24 @@ class HologramToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// The keys and [HologramToolbarDivider]s.
+  /// The buttons and [HologramToolbarDivider]s.
   final List<Widget> children;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it runs across or down.
+  /// Whether it goes across or down.
   final Axis direction;
 
-  /// Builds the key that holds what does not fit.
+  /// Builds the button for those that don't fit.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether it stands in a frame; false for one inside a bar of its own.
+  /// Whether it has a frame; use false inside another bar.
   final bool framed;
 
-  /// Its style over [HologramThemeData.toolbarStyle]: `sideColor`,
-  /// `padding`.
+  /// Its style, over [HologramThemeData.toolbarStyle].
+  ///
+  /// Uses `sideColor` for the frame, and `padding`.
   final RawStyle? style;
 
   @override

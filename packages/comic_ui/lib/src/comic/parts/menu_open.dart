@@ -2,15 +2,16 @@
 // while its list is open and collapsed otherwise, as a screen reader expects of a select.
 import 'package:flutter/widgets.dart';
 
-/// Holds whether the menu of the `ComicMenuAnchor` above is up.
+/// Tells the widgets below it whether the menu of the `ComicMenuAnchor` around
+/// them is open.
 class ComicMenuOpen extends InheritedWidget {
   /// Creates a [ComicMenuOpen].
   const ComicMenuOpen({super.key, required this.open, required super.child});
 
-  /// Whether the menu is up.
+  /// Whether the menu is open.
   final bool open;
 
-  /// Whether the anchor above [context] has its menu up; null outside one, where a field announces nothing.
+  /// Whether the menu around [context] is open; null when there is none.
   static bool? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicMenuOpen>()?.open;
 

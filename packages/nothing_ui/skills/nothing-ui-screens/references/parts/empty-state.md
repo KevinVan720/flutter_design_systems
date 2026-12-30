@@ -24,7 +24,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `NothingTone`: `neutral`, `success`, `warning`, `danger`
 
-Used with it: [`NothingButton`](button.md), [`NothingIcon`](marks.md).
+Used with it: [`NothingButton`](button.md), [`NothingIcon`](icons-and-pictures.md).
 
 ## Start a reading list
 

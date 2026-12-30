@@ -17,17 +17,17 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required int selectedIndex`: The current place.
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
 - `bool extended = false`: Whether the places are rows of glyph and name, in a sidebar.
-- `Widget? header`: The sidebar's header: the app's name, one line.
+- `Widget? header`: What is at the top of the sidebar, such as the name of the app.
 - `Widget? action`: A key over the places: the screen's main action.
-- `Widget? footer`: The sidebar's foot.
+- `Widget? footer`: What is at the bottom.
 
 ## Its pieces
 
 `HologramDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name, also what a screen reader says unless `semanticLabel` is given.
-- `String? semanticLabel`: What a screen reader says for it, where the icon says more than the name does: "Today, 3 questions" for one with a badge.
+- `required Widget icon`: The icon.
+- `required String label`: The name.
+- `String? semanticLabel`: What a screen reader says instead of the name, as "Today, 3 questions" for one with a badge.
 
 ## Navigate along a rail
 

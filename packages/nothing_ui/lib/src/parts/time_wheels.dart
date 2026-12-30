@@ -7,10 +7,10 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'pickers.dart';
 
-/// Wheels for the hours, the minutes and AM and PM, in the reader's own order,
-/// with a button that takes the time. Not exported.
+/// Wheels for the hours, the minutes and AM or PM, with buttons to accept or
+/// cancel.
 class NothingTimeWheels extends StatefulWidget {
-  /// Wheels turned to [initialValue].
+  /// Wheels that start at [initialValue].
   const NothingTimeWheels({
     super.key,
     required this.initialValue,
@@ -21,22 +21,22 @@ class NothingTimeWheels extends StatefulWidget {
     this.style,
   });
 
-  /// The time they start at; the device's when null.
+  /// The time they start at; null takes that of the device.
   final RawTimeOfDay? initialValue;
 
   /// Whether there is a wheel for the seconds.
   final bool showSeconds;
 
-  /// Whether the hours go to 24.
+  /// Whether there are 24 hours.
   final bool alwaysUse24HourFormat;
 
-  /// Called with the time that is taken.
+  /// Called with the time that was accepted.
   final ValueChanged<RawTimeOfDay> onCommit;
 
-  /// Called when the time stays as it was.
+  /// Called when it is cancelled.
   final VoidCallback onCancel;
 
-  /// The buttons' look.
+  /// The style of the buttons.
   final NothingStyle? style;
 
   @override

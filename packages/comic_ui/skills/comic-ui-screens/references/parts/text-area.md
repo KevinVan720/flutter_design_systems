@@ -17,11 +17,11 @@ A text area takes an answer of several lines.
 - `String? labelText`: Name that stays with the note.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, in the help's place, with the field said as invalid.
+- `String? errorText`: The error text under it.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `String? initialValue`: The starting text when no controller is given.
+- `String? initialValue`: The text at the start, when there is no `controller`.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `bool enabled = true`: Whether the field is editable.
+- `bool enabled = true`: Whether it can be used.
 - `int maxLines = 4`: Maximum visible lines before the text scrolls.
 - `int? minLines`: Height of the empty editing area, in lines.
 - `FocusNode? focusNode`: The focus node; null creates one.

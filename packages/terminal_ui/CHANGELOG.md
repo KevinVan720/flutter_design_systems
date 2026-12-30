@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `TermStat`s that stand beside each other draws their figures in one size. Each shrank to its own
-  tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `TermStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - The skill `terminal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
@@ -14,13 +14,13 @@
 - A title in a border keeps the same gap behind it in Chinese, Japanese and Korean. `TermGrid.widthOf` counted two cells
   for each of their signs, which are drawn narrower than that: it measures them as they are drawn, as it does Arabic.
 - A long line of Arabic in a `TermListTile` breaks between its words. It broke inside a word, at a wide letter.
-- The words of a row, a button, a chip and a menu's button can be read as they go to inverse video under a press, and
-  back. They faded with the bar and were gone for some 70 ms.
-- The words under the cursor's block can be read as it comes and goes: the value of a date field and of a select under
-  a finger, and any control the keys come to. They faded with the block and were gone for some 80 ms.
-- Signs that are painted as letters (the bars of a chart, a progress bar and a meter, a spinner, and frames and
-  brackets made of glyphs) grow with the reader's text. They kept their size, so at 200 % text a `#` stood in a cell
-  twice its width.
+- The text of a row, a button, a chip and a menu's button can be read as it goes to inverse video under a press, and
+  back. It faded with the bar and couldn't be read for some 70 ms.
+- The text under the cursor block can be read as the block comes and goes: the value of a date field and of a select
+  under a finger, and any control that gets the keyboard's focus. It faded with the block and couldn't be read for some
+  80 ms.
+- What is drawn with characters (the bars of a chart, a progress bar and a meter, a spinner, frames and brackets) grows
+  with the text size. It kept its size, so at 200 % text a `#` stood in a cell twice its width.
 - The last word under a `TermLineChart` or a `TermAreaChart` ends where the axis does. It stood up to a letter past it.
 - A `TermCombobox` has the `▾` of a list at its end, as a `TermSelect` has.
 - A hint of two lines, in large text, no longer holds a field that grows two lines high once something is written.

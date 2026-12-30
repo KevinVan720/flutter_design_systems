@@ -8,14 +8,12 @@ import 'common.dart';
 import 'slider.dart'
     show NothingValueTrack, nothingDot, nothingDotSize, nothingKnob;
 
-/// Where the two knobs of a [NothingRangeSlider] stand: its `start` and its
-/// `end`.
+/// The `start` and the `end` of a [NothingRangeSlider].
 ///
 /// {@category Inputs}
 typedef NothingRangeValues = RawRangeValues;
 
-/// A slider with two knobs, for the part between them: a thin line, or with
-/// [divisions] a thick bar with a dot at every step.
+/// A slider with two knobs, for a range of values.
 ///
 /// ```dart
 /// NothingRangeSlider(
@@ -30,7 +28,7 @@ typedef NothingRangeValues = RawRangeValues;
 ///
 /// {@category Inputs}
 class NothingRangeSlider extends StatelessWidget {
-  /// A slider from the start to the end of [values].
+  /// A slider with the range [values].
   const NothingRangeSlider({
     super.key,
     required this.values,
@@ -47,41 +45,41 @@ class NothingRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where the two knobs stand.
+  /// The chosen range.
   final NothingRangeValues values;
 
-  /// Called with both as one moves; null turns the slider off.
+  /// Called with the new range while a knob moves; null disables it.
   final ValueChanged<NothingRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; null: none.
+  /// How many steps it has; null for none.
   final int? divisions;
 
-  /// The least room between the two.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// The first knob's name for a screen reader.
+  /// The name of the first knob for a screen reader.
   final String? startLabel;
 
-  /// The second knob's name for a screen reader.
+  /// The name of the second knob for a screen reader.
   final String? endLabel;
 
-  /// What a screen reader says for a value.
+  /// What a screen reader reads for a value.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<NothingRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<NothingRangeValues>? onChangeEnd;
 
-  /// Its look over [NothingThemeData.sliderStyle]: the bar's and the knobs'
-  /// colours.
+  /// Its style, over [NothingThemeData.sliderStyle]: the colours of the bar and
+  /// the knobs.
   final NothingStyle? style;
 
   @override

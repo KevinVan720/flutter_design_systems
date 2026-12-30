@@ -1,6 +1,5 @@
-/// Cyberdeck's action controls beyond plain buttons: [CyberdeckButtonGroup],
-/// [CyberdeckToggleGroup], [CyberdeckSplitButton], [CyberdeckLink], and
-/// [CyberdeckKbd].
+/// More buttons: [CyberdeckButtonGroup], [CyberdeckToggleGroup],
+/// [CyberdeckSplitButton], [CyberdeckLink] and [CyberdeckKbd].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,22 +11,16 @@ import 'cut.dart';
 import 'label.dart';
 import 'theme.dart';
 
-/// A horizontal or wrapping toolbar of related Cyberdeck actions, framed on
-/// a quiet cut bar when [framed]. Reads [CyberdeckThemeData.buttonGroupStyle]
-/// and [CyberdeckThemeData.cardStyle].
+/// Buttons that belong together, in one row that wraps.
 ///
-/// It is one Tab stop: Tab enters on the control last used, else the first,
-/// and the next Tab leaves. Left and Right move between the controls, round
-/// the ends, mirrored right to left; Home and End go to the first and the
-/// last; controls that are off are passed over. A screen reader hears one
-/// toolbar named by [semanticLabel]. An icon button's `isSelected` makes a
-/// toggle (bold, italic).
+/// With a keyboard, Tab enters the group once and the arrow keys move in it. An
+/// icon button with `isSelected` can be on or off.
 ///
 /// ```dart
 /// CyberdeckButtonGroup(children: [CyberdeckButton(onPressed: () {}, child: const Text('Copy'))])
 /// ```
 class CyberdeckButtonGroup extends StatelessWidget {
-  /// A toolbar holding [children].
+  /// A group of [children].
   const CyberdeckButtonGroup({
     super.key,
     required this.children,
@@ -40,19 +33,18 @@ class CyberdeckButtonGroup extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The action controls in the group.
+  /// The buttons.
   final List<Widget> children;
 
-  /// Horizontal and vertical gap between controls.
+  /// The space between them, also between two rows.
   final double spacing;
 
-  /// Whether to wrap the strip in a flat cut tray.
+  /// Whether there is a panel around them.
   final bool framed;
 
-  /// Overrides for the optional tray, over
-  /// [CyberdeckThemeData.buttonGroupStyle] and [CyberdeckThemeData.cardStyle].
-  ///
-  /// Doesn't use `foreground` and `textStyle`.
+  /// The style of the panel, over [CyberdeckThemeData.buttonGroupStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Doesn't use `foregroundColor` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -113,18 +105,14 @@ class CyberdeckButtonGroup extends StatelessWidget {
   }
 }
 
-/// A multi- or single-select group of flat cut toggle buttons on ui_core's
-/// [RawSegmentedButton]. Chosen options are marked as
-/// [CyberdeckThemeData.selection] says (inverted into the fill text colour by
-/// default); keyboard focus draws corner pips on the active option. Reads
-/// [CyberdeckThemeData.toggleGroupStyle] and
-/// [CyberdeckThemeData.segmentedButtonStyle].
+/// Options that can each be on or off, beside each other. How a chosen one
+/// looks is in [CyberdeckThemeData.selection].
 ///
 /// ```dart
 /// CyberdeckToggleGroup<String>(options: const ['Bold', 'Italic'], selected: const {'Bold'}, onSelectionChanged: (_) {})
 /// ```
 class CyberdeckToggleGroup<T> extends StatelessWidget {
-  /// A toggle group over [options].
+  /// A group of [options].
   const CyberdeckToggleGroup({
     super.key,
     required this.options,
@@ -139,40 +127,37 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The toggleable values, in display order.
+  /// The options in their order.
   final List<T> options;
 
-  /// The currently selected values.
+  /// The options that are on.
   final Set<T> selected;
 
-  /// Called with the updated selection; null disables the group.
+  /// Called with the options that are on; null disables all of them.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Each option's words, for a screen reader and, without [itemBuilder], on
-  /// the option; defaults to `value.toString()`.
+  /// The label of an option; null takes `value.toString()`.
   final String Function(T value)? labelOf;
 
-  /// Builds an option's content in its states; a [Text] of [labelOf]'s words
-  /// when null. A [Text] is set in the label's capitals.
+  /// Builds what an option shows; null shows the [labelOf] text. A [Text] is
+  /// written in capitals.
   final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
   itemBuilder;
 
-  /// An option's leading icon, any widget, sized and coloured by the option's
-  /// `IconTheme`; null for none.
+  /// The icon before the label of an option; null for none.
   final Widget? Function(T value)? iconOf;
 
-  /// Whether multiple options may be selected at once.
+  /// Whether several can be on at once.
   final bool multiSelectionEnabled;
 
-  /// Whether all options may be deselected.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
   /// Semantic group name for screen readers.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.segmentedButtonStyle].
-  ///
-  /// Also uses `iconColor`, `overlay`, `iconSize`, `depth`, `shadows`,
+  /// Its style, over [CyberdeckThemeData.segmentedButtonStyle]. Also uses
+  /// `iconColor`, `overlayColor`, `iconSize`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -331,16 +316,13 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A split action button built on ui_core's [RawSplitButton]: a primary
-/// chamfered action paired with an adjacent menu trigger opening secondary
-/// actions in a cut menu panel. Reads [CyberdeckThemeData.splitButtonStyle],
-/// [CyberdeckThemeData.primaryButtonStyle] and [CyberdeckThemeData.menuStyle].
+/// A button with an arrow beside it that opens a menu with more actions.
 ///
 /// ```dart
 /// CyberdeckSplitButton(label: const Text('Deploy'), onPressed: () {}, actions: [RawSplitAction(label: 'Deploy to staging', onPressed: () {})])
 /// ```
 class CyberdeckSplitButton extends StatelessWidget {
-  /// A split button with primary [label]/[onPressed] and dropdown [actions].
+  /// A button called [label], with [actions] in its menu.
   const CyberdeckSplitButton({
     super.key,
     required this.label,
@@ -352,32 +334,29 @@ class CyberdeckSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// Primary action label: a [Text] is set in the label's capitals; any
-  /// other widget is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// What a screen reader says for the primary half: [label]'s words when
-  /// null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called when the primary half is pressed; null disables it.
+  /// Called when the label is pressed; null disables that side.
   final VoidCallback? onPressed;
 
-  /// Secondary menu actions opened by the chevron half.
+  /// The actions in the menu.
   final List<RawSplitAction> actions;
 
-  /// Semantic label for the menu button.
+  /// The name of the arrow for a screen reader.
   final String? menuLabel;
 
-  /// Optional controller for opening/closing the menu programmatically.
+  /// Opens and closes the menu from outside.
   final MenuController? controller;
 
-  /// Overrides for both halves, over [CyberdeckThemeData.splitButtonStyle]
-  /// and [CyberdeckThemeData.primaryButtonStyle]. The menu panel reads
-  /// [CyberdeckThemeData.menuStyle].
-  ///
-  /// Also uses `overlay`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.splitButtonStyle] and
+  /// [CyberdeckThemeData.primaryButtonStyle]. The menu takes
+  /// [CyberdeckThemeData.menuStyle]. Also uses `overlayColor`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -613,15 +592,13 @@ class CyberdeckSplitButton extends StatelessWidget {
   }
 }
 
-/// An inline action link in Cyberdeck's high-contrast [CyberdeckColors.lineText]
-/// with a crisp 1 px underline and keyboard-only corner focus pips. Reads
-/// [CyberdeckThemeData.linkStyle] and [CyberdeckThemeData.textButtonStyle].
+/// An underlined link, in a text or alone.
 ///
 /// ```dart
 /// CyberdeckLink(label: const Text('Documentation'), onPressed: () {})
 /// ```
 class CyberdeckLink extends StatelessWidget {
-  /// A link reading [label].
+  /// A link called [label].
   const CyberdeckLink({
     super.key,
     required this.label,
@@ -633,24 +610,21 @@ class CyberdeckLink extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Visible link words: a [Text] is set in the body style, underlined; any
-  /// other widget is laid out as given.
+  /// The label. A [Text] is underlined, in the style of body text.
   final Widget label;
 
-  /// What a screen reader says: [label]'s words when null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called when activated; null disables the link.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A trailing icon, any widget, sized and coloured as the link's words.
+  /// The icon after the label.
   final Widget? icon;
 
-  /// Overrides, over [CyberdeckThemeData.linkStyle] and
-  /// [CyberdeckThemeData.textButtonStyle].
-  ///
-  /// Doesn't use `edge`. Also uses `iconColor`, `overlay`, `iconSize` and
-  /// `mouseCursor`.
+  /// Its style, over [CyberdeckThemeData.linkStyle] and
+  /// [CyberdeckThemeData.textButtonStyle]. Doesn't use `sideColor`. Also uses
+  /// `iconColor`, `overlayColor`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   /// The focus node; null creates one.
@@ -780,23 +754,21 @@ class CyberdeckLink extends StatelessWidget {
   }
 }
 
-/// A compact 45° cut keyboard shortcut keycap in Share Tech Mono. Reads
-/// [CyberdeckThemeData.kbdStyle] and [CyberdeckThemeData.tagStyle].
+/// Keys of a keyboard, for showing a shortcut.
 ///
 /// ```dart
 /// const CyberdeckKbd(keys: ['Ctrl', 'K'])
 /// ```
 class CyberdeckKbd extends StatelessWidget {
-  /// One or more key legends displayed in sequence.
+  /// The keys [keys] beside each other.
   const CyberdeckKbd({super.key, required this.keys, this.style});
 
-  /// Key legends (e.g. `['Ctrl', 'K']`).
+  /// The names of the keys, such as `['Ctrl', 'K']`.
   final List<String> keys;
 
-  /// Overrides, over [CyberdeckThemeData.kbdStyle] and
-  /// [CyberdeckThemeData.tagStyle].
-  ///
-  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.kbdStyle] and
+  /// [CyberdeckThemeData.tagStyle]. Doesn't use `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override

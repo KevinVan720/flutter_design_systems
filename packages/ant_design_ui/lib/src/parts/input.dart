@@ -16,11 +16,13 @@ import 'compact.dart';
 import 'field.dart';
 import 'in_field.dart';
 
-/// A field for text: a white box with a grey line, which turns blue under a
-/// pointer and gets a pale band while it is typed in.
+/// A text field.
 ///
-/// On a phone it is a row without a box: its name small over the entry. Several
-/// belong in an [AntForm].
+/// On a phone it has no box, and its label is above the text. Put several into
+/// an [AntForm].
+///
+/// With an [errorText], or an error from its [validator], it is red and shows
+/// the error below it.
 ///
 /// ```dart
 /// AntInput(
@@ -33,7 +35,7 @@ import 'in_field.dart';
 ///
 /// {@category Inputs}
 class AntInput extends StatefulWidget {
-  /// A field for a line of text, or for more with [maxLines].
+  /// A text field. Set [maxLines] for more than one line.
   const AntInput({
     super.key,
     this.controller,
@@ -74,13 +76,13 @@ class AntInput extends StatefulWidget {
     this.required = false,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -89,101 +91,104 @@ class AntInput extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What stands before the text and is not part of it: an icon, or words such
-  /// as a currency.
+  /// What is before the text, such as an icon or a currency.
   final Widget? prefix;
 
-  /// What stands after the text and is not part of it: a unit, an icon.
+  /// What is after the text, such as a unit, an icon or an [AntButton].
   final Widget? suffix;
 
-  /// Whether a cross empties it once there is something in it.
+  /// Whether a button that deletes the text is shown when there is some.
   final bool allowClear;
 
-  /// Whether it shows how many characters are in it.
+  /// Whether it shows the number of characters, and [maxLength] if it is set.
   final bool showCount;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one. A phone's field has one size.
+  /// The size on a desktop; when null, that of its form, or [AntSize.middle]
+  /// without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// Called with the text at each change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the reader is done with it.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as [onSubmitted], in place of moving the focus on.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard a phone shows.
+  /// The type of the on-screen keyboard, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What the keyboard capitalises.
+  /// Which letters the on-screen keyboard writes as capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden, as a password's.
+  /// Whether the text is hidden, for a password.
   final bool obscureText;
 
-  /// What the platform can fill in.
+  /// What the device can fill in, such as an e-mail address.
   final Iterable<String>? autofillHints;
 
-  /// What may be typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it can be read and copied but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines it shows; null grows with the text.
+  /// The most lines it shows before it scrolls; null grows with the text.
   final int? maxLines;
 
   /// The least lines it shows.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The most characters; null for no limit.
   final int? maxLength;
 
-  /// How the text could read: what it has beyond the text typed stands after the
-  /// cursor in grey. Tab takes it, or the small button behind it.
+  /// A whole text that starts with what the user typed. The rest is shown after
+  /// the cursor, and the Tab key, or a button on a phone, takes it. Null for
+  /// none.
   final String? suggestion;
 
-  /// The menu over a selection.
+  /// Builds the menu for selected text, with actions such as copy and paste.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.inputStyle]: the box, its line, the text, the
-  /// icons, the corner, the padding and the least size.
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
-  /// Says what is wrong with the text, or null, in a [Form].
+  /// Checks the text in a Flutter [Form] and returns the error, or null when it
+  /// is good.
   final FormFieldValidator<String>? validator;
 
   /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs by itself.
+  /// When [validator] checks the text without being asked.
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   @override
@@ -338,7 +343,7 @@ class _AntInputState extends State<AntInput> {
   }
 }
 
-/// The words in a field. Not exported.
+/// The style of the text in a field.
 TextStyle antEntryStyle(AntPart part) {
   // A phone's fields are pale as a whole when they are off.
   final phone = part.isMobile;
@@ -348,9 +353,9 @@ TextStyle antEntryStyle(AntPart part) {
   );
 }
 
-/// A field's text in its box, with what stands beside it. Not exported.
+/// The box of a field, with its text and what is beside it.
 class AntEntryBox extends StatefulWidget {
-  /// The box round [details]' text.
+  /// A box for the text of [details].
   const AntEntryBox({
     super.key,
     required this.details,
@@ -367,40 +372,40 @@ class AntEntryBox extends StatefulWidget {
     this.textAlign = TextAlign.start,
   });
 
-  /// What the field knows.
+  /// The text and the states of the field.
   final RawTextFieldDetails details;
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final AntLayers layers;
 
-  /// How large it is.
+  /// The size.
   final AntSize size;
 
-  /// How its box looks.
+  /// How the box looks.
   final AntFieldVariant variant;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Whether it holds several lines.
+  /// Whether it has several lines.
   final bool multiline;
 
-  /// What stands before the text.
+  /// What is before the text.
   final Widget? prefix;
 
-  /// What stands after it.
+  /// What is after the text.
   final Widget? suffix;
 
-  /// How much is in it, in words.
+  /// The number of characters, as a text.
   final Widget? count;
 
-  /// Empties it; no cross when null.
+  /// Deletes the text; null shows no button for it.
   final VoidCallback? onClear;
 
-  /// Its corners where they are not its size's: a field joined to a button.
+  /// The corners, when they aren't those of its size, such as beside a button.
   final BorderRadius? corners;
 
-  /// Where [hintText] stands in it.
+  /// The alignment of [hintText].
   final TextAlign textAlign;
 
   @override
@@ -670,7 +675,7 @@ class _AntEntryBoxState extends State<AntEntryBox> {
   }
 }
 
-/// A field's text with the words that show while it is empty. Not exported.
+/// The text of a field, or [hintText] while it is empty.
 Widget antEntry(
   RawTextFieldDetails details,
   AntPart part,
@@ -696,13 +701,13 @@ Widget antEntry(
   ],
 );
 
-/// What takes suggested words, behind them: the sign of the Tab key, or an arrow
-/// under a finger. Not exported.
+/// The button that takes a suggested text: the word "Tab", or an arrow on a
+/// phone.
 class AntTakeButton extends StatefulWidget {
   /// A button that calls [take].
   const AntTakeButton({super.key, required this.take});
 
-  /// Takes the words.
+  /// Called when it is pressed.
   final VoidCallback take;
 
   @override
@@ -768,9 +773,9 @@ class _AntTakeButtonState extends State<AntTakeButton> {
   }
 }
 
-/// The cross in a grey circle that empties a field. Not exported.
+/// The button that deletes the text of a field.
 class AntClearCross extends StatelessWidget {
-  /// A cross [size] wide.
+  /// A button in [size].
   const AntClearCross({
     super.key,
     required this.size,
@@ -778,13 +783,13 @@ class AntClearCross extends StatelessWidget {
     required this.onPressed,
   });
 
-  /// How large it is.
+  /// The width of the icon.
   final double size;
 
-  /// Its colour at rest.
+  /// The colour when it isn't hovered.
   final Color color;
 
-  /// Empties the field.
+  /// Called when it is pressed.
   final VoidCallback onPressed;
 
   @override
@@ -820,8 +825,8 @@ class AntClearCross extends StatelessWidget {
   );
 }
 
-/// A field to search in, with a button at its end that does it; on a phone a
-/// grey field with a glass in it.
+/// A field to search, with a button at its end. On a phone it is a grey field
+/// with an icon.
 ///
 /// ```dart
 /// AntSearch(
@@ -832,7 +837,7 @@ class AntClearCross extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntSearch extends StatefulWidget {
-  /// A field to search in.
+  /// A field for a search.
   const AntSearch({
     super.key,
     this.controller,
@@ -851,40 +856,40 @@ class AntSearch extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader, when there is no [labelText]; "Search" in
+  /// the app's language when null.
   final String? semanticLabel;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size on a desktop; when null, that of its form, or [AntSize.middle]
+  /// without one.
   final AntSize? size;
 
-  /// Whether a cross empties it.
+  /// Whether a button that deletes the text is shown when there is some.
   final bool allowClear;
 
-  /// Whether a computer's has a button at its end; without one a glass stands
-  /// before the words.
+  /// Whether it has a button at its end on a desktop. Without it, an icon is
+  /// before the text.
   final bool showButton;
 
-  /// Whether that button is filled with the main colour.
+  /// Whether that button is in the main colour.
   final bool enterButton;
 
-  /// Called with the text as it changes.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter and by the button.
+  /// Called with the text when Enter or the button is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -893,7 +898,7 @@ class AntSearch extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.inputStyle].
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
   @override

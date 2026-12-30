@@ -23,7 +23,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String? copyLabel`: The word on the copy button.
 - `String? copiedLabel`: The word on the copy button for a moment after a press.
 
-`NothingCodeBlock.lines(…)`: `lines` one by one: a change, or lines in their colours. Also takes `List<RawCodeLine> lines`. Without `code`.
+`NothingCodeBlock.lines(…)`: A block with `lines`, for a change to a file or for coloured code. Also takes `List<RawCodeLine> lines`. Without `code`.
 
 ## Review a change
 

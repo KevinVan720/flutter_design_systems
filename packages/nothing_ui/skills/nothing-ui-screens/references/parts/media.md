@@ -24,10 +24,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `NothingIconData(path, …)`
 
-- `String path`: The SVG path data.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
+- `String path`: The path, as in the `d` of an SVG path.
+- `bool directional = false`: Whether it is mirrored where the text runs from right to left.
 
-`NothingIconData.symbol(…)`: The path data of a Material Symbol, as its SVG file has it (a box 960 by 960 that ends at 0), filled.
+`NothingIconData.symbol(…)`: The shape of a Material Symbol, with the path of its SVG file.
 
 Used with it: [`NothingButton`](button.md), [`NothingSlider`](slider.md).
 

@@ -23,11 +23,9 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
+/// A small picture that opens [images] over the whole screen.
 ///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// It is as large as the space it gets.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: ComicThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -46,19 +44,19 @@ class ComicThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images in the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of its image.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Shown instead of the image, such as a smaller file.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; the title of the image when null.
   final String? semanticLabel;
 
   /// {@macro comic.focusNode}
@@ -67,9 +65,9 @@ class ComicThumbnail extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// This part's own style.
+  /// Its style. The theme has none for it.
   ///
-  /// Uses only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   @override
@@ -145,14 +143,12 @@ class ComicThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Opens [images] over the whole app, one at a time, starting with
+/// [initialIndex]. They can be turned and zoomed. Returns the index of the last
+/// one shown.
 ///
-/// It is a page of the comic with one picture on it: its title is a caption,
-/// what is said of it stands beside it, and the page is printed in fine dots.
-/// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
+/// [actionsBuilder] adds buttons for the picture that shows, such as one to
+/// share it.
 ///
 /// ```dart
 /// showComicImageViewer(context, images: const [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')])

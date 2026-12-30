@@ -12,18 +12,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// A part's outline: the one place its corners are resolved, so the pips,
-/// the hover overlay and the stroke follow whatever corners it has.
+/// The outline of a component.
 ///
-/// A style's [shape] is drawn as given, as Material's `ButtonStyle.shape`:
-/// a [RawCornerBorder], or one of Flutter's rounded, bevelled, superellipse
-/// or stadium borders, is drawn as a [CyberdeckCutBorder] in
-/// [CyberdeckThemeData.lineStyle]; any other [OutlinedBorder] is drawn as it
-/// is. A style's [borderRadius] comes next: each corner's radius, cut in
-/// the theme's corner style. Otherwise a style's [corners] go over the
-/// part's own ([step] on the corners [CyberdeckThemeData.cuts] names), every
-/// corner as given, and are drawn in [theme]'s corner scale. Start and end
-/// mirror in RTL.
+/// A style's [shape] comes first, then its [borderRadius], then its [corners];
+/// without them, the component has its own [step] of [theme] at the corners
+/// that [CyberdeckThemeData.cuts] names.
 OutlinedBorder cyberdeckBorder(
   CyberdeckThemeData theme,
   RawCorner step, {
@@ -38,10 +31,8 @@ OutlinedBorder cyberdeckBorder(
   borderRadius: borderRadius,
 ).border;
 
-/// [border] with its edge whole, for a surface over the page (a list, a menu, a
-/// popover, a calendar opened from its field): held by its corners alone, the
-/// parts it covers would look out along its open sides. Its corners' line is
-/// [theme]'s own then, or one unbroken line.
+/// A copy of [border] that is drawn all around, for something above the page,
+/// such as a menu.
 OutlinedBorder cyberdeckWholeEdge(
   CyberdeckThemeData theme,
   OutlinedBorder border,
@@ -53,10 +44,7 @@ OutlinedBorder cyberdeckWholeEdge(
       )
     : border;
 
-/// [cut], a part's own cut at [step] in Cyberdeck's scheme
-/// ([cyberdeckShapeScheme]), as [theme]'s scheme sizes that step: as given
-/// under Cyberdeck's own, deeper or shallower with the theme's step, none
-/// when the theme's corners are square.
+/// The size of a corner's [cut] at [step] in the corner scale of [theme].
 ///
 /// ```dart
 /// cyberdeckScaledCut(CyberdeckTheme.of(context), RawCorner.small, 7)
@@ -70,10 +58,8 @@ double cyberdeckScaledCut(
   return own == 0 ? cut : cut * theme.shapeScheme.corners.radius(step) / own;
 }
 
-/// The surface a part paints, alongside the default cut that sizes its pips.
-/// A part's own [cut] at [step] follows the theme's scheme
-/// ([cyberdeckScaledCut]). The cut is [most] deep at the most, unless a style
-/// gives an outline of its own.
+/// The outline of a component, and the cut that the marks of its keyboard focus
+/// fit. It is at most [most] deep, unless a style has an outline of its own.
 ({OutlinedBorder border, double defaultCut}) cyberdeckCut(
   CyberdeckThemeData theme,
   RawCorner step, {
@@ -166,8 +152,7 @@ RawCornerBorder? _asCorner(OutlinedBorder shape) => switch (shape) {
   _ => null,
 };
 
-/// [border] [by] further in: concentric for a [RawCornerBorder], the same
-/// shape on the smaller box for any other.
+/// [border] made smaller by [by], with corners that fit.
 OutlinedBorder cyberdeckInset(OutlinedBorder border, EdgeInsetsGeometry by) =>
     switch (border) {
       final CyberdeckCutBorder cut => cut.inset(by),
@@ -175,9 +160,7 @@ OutlinedBorder cyberdeckInset(OutlinedBorder border, EdgeInsetsGeometry by) =>
       _ => border,
     };
 
-/// [border]'s corners' reach for a box of [size]: a corner border's radii,
-/// half the short side for a stadium, at most its
-/// [RawCornerBorder.maxRadius], none for a shape with no corners to read.
+/// How far the corners of [border] reach in a box of [size].
 BorderRadius cyberdeckCornerRadii(
   OutlinedBorder border,
   Size size,
@@ -202,18 +185,17 @@ BorderRadius cyberdeckCornerRadii(
   };
 }
 
-/// The radio's diamond: a square's corners cut to its middle.
+/// A square on its corner, as for a radio button.
 ///
 /// ```dart
 /// const DecoratedBox(decoration: ShapeDecoration(color: Color(0xFF2FE3FF), shape: CyberdeckDiamondBorder()))
 /// ```
 class CyberdeckDiamondBorder extends CyberdeckCutBorder {
-  /// A diamond with an edge of [side], drawn in [line].
+  /// A diamond with the border [side], drawn in [line].
   const CyberdeckDiamondBorder({super.side, super.line}) : super(full: true);
 }
 
-/// [border] with a part's own [side] when given, else its edge in [color]
-/// at [width].
+/// [border] with [side], or without one with a line in [color] and [width].
 OutlinedBorder cyberdeckEdged(
   OutlinedBorder border,
   BorderSide? side, {
@@ -223,9 +205,8 @@ OutlinedBorder cyberdeckEdged(
   side: side ?? BorderSide(color: color, width: width),
 );
 
-/// How a chosen item reads under [CyberdeckThemeData.selection]: its block
-/// `fill`, its text's `ink`, and a `mark` painted over it (null when the
-/// item inverts). [rest] and [restColor] are the item's own when not chosen.
+/// How a chosen item looks with [CyberdeckThemeData.selection]: its background,
+/// its text colour and a mark on it, which is null if the item is filled.
 ({Color fill, Color ink, CustomPainter? mark}) cyberdeckChosen(
   CyberdeckThemeData theme, {
   required Color rest,
@@ -246,11 +227,8 @@ OutlinedBorder cyberdeckEdged(
   );
 }
 
-/// A chosen item's mark when it does not invert
-/// ([CyberdeckThemeData.selection]): a bar along its foot
-/// ([CyberdeckSelection.underline]) or a bracket the whole height of each
-/// end ([CyberdeckSelection.bracket]), in [color]. The item's background takes a
-/// tint of the same text colour beneath it ([cyberdeckMarkedFill]).
+/// The mark of a chosen item: a line below it or a bracket at each end, as
+/// [CyberdeckThemeData.selection] says.
 class CyberdeckSelectionPainter extends CustomPainter {
   /// A mark of [kind] in [color].
   const CyberdeckSelectionPainter({
@@ -259,13 +237,13 @@ class CyberdeckSelectionPainter extends CustomPainter {
     this.weight = 3,
   });
 
-  /// Which mark.
+  /// The kind of mark.
   final CyberdeckSelection kind;
 
-  /// Its text colour.
+  /// The colour.
   final Color color;
 
-  /// The bar's height, the brackets' stroke.
+  /// How thick it is.
   final double weight;
 
   @override
@@ -308,9 +286,8 @@ class CyberdeckSelectionPainter extends CustomPainter {
       old.kind != kind || old.color != color || old.weight != weight;
 }
 
-/// A chosen item's background when the theme's selection marks it rather than
-/// inverting it ([marked]): [rest] under a tint of the mark's text colour, so the
-/// chosen item reads at a glance beside the rest; [rest] otherwise.
+/// The background of a chosen item that is marked and not filled: [rest] with a
+/// little of the mark's colour.
 Color cyberdeckMarkedFill(CyberdeckThemeData theme, bool marked, Color rest) {
   if (!marked) return rest;
   final c = theme.colors;
@@ -321,8 +298,7 @@ Color cyberdeckMarkedFill(CyberdeckThemeData theme, bool marked, Color rest) {
   );
 }
 
-/// A chosen item's mark when the theme's selection does not invert it
-/// ([CyberdeckThemeData.selection]); null when [on] is false or it inverts.
+/// The mark of a chosen item, or null if [on] is false or the item is filled.
 CustomPainter? cyberdeckMarkOf(CyberdeckThemeData theme, bool on) {
   if (!on || theme.selection == CyberdeckSelection.invert) return null;
   final c = theme.colors;
@@ -332,10 +308,11 @@ CustomPainter? cyberdeckMarkOf(CyberdeckThemeData theme, bool on) {
   );
 }
 
-/// How much text colour a disabled Cyberdeck choice retains.
+/// The opacity of something that is disabled.
 const double cyberdeckDisabledOpacity = .4;
 
-/// Resolves the app stroke while preserving a native error or fading a plain disabled colour.
+/// The colour of the outline in a state: the app's, except for an error, and
+/// weaker while it is disabled.
 Color cyberdeckStateEdge(
   RawStyleOf style,
   Color fallback, {
@@ -365,7 +342,7 @@ Color cyberdeckStateEdge(
         )!;
 }
 
-/// The resolved app side including its width, style and stroke alignment.
+/// The border that the app gives, with its width, its style and its place.
 BorderSide cyberdeckStateSide(
   RawStyleOf style,
   Color fallback,
@@ -377,7 +354,7 @@ BorderSide cyberdeckStateSide(
   );
 }
 
-/// The part's own shape unless the app supplies a border.
+/// The component's outline, unless the app gives a border.
 OutlinedBorder cyberdeckAppBorder(
   OutlinedBorder border,
   RawStyleOf style,
@@ -388,9 +365,8 @@ OutlinedBorder cyberdeckAppBorder(
         side: cyberdeckStateSide(style, border.side.color, width),
       );
 
-/// A surface's fill in [states]: the look's own [stated] tone, or, where a
-/// part's own overlay ([RawStyle.overlayColor]) has one for the states, that over
-/// [rest].
+/// The background in [states]: that of the component, or [rest] with the
+/// style's [RawStyle.overlayColor] over it.
 Color cyberdeckStateFill(
   RawStyleOf style,
   Set<WidgetState> states, {
@@ -401,15 +377,14 @@ Color cyberdeckStateFill(
   return over == null ? stated : Color.alphaBlend(over, rest);
 }
 
-/// A part's own overlay in [states] ([RawStyle.overlayColor]), else [fallback].
+/// The style's [RawStyle.overlayColor] in [states], or [fallback].
 Color cyberdeckOverlay(
   RawStyleOf style,
   Set<WidgetState> states,
   Color fallback,
 ) => style.overlayColor?.resolve(states) ?? fallback;
 
-/// A part's cursor from its style's layers ([RawStyle.mouseCursor]), per
-/// state: null when no layer gives one, so the part keeps its own.
+/// The [RawStyle.mouseCursor] of the first style that has one, or null.
 ///
 /// ```dart
 /// RawButton(mouseCursor: cyberdeckCursor([style, theme.buttonStyle]), onPressed: save, builder: build)
@@ -425,9 +400,8 @@ MouseCursor? cyberdeckCursor(List<RawStyle?> layers) =>
       )
     : null;
 
-/// [child] sized by [style]: its [RawStyle.fixedSize] in each direction it
-/// gives, else between its [RawStyle.minimumSize] and
-/// [RawStyle.maximumSize]; untouched by [style], [child] itself.
+/// Gives [child] the sizes of [style]: [RawStyle.fixedSize], or between
+/// [RawStyle.minimumSize] and [RawStyle.maximumSize].
 ///
 /// ```dart
 /// cyberdeckSized(RawStyleOf([style], states), indicator)
@@ -439,11 +413,8 @@ Widget cyberdeckSized(RawStyleOf style, Widget child) =>
     ? child
     : ConstrainedBox(constraints: cyberdeckConstraints(style), child: child);
 
-/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
-/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
-/// the part's), else at least its `minimumSize` (else [minWidth] and
-/// [minHeight], the part's own, which yield to a `maximumSize` under them)
-/// and at most its `maximumSize` (else [maxWidth] and [maxHeight]).
+/// The sizes a component can have with [style]. Where the style gives none,
+/// they are [minWidth], [minHeight], [maxWidth] and [maxHeight].
 ///
 /// ```dart
 /// ConstrainedBox(constraints: cyberdeckConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
@@ -480,10 +451,8 @@ BoxConstraints cyberdeckConstraints(
   ).normalize();
 }
 
-/// A drawn surface's size ([own]: a checkbox's block, a switch's track, a
-/// segmented row's height) as [style] gives it: its `fixedSize` in each
-/// direction it gives, else [own], at most its `maximumSize`. A surface whose
-/// `minimumSize` is its size passes it as [own].
+/// The size of a drawn control, such as a checkbox: the `fixedSize` of [style],
+/// or [own], at most its `maximumSize`.
 ///
 /// ```dart
 /// cyberdeckIndicatorSize(RawStyleOf([style], states), const Size.square(22))
@@ -502,9 +471,8 @@ Size cyberdeckIndicatorSize(RawStyleOf style, Size own) {
   );
 }
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The height of a control that is [height] high with the normal text size. All
+/// controls grow alike.
 double cyberdeckGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,
@@ -512,10 +480,7 @@ double cyberdeckGrownHeight(BuildContext context, double height) =>
       CyberdeckTheme.of(context).textTheme.body,
     );
 
-/// [child], a control's surface, kept at least the minimum touch target to a finger
-/// when [style] sizes it (its `fixedSize` or `maximumSize`): the surface
-/// draws as small as given, its target never under the base. Untouched by
-/// [style], [child] itself.
+/// Keeps [child] large enough for a finger, also when [style] makes it smaller.
 ///
 /// ```dart
 /// cyberdeckTarget(RawStyleOf([style], states), row)
@@ -525,7 +490,7 @@ Widget cyberdeckTarget(RawStyleOf style, Widget child) =>
     ? child
     : RawTapTargetPadding(child: child);
 
-/// Whether [style] shapes its part: a shape, a radius or corners of its own.
+/// Whether [style] has a shape, a radius or corners.
 ///
 /// ```dart
 /// cyberdeckShaped(RawStyleOf([style, theme.cardStyle], const {}))
@@ -533,22 +498,20 @@ Widget cyberdeckTarget(RawStyleOf style, Widget child) =>
 bool cyberdeckShaped(RawStyleOf style) =>
     style.shape != null || style.borderRadius != null || style.corners != null;
 
-/// The outline a frame an app shapes gives the parts it holds: a fill
-/// nested in it runs concentric to it, the frame's radius less the fill's
-/// inset, never below 0. Only a shape on the nested part's own style
-/// overrides it.
+/// Tells what is in a frame which outline the frame has, so that its corners
+/// fit. A component with a shape in its own style doesn't use it.
 ///
 /// ```dart
 /// CyberdeckNest(outline: cyberdeckInset(frame, padding), child: rows)
 /// ```
 class CyberdeckNest extends InheritedWidget {
-  /// [child] held in [outline].
+  /// Tells [child] the outline of its frame.
   const CyberdeckNest({super.key, required this.outline, required super.child});
 
-  /// The frame's outline, brought in to its content's edge.
+  /// The outline at the inner edge of the frame.
   final OutlinedBorder outline;
 
-  /// The outline of the frame an app shapes round [context], or null.
+  /// The outline of the nearest frame, or null.
   static OutlinedBorder? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CyberdeckNest>()?.outline;
 
@@ -557,9 +520,8 @@ class CyberdeckNest extends InheritedWidget {
       oldWidget.outline != outline;
 }
 
-/// [child] clipped inside [outline]'s border, [borderWidth] wide, its corners
-/// concentric with the outline's, so the wells a frame holds stay inside it;
-/// null [outline]: [child] as it is.
+/// Cuts [child] to the inside of [outline], whose border is [borderWidth] wide.
+/// Without an outline it is [child].
 ///
 /// ```dart
 /// cyberdeckInside(context, border, 1, row)
@@ -580,9 +542,7 @@ Widget cyberdeckInside(
         child: child,
       );
 
-/// The panel round a list whose rows run to its sides: [color] in [shape],
-/// [child] cut to the shape, and the shape's line over it, so that a row's
-/// block ends at the line and doesn't cover it.
+/// A panel for rows that go to its edges. Its border is drawn above them.
 ///
 /// ```dart
 /// cyberdeckRowsPanel(context, color: theme.colors.raised, shape: border.copyWith(side: edge), child: rows)
@@ -610,19 +570,18 @@ Widget cyberdeckRowsPanel(
   );
 }
 
-/// Clips to the inside of an [outline]'s border, [borderWidth] wide: the outline
-/// brought in by the border, concentric with it.
+/// Cuts to the inside of an outline.
 class CyberdeckInsideClipper extends CustomClipper<Path> {
-  /// Inside [outline]'s [borderWidth] in [direction].
+  /// The inside of [outline], whose border is [borderWidth] wide.
   const CyberdeckInsideClipper(this.outline, this.borderWidth, this.direction);
 
-  /// The frame's outline.
+  /// The outline of the frame.
   final OutlinedBorder outline;
 
-  /// Its border's width.
+  /// The width of its border.
   final double borderWidth;
 
-  /// How start and end corners land.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
   @override
@@ -641,7 +600,7 @@ class CyberdeckInsideClipper extends CustomClipper<Path> {
       oldClipper.direction != direction;
 }
 
-/// The style's [given] outline in [own]'s edge; untouched, [own].
+/// The outline [given] by the style with the border of [own], or [own].
 ///
 /// ```dart
 /// cyberdeckShapeOr(layered.shape, RawCornerBorder(borderRadius: BorderRadius.circular(4)))
@@ -649,15 +608,14 @@ class CyberdeckInsideClipper extends CustomClipper<Path> {
 OutlinedBorder cyberdeckShapeOr(OutlinedBorder? given, OutlinedBorder own) =>
     given == null ? own : given.copyWith(side: own.side);
 
-/// A small control's [indicator] (a checkbox's, a radio's) in a 40 dp target
-/// that grows with a surface the app draws larger.
+/// Puts a small control, such as a checkbox, into an area of at least 40 by 40
+/// that can be pressed.
 Widget cyberdeckAround(Widget indicator) => ConstrainedBox(
   constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
   child: Center(widthFactor: 1, heightFactor: 1, child: indicator),
 );
 
-/// [child] at least [minimum] in each direction when given
-/// ([RawStyle.minimumSize]).
+/// [child], at least as large as [minimum].
 Widget cyberdeckAtLeast(Size? minimum, Widget child) => minimum == null
     ? child
     : ConstrainedBox(
@@ -668,21 +626,18 @@ Widget cyberdeckAtLeast(Size? minimum, Widget child) => minimum == null
         child: child,
       );
 
-/// Cyberdeck's cut: [corner], a [RawCornerBorder] (corners cut at 45° by
-/// default), its edge drawn in [line]. Every part draws its outline with
-/// one, and an app can use it anywhere a [ShapeBorder] goes.
+/// An outline with cut corners, as all components have it. An app can use it
+/// wherever there is a [ShapeBorder].
 ///
-/// [dashPattern] gives a dashed line's dash and gap in widths of the side
-/// ([CyberdeckLineStyle.dashed]); [glowSigma] a glow's blur and [glow] its
-/// strength ([CyberdeckLineStyle.glow]).
+/// With [line] the border can be dashed or glow.
 ///
 /// ```dart
 /// const DecoratedBox(decoration: ShapeDecoration(color: Color(0xFF13101D), shape: CyberdeckCutBorder(side: BorderSide(color: Color(0xFF2FE3FF)), borderRadius: BorderRadius.all(Radius.circular(10)), line: CyberdeckLineStyle.brackets)))
 /// ```
 @immutable
 class CyberdeckCutBorder extends OutlinedBorder {
-  /// Corners cut in [style] to [borderRadius] (with [full], to half the
-  /// shorter side, at most [maxRadius]), the edge in [line].
+  /// Corners cut in [style] by [borderRadius]. With [full] they reach to the
+  /// middle of the shorter side, up to [maxRadius].
   const CyberdeckCutBorder({
     super.side,
     RawCornerStyle style = RawCornerStyle.bevel,
@@ -699,7 +654,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
        _whole = full,
        _radiusCap = maxRadius;
 
-  /// [corner] with its edge drawn in [line].
+  /// The outline [corner] with its border drawn in [line].
   const CyberdeckCutBorder.from(
     RawCornerBorder corner, {
     this.line = CyberdeckLineStyle.solid,
@@ -722,7 +677,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
 
   final RawCornerBorder _given;
 
-  /// The outline: its corners, their style and the side.
+  /// The outline without its line style.
   RawCornerBorder get corner => _corner;
 
   RawCornerBorder get _corner => _cutStyle == null
@@ -735,22 +690,19 @@ class CyberdeckCutBorder extends OutlinedBorder {
           maxRadius: _radiusCap,
         );
 
-  /// How the edge is drawn.
+  /// How the border is drawn.
   final CyberdeckLineStyle line;
 
-  /// A dashed edge's dash and gap, in widths of the side; stretched so a
-  /// whole number of them goes round the outline.
+  /// The lengths of a dash and a gap, as multiples of the border's width.
   final List<double> dashPattern;
 
-  /// A glowing edge's blur: a tight bloom hugging the line, 1.5 by default.
+  /// How far a glowing border is blurred.
   final double glowSigma;
 
-  /// How strongly a glowing edge blooms, a share of its own: 1 by default,
-  /// wider and brighter past it, the bare line at 0.
+  /// How strong a glowing border is: 1 by default, 0 for no glow.
   final double glow;
 
-  /// [border] with its edge drawn in [line]: [border] itself when it already
-  /// is.
+  /// [border] with its border drawn in [line].
   static CyberdeckCutBorder of(
     RawCornerBorder border,
     CyberdeckLineStyle line, {
@@ -760,13 +712,13 @@ class CyberdeckCutBorder extends OutlinedBorder {
   @override
   BorderSide get side => _corner.side;
 
-  /// How every corner is cut.
+  /// How the corners are cut.
   RawCornerStyle get style => _corner.style;
 
-  /// Each corner's radius.
+  /// The radius of each corner.
   BorderRadiusGeometry get borderRadius => _corner.borderRadius;
 
-  /// Whether every corner is half the shorter side.
+  /// Whether the corners reach to the middle of the shorter side.
   bool get full => _corner.full;
 
   CyberdeckCutBorder _with(RawCornerBorder corner) => CyberdeckCutBorder.from(
@@ -777,7 +729,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
     glow: glow,
   );
 
-  /// This with its edge drawn in [line].
+  /// A copy with its border drawn in [line].
   CyberdeckCutBorder withLine(CyberdeckLineStyle line) =>
       CyberdeckCutBorder.from(
         _corner,
@@ -787,8 +739,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
         glow: glow,
       );
 
-  /// The surface [by] inside this one, its corners concentric
-  /// ([RawCornerBorder.inset]).
+  /// The outline made smaller by [by], with corners that fit.
   CyberdeckCutBorder inset(EdgeInsetsGeometry by, {double floor = 0}) =>
       _with(_corner.inset(by, floor: floor));
 
@@ -987,22 +938,22 @@ class CyberdeckCutBorder extends OutlinedBorder {
       '${objectRuntimeType(this, 'CyberdeckCutBorder')}(${line.name}, $_corner)';
 }
 
-/// Which corners carry a pip, start-relative.
+/// The corners that have a mark of the keyboard focus.
 enum CyberdeckCorner {
-  /// The top corner at the reading start.
+  /// The top corner at the start.
   topStart,
 
-  /// The top corner at the reading end.
+  /// The top corner at the end.
   topEnd,
 
-  /// The bottom corner at the reading end.
+  /// The bottom corner at the end.
   bottomEnd,
 
-  /// The bottom corner at the reading start.
+  /// The bottom corner at the start.
   bottomStart,
 }
 
-/// Every corner.
+/// All corners.
 const Set<CyberdeckCorner> cyberdeckAllCorners = {
   CyberdeckCorner.topStart,
   CyberdeckCorner.topEnd,
@@ -1010,10 +961,10 @@ const Set<CyberdeckCorner> cyberdeckAllCorners = {
   CyberdeckCorner.bottomStart,
 };
 
-/// The fixed triangles for a part and the offset of their exclusion contour.
+/// Where the marks of the keyboard focus are, and how large they are.
 @immutable
 class CyberdeckPipSpec {
-  /// Equal [legs] at [corners], anchored [gap] outside the bounds.
+  /// Marks with the size [legs] at [corners], [gap] outside the edge.
   const CyberdeckPipSpec({
     required this.legs,
     this.gap = const Offset(CyberdeckMetrics.pipGap, CyberdeckMetrics.pipGap),
@@ -1022,7 +973,7 @@ class CyberdeckPipSpec {
     this.clipToBox = false,
   }) : surfaceInset = surfaceInset ?? const EdgeInsets.all(-1);
 
-  /// For a cut block, size every triangle from the part's default cut.
+  /// Marks that fit the cut corners of a box.
   const CyberdeckPipSpec.cut(
     double defaultCut, {
     Set<CyberdeckCorner> corners = cyberdeckAllCorners,
@@ -1031,28 +982,26 @@ class CyberdeckPipSpec {
          corners: corners,
        );
 
-  /// Two marks for the checkbox, at the top start and bottom end.
+  /// Two marks for a checkbox, at the top start and the bottom end.
   static CyberdeckPipSpec checkbox(double defaultCut) => CyberdeckPipSpec.cut(
     defaultCut,
     corners: const {CyberdeckCorner.topStart, CyberdeckCorner.bottomEnd},
   );
 
-  /// Four marks at the box corners, with the diamond between them.
+  /// Four marks around a radio button.
   static const CyberdeckPipSpec radio = CyberdeckPipSpec(
     gap: Offset.zero,
     legs: 8,
   );
 
-  /// Keeps the tab's original anchors in the narrow gutter along the strip.
-  /// The vertical mask follows the surface edge so the 1 px arm stays visible.
+  /// The marks of a tab.
   static const CyberdeckPipSpec tab = CyberdeckPipSpec(
     gap: Offset(4, 1),
     legs: 9,
     surfaceInset: EdgeInsets.symmetric(horizontal: -2),
   );
 
-  /// A row's marks stay within its bounds, including during focus motion,
-  /// sized to crisp 3x14 px corner brackets legible at 1x.
+  /// The marks of a row, which are inside its edges.
   static const CyberdeckPipSpec row = CyberdeckPipSpec(
     gap: Offset(-1, -1),
     legs: 14,
@@ -1060,22 +1009,23 @@ class CyberdeckPipSpec {
     clipToBox: true,
   );
 
-  /// The offset from the part's edges. Negative values anchor inside.
+  /// The distance from the edge; a negative one is inside.
   final Offset gap;
 
-  /// The length of both uncut legs.
+  /// The length of the two short sides of a mark.
   final double legs;
 
-  /// How far the resolved surface keeps clear of the pip. Negative is outward.
+  /// How far the surface stays away from the marks; a negative number goes over
+  /// them.
   final EdgeInsets surfaceInset;
 
-  /// The corners that carry a mark.
+  /// The corners that have a mark.
   final Set<CyberdeckCorner> corners;
 
-  /// Whether to confine the settling marks to the part's box.
+  /// Whether the marks stay inside the box while they move.
   final bool clipToBox;
 
-  /// The full triangle at [corner], before the surface eats into it.
+  /// The whole mark at [corner].
   Path triangle(CyberdeckCorner corner, Rect box, TextDirection direction) {
     final top =
         corner == CyberdeckCorner.topStart || corner == CyberdeckCorner.topEnd;
@@ -1097,7 +1047,7 @@ class CyberdeckPipSpec {
       ..close();
   }
 
-  /// The marks left after subtracting the resolved surface and its clearance.
+  /// What can be seen of the marks beside the surface.
   List<Path> visiblePaths(
     OutlinedBorder border,
     Rect box,
@@ -1145,9 +1095,8 @@ class CyberdeckPipSpec {
   );
 }
 
-/// The focus marks' text colour where they fall on a part's surface of [fill]:
-/// [CyberdeckColors.focusOnFill] on a block of the fill text colour,
-/// [CyberdeckColors.focusMark] on anything else.
+/// The colour of the keyboard focus on [fill]: [CyberdeckColors.focusOnFill] on
+/// the main colour, else [CyberdeckColors.focusMark].
 Color cyberdeckFocusColorOn(CyberdeckColors colors, Color fill) =>
     fill.a > 0.5 && _near(fill, colors.fill)
     ? colors.focusOnFill
@@ -1160,16 +1109,16 @@ bool _near(Color a, Color b) =>
     (a.g - b.g).abs() <= 0.1 &&
     (a.b - b.b).abs() <= 0.1;
 
-/// Whether the parts below stand on a block of the fill text colour (a chosen row's
-/// action): a plain icon button there takes the text colour on the fill.
+/// Tells whether something is on a filled row. A plain icon button takes the
+/// text colour for that.
 class CyberdeckOnFill extends InheritedWidget {
-  /// [child] on the fill text colour while [on].
+  /// [child] on a filled row if [on].
   const CyberdeckOnFill({super.key, required this.on, required super.child});
 
-  /// Whether it stands on the fill text colour.
+  /// Whether it is on a filled row.
   final bool on;
 
-  /// Whether the parts at [context] stand on the fill text colour.
+  /// Whether [context] is on a filled row.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CyberdeckOnFill>()?.on ??
       false;
@@ -1178,14 +1127,10 @@ class CyberdeckOnFill extends InheritedWidget {
   bool updateShouldNotify(CyberdeckOnFill oldWidget) => on != oldWidget.on;
 }
 
-/// The keyboard focus's marks round [child] in [color], a gap off it,
-/// closing in from 108% over 90 ms while [shown]: the cut corners filled
-/// solid ([CyberdeckFocus.pips]), a line round the shape
-/// ([CyberdeckFocus.outline]), corner brackets ([CyberdeckFocus.bracket]) or
-/// nothing ([CyberdeckFocus.none]), as [CyberdeckThemeData.focusIndicator]
-/// says.
+/// The keyboard focus around [child] while [shown], drawn as
+/// [CyberdeckThemeData.focusIndicator] says.
 class CyberdeckPips extends StatefulWidget {
-  /// Pips round [child] while [shown].
+  /// The focus around [child] while [shown].
   const CyberdeckPips({
     super.key,
     required this.shown,
@@ -1198,30 +1143,28 @@ class CyberdeckPips extends StatefulWidget {
     required this.child,
   });
 
-  /// Whether they show: the keyboard's focus.
+  /// Whether the focus is shown.
   final bool shown;
 
-  /// Whether the part is a field, whose edge [CyberdeckFocus.outline] draws
-  /// over: one frame, not a second round it.
+  /// Whether it is for a field, whose outline becomes the focus line.
   final bool isField;
 
-  /// Whether a field's edge says it is wrong: the outline goes close round it
-  /// then, and leaves it to be seen.
+  /// Whether the field has an error. The focus line is then beside its outline.
   final bool isError;
 
-  /// Their text colour.
+  /// The colour.
   final Color color;
 
-  /// The text colour for the portion of a pip that sits over the surface.
+  /// The colour where a mark is above the surface.
   final Color? onSurfaceColor;
 
-  /// The part's resolved shape.
+  /// The outline of the component.
   final OutlinedBorder border;
 
-  /// Where and how big.
+  /// Where the marks are, and how large.
   final CyberdeckPipSpec spec;
 
-  /// The part.
+  /// The component.
   final Widget child;
 
   @override
@@ -1422,17 +1365,13 @@ class _PipPainter extends CustomPainter {
       old.isError != isError;
 }
 
-/// A flat cut block: [fill] inside [border], an [edge] line of [width]
-/// along its inside, both moving to new values in a short linear blend.
-/// [builder] draws what stands on it in the blended [foreground].
+/// A box with cut corners: what all components are drawn on. Its colours fade
+/// to new ones.
 ///
-/// A part's [style] reaches the block: its `shadows` under it, or, for a
-/// `depth` above 0, a hard drop of its edge text colour that many pixels below it,
-/// the block standing off the page as a plate; its `backgroundBuilder`
-/// around what stands on it, inside the fill, and its `foregroundBuilder`
-/// around [builder]'s widget.
+/// From [style] it takes `shadows`, `depth`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 class CyberdeckSurface extends ImplicitlyAnimatedWidget {
-  /// A block in [border].
+  /// A box with the outline [border].
   const CyberdeckSurface({
     super.key,
     required this.border,
@@ -1446,25 +1385,25 @@ class CyberdeckSurface extends ImplicitlyAnimatedWidget {
     super.curve = Curves.linear,
   });
 
-  /// Its shape.
+  /// The outline.
   final OutlinedBorder border;
 
-  /// Its inside.
+  /// The background colour.
   final Color fill;
 
-  /// Its edge line's text colour.
+  /// The colour of the border.
   final Color edge;
 
-  /// Its edge line's width; 0: none.
+  /// The width of the border; 0 for none.
   final double width;
 
-  /// The text colour of what stands on it.
+  /// The colour of text and icons on it.
   final Color foreground;
 
-  /// Builds what stands on it, in the blended [foreground].
+  /// Builds what is on it, with the text colour.
   final Widget Function(BuildContext context, Color foreground) builder;
 
-  /// The part's style at its states, for its shadows, depth and builders.
+  /// The style of the component.
   final RawStyleOf? style;
 
   @override
@@ -1549,20 +1488,18 @@ class _DeckFaceState extends AnimatedWidgetBaseState<CyberdeckSurface> {
   }
 }
 
-/// Hazard stripes: [color] bands [CyberdeckStripes.width] wide and
-/// [CyberdeckStripes.gap] apart, rising at [CyberdeckStripes.angle] degrees
-/// (7 px bands 7 px apart at 45 degrees by default).
+/// Paints diagonal warning stripes.
 class CyberdeckHazardPainter extends CustomPainter {
-  /// Stripes in [color], in [stripes]' pattern.
+  /// Stripes in [color], with the pattern of [stripes].
   const CyberdeckHazardPainter(
     this.color, {
     this.stripes = CyberdeckStripes.standard,
   });
 
-  /// The bands' text colour.
+  /// The colour of the stripes.
   final Color color;
 
-  /// The bands' angle, width and gap.
+  /// The angle, the width and the distance of the stripes.
   final CyberdeckStripes stripes;
 
   @override
@@ -1605,18 +1542,18 @@ class CyberdeckHazardPainter extends CustomPainter {
       old.color != color || old.stripes != stripes;
 }
 
-/// [a] mixed [t] of the way to [b].
+/// [a] with the share [t] of [b].
 Color cyberdeckMix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
-/// [base] with [layer] at [alpha] laid over it: the hover overlay.
+/// [base] with [layer] over it, which has the opacity [alpha].
 Color cyberdeckOver(Color base, Color layer, double alpha) =>
     Color.alphaBlend(layer.withValues(alpha: alpha), base);
 
 const Color _white = Color(0xFFFFFFFF);
 const Color _black = Color(0xFF000000);
 
-/// A button's text colours for a widget state set: its block's `fill`, its `edge` line
-/// of `width`, and the `foreground` of its text.
+/// The colours of a button in a state: its background, its border with its
+/// width, and its text.
 typedef CyberdeckButtonColors = ({
   Color fill,
   Color edge,
@@ -1624,7 +1561,7 @@ typedef CyberdeckButtonColors = ({
   Color foreground,
 });
 
-/// The text colours of a button of the given kind in [states].
+/// The colours of a button in [states].
 CyberdeckButtonColors cyberdeckButtonColors(
   CyberdeckThemeData theme,
   Set<WidgetState> states, {
@@ -1693,19 +1630,15 @@ CyberdeckButtonColors cyberdeckButtonColors(
   );
 }
 
-/// The contrasting partner text colour for stepped plinths, corner locks and trace
-/// lines: each palette's `line` text colour in both In dark and light mode (falling back to
-/// `focus` when `line` equals `fill`, as in Ice Night).
+/// The second colour of the decorations: [CyberdeckColors.line], or
+/// [CyberdeckColors.focus] where that is the same as the main colour.
 Color cyberdeckRailColor(CyberdeckColors colors, {bool destructive = false}) {
   if (destructive) return colors.danger;
   return colors.line == colors.fill ? colors.focus : colors.line;
 }
 
-/// The corner clamps a field wears when [CyberdeckEffects.frameBrackets]
-/// is on, the same on a text field, a select and a date or time field: in
-/// the danger colour when [isError], the line's ink under a hover, else the
-/// rail colour. Null when the theme draws no frame brackets or the field is
-/// off (an off field draws its dashed bevel instead).
+/// The brackets at the corners of a field with
+/// [CyberdeckEffects.frameBrackets], or null. They are red with [isError].
 CustomPainter? cyberdeckFieldClamps(
   CyberdeckThemeData theme,
   Set<WidgetState> states, {
@@ -1728,8 +1661,7 @@ CustomPainter? cyberdeckFieldClamps(
   );
 }
 
-/// Paints a pixel-sharp 4-point diamond centred at [center] with half-width
-/// [radius].
+/// Paints a diamond around [center], [radius] to each side.
 void paintCyberdeckDiamond(
   Canvas canvas,
   Offset center,
@@ -1747,13 +1679,9 @@ void paintCyberdeckDiamond(
   );
 }
 
-/// Armored HUD corner-lock brackets hugging the inside of a part's resolved
-/// shape, following its corners (a cut border's, one by one) and mirroring
-/// in RTL; at the box's corners on a shape with no corners to read. On any
-/// corner but a 45° cut (a notch, a step, a scoop, a round) they run along
-/// the shape's own outline, inset evenly, so the frame and the panel agree.
+/// Paints brackets inside the corners of an outline.
 class CyberdeckCornerClampsPainter extends CustomPainter {
-  /// Clamps in [color] around [border].
+  /// Brackets in [color] for [border].
   const CyberdeckCornerClampsPainter({
     required this.border,
     required this.color,
@@ -1766,31 +1694,31 @@ class CyberdeckCornerClampsPainter extends CustomPainter {
     this.centerTickColor,
   });
 
-  /// The part's resolved shape.
+  /// The outline.
   final OutlinedBorder border;
 
-  /// The clamps' text colour.
+  /// The colour.
   final Color color;
 
-  /// Reading direction for resolving start/end radii.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Bracket stroke thickness.
+  /// How thick the lines are.
   final double strokeWidth;
 
-  /// Length of straight arms extending past each corner cut.
+  /// How long the lines are beyond a corner.
   final double wing;
 
-  /// Inward inset from the box edge.
+  /// The distance from the edge.
   final double inset;
 
-  /// Whether to paint symmetric top and bottom centre datum ticks.
+  /// Whether there are marks in the middle of the top and the bottom.
   final bool centerTicks;
 
-  /// Width of the top and bottom centre datum ticks.
+  /// The width of the marks in the middle.
   final double centerTickWidth;
 
-  /// Text colour for the centre datum ticks; defaults to [color].
+  /// The colour of the marks in the middle; null takes [color].
   final Color? centerTickColor;
 
   @override
@@ -1948,10 +1876,9 @@ class CyberdeckCornerClampsPainter extends CustomPainter {
       old.centerTickColor != centerTickColor;
 }
 
-/// A dashed chamfered schematic outline for offline / disabled controls:
-/// zero ornament behind words.
+/// Paints a dashed outline, as around something disabled.
 class CyberdeckDashedBevelPainter extends CustomPainter {
-  /// Dashed border along [border] in [color].
+  /// A dashed line along [border] in [color].
   const CyberdeckDashedBevelPainter({
     required this.border,
     required this.color,
@@ -1961,22 +1888,22 @@ class CyberdeckDashedBevelPainter extends CustomPainter {
     this.gap = 4.0,
   });
 
-  /// Resolved shape.
+  /// The outline.
   final OutlinedBorder border;
 
-  /// Dash text colour.
+  /// The colour.
   final Color color;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Line thickness.
+  /// How thick the line is.
   final double strokeWidth;
 
-  /// Drawn segment length.
+  /// The length of a dash.
   final double dash;
 
-  /// Space between dashes.
+  /// The length of a gap.
   final double gap;
 
   @override
@@ -2012,10 +1939,9 @@ class CyberdeckDashedBevelPainter extends CustomPainter {
       old.gap != gap;
 }
 
-/// Symmetric inward triangular cartridge notches on the start and end edges
-/// of a flat cyber block (buttons, selected rows).
+/// Paints a small notch at the start and at the end of a box.
 class CyberdeckSideNotchesPainter extends CustomPainter {
-  /// Two symmetric inward triangles in [color].
+  /// Two notches in [color].
   const CyberdeckSideNotchesPainter({
     required this.color,
     this.depth = 3.5,
@@ -2023,16 +1949,16 @@ class CyberdeckSideNotchesPainter extends CustomPainter {
     this.inset = 1.0,
   });
 
-  /// Notch text colour.
+  /// The colour.
   final Color color;
 
-  /// How far inward each triangle points.
+  /// How deep a notch is.
   final double depth;
 
-  /// Vertical base height of each triangle.
+  /// How high a notch is.
   final double height;
 
-  /// Horizontal inset from the outer edge.
+  /// The distance from the edge.
   final double inset;
 
   @override
@@ -2069,10 +1995,9 @@ class CyberdeckSideNotchesPainter extends CustomPainter {
       old.inset != inset;
 }
 
-/// A flat stepped mechanical chassis rail centered strictly within the bottom
-/// flat span of a control, clear of all four corner focus pips.
+/// Paints a line below a button.
 class CyberdeckSteppedRailPainter extends CustomPainter {
-  /// A flat stepped rail in [color].
+  /// A line in [color].
   const CyberdeckSteppedRailPainter({
     required this.color,
     required this.inset,
@@ -2080,16 +2005,16 @@ class CyberdeckSteppedRailPainter extends CustomPainter {
     this.thickness = 2.5,
   });
 
-  /// Rail text colour.
+  /// The colour.
   final Color color;
 
-  /// Horizontal inset from each side (must clear corner pips).
+  /// The distance from both sides.
   final double inset;
 
-  /// Gap below the bottom edge.
+  /// The distance below the button.
   final double gap;
 
-  /// Rail height.
+  /// How thick the line is.
   final double thickness;
 
   @override
@@ -2120,10 +2045,9 @@ class CyberdeckSteppedRailPainter extends CustomPainter {
       old.thickness != thickness;
 }
 
-/// A calibrated horizontal HUD rule: main bar + symmetric double-beveled datum
-/// block + micro ruler ticks + upright telemetry tail blocks + diamond end node.
+/// Paints a line with the marks of a ruler, as below a title.
 class CyberdeckRuleTrackPainter extends CustomPainter {
-  /// A calibrated rule track in [color] with secondary ticks in [subColor].
+  /// A line in [color] with marks in [subColor].
   const CyberdeckRuleTrackPainter({
     required this.color,
     required this.subColor,
@@ -2138,37 +2062,37 @@ class CyberdeckRuleTrackPainter extends CustomPainter {
     this.tailBlockCount = 0,
   });
 
-  /// Main rule text colour.
+  /// The colour of the line.
   final Color color;
 
-  /// Sub-track and micro-tick text colour.
+  /// The colour of the marks.
   final Color subColor;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Main bar height.
+  /// How thick the line is.
   final double ruleWidth;
 
-  /// Optional thicker accent datum segment at reading start.
+  /// The length of the thicker piece at its start.
   final double datumLength;
 
-  /// Accent datum segment text colour.
+  /// The colour of that piece.
   final Color? datumColor;
 
-  /// Whether to paint evenly spaced micro ruler ticks.
+  /// Whether there are marks along the line.
   final bool showTicks;
 
-  /// Whether to terminate the reading end with a diamond node.
+  /// Whether there is a diamond at its end.
   final bool endDiamond;
 
-  /// Optional inward margin before the reading-end terminal diamond.
+  /// The distance between the diamond and the end.
   final double endInset;
 
-  /// Optional partner text colour for telemetry tail blocks at the reading end.
+  /// The colour of the blocks at its end; null takes that of the line.
   final Color? tailBlockColor;
 
-  /// Number of upright telemetry tail blocks beside the reading-end terminal.
+  /// How many blocks there are at its end.
   final int tailBlockCount;
 
   @override
@@ -2261,10 +2185,7 @@ class CyberdeckRuleTrackPainter extends CustomPainter {
       old.tailBlockCount != tailBlockCount;
 }
 
-/// The HUD grid's line text colour on the page background at [strength] (1 full, 0.5
-/// faint): in dark mode the rule at 44% over the background at full strength, low
-/// enough that a line beside a figure never reads as one of its strokes; in
-/// light mode white drafting lines over the warm paper.
+/// The colour of the grid's lines, with [strength] from 0 to 1.
 Color cyberdeckGridLineColor(CyberdeckColors colors, [double strength = 1]) {
   if (colors.brightness == Brightness.dark) {
     return Color.alphaBlend(
@@ -2280,37 +2201,33 @@ Color cyberdeckGridLineColor(CyberdeckColors colors, [double strength = 1]) {
         );
 }
 
-/// The HUD grid's crosshair text colour behind content: in dark mode the rule at 72%
-/// over the background, a step above the grid line as the line is above the
-/// background; in light mode the rule at 24% over the paper.
+/// The colour of the crosses on the grid.
 Color cyberdeckGridNodeColor(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
     ? Color.alphaBlend(colors.rule.withValues(alpha: 0.72), colors.background)
     : Color.alphaBlend(colors.rule.withValues(alpha: 0.24), colors.background);
 
-/// Tracks bus-tapping widgets (section headers, hero cards, data frames)
-/// inside a [CyberdeckScreen], activating the vertical bus spine only when at
-/// least two nodes are mounted so 0-node and single-node screens never paint
-/// an orphan bus line.
+/// Counts the components of a [CyberdeckScreen] that connect to the line at its
+/// start. The line is shown when there are at least two.
 class CyberdeckBusRegistry extends ChangeNotifier {
-  /// An empty registry: no node plugs into the bus yet.
+  /// A registry without components.
   CyberdeckBusRegistry();
 
   final Set<Object> _tokens = {};
   bool _disposed = false;
   bool _scheduled = false;
 
-  /// Whether at least two descendants plug into this screen's bus.
+  /// Whether at least two components are connected.
   bool get hasNodes => _tokens.length >= 2;
 
-  /// Registers [token] on mount.
+  /// Adds the component [token].
   void attach(Object token) {
     final before = hasNodes;
     _tokens.add(token);
     if (before != hasNodes) _notifyAsync();
   }
 
-  /// Unregisters [token] on unmount.
+  /// Removes the component [token].
   void detach(Object token) {
     final before = hasNodes;
     _tokens.remove(token);
@@ -2334,12 +2251,10 @@ class CyberdeckBusRegistry extends ChangeNotifier {
   }
 }
 
-/// Inherited screen-level bus geometry provided by [CyberdeckScreen] so
-/// section headers, hero cards and data frames plug straight into the
-/// start-edge vertical bus line without hard-coding page margins.
+/// Tells the components of a [CyberdeckScreen] where the line at its start is,
+/// so that they can connect to it.
 class CyberdeckScreenBusScope extends InheritedWidget {
-  /// Exposes [busOffset] (distance from padded content start back to the
-  /// vertical HUD bus spine) and [registry] to descendants.
+  /// Tells its descendants [busOffset] and [registry].
   const CyberdeckScreenBusScope({
     super.key,
     required this.busOffset,
@@ -2352,30 +2267,29 @@ class CyberdeckScreenBusScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Logical distance from content start edge to the vertical bus spine.
+  /// The distance from the content to the line.
   final double busOffset;
 
-  /// Trace stroke text colour.
+  /// The colour of the line.
   final Color busColor;
 
-  /// Diamond junction node text colour.
+  /// The colour of the diamonds on the line.
   final Color nodeColor;
 
-  /// Screen-owned registry tracking mounted bus nodes.
+  /// The connected components.
   final CyberdeckBusRegistry registry;
 
-  /// Whether descendants may tap into the start-edge bus.
+  /// Whether components may connect to the line.
   final bool enabled;
 
-  /// Key on the screen's viewport container used to verify a node actually
-  /// aligns with the start margin before painting a bus tap (suppressing
-  /// floating stubs in secondary columns or detail panes).
+  /// The key of the page. A component that isn't at the page's start edge, such
+  /// as one in a second column, doesn't connect.
   final GlobalKey? scopeKey;
 
-  /// Expected distance from [scopeKey]'s start edge to a start-aligned block.
+  /// The distance from the page to a component at its start edge.
   final double? startMargin;
 
-  /// Nearest bus scope, or null outside [CyberdeckScreen].
+  /// The nearest scope, or null outside a [CyberdeckScreen].
   static CyberdeckScreenBusScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CyberdeckScreenBusScope>();
 
@@ -2390,11 +2304,9 @@ class CyberdeckScreenBusScope extends InheritedWidget {
       old.startMargin != startMargin;
 }
 
-/// Registers a major block (section header, hero card, data frame) with the
-/// enclosing [CyberdeckScreen]'s [CyberdeckBusRegistry] and paints its connecting
-/// trace + diamond junction onto the vertical start-edge bus spine.
+/// Connects a component to the line of its [CyberdeckScreen].
 class CyberdeckBusNode extends StatefulWidget {
-  /// Connects [child] to the enclosing screen's vertical bus at height [tapY].
+  /// Connects [child] at the height [tapY].
   const CyberdeckBusNode({
     super.key,
     required this.tapY,
@@ -2404,19 +2316,19 @@ class CyberdeckBusNode extends StatefulWidget {
     required this.child,
   });
 
-  /// Vertical position of the tap relative to [child]'s top edge.
+  /// The distance from the top of [child] to the connection.
   final double tapY;
 
-  /// Connecting line text colour.
+  /// The colour of the connection.
   final Color traceColor;
 
-  /// Connecting line thickness.
+  /// How thick the connection is.
   final double strokeWidth;
 
-  /// Half-width of the junction diamond on the vertical bus spine.
+  /// Half the width of the diamond on the line.
   final double nodeRadius;
 
-  /// The block plugging into the bus.
+  /// The component.
   final Widget child;
 
   @override
@@ -2639,11 +2551,9 @@ class _RenderDeckBusTap extends RenderProxyBox {
   }
 }
 
-/// Paints a crisp horizontal connecting trace + solid diamond junction node
-/// plugging a major block (section header, hero card, data frame) into the
-/// vertical start-edge HUD bus line.
+/// Paints the connection from a component to the line of its page.
 class CyberdeckBusTapPainter extends CustomPainter {
-  /// Connects from the part's start edge back by [busOffset] at height [tapY].
+  /// A connection that is [busOffset] long, at the height [tapY].
   const CyberdeckBusTapPainter({
     required this.busOffset,
     required this.tapY,
@@ -2654,25 +2564,25 @@ class CyberdeckBusTapPainter extends CustomPainter {
     this.nodeRadius = 3.6,
   });
 
-  /// Distance back to the vertical bus rail; 0 paints nothing.
+  /// The distance to the line; 0 paints nothing.
   final double busOffset;
 
-  /// Vertical position of the tap relative to this part's top edge.
+  /// The distance from the top of the component.
   final double tapY;
 
-  /// Connecting line text colour.
+  /// The colour of the connection.
   final Color traceColor;
 
-  /// Junction diamond text colour.
+  /// The colour of the diamond.
   final Color nodeColor;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Connecting line thickness.
+  /// How thick the connection is.
   final double strokeWidth;
 
-  /// Half-width of the junction diamond sitting on the vertical bus rail.
+  /// Half the width of the diamond.
   final double nodeRadius;
 
   @override
@@ -2711,11 +2621,9 @@ class CyberdeckBusTapPainter extends CustomPainter {
       old.nodeRadius != nodeRadius;
 }
 
-/// Architectural top trim rail for HUD mastheads (AppBar & Sidebar):
-/// full-width rule anchored by a symmetric double-beveled accent crown and
-/// matching double-beveled partner bar. It runs under the status bar.
+/// Paints the line at the top of an app bar or a side column.
 class CyberdeckTopTrimPainter extends CustomPainter {
-  /// Top trim rail in [accentColor] + [partnerColor] over [ruleColor].
+  /// A line in [ruleColor] with pieces in [accentColor] and [partnerColor].
   const CyberdeckTopTrimPainter({
     required this.accentColor,
     required this.partnerColor,
@@ -2726,25 +2634,25 @@ class CyberdeckTopTrimPainter extends CustomPainter {
     this.showCrowns = true,
   });
 
-  /// Primary crown fill text colour.
+  /// The colour of the first piece.
   final Color accentColor;
 
-  /// Secondary partner bar text colour.
+  /// The colour of the second piece.
   final Color partnerColor;
 
-  /// Full-width base hairline text colour.
+  /// The colour of the line.
   final Color ruleColor;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// How far down it runs: the status bar's height.
+  /// The distance from the top: the height of the status bar.
   final double top;
 
-  /// Width of the solid accent bar.
+  /// The length of the first piece.
   final double crownLength;
 
-  /// Whether to paint the double-beveled accent crown and partner bar.
+  /// Whether the two pieces are painted.
   final bool showCrowns;
 
   @override
@@ -2803,14 +2711,10 @@ class CyberdeckTopTrimPainter extends CustomPainter {
       old.showCrowns != showCrowns;
 }
 
-/// Full-bleed HUD coordinate grid field for [CyberdeckScreen]:
-/// - Under the content region: faint grid lines and major intersection `+`
-///   reticles, held back so the text over them read.
-/// - In open desktop bays on either side of the content (zero text): a stronger
-///   diagnostic grid, vertical bay boundary rail, graduated outer calibration
-///   ruler scale, and corner reticle markers.
+/// Paints the grid behind a [CyberdeckScreen]: a faint one behind the content,
+/// and a stronger one beside it on a wide window.
 class CyberdeckHudGridPainter extends CustomPainter {
-  /// HUD coordinate field over [size].
+  /// A grid of the kind [kind].
   const CyberdeckHudGridPainter({
     this.kind = CyberdeckGridKind.lines,
     required this.gridColor,
@@ -2827,44 +2731,43 @@ class CyberdeckHudGridPainter extends CustomPainter {
     this.showRuler = true,
   });
 
-  /// What the grid draws under the content.
+  /// What the grid is made of.
   final CyberdeckGridKind kind;
 
-  /// The grid's line text colour.
+  /// The colour of the lines.
   final Color gridColor;
 
-  /// The crosshairs' and dots' text colour.
+  /// The colour of the crosses and the dots.
   final Color nodeColor;
 
-  /// Stronger structural grid text colour for empty open bays (no text).
+  /// The colour of the lines beside the content.
   final Color openBayRuleColor;
 
-  /// Crosshair reticle text colour for empty open bays.
+  /// The colour of the crosses beside the content.
   final Color openBayReticleColor;
 
-  /// Accent text colour for outer bay calibration diamonds and datum ticks.
+  /// The colour of the marks beside the content.
   final Color accentColor;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Grid cell pitch in logical pixels.
+  /// The size of a square of the grid.
   final double cell;
 
-  /// Width of the primary content column (maxWidth + 2 * margin).
+  /// The width of the content with its margins.
   final double contentSpan;
 
-  /// How far from the window's start edge that column begins.
+  /// The distance from the window's start edge to the content.
   final double contentStart;
 
-  /// Whether to paint major intersection `+` crosshairs.
+  /// Whether there are crosses on the grid.
   final bool showNodes;
 
-  /// Whether to paint the stronger open desktop diagnostic bays on either side
-  /// of the content.
+  /// Whether the grid beside the content is painted.
   final bool showOpenBay;
 
-  /// Whether to paint the far-edge graduated calibration ruler in the open bay.
+  /// Whether there are the marks of a ruler at the window's edge.
   final bool showRuler;
 
   @override
@@ -3074,10 +2977,9 @@ class CyberdeckHudGridPainter extends CustomPainter {
       old.showRuler != showRuler;
 }
 
-/// Caches [CyberdeckHudGridPainter] into a [ui.Picture] per `(size, configuration)`
-/// inside a [RepaintBoundary] so scrolling repaints zero grid geometry.
+/// A [CyberdeckHudGridPainter] that isn't painted again while the page scrolls.
 class CyberdeckCachedHudGrid extends StatefulWidget {
-  /// A cached HUD grid layer.
+  /// A grid of the kind [kind].
   const CyberdeckCachedHudGrid({
     super.key,
     this.kind = CyberdeckGridKind.lines,
@@ -3095,55 +2997,54 @@ class CyberdeckCachedHudGrid extends StatefulWidget {
     this.showRuler = true,
   });
 
-  /// What the grid draws.
+  /// What the grid is made of.
   final CyberdeckGridKind kind;
 
-  /// The grid's line text colour.
+  /// The colour of the lines.
   final Color gridColor;
 
-  /// The crosshairs' and dots' text colour.
+  /// The colour of the crosses and the dots.
   final Color nodeColor;
 
-  /// Stronger structural grid text colour for empty open bays (no text).
+  /// The colour of the lines beside the content.
   final Color openBayRuleColor;
 
-  /// Crosshair reticle text colour for empty open bays.
+  /// The colour of the crosses beside the content.
   final Color openBayReticleColor;
 
-  /// Accent text colour for outer bay calibration diamonds and datum ticks.
+  /// The colour of the marks beside the content.
   final Color accentColor;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Grid cell pitch in logical pixels.
+  /// The size of a square of the grid.
   final double cell;
 
-  /// Width of the primary content column (`double.infinity` for full-width).
+  /// The width of the content; `double.infinity` for the whole window.
   final double contentSpan;
 
-  /// How far from the window's start edge that column begins.
+  /// The distance from the window's start edge to the content.
   final double contentStart;
 
-  /// Whether to paint major intersection `+` crosshairs.
+  /// Whether there are crosses on the grid.
   final bool showNodes;
 
-  /// Whether to paint the open desktop diagnostic bays on either side of the
-  /// content.
+  /// Whether the grid beside the content is painted.
   final bool showOpenBay;
 
-  /// Whether to paint the far-edge calibration ruler in the open bay.
+  /// Whether there are the marks of a ruler at the window's edge.
   final bool showRuler;
 
-  /// Number of times a grid [ui.Picture] was recorded (for scroll-cost tests).
+  /// How often a grid was drawn, for tests.
   @visibleForTesting
   static int recordCount = 0;
 
-  /// Number of times the cached grid painter executed `paint` (for tests).
+  /// How often the kept grid was painted, for tests.
   @visibleForTesting
   static int paintCount = 0;
 
-  /// Resets [recordCount] and [paintCount] before a measurement.
+  /// Sets [recordCount] and [paintCount] to 0.
   @visibleForTesting
   static void resetPaintMetrics() {
     recordCount = 0;
@@ -3296,13 +3197,13 @@ class _PictureReplayPainter extends CustomPainter {
       old.showRuler != showRuler;
 }
 
-/// Fine horizontal scanlines on a page's background, as on a display, under its
-/// parts: a 1 px line of [color] every [pitch] px ([CyberdeckGrid.scanlines]).
+/// Paints fine horizontal lines, as on an old screen, for
+/// [CyberdeckGrid.scanlines].
 class CyberdeckScanlinesPainter extends CustomPainter {
-  /// Scanlines in [color].
+  /// Lines in [color].
   const CyberdeckScanlinesPainter({required this.color, this.pitch = 3});
 
-  /// The lines' text colour.
+  /// The colour of the lines.
   final Color color;
 
   /// The distance from one line to the next.
@@ -3322,15 +3223,11 @@ class CyberdeckScanlinesPainter extends CustomPainter {
       old.color != color || old.pitch != pitch;
 }
 
-/// Armored HUD viewport enclosure + continuous vertical start-edge bus line
-/// framing a [CyberdeckScreen] viewport.
-///
-/// On compact phone widths [showBrackets] is false so only one bracket system
-/// (the cards' and data frames' own corner locks) is shown. The vertical bus
-/// line paints only when [showBusOverride] is true or [registry] reports active
-/// bus nodes, preventing stray lines on plain screens.
+/// Paints the frame around a [CyberdeckScreen], and the line at its start that
+/// components connect to.
 class CyberdeckViewportFramePainter extends CustomPainter {
-  /// Viewport frame in [bracketColor] and [busColor] with hairline [ruleColor].
+  /// A frame in [ruleColor], with corners in [bracketColor] and a line in
+  /// [busColor].
   CyberdeckViewportFramePainter({
     required this.bracketColor,
     required this.busColor,
@@ -3346,41 +3243,41 @@ class CyberdeckViewportFramePainter extends CustomPainter {
     this.showTicks = true,
   }) : super(repaint: registry);
 
-  /// Armored corner-lock bracket text colour.
+  /// The colour of the corners.
   final Color bracketColor;
 
-  /// Continuous start-edge bus line text colour.
+  /// The colour of the line at the start.
   final Color busColor;
 
-  /// Perimeter hairline text colour.
+  /// The colour of the frame.
   final Color ruleColor;
 
-  /// Micro ruler tick text colour along the start bus spine.
+  /// The colour of the marks along the line.
   final Color tickColor;
 
-  /// Reading direction.
+  /// The direction of the text, which decides where the start is.
   final TextDirection direction;
 
-  /// Inset from viewport edge to the frame perimeter / vertical bus line.
+  /// The distance from the window's edge.
   final double busInset;
 
-  /// How far from the viewport's start edge the page's column begins: the bus
-  /// line stands beside that column.
+  /// The distance from the window's start edge to the content.
   final double contentStart;
 
-  /// Arm length of the 4 symmetric armored viewport corner brackets.
+  /// The length of a corner's lines.
   final double bracketArm;
 
-  /// Whether to paint the 4 outer viewport corner brackets (tablet/desktop).
+  /// Whether the corners are painted.
   final bool showBrackets;
 
-  /// Explicit bus override; null automatically tracks [CyberdeckBusRegistry.hasNodes].
+  /// Whether the line at the start is painted; null follows
+  /// [CyberdeckBusRegistry.hasNodes].
   final bool? showBusOverride;
 
-  /// Registry tracking mounted bus-tapping headers/frames.
+  /// The components that are connected to the line.
   final CyberdeckBusRegistry registry;
 
-  /// Whether to paint micro ruler ticks along the start bus spine.
+  /// Whether there are marks along the line.
   final bool showTicks;
 
   @override

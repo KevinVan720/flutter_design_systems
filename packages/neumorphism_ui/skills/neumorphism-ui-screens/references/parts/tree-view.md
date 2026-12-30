@@ -16,7 +16,7 @@ A tree view shows items within items, which open and close in place.
 
 - `required RawTreeController<T> controller`: The roots, the children, and which are open and chosen.
 - `required String Function(T) labelOf`: A row's label.
-- `Widget Function(BuildContext, T)? labelBuilder`: A row's text drawn in place of `labelOf`'s (a `Text` takes the row's lettering); `labelOf` still names the row for a screen reader and type-to-find.
+- `Widget Function(BuildContext, T)? labelBuilder`: A widget for a row, in place of the text from `labelOf`.
 - `ValueChanged<T>? onActivate`: Called by Enter or a press on a row.
 - `Widget? Function(T)? iconOf`: A row's icon.
 - `String? semanticLabel`: What a screen reader calls the tree.

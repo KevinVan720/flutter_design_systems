@@ -16,7 +16,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
 - `required String text`: The words.
-- `Widget? child`: What the message holds, in `text`'s place (a photo); `text` still names it for a screen reader.
+- `Widget? child`: The content instead of `text`, such as a photo.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
 - `String? sender`: Who sent an incoming message, over the first of a run.
 - `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
@@ -27,13 +27,13 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `BrutalMenuItem(…)`
 
-- `required Widget label`: The text.
-- `required VoidCallback? onPressed`: What choosing it does; null disables it.
-- `Widget? icon`: A glyph before the text.
-- `bool? checked`: Whether it is the choice in force, in a menu, a context menu or a menu bar: its text bold with a square mark at the row's end, as a select's chosen item, and a screen reader says so.
-- `String? shortcut`: The keys that run it, shown at the row's end as written (`⌘S`); see `activator`.
-- `MenuSerializableShortcut? activator`: The shortcut that runs it, shown at the row's end in the platform's order and the reader's words when there is no `shortcut` (ui_core's `rawShortcutLabel`: `⌘S` on a Mac, `Ctrl+S` elsewhere).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger colour.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether the item is the current choice; its text is then bold, with a mark at the end.
+- `String? shortcut`: The shortcut shown at the end, as a text such as `⌘S`.
+- `MenuSerializableShortcut? activator`: The shortcut shown at the end when there is no `shortcut`, as the platform writes it: `⌘S` on a Mac and `Ctrl+S` elsewhere.
+- `bool isDestructiveAction = false`: Whether the item destroys something.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalContextMenu`](over-the-page.md), [`BrutalIconButton`](icon-button.md).
 

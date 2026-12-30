@@ -19,19 +19,17 @@ import 'helpers/icon_slot.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-/// A [NeumorphicTextField] in a [Form], as Material's `TextFormField` is: its [validator] runs when the form validates
-/// (or as [autovalidateMode] says) and what it returns stands under the groove as the field's error, with the look's
-/// error mark; [onSaved] hands the text over when the form saves, and resetting the form brings [initialValue] back.
-/// Keep the text in a [controller] or start it at [initialValue], not both.
+/// A [NeumorphicTextField] for a [Form], as Flutter's `TextFormField`. Its [validator] checks the text and returns the
+/// error text, and [onSaved] gets the text when the form is saved.
 ///
-/// With a controller, the field's initial value is the controller's text when it was last built; reset() restores it.
-/// To empty a form, call reset() and then clear the controllers.
+/// Set a [controller] or an [initialValue], not both. Resetting the form brings the first text back. To empty it, call
+/// `reset` and then clear the controllers.
 ///
 /// ```dart
 /// NeumorphicTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null, onSaved: (v) => title = v!)
 /// ```
 class NeumorphicTextFormField extends FormField<String> {
-  /// A text field named [labelText] that takes part in its [Form].
+  /// A text field that a [Form] checks.
   NeumorphicTextFormField({
     required String labelText,
     this.controller,
@@ -97,10 +95,10 @@ class NeumorphicTextFormField extends FormField<String> {
          },
        );
 
-  /// The text's controller, when the page keeps one; without it the field keeps its own, started at the initial value.
+  /// The text; null creates a controller with the initial value.
   final TextEditingController? controller;
 
-  /// Called as the text changes, and with the initial text when the form resets.
+  /// Called as the text changes, also when the form is reset.
   final ValueChanged<String>? onChanged;
 
   @override
@@ -181,18 +179,13 @@ class _NeumorphicTextFormFieldState extends FormFieldState<String> {
   }
 }
 
-/// A day in a field's groove, picked from the look's calendar: the label over the groove, the day in it with its year
-/// ([NeumorphicFormat.mediumDate]: "Nov 26, 2026"), or the [hintText] in the tertiary text colour while there is none, and a
-/// calendar glyph at its end. A press raises [showNeumorphicDatePicker] on the day, between [firstDate] and [lastDate];
-/// the day chosen comes back through [onChanged], and a cancel changes nothing. A null [value] is no day yet; a null
-/// [onChanged] leaves the field out of use. In a column it takes the column, as every field does. A screen reader
-/// hears a button named [labelText] with the day.
+/// A field for a day. Pressing it opens a calendar.
 ///
 /// ```dart
 /// NeumorphicDateField(labelText: 'Started', value: started, lastDate: DateTime.now(), onChanged: (day) => setState(() => started = day))
 /// ```
 class NeumorphicDateField extends StatefulWidget {
-  /// A field for a day named [labelText]; a null [onChanged] puts it out of use.
+  /// A field that shows [value].
   const NeumorphicDateField({
     required this.labelText,
     required this.value,
@@ -208,28 +201,28 @@ class NeumorphicDateField extends StatefulWidget {
     super.key,
   });
 
-  /// The text over the groove, the field's spoken name and the calendar's title.
+  /// The label above it.
   final String labelText;
 
-  /// The day shown; null shows the [hintText].
+  /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Hands over the day chosen in the calendar.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day that can be chosen; null sets no limit.
+  /// The first day that can be chosen; null is 1 January 1900.
   final DateTime? firstDate;
 
-  /// The last day that can be chosen; null sets no limit.
+  /// The last day that can be chosen; null is 31 December 2100.
   final DateTime? lastDate;
 
-  /// What the groove says before a day is chosen ("Choose a date", by default).
+  /// Shown while no day is chosen; null says "Choose a date" in the user's language.
   final String? hintText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// A failure under the groove, with the look's error mark at its end.
+  /// The error text under it.
   final String? errorText;
 
   /// The focus node; null creates one.
@@ -238,9 +231,9 @@ class NeumorphicDateField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The groove's surface and text, before the text-field component theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle]. It is for the field.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override

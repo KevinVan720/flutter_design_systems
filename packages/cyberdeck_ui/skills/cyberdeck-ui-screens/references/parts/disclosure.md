@@ -16,11 +16,11 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget title`: Header label.
 - `required Widget child`: Body revealed while expanded.
 - `bool initiallyExpanded = false`: Whether the disclosure starts open.
-- `bool? expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
-- `ValueChanged<bool>? onExpansionChanged`: It opened (true) or closed.
-- `Object? value`: Its name in a `CyberdeckAccordion`'s open set; null keeps its own state.
-- `int? headingLevel`: The header's level as a heading to a screen reader, 1 to 6, where the page's outline places it.
-- `String? semanticLabel`: What a screen reader says for the header: `title`'s words when null.
+- `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `ValueChanged<bool>? onExpansionChanged`: Called with whether it is open now.
+- `Object? value`: What identifies it in an accordion.
+- `int? headingLevel`: The level of its heading for a screen reader, from 1 to 6.
+- `String? semanticLabel`: The name for a screen reader; null reads the `title`.
 
 ## Read pickup instructions
 

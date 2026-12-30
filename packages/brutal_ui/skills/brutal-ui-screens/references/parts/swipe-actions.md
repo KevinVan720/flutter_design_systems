@@ -21,10 +21,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `BrutalSwipeAction(…)`
 
-- `required Widget label`: What it says.
-- `required VoidCallback onPressed`: What it does; the row closes after.
-- `Widget? icon`: An icon over the label.
-- `bool isDestructiveAction = false`: Whether it destroys: drawn in the danger colour.
+- `required Widget label`: The label.
+- `required VoidCallback onPressed`: Called on a tap.
+- `Widget? icon`: An icon above the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalListTile`](list-row.md).
 

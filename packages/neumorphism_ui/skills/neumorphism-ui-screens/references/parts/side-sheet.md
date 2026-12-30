@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showNeumorphicSheet<T>(context, …)` gives `Future<T?>`: Opens a `NeumorphicSheet` from `builder` on the page's `edge`, `width` wide (never wider than leaves 56 of the page showing).
+`showNeumorphicSheet<T>(context, …)` gives `Future<T?>`: Opens a `NeumorphicSheet` at the `edge` of the page and completes with the value it is closed with.
 
 - `BuildContext context`
 - `required Widget Function(BuildContext, void Function()) builder`: Builds the sheet and receives a callback that closes it.

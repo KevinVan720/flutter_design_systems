@@ -1,6 +1,5 @@
-/// What Cyberdeck's gauge, heatmap and scatter share with its charts: the
-/// series' inks, the HUD's dashed rules, the deck's brackets and the panel
-/// a chart stands in.
+/// What the gauge, the heatmap and the scatter chart share with the other
+/// charts.
 library;
 
 import 'dart:math' as math;
@@ -11,7 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cut.dart';
 import 'theme.dart';
 
-/// The inks a chart's series take in turn: the charts' set.
+/// The colours of the series, in their order.
 List<Color> cyberdeckSeriesInks(CyberdeckColors c) => [
   c.brightness == Brightness.dark ? c.fill : c.fillEdge,
   c.lineText,
@@ -20,12 +19,12 @@ List<Color> cyberdeckSeriesInks(CyberdeckColors c) => [
   c.success,
 ];
 
-/// [s] as the theme's lettering sets its labels: in capitals where it
-/// does, [locale]'s ([upperCaseFor]).
+/// [s] as a label is written: in the capitals of [locale], if the theme has
+/// them.
 String cyberdeckLettered(CyberdeckThemeData theme, String s, Locale? locale) =>
     theme.textTheme.lettering.capitals ? upperCaseFor(s, locale) : s;
 
-/// A HUD rule from [from] to [to]: dashes of 6 with gaps of 4.
+/// Paints a dashed line from [from] to [to].
 void paintCyberdeckDashed(Canvas canvas, Offset from, Offset to, Paint paint) {
   final length = (to - from).distance;
   if (length <= 0) return;
@@ -39,8 +38,7 @@ void paintCyberdeckDashed(Canvas canvas, Offset from, Offset to, Paint paint) {
   }
 }
 
-/// The deck's brackets: a short arm along each side from each corner of
-/// [r], all four alike.
+/// Paints a bracket at each corner of [r].
 void paintCyberdeckBrackets(Canvas canvas, Rect r, Color color) {
   final arm = math.min(6.0, r.shortestSide / 3);
   final paint = Paint()
@@ -63,7 +61,7 @@ void paintCyberdeckBrackets(Canvas canvas, Rect r, Color color) {
   }
 }
 
-/// The panel a chart stands in: the surface, edged in the rule.
+/// The panel behind a chart.
 Decoration cyberdeckChartPanel(CyberdeckThemeData theme) => ShapeDecoration(
   color: theme.colors.surface,
   shape: cyberdeckBorder(theme, RawCorner.medium).copyWith(
@@ -71,16 +69,16 @@ Decoration cyberdeckChartPanel(CyberdeckThemeData theme) => ShapeDecoration(
   ),
 );
 
-/// The chart labels' face: the mono at 11 in the muted text.
+/// The text style of a chart's labels.
 TextStyle cyberdeckChartLabels(CyberdeckThemeData theme) =>
     theme.textTheme.mono.copyWith(fontSize: 11, color: theme.colors.textMuted);
 
-/// A picked reading in words on a block of the focus colour.
+/// The value of the chosen point of a chart.
 class CyberdeckReadoutBlock extends StatelessWidget {
-  /// A block of [lines], one under the other.
+  /// A box with [lines] below each other.
   const CyberdeckReadoutBlock({super.key, required this.lines});
 
-  /// What it reads.
+  /// The lines of text.
   final List<String> lines;
 
   @override

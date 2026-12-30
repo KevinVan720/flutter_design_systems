@@ -1,10 +1,14 @@
 appliance_ui
+brutal_ui
 carbon_ui
 civic_ui
 fluent2_design_ui
 gloss_ui
+hologram_ui
 ledger_ui
 minimal_ui
+neumorphism_ui
+nothing_ui
 retro_desktop_ui
 sketch_ui
 spectrum_ui

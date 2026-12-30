@@ -14,22 +14,22 @@ A segmented control is a row of short options, one of which is always on.
 
 `ComicSegmentedButton<T>(…)`
 
-- `String? semanticLabel`: Its group's name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `required List<ComicButtonSegment<T>> segments`: Available reporting periods in reading order.
 - `T? value`: Period currently selected.
 - `ValueChanged<T>? onChanged`: Receives the chosen period.
-- `double rowSegmentWidth = 104`: Width per segment in an unbounded row; the track's border and inset come out of it.
-- `EdgeInsetsGeometry? expandedInsets`: The space kept clear each side when the trough fills the width it is given, as Material's `SegmentedButton.expandedInsets`.
+- `double rowSegmentWidth = 104`: The width of a button in a row, where there is no width to fill.
+- `EdgeInsetsGeometry? expandedInsets`: The space at the sides when it fills its row, often `EdgeInsets.zero`; when null, it is as wide as its labels.
 
 ## Its pieces
 
 `ComicButtonSegment<T>(value, label, …)`
 
-- `T value`: Its returned value.
-- `String label`: Its visible name.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `Widget? icon`: Optional glyph.
-- `String? name`: Accessible name when it differs from the visible label.
+- `T value`: Its value.
+- `String label`: The label.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `Widget? icon`: An icon before the label.
+- `String? name`: The name for a screen reader; `label` when null.
 
 ## Choose a reporting period
 

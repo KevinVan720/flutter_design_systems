@@ -8,8 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A picture or a film in a rounded frame, with words under it, and what
-/// stands in its place while there is none.
+/// A picture or a video in a rounded frame, with a caption below it.
 ///
 /// ```dart
 /// NothingMedia(
@@ -22,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class NothingMedia extends StatelessWidget {
-  /// A frame round [child].
+  /// A frame around [child].
   const NothingMedia({
     super.key,
     this.child,
@@ -33,23 +32,23 @@ class NothingMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null while there is none.
+  /// The picture; null shows the [placeholderIcon].
   final Widget? child;
 
-  /// Its width over its height; the picture's own when null.
+  /// Its width divided by its height; null takes that of the picture.
   final double? aspectRatio;
 
-  /// Words under it.
+  /// The caption.
   final Widget? caption;
 
-  /// What stands in the frame while there is no picture.
+  /// The icon that is shown while there is no picture.
   final NothingIconData placeholderIcon;
 
   /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.mediaStyle]: the frame's grey, the corner, the icon in an empty frame and
-  /// the words under it.
+  /// Its style, over [NothingThemeData.mediaStyle]: the background, the corners, the icon without a picture and the
+  /// caption.
   final NothingStyle? style;
 
   @override

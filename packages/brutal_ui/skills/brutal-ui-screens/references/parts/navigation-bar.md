@@ -22,9 +22,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `BrutalDestination(…)`
 
-- `required Widget icon`: Its glyph (usually an `Icon`), drawn at the cell's icon size in its text colour, as Flutter's `NavigationDestination.icon` is.
-- `Widget? selectedIcon`: Its glyph while chosen; null, `icon`.
-- `required Widget label`: Its name.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.
+- `required Widget label`: The name.
 
 ## Switch destinations
 

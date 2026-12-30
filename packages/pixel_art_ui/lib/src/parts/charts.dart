@@ -2181,10 +2181,40 @@ class PixelHeatmap extends StatelessWidget {
   }
 }
 
+/// Shows the numbers of the [PixelStat]s in it in one size, that of the number
+/// that has to be smallest.
+///
+/// Put it around stats that stand side by side. Without it each number takes the
+/// largest size that fits its own tile.
+///
+/// ```dart
+/// const PixelStatGroup(
+///   child: Row(
+///     children: [
+///       Expanded(child: PixelStat(label: 'Revenue', value: r'$12,400')),
+///       Expanded(child: PixelStat(label: 'Refunds', value: r'$310')),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// {@category Data display}
+class PixelStatGroup extends StatelessWidget {
+  /// Shows the numbers of the stats in [child] in one size.
+  const PixelStatGroup({super.key, required this.child});
+
+  /// The stats, such as a [Row] of them.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PixelFitGroup(child: child);
+}
+
 /// A number with a label, as on a dashboard. It can also show its change and a
 /// small chart.
 ///
-/// A number that is too wide is shown smaller.
+/// A number that is too wide is shown smaller. Put stats that stand side by side
+/// in a [PixelStatGroup], so that their numbers have one size.
 ///
 /// ```dart
 /// const PixelStat(label: 'Revenue', value: r'$12,400', change: '8%', trend: PixelStatTrend.up, comparison: 'vs last week')

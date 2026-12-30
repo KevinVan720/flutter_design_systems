@@ -1,18 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How a piece takes another's place: one movement, so that the old one is as
-/// far gone as the new one is there. Not exported.
+/// How a surface replaces another one.
 const RawMotion nothingChangeMotion = RawMotion.timed(
   duration: Duration(milliseconds: 220),
   curve: Curves.easeOutCubic,
   reverseCurve: FlippedCurve(Curves.easeOutCubic),
 );
 
-/// [child] coming up to its place as [presence] runs from 0 to 1: from [rise]
-/// under it (below 0: from over it), and clear before it stands. Not exported.
+/// Moves [child] up to its place and fades it in, as [presence] goes from 0 to
+/// 1.
 class NothingRise extends StatelessWidget {
-  /// [child], as far there as [presence] says.
+  /// Shows [child] as far as [presence] says.
   const NothingRise({
     super.key,
     required this.presence,
@@ -23,10 +22,10 @@ class NothingRise extends StatelessWidget {
   /// How far it is there.
   final Animation<double> presence;
 
-  /// How far under its place it starts.
+  /// How far below its place it starts; a negative number is above it.
   final double rise;
 
-  /// What comes.
+  /// What appears.
   final Widget child;
 
   // Two pieces in one place are hardly ever both to be seen.

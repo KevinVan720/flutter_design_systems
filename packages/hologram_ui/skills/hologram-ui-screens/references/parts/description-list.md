@@ -23,8 +23,8 @@ A description list sets labels and their values in pairs.
 
 `HologramDescription(term, details)`
 
-- `String term`: The term: Status, Owner.
-- `Widget details`: What it comes to.
+- `String term`: The name, such as "Status".
+- `Widget details`: The value.
 
 Used with it: [`HologramButton`](button.md).
 

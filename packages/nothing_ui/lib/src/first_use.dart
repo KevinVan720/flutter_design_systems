@@ -16,11 +16,8 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// What the web draws once ahead, unseen: what a scroll of an app's first page
-/// needs, then a menu and a dialog. Without it they would be late.
-///
-/// Each brings one new kind for the graphics card, so that none makes the page
-/// wait for several at once.
+/// What the web draws once before it is needed, so that the first scroll, menu
+/// and dialog don't stop for it.
 final List<WidgetBuilder> nothingDrawnAhead = [
   (_) => const _Page(),
   (_) => const _Page(bars: true),

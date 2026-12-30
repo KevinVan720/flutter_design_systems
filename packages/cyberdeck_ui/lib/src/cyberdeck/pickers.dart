@@ -1,7 +1,5 @@
-/// Cyberdeck's date, time, wheel, and color pickers built on ui_core's
-/// headless behaviours: [CyberdeckCalendar], [CyberdeckDatePicker],
-/// [CyberdeckDateRangePicker], [CyberdeckTimePicker], [CyberdeckWheelPicker],
-/// and [CyberdeckColorPicker].
+/// Date, time, wheel and colour pickers, such as [CyberdeckCalendar],
+/// [CyberdeckDatePicker] and [CyberdeckTimePicker].
 library;
 
 import 'dart:math' as math;
@@ -28,14 +26,14 @@ export 'package:ui_core/ui_core.dart'
         RawDateRange,
         RawNamedDateRange;
 
-/// An inline cut-grid calendar built on ui_core's [RawCalendarDatePicker].
-/// Chosen days invert into the fill text colour; keyboard focus draws corner pips.
+/// A month for choosing a day, a range or several days. For a field that opens
+/// one, use a [CyberdeckDatePicker].
 ///
 /// ```dart
 /// CyberdeckCalendar(firstDate: DateTime(2025), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 23), onChanged: (_) {})
 /// ```
 class CyberdeckCalendar extends StatefulWidget {
-  /// A single-date or range calendar.
+  /// A calendar from [firstDate] to [lastDate].
   const CyberdeckCalendar({
     super.key,
     required this.firstDate,
@@ -57,39 +55,35 @@ class CyberdeckCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Initially selected single date.
+  /// The day that is chosen at first.
   final DateTime? selectedDate;
 
-  /// Initially selected date range (when [mode] is [RawCalendarMode.range]).
+  /// The range that is chosen at first, with [RawCalendarMode.range].
   final RawDateRange? selectedRange;
 
-  /// Selection mode (`single`, `range`, or `multi`).
+  /// Whether one day, a range or several days can be chosen.
   final RawCalendarMode mode;
 
-  /// Optional external calendar controller.
+  /// Reads and sets the chosen days and the month from outside.
   final RawCalendarController? controller;
 
-  /// The day marked as today without a [controller]; the device's when null.
+  /// The day that is marked as today, without a [controller]; null takes the
+  /// device's.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the month
-  /// or in a row over it, the one with the days chosen marked, where [mode] is
-  /// [RawCalendarMode.range]. None by default.
+  /// Ranges with a name, such as "Last 7 days", for [RawCalendarMode.range].
   final List<RawNamedDateRange> namedRanges;
 
-  /// Called when a single day is selected.
+  /// Called with the chosen day.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Called when the selected range updates.
+  /// Called with the chosen range.
   final ValueChanged<RawDateRange?>? onRangeChanged;
 
-  /// Overrides, over [CyberdeckThemeData.calendarStyle] and
-  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
-  /// `shape`, `corners` and `padding`; a day's `overlay` by state,
-  /// `minimumSize` height (36 by default) and `textStyle`. Chosen days are
-  /// marked as [CyberdeckThemeData.selection] says.
-  ///
-  /// Doesn't use `foreground`. Also uses `overlay`, `depth`, `shadows`,
+  /// Its style, over [CyberdeckThemeData.calendarStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `minimumSize` is the height of a day, 36
+  /// by default; `overlayColor` and `textStyle` are for the days. Doesn't use
+  /// `foregroundColor`. Also uses `overlayColor`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -377,15 +371,13 @@ class _CalendarRoom extends InheritedWidget {
   bool updateShouldNotify(_CalendarRoom old) => height != old.height;
 }
 
-/// A cut date-picker field displaying the chosen day in the app's locale
-/// (`RawWidgetsLocalizations.formatMediumDate`, e.g. `"Nov 23, 2026"` in
-/// English) and opening a [CyberdeckCalendar] popover.
+/// A field for a day, which opens a [CyberdeckCalendar].
 ///
 /// ```dart
 /// CyberdeckDatePicker(labelText: 'Date started', value: DateTime(2026, 11, 23), firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: (_) {})
 /// ```
 class CyberdeckDatePicker extends StatelessWidget {
-  /// A date picker field for [value].
+  /// A field with the day [value].
   const CyberdeckDatePicker({
     super.key,
     required this.value,
@@ -402,10 +394,10 @@ class CyberdeckDatePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// Currently chosen date, or null.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// Called when a date is chosen; null disables the picker.
+  /// Called with the new day; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -417,32 +409,29 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The text shown while [value] is null.
-  ///
-  /// Null: the reader's word for it ([RawPickerWords.datePickerHelpText]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// Shown while there is no [value]; null takes
+  /// [RawPickerWords.datePickerHelpText], in the app's language.
   final String? hintText;
 
   /// The error text under it.
   final String? errorText;
 
-  /// The label above the field, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// What shows while [value] is null, any widget, in place of [hintText].
+  /// A widget that is shown while there is no [value], in place of [hintText].
   final Widget? hint;
 
-  /// What is wrong, any widget, in place of [errorText].
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
-  /// [CyberdeckSelect.style].
-  ///
-  /// Also uses `overlay`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// The style of the field, over [CyberdeckThemeData.selectStyle], as
+  /// [CyberdeckSelect.style]. Also uses `overlayColor`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Overrides for the month it opens, as [CyberdeckCalendar.style].
+  /// The style of its calendar, as [CyberdeckCalendar.style].
   final CyberdeckStyle? calendarStyle;
 
   @override
@@ -678,15 +667,13 @@ CyberdeckStyle? _openedMonth(CyberdeckThemeData theme, CyberdeckStyle? style) {
   );
 }
 
-/// A cut date-range picker field displaying start and end dates in the app's
-/// locale (`RawWidgetsLocalizations.formatMediumDate`) and opening a range
-/// [CyberdeckCalendar].
+/// A field for a range of days, which opens a [CyberdeckCalendar].
 ///
 /// ```dart
 /// CyberdeckDateRangePicker(labelText: 'Reading sprint', value: RawDateRange(DateTime(2026, 11, 20), DateTime(2026, 11, 27)), firstDate: DateTime(2025), lastDate: DateTime(2027), onChanged: (_) {})
 /// ```
 class CyberdeckDateRangePicker extends StatelessWidget {
-  /// A date range picker field.
+  /// A field with the range [value].
   const CyberdeckDateRangePicker({
     super.key,
     required this.value,
@@ -704,10 +691,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// Selected range, or null.
+  /// The chosen range; null for none.
   final RawDateRange? value;
 
-  /// Called when the range changes; null disables the field.
+  /// Called with the new range; null disables it.
   final ValueChanged<RawDateRange?>? onChanged;
 
   /// The first day that can be chosen.
@@ -716,38 +703,34 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day that is marked as today; null takes the device's.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges with a name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
   /// The label above it.
   final String? labelText;
 
-  /// The text shown while [value] is null; null for none.
+  /// Shown while there is no [value].
   final String? hintText;
 
-  /// The label above the field, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// What shows while [value] is null, any widget, in place of [hintText].
+  /// A widget that is shown while there is no [value], in place of [hintText].
   final Widget? hint;
 
-  /// What is wrong, under the field; it draws the field in error and says
-  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  /// The error text under it.
   final String? errorText;
 
-  /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
-  /// [CyberdeckSelect.style].
-  ///
-  /// Also uses `overlay`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// The style of the field, over [CyberdeckThemeData.selectStyle], as
+  /// [CyberdeckSelect.style]. Also uses `overlayColor`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Overrides for the month it opens, as [CyberdeckCalendar.style].
+  /// The style of its calendar, as [CyberdeckCalendar.style].
   final CyberdeckStyle? calendarStyle;
 
   @override
@@ -964,13 +947,13 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A segmented locale-aware time input built on ui_core's [RawTimeField].
+/// A field for a time, which is typed or changed with the arrow keys.
 ///
 /// ```dart
 /// CyberdeckTimePicker(labelText: 'Reminder', value: const RawTimeOfDay(hour: 20, minute: 30), onChanged: (_) {})
 /// ```
 class CyberdeckTimePicker extends StatelessWidget {
-  /// A time input for [value].
+  /// A field with the time [value].
   const CyberdeckTimePicker({
     super.key,
     required this.value,
@@ -982,32 +965,27 @@ class CyberdeckTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// Current time of day, or null.
+  /// The time; null for none.
   final RawTimeOfDay? value;
 
-  /// Called when the time updates; null disables input.
+  /// Called with the new time; null disables it.
   final ValueChanged<RawTimeOfDay?>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// Overrides 12/24-hour clock display.
+  /// Whether it has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// What is wrong, under the field; it draws the field in error and says
-  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label above the field, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// Overrides, over [CyberdeckThemeData.timePickerStyle] and
-  /// [CyberdeckThemeData.textFieldStyle]: the frame's `fill`, `edge` or
-  /// `side`, `shape`, `corners`, `padding` and `iconSize`; the
-  /// segments' `foreground` and `textStyle`.
-  ///
-  /// Also uses `iconSize`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.timePickerStyle] and
+  /// [CyberdeckThemeData.textFieldStyle]. Also uses `iconSize`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1167,13 +1145,13 @@ class CyberdeckTimePicker extends StatelessWidget {
   }
 }
 
-/// A flat chamfered drum wheel selector built on ui_core's [RawPicker].
+/// A wheel that turns to choose one of a few values.
 ///
 /// ```dart
 /// CyberdeckWheelPicker(items: const [Text('12 books'), Text('24 books'), Text('36 books')], selectedIndex: 1, onChanged: (_) {})
 /// ```
 class CyberdeckWheelPicker extends StatelessWidget {
-  /// A single-column wheel picker over [items].
+  /// A wheel with [items].
   const CyberdeckWheelPicker({
     super.key,
     required this.items,
@@ -1183,25 +1161,21 @@ class CyberdeckWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Each wheel row: any widget, set in the read-out surface; a screen reader
-  /// hears a [Text]'s words.
+  /// The rows in their order.
   final List<Widget> items;
 
-  /// Currently selected index.
+  /// The index of the chosen row.
   final int selectedIndex;
 
-  /// Called when the selection settles; null disables interaction.
+  /// Called with the index when the wheel stops; null disables it.
   final ValueChanged<int>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.wheelPickerStyle] and
-  /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side`, `shape`,
-  /// `corners`, `minimumSize` height (168 by default), `foreground` for the
-  /// chosen row and `textStyle` for the rows.
-  ///
-  /// Doesn't use `padding`.
+  /// Its style, over [CyberdeckThemeData.wheelPickerStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `foregroundColor` is for the chosen row;
+  /// the height of `minimumSize` is 168 by default. Doesn't use `padding`.
   final CyberdeckStyle? style;
 
   @override
@@ -1298,14 +1272,14 @@ class CyberdeckWheelPicker extends StatelessWidget {
   }
 }
 
-/// A flat cut color picker built on ui_core's [RawColorPicker] with a
-/// saturation-value area, hue bar, and live mono hex readout.
+/// An area for choosing a colour, with a bar for the hue and the colour's hex
+/// code.
 ///
 /// ```dart
 /// CyberdeckColorPicker(value: const Color(0xFFF3EE00), onChanged: (_) {})
 /// ```
 class CyberdeckColorPicker extends StatefulWidget {
-  /// A color picker editing [value].
+  /// A colour picker with [value].
   const CyberdeckColorPicker({
     super.key,
     required this.value,
@@ -1314,21 +1288,19 @@ class CyberdeckColorPicker extends StatefulWidget {
     this.style,
   });
 
-  /// The colour shown; the picker follows a new one.
+  /// The colour.
   final Color value;
 
-  /// Called as the colour changes; null turns the picker off.
+  /// Called with the new colour; null disables it.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether to include an alpha channel slider.
+  /// Whether there is a bar for the opacity.
   final bool showAlpha;
 
-  /// Overrides, over [CyberdeckThemeData.colorPickerStyle] and
-  /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side`, `shape`,
-  /// `corners`, `padding`, `textStyle` for the hex read-out.
-  ///
-  /// Doesn't use `foreground`. Also uses `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.colorPickerStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `textStyle` is for the hex code. Doesn't
+  /// use `foregroundColor`. Also uses `depth`, `shadows`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override

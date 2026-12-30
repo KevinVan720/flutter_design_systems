@@ -6,37 +6,37 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `NothingApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 20 more.
-- `NothingSliverAppBar`: The bar of a page that scrolls: the page's name stands large under it and shrinks into it. Needs `title`. Takes `leading`, `actions`, `automaticallyImplyLeading`, `maxWidth`.
-- `NothingSliverPage`: What stands under that bar: one column in the middle, at most 1200 wide. Needs `sliver`. Takes `maxWidth`, `padding`.
+- `NothingApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 20 more.
+- `NothingSliverAppBar`: The bar of a page that scrolls, with a large title that moves into it. Needs `title`. Takes `leading`, `actions`, `automaticallyImplyLeading`, `maxWidth`.
+- `NothingSliverPage`: The content below that bar: one column in the middle, at most 1200 wide. Needs `sliver`. Takes `maxWidth`, `padding`.
 - `NothingSliverListGroup`: A group of hundreds of rows in a page that scrolls. Needs `itemCount`, `itemBuilder`. Takes `findChildIndexCallback`.
-- `NothingPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.
-- `NothingDestination`: One place of the app shell. Needs `icon`, `label`. Takes `badge`.
+- `NothingPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.
+- `NothingDestination`: A page of the app's navigation. Needs `icon`, `label`. Takes `badge`.
 
-## Marks
+## Icons and pictures
 
-All in [marks.md](parts/marks.md).
+All in [icons-and-pictures.md](parts/icons-and-pictures.md).
 
-- `NothingIcon`: An icon in the look's weight. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
+- `NothingIcon`: An icon of Nothing OS. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
 - `NothingDotPicture`: A small picture made of dots, for an empty page. First `rows`, without its name. Takes `dot`, `gap`, `color`.
 
 ## Rows and forms
 
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
-- `NothingField`: Any control with its name over it and its help or error under it. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
-- `NothingDateField`: A day typed in a form. Needs `value`, `onChanged`. Takes `firstDate`, `lastDate`, `labelText`, `helperText`, `errorText`, `required`.
-- `NothingHoldToConfirm`: A button that fills while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `NothingField`: A label, a help text and an error for any control. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
+- `NothingDateField`: A field for typing a day. Needs `value`, `onChanged`. Takes `firstDate`, `lastDate`, `labelText`, `helperText`, `errorText`, `required`.
+- `NothingHoldToConfirm`: A button that is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showNothingDialog`: Opens a dialog and waits for its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
-- `showNothingDatePicker`: Asks for one day in a dialog. Needs `context`, `firstDate`, `lastDate`. Takes `initialDate`, `currentDate`, `selectableDayPredicate`, `calendarStyle`.
-- `NothingSheet`: The panel of a bottom sheet: a title, its content, its buttons. Needs `child`. Takes `title`, `actions`, `onClose`, `scrollController`.
-- `NothingSideSheet`: The panel of a side sheet. Needs `child`. Takes `title`, `actions`, `onClose`, `edge`.
-- `NothingContextMenu`: Commands on a right click or a long press. Needs `entries`, `child`.
+- `showNothingDialog`: Opens a dialog and returns what it was closed with. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
+- `showNothingDatePicker`: Opens a dialog with a calendar and returns the chosen day. Needs `context`, `firstDate`, `lastDate`. Takes `initialDate`, `currentDate`, `selectableDayPredicate`, `calendarStyle`.
+- `NothingSheet`: A sheet at the bottom, with a title, its content and buttons. Needs `child`. Takes `title`, `actions`, `onClose`, `scrollController`.
+- `NothingSideSheet`: A sheet at the side. Needs `child`. Takes `title`, `actions`, `onClose`, `edge`.
+- `NothingContextMenu`: A menu that opens on a right click or a long press. Needs `entries`, `child`.
 
 ## Actions
 

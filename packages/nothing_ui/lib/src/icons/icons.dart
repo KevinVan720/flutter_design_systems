@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// An icon: lines in a 24 by 24 box, or the shape of a Material Symbol.
+/// An icon of Nothing OS, made of lines in a box of 24 by 24 or of the shape of
+/// a Material Symbol. Make your own from the path of an SVG file.
 ///
 /// ```dart
 /// const plus = NothingIconData('M12 5v14M5 12h14');
@@ -10,24 +11,22 @@ import 'package:ui_core/ui_core.dart';
 /// {@category Icons}
 @immutable
 class NothingIconData {
-  /// The SVG path data [path] in a box 24 by 24, drawn as round lines.
+  /// The lines of [path], from an SVG file with a box of 24 by 24.
   const NothingIconData(this.path, {this.directional = false})
     : isSymbol = false;
 
-  /// The path data of a Material Symbol, as its SVG file has it (a box 960 by
-  /// 960 that ends at 0), filled. Weight 300 of the rounded set fits the
-  /// others here.
+  /// The shape of a Material Symbol, with the path of its SVG file. The rounded
+  /// ones with the weight 300 go with the others.
   const NothingIconData.symbol(this.path, {this.directional = false})
     : isSymbol = true;
 
-  /// The SVG path data.
+  /// The path, as in the `d` of an SVG path.
   final String path;
 
-  /// Whether it points along the reading direction, and is mirrored from
-  /// right to left.
+  /// Whether it is mirrored where the text runs from right to left.
   final bool directional;
 
-  /// Whether [path] is a Material Symbol's shape rather than lines.
+  /// Whether [path] is the shape of a Material Symbol, and not lines.
   final bool isSymbol;
 
   @override
@@ -41,9 +40,8 @@ class NothingIconData {
   int get hashCode => Object.hash(path, directional, isSymbol);
 }
 
-/// The icons of the parts, and those of an app's most common actions:
-/// Material Symbols in a light weight, with arrows, ticks and chevrons in
-/// lines of their own.
+/// The icons of Nothing OS's components, and those for the usual actions of an
+/// app.
 ///
 /// {@category Icons}
 abstract final class NothingIcons {
@@ -139,7 +137,7 @@ abstract final class NothingIcons {
     '8.69L480-437.85Z',
   );
 
-  /// A filled square with round corners.
+  /// A filled square with rounded corners.
   static const stop = NothingIconData.symbol(
     'M260-332.31v-295.38q0-29.83 21.24-51.07Q302.48-700 332.31-700h295.38'
     'q29.83 0 51.07 21.24Q700-657.52 700-627.69v295.38q0 29.83-21.24 51.0'
@@ -147,7 +145,7 @@ abstract final class NothingIcons {
     '32.31Z',
   );
 
-  /// A filled triangle that points on.
+  /// A filled triangle that points forward.
   static const play = NothingIconData.symbol(
     'M340-302.23v-355.54q0-15.84 10.85-26 10.84-10.15 25.31-10.15 4.61 0 '
     '9.53 1.31 4.93 1.3 9.54 3.92l279.84 178.15q8.24 5.62 12.35 13.46 4.1'
@@ -172,7 +170,7 @@ abstract final class NothingIcons {
     '21.08-.31-11.77 9-21.08l92.31-92.31Z',
   );
 
-  /// Two lines with a tick before each: choosing several of a list.
+  /// Two lines with a check mark before each, for choosing several of a list.
   static const checklist = NothingIconData.symbol(
     'm226.77-306.46 148.92-148.92q8.93-8.93 21.08-8.81 12.15.11 21.08 9.4'
     '2 8.3 8.92 8.3 21.08 0 12.15-8.3 21.07L253.08-247.23q-10.85 10.84-25'
@@ -290,7 +288,7 @@ abstract final class NothingIcons {
     '6 53.66Z',
   );
 
-  /// Three dots under each other.
+  /// Three dots below each other.
   static const more = NothingIconData.symbol(
     'M480-189.23q-24.75 0-42.37-17.63Q420-224.48 420-249.23q0-24.75 17.63'
     '-42.38 17.62-17.62 42.37-17.62 24.75 0 42.37 17.62Q540-273.98 540-24'
@@ -314,7 +312,7 @@ abstract final class NothingIcons {
     '62 8.63 21.38 0 12.75-8.63 21.37-8.62 8.61-21.37 8.61H170Z',
   );
 
-  /// An i in a ring.
+  /// An i in a circle.
   static const info = NothingIconData.symbol(
     'M501.38-298.63Q510-307.25 510-320v-170q0-12.75-8.63-21.38-8.63-8.62-'
     '21.38-8.62-12.76 0-21.37 8.62Q450-502.75 450-490v170q0 12.75 8.63 21'
@@ -330,7 +328,7 @@ abstract final class NothingIcons {
     '93 227t227 93Zm0-320Z',
   );
 
-  /// A tick in a ring.
+  /// A check mark in a circle.
   static const success = NothingIconData.symbol(
     'm423.23-394.15-92.92-92.93q-8.31-8.3-20.89-8.5-12.57-.19-21.27 8.5-8'
     '.69 8.7-8.69 21.08 0 12.38 8.69 21.08l109.77 109.77q10.85 10.84 25.3'
@@ -359,7 +357,7 @@ abstract final class NothingIcons {
     '62 21.38 8.62ZM480-460Z',
   );
 
-  /// An exclamation mark in a ring.
+  /// An exclamation mark in a circle.
   static const error = NothingIconData.symbol(
     'M502.92-300.15q9.39-9.39 9.39-22.93T502.92-346q-9.38-9.38-22.92-9.38'
     '-13.54 0-22.92 9.38-9.39 9.38-9.39 22.92 0 13.54 9.39 22.93 9.38 9.3'
@@ -375,7 +373,7 @@ abstract final class NothingIcons {
     '93t-93 227q0 134 93 227t227 93Zm0-320Z',
   );
 
-  /// A cross in a ring.
+  /// A cross in a circle.
   static const clear = NothingIconData.symbol(
     'm480-437.85 122.92 122.93q8.31 8.3 20.89 8.5 12.57.19 21.27-8.5 8.69'
     '-8.7 8.69-21.08 0-12.38-8.69-21.08L522.15-480l122.93-122.92q8.3-8.31'
@@ -407,7 +405,7 @@ abstract final class NothingIcons {
     '101 144.5 160.5T480-280Z',
   );
 
-  /// A struck-out eye.
+  /// An eye with a line through it.
   static const conceal = NothingIconData.symbol(
     'M595.08-615.08q24.38 24.39 37.69 59.27 13.31 34.89 10.07 70.04 0 11.'
     '54-8.3 19.54-8.31 8-19.85 8-11.54 0-19.54-8t-8-19.54q3.85-26.38-4.34'
@@ -684,7 +682,7 @@ abstract final class NothingIcons {
     '8 20.88L586-400Zm-86-160Z',
   );
 
-  /// Three lines, each shorter than the one over it.
+  /// Three lines, each shorter than the one above it.
   static const filter = NothingIconData.symbol(
     'M441.15-260q-12.75 0-21.37-8.63-8.63-8.63-8.63-21.38 0-12.76 8.63-21'
     '.37 8.62-8.62 21.37-8.62h77.31q12.75 0 21.38 8.63 8.62 8.63 8.62 21.'
@@ -776,7 +774,7 @@ abstract final class NothingIcons {
     '64.62-272.31Z',
   );
 
-  /// An arrow round a circle.
+  /// A circle with an arrow.
   static const refresh = NothingIconData.symbol(
     'M481.54-180q-125.63 0-212.81-87.17-87.19-87.17-87.19-212.77 0-125.6 '
     '87.19-212.83Q355.91-780 481.54-780q70.15 0 132.77 31.19 62.61 31.2 1'
@@ -915,7 +913,7 @@ abstract final class NothingIcons {
     '0 116 82 198t198 82Zm-10-270Z',
   );
 
-  /// A disc, half of it full.
+  /// A circle, half of it filled.
   static const contrast = NothingIconData.symbol(
     'M331.86-129.92q-69.37-29.92-120.68-81.21-51.31-51.29-81.25-120.63Q10'
     '0-401.1 100-479.93q0-78.84 29.92-148.21t81.21-120.68q51.29-51.31 120'
@@ -974,7 +972,7 @@ abstract final class NothingIcons {
     '38Zm174.77-69.62Zm-174.77 285Zm215.38 0Z',
   );
 
-  /// An arrow round a circle, for work that goes on.
+  /// A circle with an arrow, for something that is running.
   static const busy = NothingIconData.symbol(
     'M481.54-180q-125.63 0-212.81-87.17-87.19-87.17-87.19-212.77 0-125.6 '
     '87.19-212.83Q355.91-780 481.54-780q70.15 0 132.77 31.19 62.61 31.2 1'
@@ -991,13 +989,13 @@ abstract final class NothingIcons {
   /// A minus.
   static const remove = NothingIconData('M5.5 12h13');
 
-  /// A tick.
+  /// A check mark.
   static const check = NothingIconData('M19 7.2 10 16.4 5 11.6');
 
-  /// A longer tick, before the chosen row of a menu.
+  /// A longer check mark, before the chosen row of a menu.
   static const tick = NothingIconData('M20.6 4.8 9 18.8 3.4 12.9');
 
-  /// Two bars side by side.
+  /// Two bars beside each other.
   static const pause = NothingIconData('M9 6v12M15 6v12');
 
   /// A chevron down.
@@ -1021,7 +1019,7 @@ abstract final class NothingIcons {
     directional: true,
   );
 
-  /// An arrow on.
+  /// An arrow forward.
   static const forward = NothingIconData(
     'M3.3 12h17.1m-7.8-7.7 8.1 7.7-8.1 7.7',
     directional: true,
@@ -1034,7 +1032,7 @@ abstract final class NothingIcons {
   static const arrowDown = NothingIconData('M12 5v13.8m6.3-6L12 19l-6.3-6.2');
 }
 
-/// The glyphs ui_core's parts draw in Nothing.
+/// The icons that ui_core's widgets show in Nothing OS.
 final RawGlyphs nothingGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: NothingIcons.back,
@@ -1076,11 +1074,11 @@ final RawGlyphs nothingGlyphs = RawGlyphs({
     ),
 });
 
-/// Draws a [NothingIconData] in the [IconTheme]'s size and colour.
+/// Shows a [NothingIconData] in the size and colour of the [IconTheme].
 ///
 /// {@category Icons}
 class NothingIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// Shows [icon]. Without a [semanticLabel] a screen reader leaves it out.
   const NothingIcon(
     this.icon, {
     super.key,
@@ -1094,21 +1092,21 @@ class NothingIcon extends StatelessWidget {
   /// The icon.
   final NothingIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// Its size; null takes that of the [IconTheme].
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// Its colour; null takes that of the [IconTheme].
   final Color? color;
 
-  /// How thick its lines are, in the 24 of its box; a Material Symbol keeps
-  /// its own.
+  /// How thick its lines are, for an icon 24 wide. A Material Symbol doesn't
+  /// use it.
   final double weight;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in Nothing's own theme, it does).
+  /// Whether it grows with the text size; null takes the setting of the
+  /// [IconTheme], which is yes in Nothing OS.
   final bool? applyTextScaling;
 
   @override
@@ -1141,7 +1139,7 @@ class NothingIcon extends StatelessWidget {
 
 final Map<String, Path> _paths = <String, Path>{};
 
-/// The path of [icon]. Not exported.
+/// The path of [icon].
 Path nothingIconPath(NothingIconData icon) =>
     _paths[icon.path] ??= nothingSvgPath(icon.path);
 
@@ -1188,7 +1186,7 @@ class _IconPainter extends CustomPainter {
       old.isSymbol != isSymbol;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// Reads an SVG path.
 @visibleForTesting
 Path nothingSvgPath(String d) {
   final path = Path();

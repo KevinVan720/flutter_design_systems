@@ -6,13 +6,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A slab's keys, 12 apart side by side and 8 apart stacked.
-/// Internal: hidden from the public barrel.
+/// The buttons of a dialog or a sheet, beside each other or, where they don't fit, below each other. Not exported.
 class NeumorphicActionBar extends StatelessWidget {
-  /// Creates a [NeumorphicActionBar].
+  /// A row of [children].
   const NeumorphicActionBar({super.key, required this.children});
 
-  /// The keys, in reading order, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> children;
 
   @override
@@ -24,8 +23,8 @@ class NeumorphicActionBar extends StatelessWidget {
   );
 }
 
-/// Whether [context] stands in a [NeumorphicActionBar]: a key there keeps to its text side by side, and takes the
-/// slab's width when the bar stacks the keys.
+/// Whether [context] is in a [NeumorphicActionBar]. A button there is as wide as its label, or as wide as the bar when
+/// the buttons are below each other.
 bool neumorphicInActionBar(BuildContext context) =>
     context.getInheritedWidgetOfExactType<_InActionBar>() != null;
 

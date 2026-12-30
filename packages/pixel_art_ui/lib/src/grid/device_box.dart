@@ -425,38 +425,78 @@ class PixelText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!fit) return _text(context, style);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final base = DefaultTextStyle.of(context).style.merge(style);
-        final face = PixelFace.ofFamily(base.fontFamily);
-        final size = base.fontSize;
-        if (size == null || !constraints.hasBoundedWidth) {
-          return _text(context, style);
-        }
-        final painter = TextPainter(
+    final around = DefaultTextStyle.of(context);
+    final base = around.style.merge(style);
+    final size = base.fontSize;
+    if (size == null) return _text(context, style);
+    final grid = PixelGrid.of(context);
+    final face = PixelFace.ofFamily(base.fontFamily);
+    final step = face == null ? size : face.em * grid.unit;
+    final whole = (size / step).round();
+
+    TextPainter painted(TextStyle style, {TextScaler? scaler, int? maxLines}) =>
+        TextPainter(
           text: data != null
-              ? TextSpan(text: data, style: base)
-              : TextSpan(style: base, children: [textSpan!]),
+              ? TextSpan(text: data, style: style)
+              : TextSpan(style: style, children: [textSpan!]),
           textDirection: textDirection ?? Directionality.of(context),
-          maxLines: 1,
-        )..layout();
-        final width = painter.width;
+          textScaler: scaler ?? TextScaler.noScaling,
+          maxLines: maxLines,
+          textWidthBasis: around.textWidthBasis,
+          textHeightBehavior:
+              around.textHeightBehavior ??
+              DefaultTextHeightBehavior.maybeOf(context),
+        );
+
+    double? onOneLine;
+    // The text's width on one line, at [steps] of size.
+    double widthAt(int steps) {
+      if (onOneLine == null) {
+        final painter = painted(base, maxLines: 1)..layout();
+        onOneLine = painter.width;
         painter.dispose();
-        if (face == null) {
-          return _text(
-            context,
-            style,
-            wrap: width > constraints.maxWidth + 1e-6,
-          );
-        }
-        final step = face.em * PixelGrid.of(context).unit;
-        final whole = (size / step).round();
-        final k = _fitSteps(width, whole, constraints.maxWidth);
+      }
+      return onOneLine! * steps / whole;
+    }
+
+    return _FitBuilder(
+      stepsIn: (maxWidth) => maxWidth.isFinite
+          ? _fitSteps(widthAt(whole), whole, maxWidth)
+          : whole,
+      builder: (context, room) {
+        final (constraints, steps) = room;
         return _text(
           context,
-          (style ?? const TextStyle()).copyWith(fontSize: step * k),
-          wrap: width * k / whole > constraints.maxWidth + 1e-6,
+          face == null
+              ? style
+              : (style ?? const TextStyle()).copyWith(fontSize: step * steps),
+          wrap: widthAt(steps) > constraints.maxWidth + 1e-6,
         );
+      },
+      sizeIn: (maxWidth, steps) {
+        final shown = base.copyWith(fontSize: step * steps);
+        final block = PixelDeviceBox.blockScale(shown, grid.devicePixelRatio);
+        final painter = painted(
+          shown,
+          scaler: _WholeScaler(grid.devicePixelRatio / block),
+          maxLines:
+              maxLines ??
+              (widthAt(steps) > maxWidth + 1e-6 ? around.maxLines : 1),
+        );
+        double inside(double logical) => logical.isFinite
+            ? (logical / grid.unit + 1e-6).floor() * grid.devicePixels / block
+            : logical;
+        double outside(double extent) =>
+            (extent * block / grid.devicePixels - 1e-6).ceil() * grid.unit;
+        painter.layout(
+          maxWidth: softWrap ?? around.softWrap
+              ? inside(maxWidth)
+              : double.infinity,
+        );
+        final taken = Size(outside(painter.width), outside(painter.height));
+        final least = outside(painter.minIntrinsicWidth);
+        painter.dispose();
+        return (taken, least);
       },
     );
   }
@@ -501,6 +541,214 @@ class PixelText extends StatelessWidget {
     properties
       ..add(StringProperty('data', data, showName: false))
       ..add(IntProperty('maxLines', maxLines, defaultValue: null));
+  }
+}
+
+/// Shows every [PixelText] under it that has [PixelText.fit] in one size, that
+/// of the text that has to be smallest.
+class PixelFitGroup extends SingleChildRenderObjectWidget {
+  /// Shows the fitting texts in [child] in one size.
+  const PixelFitGroup({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFitGroup();
+}
+
+class _RenderFitGroup extends RenderProxyBox {
+  final Set<_RenderFitBuilder> _texts = {};
+
+  // The most steps of size that a text may take here; null before all are known.
+  int? _most;
+  bool _again = false;
+
+  // The room and the number of texts it was found for.
+  double? _room;
+  int _count = 0;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (_texts.isEmpty) return;
+    final least = _texts.map((text) => text._own).reduce(math.min);
+    final same = constraints.maxWidth == _room && _texts.length == _count;
+    _room = constraints.maxWidth;
+    _count = _texts.length;
+    // In a row whose numbers run, they grow again only where there is room to
+    // spare: they would jump back and forth.
+    final before = _most;
+    if (!same ||
+        before == null ||
+        least < before ||
+        _texts.every((text) => text._roomy > before)) {
+      _most = least;
+    }
+    if (_texts.every((text) => text._shown == math.min(text._own, _most!))) {
+      return;
+    }
+    _again = true;
+    invokeLayoutCallback<BoxConstraints>((_) {
+      for (final text in _texts) {
+        text.markNeedsLayout();
+      }
+    });
+    _again = false;
+    super.performLayout();
+  }
+
+  // What is marked in the middle of this layout is laid out by the end of it.
+  @override
+  void markNeedsLayout() {
+    if (!_again) super.markNeedsLayout();
+  }
+}
+
+/// Builds a text that fits its width, as a [LayoutBuilder] does. It can tell how
+/// large the text will be before that, so that it may stand in an
+/// [IntrinsicHeight], and takes the size of its [PixelFitGroup].
+class _FitBuilder extends AbstractLayoutBuilder<(BoxConstraints, int)> {
+  const _FitBuilder({
+    required this.builder,
+    required this.stepsIn,
+    required this.sizeIn,
+  });
+
+  @override
+  final Widget Function(BuildContext context, (BoxConstraints, int) room)
+  builder;
+
+  /// How many steps of size the text may take in a box as wide as this.
+  final int Function(double maxWidth) stepsIn;
+
+  /// The text's size in a box as wide as this, which may be infinite, at that
+  /// many steps, and the width of its longest word.
+  final (Size, double) Function(double maxWidth, int steps) sizeIn;
+
+  @override
+  _RenderFitBuilder createRenderObject(BuildContext context) =>
+      _RenderFitBuilder(stepsIn, sizeIn);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFitBuilder renderObject,
+  ) {
+    super.updateRenderObject(context, renderObject);
+    renderObject.update(stepsIn, sizeIn);
+  }
+}
+
+class _RenderFitBuilder extends RenderBox
+    with
+        RenderObjectWithChildMixin<RenderBox>,
+        RenderObjectWithLayoutCallbackMixin,
+        RenderAbstractLayoutBuilderMixin<(BoxConstraints, int), RenderBox> {
+  _RenderFitBuilder(this._stepsIn, this._sizeIn);
+
+  int Function(double maxWidth) _stepsIn;
+  (Size, double) Function(double maxWidth, int steps) _sizeIn;
+
+  void update(
+    int Function(double maxWidth) stepsIn,
+    (Size, double) Function(double maxWidth, int steps) sizeIn,
+  ) {
+    _stepsIn = stepsIn;
+    _sizeIn = sizeIn;
+    markNeedsLayout();
+  }
+
+  // The steps of size it would take alone, those it would take with an eighth of
+  // the room to spare, and those it is shown at.
+  int _own = 1, _roomy = 1, _shown = 1;
+  _RenderFitGroup? _group;
+
+  int _steps(double maxWidth) {
+    final own = _stepsIn(maxWidth);
+    return math.min(own, _group?._most ?? own);
+  }
+
+  _RenderFitGroup? _groupAbove() {
+    for (RenderObject? up = parent; up != null; up = up.parent) {
+      if (up is _RenderFitGroup) return up;
+    }
+    return null;
+  }
+
+  void _join(_RenderFitGroup? group) {
+    if (group != _group) _group?._texts.remove(this);
+    _group = group?.._texts.add(this);
+  }
+
+  // The texts beside it may change with it, though what lies between has a size
+  // of its own.
+  @override
+  void markNeedsLayout() {
+    super.markNeedsLayout();
+    if (_group == null) return;
+    for (var up = parent; up != null; up = up.parent) {
+      up.markNeedsLayout();
+      if (up == _group) break;
+    }
+  }
+
+  @override
+  void detach() {
+    _group?.markNeedsLayout();
+    _join(null);
+    super.detach();
+  }
+
+  @override
+  (BoxConstraints, int) get layoutInfo => (constraints, _shown);
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _sizeIn(0, _steps(0)).$2;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _sizeIn(double.infinity, _steps(double.infinity)).$1.width;
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _sizeIn(width, _steps(width)).$1.height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final width = constraints.maxWidth;
+    return constraints.constrain(_sizeIn(width, _steps(width)).$1);
+  }
+
+  @override
+  void performLayout() {
+    _join(_groupAbove());
+    final width = constraints.maxWidth;
+    _own = _stepsIn(width);
+    _roomy = _stepsIn(width / 1.125);
+    _shown = _steps(width);
+    runLayoutCallback();
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(child.size);
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      child?.getDistanceToActualBaseline(baseline);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      child?.hitTest(result, position: position) ?? false;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child case final child?) context.paintChild(child, offset);
   }
 }
 

@@ -20,11 +20,11 @@ A date-time picker takes a day and a time as one answer.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under the groove after the mark.
+- `String? errorText`: The error text under it.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `bool autofocus = false`: Whether it takes the focus as it first shows, on its first figure.
+- `bool Function(DateTime)? selectable`: Whether a day between `firstDate` and `lastDate` can be chosen; null allows all.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Schedule a call
 

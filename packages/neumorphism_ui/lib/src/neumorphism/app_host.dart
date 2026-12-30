@@ -8,12 +8,10 @@ import 'knobs.dart' show NeumorphicDensity;
 import 'overlays.dart' show NeumorphicToaster;
 import 'theme.dart';
 
-/// The one mount of Neumorphism in an app, above its Navigator: picks the
-/// theme for the brightness in force (the platform's, or [brightness]),
-/// publishes it as a [NeumorphicTheme] (a change of brightness or theme
-/// eases through [AnimatedNeumorphicTheme]), paints the wall behind
-/// the app, gives text and icons the look's colour and holds the toasts
-/// ([showNeumorphicSnackBar]) over the app.
+/// Gives an app Neumorphism's theme, background and toasts. [NeumorphicApp] has it already; in a `MaterialApp`,
+/// `CupertinoApp` or `WidgetsApp`, return it from the app's `builder`.
+///
+/// It uses [theme] or [darkTheme], as [brightness] or the platform says.
 ///
 /// ```dart
 /// MaterialApp(
@@ -26,9 +24,7 @@ import 'theme.dart';
 /// MaterialApp(builder: (context, child) => NeumorphicHost(brightness: Brightness.dark, child: child!), home: const Text('Home'))
 /// ```
 class NeumorphicHost extends StatelessWidget {
-  /// The look round [child]: [theme] or [darkTheme] as the appearance in force asks, either left out being Porcelain,
-  /// Neumorphism's own, in that appearance. [density] and [shapeScheme], when given, stand over both. The window's width changes none of
-  /// them: the parts follow the width themselves.
+  /// Neumorphism's theme for [child].
   const NeumorphicHost({
     required this.child,
     this.theme,
@@ -39,23 +35,19 @@ class NeumorphicHost extends StatelessWidget {
     super.key,
   });
 
-  /// The light theme; null is Neumorphism's own,
-  /// [NeumorphicThemeData.porcelain].
+  /// The theme in light mode; null uses [NeumorphicThemeData.light].
   final NeumorphicThemeData? theme;
 
-  /// The dark theme; null is Neumorphism's own in dark mode,
-  /// [NeumorphicThemeData.porcelain].
+  /// The theme in dark mode; null uses [NeumorphicThemeData.dark].
   final NeumorphicThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform (or a preview's frame).
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the theme's own (the platform's: compact with a
-  /// pointer, standard on touch).
+  /// How much space the controls take, in light and dark mode; null uses the themes'.
   final NeumorphicDensity? density;
 
-  /// The corners and the depth, in light and dark mode; null keeps the theme's own. Drawn as given
-  /// ([NeumorphicThemeData.shapeRanges] names the look's own ranges).
+  /// The corners, and how far surfaces are raised, in light and dark mode; null uses the themes'.
   final RawShapeScheme? shapeScheme;
 
   /// The app.
@@ -98,7 +90,7 @@ class NeumorphicHost extends StatelessWidget {
     );
   }
 
-  /// The theme in [brightness] when the app gives none: Neumorphism's own.
+  /// Neumorphism's own theme for [brightness].
   NeumorphicThemeData _own(Brightness brightness) {
     return NeumorphicThemeData.porcelain(brightness);
   }

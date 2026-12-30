@@ -1,6 +1,5 @@
-/// Cyberdeck's data charts built on ui_core's [RawChart] and [RawPieChart]:
-/// [CyberdeckLineChart], [CyberdeckBarChart], [CyberdeckAreaChart],
-/// [CyberdeckDonutChart], and [CyberdeckSparkline].
+/// Charts: [CyberdeckLineChart], [CyberdeckBarChart], [CyberdeckAreaChart],
+/// [CyberdeckDonutChart] and [CyberdeckSparkline].
 library;
 
 import 'containers.dart' show CyberdeckDisclosure;
@@ -23,14 +22,13 @@ List<Color> _seriesPalette(CyberdeckColors c) => [
   c.success,
 ];
 
-/// A crisp polygonal line chart on ui_core's [RawChart] with diamond point
-/// markers and ruled grid lines.
+/// Values over time or over categories, as lines.
 ///
 /// ```dart
 /// const CyberdeckLineChart(semanticLabel: 'Books read', series: [RawChartSeries(label: '2026', points: [RawChartPoint(0, 2), RawChartPoint(1, 5)])])
 /// ```
 class CyberdeckLineChart extends StatelessWidget {
-  /// A line chart plotting [series].
+  /// A line for each of [series].
   const CyberdeckLineChart({
     super.key,
     required this.series,
@@ -43,35 +41,33 @@ class CyberdeckLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// Series to plot.
+  /// The series, each with its points in the order of x.
   final List<RawChartSeries> series;
 
-  /// Screen-reader summary label.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// Chart canvas height in logical pixels.
+  /// The height.
   final double height;
 
-  /// Optional category labels along the x-axis.
+  /// The names of the categories along the x axis.
   final List<String>? categories;
 
-  /// How a value is written on the axis, in the readout, in the table and for a
-  /// screen reader: "$1,200" where the chart would write 1200.
+  /// Writes a value, for the axis, the table and a screen reader, such as
+  /// "$1,200".
   final String Function(double value)? formatY;
 
-  /// Overrides, over [CyberdeckThemeData.chartStyle] and
-  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
-  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
-  /// `textStyle`.
+  /// Its style, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `foregroundColor` and `textStyle` are for
+  /// the text of the axes.
   final CyberdeckStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button below opens the values as a table. A screen reader can
+  /// always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The title of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -105,13 +101,13 @@ class CyberdeckLineChart extends StatelessWidget {
   }
 }
 
-/// A flat bar chart on ui_core's [RawChart] using Cyberdeck's palette text colours.
+/// Values of a few categories, as bars.
 ///
 /// ```dart
 /// const CyberdeckBarChart(semanticLabel: 'Pages per month', series: [RawChartSeries(label: 'Pages', points: [RawChartPoint(0, 120), RawChartPoint(1, 240)])])
 /// ```
 class CyberdeckBarChart extends StatelessWidget {
-  /// A bar chart plotting [series].
+  /// Bars for each of [series].
   const CyberdeckBarChart({
     super.key,
     required this.series,
@@ -124,35 +120,33 @@ class CyberdeckBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// Series to plot.
+  /// The series.
   final List<RawChartSeries> series;
 
-  /// Screen-reader summary label.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// Chart canvas height in logical pixels.
+  /// The height.
   final double height;
 
-  /// Optional category labels along the x-axis.
+  /// The names of the categories along the x axis.
   final List<String>? categories;
 
-  /// How a value is written on the axis, in the readout, in the table and for a
-  /// screen reader: "$1,200" where the chart would write 1200.
+  /// Writes a value, for the axis, the table and a screen reader, such as
+  /// "$1,200".
   final String Function(double value)? formatY;
 
-  /// Overrides, over [CyberdeckThemeData.chartStyle] and
-  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
-  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
-  /// `textStyle`.
+  /// Its style, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `foregroundColor` and `textStyle` are for
+  /// the text of the axes.
   final CyberdeckStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button below opens the values as a table. A screen reader can
+  /// always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The title of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -186,13 +180,15 @@ class CyberdeckBarChart extends StatelessWidget {
   }
 }
 
-/// A flat filled area chart on ui_core's [RawChart].
+/// Values over time or over categories, as lines with a filled area below them.
+/// Use it for how much there was, and a [CyberdeckLineChart] for how it
+/// changed.
 ///
 /// ```dart
 /// const CyberdeckAreaChart(semanticLabel: 'Reading pace', series: [RawChartSeries(label: 'Hours', points: [RawChartPoint(0, 3), RawChartPoint(1, 6)])])
 /// ```
 class CyberdeckAreaChart extends StatelessWidget {
-  /// An area chart plotting [series].
+  /// An area for each of [series].
   const CyberdeckAreaChart({
     super.key,
     required this.series,
@@ -205,35 +201,33 @@ class CyberdeckAreaChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// Series to plot.
+  /// The series, each with its points in the order of x.
   final List<RawChartSeries> series;
 
-  /// Screen-reader summary label.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// Chart canvas height in logical pixels.
+  /// The height.
   final double height;
 
-  /// Optional category labels along the x-axis.
+  /// The names of the categories along the x axis.
   final List<String>? categories;
 
-  /// How a value is written on the axis, in the readout, in the table and for a
-  /// screen reader: "$1,200" where the chart would write 1200.
+  /// Writes a value, for the axis, the table and a screen reader, such as
+  /// "$1,200".
   final String Function(double value)? formatY;
 
-  /// Overrides, over [CyberdeckThemeData.chartStyle] and
-  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
-  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
-  /// `textStyle`.
+  /// Its style, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `foregroundColor` and `textStyle` are for
+  /// the text of the axes.
   final CyberdeckStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button below opens the values as a table. A screen reader can
+  /// always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The title of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -267,13 +261,14 @@ class CyberdeckAreaChart extends StatelessWidget {
   }
 }
 
-/// A compact inline telemetry sparkline on ui_core's [RawChart].
+/// A small line without axes, beside a number or in a row, that shows how it
+/// changed.
 ///
 /// ```dart
 /// const CyberdeckSparkline(semanticLabel: 'Weekly activity', values: [2, 5, 3, 7, 6])
 /// ```
 class CyberdeckSparkline extends StatelessWidget {
-  /// A sparkline plotting [values].
+  /// A line of [values].
   const CyberdeckSparkline({
     super.key,
     required this.values,
@@ -285,31 +280,30 @@ class CyberdeckSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// Sequential numeric values.
+  /// The values, the oldest first.
   final List<double> values;
 
-  /// Screen-reader summary label.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// Width in logical pixels.
+  /// The width.
   final double width;
 
-  /// Height in logical pixels.
+  /// The height.
   final double height;
 
-  /// Optional stroke color override.
+  /// The colour of the line; null takes that of the style.
   final Color? color;
 
-  /// What reads a point out: a tap or a drag along it, the default; on a
-  /// card that is a button, [RawChartInteraction.hoverOnly], so a tap is the
-  /// card's.
+  /// Which touches and clicks show a value. On a card that can be pressed, use
+  /// [RawChartInteraction.hoverOnly].
   final RawChartInteraction interaction;
 
-  /// Overrides, over [CyberdeckThemeData.chartStyle]: `foreground` for the
-  /// line (under [color]), `side` width for its stroke, `padding`.
-  ///
-  /// Uses only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`
-  /// and `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.chartStyle]: `foregroundColor` is the
+  /// line, if there is no [color], and the width of `side` is how thick it is.
+  /// Uses only `foregroundColor`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -371,14 +365,13 @@ class CyberdeckSparkline extends StatelessWidget {
   }
 }
 
-/// A flat segmented donut chart on ui_core's [RawPieChart] with a crisp mono
-/// center total and palette text colours.
+/// How a whole is divided, as a ring with the total in the middle.
 ///
 /// ```dart
 /// const CyberdeckDonutChart(semanticLabel: 'Shelf breakdown', slices: [RawPieSlice(label: 'Finished', value: 12), RawPieSlice(label: 'Reading', value: 5)])
 /// ```
 class CyberdeckDonutChart extends StatelessWidget {
-  /// A donut chart displaying [slices].
+  /// A ring of [slices].
   const CyberdeckDonutChart({
     super.key,
     required this.slices,
@@ -392,40 +385,36 @@ class CyberdeckDonutChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// Data slices.
+  /// The slices.
   final List<RawPieSlice> slices;
 
-  /// Screen-reader summary label.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// Outer chart square dimension.
+  /// The width of the ring.
   final double size;
 
-  /// Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
+  /// The radius of the hole, as a share of the ring's: 0 for a pie.
   final double holeRadius;
 
-  /// Optional center read-out, any widget, set in the read-out surface;
-  /// defaults to the total value.
+  /// What is in the middle; null shows the total.
   final Widget? centerLabel;
 
-  /// Whether to show the slice legend alongside the donut.
+  /// Whether the names of the slices are shown.
   final bool showLegend;
 
-  /// Overrides, over [CyberdeckThemeData.chartStyle]: `fill` for the
-  /// donut's background, `edge` for the slices' seams, `foreground` and
-  /// `textStyle` for the read-outs, `padding`.
-  ///
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a donut is a
-  /// ring of arcs, its legend's keys the look's own.
+  /// Its style, over [CyberdeckThemeData.chartStyle]: `backgroundColor` is
+  /// behind the ring, `sideColor` between the slices, and `foregroundColor` and
+  /// `textStyle` are for the text. Doesn't use `side`, `shape`, `borderRadius`
+  /// and `corners`.
   final CyberdeckStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button below opens the values as a table. A screen reader can
+  /// always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The title of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -586,10 +575,7 @@ String Function(double value) _sayIn(BuildContext context) {
       words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure
-/// under the chart opens and closes it for anyone. Once open, the disclosure
-/// stays to close it.
+/// A chart with its values as a table below it, when somebody opens that.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -640,8 +626,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table in the deck's mono: headings in muted
-/// capitals, rows on the rule, figures at the end in tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = CyberdeckTheme.of(context);
   final c = theme.colors;
@@ -862,28 +847,25 @@ class _CartesianPainter extends CustomPainter {
   final Color bodyEdge;
   final Color picked;
 
-  /// The reading picked, or the keys' place (the first before an arrow).
+  /// The chosen point, or that of the keyboard.
   final RawChartPointRef? at;
 
-  /// The keys' focus marks, the brackets round the reading they are on;
-  /// null while the focus doesn't show.
+  /// The colour of the keyboard focus; null while it isn't shown.
   final Color? focusMark;
 
-  /// Words on a [picked] block: the readout's.
+  /// The text colour on [picked].
   final Color onPicked;
 
-  /// A value in words.
+  /// Writes a value.
   final String Function(double value) say;
 
-  /// The reader's digits, for a place with no name.
+  /// The texts and the digits of the app's language.
   final RawWidgetsLocalizations words;
 
-  /// Whether the category names are set in capitals, as the theme's
-  /// lettering sets its labels (a script without capitals keeps its
-  /// letters).
+  /// Whether the names of the categories are in capitals.
   final bool capitals;
 
-  /// Whose capitals ([upperCaseFor]).
+  /// The language of the capitals.
   final Locale? locale;
   final Color ruleColor;
   final Color axisColor;
@@ -900,9 +882,8 @@ class _CartesianPainter extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  /// The (name, centre) pairs [names] along the plot's foot, held clear of the
-  /// plate's sides in [width]: every one, or every second, third... from the
-  /// first, the most that stand apart.
+  /// Paints the [names] below the chart, and leaves out some if they don't all
+  /// fit.
   void _drawNames(Canvas canvas, List<(String, double)> names, double width) {
     final texts = [for (final (name, _) in names) _layLabel(name)];
     const side = CyberdeckSpacing.small;
@@ -1175,8 +1156,7 @@ class _CartesianPainter extends CustomPainter {
     if (readAt != null) _readout(canvas, area, readAt.$1, readAt.$2);
   }
 
-  /// The deck's focus brackets: a short arm along each side from each
-  /// corner of [r], all four alike.
+  /// Paints the corners of the keyboard focus around [r].
   void _brackets(Canvas canvas, Rect r, Color color) {
     final arm = math.min(6.0, r.shortestSide / 3);
     final paint = Paint()
@@ -1199,9 +1179,8 @@ class _CartesianPainter extends CustomPainter {
     }
   }
 
-  /// The picked reading in words on a block of the picked colour, at the
-  /// plot's top on the far side from [x]: its label, then each series'
-  /// value.
+  /// Paints the values of the chosen point at the top of the chart, on the side
+  /// away from [x].
   void _readout(Canvas canvas, Rect area, double x, int index) {
     final label = categories != null && index < categories!.length
         ? categories![index]
@@ -1326,8 +1305,7 @@ class _DonutPainter extends CustomPainter {
   final Color ground;
   final Color edge;
 
-  /// The slice picked, or the keys' place; its edge, the keys' focus mark
-  /// while it shows.
+  /// The chosen slice, or that of the keyboard.
   final int? picked;
   final Color pickedEdge;
 

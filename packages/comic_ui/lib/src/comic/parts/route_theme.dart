@@ -1,17 +1,16 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of a dialog or another route over the page.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// Comic's own text and icons round [child]. The page's come with the themes a route takes along, in the colours of the
-/// moment it opened. Not exported.
+/// Comic's text style and icons for a dialog or another route.
 class ComicRouteDefaults extends StatelessWidget {
-  /// [child] in the text and the icons of the theme round it.
+  /// [child] with the text style and the icons of the theme around it.
   const ComicRouteDefaults({super.key, required this.child});
 
-  /// What stands on the route.
+  /// The content of the route.
   final Widget child;
 
   @override

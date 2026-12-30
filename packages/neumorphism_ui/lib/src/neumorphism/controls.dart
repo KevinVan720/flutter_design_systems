@@ -48,27 +48,16 @@ import 'helpers/page_foot.dart';
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
 
-/// Makes a surface a control: ui_core's pressable under it, so Tab reaches it, Enter and Space press it, and one
-/// semantics node names it. Keyboard focus lifts the surface off the wall and warms its lit side with the pigment; a
-/// pointer's focus changes nothing.
+/// Lets the user press [child], with a mouse, a finger or the keyboard, for a control of your own. With the keyboard
+/// focus it is raised, and while it is pressed it is pressed in.
 ///
-/// Under a pointer the surface swells off the wall: a longer, softer pair of the shadows keyboard focus deepens, in
-/// the wall's own light and shade, round the surface and short of the lift. A moulded surface answers in depth, never
-/// with a tint, and a press sinks it. A control whose focus is drawn inside it ([showFocus] false: a box's socket, a
-/// field's well, a switch's slot) goes part of the way to that focus instead. Over an enabled control the pointer
-/// becomes [SystemMouseCursors.click] (or [mouseCursor]), over a disabled one [SystemMouseCursors.basic], and a
-/// disabled control stays as it is. [WidgetState.hovered] reaches every style and builder, so an app can add a tint
-/// of its own through a style's `overlay`.
-///
-/// A press sinks the surface a pixel and presses its exact outline in (a groove's paired inset), unless [pressRelief] is
-/// false because the surface draws its own depression. [onDown] hears the press go in and come out, for a surface that
-/// sinks. [radius] and [round] say which outline the lift follows.
+/// It draws only these changes. The surface itself is part of [child], such as a [NeumorphicSurface].
 ///
 /// ```dart
 /// NeumorphicTap(onPressed: open, semanticLabel: 'Open', child: tile)
 /// ```
 class NeumorphicTap extends StatefulWidget {
-  /// Creates a [NeumorphicTap].
+  /// A control round [child].
   const NeumorphicTap({
     super.key,
     required this.child,
@@ -107,122 +96,107 @@ class NeumorphicTap extends StatefulWidget {
     this.mergeSemantics = true,
   });
 
-  /// The content placed inside this component.
+  /// The content.
   final Widget child;
 
-  /// Whether keyboard focus lifts the surface. False when the surface lifts the part that moves itself (the slider's thumb),
-  /// or shows focus its own way.
+  /// Whether it is raised with the keyboard focus. Set it to false if [child] shows the focus itself.
   final bool showFocus;
 
-  /// Whether a press draws the groove's paired inset over the surface's outline. False for a surface that already goes in
-  /// (a moulded button, a pressed cell), so the depth is never drawn twice.
+  /// Whether it is pressed in while it is pressed. Set it to false if [child] shows that itself.
   final bool pressRelief;
 
-  /// Whether the surface swells off the wall under a mouse. False where one picks between names beside each other (tabs,
-  /// segments, the places of a bar or a rail): they lie still, and answer a press.
+  /// Whether a mouse over it raises it a little.
   final bool hoverRelief;
 
-  /// The pointer over the enabled control; [SystemMouseCursors.click] when null. A disabled control always shows
-  /// [SystemMouseCursors.basic].
+  /// The mouse cursor while it can be used; null uses [SystemMouseCursors.click].
   final MouseCursor? mouseCursor;
 
-  /// The control's own state-resolved tint and outline.
-  ///
-  /// `side` and `padding` don't apply: a tap draws no surface of its own; the surface it holds draws its edge and its space.
-  ///
-  /// Doesn't use `foreground`, `edge`, `textStyle` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// The style; it overrides [themeStyle]. `side` and `padding` do nothing, since the surface is part of [child].
   final NeumorphicStyle? style;
 
-  /// The component theme below [style].
+  /// The style from the theme for this kind of control.
   final NeumorphicStyle? themeStyle;
 
-  /// The role's shape when neither style overrides it.
+  /// The outline, unless a style sets one.
   final OutlinedBorder? shape;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An accessible name replacing the descendant semantics when supplied.
+  /// The name for a screen reader; null reads the content.
   final String? semanticLabel;
 
-  /// Whether everything in [child] is heard as one with it. False lets a control in it keep a node of its own, which a
-  /// screen reader reaches apart: a button in a row. With a [semanticLabel] nothing in [child] is heard.
+  /// Whether a screen reader reads [child] and this control as one. Set it to false if [child] has a control of its
+  /// own. With a [semanticLabel] nothing in [child] is read.
   final bool mergeSemantics;
 
-  /// The current value announced by accessibility services.
+  /// The value for a screen reader.
   final String? semanticValue;
 
-  /// An additional description of the result of activation.
+  /// What a press does, for a screen reader.
   final String? semanticHint;
 
-  /// Overrides whether the pressable is enabled; null follows its callback.
+  /// Whether it can be used; null decides it by [onPressed].
   final bool? enabled;
 
-  /// Whether this item is selected.
+  /// Whether it is selected.
   final bool? selected;
 
-  /// The expanded state announced for a disclosure control.
+  /// Whether what it opens is open, for a screen reader.
   final bool? expanded;
 
-  /// The checked state announced for a checkbox.
+  /// Whether it is checked, for a screen reader.
   final bool? checked;
 
-  /// The on/off state announced for a switch.
+  /// Whether it is on, for a screen reader.
   final bool? toggled;
 
-  /// Whether to announce a mixed checkbox state.
+  /// Whether it is partly checked, for a screen reader.
   final bool mixed;
 
-  /// Whether the value it holds is wrong: the press's states take [WidgetState.error], so its face and an app's
-  /// style can answer it, and a screen reader hears it as invalid. A helper key beside a field (a clear or a reveal key)
-  /// leaves it false.
+  /// Whether its value is wrong. Leave it false for a button beside a field.
   final bool isError;
 
-  /// Whether this is one choice in a mutually exclusive group.
+  /// Whether it is one of a group in which only one can be chosen, for a screen reader.
   final bool inMutuallyExclusiveGroup;
 
-  /// Reports when the press enters or leaves its down state.
+  /// Called with true when a press begins and with false when it ends.
   final ValueChanged<bool>? onDown;
 
-  /// Reports the full pressable state set when an interaction changes it.
+  /// Called with all states when one changes.
   final ValueChanged<Set<WidgetState>>? onStatesChanged;
 
-  /// The corner the focus lift and the press follow; null, the theme's control corner
-  /// (`NeumorphicThemeData.shapes`).
+  /// The corner radius of the outline; null uses the theme's for a control.
   final double? radius;
 
-  /// A circle: the lift and the press are round.
+  /// Whether the outline is a circle.
   final bool round;
 
-  /// The inset of the focus outline from the target bounds.
+  /// The space between the outline and the edge of the control.
   final double focusInset;
 
-  /// Optional dimensions of the focus outline within the target.
+  /// The size of the outline; null uses the control's.
   final Size? focusSize;
 
-  /// Where the surface ([focusSize], or the target moved in by [focusInset]) stands in the target: centred unless a
-  /// control stands its surface on a keyline (RawTapTargetPadding's alignment), so the lift, a tint and the press follow it.
+  /// Where the outline is in a control that is larger than it.
   final AlignmentGeometry surfaceAlignment;
 
-  /// How far the surface runs past the target, side by side, for a part whose surface is wider than what it lays out: a
-  /// grouped list's row is a band of its card, a breath inside its edge, so its lift and its press are the row's whole
-  /// outline and not its text's. The lift, the press and an app's tint follow it; the target stays the child.
+  /// How far the outline reaches outside the control on each side.
   final EdgeInsetsGeometry surfaceOutset;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// How far keyboard focus lifts the surface: 1 for a part on the wall, less for a small one among others (a cell in its
-  /// bank, an item in a menu).
+  /// How much the keyboard focus raises it: 1 is the default; use less for a small control among others.
   final double focusReach;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether to expose the button semantic role.
+  /// Whether a screen reader calls it a button.
   final bool button;
 
-  /// An optional keyboard handler for keys not handled by activation.
+  /// Called with the keys that don't press it.
   final KeyEventResult Function(FocusNode, KeyEvent)? onKeyEvent;
   @override
   State<NeumorphicTap> createState() => _NeumorphicTapState();
@@ -441,8 +415,7 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
   }
 }
 
-/// A pressable laid out [band] past the space it takes: its parent lays it out, places it and takes presses on it as on
-/// a box of that space, and it stands out over the space by [band] on each side.
+/// Lets a control reach outside its place by [band] on each side, without taking more space.
 class _BandReach extends SingleChildRenderObjectWidget {
   const _BandReach({required this.band, super.child});
 
@@ -544,15 +517,13 @@ class _RenderBandReach extends RenderShiftedBox {
   }
 }
 
-/// The surface a [NeumorphicTap] paints for its [states], for a part whose pressable is not a [NeumorphicTap]: a ui_core
-/// behaviour's item (a toggle group's cell, a menu bar's item, a calendar's day) gets its states from ui_core and wears
-/// the look's own relief, focus lift and press through this. Hidden from the barrel.
+/// What a [NeumorphicTap] draws for its [states], for a control whose states come from elsewhere, such as from ui_core.
 ///
 /// ```dart
 /// NeumorphicTapSurface(states: states, shape: cell.border, child: label)
 /// ```
 class NeumorphicTapSurface extends StatelessWidget {
-  /// The surface of a control in [states].
+  /// A surface in [states].
   const NeumorphicTapSurface({
     super.key,
     required this.states,
@@ -573,58 +544,52 @@ class NeumorphicTapSurface extends StatelessWidget {
     this.padToTarget = true,
   });
 
-  /// The control's states: pressed sinks it, keyboard focus lifts it.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// What the surface shows.
+  /// The content.
   final Widget? child;
 
-  /// See [NeumorphicTap.style].
-  ///
-  /// `side` and `padding` don't apply: a tap draws no surface of its own; the surface it holds draws its edge and its space.
-  ///
-  /// Doesn't use `foreground`, `edge`, `textStyle` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// As [NeumorphicTap.style].
   final NeumorphicStyle? style;
 
-  /// See [NeumorphicTap.themeStyle].
+  /// As [NeumorphicTap.themeStyle].
   final NeumorphicStyle? themeStyle;
 
-  /// See [NeumorphicTap.shape].
+  /// As [NeumorphicTap.shape].
   final OutlinedBorder? shape;
 
-  /// See [NeumorphicTap.radius].
+  /// As [NeumorphicTap.radius].
   final double? radius;
 
-  /// See [NeumorphicTap.round].
+  /// As [NeumorphicTap.round].
   final bool round;
 
-  /// See [NeumorphicTap.focusInset].
+  /// As [NeumorphicTap.focusInset].
   final double focusInset;
 
-  /// See [NeumorphicTap.focusSize].
+  /// As [NeumorphicTap.focusSize].
   final Size? focusSize;
 
-  /// See [NeumorphicTap.surfaceAlignment].
+  /// As [NeumorphicTap.surfaceAlignment].
   final AlignmentGeometry surfaceAlignment;
 
-  /// See [NeumorphicTap.surfaceOutset].
+  /// As [NeumorphicTap.surfaceOutset].
   final EdgeInsetsGeometry surfaceOutset;
 
-  /// See [NeumorphicTap.focusReach].
+  /// As [NeumorphicTap.focusReach].
   final double focusReach;
 
-  /// See [NeumorphicTap.showFocus].
+  /// As [NeumorphicTap.showFocus].
   final bool showFocus;
 
-  /// See [NeumorphicTap.pressRelief].
+  /// As [NeumorphicTap.pressRelief].
   final bool pressRelief;
 
-  /// See [NeumorphicTap.hoverRelief].
+  /// As [NeumorphicTap.hoverRelief].
   final bool hoverRelief;
 
-  /// Whether the surface's box grows to the minimum touch target in effect, its child centred in it. A surface whose
-  /// neighbours are the row's targets turns it off: the number field's figure between its two keys, where the target
-  /// pushed the unit under the figure away from it.
+  /// Whether it is at least as large as an area for a finger. Set it to false if a control round it is already.
   final bool padToTarget;
 
   @override
@@ -864,7 +829,7 @@ class NeumorphicTapSurface extends StatelessWidget {
   }
 }
 
-/// The pointer on the surface: it swells off the wall ([neumorphicPaintHoverSwell]).
+/// Draws a surface that a mouse raises.
 class _HoverSwell extends CustomPainter {
   const _HoverSwell(
     this.c,
@@ -924,7 +889,7 @@ class _HoverSwell extends CustomPainter {
       o.place != place;
 }
 
-/// Keyboard focus on the surface: it rises off the wall, its shadows deeper and crisper ([neumorphicPaintFocusLift]).
+/// Draws a surface that the keyboard focus raises.
 class _FocusLift extends CustomPainter {
   const _FocusLift(
     this.c,
@@ -982,8 +947,8 @@ class _FocusLift extends CustomPainter {
       o.place != place;
 }
 
-/// The surface's box in a target of [size]: the target moved in by [inset] and out by [outset], or [faceSize], standing
-/// where [place] says (centred unless a control stands its surface on a keyline).
+/// The place of the surface in a control of [size]: smaller by [inset] and larger by [outset], or [faceSize] at
+/// [place].
 Rect _faceBox(
   Size size,
   double inset,
@@ -1000,7 +965,7 @@ Rect _faceBox(
   return outset.inflateRect(place.inscribe(face, whole));
 }
 
-/// The surface's outline for a highlight or a pressed inset: the part's own border, else its fallback radius.
+/// The outline of the surface: the [border], or else a box with [radius].
 Path _faceOutline(
   Size size,
   double radius,
@@ -1021,7 +986,7 @@ Path _faceOutline(
       );
 }
 
-/// An app's own state tint, in the surface's exact outline. The look draws none.
+/// Draws the colour that a style sets over the surface.
 class _Overlay extends CustomPainter {
   const _Overlay(
     this.color,
@@ -1058,8 +1023,7 @@ class _Overlay extends CustomPainter {
       old.place != place;
 }
 
-/// A press in the look's own idiom: the groove's paired inset, light above and dark below, inside the surface's exact
-/// outline and faded in by [depth]. No tint.
+/// Draws a surface that is pressed in, as far as [depth] says.
 class _PressRelief extends CustomPainter {
   const _PressRelief(
     this.c,
@@ -1129,7 +1093,7 @@ class _PressRelief extends CustomPainter {
       old.place != place;
 }
 
-/// A raised part that goes in under a finger.
+/// A raised surface that is pressed in while it is pressed.
 class _Moulded extends StatefulWidget {
   const _Moulded({
     required this.builder,
@@ -1244,7 +1208,7 @@ class _ActPainter extends CustomPainter {
   final bool flat;
   final double radius;
 
-  /// How far the action has gone in, 0 to 1: raised, flush at a half, pressed.
+  /// How far it is pressed in, from 0 to 1.
   final double down;
   @override
   void paint(Canvas canvas, Size s) {
@@ -1330,16 +1294,15 @@ class _ActPainter extends CustomPainter {
       o.elevation != elevation;
 }
 
-/// The three button surfaces; their padded touch targets remain at least the minimum touch target.
-/// The visual size of a button, independent of its minimum hit target.
+/// The size of a button. The area that can be pressed is never smaller than a finger needs.
 enum NeumorphicButtonSize {
-  /// The smallest surface and spacing.
+  /// For a button in a row or a card.
   small,
 
-  /// The standard surface and spacing.
+  /// The usual size.
   medium,
 
-  /// The largest surface and spacing.
+  /// For the main button of a page.
   large,
 }
 
@@ -1351,8 +1314,7 @@ double _buttonHeight(NeumorphicButtonSize size) => switch (size) {
   NeumorphicButtonSize.large => 56,
 };
 
-/// A filled key's side space by its size, so the sizes read as a scale: with one space for all, 'Large' would stand
-/// narrower than 'Medium'.
+/// The space beside the label of a button of [size].
 EdgeInsets _buttonSides(NeumorphicButtonSize size) => EdgeInsets.symmetric(
   horizontal: switch (size) {
     NeumorphicButtonSize.small => 14,
@@ -1361,26 +1323,23 @@ EdgeInsets _buttonSides(NeumorphicButtonSize size) => EdgeInsets.symmetric(
   },
 );
 
-/// The room above and below a button's words, which counts towards its height: 4, and more as the text grows, since
-/// twice-size words with 4 fill the face edge to edge.
+/// The space above and below the label of a button. It grows with the user's text size.
 double _lineInset(BuildContext context) =>
     4 +
     6 * (MediaQuery.textScalerOf(context).scale(16) / 16 - 1).clamp(0.0, 1.5);
 
-/// The action's size for a round cap [size] across: small up to 40, large from 52, medium between.
+/// The button size that a round button of [size] belongs to.
 NeumorphicButtonSize _capSize(double size) => size >= 52
     ? NeumorphicButtonSize.large
     : size <= 40
     ? NeumorphicButtonSize.small
     : NeumorphicButtonSize.medium;
 
-/// The action's component theme: the filled button's over every button's.
+/// The theme's style for a filled button.
 NeumorphicStyle _actTheme(NeumorphicThemeData t) =>
     NeumorphicStyle.layered([t.filledButtonStyle, t.buttonStyle]);
 
-/// What the action lays out by at a [NeumorphicButtonSize], read from its resolved look. A filled key or cap laid down
-/// out of use draws a plain surface by these same measures, so it keeps the action's size and its glyph and text stands
-/// where they stood live.
+/// The sizes of a filled button, for a disabled one that has to stay as large.
 class _ActMeasures {
   factory _ActMeasures(
     BuildContext context,
@@ -1425,40 +1384,37 @@ class _ActMeasures {
     required this.words,
   });
 
-  /// The key surface's least height.
+  /// The smallest height of the surface.
   final double height;
 
-  /// The cap's surface across.
+  /// The width of a round button.
   final double diameter;
 
-  /// The surface's padding round its glyph and text: the look's, or the size's side space at the theme's density.
+  /// The space round the icon and the label.
   final EdgeInsets sides;
 
-  /// Whether the look sets the surface's padding, which then is all the space round the glyph and text.
+  /// Whether the style sets that space.
   final bool padded;
 
-  /// The room above and below the text, at the theme's density and the reader's text size.
+  /// The space above and below the label.
   final double line;
 
-  /// The key's glyph beside its text, grown with large text.
+  /// The size of the icon beside a label. It grows with the text.
   final double glyph;
 
-  /// The cap's glyph, alone on its surface.
+  /// The size of the icon of a round button.
   final double capGlyph;
 
-  /// The text's style, before their text colour.
+  /// The style of the label, without its colour.
   final TextStyle words;
 
-  /// The space above and below the text inside the surface's least height, clear of a pill's [cut]: [line], or none when
-  /// the look sets the surface's padding.
+  /// The space above and below the label, outside the [cut] corners. It is zero if the style sets the padding.
   EdgeInsets lineRoom(EdgeInsets cut) => padded
       ? EdgeInsets.zero
       : neumorphicClearOfCut(EdgeInsets.symmetric(vertical: line), cut);
 }
 
-/// While busy, a key with a glyph turns the ring in the glyph's place and keeps its text: held in with its text
-/// hidden too, a key with a ring alone read as an empty field. The ring's box is the glyph's, so the key keeps its
-/// width.
+/// The [glyph], or while [busy] a loading mark of the same size in its place.
 Widget _glyphOrRing(Widget glyph, double size, bool busy, Color ink) => !busy
     ? glyph
     : SizedBox.square(
@@ -1471,7 +1427,7 @@ Widget _glyphOrRing(Widget glyph, double size, bool busy, Color ink) => !busy
         ),
       );
 
-/// While busy, a key of text alone keeps its width with the ring in their place (a glyph's key uses [_glyphOrRing]).
+/// The [child], or while [busy] a loading mark in its place. The width stays the same.
 Widget _busyContent(Widget child, bool busy, Color ink) => !busy
     ? child
     : Stack(
@@ -1504,41 +1460,40 @@ class _ActButton extends StatefulWidget {
     this.style,
   });
 
-  /// State-resolved visual overrides before the component theme.
+  /// The style; it overrides the theme's.
   final NeumorphicStyle? style;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// Placement of a hugging surface inside a wider slot.
+  /// Where the button is in a wider space.
   final AlignmentGeometry alignment;
 
-  /// The glyph displayed with the content.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Custom leading content; takes precedence over [icon].
+  /// A widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether the button fills the available width.
+  /// Whether it fills the available width.
   final bool wide;
 
-  /// Whether to use the rounder version of the raised surface.
+  /// Whether it has rounder corners.
   final bool round;
 
-  /// Whether an operation is in progress and activation is blocked.
+  /// Whether the action is going on. The button then can't be pressed.
   final bool busy;
 
-  /// Whether progress is visible while [busy]; false preserves the resting surface.
-  /// Activation is blocked throughout [busy], including before progress appears.
+  /// Whether a loading mark shows while it is [busy].
   final bool showBusy;
 
-  /// The control's focus, retained while busy.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The button height, spacing and type scale.
+  /// The size.
   final NeumorphicButtonSize size;
 
   /// Whether it takes the focus when it first appears.
@@ -1819,45 +1774,43 @@ class _LineButton extends StatelessWidget {
     this.style,
   });
 
-  /// State-resolved visual overrides before the component theme.
+  /// The style; it overrides the theme's.
   final NeumorphicStyle? style;
 
-  /// Whether its text and glyph are in the danger text colour: a destructive action in use.
+  /// Whether the label and the icon are red.
   final bool danger;
 
-  /// The action's measures, for the action laid down out of use: this plain surface lays out its glyph and text by them, so it
-  /// keeps the action's size. Null lays out the plain key's own.
+  /// The sizes of a filled button, to keep for a disabled one; null uses those of an ordinary button.
   final _ActMeasures? act;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// Placement of a hugging surface inside a wider slot.
+  /// Where the button is in a wider space.
   final AlignmentGeometry alignment;
 
-  /// The glyph displayed with the content.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Custom leading content; takes precedence over [icon].
+  /// A widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether the button fills the available width.
+  /// Whether it fills the available width.
   final bool wide;
 
-  /// Whether an operation is in progress and activation is blocked.
+  /// Whether the action is going on. The button then can't be pressed.
   final bool busy;
 
-  /// Whether progress is visible while [busy]; false preserves the resting surface.
-  /// Activation is blocked throughout [busy], including before progress appears.
+  /// Whether a loading mark shows while it is [busy].
   final bool showBusy;
 
-  /// The control's focus, retained while busy.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The button height, spacing and type scale.
+  /// The size.
   final NeumorphicButtonSize size;
   @override
   Widget build(BuildContext context) {
@@ -2029,41 +1982,40 @@ class _QuietButton extends StatelessWidget {
     this.style,
   });
 
-  /// State-resolved visual overrides before the component theme.
+  /// The style; it overrides the theme's.
   final NeumorphicStyle? style;
 
-  /// Whether its text and glyph are in the danger text colour rather than the pigment's: a destructive action in use.
+  /// Whether the label and the icon are red.
   final bool danger;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// Placement of a hugging surface inside a wider slot.
+  /// Where the button is in a wider space.
   final AlignmentGeometry alignment;
 
-  /// The glyph displayed with the content.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Custom leading content; takes precedence over [icon].
+  /// A widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether progress is visible while [busy]; false preserves the resting surface.
-  /// Activation is blocked throughout [busy], including before progress appears.
+  /// Whether a loading mark shows while it is [busy].
   final bool showBusy;
 
-  /// The control's focus, retained while busy.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The button height, spacing and type scale.
+  /// The size.
   final NeumorphicButtonSize size;
 
-  /// Whether the button fills the available width.
+  /// Whether it fills the available width.
   final bool wide;
 
-  /// Whether an operation is in progress and activation is blocked.
+  /// Whether the action is going on. The button then can't be pressed.
   final bool busy;
   @override
   Widget build(BuildContext context) {
@@ -2202,18 +2154,14 @@ class _QuietButton extends StatelessWidget {
 
 enum _ButtonForm { ordinary, filled, text }
 
-/// A button with its text: the plain moulded button, in the text colour, any number of them. Height 48, radius 12. It hugs its
-/// text, and [wide] makes it take the width it's given; in a bare Row it leaves its neighbours their text.
-/// [NeumorphicButton.filled] is the page's one action; [NeumorphicButton.text] has no raised surface; [isDestructiveAction]
-/// on any of them puts a warning mark beside explicit text such as Delete, the text and the mark in the danger text colour,
-/// and a destructive action never takes the pigment: a filled one stands as the plain moulded key, so Delete never reads
-/// as the page's Save, nor as the Keep beside it.
+/// A button. [NeumorphicButton.filled] is for the main action of a screen, and [NeumorphicButton.text], without a
+/// surface, for less important ones. With [wide] it fills the available width.
 ///
 /// ```dart
 /// NeumorphicButton(icon: Icon(NeumorphicGlyphs.arrowRight), onPressed: () {}, child: Text('Open'))
 /// ```
 class NeumorphicButton extends StatelessWidget {
-  /// The plain moulded button, in the text colour.
+  /// A raised button, for any action that isn't the main one.
   const NeumorphicButton({
     required this.child,
     super.key,
@@ -2231,8 +2179,8 @@ class NeumorphicButton extends StatelessWidget {
     this.style,
   }) : _form = _ButtonForm.ordinary;
 
-  /// THE action: the one pigment-filled button on a screen. [NeumorphicRoundButton.filled] is the act as a round cap
-  /// with its icon alone. Out of use (no [onPressed]) it lays its pigment down and stands as a plain key out of use.
+  /// A button filled with the accent colour, for the main action of a screen. For one with only an icon, use
+  /// [NeumorphicRoundButton.filled].
   ///
   /// ```dart
   /// NeumorphicButton.filled(icon: Icon(NeumorphicGlyphs.power), onPressed: () {}, child: Text('Turn off'))
@@ -2254,7 +2202,7 @@ class NeumorphicButton extends StatelessWidget {
     this.style,
   }) : _form = _ButtonForm.filled;
 
-  /// A quiet text button, in the pigment's colour with no raised surface, for an action that does not need one.
+  /// A button without a surface, for less important actions, such as in a row or a toast.
   ///
   /// ```dart
   /// NeumorphicButton.text(onPressed: skip, child: Text('Skip for now'))
@@ -2276,46 +2224,45 @@ class NeumorphicButton extends StatelessWidget {
     this.style,
   }) : _form = _ButtonForm.text;
 
-  /// The button's text: any widget; a `Text` is drawn in the button's own lettering.
+  /// The label, usually a [Text].
   final Widget child;
 
-  /// The glyph beside the text.
+  /// An icon before the label; a warning mark by default with [isDestructiveAction].
   final Widget? icon;
 
-  /// Custom leading content; takes precedence over [icon].
+  /// A widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// Called when the button is pressed; null draws it out of use.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether the button fills the available width.
+  /// Whether it fills the available width; at the bottom of a page, only on a phone.
   final bool wide;
 
-  /// Whether an operation is in progress; activation is blocked throughout.
+  /// Whether the action is going on. The button then can't be pressed.
   final bool busy;
 
-  /// Whether progress is visible while [busy]; false keeps the resting surface.
+  /// Whether a loading mark shows while it is [busy].
   final bool showBusy;
 
-  /// The button's focus, kept while busy.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Where a hugging surface stands inside a wider slot.
+  /// Where the button is in a wider space.
   final AlignmentGeometry alignment;
 
-  /// The button's height, spacing and type scale.
+  /// Its size.
   final NeumorphicButtonSize size;
 
-  /// Whether the action destroys something: a warning mark stands beside its text when no [icon] is given, the mark
-  /// reads without colour, and a filled button stands as the plain key (the pigment is the page's one action). In use, its
-  /// text and the mark are in the danger text colour ([NeumorphicColors.danger], read on every surface) on the plain
-  /// surface, with no fill and no ring; out of use it goes quiet as any key does.
+  /// Whether the action destroys something, such as deleting. The label and the icon are then red, and a filled button
+  /// looks like an ordinary one.
   final bool isDestructiveAction;
 
-  /// State-resolved visual overrides before the button's component theme.
+  /// The style; it overrides [NeumorphicThemeData.buttonStyle]. A filled button also uses
+  /// [NeumorphicThemeData.filledButtonStyle], and a text button [NeumorphicThemeData.textButtonStyle].
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   final _ButtonForm _form;
@@ -2462,13 +2409,13 @@ class NeumorphicButton extends StatelessWidget {
   }
 }
 
-/// Words that go somewhere: text colour with a printed underline, so the underline stays when shadows tint out.
+/// A link, as underlined text.
 ///
 /// ```dart
 /// NeumorphicLink(onPressed: () {}, child: Text('Details'))
 /// ```
 class NeumorphicLink extends StatelessWidget {
-  /// Creates a [NeumorphicLink].
+  /// A link with [child] as its text.
   const NeumorphicLink({
     required this.child,
     super.key,
@@ -2482,33 +2429,32 @@ class NeumorphicLink extends StatelessWidget {
     this.style,
   });
 
-  /// State-resolved content, padding and optional surface styling, before the
-  /// quiet-button and general button themes. The default remains an underlined
-  /// link; fill, side, edge or shape can give it an explicit surface.
+  /// The style; it overrides [NeumorphicThemeData.textButtonStyle] and [NeumorphicThemeData.buttonStyle]. A colour, a
+  /// `side` or a `shape` gives the link a surface.
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// The link's text: any widget; a `Text` is drawn in the link's own lettering.
+  /// The text, usually a [Text].
   final Widget child;
 
-  /// Placement of a hugging surface inside a wider slot.
+  /// Where the link is in a wider space.
   final AlignmentGeometry alignment;
 
-  /// Whether an operation is in progress and activation is blocked.
+  /// Whether the action is going on. The link then can't be pressed.
   final bool busy;
 
-  /// Whether the busy state displays its progress indicator.
+  /// Whether a loading mark shows while it is [busy].
   final bool showBusy;
 
-  /// Optional content before the main text.
+  /// A widget before the text, such as an icon.
   final Widget? leading;
 
-  /// The link's keyboard focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Whether it takes the focus when it first appears.
@@ -2690,14 +2636,14 @@ class NeumorphicLink extends StatelessWidget {
   }
 }
 
-/// A round moulded key: a stepper's, a transport's, a way back. An object, so it stays round. [selected] latches it: pressed, with
-/// the pigment in its glyph and a tint under it.
+/// A round button with only an icon, in any [size]. With [selected] it is a button that is on. For the usual sizes, use
+/// [NeumorphicIconButton].
 ///
 /// ```dart
 /// NeumorphicRoundButton(Icon(NeumorphicGlyphs.plus), size: 52, semanticLabel: 'Up', onPressed: () {})
 /// ```
 class NeumorphicRoundButton extends StatelessWidget {
-  /// Creates a [NeumorphicRoundButton].
+  /// A button with [icon].
   const NeumorphicRoundButton(
     this.icon, {
     this.badge,
@@ -2716,9 +2662,7 @@ class NeumorphicRoundButton extends StatelessWidget {
        _filled = false,
        _states = null;
 
-  /// The plain key's surface for a ui_core behaviour that holds the press itself (a number field's step keys): no
-  /// pressable, no focus and no node of its own; [states] are the behaviour's, pressed sinking it and disabled laying
-  /// it flat.
+  /// A button that only shows its [_states], for a control that handles the press itself.
   const NeumorphicRoundButton._driven(
     this.icon,
     Set<WidgetState> this._states, {
@@ -2734,9 +2678,9 @@ class NeumorphicRoundButton extends StatelessWidget {
        selected = false,
        onPressed = null;
 
-  /// The act as a round key: the pigment-filled cap with [icon] alone, for a phone's top or a row with no space for the
-  /// word; [semanticLabel] is read out, never drawn. [size] is the surface's diameter: 36, 48 or 56. Out of use (no
-  /// [onPressed]) it lays its pigment down and stands as a plain cap out of use.
+  /// A round button filled with the accent colour, for the main action of a screen where there is no space for a label.
+  ///
+  /// [semanticLabel] is its name for a screen reader. The [size] is 36, 48 or 56.
   ///
   /// ```dart
   /// NeumorphicRoundButton.filled(Icon(NeumorphicGlyphs.power), semanticLabel: 'Turn off', onPressed: () {})
@@ -2760,38 +2704,38 @@ class NeumorphicRoundButton extends StatelessWidget {
 
   final bool _filled;
 
-  /// The driven surface's states ([NeumorphicRoundButton._driven]); null for a key that is its own pressable.
+  /// The states to show; null for a button that handles the press itself.
   final Set<WidgetState>? _states;
 
   bool get _off => _states?.contains(WidgetState.disabled) ?? onPressed == null;
 
-  /// State-resolved visual overrides before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.iconButtonStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The glyph displayed with the content.
+  /// The icon.
   final Widget icon;
 
-  /// The surface diameter in logical pixels; the hit target may be larger.
+  /// The width and height. The area that can be pressed can be larger.
   final double size;
 
-  /// The glyph size in logical pixels; null uses the component default.
+  /// The size of the icon; null uses one that fits [size].
   final double? iconSize;
 
-  /// The accessible name of the icon action.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether it is on.
   final bool selected;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A small count at its shoulder, on the pigment: something is waiting.
+  /// A small number at its corner, on the accent colour.
   final Widget? badge;
 
-  /// Spoken value for the decorative badge.
+  /// What a screen reader reads for the [badge], such as "3 new".
   final String? badgeLabel;
 
   /// The focus node; null creates one.
@@ -3089,8 +3033,7 @@ class NeumorphicRoundButton extends StatelessWidget {
   }
 }
 
-/// A key's count: a small bead cast in one piece with its key. [under] it casts and fills (under the key, so its
-/// shadow never falls on the key's surface); over it only lays its surface.
+/// Draws the background of a button's number: its shadow with [under], otherwise its surface.
 class _KeyBeadPainter extends CustomPainter {
   const _KeyBeadPainter(
     this.border,
@@ -3139,13 +3082,13 @@ class _KeyBeadPainter extends CustomPainter {
       old.flat != flat;
 }
 
-/// A labelled icon on a round moulded button.
+/// A round button with only an icon. With [selected] it is a button that is on.
 ///
 /// ```dart
 /// NeumorphicIconButton(Icon(NeumorphicGlyphs.plus), semanticLabel: 'Add', onPressed: add)
 /// ```
 class NeumorphicIconButton extends StatelessWidget {
-  /// Creates a [NeumorphicIconButton].
+  /// A button with [icon].
   const NeumorphicIconButton(
     this.icon, {
     super.key,
@@ -3162,33 +3105,33 @@ class NeumorphicIconButton extends StatelessWidget {
   }) : assert(size > 0),
        assert((iconSize ?? 1) > 0);
 
-  /// State-resolved visual overrides before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.iconButtonStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The glyph displayed with the content.
+  /// The icon.
   final Widget icon;
 
-  /// The accessible name of the icon action.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The surface diameter in logical pixels; the hit target may be larger.
+  /// The width and height. The area that can be pressed can be larger.
   final double size;
 
-  /// The glyph size in logical pixels; null uses the component default.
+  /// The size of the icon; null uses one that fits [size].
   final double? iconSize;
 
-  /// Optional short text displayed over the icon.
+  /// A small number or text at its corner, on the accent colour.
   final Widget? badge;
 
-  /// Spoken value for the decorative badge.
+  /// What a screen reader reads for the [badge], such as "3 new".
   final String? badgeLabel;
 
-  /// Whether this item is selected.
+  /// Whether it is on.
   final bool selected;
 
   /// The focus node; null creates one.
@@ -3246,14 +3189,13 @@ class NeumorphicIconButton extends StatelessWidget {
   }
 }
 
-/// A short raised chip: a fact, a filter, a quick reply. Height 36, radius 10. [selected]: pressed, in heavier text colour, its icon in
-/// the pigment, or an LED when it has none.
+/// A chip: a short text on a small surface, such as a filter or a suggested answer. With [selected] it is pressed in.
 ///
 /// ```dart
 /// NeumorphicChip(label: Text('All secure'), icon: Icon(NeumorphicGlyphs.shieldCheck), live: true)
 /// ```
 class NeumorphicChip extends StatelessWidget {
-  /// Creates a [NeumorphicChip].
+  /// A chip with [label].
   const NeumorphicChip({
     required this.label,
     super.key,
@@ -3272,42 +3214,42 @@ class NeumorphicChip extends StatelessWidget {
     this.style,
   });
 
-  /// The text identifying this item or control.
+  /// The label, usually a [Text], on one line.
   final Widget label;
 
-  /// The glyph displayed with the content.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// An optional glyph after the label.
+  /// An icon after the label.
   final Widget? trailingIcon;
 
-  /// Optional content before the main text.
+  /// A widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null for a chip that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// Called by the separate delete target when deletion is offered.
+  /// Called when its remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// The accessible label of the delete target; null uses localizations.
+  /// The name of the remove button for a screen reader; null uses a text in the user's language.
   final String? deleteLabel;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool isEnabled;
 
-  /// Whether this item is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether the icon has the accent colour, for a chip that isn't selected.
   final bool live;
 
-  /// Whether to use the compact chip surface.
+  /// Whether it is smaller.
   final bool dense;
 
-  /// State-resolved surface, text, outline and spacing, before the chip theme.
+  /// The style; it overrides [NeumorphicThemeData.chipStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The focus node; null creates one.
@@ -3627,33 +3569,31 @@ class NeumorphicChip extends StatelessWidget {
   }
 }
 
-/// One of a bank's push buttons.
+/// An option of a [NeumorphicLatchGroup].
 class NeumorphicLatch {
-  /// Creates a [NeumorphicLatch].
+  /// An option with [label]. Without a [value] the text of the label is its value.
   const NeumorphicLatch({required this.label, this.icon, this._value});
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// The stable value returned when this option is selected.
+  /// The value; null uses the text of the label.
   final String? _value;
 
-  /// Its value: the one given, else its label's text.
+  /// The value it stands for.
   String get value => _value ?? neumorphicStringOf(label) ?? '';
 
-  /// The glyph displayed with the content.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// A bank of latching push buttons: one is in. Pressed AND pigment AND heavier text: its icon in the pigment, or an LED when it
-/// has none, so the latched one reads with no shadow at all. The bank's radius is 12, its caps' 8. A screen reader
-/// meets the bank as a radio group and each cap as a radio of it, checked when in.
+/// A choice of one from a few options, as buttons in one frame. The chosen one is pressed in.
 ///
 /// ```dart
 /// NeumorphicLatchGroup(options: const [NeumorphicLatch(label: Text('Day')), NeumorphicLatch(label: Text('Week'))], value: 'Day', onChanged: (v) {})
 /// ```
 class NeumorphicLatchGroup extends StatelessWidget {
-  /// Creates a [NeumorphicLatchGroup].
+  /// A group with [options].
   const NeumorphicLatchGroup({
     super.key,
     required this.options,
@@ -3662,18 +3602,18 @@ class NeumorphicLatchGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The available latch options, in display order.
+  /// The options, in order.
   final List<NeumorphicLatch> options;
 
-  /// The value of the selected option, or null for no selection.
+  /// The value of the chosen option; null for none.
   final String? value;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the new value; null disables it.
   final ValueChanged<String>? onChanged;
 
-  /// State-resolved caps and text, before the segmented-button theme.
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the options.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -3856,14 +3796,13 @@ class NeumorphicLatchGroup extends StatelessWidget {
   }
 }
 
-/// A field's shell: a pressed groove with a 12-pixel radius.
-/// The theme's high-contrast setting adds an explicit boundary.
+/// The box of a field: a recessed area for a control of your own in a form.
 ///
 /// ```dart
 /// NeumorphicFieldBox(child: Text('A custom input'))
 /// ```
 class NeumorphicFieldBox extends StatelessWidget {
-  /// Creates a [NeumorphicFieldBox].
+  /// A box round [child].
   const NeumorphicFieldBox({
     super.key,
     required this.child,
@@ -3875,25 +3814,25 @@ class NeumorphicFieldBox extends StatelessWidget {
     this.shape,
   }) : assert(minHeight >= 0);
 
-  /// The content placed inside this component.
+  /// What is inside.
   final Widget child;
 
-  /// The requested minimum height, before the platform target minimum.
+  /// The smallest height. It is never less than a finger needs.
   final double minHeight;
 
-  /// Space between the surface and its content, before any shape inset.
+  /// The space between the edge and the content; `padding` of [style] replaces it.
   final EdgeInsetsGeometry padding;
 
-  /// State-resolved shell slots, before textFieldStyle.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
-  /// Editing states in addition to a containing pressable's states.
+  /// States to show, in addition to those of a control round it.
   final Set<WidgetState> states;
 
-  /// Tall inputs use the surface role, so stadiums cannot cut into paragraphs.
+  /// Whether it is for several lines. Its corners are then never cut deeply.
   final bool multiline;
 
-  /// A specific role, such as a code cell's square mark.
+  /// The outline; null uses the theme's for a field.
   final OutlinedBorder? shape;
   @override
   Widget build(BuildContext context) {
@@ -3963,15 +3902,14 @@ class NeumorphicFieldBox extends StatelessWidget {
   }
 }
 
-/// A text input in Neumorphism's field: the look's groove around a bare editable, one line centred in it whatever the
-/// platform, density or an app's input theme.
-/// [maxLines] > 1 makes a note box; [trailing] holds a send button or a unit.
+/// A text field. With [maxLines] above 1 it takes several lines, and [trailing] is for a button or a unit at its end.
+/// In a `RawForm`, use it in a [NeumorphicTextFormField].
 ///
 /// ```dart
 /// NeumorphicTextField(hintText: 'A name', trailing: const Icon(NeumorphicGlyphs.search, size: 18))
 /// ```
 class NeumorphicTextField extends StatefulWidget {
-  /// Creates a [NeumorphicTextField].
+  /// A text field.
   const NeumorphicTextField({
     super.key,
     this.controller,
@@ -4011,91 +3949,90 @@ class NeumorphicTextField extends StatefulWidget {
        assert(minLines == null || minLines > 0 && minLines <= maxLines),
        assert(!obscureText || maxLines == 1);
 
-  /// Visual shell and editable text slots, before textFieldStyle.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
   /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The initial text when no controller is supplied.
+  /// The first text, for a field without a [controller].
   final String? initialValue;
 
-  /// The label drawn over the field, in place of [labelText]'s text; a screen reader reads [labelText], or the
-  /// label's text when it is a [Text].
+  /// A widget in place of [labelText]. A screen reader reads [labelText], or the text of this if it is null.
   final Widget? label;
 
-  /// The text identifying this item or control.
+  /// The label above it.
   final String? labelText;
 
-  /// What the empty field shows, in place of [hintText], in the hint's lettering.
+  /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The help drawn under the field, in place of [helperText]'s text; a screen reader reads [helperText], or the
-  /// help's text when it is a [Text].
+  /// A widget in place of [helperText]. A screen reader reads [helperText], or the text of this if it is null.
   final Widget? helper;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The failure drawn under the field, in place of [errorText]'s text; the field is in error while either is
-  /// given, and a screen reader reads [errorText], or the error's text when it is a [Text].
+  /// A widget in place of [errorText]. A screen reader reads [errorText], or the text of this if it is null.
   final Widget? error;
 
   /// The error text under it.
   final String? errorText;
 
-  /// The count or limit drawn under the field's end, in place of [counterText].
+  /// A widget in place of [counterText].
   final Widget? counter;
 
-  /// Words describing the input count or limit.
+  /// A text at the end below the field, such as "12 of 100".
   final String? counterText;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the user submits the current text.
+  /// Called with the text when it is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the user finishes editing.
+  /// Called when the user submits the text, before [onSubmitted]. Null also moves the focus: to the next field for
+  /// Next, and out of the field for Done.
   final VoidCallback? onEditingComplete;
 
-  /// Optional content before the main text.
+  /// A widget before the text, such as an icon.
   final Widget? leading;
 
-  /// Optional content after the editable text.
+  /// A widget after the text, such as an icon or a unit.
   final Widget? trailing;
 
-  /// The number of visible input lines; values above one use the multiline role.
+  /// The most lines it shows.
   final int maxLines;
 
-  /// The lines an empty field shows; a field of more [maxLines] grows to them as it is written, as a chat's does.
-  /// Null: always [maxLines].
+  /// The lines it shows while it is empty; it grows to [maxLines] as the user types. Null always shows [maxLines].
   final int? minLines;
 
-  /// How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it,
-  /// quieter. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the same
-  /// letters goes on with it. On a phone a small key beside it takes it. Null: none.
+  /// The whole text that the user is probably typing, or null. While the cursor is at the end, the rest of it is shown
+  /// after the text.
+  ///
+  /// Tab accepts it, Alt (Ctrl on Windows) with the arrow key one word of it, and Escape hides it. On a phone, a small
+  /// button accepts it.
   final String? suggestion;
 
-  /// The maximum number of input characters, when specified.
+  /// The most characters it takes; null sets no limit.
   final int? maxLength;
 
-  /// The requested minimum height, before the platform target minimum.
+  /// The smallest height of a field with one line; null uses 48.
   final double? minHeight;
 
-  /// The keyboard layout requested from the platform.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The action shown on the platform keyboard.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// Autofill purposes supplied to the platform text input.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Formatters applied to user edits in order.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// The focus node; null creates one.
@@ -4107,13 +4044,14 @@ class NeumorphicTextField extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether text can be selected but not edited.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether to obscure the entered text.
+  /// Whether the text is hidden, such as a password. A button at the end then shows it.
   final bool obscureText;
 
-  /// Caller-provided text for the password's show and hide actions.
+  /// The names of the button that shows and hides a password, for a screen reader; null uses texts in the user's
+  /// language.
   final (String show, String hide)? revealLabels;
 
   @override
@@ -4739,13 +4677,13 @@ class _TakeKeyPainter extends CustomPainter {
       old.flat != flat;
 }
 
-/// The small action at the end of an ask field: a round pigment key. It is an action, so a screen with one has no other.
+/// A small round button in the accent colour, to send what is in a field. Put it at the end of a [NeumorphicTextField].
 ///
 /// ```dart
 /// NeumorphicSendButton(onPressed: () {})
 /// ```
 class NeumorphicSendButton extends StatelessWidget {
-  /// Creates a [NeumorphicSendButton].
+  /// A button to send something.
   const NeumorphicSendButton({
     super.key,
     this.focusNode,
@@ -4754,12 +4692,12 @@ class NeumorphicSendButton extends StatelessWidget {
     this.style,
   });
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The small action surface before the icon-button theme.
+  /// The style; it overrides [NeumorphicThemeData.iconButtonStyle].
   ///
-  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The focus node; null creates one.
@@ -4905,13 +4843,14 @@ class NeumorphicSendButton extends StatelessWidget {
   }
 }
 
-/// A read-only picker row: a value, a small note and a chevron.
+/// A field that shows a [value] and calls [onPressed], to open a choice of your own. For a list of options, use a
+/// `NeumorphicSelect`.
 ///
 /// ```dart
 /// NeumorphicSelectField(value: Text('Every day'), onPressed: () {})
 /// ```
 class NeumorphicSelectField extends StatelessWidget {
-  /// Creates a [NeumorphicSelectField].
+  /// A field with [value].
   const NeumorphicSelectField({
     super.key,
     this.focusNode,
@@ -4923,23 +4862,21 @@ class NeumorphicSelectField extends StatelessWidget {
     this.errorText,
   });
 
-  /// What is wrong, said under the field as a field says it: the look's error mark leads the words, and a screen
-  /// reader hears the field as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [NeumorphicFormField], set the error there.
   final String? errorText;
 
-  /// Visual slots before the text-field component theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The currently displayed selection.
+  /// The value to show, usually a [Text].
   final Widget value;
 
-  /// Supporting text displayed with the primary content.
+  /// A second, quieter text beside the value.
   final Widget? note;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -5066,17 +5003,18 @@ class NeumorphicSelectField extends StatelessWidget {
   }
 }
 
-/// The tallest a choice box of one line stands: below it the chosen LED sits at the line's end, above it in the corner.
+/// The largest height at which the mark of a chosen option is at the end of the line. In a higher one it is in the
+/// corner.
 const double _choiceBoxOneLine = 64;
 
-/// The shared box of every option: raised in the text colour; selected, pressed with an LED at its end (a row) or in its corner (a
-/// taller cell), so it reads with no shadow.
+/// A box for an option that can be chosen, with a content of your own. For options with a simple text, use
+/// [NeumorphicChoices].
 ///
 /// ```dart
 /// NeumorphicChoiceBox(selected: true, onPressed: () {}, child: Text('Morning'))
 /// ```
 class NeumorphicChoiceBox extends StatelessWidget {
-  /// Creates a [NeumorphicChoiceBox].
+  /// A box around [child].
   const NeumorphicChoiceBox({
     super.key,
     this.focusNode,
@@ -5092,35 +5030,33 @@ class NeumorphicChoiceBox extends StatelessWidget {
     this.style,
   });
 
-  /// Surface, outline and padding before the option component theme.
+  /// The style; it overrides [NeumorphicThemeData.optionStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The content placed inside this component.
+  /// The content.
   final Widget child;
 
-  /// Whether this item is selected.
+  /// Whether it is chosen.
   final bool selected;
 
-  /// Space between the surface and its content, before any shape inset.
+  /// The space round [child].
   final EdgeInsetsGeometry padding;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// An accessible description of what selecting this option does.
+  /// What choosing it does, for a screen reader.
   final Widget? hint;
 
-  /// Announce a checked choice when multiple choices are allowed.
+  /// Whether several of the options can be chosen, for a screen reader.
   final bool many;
 
-  /// Whether it is one option of a group that takes one choice: a screen
-  /// reader then hears a radio, checked when [selected], rather than a
-  /// selected button.
+  /// Whether it is one of a group where one can be chosen, for a screen reader.
   final bool inGroup;
 
   /// The focus node; null creates one.
@@ -5238,21 +5174,21 @@ class NeumorphicChoiceBox extends StatelessWidget {
   }
 }
 
-/// One option of a [NeumorphicChoices].
+/// An option of [NeumorphicChoices].
 class NeumorphicChoice {
-  /// Creates a [NeumorphicChoice].
+  /// An option called [label]. Without a [value] the label is its value.
   const NeumorphicChoice({required this.label, this.note, this._value});
 
-  /// The text identifying this item or control.
+  /// Its label.
   final Widget label;
 
-  /// The stable value returned when this choice is selected.
+  /// The value; null uses the text of the label.
   final String? _value;
 
-  /// Its value: the one given, else its label's text.
+  /// The value it stands for.
   String get value => _value ?? neumorphicStringOf(label) ?? '';
 
-  /// Supporting text displayed with the primary content.
+  /// A second text below the label.
   final Widget? note;
 }
 
@@ -5267,15 +5203,13 @@ double _wholeWidth(String text, TextStyle style, TextScaler textScaler) {
   return w;
 }
 
-/// One choice from a few, as tiles: a filter, a grade, a size, a kind. Give it the text: it puts as many on a row as hold
-/// their longest word, and the rest on the next rows, so no tile crushes, where a `Row` of `Expanded` tiles would.
-/// A screen reader meets the set as a radio group and each tile as a radio of it, checked when chosen.
+/// A choice of one from a few, as boxes beside each other, in as many rows as they need.
 ///
 /// ```dart
 /// NeumorphicChoices(options: const [NeumorphicChoice(label: Text('All')), NeumorphicChoice(label: Text('Some'), note: Text('A small note'))], value: 'All', onChanged: (v) {})
 /// ```
 class NeumorphicChoices extends StatelessWidget {
-  /// Creates a [NeumorphicChoices].
+  /// A choice from [options].
   const NeumorphicChoices({
     super.key,
     required this.options,
@@ -5284,18 +5218,18 @@ class NeumorphicChoices extends StatelessWidget {
     this.style,
   });
 
-  /// Per-option state styling.
+  /// The style; it overrides [NeumorphicThemeData.optionStyle]. It is for each option, in each state.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The available choices, in display order.
+  /// The options, in order.
   final List<NeumorphicChoice> options;
 
-  /// The value of the value option; none, if null.
+  /// The value of the chosen option; null for none.
   final String? value;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the new value; null disables it.
   final ValueChanged<String>? onChanged;
   @override
   Widget build(BuildContext context) {
@@ -5451,19 +5385,14 @@ class NeumorphicChoices extends StatelessWidget {
   }
 }
 
-/// A number you type or step: two round keys and the figure between them in a groove as tall as their surfaces, the
-/// figure in the title's tabular figures and its unit after it.
-///
-/// On ui_core's [RawNumberField]. The figure is the one tab stop and takes typing, in the reader's digits and
-/// separators, taken on Enter or as the focus leaves; Up and Down step it, Page Up and Page Down ten steps. A key steps
-/// once on a press and repeats while held, and goes out of use at its bound ([min], [max]). A screen reader hears one
-/// field with the next and previous values.
+/// A field for a number, with a button on each side that lowers and raises it. The up and down arrow keys change it
+/// too, and Page Up and Page Down by ten steps. It stays between [min] and [max].
 ///
 /// ```dart
 /// NeumorphicNumberField(value: 2, min: 1, unit: Text('people'), onChanged: (value) {})
 /// ```
 class NeumorphicNumberField extends StatelessWidget {
-  /// Creates a [NeumorphicNumberField].
+  /// A number field with [value].
   const NeumorphicNumberField({
     super.key,
     required this.value,
@@ -5481,46 +5410,43 @@ class NeumorphicNumberField extends StatelessWidget {
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
 
-  /// What is wrong, said under the number field as a field says it: the look's error mark leads the words, and a screen
-  /// reader hears the number field as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [NeumorphicFormField], set the error there.
   final String? errorText;
 
-  /// Key surfaces and the central value, before the stepper component theme.
+  /// The style; it overrides [NeumorphicThemeData.stepperStyle]. It is for the two buttons and the number.
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// The number shown; null, an empty field.
+  /// The number; null if it is empty.
   final double? value;
 
-  /// Called with the number as it is taken (a step, Enter, the focus leaving), or null when the field is emptied;
-  /// null puts the whole field out of use.
+  /// Called with the new number, or with null when it is cleared; null disables the field.
   final ValueChanged<double?>? onChanged;
 
-  /// The least number; its key goes out of use there. Null, none.
+  /// The smallest number; null sets no limit.
   final double? min;
 
-  /// The greatest number; its key goes out of use there. Null, none.
+  /// The largest number; null sets no limit.
   final double? max;
 
-  /// What a key or an arrow moves the number by: whole numbers by default.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// A unit displayed under the figure; read out as the field's name when there is no [labelText].
+  /// The unit after the number. It is also the name for a screen reader, if there is no [labelText].
   final Widget? unit;
 
-  /// Supporting text displayed with the primary content.
+  /// The help text under it.
   final String? helperText;
 
-  /// What a screen reader calls the field; null, the [unit].
+  /// The name for a screen reader; it doesn't show. Null uses the [unit].
   final String? labelText;
 
-  /// The figure's focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the figure takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -5664,13 +5590,13 @@ class NeumorphicNumberField extends StatelessWidget {
   }
 }
 
-/// The number field's keys' surface, and so its groove's height.
+/// The height of the buttons and the field.
 const _numberFace = 44.0;
 
-/// The space between a number field's key target and its field.
+/// The space between a button and the field.
 const _numberGap = 6.0;
 
-/// The space inside a number field's groove at either end.
+/// The space at both ends of the field.
 const _numberInset = 12.0;
 
 // How wide the caret in a number field is.
@@ -5844,10 +5770,10 @@ class _SwitchPainter extends CustomPainter {
   });
   final double position, rule;
 
-  /// Whether the switch reads right to left: off at the right, its thumb travelling left to on.
+  /// Whether it is for a language from right to left, with "on" at the left.
   final bool rtl;
 
-  /// How far keyboard focus has come in, 0 to 1: the slot deepens and the thumb rises in it.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
   final bool on, flat;
   final NeumorphicColors c;
@@ -5991,7 +5917,7 @@ class _SwitchPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// The keyboard focus of a switch row with no surface of its own, handed to the switch in it.
+/// Tells the switch in a row that the row has the focus or the mouse.
 class _SwitchRowFocus extends InheritedWidget {
   const _SwitchRowFocus({
     required this.focused,
@@ -6000,7 +5926,7 @@ class _SwitchRowFocus extends InheritedWidget {
   });
   final bool focused;
 
-  /// Whether a pointer is on the row: its switch answers, as it does for the row's focus.
+  /// Whether the mouse is over it.
   final bool hovered;
 
   static bool of(BuildContext context) =>
@@ -6016,15 +5942,13 @@ class _SwitchRowFocus extends InheritedWidget {
       oldWidget.focused != focused || oldWidget.hovered != hovered;
 }
 
-/// The slotted switch: a 56 by 32 surface inside a padded activation target.
-/// The pigment slot, the sliding thumb and the thumb's printed mark (a bar on, a ring off) indicate its value; with no
-/// [onChanged] it is disabled: its slot and thumb stay moulded, shallow, and its text colour goes quiet.
+/// A switch. A bar on its knob shows that it is on, and a ring that it is off.
 ///
 /// ```dart
 /// NeumorphicSwitch(value: true, onChanged: (v) {})
 /// ```
 class NeumorphicSwitch extends StatelessWidget {
-  /// Creates a [NeumorphicSwitch].
+  /// A switch.
   const NeumorphicSwitch({
     super.key,
     this.autofocus = false,
@@ -6035,24 +5959,22 @@ class NeumorphicSwitch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Whether the switch is on.
+  /// Whether it is on.
   final bool value;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The setting announced with its on/off value. Supply this for a standalone
-  /// switch; [NeumorphicSwitchRow] owns the label for its decorative switch.
+  /// The name for a screen reader. In a [NeumorphicSwitchRow] the row has the name.
   final String? semanticLabel;
 
-  /// Track fill, knob text colour, edge and shape before the switch theme.
+  /// The style; it overrides [NeumorphicThemeData.switchStyle]. `backgroundColor` is for the track, and
+  /// `foregroundColor` for the knob. `corners` do nothing; use `shape`.
   ///
-  /// `corners` doesn't apply: the track is the switch's own capsule round its knob; a style's `shape` changes it.
-  ///
-  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// Whether it takes the focus when it first appears.
@@ -6194,14 +6116,14 @@ class NeumorphicSwitch extends StatelessWidget {
   }
 }
 
-/// A line of text and its switch: a setting. The text says on or off; the switch doesn't have to say it alone.
-/// [NeumorphicSwitchRow.check] is its twin for a thing ticked off: the same row with a check in the switch's place.
+/// A switch with its label, as a row that can be pressed as a whole. [NeumorphicSwitchRow.check] has a checkbox
+/// instead.
 ///
 /// ```dart
 /// NeumorphicSwitchRow(label: Text('Reminders'), subtitle: Text('On, at 09:00'), value: true, onChanged: (v) {})
 /// ```
 class NeumorphicSwitchRow extends StatelessWidget {
-  /// Creates a [NeumorphicSwitchRow].
+  /// A switch with [label].
   const NeumorphicSwitchRow({
     super.key,
     this.autofocus = false,
@@ -6214,10 +6136,8 @@ class NeumorphicSwitchRow extends StatelessWidget {
     this.style,
   }) : _check = false;
 
-  /// The switch row with the checkbox's box in the switch's place: its words in the title type, the box on the row's
-  /// end edge where a switch stands, and the whole row one target heard as one checkbox. Among switch rows, a thing
-  /// ticked off (done, read, paid) stands as one more row of the same form, where [NeumorphicCheckRow] leads with its
-  /// box.
+  /// The same row with a checkbox at its end in place of the switch. In a [NeumorphicCheckRow] the checkbox comes
+  /// before the label.
   ///
   /// ```dart
   /// NeumorphicSwitchRow.check(label: Text('Done'), value: done, onChanged: (v) {})
@@ -6236,27 +6156,27 @@ class NeumorphicSwitchRow extends StatelessWidget {
 
   final bool _check;
 
-  /// Switch surface and setting text before the switch theme.
+  /// The style; it overrides [NeumorphicThemeData.switchStyle]. `foregroundColor` and `textStyle` are for the label.
   ///
-  /// Doesn't use `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// Supporting text displayed with the primary content.
+  /// The text below the label.
   final Widget? subtitle;
 
-  /// Whether the switch is on.
+  /// Whether it is on.
   final bool value;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A decorative mark inside the row's single activation target.
+  /// A widget before the label, such as an icon.
   final Widget? leading;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// Whether it takes the focus when it first appears.
@@ -6517,7 +6437,7 @@ class _SliderPainter extends CustomPainter {
     // The filled track and thumb position already express the value.
   }
 
-  /// Where the thumb stands in a slider of size [s] at [at].
+  /// The place of the knob in a slider of size [s] when the value is [at], from 0 to 1.
   static Rect knobRect(Size s, double at, double thumb, bool rtl) {
     final x = rtl ? s.width * (1 - at) : s.width * at;
     // A slider narrower than its thumb keeps the thumb at its middle.
@@ -6545,8 +6465,7 @@ class _SliderPainter extends CustomPainter {
       o.elevation != elevation;
 }
 
-/// The slider's keyboard focus: its thumb, the raised part that moves, lifts ([neumorphicPaintFocusLift]), and its
-/// groove stays a hollow and deepens round it ([neumorphicPaintHollowFocus]), as a field's well does.
+/// Draws a slider's knob raised by the keyboard focus.
 class _ThumbLift extends CustomPainter {
   _ThumbLift(
     this.c,
@@ -6566,7 +6485,7 @@ class _ThumbLift extends CustomPainter {
   final double at, thumb, track;
   final bool rtl;
 
-  /// A pointer on the thumb, not the keys: the thumb swells and its groove stays as it is.
+  /// Whether the mouse raises it, and not the keyboard focus.
   final bool pointer;
 
   @override
@@ -6624,17 +6543,14 @@ class _ThumbLift extends CustomPainter {
       o.pointer != pointer;
 }
 
-/// A level you drag: a groove, a pigment fill, a raised round thumb. At zero the fill goes and the thumb's point turns text colour.
-///
-/// It shows no number of its own, as Material's slider shows none at rest: where the reader needs the value, write it
-/// beside the slider, in its field's label or help (`NeumorphicFormField(helperText: '${depth.toStringAsFixed(2)}×')`).
-/// [valueLabel] is what a screen reader says.
+/// A slider to choose a value from [min] to [max]. The arrow keys move it too. It doesn't show the value; write it
+/// beside the slider if the user needs it.
 ///
 /// ```dart
 /// NeumorphicSlider(semanticLabel: 'Level', value: .3, onChanged: (v) {})
 /// ```
 class NeumorphicSlider extends StatefulWidget {
-  /// Creates a [NeumorphicSlider].
+  /// A slider at [value].
   const NeumorphicSlider({
     super.key,
     this.focusNode,
@@ -6652,34 +6568,34 @@ class NeumorphicSlider extends StatefulWidget {
   }) : assert(max >= min),
        assert(divisions == null || divisions > 0);
 
-  /// Active track fill, knob, outline and target size before the slider theme.
+  /// The style; it overrides [NeumorphicThemeData.sliderStyle]. `backgroundColor` is for the line up to the knob, and
+  /// `foregroundColor` for the knob.
   ///
-  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The current value, within the inclusive min/max range.
+  /// The value.
   final double value;
 
-  /// The lower bound of the value range.
+  /// The smallest value.
   final double min;
 
-  /// The upper bound of the value range.
+  /// The largest value.
   final double max;
 
-  /// The number of discrete intervals, or null for continuous movement.
+  /// The number of steps; null moves freely.
   final int? divisions;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called as the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
-  /// The committed level after a pointer gesture or keyboard change.
+  /// Called with the value when a drag or a key has changed it.
   final ValueChanged<double>? onChangeEnd;
 
-  /// A screen reader's name for this level; empty, it gives none of its own. Inside a labelled [NeumorphicFormField]
-  /// leave it out: the field's label is its name (the same text is heard once). On its own a slider needs one.
+  /// The name for a screen reader. In a [NeumorphicFormField], leave it empty: the field's label is the name.
   final String semanticLabel;
 
-  /// Formats the current and adjacent accessibility values.
+  /// Writes the value for a screen reader, such as "20 minutes"; null reads the number.
   final String Function(double value)? valueLabel;
 
   /// The focus node; null creates one.
@@ -6688,11 +6604,7 @@ class NeumorphicSlider extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The cursor over the groove and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the groove, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor over it; a [WidgetStateMouseCursor] can differ by state. Null shows a hand, which grabs the knob.
   final MouseCursor? mouseCursor;
 
   @override
@@ -7023,13 +6935,14 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
   }
 }
 
-/// How far along a thing is: a thin groove, a pigment fill, a thumb. Two times stand under it. For a level you set, use the slider.
+/// A line that shows how much of something is over, such as of a song, with a text at each end. For a value that the
+/// user changes, use a [NeumorphicSlider]. For work that is going on, use a `NeumorphicLinearProgressIndicator`.
 ///
 /// ```dart
 /// NeumorphicProgress(value: .21, start: Text('0:25:12'), end: Text('1:58:00'))
 /// ```
 class NeumorphicProgress extends StatelessWidget {
-  /// Creates a [NeumorphicProgress].
+  /// A line filled up to [value].
   const NeumorphicProgress({
     super.key,
     this.style,
@@ -7038,18 +6951,18 @@ class NeumorphicProgress extends StatelessWidget {
     this.end,
   }) : assert(value >= 0 && value <= 1);
 
-  /// The fraction complete, from zero to one.
+  /// How much is over, from 0 to 1.
   final double value;
 
-  /// Optional text at the start of the progress track.
+  /// A text below the start of the line, such as the time so far.
   final Widget? start;
 
-  /// Optional text at the end of the progress track.
+  /// A text below the end of the line, such as the time that is left.
   final Widget? end;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  /// The style; it overrides [NeumorphicThemeData.progressIndicatorStyle].
   ///
-  /// Doesn't use `edge`, `padding` and `iconSize`.
+  /// Doesn't use `sideColor`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -7210,11 +7123,7 @@ class _RenderTapTarget extends RenderShiftedBox {
   }
 }
 
-/// [child], a control whose surface is [face] across, laid out at its target (the platform's least however small the
-/// density draws the surface, the same on every platform): its box, the area a press reaches and the box a screen reader
-/// outlines are one, as Material's padded tap target lays out (ui_core's RawTapTargetPadding). The surface stands where
-/// [alignment] says, the control's [NeumorphicSurfacePlace]: on the start keyline unless its slot sets another. No
-/// neighbour, nor the parent's edge, takes a press a screen reader says is the control's.
+/// The [child] in an area that is large enough for a finger, at [alignment]. Its surface is [face] wide.
 Widget _padded(
   BuildContext context,
   double face,
@@ -7227,11 +7136,11 @@ Widget _padded(
   child: child,
 );
 
-/// The space between a field's text and a glyph or key beside them.
+/// The space between the text of a field and an icon or button beside it.
 const double _keyGap = 10;
 
-/// [child] held to [look]'s sizes ([neumorphicGivenSize]), never under the minimum touch target: a slider made small keeps its
-/// track and thumb in a target of the minimum's size. [child] itself when the style gives no size.
+/// The [child] in the sizes of [look], but never smaller than a finger needs. Without sizes in the style it is [child]
+/// itself.
 Widget _floored(BuildContext context, RawStyleOf look, Widget child) {
   final given = neumorphicGivenSize(look);
   if (given == null) return child;
@@ -7250,11 +7159,10 @@ Widget _floored(BuildContext context, RawStyleOf look, Widget child) {
 double _targetSize(BuildContext context, double face) =>
     math.max(NeumorphicChromeMetrics.targetOf(context).width, face);
 
-/// The least size of the look's icon keys (40 and 44); a smaller key is a small one, as a small button is.
+/// The smallest size of an icon button with the height of other controls; a smaller one is a small button.
 const double _iconKeyLeast = 40;
 
-/// How large a round key's disc is: the size [look] holds it to, or [own] and at least the look's least. A style that gave
-/// a size of 52 made room for one of 52 and left a disc of 44 in its corner.
+/// The width of a round button: that of [look], or else [own].
 double _discOf(RawStyleOf look, double own) {
   final fixed = look.fixedSize?.shortestSide ?? double.infinity;
   return fixed.isFinite
@@ -7262,10 +7170,8 @@ double _discOf(RawStyleOf look, double own) {
       : math.max(own, look.minimumSize?.longestSide ?? 0);
 }
 
-/// A round key's box: its [face], never under the minimum touch target; an icon key (a [size] of 40 up, the look's 40 and 44
-/// keys) as tall as the medium line ([NeumorphicChromeMetrics.lineOf]), so it shares a row's height with the buttons
-/// and fields beside it and its surface keeps its space inside the box at every density. A small key (36 and under) stands
-/// at the minimum, as the small buttons do.
+/// The size of the area of a round button that can be pressed. An icon button of 40 or larger is as high as the other
+/// controls in a row.
 double _keyBox(BuildContext context, double face, double size) =>
     size >= _iconKeyLeast
     ? math.max(

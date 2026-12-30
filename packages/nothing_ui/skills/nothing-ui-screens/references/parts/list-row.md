@@ -22,11 +22,11 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `VoidCallback? onLongPress`: Called when the row is held down.
 - `bool selected = false`: Whether this is the chosen row.
 - `bool enabled = true`: Whether the row can be used.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `String? semanticLabel`: The name for a screen reader; null reads the text.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`NothingListTile.toggle(…)`: A row with a switch at `value`. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`, `bool isMain = false`. Without `trailing`, `onLongPress`, `selected`, `enabled`.
+`NothingListTile.toggle(…)`: A row with a switch. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`, `bool isMain = false`. Without `trailing`, `onLongPress`, `selected`, `enabled`.
 
 ## Read a message
 

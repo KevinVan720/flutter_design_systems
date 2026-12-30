@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `neumorphism_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for changing components that you have copied from `neumorphism_ui` into your app.
 ///
 /// ```dart
 /// import 'package:neumorphism_ui/neumorphism_parts.dart';

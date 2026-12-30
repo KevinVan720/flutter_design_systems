@@ -8,35 +8,33 @@ import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
 
-/// A part's corner radius from its style layers: the style's
-/// `borderRadius` (its top start corner), else [fallback]. Not exported.
+/// The corner radius of a component: its style's `borderRadius` (the top left
+/// corner), else [fallback]. Not exported.
 double hologramRadiusOf(RawStyleOf look, double fallback) {
   final r = look.borderRadius;
   if (r == null) return fallback;
   return r.resolve(TextDirection.ltr).topLeft.x;
 }
 
-/// The radius of a round end: [half] the part's height, which a surface finds
-/// itself, at most the theme's [HologramThemeData.fullMaxRadius].
+/// The radius of a round end: [half] the height, and at most
+/// [HologramThemeData.fullMaxRadius].
 double hologramRoundEnd(HologramThemeData theme, [double half = 999]) =>
     math.min(half, theme.fullMaxRadius ?? half);
 
-/// The corner of a large part, [more] rounder than a panel's of [radius] or a
-/// control's while that is the look's own, [own]: under it as much less, so
-/// that a theme with square corners has no round one.
+/// The corner radius of something large, up to [more] larger than [radius].
+/// When [radius] is smaller than Hologram's [own], less is added, so that
+/// square corners stay square.
 double hologramRounder(double radius, double more, {double own = 14}) =>
     radius + more * math.min(1, radius / own);
 
-/// The corner of a small part whose own is [own] while a control's is 10: in
-/// proportion as [HologramThemeData.controlRadius] makes the controls rounder
-/// or squarer.
+/// The corner radius of something small, which is [own] when
+/// [HologramThemeData.controlRadius] is 10 and changes with it.
 double hologramCorner(HologramThemeData theme, double own) =>
     own * theme.controlRadius / 10;
 
-/// The light of a part of [kind] set into another one's frame, close inside its
-/// line, as a segment is into its control. Where the theme leaves that frame in
-/// brackets ([HologramEffects.outline]) the part has its light alone: brackets
-/// of its own would stand doubled in the frame's. Null where the frame is whole.
+/// The light of something in the frame of another component, as a segment.
+/// Where that frame is drawn as brackets ([HologramEffects.outline]) it has no
+/// border of its own. Null where the frame is whole.
 HologramLight? hologramSetIn(
   HologramThemeData theme,
   HologramSurfaceKind kind,
@@ -63,13 +61,13 @@ HologramLight? hologramSetIn(
   );
 }
 
-/// Round a button that lies over what scrolls under it: its key is raised
-/// ([HologramSurface.raised]), so the rows never show through its words.
+/// For buttons over something that scrolls: they cover what is behind them
+/// ([HologramSurface.raised]).
 class RaisedKeys extends InheritedWidget {
-  /// The buttons in [child] are raised.
+  /// The buttons in [child] cover what is behind them.
   const RaisedKeys({super.key, required super.child});
 
-  /// Whether the button at [context] is raised.
+  /// Whether a button at [context] covers what is behind it.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RaisedKeys>() != null;
 
@@ -77,10 +75,8 @@ class RaisedKeys extends InheritedWidget {
   bool updateShouldNotify(RaisedKeys old) => false;
 }
 
-/// The part [build] draws again under its own effects, when its style's
-/// [layers] give it other ones than the theme's: for a part whose light is
-/// drawn with a pen of the theme, or by several surfaces. Null when it
-/// wears the theme's. Not exported.
+/// Builds a component again with its own effects, when its style's [layers]
+/// have some that differ from the theme's; else null. Not exported.
 Widget? hologramOwnEffects(
   HologramThemeData theme,
   List<RawStyle?> layers,
@@ -94,7 +90,7 @@ Widget? hologramOwnEffects(
   );
 }
 
-/// The words' colour of a quiet part: dim while disabled. Not exported.
+/// The colour of text: [rest], or fainter while disabled. Not exported.
 Color hologramWords(
   HologramThemeData theme,
   Set<WidgetState> states,
@@ -103,21 +99,20 @@ Color hologramWords(
     ? theme.colors.inkFaint.withValues(alpha: theme.isDark ? 0.62 : 0.7)
     : rest;
 
-/// Where a control under [child] stands its box in its tap target: a row's
-/// trailing slot stands it on the row's end edge, the target growing toward
-/// the words, where alone it stands in the target's middle. Not exported.
+/// Where a small control in [child] is in its tap target: at the end of a row,
+/// or in the middle elsewhere. Not exported.
 class HologramControlPlace extends InheritedWidget {
-  /// Stands the controls under [child] by [alignment].
+  /// Puts the controls in [child] at [alignment].
   const HologramControlPlace({
     super.key,
     required this.alignment,
     required super.child,
   });
 
-  /// Where a control's box stands in its target.
+  /// Where the control is in its tap target.
   final AlignmentDirectional alignment;
 
-  /// The place set round [context]; the target's middle when none is.
+  /// The alignment above [context]; the middle when there is none.
   static AlignmentDirectional of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<HologramControlPlace>()
@@ -129,7 +124,7 @@ class HologramControlPlace extends InheritedWidget {
       alignment != oldWidget.alignment;
 }
 
-/// A pointer over an enabled part shows the hand. Not exported.
+/// The mouse cursor: the style's, else a hand while enabled. Not exported.
 WidgetStateMouseCursor hologramCursor(List<RawStyle?> layers) =>
     WidgetStateMouseCursor.resolveWith(
       (states) =>
@@ -139,12 +134,12 @@ WidgetStateMouseCursor hologramCursor(List<RawStyle?> layers) =>
               : SystemMouseCursors.click),
     );
 
-/// A control's words and glyph on one line, the words' capitals centred on
-/// the box: what a button, a chip, a tab and a menu item hold.
+/// A label with an icon before or after it on one line, centred by the height
+/// of its capitals, as in a button, a chip or a menu item.
 ///
 /// {@category Parts}
 class HologramLabel extends StatelessWidget {
-  /// [label] after [icon], in [color].
+  /// A [label] after an [icon], in [color].
   const HologramLabel({
     super.key,
     required this.label,
@@ -158,31 +153,32 @@ class HologramLabel extends StatelessWidget {
     this.maxLines = 1,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
-  /// A glyph before the words.
+  /// The icon before the text.
   final Widget? icon;
 
-  /// A glyph after the words (a select's chevron, a menu's shortcut).
+  /// The icon after the text, as the arrow of a select.
   final Widget? trailing;
 
-  /// The words' colour.
+  /// The colour of the text.
   final Color color;
 
-  /// The glyph's colour ([color] when null).
+  /// The colour of the icons; null uses [color].
   final Color? iconColor;
 
-  /// The words' style.
+  /// The text style.
   final TextStyle style;
 
-  /// The glyph's size.
+  /// The size of the icons. It grows with the text size of the user, up to
+  /// twice.
   final double iconSize;
 
-  /// The room between glyph and words.
+  /// The distance between the icons and the text.
   final double gap;
 
-  /// The most lines the words take.
+  /// The most lines the text can have.
   final int maxLines;
 
   @override
@@ -215,15 +211,15 @@ class HologramLabel extends StatelessWidget {
   }
 }
 
-/// [size] grown with the reader's text, up to twice: a glyph beside words
-/// keeps its proportion to them. Not exported.
+/// [size] grown with the text size of the user, up to twice, for an icon beside
+/// text. Not exported.
 double hologramGlyphSize(BuildContext context, double size) =>
     size *
     (MediaQuery.textScalerOf(context).scale(size) / size).clamp(1.0, 2.0);
 
-/// A rule between a menu's rows. Not exported.
+/// The line between the rows of a menu. Not exported.
 class MenuRule extends StatelessWidget {
-  /// A rule.
+  /// A line.
   const MenuRule({super.key});
 
   @override
@@ -236,12 +232,13 @@ class MenuRule extends StatelessWidget {
   );
 }
 
-/// A menu's rows in a column that scrolls past [maxHeight]. Not exported.
+/// The rows of a menu, which scroll when they are higher than [maxHeight]. Not
+/// exported.
 class MenuColumn extends StatelessWidget {
-  /// [items], scrolling past [maxHeight].
+  /// [items], which scroll when they are higher than [maxHeight].
   const MenuColumn({super.key, required this.maxHeight, required this.items});
 
-  /// The most it grows before it scrolls.
+  /// The greatest height before it scrolls.
   final double maxHeight;
 
   /// The rows.
@@ -267,12 +264,10 @@ class MenuColumn extends StatelessWidget {
   );
 }
 
-/// A slider's track of light, [width] wide with its ends [inset] in: the
-/// unlit line, and over it the lit run from [litFrom] to [litTo] (fractions
-/// of the span between the insets). Both part round each knob at [knobs]
-/// (fractions too), [gap] clear of its [knob] diameter, so a knob of light
-/// never shows the track through it. [effects] are the part's own, or null
-/// for the theme's.
+/// The track of a slider, [width] wide with its ends [inset] in: the unlit line
+/// and over it the lit one from [litFrom] to [litTo], as fractions of the
+/// length. Both leave a [gap] round the knobs at [knobs], which are [knob]
+/// wide. [effects] are the component's own; null uses the theme's.
 Widget hologramTrack({
   required double width,
   required double inset,
@@ -337,15 +332,13 @@ Widget hologramTrack({
   );
 }
 
-/// Tells [builder] whether a pointer rests on what it builds; the parts
-/// inside keep their own cursors and pointers. Not exported: for a part
-/// whose raw widget has no hovered state of its own, or loses it (Flutter's
-/// radio on the web with semantics on, after a click).
+/// Tells [builder] whether the pointer is over it, without a change of the
+/// cursor. For components whose raw widget doesn't say so. Not exported.
 class HologramPointed extends StatefulWidget {
-  /// Builds with whether a pointer rests on it.
+  /// Builds with whether the pointer is over it.
   const HologramPointed({super.key, required this.builder});
 
-  /// Builds the part, lit as hovered while [pointed].
+  /// Builds the component; `pointed` is true while the pointer is over it.
   final Widget Function(BuildContext context, bool pointed) builder;
 
   @override
@@ -364,8 +357,8 @@ class _HologramPointedState extends State<HologramPointed> {
   );
 }
 
-/// How high a field of one line is: a control's height, and more where the reader's
-/// letters are larger. Not exported.
+/// The height of a field with one line: the theme's, or more with a large text
+/// size. Not exported.
 double hologramFieldHeight(BuildContext context, RawStyleOf look) {
   final theme = HologramTheme.of(context);
   final words = theme.textTheme.body;

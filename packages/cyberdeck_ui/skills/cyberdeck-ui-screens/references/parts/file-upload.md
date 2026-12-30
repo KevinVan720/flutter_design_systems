@@ -11,10 +11,10 @@ A file upload takes a file from someone’s device.
 - `required Widget title`: Primary prompt inside the zone.
 - `required Widget buttonLabel`: Action button label.
 - `Widget? subtitle`: Accepted formats or size limit hint.
-- `String? errorText`: What is wrong, under the drop zone; it draws the zone in error and its choose button says it is invalid.
+- `String? errorText`: The error text under it.
 - `List<Widget> files = const []`: Currently selected file names.
 - `VoidCallback? onPick`: Callback to open a file picker; null disables the zone.
-- `bool dragging = false`: Whether a dragged file is over the zone: its dashes take the rail colour, as its glyph has, until the file leaves or is let go.
+- `bool dragging = false`: Whether a file is being dragged over it.
 
 ## Attach a file
 

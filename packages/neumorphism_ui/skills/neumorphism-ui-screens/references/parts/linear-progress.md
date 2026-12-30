@@ -16,7 +16,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 - `double? value`: Completed files divided by the total.
 - `required Widget label`: Names the task the bar measures.
-- `Widget? note`: Supporting text displayed with the primary content.
+- `Widget? note`: A second text with the label; null shows the percentage.
 - `bool quiet = false`: Selects a quieter progress treatment.
 
 Used with it: [`NeumorphicButton`](button.md).

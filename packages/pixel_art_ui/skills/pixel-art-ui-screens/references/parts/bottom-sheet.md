@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showPixelBottomSheet<T>(…)` gives `Future<T?>`: Shows a `PixelSheet` holding `builder`'s content over a dithered scrim, rising in four frames (at once under Reduce Motion).
+`showPixelBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the window, with the content of `builder`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

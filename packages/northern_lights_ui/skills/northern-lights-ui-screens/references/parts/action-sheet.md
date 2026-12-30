@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showAuroraActionSheet(…)` gives `Future<void>`: Shows an `AuroraActionSheet` of `actions` at the window's foot, and in the middle of one `dialogFrom` wide.
+`showAuroraActionSheet(…)` gives `Future<void>`: Opens an `AuroraActionSheet` with `actions` at the bottom of the window, or in the middle of one that is at least `dialogFrom` wide.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required List<AuroraSheetAction> actions`: The choices. Each `AuroraSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
@@ -26,10 +26,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `AuroraSheetAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback? onPressed`: What it does, once the sheet has closed; null turns it off.
-- `Widget? icon`: An icon before its words.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words are red.
+- `String label`: Its label.
+- `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.
+- `Widget? icon`: The icon before its label.
+- `bool isDestructiveAction = false`: Whether it deletes something: its label is red.
 
 Used with it: [`AuroraButton`](button.md).
 

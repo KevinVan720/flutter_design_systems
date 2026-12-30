@@ -30,14 +30,14 @@ import 'helpers/corners.dart';
 import 'styled.dart';
 import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
-/// One stop of a [NeumorphicTimeline]: when, what, a line more, and whether it is behind, current or ahead.
+/// An event in a [NeumorphicTimeline].
 ///
 /// ```dart
 /// NeumorphicTimelineStop(time: Text('19:45'), title: Text('Doors open'), state: NeumorphicStepStatus.live)
 /// ```
 @immutable
 class NeumorphicTimelineStop {
-  /// A stop named [title].
+  /// An event called [title].
   const NeumorphicTimelineStop({
     required this.title,
     this.time,
@@ -46,31 +46,29 @@ class NeumorphicTimelineStop {
     this.mark,
   });
 
-  /// What happened, or happens.
+  /// The title.
   final Widget title;
 
-  /// When, as the caller writes it.
+  /// The time, usually a [Text].
   final Widget? time;
 
-  /// A line more under the title.
+  /// A text below the title.
   final Widget? body;
 
-  /// Behind, current or ahead.
+  /// Whether it is over, going on or still to come.
   final NeumorphicStepStatus state;
 
-  /// A small mark in the dot's place, 20 across at the reader's normal text size: a `NeumorphicWorkMark`. The dot isn't
-  /// drawn then; a screen reader still hears [state].
+  /// A small mark in place of the dot, such as a `NeumorphicWorkMark`.
   final Widget? mark;
 }
 
-/// What happened in order: each stop a dot on one engraved line, the current one in the pigment, those ahead an
-/// open ring. A screen reader hears each stop's state with its text.
+/// Events in order along a line, each with a dot, which is filled if it has happened.
 ///
 /// ```dart
 /// NeumorphicTimeline(stops: [NeumorphicTimelineStop(time: Text('18:00'), title: Text('Booked')), NeumorphicTimelineStop(time: Text('19:45'), title: Text('Seated'), state: NeumorphicStepStatus.live)])
 /// ```
 class NeumorphicTimeline extends StatelessWidget {
-  /// A timeline of [stops], first to last.
+  /// A timeline with [stops], the first at the top.
   const NeumorphicTimeline({
     super.key,
     this.style,
@@ -78,15 +76,14 @@ class NeumorphicTimeline extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The stops, in order.
+  /// The events, in order.
   final List<NeumorphicTimelineStop> stops;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -264,26 +261,26 @@ class _TimelineRail extends CustomPainter {
     required this.k,
   });
 
-  /// The text starts this far in: the line and its dots stand in the gap.
+  /// The space before the text, for the line and its dots.
   static const gutter = 32.0;
 
-  /// Where the line stands, from the start.
+  /// The place of the line, from the start.
   static const lineX = 11.0;
 
-  /// Where this one stands: further in beside large marks.
+  /// The place of this line, which is further in beside a large mark.
   final double x;
 
-  /// How tall the mark in the dot's place is; null: the dot.
+  /// The height of the mark; null for a dot.
   final double? mark;
 
   final NeumorphicColors colors;
   final NeumorphicStepStatus state;
   final bool first, last, flat, rtl;
 
-  /// Where the dot stands, down the stop: the middle of its first line.
+  /// The place of the dot from the top, in the middle of the first line of text.
   final double dotY;
 
-  /// How much the dot has grown with the text.
+  /// How much larger the dot is with the user's text size.
   final double k;
 
   @override
@@ -341,23 +338,23 @@ class _TimelineRail extends CustomPainter {
       old.k != k;
 }
 
-/// One term and its details in a [NeumorphicDescriptionList].
+/// A term with its value in a [NeumorphicDescriptionList].
 @immutable
 class NeumorphicDescription {
-  /// [term] described by [details].
+  /// [term] with its [details].
   const NeumorphicDescription({
     required this.term,
     required this.details,
     this.live = false,
   });
 
-  /// What is described.
+  /// The term.
   final Widget term;
 
-  /// What it is.
+  /// The value, usually a [Text].
   final Widget details;
 
-  /// Whether the details are live: pigment text.
+  /// Whether the value is for something that is on, so that it has the accent colour.
   final bool live;
 }
 
@@ -365,10 +362,10 @@ class NeumorphicDescription {
 // words and its bar's keys end, and on a wider card they stay near their terms.
 const double _descriptionMeasure = 760;
 
-/// Terms and their details, a ruled row each, the details bold at the end; when the two can't share a line the
-/// details drop under the term. For a record's facts: an order, a booking, a device. It takes its column's width up
-/// to a reading page's measure (760), so on a reading page its details end where the page's text ends, and on a wider
-/// card it keeps to that measure at the start, a detail never at the far side of the card from its term.
+/// A list of terms with their values, such as for an order or a device. The values are at the end of the line, or below
+/// the terms when there is too little space.
+///
+/// It is at most 760 wide.
 ///
 /// ```dart
 /// NeumorphicDescriptionList([NeumorphicDescription(term: Text('Table'), details: Text('12')), NeumorphicDescription(term: Text('Guests'), details: Text('4'))])
@@ -382,15 +379,14 @@ class NeumorphicDescriptionList extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The terms and their details, in order.
+  /// The terms with their values, in order.
   final List<NeumorphicDescription> items;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -445,15 +441,16 @@ class NeumorphicDescriptionList extends StatelessWidget {
   }
 }
 
-/// A measure inside a known range (a battery, a quota, a reading): a groove filled to the value, notches at [low]
-/// and [high], the fill in the pigment while the value sits on [optimum]'s side of them and in the text colour past them,
-/// with the reading said as text as well. For a task's progress, use [NeumorphicLinearProgressIndicator].
+/// A meter: a bar that shows an amount, such as the charge of a battery. A value outside its good range has another
+/// colour; see [low], [high] and [optimum].
+///
+/// For the progress of a task, use a [NeumorphicLinearProgressIndicator].
 ///
 /// ```dart
 /// NeumorphicMeter(label: Text('Storage'), value: 42, max: 50, high: 45, valueLabel: Text('42 of 50 GB'))
 /// ```
 class NeumorphicMeter extends StatelessWidget {
-  /// A meter named [label] at [value] between [min] and [max].
+  /// A meter at [value] between [min] and [max].
   const NeumorphicMeter({
     super.key,
     this.style,
@@ -474,10 +471,8 @@ class NeumorphicMeter extends StatelessWidget {
        assert((low ?? double.negativeInfinity) <= (high ?? double.infinity)),
        assert(max > min);
 
-  /// A meter of several [parts], laid one after the other in the groove, each in a tone of the pigment, and under it a
-  /// line for each with its name and its value.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part, and the others fade.
+  /// A meter with several [parts] of a whole, each in its own colour, with a row below for the name and the value of
+  /// each. A mouse, a tap or the arrow keys pick one, and the others get paler.
   ///
   /// ```dart
   /// NeumorphicMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -500,47 +495,47 @@ class NeumorphicMeter extends StatelessWidget {
        high = null,
        optimum = null;
 
-  /// The parts, in order ([NeumorphicMeter.parts]); null: it measures one thing.
+  /// What the whole consists of, with [NeumorphicMeter.parts]; null for a single value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their sum.
+  /// The whole that the [parts] belong to. If it is null or less than their sum, the sum is used.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick as the others; null: only the empty
-  /// groove.
+  /// The name of what is left of [total], such as "Free", which can then be picked too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of one of the [parts], such as "84.2 GB"; null writes the number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the groove with its name and its value.
+  /// Whether the rows with the names and values show below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what is free; null: none.
+  /// Called with the index in [parts] of the one that is picked, with the length of [parts] for what is free, or with
+  /// null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What it measures.
+  /// What it measures, above the bar; usually a [Text].
   final Widget label;
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The range's ends.
+  /// The value of an empty bar and that of a full one.
   final double min, max;
 
-  /// Below this the reading is low; null: no low end.
+  /// Values below this are low; null if none is.
   final double? low;
 
-  /// Above this the reading is high; null: no high end.
+  /// Values above this are high; null if none is.
   final double? high;
 
-  /// Where the reading is best; null: between [low] and [high].
+  /// The best value, which decides which of the ranges is good; null is halfway between [low] and [high].
   final double? optimum;
 
-  /// The reading as text; null: a percentage of the range, or of [parts] nothing.
+  /// The text for the value; null shows a percentage, or nothing with [parts].
   final Widget? valueLabel;
 
-  /// Whether the reading is outside the good range, per [low], [high] and [optimum].
+  /// Whether [value] is outside the good range.
   bool get outOfRange {
     final lo = low ?? min, hi = high ?? max;
     final best = optimum ?? (lo + hi) / 2;
@@ -549,10 +544,9 @@ class NeumorphicMeter extends StatelessWidget {
     return at != region;
   }
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle]. [parts] have colours of their
-  /// own.
+  /// The style; it overrides [NeumorphicThemeData.progressIndicatorStyle]. The [parts] have colours of their own.
   ///
-  /// Doesn't use `edge`, `side`, `padding` and `iconSize`.
+  /// Doesn't use `sideColor`, `side`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -985,7 +979,7 @@ class _MeterPainter extends CustomPainter {
   final NeumorphicReliefDepth elevation;
   final OutlinedBorder border;
 
-  /// The fill's colour within the range; null: the pigment.
+  /// The colour of the bar; null uses the accent colour.
   final Color? tone;
   final double value;
   final List<double> marks;
@@ -1072,27 +1066,27 @@ class _MeterPainter extends CustomPainter {
           .any((d) => d);
 }
 
-/// Which status a [NeumorphicStatusView] shows.
+/// What a [NeumorphicStatusView] shows.
 enum NeumorphicStatusKind {
-  /// The page's data is on its way.
+  /// Something is loading.
   loading,
 
-  /// It could not load.
+  /// Something failed.
   error,
 
-  /// The task is done.
+  /// Something is done.
   success,
 }
 
-/// A page's whole status in one place: loading (the look's mark), failed (what happened, a way to try again) or done
-/// (a pressed check, what next). The three states compose [NeumorphicLoadingState], [NeumorphicErrorState] and
-/// [NeumorphicSuccessState]; use those directly when a page only ever shows one.
+/// What a page shows in place of its content: that it is loading, that something failed, or that something is done. A
+/// page that needs only one of them can use a [NeumorphicLoadingState], a [NeumorphicErrorState] or a
+/// [NeumorphicSuccessState].
 ///
 /// ```dart
 /// NeumorphicStatusView.error(title: Text('Could not load'), message: Text('Check your connection.'), onAction: retry)
 /// ```
 class NeumorphicStatusView extends StatelessWidget {
-  /// A status view showing [status].
+  /// A status view that shows [status].
   const NeumorphicStatusView({
     super.key,
     this.style,
@@ -1103,7 +1097,7 @@ class NeumorphicStatusView extends StatelessWidget {
     this.onAction,
   });
 
-  /// The loading status: the mark, and [title] and [message] when given.
+  /// A page that is loading.
   const NeumorphicStatusView.loading({
     super.key,
     this.style,
@@ -1113,7 +1107,7 @@ class NeumorphicStatusView extends StatelessWidget {
        actionLabel = null,
        onAction = null;
 
-  /// The failed status: [title], [message], and Try again (or [actionLabel]) calling [onAction].
+  /// A page that failed.
   const NeumorphicStatusView.error({
     super.key,
     this.style,
@@ -1123,7 +1117,7 @@ class NeumorphicStatusView extends StatelessWidget {
     this.onAction,
   }) : status = NeumorphicStatusKind.error;
 
-  /// The done status: [title], [message], and [actionLabel] calling [onAction].
+  /// A page that says that something is done.
   const NeumorphicStatusView.success({
     super.key,
     this.style,
@@ -1133,22 +1127,22 @@ class NeumorphicStatusView extends StatelessWidget {
     this.onAction,
   }) : status = NeumorphicStatusKind.success;
 
-  /// Which status it shows.
+  /// What it shows.
   final NeumorphicStatusKind status;
 
-  /// Its heading.
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// A line more.
+  /// A text below the title, such as the reason or what to do.
   final Widget? message;
 
-  /// The action's text.
+  /// The label of the button. Null says "Try again" for an error, and shows no button for a success.
   final Widget? actionLabel;
 
-  /// The action: retry, or go on.
+  /// Called by the button; null leaves the button out.
   final VoidCallback? onAction;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
+  /// The style; it overrides [NeumorphicThemeData.stateViewStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

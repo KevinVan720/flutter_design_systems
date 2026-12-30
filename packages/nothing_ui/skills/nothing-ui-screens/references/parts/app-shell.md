@@ -24,9 +24,9 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool showNavigation = true`: Whether the bar of a phone shows. It slides out of the window when this turns false.
 - `RawNavigationModeForWidth modeForWidth = modeFor`: Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.
 
-`NothingScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `NothingBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`NothingScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `NothingBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
-Used with it: [`NothingDestination`](page.md), [`NothingIcon`](marks.md).
+Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-pictures.md).
 
 ## Navigate a workspace
 

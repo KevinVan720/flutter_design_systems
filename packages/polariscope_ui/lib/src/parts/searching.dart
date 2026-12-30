@@ -7,8 +7,7 @@ import 'common.dart';
 import 'feedback.dart' show PolariscopeSpinner;
 import 'field.dart' show PolariscopeMenuItem;
 
-/// What a list of options says while its search runs: a small spinner and its
-/// word.
+/// What a list of options shows while its search is running.
 Widget polariscopeSearching(BuildContext context) {
   final theme = PolariscopeTheme.of(context);
   return Padding(
@@ -28,8 +27,8 @@ Widget polariscopeSearching(BuildContext context) {
   );
 }
 
-/// What it says when the search failed: what happened, and Try again as an
-/// option's row, tinted while the keys are on it (the focus stays in the field).
+/// What a list of options shows when its search has failed, with a row to try
+/// again.
 Widget polariscopeSearchFailed(BuildContext context, RawSearchError error) {
   final theme = PolariscopeTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
