@@ -62,7 +62,7 @@ void paintSoftShadow(
   TextDirection? textDirection,
   Shader? shader,
 }) {
-  if (color.a <= 0) return;
+  if (color.a <= 0 || _isGone(box.outerRect, spread)) return;
   if (shape != null) {
     final round = RawCornerBorder.maybeRRect(
       shape,
@@ -698,6 +698,11 @@ class RawShapeDecoration extends ShapeDecoration {
       _ShapePainter(this, onChanged);
 }
 
+/// Whether nothing is left of [box] grown by [spread]: a row that comes in from no
+/// height, whose shadow is smaller than itself. It casts none.
+bool _isGone(Rect box, double spread) =>
+    box.width < 0 || box.height < 0 || box.inflate(spread).isEmpty;
+
 class _ShapePainter extends BoxPainter {
   _ShapePainter(this.decoration, super.onChanged)
     : _shape = ShapeDecoration(
@@ -714,6 +719,7 @@ class _ShapePainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
     for (final shadow in decoration.shadows ?? const <BoxShadow>[]) {
+      if (_isGone(rect, shadow.spreadRadius)) continue;
       final bounds = rect.inflate(shadow.spreadRadius);
       final paint = shadow.toPaint();
       // Without a mask it has no softness, or a test turned shadows off.
@@ -775,6 +781,7 @@ class _BoxPainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
     for (final shadow in decoration.boxShadow ?? const <BoxShadow>[]) {
+      if (_isGone(rect, shadow.spreadRadius)) continue;
       final bounds = rect.inflate(shadow.spreadRadius);
       final box = decoration.shape == BoxShape.circle
           ? RRect.fromRectAndRadius(
