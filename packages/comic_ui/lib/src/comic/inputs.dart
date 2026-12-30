@@ -15,6 +15,7 @@ import 'controls.dart';
 import 'parts/cap_label.dart';
 import 'parts/day_color.dart';
 import 'parts/field_icon.dart';
+import 'parts/in_field.dart';
 import 'parts/lamp_line.dart';
 import 'parts/list_open.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
@@ -89,7 +90,7 @@ Widget _fieldFrame(
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: math.max(comicTargetOf(context), t.density.height(48)),
+              minHeight: ComicTrack.fieldHeight(context),
             ),
             child: Padding(
               // Its words on the field's keyline, the rim counted in.
@@ -799,7 +800,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: inside),
-          child: part,
+          child: ComicInField(most: inside - 8, child: part),
         ),
       ),
     );
@@ -1139,6 +1140,7 @@ class _ComicMultiSelectState<T extends Object>
                   style: widget.style,
                   Column(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (tags.isNotEmpty)

@@ -23,6 +23,9 @@
 - A press beside the tags of a `ComicMultiSelect` goes to its field. Only the row one types in took it.
 - With compact density a `ComicInputGroup`, a `ComicNumberField` and a `ComicMultiSelect` are as high as a
   `ComicTextField`, 40. They were 44. Inside a thick line a button makes an input group no higher.
+- A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` stands clear of the field's thick line, with its
+  print. It is smaller there, and so is its glyph.
+- At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.
 
 ## 5.11.1
 
