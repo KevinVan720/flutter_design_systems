@@ -14,6 +14,7 @@ void main() {
     WidgetTester tester,
     int lines, {
     double room = 400,
+    double under = 0,
     bool still = false,
     bool twice = false,
     RawMotion motion = const RawMotion.spring(dampingRatio: 1, stiffness: 300),
@@ -37,6 +38,7 @@ void main() {
                     controller: scroll,
                     child: StandsAtFoot(
                       room: box.maxHeight,
+                      padding: EdgeInsets.only(bottom: under),
                       child: Column(
                         children: [
                           for (var i = 0; i < lines; i++)
@@ -102,11 +104,27 @@ void main() {
     await show(tester, 2);
     await show(tester, 2, room: 250);
     expect(top(tester, 0), 90);
-    // The field gives back 30 as a line of 80 joins.
+    // The field gives back 30 as a line of 80 joins, and only the line slides.
     await show(tester, 3, room: 280);
-    expect(top(tester, 0), 90);
+    expect(top(tester, 0), 120);
     await tester.pumpAndSettle();
     expect(top(tester, 0), 40);
+  });
+
+  testWidgets('it goes with what the room keeps free under it at once', (
+    tester,
+  ) async {
+    await show(tester, 2, under: 34);
+    expect(top(tester, 0), 206);
+    await show(tester, 2, under: 14);
+    expect(top(tester, 0), 226);
+    await show(tester, 2, under: 60);
+    expect(top(tester, 0), 180);
+    // Only the line that joins slides.
+    await show(tester, 3, under: 20);
+    expect(top(tester, 0), 220);
+    await tester.pumpAndSettle();
+    expect(top(tester, 0), 140);
   });
 
   testWidgets('with less motion, or where the list has none, it is there at '
