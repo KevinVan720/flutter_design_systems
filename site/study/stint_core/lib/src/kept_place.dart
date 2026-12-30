@@ -89,6 +89,9 @@ class KeptList extends StatelessWidget {
 /// That scroll view has a [PageStorageKey], and Flutter gives every scroll view in
 /// it the same place in the [PageStorage]: a row of chips pulled sideways would
 /// say how far the page is scrolled. In here they have a storage of their own.
+///
+/// It is drawn once and moved, too: a [SingleChildScrollView] would draw all of it
+/// anew for every step it scrolls.
 class InsidePage extends StatefulWidget {
   /// [child] is what the page scrolls.
   const InsidePage({super.key, required this.child});
@@ -104,9 +107,13 @@ class _InsidePageState extends State<InsidePage> {
   final _storage = PageStorageBucket();
 
   @override
-  Widget build(BuildContext context) => PlaceOfPage.ownOf(context) == null
-      ? widget.child
-      : PageStorage(bucket: _storage, child: widget.child);
+  Widget build(BuildContext context) {
+    // A page that scrolls has only moved: it isn't drawn anew for that.
+    final page = RepaintBoundary(child: widget.child);
+    return PlaceOfPage.ownOf(context) == null
+        ? page
+        : PageStorage(bucket: _storage, child: page);
+  }
 }
 
 /// Round what a page scrolls in ([SingleChildScrollView], [CustomScrollView]),

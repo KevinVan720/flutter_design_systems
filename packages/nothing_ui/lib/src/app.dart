@@ -386,11 +386,10 @@ class _NothingHostState extends State<NothingHost> {
         data: data,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(data.colors.page),
-          child: ColoredBox(
-            color: data.colors.page,
-            child: RawDrawAhead(
-              pieces: nothingDrawnAhead,
-              windowPieces: nothingDrawnAheadOnWindow,
+          child: RawDrawAhead(
+            pieces: nothingDrawnAhead,
+            child: RawBackdropScope(
+              color: data.colors.page,
               child: NothingToaster(
                 child: FocusTraversalGroup(policy: _order, child: widget.child),
               ),

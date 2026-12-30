@@ -21,6 +21,9 @@
   outline: continuous corners, cut ones, an app's own border; with `shader` it takes a gradient's colours. With
   `outside: true` a shadow leaves out what is under the box, for a pane of glass: that needs no layer. A net is worked
   out once and drawn again wherever a box of the same form comes to lie.
+- `RawMarks` draws any number of dots, lines and ribbons of a changing width in one color at once, and `tileShader` draws
+  a pattern once and repeats it. A browser draws a thousand dots one by one, again in every frame a page scrolls, and a
+  long outline with many corners in script. `RawPattern` draws its lines and dots so.
 - `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.
 - `RawBackdropScope`, `RawBackdropSurface` and `RawBackdropBlur`: panes of glass that cost a browser little. Flutter's

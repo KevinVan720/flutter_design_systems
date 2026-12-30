@@ -11,11 +11,10 @@
 
 ### Fixed
 
-- A page opened from a place shows nothing of the bar of places, which has gone there. The bar's shadow, and in the
-  compact style the blue glow of the button beside it, still lay on the page's foot.
-- A page that scrolls takes far less of a phone's browser. Each bar, button and veil of glass blurred the page by itself, in
-  every frame, also while only a caret blinked, and the strips in which a page on a picture goes out under its bars were
-  worked out over the whole window. Now a page is blurred from a small drawing, and not at all while it stands still
+- A page that hides the navigation bar no longer shows the bar's shadow at its bottom edge, nor the blue glow of the
+  button beside it in the compact style.
+- Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
+  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
   (`RawBackdropScope` of ui_core 3.22.0).
 - The first scroll of a visit in a browser doesn't wait. What the app drew ahead for it, unseen, was far more than a
   first page can show, and not all of it was drawn as on a page.

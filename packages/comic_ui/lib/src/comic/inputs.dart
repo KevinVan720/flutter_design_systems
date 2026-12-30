@@ -93,7 +93,8 @@ Widget _fieldFrame(
               minHeight: ComicTrack.fieldHeight(context),
             ),
             child: Padding(
-              // Its words on the field's keyline, the rim counted in.
+              // Its words on the field's keyline, the rim counted in. Above and below them the editor reaches over the rim:
+              // its target is all that is drawn, as a text field's.
               padding: () {
                 final inset =
                     (padding ??
@@ -101,7 +102,13 @@ Widget _fieldFrame(
                               horizontal:
                                   comicFieldTextStartAt(t) - rim.strokeInset,
                             ))
-                        .add(shape.copyWith(side: rim).dimensions);
+                        .add(
+                          shape
+                              .copyWith(side: rim)
+                              .dimensions
+                              .resolve(Directionality.of(context))
+                              .copyWith(top: 0, bottom: 0),
+                        );
                 return bleed
                     ? inset
                           .resolve(Directionality.of(context))
@@ -123,6 +130,12 @@ Widget _fieldFrame(
     ),
   );
 }
+
+/// How high [_fieldFrame] draws a field of one line in [look].
+double _frameHeight(BuildContext context, RawStyleOf look) => math.max(
+  comicTargetOf(context),
+  comicSideOf(look, ComicTrack.fieldHeight(context), vertical: true),
+);
 
 /// Tells [builder] whether a pointer rests on what it builds; the parts inside keep their own cursors and pointers.
 class _Pointed extends StatefulWidget {
@@ -216,6 +229,7 @@ class ComicBareEditor extends StatelessWidget {
     this.inputFormatters,
     this.autofocus = false,
     this.textStyle,
+    this.height,
   });
 
   /// The editor's focus.
@@ -258,6 +272,10 @@ class ComicBareEditor extends StatelessWidget {
   /// The text's style over the look's field words, such as the text style a field's style gives.
   final TextStyle? textStyle;
 
+  /// How high it is, its words in the middle: as high as the frame round it, so that all of the frame is its target.
+  /// Null: the least target.
+  final double? height;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
@@ -265,13 +283,13 @@ class ComicBareEditor extends StatelessWidget {
     final words =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.3);
-    // The target, as far as the frame round it lets: a compact field's is as high as the target itself.
-    final target = math.min(
-      comicTargetOf(context),
-      ComicTrack.fieldHeight(context) - 2 * t.borderWidth(2.5),
+    final reach = math.max(
+      0.0,
+      ((height ?? comicTargetOf(context)) - words) / 2,
     );
-    final reach = math.max(0.0, (target - words) / 2);
     return Semantics(
+      // A node of its own, as high as the editor, with a name or without.
+      container: true,
       label: semanticLabel ?? hint,
       hint: semanticHint ?? (semanticLabel == null ? null : hint),
       // A tag input's editor reads whether its list shows.
@@ -339,6 +357,7 @@ class ComicBareEditor extends StatelessWidget {
       ..add(StringProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('semanticHint', semanticHint, defaultValue: null))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(
         FlagProperty(
           'enabled',
@@ -846,6 +865,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
                   onSubmitted: widget.onSubmitted,
                   keyboardType: widget.keyboardType,
                   inputFormatters: widget.inputFormatters,
+                  height: _frameHeight(context, look),
                 ),
               ),
               for (final part in widget.trailing) ...[
@@ -1047,9 +1067,12 @@ class _ComicMultiSelectState<T extends Object>
           widget.style,
           t.components.textFieldStyle,
         ], states);
-        final tagInset =
-            comicBorderSide(t, style, t.colors.darkModeLine).strokeInset +
-            ComicSpace.close;
+        final rim = comicBorderSide(
+          t,
+          style,
+          t.colors.darkModeLine,
+        ).strokeInset;
+        final tagInset = rim + ComicSpace.close;
         final tagShape = comicInsetShape(
           comicPartShape(t, style, RawCorner.small),
           tagInset,
@@ -1119,6 +1142,10 @@ class _ComicMultiSelectState<T extends Object>
                 // browser the restarted input takes no typing.
                 onEditingComplete: field.submit,
                 textStyle: style.textStyle,
+                // Under tags the row is its target, and the rim at its foot.
+                height: widget.values.isEmpty
+                    ? _frameHeight(context, style)
+                    : comicTargetOf(context) + rim,
               ),
             ),
           ),
@@ -1126,10 +1153,9 @@ class _ComicMultiSelectState<T extends Object>
             style,
             // Its chosen run onto more lines under the asked height: an app's height is the frame's least, never a cap.
             // A press beside them is the field's, as the whole face answers a pointer.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: focus.requestFocus,
+            RawInputGroup(
+              focusNode: focus,
+              builder: (context, _, frame) => frame,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: comicSideOf(style, 0, vertical: true),
@@ -1147,7 +1173,7 @@ class _ComicMultiSelectState<T extends Object>
                         Padding(
                           padding: EdgeInsets.fromLTRB(
                             tagInset,
-                            ComicSpace.close,
+                            tagInset,
                             tagInset,
                             0,
                           ),

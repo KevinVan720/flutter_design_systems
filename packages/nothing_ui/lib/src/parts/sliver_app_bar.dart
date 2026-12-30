@@ -320,12 +320,12 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
       ],
     );
     // One thing to a screen reader, as wide as the page: it is read before
-    // what the page holds.
+    // what the page holds. In a layer of its own: the page scrolls under it.
     return Semantics(
       container: true,
       explicitChildNodes: true,
       textDirection: part.direction,
-      child: bar,
+      child: RepaintBoundary(child: bar),
     );
   }
 

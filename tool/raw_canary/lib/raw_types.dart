@@ -201,6 +201,7 @@ const List<Type> rawTypes = [
   RawListDetail,
   RawListRow,
   RawLitEdge,
+  RawMarks,
   RawMention,
   RawMentionOption,
   RawMentionOptionBuilder,

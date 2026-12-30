@@ -1627,37 +1627,45 @@ class _HousingPainter extends CustomPainter {
       case ApplianceTextureKind.perforated:
         // A grille: round holes on a square pitch, each with a lit lower lip.
         final pitch = 8 * s;
-        final holes = <double>[];
-        for (var y = rect.top + pitch / 2; y < rect.bottom; y += pitch) {
-          for (var x = rect.left + pitch / 2; x < rect.right; x += pitch) {
-            holes.addAll([x, y]);
-          }
+        final holes = tileShader(
+          (ApplianceTextureKind.perforated, s),
+          size: Size.square(pitch),
+          draw: (canvas) => canvas.drawCircle(
+            Offset(pitch / 2, pitch / 2),
+            1.5 * s,
+            Paint()..color = const Color(0xFFFFFFFF),
+          ),
+        );
+        // Whole holes, as many as have their middle inside.
+        final area = Size(
+          (rect.width / pitch - 0.5).ceil() * pitch,
+          (rect.height / pitch - 0.5).ceil() * pitch,
+        );
+        for (final (dy, color) in [
+          (
+            0.75 * s,
+            colors.seamLight.withValues(
+              alpha: colors.seamLight.a * math.min(1, k),
+            ),
+          ),
+          (
+            0.0,
+            colors.shade.withValues(
+              alpha: math.min(1, (night ? 0.6 : 0.3) * k),
+            ),
+          ),
+        ]) {
+          canvas
+            ..save()
+            ..translate(rect.left, rect.top + dy)
+            ..drawRect(
+              Offset.zero & area,
+              Paint()
+                ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+                ..shader = holes,
+            )
+            ..restore();
         }
-        final at = Float32List.fromList(holes);
-        canvas
-          ..save()
-          ..translate(0, 0.75 * s)
-          ..drawRawPoints(
-            ui.PointMode.points,
-            at,
-            Paint()
-              ..strokeWidth = 3 * s
-              ..strokeCap = StrokeCap.round
-              ..color = colors.seamLight.withValues(
-                alpha: colors.seamLight.a * math.min(1, k),
-              ),
-          )
-          ..restore()
-          ..drawRawPoints(
-            ui.PointMode.points,
-            at,
-            Paint()
-              ..strokeWidth = 3 * s
-              ..strokeCap = StrokeCap.round
-              ..color = colors.shade.withValues(
-                alpha: math.min(1, (night ? 0.6 : 0.3) * k),
-              ),
-          );
     }
   }
 
