@@ -61,6 +61,7 @@ class DrawnKey {
     required this.choice,
     required this.grows,
     required this.floats,
+    this.isField = false,
   });
 
   final String label;
@@ -83,6 +84,10 @@ class DrawnKey {
 
   /// Whether it is on something that floats over what scrolls.
   final bool floats;
+
+  /// Whether one writes in it. With nothing written it has no words, and yet is
+  /// no key with a sign: such a key may stand inside it, the cross of a tag.
+  final bool isField;
 
   double? get height => face == null ? null : face!.$2 - face!.$1;
 }
@@ -333,6 +338,7 @@ class DrawnPage {
                 }.contains(data.role),
             grows: data.flagsCollection.isMultiline,
             floats: !_scrolls(node),
+            isField: field,
           ),
         );
       }
@@ -804,7 +810,10 @@ Iterable<String> heightFaults(DrawnPage page) sync* {
   for (final (key, height) in faced) {
     if (key.kind.isEmpty) continue;
     final signed = key.words == null && key.kind != 'Search';
-    final sort = '${key.kind}${signed ? ' with a sign' : ''}';
+    final sort = [
+      key.kind,
+      if (signed) key.isField ? 'with nothing in it' : 'with a sign',
+    ].join(' ');
     (kinds[sort] ??= []).add((key, height.roundToDouble()));
   }
   for (final MapEntry(key: kind, value: keys) in kinds.entries) {
