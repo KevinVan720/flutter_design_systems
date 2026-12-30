@@ -6,6 +6,7 @@ import '../face/face.dart';
 import '../face/ground.dart';
 import '../face/surface.dart';
 import '../face/touch.dart';
+import '../theme/colors.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -116,6 +117,7 @@ class HyperBoard<T extends Object> extends StatelessWidget {
     final layers = [style, HyperTheme.of(context).boardStyle];
     final part = HyperPart(context, layers, const {});
     final c = part.colors;
+    final column = _columnOf(c);
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,
@@ -138,19 +140,17 @@ class HyperBoard<T extends Object> extends StatelessWidget {
         ),
         child: const SizedBox.expand(),
       ),
-      columnBuilder: (context, column, cards) => HyperSurface(
+      columnBuilder: (context, details, cards) => HyperSurface(
         feel: part.feel,
         face: HyperFace(
-          fill: c.isDark
-              ? c.wash.withValues(alpha: 0.075)
-              : c.wash.withValues(alpha: 0.045),
+          fill: column,
           radius: (_corner + _inset) * part.feel.corners!,
           smooth: HyperFace.soft,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Heading(details: column),
+            _Heading(details: details),
             Expanded(
               // A card that scrolls out goes round the column's corners.
               child: ClipRRect(
@@ -170,11 +170,24 @@ class HyperBoard<T extends Object> extends StatelessWidget {
     );
   }
 
+  // A column's grey, over the page.
+  static Color _columnOf(HyperColors c) =>
+      c.wash.withValues(alpha: c.isDark ? 0.075 : 0.045);
+
   Widget _card(BuildContext context, HyperPart part, T item) {
     final c = part.colors;
     final held = part.states.contains(WidgetState.dragged);
+    // In a light theme whose cards are darker than its page they would sink into
+    // the column: there a card is as light as the page.
+    final sinks =
+        !c.isDark &&
+        !c.isScene &&
+        c.card.computeLuminance() <=
+            Color.alphaBlend(_columnOf(c), c.page).computeLuminance();
     final rest = c.isDark && part.ground != HyperGroundKind.page
         ? c.cardOnSheet
+        : sinks
+        ? c.page
         : c.card;
     return HyperTouch(
       child: part.surface(

@@ -12,6 +12,8 @@
   it could be the same.
 - In a theme without shadows, `HyperFeel(lift: 0)`, what floats has a fine line round it: a list, a menu, a calendar, a
   popover, a tooltip, a toast, a floating bar. White over a white page, they had no edge at all.
+- A card on a `HyperBoard` is lighter than its column in a light theme whose cards are darker than its page, too. It had
+  almost the column's own colour.
 - At a desk the month under a date's field ends where the field does, and in a narrow window the wheels of a time do
   too.
 - A `HyperCombobox` has the sign of a `HyperSelect`, the two arrows, as both open a list. It had one arrow.
