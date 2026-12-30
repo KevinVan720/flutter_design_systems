@@ -27,6 +27,8 @@
   `ComicTextField`, 40. They were 44. Inside a thick line a button makes an input group no higher.
 - A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` stands clear of the field's thick line, with its
   print. It is smaller there, and so is its glyph.
+- All of a `ComicInputGroup` and of a `ComicMultiSelect` is the target that a screen reader outlines, its thick line too,
+  as a `ComicTextField` is. It was 40 in the middle of 48.
 - At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.
 - A page in pen and halftone scrolls in a phone's browser. The outlines a `ComicPen` swells and shakes, the lines of
   `ComicLines` and `ComicCrosshatch`, the dots of `ComicDots` and the grains of `ComicStipple` were drawn one by one
