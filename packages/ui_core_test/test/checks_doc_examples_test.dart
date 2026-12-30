@@ -455,6 +455,10 @@ Future<void> _screenChecks(WidgetTester tester) async {
   const DesignBlurCheck(label: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
+  const DesignBlurCheck(
+    label: 'Mine',
+    mostOnWeb: 0,
+  ).check(tester.element(find.byType(SettingsScreen))).verify();
   const DesignTapTargetCheck(
     label: 'Mine',
     input: RawInput.pointer,

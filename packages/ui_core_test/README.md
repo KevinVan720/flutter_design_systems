@@ -297,7 +297,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   its content, and across its scroll, the cut counts. Given `near:` (a control's rect), it reads only the casts that
   reach it, as a test of one control's press, hover or focus needs.
 - `DesignBlurCheck` names what draws a blur whose sigma is 0.5 or less. A phone's renderer takes it for no blur, and then
-  blurs it the long way, in every frame; 0.51 looks the same and is drawn quickly.
+  blurs it the long way, in every frame; 0.51 looks the same and is drawn quickly. With `mostOnWeb: 0` it also names the
+  blurs a browser draws the long way: the shadow of a pill, a key or any outline that is no large round box.
 
 The checks that read pixels read what is painted, and only that: not an `IndexedStack`'s other children, nor what
 `Offstage` or `Visibility` keeps laid out, nor what a transform scales to nothing (an empty checkbox's check), nor a

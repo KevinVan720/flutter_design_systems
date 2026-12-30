@@ -17,6 +17,9 @@
   keep to its corners under the pointer. Run it in the roundest theme a design system has.
 - `select_keys.dart` with `testSelectKeys`: the arrow keys go on from a select's value, whether its list was opened with a
   click, with Return or with Space.
+- `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen that a browser draws in several passes, again in
+  every frame: the shadow of a pill, a key or any outline that is no large round box. Not counted unless it is given.
+  `paintSoftShadow` and `RawBoxDecoration` of ui_core 3.22.0 draw the same without.
 
 ### Changed
 
