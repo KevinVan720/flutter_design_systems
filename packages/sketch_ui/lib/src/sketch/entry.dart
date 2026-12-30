@@ -1314,6 +1314,9 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
           onSelected: widget.onSelected,
           displayStringForOption: widget.displayStringForOption,
           requireSelection: widget.requireSelection,
+          // One row is marked, the pointer's or the keys'; none as it opens.
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           focusNode: _focus,
           semanticLabel: widget.labelText,
           fieldBuilder: (context, field) => SketchFocusShown(
@@ -1330,29 +1333,35 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
               isError: wrong,
               seed: sketchSeed('combo${widget.labelText}'),
               padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SketchEditable(
-                      controller: field.controller,
-                      focusNode: field.focusNode,
-                      hintText: widget.hintText,
-                      hint: widget.hint,
-                      enabled: widget.enabled,
-                      onEditingComplete: field.submit,
-                      textStyle: rest.textStyle,
-                      color: rest.foregroundColor,
+              // A press on the sign, or beside the words, is the field's.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.enabled ? field.focusNode.requestFocus : null,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SketchEditable(
+                        controller: field.controller,
+                        focusNode: field.focusNode,
+                        hintText: widget.hintText,
+                        hint: widget.hint,
+                        enabled: widget.enabled,
+                        onEditingComplete: field.submit,
+                        textStyle: rest.textStyle,
+                        color: rest.foregroundColor,
+                      ),
                     ),
-                  ),
-                  sketchGlyph(
-                    context,
-                    SketchGlyph.combobox,
-                    size: rest.iconSize ?? 18,
-                    color: widget.enabled
-                        ? rest.iconColor ?? c.textMuted
-                        : c.disabledText,
-                  ),
-                ],
+                    sketchGlyph(
+                      context,
+                      SketchGlyph.combobox,
+                      size: rest.iconSize ?? 18,
+                      color: widget.enabled
+                          ? rest.iconColor ?? c.textMuted
+                          : c.disabledText,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1364,8 +1373,8 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
             content: widget.optionBuilder?.call(context, option),
             highlighted:
                 states.contains(WidgetState.focused) ||
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.selected),
+                states.contains(WidgetState.hovered),
+            focused: states.contains(WidgetState.focused),
           ),
           surfaceBuilder: (context, list) => _listSheet(panel, list),
           emptyBuilder: (context) => Padding(
@@ -1538,6 +1547,8 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
             onCreate: widget.onCreate,
             displayStringForOption: widget.displayStringForOption,
             maxTags: widget.maxTags,
+            highlightFollowsPointer: true,
+            focusedByKeysOnly: true,
             focusNode: _focus,
             semanticLabel: widget.labelText,
             fieldBuilder: (context, field) => SketchEditable(
@@ -1557,8 +1568,8 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               content: widget.optionBuilder?.call(context, option),
               highlighted:
                   states.contains(WidgetState.focused) ||
-                  states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.selected),
+                  states.contains(WidgetState.hovered),
+              focused: states.contains(WidgetState.focused),
             ),
             surfaceBuilder: (context, list) => _listSheet(panel, list),
             tagBuilder: (context, value, tag) {

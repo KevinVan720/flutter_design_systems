@@ -20,6 +20,9 @@
 - A theme with a see-through pen (`SketchPen.marker`, `ballpoint`, `chalk`, `charcoal`) scrolls faster in a phone's
   browser: each stroke was drawn in a layer of its own, again in every frame, 34 of them on a page of cards. The strokes
   look the same.
+- The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as a `SketchSelect`'s: the value has a tick
+  alone, one row is shaded, and the keys' row has the zigzag under its words.
+- A press on the arrow of a `SketchCombobox` opens its list. It did nothing.
 
 ## 5.8.1
 
