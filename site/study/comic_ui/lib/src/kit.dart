@@ -68,7 +68,10 @@ class _ComicKit extends StudioKit {
       quiet: t.type.meta,
       small: t.type.small.tabular,
       heading: t.type.title,
-      faint: c.textSecondary,
+      // On a balloon every word has the paper's ink, a quiet one its quieter one.
+      faint: c.textSecondary == c.onPaper
+          ? c.onPaperSecondary
+          : c.textSecondary,
       good: c.tones.success,
       goodGround: c.tones.success.withValues(alpha: .16),
       bad: c.tones.danger,

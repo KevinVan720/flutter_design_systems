@@ -619,10 +619,8 @@ class _WorkLineState extends State<_WorkLine> {
 
   @override
   Widget build(BuildContext context) {
-    final kit = context.kit, text = kit.text(context);
-    final crew = context.crew, w = context.words;
+    final kit = context.kit, crew = context.crew, w = context.words;
     final work = widget.message.work!;
-    final small = text.quiet.copyWith(color: text.faint);
     final steps = work.stopped
         ? const <TeamText>[]
         : work.finished
@@ -635,10 +633,16 @@ class _WorkLineState extends State<_WorkLine> {
       act: StudioAct.quiet,
       small: true,
     );
+    // The words are quiet on what they stand on, which may be a balloon.
+    TextStyle small(BuildContext context) {
+      final text = kit.text(context);
+      return text.quiet.copyWith(color: text.faint);
+    }
+
     final line = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        kit.swap<(bool, bool)>((work.finished, work.stopped), (_, state) {
+        kit.swap<(bool, bool)>((work.finished, work.stopped), (context, state) {
           final (finished, stopped) = state;
           if (finished && !stopped) {
             return kit.unfolds(
@@ -658,7 +662,10 @@ class _WorkLineState extends State<_WorkLine> {
               action: stopped
                   ? act(w.tryAgain, () => crew.start(widget.message))
                   : act(w.stopTimer, () => crew.stop(widget.message)),
-              child: KitText(stopped ? w.stopped : w.atWork, style: small),
+              child: KitText(
+                stopped ? w.stopped : w.atWork,
+                style: small(context),
+              ),
             ),
           );
         }),
@@ -667,7 +674,7 @@ class _WorkLineState extends State<_WorkLine> {
           keyOf: (s) => s,
           builder: (context, step) => Padding(
             padding: EdgeInsets.symmetric(vertical: kit.down(3)),
-            child: StepLine(w.text(step), style: small),
+            child: StepLine(w.text(step), style: small(context)),
           ),
         ),
       ],

@@ -50,6 +50,30 @@ void main() {
     find.ancestor(of: find.text(words), matching: find.byType(ComicBalloon)),
   );
 
+  testWidgets('the words in a cloud have the ink of its paper', (tester) async {
+    for (final theme in ['light', 'dark']) {
+      await studio.open(tester, 'page=chat&theme=$theme');
+      await tester.enterText(find.byType(EditableText).last, 'One line?');
+      await settle(tester);
+      tester.semantics.tap(control(starting(w.send)).last);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      final cloud = find.byWidgetPredicate(
+        (it) => it is ComicBalloon && it.form == ComicBalloonForm.cloud,
+      );
+      final colors = ComicTheme.of(tester.element(cloud)).colors;
+      final words = tester.widgetList<RichText>(
+        find.descendant(of: cloud, matching: find.byType(RichText)),
+      );
+      final quiet = {
+        for (final it in words)
+          if (it.text.toPlainText() == w.atWork) it.text.style!.color,
+      };
+      expect(quiet, {colors.onPaperSecondary}, reason: theme);
+      await letWork(tester);
+    }
+  });
+
   testWidgets('a person says what they are at, an agent thinks of it', (
     tester,
   ) async {
