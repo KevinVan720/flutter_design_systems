@@ -313,6 +313,11 @@ class _DisclosurePlateState extends State<_DisclosurePlate> {
   }
 }
 
+// The room at the sides of a disclosure in every density: its heading, what it
+// shows and the lines between several stand on one edge.
+double _disclosureSide(PolariscopeThemeData theme) =>
+    theme.density.padding(const EdgeInsets.symmetric(horizontal: 16)).left;
+
 class _DisclosureBody extends StatelessWidget {
   const _DisclosureBody({required this.disclosure, required this.onFocusRect});
 
@@ -326,6 +331,7 @@ class _DisclosureBody extends StatelessWidget {
     final d = disclosure;
     final look = RawStyleOf([d.style, theme.disclosureStyle], const {});
     final reduce = rawReduceMotionOf(context);
+    final side = _disclosureSide(theme);
     return RawDisclosure(
       value: d.value,
       expanded: d.expanded,
@@ -440,9 +446,9 @@ class _DisclosureBody extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            d.leading == null ? 16 : 48,
+            d.leading == null ? side : side + 32,
             0,
-            16,
+            side,
             14,
           ),
           child: DefaultTextStyle.merge(
@@ -527,6 +533,7 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
   Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    final side = _disclosureSide(theme);
     return RawAccordion<T>(
       expanded: widget.expanded,
       initiallyExpanded: widget.initiallyExpanded,
@@ -545,7 +552,7 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, child) in widget.children.indexed) ...[
-                if (i > 0) const PolariscopeDivider(indent: 16, endIndent: 16),
+                if (i > 0) PolariscopeDivider(indent: side, endIndent: side),
                 child,
               ],
             ],

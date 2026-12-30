@@ -31,6 +31,8 @@
   `PolariscopeTextField`, 68. They were 46 to 70.
 - The gap round a point in a line, area or scatter chart, and round the end of a sparkline, shows the card or the colour
   the chart stands on, where it had the page's colour.
+- In a compact density what a `PolariscopeAccordion` or a `PolariscopeDisclosure` shows begins under its heading, as in the
+  standard one, and so do the lines between. They began 4 px further in.
 
 ## 5.8.0
 
