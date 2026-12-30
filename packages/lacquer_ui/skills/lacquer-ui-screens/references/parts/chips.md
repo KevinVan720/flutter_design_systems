@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `LacquerChip(…)`
 
-- `required Widget label`: Its text.
-- `required bool selected`: Whether it is chosen.
-- `required ValueChanged<bool>? onSelected`: Called with the next value; null turns it off.
+- `required Widget label`: The label.
+- `required bool selected`: Whether it is on.
+- `required ValueChanged<bool>? onSelected`: Called with the new value; null disables it.
 - `Widget? icon`: An icon before the label.
 - `FocusNode? focusNode`: The focus node; null creates one.
 

@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `StreamlineMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `Color Function(RawMention)? colorOf`: The colour of a mention in the text.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, and what each offers.
+- `Color Function(RawMention)? colorOf`: The colour of a piece; null uses the accent.
+- `required Widget child`: What holds the text field.
 
 Used with it: [`StreamlineTextField`](form-field.md).
 

@@ -14,12 +14,12 @@ Chips are small labels that each turn a filter on or off.
 
 `CarbonChip(…)`
 
-- `required Widget label`: Its text, on one line (a `Text` takes the label style and fades at the line's end).
-- `required bool selected`: Whether it is chosen.
-- `required ValueChanged<bool>? onSelected`: Called with the next value; null turns it off.
-- `Widget? icon`: A 16 icon before its text (Carbon's `renderIcon`).
-- `Widget? avatar`: A small picture before its text (a palette's swatch), 16 across; it replaces `icon`.
-- `String? semanticLabel`: Its name to a screen reader; null: `label`'s text.
+- `required Widget label`: The label, usually a `Text`.
+- `required bool selected`: Whether it is on.
+- `required ValueChanged<bool>? onSelected`: Called with the new value; null disables it.
+- `Widget? icon`: An icon before the label.
+- `Widget? avatar`: Something before the label in place of `icon`, 16 wide and high, such as a picture.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items

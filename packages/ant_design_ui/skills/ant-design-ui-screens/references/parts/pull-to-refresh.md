@@ -12,11 +12,11 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `AntRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Reads the list again; it is busy until this completes.
-- `required Widget child`: The scrolling list.
-- `String? pullText`: What it says while it is pulled; "Refresh" in the reader's language when null.
-- `String? releaseText`: What it says once letting go refreshes the list; `pullText` when null.
-- `String? refreshLabel`: What a screen reader calls the action that refreshes it.
+- `required Future<void> Function() onRefresh`: Loads the list again.
+- `required Widget child`: The list.
+- `String? pullText`: The text while it is pulled; "Refresh" in the app's language when null.
+- `String? releaseText`: The text once letting go refreshes the list; `pullText` when null.
+- `String? refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
 

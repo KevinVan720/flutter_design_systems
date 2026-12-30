@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `GlassTree<T>(…)`
 
-- `required RawTreeController<T> controller`: Holds the nodes, which are open and which are chosen.
-- `required String Function(T) labelOf`: A node's words, which a screen reader says too.
-- `Widget? Function(T)? iconOf`: A node's picture before its words.
+- `required RawTreeController<T> controller`: The nodes, which are open and which are chosen.
+- `required String Function(T) labelOf`: The text of a node, which a screen reader reads too.
+- `Widget? Function(T)? iconOf`: A node's picture before its words, mostly an `Icon`; none when null or where it gives null.
 - `ValueChanged<T>? onActivate`: Called with a node with nothing under it that is tapped, clicked or given Enter.
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `String? semanticLabel`: The name for a screen reader.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassList`](app-and-page.md), [`GlassListSection`](section-header.md).

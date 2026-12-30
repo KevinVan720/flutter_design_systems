@@ -14,17 +14,17 @@ A button runs an action on the current screen.
 
 `ComicButton(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `Widget? icon`: Adds an icon to the component.
-- `Widget? leading`: Places a widget before the label.
-- `ComicButtonSize size = ComicButtonSize.medium`: Selects a small, medium or large button.
-- `bool busy = false`: Suppresses activation while the action is in progress.
-- `bool? showBusy`: Overrides whether the busy indicator is visible.
+- `required Widget child`: The label.
+- `VoidCallback? onPressed`: Called when the button is pressed; null disables it.
+- `Widget? icon`: An icon before the text; null for none.
+- `Widget? leading`: A widget before the label, in place of `icon`.
+- `ComicButtonSize size = ComicButtonSize.medium`: The size.
+- `bool busy = false`: Whether its action is running: it shows a spinner and can't be pressed.
+- `bool? showBusy`: Whether the spinner shows; as `busy` when null.
 - `bool expand = false`: Whether the button fills the width it is given.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
-- `bool isDestructiveAction = false`: Applies the destructive action treatment.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 `ComicButton.filled(…)`: A button in the main colour, for the one main action of a page.
 

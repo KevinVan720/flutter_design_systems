@@ -13,39 +13,39 @@ A text field takes an answer of a few words on one line.
 
 `WeTextField(…)`
 
-- `TextEditingController? controller`: Its text; its own when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, before the text.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: An icon before the text.
-- `Widget? trailing`: An icon or a small button after it; in a field for several lines a `WeFieldButton` stands on the last.
-- `String? prefixText`: Words before the text that are not part of it, such as a currency.
-- `String? suffixText`: Words after the text that are not part of it, such as a unit.
-- `ValueChanged<String>? onChanged`: Called with the text at each change.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
-- `VoidCallback? onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
-- `TextInputType? keyboardType`: The keyboard a phone shows.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: What the keyboard capitalises.
-- `bool obscureText = false`: Whether the text is hidden, as a password's.
-- `Iterable<String>? autofillHints`: What the platform can fill in.
-- `List<TextInputFormatter>? inputFormatters`: What may be typed.
+- `Widget? trailing`: An icon or a `WeFieldButton` after the text.
+- `String? prefixText`: A text before the user's text, such as a currency.
+- `String? suffixText`: A text after the user's text, such as a unit.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
+- `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
+- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard writes as capitals.
+- `bool obscureText = false`: Whether the text is hidden, for a password.
+- `Iterable<String>? autofillHints`: What the device can fill in, such as an e-mail address.
+- `List<TextInputFormatter>? inputFormatters`: Change or limit the text while it is typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether it can be read and copied but not changed.
+- `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The most lines it shows; null grows with the text.
+- `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
 - `int? minLines`: The least lines it shows.
-- `int? maxLength`: The most characters it takes.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the same letters goes on with it. On a phone a small button beside it takes it. Null: none.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
+- `int? maxLength`: The most characters; null for no limit.
+- `String? suggestion`: A whole text that starts with what the user typed.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null, in a `Form`.
+- `FormFieldValidator<String>? validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.
-- `bool required = false`: Whether it has to be filled in.
+- `AutovalidateMode? autovalidateMode`: When `validator` checks the text without being asked.
+- `bool required = false`: Whether it must be filled in.
 
 Used with it: [`WeButton`](button.md).
 

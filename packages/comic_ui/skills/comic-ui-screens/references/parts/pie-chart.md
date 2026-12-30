@@ -13,8 +13,8 @@ A pie or donut chart shows how a whole is divided.
 
 `ComicPieChart(…)`
 
-- `required List<ComicSlice> slices`: Names each category and its share of the total.
-- `String? centre`: Total printed in the centre.
+- `required List<ComicSlice> slices`: The slices.
+- `String? centre`: The text in the middle, such as the total.
 - `String? unit`: A smaller text below `centre`, such as the unit.
 - `String? semanticLabel`: The name for a screen reader; `centre` and `unit` when null.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
@@ -24,7 +24,7 @@ A pie or donut chart shows how a whole is divided.
 
 `ComicSlice(label, amount, …)`
 
-- `String label`
+- `String label`: The label, also the name for a screen reader.
 - `num amount`: The amount.
 - `String? figure`: The text of the amount; the number when null.
 - `String? share`: Its share as text, such as "25%".

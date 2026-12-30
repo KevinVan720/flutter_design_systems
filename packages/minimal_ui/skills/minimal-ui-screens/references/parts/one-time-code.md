@@ -13,12 +13,12 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `MinimalInputOtp(…)`
 
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: How many characters the code has.
 - `int? groupSize`: How many boxes are joined; when null, two groups for a `length` of 6 or 8 and one group otherwise.
-- `String? labelText`: Names the single code entry.
+- `String? labelText`: The label above it, also the name for a screen reader.
 - `String? errorText`: The error text under it; the borders turn red.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called as the code changes.
 - `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action button is pressed.
 - `List<TextInputFormatter> inputFormatters = const []`: Your own rules for what can be typed, such as capitals only.

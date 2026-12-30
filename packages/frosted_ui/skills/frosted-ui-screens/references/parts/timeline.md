@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `FrostedTimeline(…)`
 
-- `required List<FrostedTimelineEntry> entries`: The events in chronological order.
+- `required List<FrostedTimelineEntry> entries`: The events.
 
 ## Its pieces
 

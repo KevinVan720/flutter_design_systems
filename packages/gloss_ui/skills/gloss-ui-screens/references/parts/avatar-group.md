@@ -14,7 +14,7 @@ An avatar group shows several people in little room.
 `GlossAvatarGroup(…)`
 
 - `required List<GlossAvatar> avatars`: The avatars.
-- `int max = 4`: How many show before the rest are counted.
+- `int max = 4`: How many are shown before the rest are counted.
 - `double size = 40`: Each one's size.
 
 Used with it: [`GlossAvatar`](avatar.md), [`GlossButton`](button.md).

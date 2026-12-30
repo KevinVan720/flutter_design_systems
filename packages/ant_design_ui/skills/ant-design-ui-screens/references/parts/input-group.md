@@ -14,21 +14,21 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
-- `Widget? prefix`: What stands before the text and is not part of it: an icon, or words such as a currency.
-- `Widget? suffix`: What stands after the text and is not part of it: a unit, an icon.
+- `Widget? prefix`: What is before the text, such as an icon or a currency.
+- `Widget? suffix`: What is after the text, such as a unit, an icon or an `AntButton`.
 - `bool allowClear = false`: Whether a button that deletes the text is shown when there is some.
 - `bool showCount = false`: Whether it shows the number of characters, and `maxLength` if it is set.
 - `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `ValueChanged<String>? onChanged`: Called with the text at each change.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
-- `TextInputType? keyboardType`: The keyboard a phone shows.
+- `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
 - `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard writes as capitals.
 - `bool obscureText = false`: Whether the text is hidden, for a password.

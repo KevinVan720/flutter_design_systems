@@ -13,11 +13,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `AntSparkline(…)`
 
-- `required List<double> values`: The values, the oldest first.
-- `String? semanticLabel`: What the line says, for a screen reader; null, nothing: where words beside it say it already.
-- `double? width = 96`: How wide it is; null fills the room.
-- `double height = 28`: How high it is.
-- `bool filled = false`: Whether the field under the line is full.
+- `required List<double> values`: The values, with the oldest first.
+- `String? semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `double? width = 96`: The width; all the available space when null.
+- `double height = 28`: The height.
+- `bool filled = false`: Whether the area below the line is filled.
 
 Used with it: [`AntButton`](icon-button.md).
 

@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `FrostedAppShell(…)`
 
-- `required List<FrostedNavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required List<Widget Function(BuildContext)> branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
-- `int? selectedIndex`: The place on screen.
-- `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `required List<FrostedNavItem> destinations`: The places: two to five.
+- `required List<Widget Function(BuildContext)> branches`: The first page of each place, in the order of `destinations`.
+- `int? selectedIndex`: The index of the selected place; null leaves it to the widget, which starts with the first.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed place, also when it is already selected, which goes back to its first page.
+- `Widget? header`: What is at the top of the sidebar, such as a `FrostedWordmark`.
 - `Widget? footer`: What is at the bottom of the sidebar, such as the account.
 - `List<GlobalKey<NavigatorState>>? navigatorKeys`: The keys of the navigators of the places, to open a page in one from outside, as for a notification; null uses its own.
 - `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where the back button goes from the first page of a place.

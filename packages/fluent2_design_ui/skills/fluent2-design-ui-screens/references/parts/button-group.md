@@ -14,8 +14,8 @@ A button group joins a few buttons that act on the same thing.
 
 `Fluent2ToolbarGroup(…)`
 
-- `required List<Fluent2ToolbarItem> items`: Zoom commands in reading order.
-- `required String semanticLabel`: Names the group for assistive technology.
+- `required List<Fluent2ToolbarItem> items`: The buttons, toggles and dividers, in order.
+- `required String semanticLabel`: The name for a screen reader.
 - `bool vertical = false`: Whether they are one below the other.
 
 ## Its pieces

@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `ExpressiveChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
-- `bool? selected`: Whether the saved-items filter is active.
+- `Widget label`: The label.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool? selected`: Whether it is on.
 - `VoidCallback? onDeleted`: Called when its button to remove it is pressed; null shows none.
 - `String? deleteLabel`: The name of that button for a screen reader; when null, "Remove" with the `label`.
 - `Widget? icon`: An icon before the label.

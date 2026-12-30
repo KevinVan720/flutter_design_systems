@@ -13,16 +13,16 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `LedgerGauge(…)`
 
-- `required double ratio`: The share of the budget used; past 1 it runs on in vermilion.
+- `required double ratio`: What is spent as a share of the budget: 1 is all of it, and more is over it.
 - `double? pace`: How much of the month has passed, from 0 to 1, as a line on the bar; null shows none.
-- `double budgetAt = 1`: Where the budget stands along the gauge.
+- `double budgetAt = 1`: Where the budget is on the bar, from 0 to 1.
 - `bool tick = true`: Whether there is a line at the budget.
 - `LedgerGaugeTone tone = LedgerGaugeTone.ink`: The colour of the bar.
 - `Widget? paceLabel`: The text above the line of `pace`.
-- `Widget? startLabel`: Under its start ("0 GB").
-- `Widget? endLabel`: Under its end ("100 GB").
-- `Widget? budgetLabel`: Under the budget's tick.
-- `String? semanticLabel`: Its name for a screen reader, heard with the share used.
+- `Widget? startLabel`: The text below the start.
+- `Widget? endLabel`: The text below the end.
+- `Widget? budgetLabel`: The text below the line of the budget.
+- `String? semanticLabel`: The name for a screen reader, which adds the share; null takes `LedgerLocalizations.spent`.
 
 ## Its pieces
 

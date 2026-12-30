@@ -14,10 +14,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `ClayDialog(…)`
 
-- `required Widget title`: What the dialog asks or says.
+- `required Widget title`: The title, usually a `Text`.
 - `Widget? icon`: An icon above the title.
-- `Widget? content`: More text under the title.
-- `List<ClayDialogAction> actions = const []`: Its keys, the safe one first.
+- `Widget? content`: A text or other widgets below the title.
+- `List<ClayDialogAction> actions = const []`: The buttons, with the one that cancels first.
 
 Used with it: [`ClayButton`](button.md), [`ClayDialogAction`](over-the-page.md).
 

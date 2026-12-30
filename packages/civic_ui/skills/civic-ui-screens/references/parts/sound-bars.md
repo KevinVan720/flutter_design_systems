@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `CivicSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud it is over its whole length, each from 0 to 1.
+- `required Duration position`: Where it is played.
+- `required Duration duration`: The length.
+- `ValueChanged<Duration>? onSeek`: Called with the new position when the user moves it; null when it can't be moved.
 - `String? semanticLabel`: The name for a screen reader; a voice message or a recording, in the app's language, when null.
 
 `CivicSoundBars.recording(…)`: The bars of a sound that is being recorded, with its `level` now, from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

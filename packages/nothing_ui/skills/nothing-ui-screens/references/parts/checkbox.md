@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `NothingCheckbox(…)`
 
-- `required bool? value`: Whether the box is checked. Null shows a dash, with `tristate`.
-- `required ValueChanged<bool?>? onChanged`: Called with the new value. Null disables the box.
-- `bool tristate = false`: Whether the box can also be mixed.
-- `bool isError = false`: Whether to show an error. The ring turns red.
-- `Widget? label`: The text beside the box. Pressing it checks the box as well.
-- `String? semanticLabel`: The name of the box for a screen reader, when there is no label.
+- `required bool? value`: Whether it is on; null is the third value of `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether it can be null.
+- `bool isError = false`: Whether it is marked as an error.
+- `Widget? label`: The label beside it, which can be pressed too.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

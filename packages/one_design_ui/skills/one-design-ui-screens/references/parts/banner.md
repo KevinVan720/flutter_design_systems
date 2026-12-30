@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `OneBanner(…)`
 
-- `required Widget message`: The text of the banner.
-- `Widget? title`: A heading above the text.
-- `OneTone tone = OneTone.neutral`: The kind of message: neutral, success, warning or danger. It sets the icon and the colour of the card.
-- `Widget? icon`: An icon to show instead of the tone's own.
-- `List<Widget> actions = const []`: Buttons under the text.
-- `VoidCallback? onDismiss`: Called when the close button is pressed. Null hides the button.
+- `required Widget message`: The message.
+- `Widget? title`: The title above it.
+- `OneTone tone = OneTone.neutral`: What kind of message it is.
+- `Widget? icon`: An icon in place of that of the `tone`.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `VoidCallback? onDismiss`: Called by the close button; null shows none.
 
 ## Its pieces
 

@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `RetroDesktopLinearProgressIndicator(…)`
 
-- `double? value`: Completed files divided by the total.
-- `required Widget label`: Names the task the bar measures.
-- `bool quiet = false`: Selects a quieter progress treatment.
+- `double? value`: How far it is, from 0 to 1; null moves without an end.
+- `required Widget label`: The label beside it.
+- `bool quiet = false`: Whether only the bar is shown; a screen reader still reads the `label`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

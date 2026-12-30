@@ -14,9 +14,9 @@ A table sets the same facts of several items side by side.
 
 `TermTable(…)`
 
-- `required List<TermColumn> columns`: Defines the headings, column widths and alignment.
-- `required List<List<Widget>> rows`: The rows in reading order.
-- `String? semanticLabel`: Names the component for a screen reader.
+- `required List<TermColumn> columns`: The columns.
+- `required List<List<Widget>> rows`: The rows, with a widget for each column.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

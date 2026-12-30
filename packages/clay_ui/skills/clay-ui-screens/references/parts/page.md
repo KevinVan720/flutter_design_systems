@@ -8,14 +8,14 @@ The app itself: theme, dark theme, ground, toasts, page motion.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The named pages.
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
 - `InitialRouteListFactory? onGenerateInitialRoutes`
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds what goes between Claymorphism and the pages, such as a provider or a banner.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The app's colour in the platform's app switcher; null uses the accent colour of light mode.
@@ -25,10 +25,10 @@ The app itself: theme, dark theme, ground, toasts, page motion.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `ClayDensity? density`: How much space the controls take, in light and dark mode; null uses the themes'.
 - `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own localizations.
 - `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: Picks the language from the first language of the device.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: Whether Flutter's performance overlay shows.
 - `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads, over the app.
 - `bool debugShowCheckedModeBanner = true`
@@ -60,7 +60,7 @@ Pushes a page.
 `ClayPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 
 ## `ClayIconTile`
@@ -70,7 +70,7 @@ An icon on a small piece of coloured clay.
 `ClayIconTile(…)`
 
 - `required Widget child`: The icon.
-- `ClayTint? tint`
+- `ClayTint? tint`: The pastel colour of the circle.
 - `Color? color`: A colour of your own in place of `tint`.
 - `double size = 36`: The width and height.
 

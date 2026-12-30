@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `TermLink(…)`
 
-- `required Widget label`: Destination name shown to the reader.
-- `VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `required Widget label`: Its text.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 
 Used with it: [`TermPageRoute`](screen.md).
 

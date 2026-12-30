@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `MinimalNavigationBar(…)`
 
-- `required List<MinimalNavItem> items`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<MinimalNavItem> items`: The pages.
+- `required int selectedIndex`: The index of the current page.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the page that is pressed.
 - `Widget? action`: The icon of a button at the end, such as to create something; null for none.
 - `VoidCallback? onAction`: Called when that button is pressed; null disables it.
 - `String? actionLabel`: The name of that button for a screen reader; `MinimalLocalizations.create` when null.

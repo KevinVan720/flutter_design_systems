@@ -14,10 +14,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `OneMedia(…)`
 
-- `Widget? child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `double? aspectRatio`: The width divided by the height. By default the picture's own.
-- `Widget? caption`: The text under the picture.
-- `OneIconData placeholderIcon = OneIcons.picture`: The icon shown while there is no picture.
+- `Widget? child`: The picture; null shows the `placeholderIcon`.
+- `double? aspectRatio`: Its width divided by its height; null takes that of the picture.
+- `Widget? caption`: The caption.
+- `OneIconData placeholderIcon = OneIcons.picture`: The icon that is shown while there is no picture.
 - `String? semanticLabel`: What the picture shows, for a screen reader.
 
 ## Its pieces

@@ -14,16 +14,16 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `SketchScaffold(…)`
 
-- `required List<SketchDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `required Widget body`: The app's own pages (`SketchScaffold`); null for `SketchScaffold.branches`.
-- `Widget? header`: The side column's header (from 1024): the app's name.
-- `Widget? action`: A key over the rail's destinations (600 to 1024): the main action.
-- `Widget? wideAction`: The same action as a button with a label, under the side column's header.
-- `Widget? sideFooter`: The side column's foot.
-- `bool showNavigation = true`: Whether the navigation bar shows on a phone.
-- `RawNavigationModeForWidth modeForWidth = SketchScaffold.modeFor`: How the destinations show at the shell's width: `modeFor` by default.
+- `required List<SketchDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
+- `required Widget body`: The content; null with `SketchScaffold.branches`.
+- `Widget? header`: The app's name or logo at the top of the side navigation, on one line, such as `Text('Shelf')`.
+- `Widget? action`: A button for the app's main action, above the destinations in the rail and the side navigation.
+- `Widget? wideAction`: The same button for the side navigation, where there is space for a label; null uses `action`.
+- `Widget? sideFooter`: A widget at the bottom of the side navigation, such as the user's account.
+- `bool showNavigation = true`: Whether the bar of a phone shows.
+- `RawNavigationModeForWidth modeForWidth = SketchScaffold.modeFor`: Chooses a bar, a rail or a side navigation for a width; `modeFor` by default.
 
 `SketchScaffold.branches(…)`: The navigation with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

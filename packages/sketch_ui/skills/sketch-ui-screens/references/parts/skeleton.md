@@ -14,10 +14,10 @@ A skeleton shows the shape of content that is still loading.
 
 `SketchSkeleton(…)`
 
-- `double? width`: Its width; null fills the row.
-- `double? height`: Its height.
-- `bool round = false`: Whether it is a circle (an avatar's place).
-- `String? semanticLabel`: What a screen reader hears; null: it is skipped.
+- `double? width`: The width; null uses the style's, or else fills the width, or is 160 in a `Row`, which sets no limit.
+- `double? height`: The height; null uses the style's, or else 16.
+- `bool round = false`: Whether it is a circle, such as for an avatar.
+- `String? semanticLabel`: What is loading, for a screen reader.
 
 Used with it: [`SketchButton`](button.md).
 

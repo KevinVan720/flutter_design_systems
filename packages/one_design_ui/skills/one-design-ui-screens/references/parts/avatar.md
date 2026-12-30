@@ -13,11 +13,11 @@ An avatar stands for a person, with a photo or initials.
 
 `OneAvatar(…)`
 
-- `required String initials`: Up to three characters: two initials, or a count such as `+12`.
-- `ImageProvider<Object>? image`: A picture to show instead of the initials.
-- `double size = 30`: The diameter of the avatar.
-- `bool active = false`: Whether the person is active now. An active avatar has a green dot.
-- `String? semanticLabel`: The person's name, for a screen reader.
+- `required String initials`: One or two letters.
+- `ImageProvider<Object>? image`: The picture.
+- `double size = 30`: Its width, if a `OneAvatarGroup` doesn't set one.
+- `bool active = false`: Whether the person is active now, which shows a green dot.
+- `String? semanticLabel`: The name for a screen reader, if it isn't written beside it.
 
 Used with it: [`OneButton`](button.md).
 

@@ -13,14 +13,14 @@ An avatar stands for a person, with a photo or initials.
 
 `AntAvatar(…)`
 
-- `Widget? child`: The picture; it fills the disc.
-- `String? initials`: One or two letters, where there is no picture.
-- `Widget? icon`: The sign where there is neither; a person's outline when null.
-- `AntHue? hue`: The colour under the letters or the sign; grey when null.
-- `bool square = false`: Whether it is a rounded square: for a team, an agent, a thing.
-- `AntSize size = AntSize.middle`: How wide it is: 24, 32 or 40, and on a phone 32, 44 or 56.
-- `double? dimension`: How wide it is, where `size` does not fit.
-- `String? semanticLabel`: Whose it is, for a screen reader. Where the name stands beside it, leave it out.
+- `Widget? child`: The picture, which fills the circle.
+- `String? initials`: One or two letters, shown when there is no picture.
+- `Widget? icon`: The icon, shown when there are no picture and no letters; a person when null.
+- `AntHue? hue`: The colour behind the letters or the icon; grey when null.
+- `bool square = false`: Whether it is a rounded square, such as for a team or an agent.
+- `AntSize size = AntSize.middle`: The size: 24, 32 or 40 wide; on a phone 32, 44 or 56.
+- `double? dimension`: The width, instead of that of `size`.
+- `String? semanticLabel`: The name of the person for a screen reader.
 
 ## Its pieces
 

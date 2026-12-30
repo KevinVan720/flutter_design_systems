@@ -14,12 +14,12 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `GlassCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: What the code is: its language, a file's name.
+- `bool lineNumbers = false`: Whether the lines are numbered.
 - `bool wrap = false`: Whether a long line goes on under itself rather than scroll.
-- `TextDirection? textDirection`: The direction of the lines. By default from left to right, as code runs.
+- `TextDirection? textDirection`: Which way the lines run; from left to right, as code does, when null.
 - `bool copyable = true`: Whether there is a button that copies the code.
-- `VoidCallback? onCopy`: Called after the code was copied.
+- `VoidCallback? onCopy`: Called once it has been copied.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassCodeBlock.lines(…)`: Shows `lines` one by one: a change, or lines in colours of their own. Also takes `List<RawCodeLine> lines`. Without `code`.

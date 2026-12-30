@@ -13,14 +13,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `StudioSplitView(…)`
 
-- `required Widget first`: The start (or top) pane.
-- `required Widget second`: The end (or bottom) pane.
-- `Axis axis = Axis.horizontal`: Side by side, or stacked.
-- `double initialFraction = 0.5`: The first pane's share at the start.
-- `double minFirst = 160`: The minimum extent of the first pane.
-- `double minSecond = 160`: The minimum extent of the second pane.
-- `ValueChanged<double>? onChanged`: Called with the first pane's share as it moves.
-- `String? semanticLabel`: What a screen reader calls the grip.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The pane at the end, or at the bottom.
+- `Axis axis = Axis.horizontal`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `double initialFraction = 0.5`: The part of the space the first pane has at first, from 0 to 1.
+- `double minFirst = 160`: The least width of the first pane, or its least height.
+- `double minSecond = 160`: The least width of the second pane, or its least height.
+- `ValueChanged<double>? onChanged`: Called with the new part of the first pane as the handle moves.
+- `String? semanticLabel`: The name of the handle for a screen reader; null says "Resize the panes" in the user's language.
 
 ## Resize the panes
 

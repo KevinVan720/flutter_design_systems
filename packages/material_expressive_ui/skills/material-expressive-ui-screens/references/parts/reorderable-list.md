@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `ExpressiveReorderableListView(…)`
 
-- `required int itemCount`: How many items.
-- `required IndexedWidgetBuilder itemBuilder`: Builds the content for each item.
-- `required void Function(int, int) onReorder`: Reports the old index and the new index after removal.
-- `bool segmented = true`: Whether the items are segments.
-- `Color? containerColor`: The items' container colour at rest.
+- `required int itemCount`: How many rows there are.
+- `required IndexedWidgetBuilder itemBuilder`: Builds the row with this index.
+- `required void Function(int, int) onReorder`: Called with the old and the new index of the moved row.
+- `bool segmented = true`: Whether the rows have a small space between them and round outer corners.
+- `Color? containerColor`: The background of the rows; the theme's when null.
 
 ## Its pieces
 

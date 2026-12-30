@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `MinimalColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `ValueChanged<Color>? onChanged`: Receives the chosen colour.
-- `bool showAlpha = false`: Includes a control for opacity.
+- `required Color value`: The colour.
+- `ValueChanged<Color>? onChanged`: Called with the colour as it changes; null disables it.
+- `bool showAlpha = false`: Whether it has a slider for the opacity.
 - `List<Color> swatches = const []`: Colours to choose with one press, below the hex field.
 - `double? areaHeight`: The height of the area; null uses the style's size, or 160.
 

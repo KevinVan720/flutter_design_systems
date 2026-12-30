@@ -13,11 +13,11 @@ A data table is a table whose rows people can sort.
 
 `LedgerDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: Holds the rows, columns, sorting, selection and current page.
-- `required String Function(R, RawDataColumn<R>) cellText`: What a row says in a column.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether a press selects rows.
-- `ValueChanged<R>? onActivate`: A row's Enter, or its press when the table does not select.
+- `required RawDataTableController<R> controller`: Holds the rows, the columns, the order and the selection.
+- `required String Function(R, RawDataColumn<R>) cellText`: The text of a cell.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row; null for a row that doesn't open.
+- `bool selectable = true`: Whether rows can be selected; pressing a row then selects it.
+- `ValueChanged<R>? onActivate`: Called when a row is pressed, or on Enter if rows can be selected.
 
 Used with it: [`LedgerPagination`](pagination.md).
 

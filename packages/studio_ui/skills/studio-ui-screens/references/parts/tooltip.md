@@ -13,8 +13,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `StudioTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
+- `required String message`: The text, which a screen reader reads too.
+- `required Widget child`: The widget it explains.
 - `Widget? content`: A widget to show in place of `message`, as a text with a keyboard shortcut.
 
 Used with it: [`StudioButton`](button.md).

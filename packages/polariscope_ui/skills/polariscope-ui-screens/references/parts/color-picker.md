@@ -14,7 +14,7 @@ A colour picker takes a colour and shows its hex code.
 
 - `required Color value`: The colour.
 - `required ValueChanged<Color> onChanged`: Called with each new colour.
-- `bool showAlpha = false`: Whether it offers an opacity strip.
+- `bool showAlpha = false`: Whether the opacity can be chosen too.
 
 ## Choose a colour
 

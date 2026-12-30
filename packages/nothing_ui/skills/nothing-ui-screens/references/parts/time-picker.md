@@ -13,15 +13,15 @@ A time picker takes a time of day.
 
 `NothingTimeField(…)`
 
-- `required NothingTimeOfDay? value`: The chosen time.
-- `required ValueChanged<NothingTimeOfDay?>? onChanged`: Called with the new time, or null when it is cleared. Null disables the field.
-- `bool showSeconds = false`: Whether to show seconds as well.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `String? labelText`: The label above the field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The edge turns red.
+- `required NothingTimeOfDay? value`: The time; null while it isn't complete.
+- `required ValueChanged<NothingTimeOfDay?>? onChanged`: Called with the new time, or with null while it isn't complete; null disables it.
+- `bool showSeconds = false`: Whether it has seconds.
+- `bool? alwaysUse24HourFormat`: Whether it has 24 hours; null follows the device.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `String? semanticLabel`: The name of the field, for a screen reader. By default the label.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 ## Set a reminder time
 

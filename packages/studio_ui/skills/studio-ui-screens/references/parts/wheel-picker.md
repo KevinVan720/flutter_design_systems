@@ -14,9 +14,9 @@ A wheel picker turns through a list of values, one step at a time.
 
 `StudioWheelPicker<T>(…)`
 
-- `required List<T> items`: Days available in order.
-- `required T value`: Currently selected day.
-- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<T> items`: The items, in order.
+- `required T value`: The chosen item.
+- `required ValueChanged<T>? onChanged`: Called with the item when the wheel stops; null disables it.
 - `required String Function(T) labelOf`: The text of an item.
 - `String? semanticLabel`: The name for a screen reader.
 - `double width = 120`: The width.

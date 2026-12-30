@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `LacquerBreadcrumb(…)`
 
-- `required List<LacquerCrumb> crumbs`: The pages, outermost first.
+- `required List<LacquerCrumb> crumbs`: The pages, the topmost first.
 
 ## Its pieces
 

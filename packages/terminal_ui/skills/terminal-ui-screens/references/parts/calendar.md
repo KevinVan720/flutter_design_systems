@@ -12,12 +12,12 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `TermCalendar(…)`
 
-- `required RawCalendarController controller`: Owns the date limits, visible month and selected day.
+- `required RawCalendarController controller`: The month that is shown and what is chosen.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that is chosen.
 - `int months = 1`: How many months are side by side.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their name, such as "Last 7 days".
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a day on the calendar
 

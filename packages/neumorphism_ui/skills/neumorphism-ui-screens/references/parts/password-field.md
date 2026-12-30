@@ -14,11 +14,11 @@ A password field hides what is typed into it, and shows it when asked.
 `NeumorphicPasswordField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `TextInputAction? textInputAction`: The action button of the on-screen keyboard.
 - `FocusNode? focusNode`: The focus node; null creates one.

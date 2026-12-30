@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `TermSelect<T>(…)`
 
-- `required List<TermSelectItem<T>> items`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<TermSelectItem<T>> items`: The options.
+- `required T? value`: The chosen value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the value that is chosen; null disables it.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
@@ -25,8 +25,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? hint`: A widget in place of `hintText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `TermSelect<T>.inline(…)`: A choice on one line, with the label before it. Also takes `int? labelCols`.
 

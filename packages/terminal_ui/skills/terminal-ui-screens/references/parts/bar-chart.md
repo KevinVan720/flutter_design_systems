@@ -13,10 +13,10 @@ A bar chart compares amounts by the length of their bars.
 
 `TermBarChart(…)`
 
-- `required List<(String, double)> bars`: Month names paired with their counts.
+- `required List<(String, double)> bars`: The label and the value of each bar.
 - `double? max`: The value of a full bar; null takes the largest one.
-- `String? unit`: Unit shown next to each value.
-- `String? semanticLabel`: Names the series and period.
+- `String? unit`: The unit after each value.
+- `String? semanticLabel`: What it shows, as the name for a screen reader.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table; null shows none.
 - `RawChartInteraction interaction = RawChartInteraction.tapOnly`: Whether a finger picks a bar by a tap only, or by dragging too.

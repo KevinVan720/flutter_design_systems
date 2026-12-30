@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `ClayTimeline(…)`
 
-- `required List<ClayTimelineEntry> entries`: The events.
+- `required List<ClayTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

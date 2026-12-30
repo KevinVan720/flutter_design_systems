@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `ClayGroove(…)`
 
-- `double indent = 0`: Where it starts.
-- `double endIndent = 0`: How far before the end it stops.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
 
 Used with it: [`ClayButton`](button.md).
 

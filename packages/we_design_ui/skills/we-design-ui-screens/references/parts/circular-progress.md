@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `WeSpinner(…)`
 
-- `double size = 20`: How wide it is.
-- `String? semanticLabel`: What a screen reader says; the localized "Loading" when null.
+- `double size = 20`: The width.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 Used with it: [`WeButton`](button.md).
 

@@ -13,10 +13,10 @@ A hover card previews what is behind a name while someone points at it.
 
 `CarbonHoverCard(…)`
 
-- `required Widget child`: The widget that opens the card on hover or focus.
-- `required WidgetBuilder content`: What it holds.
-- `double? width`: Its width; null: the style's `RawStyle.fixedSize` width, else as wide as what it holds, up to Carbon's 368.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required Widget child`: What the panel is about.
+- `required WidgetBuilder content`: Builds the content.
+- `double? width`: Its width; null uses the style's, or as much as the content needs, up to 368.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CarbonLink`](link.md).
 

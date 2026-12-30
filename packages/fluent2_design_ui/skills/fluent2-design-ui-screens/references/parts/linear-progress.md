@@ -14,14 +14,14 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `Fluent2ProgressBar(…)`
 
-- `double? value`: Completed files divided by the total.
+- `double? value`: How far it is, from 0 to `max`; null when that isn't known.
 - `double max = 1`: The value at which the bar is full.
-- `Fluent2ProgressThickness thickness = Fluent2ProgressThickness.medium`: Sets the track thickness.
+- `Fluent2ProgressThickness thickness = Fluent2ProgressThickness.medium`: The thickness.
 - `Fluent2ProgressShape shape = Fluent2ProgressShape.rounded`: The ends.
 - `Fluent2ProgressColor color = Fluent2ProgressColor.brand`: The colour.
 - `Widget? label`: The label above the bar.
 - `Widget? hint`: A small text below the bar, such as "6.2 GB of 10 GB".
-- `String? semanticLabel`: Names the task the bar measures.
+- `String? semanticLabel`: The name for a screen reader; when null `label`, or else "Progress".
 
 ## Its pieces
 

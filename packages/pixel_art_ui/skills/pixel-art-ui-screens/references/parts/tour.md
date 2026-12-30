@@ -13,9 +13,9 @@ A tour leads people through a screen, one part at a time.
 
 `PixelTour(…)`
 
-- `required List<PixelTourStep> steps`: The steps, `PixelTourStep`s in order: each a `target` (a GlobalKey on the part it points at), a `title`, a `body` and a `side`. The last has no target: its card stands in the middle of the screen.
-- `required int? step`: The step showing, or null while the tour is off.
-- `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
+- `required List<PixelTourStep> steps`: The steps, in order.
+- `required int? step`: The index of the current step; null when the tour isn't running.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, and with null when the tour ends.
 - `required Widget child`: The page.
 - `VoidCallback? onFinish`: Called when the user finishes the last step.
 - `VoidCallback? onSkip`: Called when the user skips the rest or presses Escape.

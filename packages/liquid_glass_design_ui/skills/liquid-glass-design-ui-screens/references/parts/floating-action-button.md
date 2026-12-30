@@ -13,18 +13,18 @@ A floating action button stays within reach while the page scrolls.
 
 `GlassFab(…)`
 
-- `required Widget icon`: What lies on the button.
+- `required Widget icon`: The icon on the button.
 - `required String semanticLabel`: What a screen reader says for the button.
-- `required List<GlassFabAction> actions`: What it parts into, nearest first.
-- `Widget? openIcon`: What lies on the button while it is open, in place of `icon`.
+- `required List<GlassFabAction> actions`: The actions it opens, the nearest first.
+- `Widget? openIcon`: The icon while the button is open, in place of `icon`.
 - `bool? open`: Whether it is open, when the app holds it.
 - `ValueChanged<bool>? onOpenChanged`: Asked to open or close.
-- `AxisDirection direction = AxisDirection.up`: Where the actions lie: above it (up), or along a bar (left, right).
+- `AxisDirection direction = AxisDirection.up`: Where the actions are: above the button, or beside it.
 - `double? diameter`: How large the button is: 56 when null, and 36 with a Mac's sizes (`GlassSizes`).
 - `double? actionDiameter`: How large its actions are.
 - `double? spacing`: How far apart the button and its actions are: when null 12 at the button's usual size, and more or less as `diameter` makes it larger or smaller.
 - `Color? tint`: The button's colour; the page's accent when null.
-- `Color? color`: The colour of the `icon`; white when null.
+- `Color? color`: The colour of the `icon`; white when null, as on a `GlassButton` with a tint.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

@@ -14,10 +14,10 @@ A switch turns one setting on or off, at once.
 `CyberdeckSwitch(…)`
 
 - `required bool value`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Called with the new value; null turns it off.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Set reminders

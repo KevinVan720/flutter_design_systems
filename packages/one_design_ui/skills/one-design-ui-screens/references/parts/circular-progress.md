@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `OneSpinner(…)`
 
-- `double size = 20`: How wide the place is they go round in.
-- `String? semanticLabel`: What is in progress, for a screen reader.
+- `double size = 20`: The width of the circle on which they turn.
+- `String? semanticLabel`: The name for a screen reader; null is "Loading" in the app's language.
 
 ## Its pieces
 

@@ -14,15 +14,15 @@ A line chart shows how a value rises and falls over time.
 
 `PixelLineChart(…)`
 
-- `required List<String> labels`: The labels along the foot, one per value.
-- `required List<PixelChartSeries> series`: The series: each a name and its values, a null value a gap.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `int height = 80`: Its height in art pixels, the labels included.
-- `PixelChartValueFormat? valueFormat`: Writes the values with their unit.
+- `required List<String> labels`: The labels along the axis, one for each value.
+- `required List<PixelChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader, such as "Hours per day".
+- `int height = 80`: The height in art pixels, with the labels but without the names of the series.
+- `PixelChartValueFormat? valueFormat`: How values are written, such as with a unit; null writes only the number.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
-- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
+- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
 - `String? emptyLabel`: Shown when there are no values; "No results" in the app's language when null.
-- `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the point picked, or null.
+- `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

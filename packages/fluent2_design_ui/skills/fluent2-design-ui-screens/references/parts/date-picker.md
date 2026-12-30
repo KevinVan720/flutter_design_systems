@@ -14,20 +14,20 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `Fluent2DatePicker(…)`
 
-- `required DateTime? value`: Selected due date.
-- `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime? value`: The picked day; null shows the hint.
+- `required ValueChanged<DateTime>? onChanged`: Called with the picked day; null disables it.
 - `String? semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
 - `String? hintText`: Shown while no day is picked; "Select a date..." in the app's language when null.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? firstDate`: The first day that can be picked; no limit when null.
+- `DateTime? lastDate`: The last day that can be picked; no limit when null.
 - `DateTime? today`: The day marked as today; the current day when null.
 - `String Function(DateTime)? format`: Writes the day as text; when null, as "Nov 4, 2026" in the app's language.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool invalid = false`: Whether it has a red border for an error.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

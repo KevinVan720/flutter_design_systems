@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `HologramAvatarGroup(…)`
 
-- `required List<Widget> children`: The avatars.
-- `int? max`: The most shown; the rest are counted.
-- `double overlap = 10`: How far each overlaps the one before.
-- `double size = 40`: Each avatar's diameter.
-- `String? semanticLabel`: What a screen reader hears for the group; null reads each avatar.
+- `required List<Widget> children`: The avatars, each `size` wide.
+- `int? max`: The most avatars to show; null shows all.
+- `double overlap = 10`: How far they overlap.
+- `double size = 40`: The width of each avatar.
+- `String? semanticLabel`: The name of the group for a screen reader; null reads each avatar.
 
 Used with it: [`HologramAvatar`](avatar.md), [`HologramButton`](button.md).
 

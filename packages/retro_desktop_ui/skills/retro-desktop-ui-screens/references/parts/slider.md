@@ -14,16 +14,16 @@ A slider sets a value by moving a handle along a track.
 
 `RetroDesktopSlider(…)`
 
-- `required Widget label`: Names the volume control.
-- `required double value`: Current volume on the track.
+- `required Widget label`: The label above it.
+- `required double value`: The number.
 - `double min = 0`: The least number.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
-- `ValueChanged<double>? onChanged`: Receives the new volume.
+- `double max = 1`: The greatest number.
+- `int? divisions`: Into how many steps it is divided; null for none.
+- `ValueChanged<double>? onChanged`: Called with the new value; null disables it.
 - `ValueChanged<double>? onChangeEnd`: Called with the number when the thumb is let go.
-- `String Function(double)? valueLabel`: Formats the value as shown and as spoken.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String Function(double)? valueLabel`: Writes the number, for its label and for a screen reader; null writes how far it is between `min` and `max`, as a percentage.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool showLabel = true`: Whether the label is shown; a screen reader reads it always.
 - `double rowWidth = 240`: Its width in a row with other controls.
 - `MouseCursor? mouseCursor`: The mouse pointer over it; null shows a hand.

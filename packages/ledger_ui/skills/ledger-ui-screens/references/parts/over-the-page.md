@@ -19,20 +19,20 @@ A question in the middle of the screen, shown by LedgerDialog.show.
 `LedgerDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the page.
 
 - `BuildContext context`
-- `required String title`
-- `String? body`
-- `List<Widget> children = const []`
-- `LedgerDialogType type = LedgerDialogType.confirm`
-- `String? confirmLabel`
-- `String? cancelLabel`
+- `required String title`: The title.
+- `String? body`: The text below the title.
+- `List<Widget> children = const []`: What is below the text, such as a field.
+- `LedgerDialogType type = LedgerDialogType.confirm`: What it asks, which sets its buttons; not used with `actions`.
+- `String? confirmLabel`: The label of the main button; null says "Confirm", "Delete" or "Got it" by `type`.
+- `String? cancelLabel`: The label of the cancel button; null says "Cancel" in the app's language.
 
 `LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Shows a dialog with `actions` over the page.
 
 - `BuildContext context`
-- `required String title`
-- `required List<LedgerDialogAction> actions`
-- `String? body`
-- `List<Widget> children = const []`
+- `required String title`: The title.
+- `required List<LedgerDialogAction> actions`: Buttons in place of the two of `type`, the main one last.
+- `String? body`: The text below the title.
+- `List<Widget> children = const []`: What is below the text, such as a field.
 
 ## Its pieces
 

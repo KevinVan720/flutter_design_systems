@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `ClayAvatarGroup(…)`
 
-- `required List<ClayAvatar> avatars`: The people.
-- `int max = 4`: How many show before the count.
-- `double size = 36`: Each ball's side.
+- `required List<ClayAvatar> avatars`: The avatars.
+- `int max = 4`: How many avatars show at most.
+- `double size = 36`: The width and height of an avatar.
 
 Used with it: [`ClayAvatar`](avatar.md), [`ClayButton`](button.md).
 

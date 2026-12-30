@@ -14,8 +14,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `ApplianceCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: What the code is, as its language or the name of the file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether long lines wrap instead of scrolling.
 - `TextDirection? textDirection`: The direction of the lines; null is left to right, as for code.
 - `bool copyable = true`: Whether there is a button to copy the code.

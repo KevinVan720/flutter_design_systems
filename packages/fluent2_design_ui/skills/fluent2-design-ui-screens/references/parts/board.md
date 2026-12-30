@@ -13,14 +13,14 @@ A board shows cards in columns, and people drag a card to another place or anoth
 
 `Fluent2Board<T>(…)`
 
-- `required List<RawBoardColumn<T>> columns`: The columns with their cards.
-- `required String Function(T) labelOf`: A card’s name for a screen reader.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds what stands on a card.
-- `ValueChanged<RawBoardMove<T>>? onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `bool Function(RawBoardMove<T>)? canMove`: Whether a card may go to a place.
-- `Object Function(T)? keyOf`: Provides a stable identity for a card whose content changes.
-- `ValueChanged<T>? onActivate`: Runs when the reader opens a card.
-- `double columnWidth = 256`: A column’s width.
+- `required List<RawBoardColumn<T>> columns`: The columns, in order.
+- `required String Function(T) labelOf`: Returns the name of a card, for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a card.
+- `ValueChanged<RawBoardMove<T>>? onMove`: Called when the user has moved a card; null allows no moves.
+- `bool Function(RawBoardMove<T>)? canMove`: Whether a card can go to a place; every place when null.
+- `Object Function(T)? keyOf`: Returns the key of a card, unique on the board; the item itself when null.
+- `ValueChanged<T>? onActivate`: Called when a card is pressed.
+- `double columnWidth = 256`: The width of a column when not all of them fit; when they fit, they share the board's width.
 - `EdgeInsets padding = EdgeInsets.zero`: The space around the columns.
 - `ScrollController? controller`: The scroll controller, for scrolling sideways.
 - `String? semanticLabel`: The name for a screen reader.

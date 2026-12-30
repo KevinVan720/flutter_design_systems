@@ -13,12 +13,12 @@ A meter shows how much of a limited amount is in use.
 
 `CarbonMeter(…)`
 
-- `required double value`: The measure.
-- `required Widget label`: What it measures (a `Text` takes the body text style).
-- `double max = 1`: The most it measures.
-- `double? high`: From here the measure is high; null: never.
-- `Widget? valueText`: The measure as text; null: a percentage in the app's localized text.
-- `String? semanticLabel`: What a screen reader hears it named; null: `label`'s text.
+- `required double value`: How much is used.
+- `required Widget label`: The label above it, usually a `Text`.
+- `double max = 1`: The most it can be.
+- `double? high`: The value from which it is high; null for never.
+- `Widget? valueText`: The text at the end of the label; null shows a percentage, and nothing for `CarbonMeter.parts`.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 `CarbonMeter.parts(…)`: A bar divided into `parts`, with the name and the value of each below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 

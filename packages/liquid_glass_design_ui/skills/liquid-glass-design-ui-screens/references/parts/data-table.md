@@ -17,7 +17,7 @@ A data table is a table whose rows people can sort.
 - `int? sortColumnIndex`: The column the rows are sorted by, which shows a chevron; none when null.
 - `bool sortAscending = true`: Whether the rows go up (the chevron points up) or down.
 - `bool enabled = true`: Whether titles and rows take taps.
-- `bool? background`: Whether it paints its page, white or black, under the rows.
+- `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
 - `ScrollController? controller`: Scrolls the rows from outside.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

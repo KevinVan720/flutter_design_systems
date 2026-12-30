@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `KeycapDescriptionList(…)`
 
-- `required List<({Widget term, Widget value})> items`: The pairs.
+- `required List<({Widget term, Widget value})> items`: The terms with their values, in order.
 
 Used with it: [`KeycapButton`](button.md).
 

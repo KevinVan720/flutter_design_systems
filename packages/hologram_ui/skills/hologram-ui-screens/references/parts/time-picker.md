@@ -13,14 +13,14 @@ A time picker takes a time of day.
 
 `HologramTimeField(…)`
 
-- `required HologramTime? value`: The time, a `HologramTime`; null is empty.
-- `required ValueChanged<HologramTime?>? onChanged`: Called with the new time; null turns it off.
-- `String? labelText`: What it asks for, over it.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it, in place of `helperText`.
-- `bool required = false`: Whether a time is required: a star after the label, and said.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
+- `required HologramTime? value`: The time; null for an empty field.
+- `required ValueChanged<HologramTime?>? onChanged`: Called with the new time; null disables the field.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool required = false`: Whether it has to be filled in.
+- `bool? alwaysUse24HourFormat`: Whether it has 24 hours; null follows the platform.
+- `String? semanticLabel`: The name for a screen reader, for a field without a label.
 
 ## Set a reminder time
 

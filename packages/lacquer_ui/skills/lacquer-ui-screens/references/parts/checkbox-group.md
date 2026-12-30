@@ -14,18 +14,18 @@ A checkbox group is one question with several answers, any number of which can b
 
 `LacquerCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options, in order.
+- `required String Function(T) labelOf`: The label of an option.
+- `Set<T>? value`: The checked options; null keeps them inside, starting with `initialValue`.
 - `Set<T> initialValue = const {}`: The options checked at first, when `value` is null.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
-- `String? labelText`: The legend: the question the boxes answer.
-- `String? helperText`: Says what to choose.
-- `String? errorText`: Says what to fix in the danger colour; every checkbox is edged in the danger colour.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables all of them.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`; null when there is no error.
 - `bool required = false`: Whether an answer is needed.
 - `bool Function(T)? isEnabled`: Whether an option can be used; null for all of them.
-- `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `Axis direction = Axis.vertical`: Down a column, or along a row.
+- `String? selectAllLabel`: The label of a checkbox for all options, as "Select all"; null has none.
+- `Axis direction = Axis.vertical`: Whether the checkboxes stand below each other or in a row, which continues on the next line when it is full.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 ## Choose alerts

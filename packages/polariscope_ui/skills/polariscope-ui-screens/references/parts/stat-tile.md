@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `PolariscopeStat(…)`
 
-- `required String label`: What it counts.
-- `required String value`: The figure, as words.
-- `String? change`: How much it moved, as words, unsigned.
-- `PolariscopeStatTrend? trend`: Which way it moved.
-- `bool increaseIsPositive = true`: Whether a rise is good news (time billed) or bad (time lost).
-- `String? comparison`: What it moved against ("vs last week").
-- `String? footnote`: A note under it.
-- `List<double>? history`: Its recent values, oldest first, drawn as a line.
-- `String? historySummary`: What the line says, for a screen reader.
+- `required String label`: The label.
+- `required String value`: The number, as text.
+- `String? change`: How much it changed, without a sign.
+- `PolariscopeStatTrend? trend`: Whether it went up, went down or stayed the same.
+- `bool increaseIsPositive = true`: Whether more is good; false for costs or errors.
+- `String? comparison`: What the change is compared with, as "vs last week".
+- `String? footnote`: A note below it.
+- `List<double>? history`: The earlier values, with the oldest first, for a small chart.
+- `String? historySummary`: A sentence about the `history`, for a screen reader.
 
 ## Read the week's figures
 

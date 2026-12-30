@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `CarbonArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the first words fade in too, as in the next paragraph of a text.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 `CarbonArrivingText.rich(…)`: A text with `span` so far, with several styles or links. Also takes `InlineSpan span`. Without `text`.

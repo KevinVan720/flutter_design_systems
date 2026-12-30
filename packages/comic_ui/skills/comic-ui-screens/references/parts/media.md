@@ -14,13 +14,13 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `ComicMedia(…)`
 
-- `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.
+- `ImageProvider<Object>? image`: The picture; null shows the `placeholder`.
 - `Widget? placeholder`: What shows until the picture has loaded; dots when null.
 - `double aspect = 4 / 3`: The width divided by the height of the picture.
-- `String? semanticLabel`: Describes the picture to a screen reader.
-- `BoxFit fit = BoxFit.cover`: How the image or drawing fits its allocated bounds.
-- `double? width`: Sets the width of the media frame.
-- `bool bare = false`: Draws the image without its usual frame.
+- `String? semanticLabel`: What the picture shows, for a screen reader.
+- `BoxFit fit = BoxFit.cover`: How the picture fills the frame.
+- `double? width`: The width, for a small picture in a row; null fills the space.
+- `bool bare = false`: Whether it has only a line below, for a picture at the top of a panel.
 
 Used with it: [`ComicButton`](button.md), [`ComicSlider`](slider.md).
 

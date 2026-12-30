@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `CyberdeckWorkMark(…)`
 
-- `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
+- `required RawWorkState state`: How the work is going.
 - `double size = 20`: Its width with the normal text size.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; null reads the state, and an empty one nothing.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckListTile`](list-row.md).
 

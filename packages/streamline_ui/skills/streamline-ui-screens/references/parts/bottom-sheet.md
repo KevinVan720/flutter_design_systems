@@ -14,15 +14,15 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showStreamlineBottomSheet<T>(…)` gives `Future<T?>`: Shows a `StreamlineSheet` with what `builder` builds, over a darkened page.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required WidgetBuilder builder`: Builds the sheet's content.
-- `Widget? title`: The sheet's heading, with a close key beside it.
-- `List<Widget> footer = const []`: Keys at the foot of the sheet.
-- `String? semanticLabel`
-- `bool barrierDismissible = true`: Whether a tap outside closes it.
-- `List<double>? snapSizes`: Heights the sheet rests at, as fractions of the screen.
-- `double maxWidth = 640`: The widest the sheet grows on a large screen.
-- `double? dialogFrom = 600`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> footer = const []`: The buttons at the bottom of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `double maxWidth = 640`: The largest width of the sheet, on a wide screen.
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`StreamlineButton`](button.md).
 

@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `GlossStepProgress(…)`
 
-- `required List<String> steps`: Step labels in the order they are completed.
-- `required int currentStep`: Zero-based index of the current step.
+- `required List<String> steps`: The steps' names.
+- `required int currentStep`: The current step, from 0; the number of `steps` when all are done.
 
 Used with it: [`GlossButton`](button.md).
 

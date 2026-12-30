@@ -14,10 +14,10 @@ A button runs an action on the current screen.
 
 `KeycapButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `required Widget child`: The legend: usually a `Text`.
-- `VoidCallback? onLongPress`: Called when the key is held.
-- `Widget? icon`: An icon before the legend.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `required Widget child`: The label, usually a `Text`.
+- `VoidCallback? onLongPress`: Called when it is held.
+- `Widget? icon`: An icon before the label.
 - `bool isDestructiveAction = false`: Whether the action destroys something.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

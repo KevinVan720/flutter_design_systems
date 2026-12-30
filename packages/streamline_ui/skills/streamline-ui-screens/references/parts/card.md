@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `StreamlineCard(…)`
 
-- `required Widget child`: The card's content.
-- `EdgeInsetsGeometry? padding`: Space inside the plate.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space between the card's edge and `child`.
 
 Used with it: [`StreamlineButton`](button.md).
 

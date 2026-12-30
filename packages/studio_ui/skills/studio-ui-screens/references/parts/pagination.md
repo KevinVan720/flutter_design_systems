@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `StudioPagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pageCount`: Total number of result pages.
-- `required ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int page`: The page that shows.
+- `required int pageCount`: How many pages there are.
+- `required ValueChanged<int>? onChanged`: Called with the page to show; null disables it.
 - `String? semanticLabel`: The name for a screen reader; null uses `StudioLocalizations.paginationLabel`, "Page".
 
 ## Browse result pages

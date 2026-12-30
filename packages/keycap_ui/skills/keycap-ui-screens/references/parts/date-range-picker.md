@@ -13,11 +13,11 @@ A date range picker takes a first and a last day.
 
 `KeycapDateRangePicker(…)`
 
-- `required RawDateRange? value`: The days chosen.
-- `required ValueChanged<RawDateRange>? onChanged`: Called with a whole range; null turns it off.
+- `required RawDateRange? value`: The chosen range; null for none.
+- `required ValueChanged<RawDateRange>? onChanged`: Called with the range when its last day is chosen; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last.
-- `String? labelText`: The label above the key.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
@@ -25,9 +25,9 @@ A date range picker takes a first and a last day.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
-- `DateTime? currentDate`: Today; the clock's when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `bool well = false`: Whether it lies in a well, as a form's text fields do, not on a key.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
+- `bool well = false`: Whether it looks like a text field and not like a button, for a form with text fields.
 
 ## Book a date range
 

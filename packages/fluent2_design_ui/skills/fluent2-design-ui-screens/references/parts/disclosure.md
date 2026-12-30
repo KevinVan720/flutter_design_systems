@@ -13,13 +13,13 @@ A disclosure hides a detail under a line that opens it.
 `Fluent2Accordion(…)`
 
 - `required List<Fluent2AccordionItem> items`: The sections, in order.
-- `bool multiple = false`: Whether more than one section may be open.
-- `bool collapsible = true`: Whether the open section may be shut again (with none open after).
-- `Set<Object>? expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `Set<Object> initiallyExpanded = const <Object>{}`: The sections open at first, by value.
-- `void Function(Object, bool)? onExpansionChanged`: Told the section pressed and whether it is now open.
-- `Fluent2AccordionSize size = Fluent2AccordionSize.medium`: Selects the size of the component.
-- `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Places the expansion indicator at the start or end.
+- `bool multiple = false`: Whether several sections can be open at once.
+- `bool collapsible = true`: Whether the last open section can be closed too.
+- `Set<Object>? expanded`: The values of the open sections; when null, the accordion remembers them itself.
+- `Set<Object> initiallyExpanded = const <Object>{}`: The values of the sections that are open at first, without `expanded`.
+- `void Function(Object, bool)? onExpansionChanged`: Called with the value of the pressed section and whether it is now open.
+- `Fluent2AccordionSize size = Fluent2AccordionSize.medium`: The size of the headers.
+- `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Where the arrow is.
 - `int? headingLevel`: The heading level of the titles for a screen reader, from 1 to 6; none when null.
 
 ## Its pieces

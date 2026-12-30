@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `FrostedNavigationBar(…)`
 
-- `required List<FrostedNavItem> items`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<FrostedNavItem> items`: The pages: three to five.
+- `int selectedIndex = 0`: The index of the selected page.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed tab.
 - `Widget? accessory`: What is above the bar, such as a player.
 - `bool solid = false`: Whether the background is a plain colour without blur, as over a video.
 

@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `WeHoverCard(…)`
 
-- `required WidgetBuilder card`: Builds the card.
-- `double width = 300`: How wide the card is at most.
-- `required Widget child`: What the pointer rests on.
+- `required WidgetBuilder card`: Builds the content of the card.
+- `double width = 300`: The greatest width of the card; a quarter more for touch.
+- `required Widget child`: The widget that the card is about.
 
 Used with it: [`WeButton`](button.md).
 

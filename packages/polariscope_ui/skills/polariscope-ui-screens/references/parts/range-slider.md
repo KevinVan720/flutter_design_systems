@@ -14,16 +14,16 @@ A range slider sets a lowest and a highest value on one track.
 `PolariscopeRangeSlider(…)`
 
 - `required PolariscopeRangeValues values`: The range.
-- `required ValueChanged<PolariscopeRangeValues>? onChanged`: Called with each new range; null disables it.
+- `required ValueChanged<PolariscopeRangeValues>? onChanged`: Called with the new range while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `int? divisions`: How many steps the range snaps to; null for none.
-- `double minGap = 0`: The least room between the pins.
-- `ValueChanged<PolariscopeRangeValues>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<PolariscopeRangeValues>? onChangeEnd`: Called when a drag ends.
-- `String? startLabel`: What a screen reader calls the start pin.
-- `String? endLabel`: What a screen reader calls the end pin.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `double minGap = 0`: The least distance between the two values.
+- `ValueChanged<PolariscopeRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
+- `ValueChanged<PolariscopeRangeValues>? onChangeEnd`: Called with the range when the user is done.
+- `String? startLabel`: The name of the lower handle for a screen reader.
+- `String? endLabel`: The name of the upper handle for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader.
 
 ## Choose a price range
 

@@ -29,13 +29,13 @@ A text field that is checked in a MinimalForm.
 - `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
 - `Widget? icon`: An icon at the start.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`
+- `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether the text is hidden, as a password is.
 - `int maxLines = 1`: The most lines it grows to.
 - `int? minLines`: The fewest lines it shows; `maxLines` when null.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`
+- `TextInputAction? textInputAction`: The keyboard's action button.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
 - `Iterable<String>? autofillHints`: What autofill can offer.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
@@ -63,8 +63,8 @@ A setting or a form row: a label with its control at the end.
 - `Widget? trailing`: Something at the end: a value, a switch or a button.
 - `VoidCallback? onPressed`: Called when pressed; null for a row that opens nothing.
 - `Widget? icon`: An icon before the label.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `MinimalInputRow`
 
@@ -87,7 +87,7 @@ A text field inside a row of a form.
 - `int maxLines = 1`: How many lines it shows.
 - `bool mono = false`: Whether the text is in Geist Mono, for a number, an id or a time.
 - `Widget? icon`: An icon before the label.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `MinimalSelectionGroup`
 
@@ -112,8 +112,8 @@ One option of a MinimalSelectionGroup.
 - `Widget? leading`: Something at the start: an icon or an avatar.
 - `Widget? content`: Your own content in place of `title` and `subtitle`; a screen reader still reads `title`.
 - `bool enabled = true`: Whether it can be chosen.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `MinimalPropertyBar`
 
@@ -136,8 +136,8 @@ One property of a MinimalPropertyBar.
 - `bool mono = false`: Whether `label` is in Geist Mono, for a number, an id or a time.
 - `VoidCallback? onPressed`: Called when pressed.
 - `List<MinimalMenuItem>? items`: The values to choose from, in a menu.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `MinimalFilterBar`
 

@@ -14,14 +14,14 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `BrutalToggleGroup<T>(…)`
 
-- `required List<T> options`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<T> options`: The values, from the start to the end.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new values when a button is pressed; null disables the strip.
 - `required String Function(T) labelOf`: The label of a value, or its name for a screen reader with `iconOf`.
 - `Widget Function(T)? iconOf`: The icon of a value, shown instead of its label; null shows the labels.
-- `bool multiSelectionEnabled = true`: Allows a single layout when false.
-- `bool emptySelectionAllowed = true`: Keeps one layout selected when false.
-- `String? semanticLabel`: Names the group.
+- `bool multiSelectionEnabled = true`: Whether several values can be on.
+- `bool emptySelectionAllowed = true`: Whether all values can be off.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a layout
 

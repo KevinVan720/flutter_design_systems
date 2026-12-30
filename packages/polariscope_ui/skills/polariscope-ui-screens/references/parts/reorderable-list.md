@@ -14,14 +14,14 @@ A reorderable list lets people put its rows in their own order.
 
 `PolariscopeReorderableList<T>(…)`
 
-- `required List<T> items`: The rows' items, in order.
+- `required List<T> items`: The items, in order.
 - `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`.
-- `required String Function(T) labelOf`: An item's words, for its row and for the screen reader.
-- `Widget Function(BuildContext, T)? itemBuilder`: A row's content; its `labelOf` in body text when null.
-- `Object Function(T)? keyOf`: An item's lasting key; the item itself when null.
-- `bool longPressToDrag = true`: Whether a long press anywhere on a row picks it up.
-- `bool shrinkWrap = true`: Whether the list is as tall as its rows (true) or fills and scrolls.
-- `ScrollController? controller`: Its scroll position.
+- `required String Function(T) labelOf`: The name of an item, for its row and for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; when null it shows the name of the item.
+- `Object Function(T)? keyOf`: The key of an item, different for each; the item itself when null.
+- `bool longPressToDrag = true`: Whether a long press on a row moves it.
+- `bool shrinkWrap = true`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
+- `ScrollController? controller`: The controller for scrolling; null creates one.
 
 Used with it: [`PolariscopeButton`](button.md).
 

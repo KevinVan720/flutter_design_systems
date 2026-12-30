@@ -10,7 +10,7 @@ A keyboard key label shows which key runs a command.
 
 - `required Widget child`: Its sign: a `Text`, or an icon as large as the text.
 - `bool held = false`: Whether the key is down.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).
 

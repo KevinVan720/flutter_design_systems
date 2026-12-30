@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `NeumorphicNavigationRail(…)`
 
-- `required List<NeumorphicNavItem> items`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<NeumorphicNavItem> items`: The destinations, in order.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? leading`: A widget at the top, such as a menu button or a logo.
 - `Widget? trailing`: A widget at the bottom, such as the account.
 - `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.

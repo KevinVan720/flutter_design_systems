@@ -14,20 +14,20 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `SpectrumToggleButtonGroup<T>(…)`
 
-- `required List<SpectrumToggleOption<T>> options`: The toggles, in reading order. Each is a `SpectrumToggleOption`.
+- `required List<SpectrumToggleOption<T>> options`: The options, in order.
 - `required Set<T> selected`: The values that are on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values that are on after a press. Null disables the group.
-- `bool multiSelectionEnabled = true`: Whether several can be on at once.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `bool multiSelectionEnabled = true`: Whether several can be on.
 - `bool emptySelectionAllowed = true`: Whether all of them can be off.
-- `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
+- `bool iconsOnly = false`: Whether options with an icon show only the icon.
 - `SpectrumSize size = SpectrumSize.m`: The size.
-- `SpectrumGroupDensity density = SpectrumGroupDensity.regular`: Apart, or joined in one row with `SpectrumGroupDensity.compact`.
+- `SpectrumGroupDensity density = SpectrumGroupDensity.regular`: The space between the buttons.
 - `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
 - `bool quiet = false`: Whether a button that is off has a background only on hover.
-- `bool emphasized = false`: Whether a toggle that is on is blue and not black.
-- `bool justified = false`: Whether the toggles share the whole width.
+- `bool emphasized = false`: Whether a button that is on has the accent colour instead of black.
+- `bool justified = false`: Whether the buttons share the whole width.
 - `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background.
-- `String? semanticLabel`: The name of the group, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

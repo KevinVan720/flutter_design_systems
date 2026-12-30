@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `FrostedBadge(count, …)`
 
-- `int count`: The number displayed by the badge.
-- `Widget? child`: Supplies the contents of the component.
-- `String? label`: The label exposed to a screen reader.
-- `int max = 99`: The largest count shown before a plus sign is used.
+- `int count`: The number; null for the dot.
+- `Widget? child`: What it is on; null for a badge on its own.
+- `String? label`: What a screen reader reads with the child; null reads the number.
+- `int max = 99`: The highest number that is written.
 - `bool isLabelVisible = true`: Whether it is shown.
 
 `FrostedBadge.dot(…)`: A badge with a dot. Without `count`, `max`.

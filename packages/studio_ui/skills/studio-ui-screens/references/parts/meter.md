@@ -13,13 +13,13 @@ A meter shows how much of a limited amount is in use.
 
 `StudioMeter(…)`
 
-- `required double level`: Lights segments up to this fraction.
-- `double? peak`: Marks the peak level alongside the present level.
+- `required double level`: The value, from 0 to 1.
+- `double? peak`: The light that stays on, from 0 to 1, as for the highest level so far; null for none.
 - `int segments = 24`: How many lights it has.
 - `double clip = 0.9`: Where the red lights begin, from 0 to 1.
 - `Axis axis = Axis.horizontal`: Whether it is horizontal or vertical.
 - `double thickness = 12`: The height, or the width of a vertical one.
-- `String? semanticLabel`: Names the quantity being shown.
+- `String? semanticLabel`: The name for a screen reader.
 
 `StudioMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and value of each. Also takes `List<RawMeterPart> parts`, `required Widget label`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `Widget? valueText`. Without `level`, `peak`, `segments`, `clip`, `axis`.
 

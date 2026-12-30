@@ -14,9 +14,9 @@ An app bar names the current page and holds its main actions.
 
 `StudioAppBar(…)`
 
-- `Widget? title`: Identifies the current screen.
+- `Widget? title`: The title of the page.
 - `Widget? leading`: A widget at the start, in place of the button to go back.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: Buttons at the end.
 - `Widget? bottom`: A widget below the title, usually a `StudioTabBar`.
 - `bool automaticallyImplyLeading = true`: Whether it shows `autoLeading` when `leading` is null.
 

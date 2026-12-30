@@ -12,12 +12,12 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `Fluent2Calendar(…)`
 
-- `required DateTime? value`: Day marked on the grid.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime? value`: The selected day; null for none.
+- `ValueChanged<DateTime>? onChanged`: Called with the picked day; null makes it a calendar to look at.
 - `DateTime? month`: The month it shows first; when null, the one of `value` or of `today`.
 - `DateTime? today`: The day marked as today; the current day when null.
-- `DateTime? firstDate`: First day available.
-- `DateTime? lastDate`: Last day available.
+- `DateTime? firstDate`: The first day that can be picked; no limit when null.
+- `DateTime? lastDate`: The last day that can be picked; no limit when null.
 - `Set<DateTime> marks = const {}`: The days with a dot, such as those with an event.
 - `bool showAdjacent = true`: Whether it shows the days of the months before and after.
 - `FocusNode? focusNode`: The focus node of the days; null creates one.

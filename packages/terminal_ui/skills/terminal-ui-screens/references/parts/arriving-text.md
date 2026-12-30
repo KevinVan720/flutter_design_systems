@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `TermArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether its beginning is typed in too, as in the next paragraph of such a text.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 `TermArrivingText.rich(…)`: All of `span` so far, for text in several styles. Also takes `InlineSpan span`. Without `text`.

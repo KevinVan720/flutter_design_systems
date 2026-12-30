@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `LedgerBanner(…)`
 
-- `required Widget title`: Heading that names the condition.
-- `Widget? text`: Explanation of what the connection change means.
-- `LedgerBannerTone tone = LedgerBannerTone.note`: Chooses the notice’s visual emphasis.
+- `required Widget title`: What happened.
+- `Widget? text`: More about it, below the title.
+- `LedgerBannerTone tone = LedgerBannerTone.note`: What it is about, which sets its colour and its icon.
 - `Widget? actionLabel`: The label of its button.
 - `VoidCallback? onAction`: Called when its button is pressed.
-- `VoidCallback? onDismiss`: Handles the notice’s dismiss action.
+- `VoidCallback? onDismiss`: Called by the close button; null shows none.
 
 ## Its pieces
 

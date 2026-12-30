@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showStreamlineActionSheet(…)` gives `Future<void>`: Shows a `StreamlineActionSheet` with `actions` at the bottom of the screen, or in the middle of a window at least `dialogFrom` wide.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required List<StreamlineSheetAction> actions`: The choices: each a `StreamlineSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
-- `Widget? title`: A heading over the choices.
-- `Widget? message`: A line under the heading.
-- `Widget? cancelLabel`: The words on the separate Cancel plate.
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<StreamlineSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

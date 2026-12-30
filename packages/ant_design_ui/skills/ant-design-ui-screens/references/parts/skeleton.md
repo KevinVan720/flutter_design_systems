@@ -14,12 +14,12 @@ A skeleton shows the shape of content that is still loading.
 
 `AntSkeleton(…)`
 
-- `bool avatar = false`: Whether a disc stands before the lines.
-- `bool title = true`: Whether a shorter line stands over them.
-- `int? rows`: How many lines there are.
-- `bool round = false`: Whether the ends are round.
-- `bool active = true`: Whether the light goes over it.
-- `String? semanticLabel`: What a screen reader says: "Loading". Say it on one of several.
+- `bool avatar = false`: Whether there is a circle before the lines.
+- `bool title = true`: Whether there is a title above the lines.
+- `int? rows`: The number of lines.
+- `bool round = false`: Whether the corners are fully round.
+- `bool active = true`: Whether a light moves over it.
+- `String? semanticLabel`: The name for a screen reader, such as "Loading"; null says nothing.
 
 `AntSkeleton.block(…)`: A block, such as for a picture or a card. Also takes `double? width`, `double height = 96`. Without `avatar`, `title`, `rows`, `round`.
 

@@ -14,14 +14,14 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `AntProgress(…)`
 
-- `required double? value`: How far it has come, 0 to 1; null when nobody knows.
-- `double? success`: The share of the whole that is done for good, 0 to 1: green, from the start.
-- `AntProgressStatus? status`: How it stands; `AntProgressStatus.success` once it is full when null.
-- `bool? showInfo`: Whether the share stands beside it, or in it; on a computer when null.
-- `AntSize size = AntSize.middle`: How large it is.
-- `double? thickness`: How thick the line is; by its size when null.
-- `int? steps`: How many pieces a bar is cut in.
-- `String? semanticLabel`: What a screen reader calls it; the localized "Loading" when null.
+- `required double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `double? success`: The share that is already complete, from 0 to 1, in green.
+- `AntProgressStatus? status`: The state.
+- `bool? showInfo`: Whether the percentage is shown; only on a desktop when null.
+- `AntSize size = AntSize.middle`: The size, on a desktop.
+- `double? thickness`: The thickness; by the size when null.
+- `int? steps`: How many blocks the bar is divided into; null for one line.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 - `Widget? info`: What is shown instead of the percentage.
 
 `AntProgress.circle(…)`: A ring with `value`, from 0 to 1. Also takes `double? dimension`. Without `steps`.

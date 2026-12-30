@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `LacquerSegmentedButton<T>(…)`
 
-- `required List<LacquerSegment<T>> segments`: The choices.
-- `required T value`: The current value.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns it off.
-- `String? semanticLabel`: The group's name, for a screen reader.
-- `bool expand = false`: Whether the segments share the whole width.
+- `required List<LacquerSegment<T>> segments`: The options, in order.
+- `required T value`: The chosen one.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool expand = false`: Whether it fills the available width.
 
 ## Its pieces
 

@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `BrutalNavigationRail(…)`
 
-- `required List<BrutalDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<BrutalDestination> destinations`: The main pages.
+- `required int selectedIndex`: The index of the selected page.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of a page when it is chosen.
 - `Widget? leading`: What stands above the cells, such as the logo of the app.
 
 ## Its pieces

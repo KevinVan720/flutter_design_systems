@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `PolariscopeCheckbox(…)`
 
-- `required bool? value`: Whether it is checked; null is mixed, with `tristate`.
-- `required ValueChanged<bool?>? onChanged`: Receives the next value; null turns it off.
-- `bool tristate = false`: Whether it cycles through mixed.
-- `bool isError = false`: Whether it shows an error: a notch of stress in its rim.
-- `Widget? label`: Words beside the box, one target with it.
-- `String? semanticLabel`: Names the box for a screen reader when it has no label.
+- `required bool? value`: Whether it is checked; null when it is partly checked.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether a press can also make it partly checked, with the value null.
+- `bool isError = false`: Whether it has an error, such as a required box that isn't checked.
+- `Widget? label`: The label beside it.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -13,10 +13,10 @@ A grouped list puts rows that belong together under one name.
 
 `GlassListSection(…)`
 
-- `Widget? header`: A short title above the card, in semibold grey; a screen reader hears it as a heading.
-- `Widget? footer`: Words under the card, in small grey.
+- `Widget? header`: A short title above the rows, in semibold grey; a screen reader hears it as a heading.
+- `Widget? footer`: Words under the rows, in small grey.
 - `required List<Widget> children`: The rows.
-- `EdgeInsetsGeometry? margin`: The room beside the card: 20 points on each side, as on a phone.
+- `EdgeInsetsGeometry? margin`: The room beside the rows.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassListSection.column(…)`: Creates a section whose `children` lie on the page itself with no card, as iPadOS draws a list in the middle column of a `GlassSplitView`: hairlines between them, and a row that is `GlassListRow.selected` on a rounded card of its own.

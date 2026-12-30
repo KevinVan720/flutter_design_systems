@@ -14,10 +14,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `ApplianceRadio<T>(…)`
 
-- `required T value`: The value this radio represents; the enclosing RadioGroup holds the chosen one.
-- `bool enabled = true`: Whether this radio can be chosen, in a group that takes presses.
-- `String? semanticLabel`: Spoken name of this option.
-- `FocusNode? focusNode`
+- `required T value`: The value it stands for.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a delivery method

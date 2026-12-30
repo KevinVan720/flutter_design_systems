@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `HyperStat(…)`
 
-- `required String label`: What the figure counts, such as Revenue.
-- `required String value`: The figure, as text.
-- `String? change`: How much it changed, as text without a plus or minus sign.
-- `HyperStatTrend? trend`: Whether it went up or down, or stayed the same.
-- `bool increaseIsPositive = true`: Whether going up is good. When false, a rise is red and a fall is green.
-- `String? comparison`: What the change is measured against, such as "vs last week".
-- `String? footnote`: A note under the figure.
-- `List<double>? history`: Earlier values, oldest first, drawn as a small line.
-- `String? historySummary`: What that line shows, for a screen reader.
+- `required String label`: The name of the number.
+- `required String value`: The number as text.
+- `String? change`: How much it has changed, without a plus or a minus: those come from `trend`.
+- `HyperStatTrend? trend`: Whether it went up or down.
+- `bool increaseIsPositive = true`: Whether going up is good; false for costs or errors.
+- `String? comparison`: What it is compared with, such as "last week".
+- `String? footnote`: A note below it.
+- `List<double>? history`: The last values, the oldest first, shown as a line.
+- `String? historySummary`: The description of that line for a screen reader.
 
 ## Read the week's figures
 

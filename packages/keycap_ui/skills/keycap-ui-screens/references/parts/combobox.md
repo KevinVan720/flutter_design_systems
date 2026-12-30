@@ -14,13 +14,13 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `KeycapCombobox<T>(…)`
 
-- `List<T> options = const []`: What can be chosen.
+- `List<T> options = const []`: The options, in order.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
 - `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
-- `ValueChanged<T>? onSelected`: Called with the option taken.
-- `T? value`: The option chosen, ticked in the list.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
+- `T? value`: The chosen option.
 - `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.

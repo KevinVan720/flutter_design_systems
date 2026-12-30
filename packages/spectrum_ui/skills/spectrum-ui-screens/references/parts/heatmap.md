@@ -13,14 +13,14 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `SpectrumHeatmap(…)`
 
-- `required List<List<double?>> values`: The values, one list for each row. Null marks a missing value.
-- `required List<String> rowLabels`: The labels of the rows.
-- `required List<String> columnLabels`: The labels of the columns.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double? min`: The low end of the scale. By default the smallest value.
-- `double? max`: The high end of the scale. By default the largest value.
+- `required List<List<double?>> values`: The values, a list for each row; null for a missing one.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? min`: The value of the weakest colour; the lowest value when null.
+- `double? max`: The value of the strongest colour; the highest value when null.
 - `double cellHeight = 28`: The height of a row, at least that of its name.
-- `SpectrumChartValueFormat? valueFormat`: How the value of the picked cell is written.
+- `SpectrumChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
 - `SpectrumHeatmapCell? highlighted`: The cell with a ring while none is picked, such as the one of today.
 - `bool showLegend = true`: Whether the colours are explained under the chart.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.

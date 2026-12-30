@@ -13,18 +13,18 @@ An area chart is a line chart with the space below the line filled.
 
 `SpectrumAreaChart(…)`
 
-- `required List<RawChartSeries> series`: The data. Each `SpectrumChartSeries` has a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `List<String>? categories`: The labels along the horizontal axis, one for each point.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `List<String>? categories`: The categories below the chart.
 - `SpectrumChartXAxis xAxis = SpectrumChartXAxis.linear`: What the x values are, without `categories`.
 - `String Function(double)? formatX`: Writes a value of x; when null, a number or a date in the app's language.
-- `double? height`: The height of the chart.
-- `SpectrumChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
+- `double? height`: The height without the legend; when null, 300, or as much as the rows of a horizontal bar chart need.
+- `SpectrumChartValueFormat? valueFormat`: How values are written; as plain numbers when null.
 - `SpectrumChartPointRef? highlighted`: A point that stands out while none is picked, such as the one of today.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which gestures pick a point.
 - `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
-- `ValueChanged<SpectrumChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `ValueChanged<SpectrumChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

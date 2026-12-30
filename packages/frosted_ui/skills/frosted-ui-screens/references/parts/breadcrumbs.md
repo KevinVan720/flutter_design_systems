@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `FrostedBreadcrumb(…)`
 
-- `required List<FrostedBreadcrumbItem> items`: Path from the outermost folder to the current location.
+- `required List<FrostedBreadcrumbItem> items`: The steps.
 - `String? semanticLabel`: Its name for a screen reader.
 
 ## Its pieces

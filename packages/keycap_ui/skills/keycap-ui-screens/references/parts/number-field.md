@@ -14,13 +14,13 @@ A number field takes a number, typed or changed in steps.
 
 `KeycapStepper(…)`
 
-- `required double? value`: The number; null when empty.
-- `required ValueChanged<double?>? onChanged`: Called with the new number; null turns the stepper off.
-- `double? min`: The least it may be.
-- `double? max`: The most it may be.
+- `required double? value`: The number; null if it is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The smallest number; null sets no limit.
+- `double? max`: The largest number; null sets no limit.
 - `double step = 1`: How much a button changes it.
 - `int? fractionDigits`: The number of decimals; null shows none if `step` is a whole number.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? unit`: A unit after the number, such as "min".
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? errorText`: The error text under it.

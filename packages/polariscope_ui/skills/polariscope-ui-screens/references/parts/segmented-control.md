@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `PolariscopeSegmentedButton<T>(…)`
 
-- `required List<PolariscopeToggleOption<T>> options`: The choices: each a `PolariscopeToggleOption` with a value and a label.
+- `required List<PolariscopeToggleOption<T>> options`: The options, in order.
 - `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Receives the chosen value; null turns it off.
-- `bool expanded = false`: Whether the segments share the whole width.
-- `String? semanticLabel`: Names the group for a screen reader.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `bool expanded = false`: Whether it fills the width, with all options equally wide.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

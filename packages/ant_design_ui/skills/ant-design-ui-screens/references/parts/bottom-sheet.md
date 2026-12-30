@@ -14,11 +14,11 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showAntPopup<T>(…)` gives `Future<T?>`: Opens an `AntPopup` with what `builder` builds.
 
-- `required BuildContext context`: The context of the page it opens over.
-- `required WidgetBuilder builder`: Builds what is in it.
-- `String? semanticLabel`: Its name for a screen reader.
-- `bool barrierDismissible = true`: Whether a tap outside or a drag down closes it.
-- `bool showCloseButton = true`: Whether a cross closes it.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `bool showCloseButton = true`: Whether the sheet has a close button.
 
 Used with it: [`AntButton`](icon-button.md).
 

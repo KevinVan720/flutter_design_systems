@@ -13,14 +13,14 @@ A checkbox answers one question with yes or no.
 
 `SpectrumCheckbox(…)`
 
-- `required bool? value`: Whether the box is checked. Null shows a dash, with `tristate`.
-- `required ValueChanged<bool?>? onChanged`: Called with the new value. Null disables the box.
-- `bool tristate = false`: Whether the box can also be mixed.
-- `bool isError = false`: Whether to show an error. The outline turns red.
-- `Widget? label`: The text beside the box. Pressing it checks the box as well.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether it can be partly checked too, with the value null.
+- `bool isError = false`: Whether it has an error, which makes it red.
+- `Widget? label`: The label.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `bool? emphasized`: Whether it has the accent colour while it is on, instead of black; when null, as in its form.
-- `String? semanticLabel`: The name of the box for a screen reader, when there is no label.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

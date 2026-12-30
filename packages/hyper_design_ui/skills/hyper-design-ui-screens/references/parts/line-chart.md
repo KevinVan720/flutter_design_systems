@@ -14,19 +14,19 @@ A line chart shows how a value rises and falls over time.
 
 `HyperLineChart(…)`
 
-- `required List<RawChartSeries> series`: The data. Each `HyperChartSeries` has a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `List<String>? categories`: The labels along the horizontal axis, one for each point.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `List<String>? categories`: The names of the categories.
 - `HyperChartXAxis xAxis = HyperChartXAxis.linear`: What is along the x axis if there are no `categories`.
 - `String Function(double)? formatX`: Writes an x value; null writes numbers or dates in the app's language.
 - `bool yIncludesZero = false`: Whether the scale starts at 0.
-- `double? height`: The height of the chart.
-- `HyperChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
+- `double? height`: The height, without the names of the series below; null is 200, or what the rows of a `HyperBarChart` need.
+- `HyperChartValueFormat? valueFormat`: How the values are written.
 - `HyperChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `HyperChartInteraction interaction = HyperChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
 - `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
-- `ValueChanged<HyperChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `ValueChanged<HyperChartPointRef?>? onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

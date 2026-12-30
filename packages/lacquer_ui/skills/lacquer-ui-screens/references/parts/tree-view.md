@@ -14,18 +14,18 @@ A tree view shows items within items, which open and close in place.
 
 `LacquerTree<T>(…)`
 
-- `required LacquerTreeController<T> controller`: The nodes and their state.
-- `required String Function(T) labelOf`: A node's label.
+- `required LacquerTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The text of an item.
 - `Widget Function(BuildContext, T)? labelBuilder`: Builds an item's label, in place of the text of `labelOf`.
-- `Widget? Function(T)? iconOf`: A node's icon.
-- `ValueChanged<T>? onActivate`: A node opened (Enter, or a tap on a leaf).
-- `String? semanticLabel`: What a screen reader calls it.
+- `Widget? Function(T)? iconOf`: The icon of an item; null for none.
+- `ValueChanged<T>? onActivate`: Called with an item when the user presses Enter on it, or presses one without children.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `LacquerTreeController<T>(…)`
 
-- `required List<T> roots`
+- `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
 

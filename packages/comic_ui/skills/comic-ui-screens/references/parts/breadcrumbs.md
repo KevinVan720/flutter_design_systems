@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `ComicBreadcrumb(items, …)`
 
-- `List<ComicCrumb> items`: Path from the outermost folder to the current location.
+- `List<ComicCrumb> items`: The pages, the current one last.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces

@@ -14,25 +14,25 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `SpectrumComboBox<T>(…)`
 
-- `required ValueChanged<T>? onSelected`: Called with the chosen option.
-- `Iterable<T> options = const []`: The choices. Typing filters them.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds the choices for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
-- `Duration? debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
-- `String Function(T) displayStringForOption = _words`: The text of an option.
+- `required ValueChanged<T>? onSelected`: Called with the selected option.
+- `Iterable<T> options = const []`: The options, in order.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `String Function(T) displayStringForOption = _words`: The label of an option.
 - `String? Function(T)? descriptionOf`: A second line below an option; null for none.
 - `Widget? Function(T)? iconOf`: An icon before an option; null for none.
-- `T? value`: The chosen option, with a check in the list.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `T? value`: The selected option; null for none.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `bool enabled = true`: Whether the field can be used.
-- `bool requireSelection = false`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
-- `bool Function(T)? isOptionEnabled`: Decides which options can be chosen.
+- `bool enabled = true`: Whether it can be used.
+- `bool requireSelection = false`: Whether the field goes back to the selected option when it loses the focus and its text is no option.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be selected; all can when null.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
-- `FocusNode? focusNode`: The focus node of the field.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `SpectrumStyle? menuStyle`: The style of the list, over `SpectrumThemeData.menuStyle`.
 
 ## Its pieces

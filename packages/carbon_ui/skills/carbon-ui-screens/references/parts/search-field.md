@@ -14,17 +14,17 @@ A search field narrows a list to what matches the words typed into it.
 
 `CarbonSearchField(…)`
 
-- `TextEditingController? controller`: Controls the text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? hintText`: The hint shown while the field is empty.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? labelText`: The label above the field.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? semanticLabel`: Its name for a screen reader when there is no `labelText`; the localized "Search" when both are null.
-- `ValueChanged<String>? onChanged`: Called when the text changes (with an empty string when cleared).
-- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `String? labelText`: The label above it.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? semanticLabel`: The name for a screen reader; "Search" when this and `labelText` are null.
+- `ValueChanged<String>? onChanged`: Called with the new text; an empty one when it is cleared.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Find a title
 

@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `SpectrumChatBubble(…)`
 
-- `required SpectrumChatSide side`: Whether the message was received or sent.
-- `required String text`: The text of the message.
-- `SpectrumChatRunPosition position = SpectrumChatRunPosition.single`: The message's place among several from one sender: single, first, middle or last.
-- `String? sender`: The sender's name, above their first message.
-- `DateTime? time`: When it was sent, under the last message.
-- `SpectrumChatStatus? status`: Whether your message is being sent, has arrived, was read or has failed.
-- `VoidCallback? onRetry`: Called when someone presses Try again on a failed message.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
+- `required SpectrumChatSide side`: Whether the user or somebody else wrote it; `SpectrumChatSide.outgoing` is the user.
+- `required String text`: The text.
+- `SpectrumChatRunPosition position = SpectrumChatRunPosition.single`: Its place among the messages of one person in a row.
+- `String? sender`: The name of the other person, above the first message in a row.
+- `DateTime? time`: The time, below the last message in a row.
+- `SpectrumChatStatus? status`: Whether the user's message was sent, delivered or read, or has failed.
+- `VoidCallback? onRetry`: Called to send a failed message again; null shows no link for it.
+- `bool? alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 ## Its pieces
 

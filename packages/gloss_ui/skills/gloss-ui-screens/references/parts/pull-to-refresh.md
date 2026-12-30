@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `GlossPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
-- `required Widget child`: The scrollable.
+- `required Future<void> Function() onRefresh`: Refreshes; the spinner shows until it completes.
+- `required Widget child`: The scroll view.
 
 Used with it: [`GlossButton`](button.md), [`GlossListTile`](list-row.md).
 

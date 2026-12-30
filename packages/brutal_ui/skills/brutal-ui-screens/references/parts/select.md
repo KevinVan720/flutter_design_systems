@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `BrutalSelect<T>(…)`
 
-- `required List<BrutalSelectItem<T>> items`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<BrutalSelectItem<T>> items`: The choices.
+- `required T? value`: The selected value; null shows `hintText`.
+- `required ValueChanged<T>? onChanged`: Called with the chosen value; null disables the field.
+- `String? labelText`: The label above the field.
 - `String? hintText`: The text while nothing is selected.
 - `String? helperText`: The help text below the field.
 - `String? errorText`: The error text below the field.
@@ -25,7 +25,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? hint`: A widget while nothing is selected, instead of `hintText`.
 - `Widget? helper`: A help text of your own, instead of `helperText`.
 - `Widget? error`: An error of your own, instead of `errorText`.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `FrostedDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: Holds the records, columns, sort order, selection and current page.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell from its row and column.
-- `bool selectable = true`: Allows readers to select rows.
-- `ValueChanged<R>? onActivate`: Runs when the reader opens a row or node.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `String? semanticLabel`: The label exposed to a screen reader.
+- `required RawDataTableController<R> controller`: The rows, the columns, the order, the pages and the selection.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `bool selectable = true`: Whether the rows have checkboxes and can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is open; null for a row without more.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Sort the stock list
 

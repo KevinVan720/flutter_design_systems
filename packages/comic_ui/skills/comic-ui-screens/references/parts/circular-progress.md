@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `ComicCircularProgressIndicator(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `double size = 32`: Sets the spinner size.
-- `String? semanticLabel`: Names the operation while it is running.
-- `Color? color`: Overrides the spinner's colour.
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `double size = 32`: The width and height.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
+- `Color? color`: The colour; that of the style or of the theme when null.
 
 Used with it: [`ComicButton`](button.md).
 

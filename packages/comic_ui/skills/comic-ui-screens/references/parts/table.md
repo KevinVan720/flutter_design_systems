@@ -14,8 +14,8 @@ A table sets the same facts of several items side by side.
 
 `ComicTable(…)`
 
-- `required List<Widget> columns`: Column labels in reading order.
-- `required List<List<Widget>> rows`: Cell values in row order.
+- `required List<Widget> columns`: The headings of the columns.
+- `required List<List<Widget>> rows`: The rows.
 
 Used with it: [`ComicButton`](button.md).
 

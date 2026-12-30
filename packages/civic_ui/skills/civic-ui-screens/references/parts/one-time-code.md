@@ -13,17 +13,17 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `CivicCodeField(…)`
 
-- `int length = 6`: How many characters the code has.
+- `int length = 6`: The number of characters.
 - `RawOtpController? controller`: The controller of the code; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Asks for the code.
-- `String? helperText`: Says where the code was sent.
-- `String? errorText`: Says what is wrong with the code.
-- `ValueChanged<String>? onChanged`: Receives the code as it is typed.
-- `ValueChanged<String>? onCompleted`: Receives the code once every place is filled.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
+- `ValueChanged<String>? onChanged`: Called with the code while it changes.
+- `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the user presses the button for done on the keyboard.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether the characters are hidden, as for a PIN.
 - `TextInputType keyboardType = TextInputType.number`: The kind of keyboard; numbers unless you set it.
 - `List<TextInputFormatter> inputFormatters = const []`: Formats what is typed, such as to make letters large.

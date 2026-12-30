@@ -14,10 +14,10 @@ A skeleton shows the shape of content that is still loading.
 
 `Fluent2Skeleton(…)`
 
-- `required Widget child`: Placeholder items arranged like the arriving content.
+- `required Widget child`: The shapes.
 - `Fluent2SkeletonAppearance appearance = Fluent2SkeletonAppearance.opaque`: The colour.
-- `Fluent2SkeletonAnimation animation = Fluent2SkeletonAnimation.wave`: Selects the shimmer or pulse treatment.
-- `String? semanticLabel`: Supplies a description of the loading state.
+- `Fluent2SkeletonAnimation animation = Fluent2SkeletonAnimation.wave`: How it moves.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 ## Its pieces
 

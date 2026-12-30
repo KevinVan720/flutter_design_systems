@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `AntMenuBar(…)`
 
-- `required List<AntDropdownItem> menus`: The menus, each an item with items of its own.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `required List<AntDropdownItem> menus`: The menus.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
@@ -23,11 +23,11 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.
-- `Widget? icon`
-- `String? extra`
+- `Widget? icon`: An icon before the label.
+- `String? extra`: A grey text at the end, usually the keyboard shortcut.
 - `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
 - `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
-- `bool danger = false`
+- `bool danger = false`: Whether the action is destructive, such as deleting.
 - `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
 - `bool closesMenu = true`: Whether the menu closes when the action is chosen.
 

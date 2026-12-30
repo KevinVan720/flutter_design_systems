@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showClayActionSheet<T>(…)` gives `Future<T?>`: Shows `actions` in a sheet with a Cancel button, and completes with the value of the chosen one, or with null.
 
-- `required BuildContext context`
-- `required List<ClaySheetAction<T>> actions`: Lists the choices in reading order.
-- `String? title`: Names the item or set of actions.
-- `String? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<ClaySheetAction<T>> actions`: The actions to choose from.
+- `String? title`: A title above the actions.
+- `String? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

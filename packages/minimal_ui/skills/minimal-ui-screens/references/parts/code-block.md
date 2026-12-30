@@ -14,13 +14,13 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `MinimalCodeBlock(code, …)`
 
 - `String code`: The code.
-- `String? label`: The name of the file.
+- `String? label`: A label above the code, such as the language or a file name.
 - `bool copyable = true`: Whether it has a copy button.
-- `VoidCallback? onCopy`: Called after the code was copied.
+- `VoidCallback? onCopy`: Called after the code is copied.
 - `String? copiedMessage`: The message after copying; `MinimalLocalizations.copied` when null.
 - `bool wrap = false`: Whether a long line continues on the next one instead of scrolling.
 - `TextDirection? textDirection`: The direction of the lines; null is from left to right.
-- `bool lineNumbers = false`: Shows the numbers.
+- `bool lineNumbers = false`: Whether the lines have numbers.
 
 `MinimalCodeBlock.lines(…)`: A block with `lines` that can be marked as added or removed. Also takes `List<RawCodeLine> lines`. Without `code`.
 

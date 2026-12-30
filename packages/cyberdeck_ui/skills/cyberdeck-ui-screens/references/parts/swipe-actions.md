@@ -13,9 +13,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `CyberdeckSwipeActions(…)`
 
-- `required Widget child`: Row content.
-- `List<RawSwipeAction> startActions = const []`: Actions revealed from the reading start.
-- `List<RawSwipeAction> endActions = const []`: Actions revealed from the reading end.
+- `required Widget child`: The row.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckListTile`](list-row.md).
 

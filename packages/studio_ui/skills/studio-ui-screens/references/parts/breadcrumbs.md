@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `StudioBreadcrumb(…)`
 
-- `required List<StudioCrumb> crumbs`: Path from the outermost folder to the current location.
+- `required List<StudioCrumb> crumbs`: The pages, from the first to this one.
 
 ## Its pieces
 

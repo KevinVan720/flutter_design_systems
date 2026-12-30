@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `LacquerPagination(…)`
 
-- `required int page`: The current page, from 1.
-- `required int pageCount`: How many pages there are.
-- `required ValueChanged<int>? onPageChanged`: A page chosen; null turns the keys off.
+- `required int page`: The current page.
+- `required int pageCount`: The number of pages.
+- `required ValueChanged<int>? onPageChanged`: Called with the number of the page that is chosen; null disables it.
 
 ## Browse result pages
 

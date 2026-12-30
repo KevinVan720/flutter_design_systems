@@ -12,10 +12,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `MinimalCalendar(…)`
 
-- `required DateTime firstDate`: First day available.
-- `required DateTime lastDate`: Last day available.
-- `DateTime? value`: Day marked on the grid.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `DateTime? value`: The chosen day.
+- `ValueChanged<DateTime>? onChanged`: Called with the day that is chosen; null only shows the days.
 - `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `int months = 1`: How many months it shows, side by side where there is room.
 - `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses the language's.

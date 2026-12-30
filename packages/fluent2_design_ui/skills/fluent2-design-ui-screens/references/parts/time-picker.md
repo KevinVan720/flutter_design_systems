@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `Fluent2TimePicker(…)`
 
-- `required ValueChanged<Fluent2Time>? onChanged`: Receives the updated reminder time.
-- `Fluent2Time? value`: Hour and minute of the reminder.
+- `required ValueChanged<Fluent2Time>? onChanged`: Called with the new value; null disables it.
+- `Fluent2Time? value`: The selected time.
 - `String? semanticLabel`: The name for a screen reader.
 - `int minuteStep = 30`: The minutes from one time in the list to the next.
 - `bool? use24Hour`: Whether times are written as 14:30 instead of 2:30 PM; the device's setting when null.

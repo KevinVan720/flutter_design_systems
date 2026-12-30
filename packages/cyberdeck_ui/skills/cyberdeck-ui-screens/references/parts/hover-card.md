@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `CyberdeckHoverCard(…)`
 
-- `required Widget child`: The trigger widget.
-- `required Widget content`: Preview content shown inside the cut hover panel.
-- `RawPopoverPlacement placement`: Placement relative to `child`.
+- `required Widget child`: What opens it.
+- `required Widget content`: What is on the card.
+- `RawPopoverPlacement placement`: Where it is beside `child`.
 - `MenuController? controller`: Opens and closes it from outside, such as with a tap on a phone; null creates one.
 
 Used with it: [`CyberdeckLink`](link.md).

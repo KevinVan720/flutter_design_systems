@@ -14,11 +14,11 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showStudioBottomSheet<T>(…)` gives `Future<T?>`: Shows a `StudioSheet` at the bottom of the screen and completes with the value it is closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `String? title`: Heading at the top of the panel.
-- `bool barrierDismissible = true`: Allows a press outside the sheet to dismiss it.
-- `double? dialogFrom = 600`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `String? title`: The title of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`StudioButton`](button.md).
 

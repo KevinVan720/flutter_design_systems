@@ -13,13 +13,13 @@ A disclosure hides a detail under a line that opens it.
 
 `ComicDisclosure(…)`
 
-- `required Widget title`: The header and accessible name.
-- `required Widget child`: Content shown while expanded.
-- `bool initiallyExpanded = false`: Initial state when uncontrolled.
-- `bool? expanded`: A controlled state, or null to maintain state internally.
-- `ValueChanged<bool>? onExpansionChanged`: Reports a requested state change once.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `required Widget title`: The title.
+- `required Widget child`: What it shows when it is open.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `bool? expanded`: Whether it is open; when null, it keeps this itself.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state when the user opens or closes it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Object? value`: Its value in a `ComicAccordion`.
 - `int? headingLevel`: The title's heading level for a screen reader, 1 to 6.
 

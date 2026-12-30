@@ -16,14 +16,14 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
-- `Widget? title`: The heading, with a close button beside it.
-- `List<Widget> actions = const []`: Buttons at the bottom of the sheet.
-- `String? semanticLabel`
-- `bool barrierDismissible = true`: Whether a tap outside closes the sheet.
-- `bool showCloseButton = true`
-- `List<double>? snapSizes`: The heights the sheet stops at, as fractions of the screen's height.
-- `double maxWidth = 560`: The largest width on a wide screen.
-- `double? dialogFrom = 600`
+- `Widget? title`: The title of the sheet.
+- `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `bool showCloseButton = true`: Whether the sheet has a close button.
+- `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `double maxWidth = 560`: The largest width of the sheet, on a wide screen.
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`SpectrumButton`](button.md).
 

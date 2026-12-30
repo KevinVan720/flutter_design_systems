@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `NeumorphicReorderableListView<T>(…)`
 
-- `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: Moves the row at `from` to `to`.
-- `required String Function(T) labelOf`: What a screen reader calls a row.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content for each item.
-- `bool shrinkWrap = true`: Whether the list takes only its rows' height.
+- `required List<T> items`: The values of the rows.
+- `required void Function(int, int) onReorder`: Called when a row was moved.
+- `required String Function(T) labelOf`: The name of a row for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: The content of a row.
+- `bool shrinkWrap = true`: Whether it is only as high as its rows, and doesn't scroll.
 
 Used with it: [`NeumorphicListTile`](list-row.md).
 

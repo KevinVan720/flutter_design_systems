@@ -14,9 +14,9 @@ A description list sets labels and their values in pairs.
 
 `LedgerFacts(…)`
 
-- `required List<LedgerFact> facts`: The facts, in order.
-- `LedgerFactColumns columns = LedgerFactColumns.two`: How the entries are laid out.
-- `bool ruled = false`: Whether a coloured rule shows above the rows (when no heading does).
+- `required List<LedgerFact> facts`: The facts.
+- `LedgerFactColumns columns = LedgerFactColumns.two`: How many are side by side.
+- `bool ruled = false`: Whether there is a dark line above them, for facts without a `LedgerHead`.
 
 ## Its pieces
 

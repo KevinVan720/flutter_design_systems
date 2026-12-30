@@ -14,16 +14,16 @@ A slider sets a value by moving a handle along a track.
 
 `TermSlider(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
-- `required String semanticLabel`: Names the volume control.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `required String semanticLabel`: The name for a screen reader.
 - `double min = 0`: The least value.
-- `double max = 1`: Highest volume the thumb can reach.
+- `double max = 1`: The greatest value.
 - `double? step`: How far an arrow key moves it; null is a hundredth of the range.
-- `int? divisions`: Number of equal intervals on the track.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader says the value is; null: a percentage.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `int? divisions`: How many steps there are; null for any value.
+- `String Function(double)? semanticFormatterCallback`: Writes the value for a screen reader; null writes a percentage.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

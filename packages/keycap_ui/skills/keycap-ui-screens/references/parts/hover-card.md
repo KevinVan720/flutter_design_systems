@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `KeycapHoverCard(…)`
 
-- `required Widget child`: What a pointer rests on.
-- `required WidgetBuilder card`: What the card says.
-- `double width = 280`: Its width.
+- `required Widget child`: The widget that opens it.
+- `required WidgetBuilder card`: Builds the content of the panel.
+- `double width = 280`: The width.
 - `MenuController? controller`: Opens and closes the card, as with a tap on a phone; null creates one.
 
 Used with it: [`KeycapLink`](link.md).

@@ -15,7 +15,7 @@ A text field takes an answer of a few words on one line.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The words over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it; null when there is no error.
@@ -45,7 +45,7 @@ A text field takes an answer of a few words on one line.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` checks the text; as the form does when null.
 - `bool required = false`: Whether it must be filled in.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

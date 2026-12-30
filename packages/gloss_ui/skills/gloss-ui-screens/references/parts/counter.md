@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `GlossCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, with a unit for instance; as Dart writes it when null.
 - `Duration stagger = Duration.zero`: How much later each changed digit starts than the one before; zero moves them together.
 - `TextStyle? textStyle`: The style of the digits, over the `DefaultTextStyle`.
 

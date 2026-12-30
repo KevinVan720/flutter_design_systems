@@ -15,8 +15,8 @@ A tag is a word or two that says what state or kind an item is.
 `GlossTag(label, …)`
 
 - `Widget label`: Its text.
-- `GlossTagTone tone = GlossTagTone.neutral`: Its glaze.
-- `Widget? icon`: An icon before the label.
+- `GlossTagTone tone = GlossTagTone.neutral`: Its colour.
+- `Widget? icon`: An icon before the text; an `Icon` takes the tag's size and colour.
 
 ## Its pieces
 

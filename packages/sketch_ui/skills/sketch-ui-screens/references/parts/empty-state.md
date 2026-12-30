@@ -12,11 +12,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `SketchStatusView(…)`
 
-- `required SketchStatus status`: What it says.
-- `required Widget title`: Its title.
-- `Widget? message`: More text under it.
-- `Widget? icon`: Its icon; null: the status's own.
-- `List<Widget> actions = const []`: Buttons under it.
+- `required SketchStatus status`: What it shows.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? message`: A text below the title, such as the reason or what to do.
+- `Widget? icon`: The icon; null uses the one of `status`.
+- `List<Widget> actions = const []`: Buttons below the text.
 
 ## Its pieces
 

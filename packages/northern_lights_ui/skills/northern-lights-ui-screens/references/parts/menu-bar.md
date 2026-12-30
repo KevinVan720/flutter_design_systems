@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `AuroraMenuBar(…)`
 
-- `required List<RawMenuEntry> menus`: The menus. Each is an `AuroraMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.
-- `String? semanticLabel`: The name of the bar, for a screen reader.
+- `required List<RawMenuEntry> menus`: The menus, each with its entries.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Run an editing command
 

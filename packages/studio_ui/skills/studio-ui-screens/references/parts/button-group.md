@@ -14,8 +14,8 @@ A button group joins a few buttons that act on the same thing.
 
 `StudioKeyRow(…)`
 
-- `required List<StudioKeyRowItem> items`: Zoom commands in reading order.
-- `String? semanticLabel`: Names the group for assistive technology.
+- `required List<StudioKeyRowItem> items`: The buttons, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

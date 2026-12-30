@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `FrostedKbd(label, …)`
 
-- `String label`: Escape key shown beside the reset command.
+- `String label`: The key, such as Esc or ⌘.
 - `String? semanticsLabel`: What a screen reader reads, as "Command K"; null reads the keys.
 
 `FrostedKbd.combo(…)`: Keys that are pressed together. Also takes `List<String> keys`. Without `label`.

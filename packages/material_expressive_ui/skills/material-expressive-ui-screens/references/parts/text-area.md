@@ -19,7 +19,7 @@ A text area takes an answer of several lines.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
 - `bool rounded = false`: Whether it is rounder.
 - `bool tonal = false`: Whether it has the tonal colours.
-- `String? labelText`: Name that stays with the note.
+- `String? labelText`: The label.
 - `Widget? label`: A widget in place of `labelText`.
 - `ExpressiveLabelPosition? labelPosition`: As `ExpressiveTextField.labelPosition`.
 - `bool alwaysMinimizeLabel = false`: Whether the label is always small, also while the field is empty.
@@ -33,15 +33,15 @@ A text area takes an answer of several lines.
 - `String? errorText`: The error text under it, as `ExpressiveTextField.errorText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `int? maxLength`: The most characters.
-- `int? minLines = 3`: Height of the empty editing area, in lines.
-- `int? maxLines`: Maximum visible lines before the text scrolls.
+- `int? minLines = 3`: How many lines it shows at least.
+- `int? maxLines`: How many lines it grows to before it scrolls; null for no limit.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction? textInputAction`: The button on an on-screen keyboard; a new line when null.
 - `TextCapitalization textCapitalization = TextCapitalization.sentences`: Which letters the on-screen keyboard makes capital.
 - `List<TextInputFormatter>? inputFormatters`: Rules that change the text while it is typed.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the button on the keyboard is pressed, if `textInputAction` isn't a new line.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `GestureTapCallback? onTap`: Called when the field is pressed.

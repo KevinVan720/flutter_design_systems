@@ -14,11 +14,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `PixelSelect<T>(…)`
 
-- `required List<PixelSelectItem<T>> items`: The choices.
-- `required T? value`: The chosen value; null shows hintText.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the select off.
-- `String? labelText`: The words over the well.
-- `String? hintText`: The words in the well when nothing is chosen.
+- `required List<PixelSelectItem<T>> items`: The options, in order.
+- `required T? value`: The chosen value.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is selected.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool required = false`: Whether it must be filled in.

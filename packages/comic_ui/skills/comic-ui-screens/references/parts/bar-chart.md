@@ -14,13 +14,13 @@ A bar chart compares amounts by the length of their bars.
 
 `ComicBarChart(…)`
 
-- `required String semanticLabel`: Names the chart and period.
-- `required List<ComicChartSeries> series`: The series name and ordered measurements.
-- `List<String> labels = const []`: A label for each position along the horizontal axis.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<ComicChartSeries> series`: The series.
+- `List<String> labels = const []`: The labels below the chart, one for each value.
 - `ComicChartBand? band`: A range behind the values.
 - `String? summary`: A sentence for a screen reader, in place of all the values.
-- `double height = 180`: Sets the plot height.
-- `RawChartValueFormat? valueFormat`: How the readings are written: a RawChartValueFormat (suffix, decimals), in the reader's digits.
+- `double height = 180`: The height of the chart, without the labels and the legend.
+- `RawChartValueFormat? valueFormat`: How a value is written, with a unit if you like (`RawChartValueFormat(suffix: ' h')`); as a whole number when null.
 - `bool loading = false`: Whether the values are still loading.
 - `String? empty`: The text when there are no values; "Nothing to show yet" in the app's language when null.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.

@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `WeRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Reads the list again; it is busy until this completes.
-- `required Widget child`: The scrolling list.
-- `String? refreshLabel`: What a screen reader calls the action that refreshes it.
+- `required Future<void> Function() onRefresh`: Loads the list again.
+- `required Widget child`: The list.
+- `String? refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 Used with it: [`WeButton`](button.md), [`WeListTile`](list-row.md).
 

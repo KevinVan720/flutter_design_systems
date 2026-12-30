@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `KeycapAvatar(…)`
 
-- `required String name`: The person's name: its initials are printed, and a screen reader hears it.
+- `required String name`: The person's name, for the initials and for a screen reader.
 - `ImageProvider<Object>? image`: The picture.
-- `double size = 40`: Its side.
+- `double size = 40`: The width and height.
 - `double? maxTextScale = 2`: The most it grows with the device's text size, as a multiple; null has no limit.
 
 Used with it: [`KeycapButton`](button.md).

@@ -8,7 +8,7 @@ A text field that is checked in a form.
 
 - `required String labelText`
 - `TextEditingController? controller`: The text; null creates a controller with the initial value.
-- `String? initialValue`
+- `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
 - `FocusNode? focusNode`
 - `String? hintText`
 - `String? helperText`
@@ -29,7 +29,7 @@ A text field that is checked in a form.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
 - `String? forceErrorText`: An optional property that forces the `FormFieldState` into an error state by directly setting the `FormFieldState.errorText` property without running the validator function.
 - `bool enabled = true`: Whether the form is able to receive user input.
-- `AutovalidateMode? autovalidateMode`
+- `AutovalidateMode? autovalidateMode`: Used to enable/disable this form field auto validation and update its error text.
 
 ## `NeumorphicFormGroup`
 

@@ -12,12 +12,12 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `PixelCalendar(…)`
 
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `required ValueChanged<DateTime>? onDateChanged`: Called with the day chosen; null turns it off.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the day that is chosen; null disables it.
 - `DateTime? selectedDate`: The chosen day.
-- `DateTime? currentDate`: Today; the clock's when null.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; every day between the bounds when null.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `PixelCalendar.range(…)`: A calendar to choose a range: first its start, then its end. Also takes `required ValueChanged<PixelDateRange>? onRangeChanged`, `PixelDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.

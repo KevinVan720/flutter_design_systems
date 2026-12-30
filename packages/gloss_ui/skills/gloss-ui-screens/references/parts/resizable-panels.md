@@ -13,14 +13,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `GlossSplitView(…)`
 
-- `required Widget first`: The first pane (the start, or the top).
+- `required Widget first`: The first pane: at the start, or on top.
 - `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: Side by side (horizontal) or stacked.
-- `double initialFraction = 0.5`: The first pane's share to begin with.
-- `double minFirst = 120`: The minimum extent of the first pane.
-- `double minSecond = 120`: The minimum extent of the second pane.
-- `ValueChanged<double>? onChanged`: The first pane's new share.
-- `String? semanticLabel`: Names the component for a screen reader.
+- `Axis axis = Axis.horizontal`: Horizontal for side by side, vertical for one above the other.
+- `double initialFraction = 0.5`: The first pane's share at first.
+- `double minFirst = 120`: The least size of the first pane.
+- `double minSecond = 120`: The least size of the second pane.
+- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
+- `String? semanticLabel`: The name of the divider for a screen reader.
 
 ## Resize the panes
 

@@ -13,13 +13,13 @@ A segmented control is a row of short options, one of which is always on.
 
 `SketchSegmentedButton<T>(…)`
 
-- `required List<SketchSegment<T>> segments`: The segments, in order.
-- `required Set<T> selected`: The chosen values.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null turns the row off.
-- `bool multiSelectionEnabled = false`: Whether several can be chosen.
-- `bool emptySelectionAllowed = false`: Whether none may be.
-- `bool expand = true`: Whether the segments share the width they are given; when their text don't fit side by side they stack whatever this says.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `required List<SketchSegment<T>> segments`: The options, in order.
+- `required Set<T> selected`: The values of the chosen options.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the chosen values after a press; null disables it.
+- `bool multiSelectionEnabled = false`: Whether several options can be chosen.
+- `bool emptySelectionAllowed = false`: Whether the last chosen option can be deselected.
+- `bool expand = true`: Whether it fills the available width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

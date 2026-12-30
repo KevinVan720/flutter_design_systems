@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `CyberdeckEmptyState(…)`
 
-- `required Widget title`: Short heading.
-- `Widget? message`: Supporting explanation.
-- `Widget? icon`: Schematic icon above the title.
-- `Widget? action`: Optional call-to-action button.
+- `required Widget title`: What is missing.
+- `Widget? message`: What somebody can do about it.
+- `Widget? icon`: The icon above the title.
+- `Widget? action`: A button, such as "Add".
 
 Used with it: [`CyberdeckButton`](button.md).
 

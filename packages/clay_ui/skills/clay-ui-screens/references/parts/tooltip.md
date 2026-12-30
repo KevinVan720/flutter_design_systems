@@ -13,8 +13,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `ClayTooltip(…)`
 
-- `required String message`: What it says.
-- `required Widget child`: What it is the tooltip of.
+- `required String message`: The text.
+- `required Widget child`: The widget it explains.
 
 Used with it: [`ClayButton`](button.md).
 

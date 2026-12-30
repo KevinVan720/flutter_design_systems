@@ -14,12 +14,12 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `CyberdeckDialog(…)`
 
-- `required Widget title`: What the dialog asks or says.
+- `required Widget title`: The question or the message.
 - `String? semanticLabel`: The name for a screen reader; null reads the `title`.
 - `Widget? icon`: The icon before the title; null shows a diamond.
-- `Widget? content`: More: a sentence, a field.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
-- `bool isDestructiveAction = false`: Whether it confirms a loss: the hazard band and the line in the error colour.
+- `Widget? content`: A text, a field or anything else below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.
+- `bool isDestructiveAction = false`: Whether it is about deleting something: it is red.
 - `bool capitals = true`: Whether the title is in capitals.
 
 Used with it: [`CyberdeckButton`](button.md).

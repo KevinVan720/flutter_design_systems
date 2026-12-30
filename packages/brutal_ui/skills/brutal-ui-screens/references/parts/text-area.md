@@ -14,8 +14,8 @@ A text area takes an answer of several lines.
 `BrutalTextField(…)`
 
 - `TextEditingController? controller`: The text; null uses a controller of its own.
-- `FocusNode? focusNode`
-- `String? labelText`: Name that stays with the note.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `String? hintText`: A text in the empty field, such as an example.
 - `String? suggestion`: How the text could go on: the whole text, from its first letter.
 - `String? helperText`: The help text below it.
@@ -33,13 +33,13 @@ A text area takes an answer of several lines.
 - `TextDirection? textDirection`: The direction of the text and the hint; null uses the app's.
 - `Iterable<String>? autofillHints`: What autofill may offer.
 - `List<TextInputFormatter>? inputFormatters`: The formatters for every change.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
+- `ValueChanged<String>? onChanged`: Called with the new text after every change.
 - `ValueChanged<String>? onSubmitted`: Called when the action button of the keyboard is pressed; the field then loses the focus.
 - `bool enabled = true`: Whether it can be used; a disabled field is grey.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`
-- `int? maxLines = 1`: Maximum visible lines before the text scrolls.
-- `int? minLines`: Height of the empty editing area, in lines.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int? maxLines = 1`: The greatest number of lines; null for no limit.
+- `int? minLines`: The smallest number of lines.
 - `String? semanticLabel`: Its label for a screen reader, when `labelText` isn't enough.
 - `VoidCallback? onEditingComplete`: Called when the action button of the keyboard is pressed, and the field keeps the focus: move it to the next field, or add what was typed.
 - `Widget Function(Widget)? decorate`: Wraps the field's input in your own semantics, for a form package that names its fields itself.

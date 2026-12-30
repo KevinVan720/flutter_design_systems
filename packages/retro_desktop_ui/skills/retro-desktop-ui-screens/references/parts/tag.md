@@ -14,8 +14,8 @@ A tag is a word or two that says what state or kind an item is.
 
 `RetroDesktopTag(label, …)`
 
-- `Widget label`: The text on the tag.
-- `Widget? icon`: An icon before them.
+- `Widget label`: The label.
+- `Widget? icon`: The icon before it.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

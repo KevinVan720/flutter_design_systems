@@ -13,14 +13,14 @@ A date-time picker takes a day and a time as one answer.
 
 `LedgerDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time, or null while none is set.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
+- `required DateTime? value`: The day and the time; null while it isn't complete.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new value, or with null while it isn't complete; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `String? labelText`: The field's name: Call starts.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
+- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time to begin with in the sheet; null leaves it empty.
 - `DateTime? currentDate`: The day marked as today.
 - `bool Function(DateTime)? selectable`: Whether a day can be chosen; null allows every day.
 - `bool use24hFormat = false`: Whether to use the 24-hour clock.

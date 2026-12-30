@@ -10,7 +10,7 @@ What has to be put right, over the page's heading.
 - `required List<CivicErrorSummaryItem> errors`: The errors, in the order of the fields.
 - `bool autofocus = true`: Whether it takes the focus when it appears and when `submission` or the errors change.
 - `Object? submission`: A value that is new each time the form is sent, such as a counter.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## `CivicFieldset`
 

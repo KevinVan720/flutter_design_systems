@@ -14,11 +14,11 @@ Circular progress shows in a small space that a task is running.
 
 `ExpressiveCircularProgressIndicator(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `bool wavy = false`: Selects a wavy animated track.
-- `Color? color`: Overrides the spinner's colour.
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `bool wavy = false`: Whether it is a wave.
+- `Color? color`: The colour; the theme's when null.
 - `Color? trackColor`: The colour of what isn't done yet; the theme's when null.
-- `String? semanticLabel`: Names the operation while it is running.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

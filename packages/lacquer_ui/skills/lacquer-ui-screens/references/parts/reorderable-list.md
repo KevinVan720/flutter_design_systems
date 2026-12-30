@@ -14,10 +14,10 @@ A reorderable list lets people put its rows in their own order.
 
 `LacquerReorderableList<T>(…)`
 
-- `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: A row moved: its index `from`, and the index it now sits before, `to`.
-- `required Widget Function(BuildContext, T) itemBuilder`: A row's content, after its grip.
-- `required String Function(T) labelOf`: What a screen reader calls a row.
+- `required List<T> items`: The items, in their order.
+- `required void Function(int, int) onReorder`: Called when a row is moved, with its index `from` and the index `to` that it is now before.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a row, after its handle.
+- `required String Function(T) labelOf`: The name of a row for a screen reader.
 - `bool shrinkWrap = true`: Whether it sizes to its rows (inside another scroll).
 
 Used with it: [`LacquerListTile`](list-row.md).

@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `OneTimeline(…)`
 
-- `required List<OneTimelineEntry> entries`: The events, from the top down. Each `OneTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `OneWorkMark`.
+- `required List<OneTimelineEntry> entries`: The events, from the top.
 
 ## Its pieces
 

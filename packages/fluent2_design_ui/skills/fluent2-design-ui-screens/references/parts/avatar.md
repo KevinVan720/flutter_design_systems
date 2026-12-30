@@ -13,19 +13,19 @@ An avatar stands for a person, with a photo or initials.
 
 `Fluent2Avatar(…)`
 
-- `String? name`: Names the person and supplies the fallback initials where supported.
-- `String? initials`: Sets the letters shown when a photo is unavailable.
-- `ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `double size = 32`: The side, in pixels (Fluent's 16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 96, 120 or 128).
-- `Fluent2AvatarShape shape = Fluent2AvatarShape.circular`: Chooses the outline of the component.
-- `Fluent2AvatarColor color = Fluent2AvatarColor.neutral`: Overrides the component’s colour.
-- `Fluent2Presence? presence`: Adds a presence indicator to the avatar.
-- `bool selected = false`: The brand ring of a person who is active (speaking, sharing).
-- `VoidCallback? onPressed`: Handles activation when the component is interactive.
-- `String? semanticLabel`: Supplies the accessible name for the avatar or its action.
-- `Widget? icon`: Supplies the component’s icon.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `String? name`: The person's or the group's name, for the initials and for a screen reader.
+- `String? initials`: The letters to show; taken from `name` when null.
+- `ImageProvider<Object>? image`: The picture; when null, or if it can't be loaded, the initials.
+- `double size = 32`: The width and height.
+- `Fluent2AvatarShape shape = Fluent2AvatarShape.circular`: The shape: a circle for a person, a square for a group or an app.
+- `Fluent2AvatarColor color = Fluent2AvatarColor.neutral`: The colour behind the initials.
+- `Fluent2Presence? presence`: The person's availability, as a small badge; null shows none.
+- `bool selected = false`: Whether it has a ring in the brand colour, as for someone who is speaking.
+- `VoidCallback? onPressed`: Called when pressed; without it the avatar is only a picture.
+- `String? semanticLabel`: The name for a screen reader when it can be pressed; when null, `name` and `presence`.
+- `Widget? icon`: The icon when there is neither a picture nor a name; a person when null, or several for a square avatar.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

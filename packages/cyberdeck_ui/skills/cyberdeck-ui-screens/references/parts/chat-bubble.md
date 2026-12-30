@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `CyberdeckMessageBubble(…)`
 
-- `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `required String text`: The words.
+- `required RawChatSide side`: Who sent it: `RawChatSide.outgoing` is the person who uses the app.
+- `required String text`: The text of the message, which a screen reader reads.
 - `Widget? child`: What is shown in place of the `text`, such as a photo.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `String? sender`: Who sent an incoming message, over the first of a run.
-- `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
-- `RawChatStatus? status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `VoidCallback? onRetry`: Called by Try again on a message that failed.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Where it is among several messages of one person.
+- `String? sender`: The name of the sender, above the first of several messages.
+- `DateTime? time`: When it was sent, below the last of several messages.
+- `RawChatStatus? status`: Whether a message of your own was sent, delivered or read, or failed.
+- `VoidCallback? onRetry`: Called to send it again, if it failed.
 
 ## Its pieces
 

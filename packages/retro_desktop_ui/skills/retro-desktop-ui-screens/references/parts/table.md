@@ -14,11 +14,11 @@ A table sets the same facts of several items side by side.
 
 `RetroDesktopTable(…)`
 
-- `required List<RetroDesktopTableColumn> columns`: The columns displayed in order.
-- `required List<List<String>> rows`: The rows displayed in order.
+- `required List<RetroDesktopTableColumn> columns`: The columns.
+- `required List<List<String>> rows`: The text of the cells, a list for each row.
 - `Widget Function(BuildContext, int, int)? cellBuilder`: Builds a widget for a cell.
-- `List<String>? total`: The total value displayed after the items.
-- `(String, String)? due`: Shows the formatted amount due below a double rule.
+- `List<String>? total`: The cells of the last row, such as a total.
+- `(String, String)? due`: The amount to pay, larger and below the table: its label and the amount as text.
 
 ## Its pieces
 

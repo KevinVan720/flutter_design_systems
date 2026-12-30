@@ -14,10 +14,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `PixelToolbar(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
-- `Axis direction = Axis.horizontal`: Along a row, or down a column.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
+- `required List<Widget> children`: The buttons.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a menu for the buttons that don't fit, given their indexes in `children`.
 - `bool framed = true`: Whether it has a background and an outline.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIconButton`](icon-button.md).

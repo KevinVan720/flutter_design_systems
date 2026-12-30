@@ -14,16 +14,16 @@ A search field narrows a list to what matches the words typed into it.
 
 `GlassSearchField(…)`
 
-- `TextEditingController? controller`: The words searched for; the field keeps its own when null.
-- `FocusNode? focusNode`
-- `String? hintText`: Shown while it is empty.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty; "Search", in the app's language, when null.
 - `ValueChanged<String>? onChanged`: Called on every change of the words.
 - `ValueChanged<String>? onSubmitted`: Called by the keyboard's search key.
 - `VoidCallback? onClose`: Called when the search ends: by the round button beside the field, or Escape.
-- `String? closeLabel`: What a screen reader calls the round button.
-- `String? clearLabel`: What a screen reader calls the button that clears the words.
+- `String? closeLabel`: What a screen reader calls the round button; "Close", in the app's language, when null.
+- `String? clearLabel`: What a screen reader calls the button that clears the words; "Clear text", in the app's language, when null.
 - `bool enabled = true`: Whether it can be used; it is faint when not.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

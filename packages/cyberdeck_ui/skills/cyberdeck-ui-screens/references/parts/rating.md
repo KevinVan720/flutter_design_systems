@@ -13,12 +13,12 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `CyberdeckRating(…)`
 
-- `required double value`: Current rating value.
-- `required ValueChanged<double>? onChanged`: Called when the rating changes; null disables interaction.
-- `int itemCount = 5`: Total number of diamond marks.
-- `bool allowHalf = false`: Whether half-step ratings are allowed.
-- `bool readOnly = false`: Whether the control is display-only.
-- `String? semanticLabel`: Screen-reader label.
+- `required double value`: The rating.
+- `required ValueChanged<double>? onChanged`: Called with the new rating; null disables it.
+- `int itemCount = 5`: How many marks there are.
+- `bool allowHalf = false`: Whether a half is possible.
+- `bool readOnly = false`: Whether it only shows a rating.
+- `String? semanticLabel`: The name for a screen reader; null takes `RawWidgetsLocalizations.ratingLabel`, in the app's language.
 
 ## Rate a guide
 

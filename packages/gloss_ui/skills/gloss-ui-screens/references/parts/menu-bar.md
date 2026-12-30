@@ -14,7 +14,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `GlossMenuBar(…)`
 
-- `required List<GlossMenuBarMenu> menus`: Top-level menus and their ordered commands.
+- `required List<GlossMenuBarMenu> menus`: The menus.
 
 ## Its pieces
 

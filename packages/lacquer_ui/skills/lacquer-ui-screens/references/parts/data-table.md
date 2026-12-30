@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `LacquerDataTable<R>(…)`
 
-- `required LacquerTableController<R> controller`: The rows and their state.
-- `required Widget Function(BuildContext, R, String) cellBuilder`: Builds the widget for a row and column.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: A row opened (Enter, or a double tap).
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `Widget? empty`: The widget shown when there are no results.
+- `required LacquerTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required Widget Function(BuildContext, R, String) cellBuilder`: Builds a cell.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows below it when it is opened; null for a row that can't be opened.
+- `Widget? empty`: Shown when there is no row; "No results" in the app's language when null.
 
 ## Its pieces
 
@@ -32,10 +32,10 @@ A data table is a table whose rows people can sort.
 
 `LacquerTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<LacquerDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list

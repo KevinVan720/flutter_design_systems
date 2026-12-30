@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `WeDescriptionList(…)`
 
-- `required List<WeDescription> items`: The lines, from the top.
-- `bool stacked = false`: Whether what is said always goes under its name.
+- `required List<WeDescription> items`: The rows, in order.
+- `bool stacked = false`: Whether the values are always below the names.
 
 ## Its pieces
 

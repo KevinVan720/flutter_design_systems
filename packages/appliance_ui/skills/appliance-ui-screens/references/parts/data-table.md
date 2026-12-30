@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `ApplianceDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: Holds the rows, columns, sorting, selection and current page.
-- `required String Function(R, RawDataColumn<R>) cellText`: A cell's text.
+- `required RawDataTableController<R> controller`: The rows, columns, order, selection and page.
+- `required String Function(R, RawDataColumn<R>) cellText`: The text of a cell, which a screen reader reads also when `cellBuilder` draws the cell.
 - `Widget Function(BuildContext, R, RawDataColumn<R>)? cellBuilder`: Builds the content of a cell in place of its text; null shows `cellText`.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether rows are selected (a box at each row's start).
-- `ValueChanged<R>? onActivate`: Opens a row (Enter, or a press when it does not select).
-- `String Function(R)? rowLabel`: A row's name for its box, for a screen reader.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what shows below a row when it is opened, by the arrow at its start or the arrow keys; null for a row without more.
+- `bool selectable = true`: Whether rows can be selected, with a checkbox in each.
+- `ValueChanged<R>? onActivate`: Called when the user opens a row: with Enter, or with a press when rows can't be selected.
+- `String Function(R)? rowLabel`: The name of a row for a screen reader, read at its checkbox.
 
 Used with it: [`AppliancePagination`](pagination.md).
 

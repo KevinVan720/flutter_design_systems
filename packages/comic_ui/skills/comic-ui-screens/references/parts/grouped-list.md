@@ -14,8 +14,8 @@ A grouped list puts rows that belong together under one name.
 
 `ComicListSection(…)`
 
-- `required List<Widget> children`: Rows in reading order.
-- `String? semanticLabel`: Optional accessible group name.
+- `required List<Widget> children`: The rows.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`ComicListTile`](list-row.md), [`ComicSectionHeader`](section-header.md).
 

@@ -13,15 +13,15 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `GlossSlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: The text, saying what sliding does.
+- `required RawConfirmCallback? onConfirm`: Called at the end; null disables it.
+- `String? workingLabel`: The text while `onConfirm`'s Future runs; "Working" when null.
+- `String? doneLabel`: The text when it is done; "Done" when null.
 - `Widget? icon`: The icon on the handle; an arrow when null.
-- `bool isDestructiveAction = false`: Draws it in the colour of danger.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool isDestructiveAction = false`: Whether it destroys something, which makes it red.
+- `RawConfirmErrorCallback? onError`: Called with what `onConfirm` failed with; when null, Flutter reports the error.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`GlossButton`](button.md), [`GlossHoldToConfirm`](forms.md).
 

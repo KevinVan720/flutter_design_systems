@@ -13,14 +13,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `CarbonSplitView(…)`
 
-- `required Widget first`: The start (or top) pane.
-- `required Widget second`: The other pane.
-- `Axis axis = Axis.horizontal`: Which way the panes are laid out.
-- `double initialFraction = 0.5`: Where the line starts, 0 to 1.
-- `double minFirst = 120`: The first pane's least size.
-- `double minSecond = 120`: The second pane's least size.
-- `ValueChanged<double>? onChanged`: Called as the line moves.
-- `String? semanticLabel`: What a screen reader calls the line; null: the app's localized text.
+- `required Widget first`: The first pane, at the start or at the top.
+- `required Widget second`: The second pane.
+- `Axis axis = Axis.horizontal`: Whether the panes stand side by side or below each other.
+- `double initialFraction = 0.5`: The first pane's share at first, from 0 to 1.
+- `double minFirst = 120`: The least size of the first pane.
+- `double minSecond = 120`: The least size of the second pane.
+- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
+- `String? semanticLabel`: The divider's name for a screen reader; null uses a standard one.
 
 ## Resize the panes
 

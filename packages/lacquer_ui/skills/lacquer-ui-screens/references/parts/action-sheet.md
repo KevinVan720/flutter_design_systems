@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showLacquerActionSheet<T>(…)` gives `Future<T?>`: Shows a list of actions with a button to cancel: from the bottom on a phone, as a dialog in a window at least `dialogFrom` wide.
 
-- `required BuildContext context`: The context the sheet opens over.
-- `required List<LacquerSheetAction<T>> actions`: Lists the choices in reading order.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<LacquerSheetAction<T>> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

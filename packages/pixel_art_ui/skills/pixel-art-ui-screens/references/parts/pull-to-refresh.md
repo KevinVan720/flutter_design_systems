@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `PixelRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Refreshes; the pips step until it completes.
+- `required Future<void> Function() onRefresh`: Loads the list again.
 - `required Widget child`: The scroll view.
-- `String? refreshLabel`: What a screen reader calls the refresh action.
+- `String? refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelListTile`](list-row.md).
 

@@ -26,7 +26,7 @@ Lets panes near each other flow together.
 `GlassGroup(…)`
 
 - `double spacing = 8`: How near glass has to be to other glass, in points, to reach for it.
-- `Widget? child`
+- `Widget? child`: The widget below this widget in the tree.
 
 `GlassGroup.internal(…)`: The same, with what only this package's own parts set. Also takes `bool lean = true`.
 

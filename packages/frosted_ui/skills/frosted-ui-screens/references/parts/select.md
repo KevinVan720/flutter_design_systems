@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `FrostedSelect<T>(…)`
 
-- `required List<FrostedSelectOption<T>> options`: Paper sizes in menu order.
-- `T? value`: Currently committed paper size.
-- `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<FrostedSelectOption<T>> options`: The options.
+- `T? value`: The selected value; null shows the hint.
+- `ValueChanged<T>? onChanged`: Called with the selected value; null disables it.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
 - `String? hintText`: The hint while nothing is selected; null uses "Select".
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
@@ -25,8 +25,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`: The error message below the field, instead of `helperText`.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Its pieces
 

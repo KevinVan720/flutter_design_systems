@@ -13,9 +13,9 @@ Chips are small labels that each turn a filter on or off.
 
 `RetroDesktopChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
-- `bool selected = false`: Whether the saved-items filter is active.
+- `Widget label`: The label.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool selected = false`: Whether it is on.
 - `Widget? leading`: What is right before the label, such as the "#" of a tag.
 - `Widget? icon`: The icon before the label.
 - `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: Its size.
@@ -23,8 +23,8 @@ Chips are small labels that each turn a filter on or off.
 - `bool filter = false`: Whether it is a filter, which can be turned on and off.
 - `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
 - `String? deleteLabel`: The name of the remove button for a screen reader; null takes one in the app's language.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `RetroDesktopChip.outlined(…)`: A chip without a background, for one that adds something.
 

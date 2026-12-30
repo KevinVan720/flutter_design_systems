@@ -14,20 +14,20 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `NeumorphicListTile(…)`
 
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
-- `required Widget title`: The primary heading.
-- `Widget? subtitle`: Secondary information displayed beside the heading.
-- `Widget? note`: Supporting text displayed with the primary content.
+- `FocusNode? focusNode`: The focus node of a row that can be pressed; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? note`: A third line below the title.
 - `String? semanticLabel`: The name for a screen reader; null reads the texts of the row.
-- `Widget? leading`: Places a widget before the main label.
-- `Widget? trailing`: A figure or a NeumorphicStatus beside the title, held to a share of the row.
-- `Widget? action`: Places a secondary action beside the row’s contents.
-- `VoidCallback? onPressed`: The whole row opens something.
-- `bool selected = false`: Indicates whether the item is selected.
-- `bool isFirst = false`: Applies the treatment for the first row in a group.
-- `bool dense = false`: Uses tighter row spacing.
-- `bool top = false`: The mark shows at the row's top, for a meta that may wrap.
+- `Widget? leading`: An icon or a small picture at the start.
+- `Widget? trailing`: A short text or a `NeumorphicStatus` at the end of the line.
+- `Widget? action`: A button or another control at the end, such as a `NeumorphicIconButton`.
+- `VoidCallback? onPressed`: Called when the row is pressed; null makes it a row to read.
+- `bool selected = false`: Whether it is the selected row, such as the one whose details are beside the list.
+- `bool isFirst = false`: Whether it has no line above it.
+- `bool dense = false`: Whether its text is smaller, for a list in a sidebar or in a small card.
+- `bool top = false`: Whether `leading` and `action` are at the top of the row.
 
 ## Read a message
 

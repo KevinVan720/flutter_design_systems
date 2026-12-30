@@ -14,13 +14,13 @@ A bar chart compares amounts by the length of their bars.
 
 `PolariscopeBarChart(…)`
 
-- `required List<RawChartSeries> series`: The series: each a `PolariscopeChartSeries` with a label and its points.
-- `required List<String> categories`: The names along the x axis, one per point.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `String Function(double)? formatY`: How a value is written on the axis and in the readout.
-- `double height = 220`: The chart's height.
+- `required List<RawChartSeries> series`: The series.
+- `required List<String> categories`: The categories, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatY`: Writes a value.
+- `double height = 220`: Its height.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
-- `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
+- `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
 - `String? emptyLabel`: Shown when there are no values; a text in the app's language when null.
 
 Used with it: [`PolariscopeButton`](button.md).

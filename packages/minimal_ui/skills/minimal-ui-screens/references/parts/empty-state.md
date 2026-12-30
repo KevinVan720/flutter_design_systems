@@ -13,11 +13,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `MinimalEmptyState(…)`
 
-- `required Widget icon`: Its icon.
-- `required Widget title`: What is empty.
-- `Widget? body`: What fills it.
-- `Widget? actionLabel`: What its button says.
-- `VoidCallback? onAction`: Runs the empty state’s action.
+- `required Widget icon`: The icon.
+- `required Widget title`: What is missing, such as "No habits yet".
+- `Widget? body`: More text under the title, such as how something gets here.
+- `Widget? actionLabel`: The label of the button; null leaves the button out.
+- `VoidCallback? onAction`: Called by the button; null disables it.
 
 Used with it: [`MinimalButton`](button.md).
 

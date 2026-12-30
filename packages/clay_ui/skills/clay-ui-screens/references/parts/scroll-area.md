@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `ClayScrollArea(…)`
 
-- `required ScrollController controller`: The scroll it follows; child's scroll view must take it too.
-- `required Widget child`: The scrolling content.
+- `required ScrollController controller`: The scroll controller.
+- `required Widget child`: The scrolling widget.
 - `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

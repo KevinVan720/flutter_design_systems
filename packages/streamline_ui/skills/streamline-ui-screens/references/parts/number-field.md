@@ -14,22 +14,22 @@ A number field takes a number, typed or changed in steps.
 
 `StreamlineNumberField(…)`
 
-- `required double? value`: The figure; null while the field is empty.
-- `required ValueChanged<double?>? onChanged`: Called with each new figure, or null when the field is cleared.
-- `double? min`: The lowest figure.
-- `double? max`: The highest figure.
-- `double step = 1`: How far a key or an arrow steps it.
-- `double? pageStep`: How far Page Up and Page Down step it; ten steps when null.
-- `int? fractionDigits`: The digits after the point it shows and keeps.
-- `TextEditingController? controller`: The text, when the caller holds it.
-- `FocusNode? focusNode`: Its focus.
-- `bool autofocus = false`: Whether it takes focus when it appears.
-- `String? label`: The words over it.
+- `required double? value`: The number; null when it is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
+- `double? min`: The least number.
+- `double? max`: The largest number.
+- `double step = 1`: How much a button or an arrow key changes it.
+- `double? pageStep`: How much Page Up and Page Down change it.
+- `int? fractionDigits`: The number of decimals; null shows as many as `step` needs.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? label`: The label above it.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it, drawn as a notch in its window.
-- `String? semanticLabel`: What a screen reader calls it; `label` when null.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a figure.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
+- `String Function(double)? semanticFormatterCallback`: Writes the number for a screen reader.
 
 ## Choose a quantity
 

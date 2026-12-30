@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showWeActionSheet(…)` gives `Future<void>`: Opens a `WeActionSheet` with `actions`, or in a wide window a menu where the user pressed.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required List<WeSheetAction> actions`: The choices: each a `WeSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
-- `Widget? title`: A heading over the choices.
-- `Widget? message`: A line under the heading.
-- `Widget? cancelLabel`: The words on the separate Cancel button.
-- `String? semanticLabel`: Names the sheet for a screen reader when it has no title.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<WeSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 
 Used with it: [`WeButton`](button.md), [`WeSheetAction`](over-the-page.md).
 

@@ -13,11 +13,11 @@ A disclosure hides a detail under a line that opens it.
 
 `CarbonDisclosure(…)`
 
-- `required Widget title`: Its heading (a `Text` takes the label style).
-- `required Widget child`: What it holds.
-- `bool initiallyOpen = false`: Whether it starts open.
-- `ValueChanged<bool>? onOpenChanged`: Called as it opens (true) or closes.
-- `String? semanticLabel`: Its heading's name to a screen reader; null: `title`'s text.
+- `required Widget title`: The title, usually a `Text`.
+- `required Widget child`: What it shows when it is open.
+- `bool initiallyOpen = false`: Whether it is open at first.
+- `ValueChanged<bool>? onOpenChanged`: Called with the new state when it opens or closes.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `title`.
 - `Object? value`: What tells it from the others in a `CarbonAccordion`, which then keeps whether it is open.
 - `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 

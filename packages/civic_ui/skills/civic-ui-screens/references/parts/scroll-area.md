@@ -14,11 +14,11 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `CivicScrollArea(…)`
 
-- `required ScrollController controller`: The scroll view’s controller, which the scrollbar follows.
-- `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `bool focusable = false`: Lets the keys scroll it where nothing inside takes the focus.
-- `String? semanticLabel`: Names the region for a screen reader.
+- `required ScrollController controller`: The controller of the scroll view in `child`.
+- `required Widget child`: The scroll view, with `controller`.
+- `Axis axis = Axis.vertical`: The direction in which it scrolls.
+- `bool focusable = false`: Whether it takes the focus, to scroll it with the keyboard.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CivicListRow`](list-row.md).
 

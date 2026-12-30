@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `LacquerPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Fetches again.
-- `required Widget child`: The scrolling content.
+- `required Future<void> Function() onRefresh`: Loads the list again.
+- `required Widget child`: The scroll view.
 
 Used with it: [`LacquerButton`](button.md), [`LacquerListTile`](list-row.md).
 

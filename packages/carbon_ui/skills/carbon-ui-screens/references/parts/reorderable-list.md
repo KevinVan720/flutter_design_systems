@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `CarbonReorderableList<T>(…)`
 
-- `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Called with an item's old place and its new one.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row.
-- `required String Function(T) labelOf`: An item's name, for a screen reader.
-- `bool shrinkWrap = true`: Whether the list sizes itself to its rows.
+- `required List<T> items`: The items, in their order.
+- `required void Function(int, int) onReorder`: Called with the old and the new index of an item.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds a row, after its grip.
+- `required String Function(T) labelOf`: The name of an item for a screen reader.
+- `bool shrinkWrap = true`: Whether it is as tall as its rows, for a page that scrolls.
 
 Used with it: [`CarbonListTile`](list-row.md).
 

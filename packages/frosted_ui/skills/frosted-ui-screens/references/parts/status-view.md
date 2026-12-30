@@ -14,7 +14,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 `FrostedStatusView.loading(…)`
 
-- `Widget? message`: Explains the interruption.
+- `Widget? message`: A sentence below the title, or the text below the loading ring.
 
 `FrostedStatusView.error(…)`: An error with a `title`, a `message`, and with `onRetry` a button to try again, without the card of a `FrostedErrorState`. Also takes `required Widget title`, `VoidCallback? onRetry`.
 

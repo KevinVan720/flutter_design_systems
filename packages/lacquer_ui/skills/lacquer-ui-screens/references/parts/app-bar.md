@@ -14,12 +14,12 @@ An app bar names the current page and holds its main actions.
 
 `LacquerAppBar(…)`
 
-- `required Widget title`: The page's name.
-- `VoidCallback? onBack`: What the back button does; null, none.
-- `String? backLabel`: The back button's name to a screen reader; when null, the locale's (`RawWidgetsLocalizations.backButtonTooltip`).
-- `bool closes = false`: Whether the back button closes (a cross) rather than goes back.
+- `required Widget title`: The title of the page.
+- `VoidCallback? onBack`: Called by the back button; null shows no back button.
+- `String? backLabel`: The name of the back button for a screen reader; "Back" in the app's language when null.
+- `bool closes = false`: Whether the back button shows a cross, for a page that is closed.
 - `Widget? leading`: Something before the title, such as a logo.
-- `List<Widget> actions = const []`: Buttons at its end.
+- `List<Widget> actions = const []`: Buttons at the end.
 
 Used with it: [`LacquerButton`](button.md).
 

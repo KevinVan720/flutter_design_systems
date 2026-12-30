@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `BrutalMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `Color Function(RawMention)? colorOf`: The colour of a mention in the text.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, and what each of them offers.
+- `Color Function(RawMention)? colorOf`: The colour of a mention, as for a person or a project; null uses `BrutalColors.lead`.
+- `required Widget child`: What holds the text field.
 
 Used with it: [`BrutalTextField`](text-area.md).
 

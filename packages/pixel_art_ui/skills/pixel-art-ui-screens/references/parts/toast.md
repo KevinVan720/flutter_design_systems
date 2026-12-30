@@ -14,14 +14,14 @@ A toast says that something is done, and goes away by itself.
 
 `showPixelToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the screen for `duration`, with an optional button `actionLabel` that calls `onAction`.
 
-- `BuildContext context`: A context under a `PixelToaster` (`PixelApp` puts one over the app).
-- `Widget message`: What the toast says: usually a `Text`.
-- `Widget? title`: A heading over the message.
-- `Widget? actionLabel`: The words on the toast's one key.
-- `String? semanticLabel`
-- `VoidCallback? onAction`: Called when that key is pressed.
-- `Duration? duration`: How long it shows: 4 s, or 10 s with a key.
-- `bool persist = false`: Whether it stays until it is closed.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

@@ -13,11 +13,11 @@ An icon button is a button with a symbol in place of words.
 
 `NeumorphicIconButton(icon, …)`
 
-- `Widget icon`: Plus symbol for extending the loan.
+- `Widget icon`: The icon.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `VoidCallback? onPressed`: Adds one day to the current loan period.
+- `required String semanticLabel`: The name for a screen reader.
+- `VoidCallback? onPressed`: Called when it is pressed; null disables it.
 - `double size = 44`: The width and height.
 - `double? iconSize`: The size of the icon; null uses one that fits `size`.
 - `Widget? badge`: A small number or text at its corner, on the accent colour.

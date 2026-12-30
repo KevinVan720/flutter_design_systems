@@ -14,7 +14,7 @@ A button group joins a few buttons that act on the same thing.
 
 `CivicButtonGroup(…)`
 
-- `required List<Widget> children`: Zoom commands in reading order.
+- `required List<Widget> children`: The buttons and links, the most important first.
 
 Used with it: [`CivicButton`](button.md).
 

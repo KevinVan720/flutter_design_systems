@@ -14,19 +14,19 @@ A bar chart compares amounts by the length of their bars.
 
 `WeBarChart(…)`
 
-- `required List<RawChartSeries> series`: The series: each a `WeChartSeries` with a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `required List<String> categories`: The names along the x axis, one per point.
-- `bool horizontal = false`: Whether the categories run down and their amounts across: for long names, or many of them.
-- `double? limit`: What is over this value is red: a budget, a goal not to pass.
-- `double? height`: The chart's height.
-- `WeChartValueFormat? valueFormat`: How a value is written on the axis and in the readout.
-- `WeChartPointRef? highlighted`: The column that stands out while none is picked, such as today.
-- `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `WeChartInteraction interaction = WeChartInteraction.tapAndDrag`: What touches and clicks do: `WeChartInteraction.tapOnly` leaves drags to a list that scrolls.
-- `String? emptyLabel`: What stands in the chart while there is no data.
-- `ValueChanged<WeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<String> categories`: The categories below the chart.
+- `bool horizontal = false`: Whether the bars are horizontal.
+- `double? limit`: A limit, such as a budget.
+- `double? height`: The height without the legend; when null, 200, or as much as the rows of a horizontal bar chart need.
+- `WeChartValueFormat? valueFormat`: How values are written; as plain numbers when null.
+- `WeChartPointRef? highlighted`: The point that is highlighted while none is picked, such as the one of today.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `WeChartInteraction interaction = WeChartInteraction.tapAndDrag`: Which gestures pick a point.
+- `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
+- `ValueChanged<WeChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

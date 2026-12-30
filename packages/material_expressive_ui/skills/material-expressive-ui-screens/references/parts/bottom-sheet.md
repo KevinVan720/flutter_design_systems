@@ -13,10 +13,10 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showExpressiveBottomSheet<T>(context, …)` gives `Future<T?>`: Shows what `builder` builds in a sheet from the bottom, and returns what it closes with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`: Builds the contents of the modal sheet.
-- `bool skipPartiallyExpanded = false`: Opens the sheet fully expanded.
-- `bool useRootNavigator = true`: Selects the navigator that presents the sheet.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `bool skipPartiallyExpanded = false`: Whether the sheet opens at its full height at once.
+- `bool useRootNavigator = true`: Whether the sheet is over the whole app, not only inside the nearest navigator.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

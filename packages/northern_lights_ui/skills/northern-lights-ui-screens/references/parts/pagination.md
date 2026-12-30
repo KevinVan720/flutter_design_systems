@@ -13,10 +13,10 @@ Pagination divides a long list into numbered pages.
 
 `AuroraPagination(…)`
 
-- `required int page`: The current page, counted from 0.
-- `required int pageCount`: The number of pages.
-- `required ValueChanged<int>? onChanged`: Called with the chosen page. Null disables the buttons.
-- `String? semanticLabel`: The name of the page buttons, for a screen reader.
+- `required int page`: The open page, from 0.
+- `required int pageCount`: How many pages there are.
+- `required ValueChanged<int>? onChanged`: Called with the page to open; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse result pages
 

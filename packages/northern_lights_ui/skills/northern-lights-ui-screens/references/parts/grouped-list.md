@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `AuroraListGroup(…)`
 
-- `required List<Widget> children`: The rows, usually `AuroraListTile`s.
-- `Widget? header`: The title above the group.
-- `Widget? footer`: A note under the group.
-- `bool divided = false`: Whether to draw lines between the rows.
+- `required List<Widget> children`: The rows.
+- `Widget? header`: The title above the panel.
+- `Widget? footer`: The note below the panel.
+- `bool divided = false`: Whether there are lines between the rows.
 
 Used with it: [`AuroraListTile`](list-row.md).
 

@@ -15,10 +15,10 @@ A number field takes a number, typed or changed in steps.
 `HologramNumberField(…)`
 
 - `required double? value`: The number; null when the field is empty.
-- `required ValueChanged<double?>? onChanged`: Called with the new number; null turns the field off.
-- `double? min`: The least it takes.
-- `double? max`: The most it takes.
-- `double step = 1`: One step of the arrow keys and the steppers.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The smallest number.
+- `double? max`: The largest number.
+- `double step = 1`: How much the buttons and the arrow keys change it.
 - `double? pageStep`: How much Page Up and Page Down change it.
 - `int? fractionDigits`: The number of decimal places.
 - `TextEditingController? controller`: The text; null creates a controller.
@@ -28,7 +28,7 @@ A number field takes a number, typed or changed in steps.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a number.
 
 ## Choose a quantity

@@ -13,11 +13,11 @@ An icon button is a button with a symbol in place of words.
 
 `NothingIconButton(…)`
 
-- `required Widget icon`: The icon, usually a `NothingIcon`.
-- `required String semanticLabel`: What the button does, for a screen reader.
-- `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
-- `bool? isSelected`: Whether a toggle is on. A toggle that is on is filled. Null makes it a plain button.
-- `bool loading = false`: Whether the action is still running. Dots take the icon's place, and presses are ignored.
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool? isSelected`: Whether it is on; null for a button that is never on or off.
+- `bool loading = false`: Whether it is working.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

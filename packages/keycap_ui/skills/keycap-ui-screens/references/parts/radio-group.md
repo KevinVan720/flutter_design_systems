@@ -14,15 +14,15 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `KeycapRadioGroup<T>(…)`
 
-- `required List<T> options`: The choices.
+- `required List<T> options`: The options, in order.
 - `required T? groupValue`: The chosen one.
-- `required String Function(T) labelOf`: A choice's label.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
+- `required String Function(T) labelOf`: Returns the label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the value of the chosen option; null disables the group.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the label of an option in place of the text from `labelOf`.
 - `bool Function(T)? isEnabled`: Returns whether an option can be chosen; null allows all.
 - `Widget? Function(T)? secondaryOf`: Builds a widget after the label of an option, such as a small preview; null shows none.
 - `Axis direction = Axis.vertical`: Whether it is a column or a row.
-- `String? semanticLabel`: The group's name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it.
 
 ## Its pieces

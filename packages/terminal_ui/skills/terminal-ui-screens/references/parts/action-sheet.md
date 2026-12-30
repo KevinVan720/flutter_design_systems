@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showTermActionSheet<T>(…)` gives `Future<T?>`: Shows a few actions at the bottom of the screen.
 
-- `required BuildContext context`
-- `required List<TermSheetAction<T>> actions`: Commands with typed return values.
-- `Widget? title`: Heading above the commands.
-- `Widget? message`
-- `String? cancelLabel`: The label on the dismissal action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<TermSheetAction<T>> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

@@ -13,8 +13,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `AuroraBreadcrumb(…)`
 
-- `required List<AuroraCrumb> crumbs`: The path from the top level to the current page. Each `AuroraCrumb` has a label; a parent also has `onPressed`.
-- `String? semanticLabel`: The name of the path, for a screen reader.
+- `required List<AuroraCrumb> crumbs`: The steps, the current page last.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

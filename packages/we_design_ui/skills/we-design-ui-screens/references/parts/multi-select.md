@@ -14,25 +14,25 @@ A multi-select is a field that holds several answers from a list.
 
 `WeTagInput<T>(…)`
 
-- `required List<T> values`: What it holds.
-- `required ValueChanged<List<T>> onChanged`: Called with what it holds as a tag comes or goes.
-- `Iterable<T> options = const []`: What typing suggests.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds the suggestions for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `Duration? debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `String Function(T) displayStringForOption = _words`: The words of a choice; typing is matched with them.
-- `T? Function(String)? onCreate`: Makes a choice of what was typed, or null to refuse it; without it only `options` can be taken.
-- `int? maxTags`: The most tags it takes; null: any number.
-- `List<String> separators = const [',']`: The letters that end a tag, besides Enter.
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `String? labelText`: Its name, before what is in it.
-- `String? hintText`: Words in the empty field.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
+- `required List<T> values`: The values.
+- `required ValueChanged<List<T>> onChanged`: Called with all the values when a tag is added or removed.
+- `Iterable<T> options = const []`: The options that are suggested while the user types.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `String Function(T) displayStringForOption = _words`: The label of a value, which is also what the typed text is compared with.
+- `T? Function(String)? onCreate`: Makes a value from the typed text; null when the text isn't good.
+- `int? maxTags`: The most tags; null for any number.
+- `List<String> separators = const [',']`: The characters that end a tag, besides Enter.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `WeStyle? tagStyle`: The tags' look over `WeThemeData.chipStyle`: the grounds and the words.
-- `WeStyle? menuStyle`: The list's look over `WeThemeData.menuStyle`.
+- `WeStyle? tagStyle`: The style of the tags, over `WeThemeData.chipStyle`.
+- `WeStyle? menuStyle`: The style of the list, over `WeThemeData.menuStyle`.
 
 ## Tag a draft
 

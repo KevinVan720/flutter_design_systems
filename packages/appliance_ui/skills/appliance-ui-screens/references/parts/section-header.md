@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `ApplianceSectionHeader(text, …)`
 
-- `Widget text`: Supplies the displayed text.
-- `Widget? trailing`: What sits at its end.
+- `Widget text`: The heading: a `Text`, shown in capitals, or any widget.
+- `Widget? trailing`: A widget at the end, as a "See all" button.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -13,19 +13,19 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `LedgerScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `required String semanticLabel`: What a screen reader calls the chart.
-- `double height = 220`: The chart's height.
-- `RawChartFormat? formatX`: Writes an x value ("4 y").
-- `RawChartFormat? formatY`: Writes a y value; or valueFormat.
-- `RawChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
+- `required List<RawChartSeries> series`: The points.
+- `required String semanticLabel`: The name for a screen reader.
+- `double height = 220`: The height, without the names of the series below it.
+- `RawChartFormat? formatX`: Writes a value of the horizontal axis; null writes only the number.
+- `RawChartFormat? formatY`: Writes a value of the vertical axis, in place of `valueFormat`.
+- `RawChartValueFormat? valueFormat`: How the values of the vertical axis are written, such as with a unit; null writes only the number.
 - `String? semanticSummary`: What a screen reader says of the values; null puts it together from them.
 - `String? emptyLabel`: The text when there are no points; null shows one in the app's language.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the point that is picked, or with null when none is.
-- `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Whether a tap and a drag pick a point, or go to what is around the chart.
 
 ## Compare pets' age and weight
 

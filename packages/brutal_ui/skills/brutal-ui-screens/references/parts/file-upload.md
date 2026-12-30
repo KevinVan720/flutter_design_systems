@@ -8,11 +8,11 @@ A file upload takes a file from someone’s device.
 
 `BrutalFileDrop(…)`
 
-- `required VoidCallback? onChoose`: Opens the browser’s file chooser.
+- `required VoidCallback? onChoose`: Called on a tap, to choose files; null disables the box.
 - `String? buttonLabel`: The label in the box; null uses `BrutalLocalizations.chooseFileLabel`.
-- `List<BrutalFile> files = const []`: Files already selected.
-- `ValueChanged<BrutalFile>? onRemove`: Removes the chosen file from this example.
-- `String? labelText`: Identifies the attachment field.
+- `List<BrutalFile> files = const []`: The files.
+- `ValueChanged<BrutalFile>? onRemove`: Called with a file that the user removes; null shows no button.
+- `String? labelText`: The label above the box.
 - `String? hintText`: Which files can be added, below the label in the box.
 - `String? errorText`: The error text below the box, with a red border.
 - `bool dragging = false`: Whether a file is being dragged over the box.

@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `BrutalTimePicker(…)`
 
-- `required BrutalTime value`: Hour and minute of the reminder.
-- `required ValueChanged<BrutalTime>? onChanged`: Receives the updated reminder time.
+- `required BrutalTime value`: The time.
+- `required ValueChanged<BrutalTime>? onChanged`: Called with the new time when a wheel stops; null disables the picker.
 - `int minuteInterval = 5`: The step of the minutes.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text below the picker, with a red border.

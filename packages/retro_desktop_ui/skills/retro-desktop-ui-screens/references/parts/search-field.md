@@ -13,11 +13,11 @@ A search field narrows a list to what matches the words typed into it.
 
 `RetroDesktopSearchField(…)`
 
-- `required String hintText`: Prompt shown before a query is entered.
+- `required String hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
-- `TextEditingController? controller`
-- `FocusNode? focusNode`
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the new value; null disables it.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `String? clearLabel`: The name of the button that empties it, for a screen reader; null takes one in the app's language.
 - `String? name`: The name for a screen reader; null reads `hintText`.

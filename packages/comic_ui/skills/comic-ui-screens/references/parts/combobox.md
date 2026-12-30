@@ -14,18 +14,18 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `ComicCombobox<T>(…)`
 
-- `required List<T> options`: The three city suggestions.
+- `required List<T> options`: The options, in order.
 - `String Function(T)? displayStringForOption`: The text of an option; its `toString` when null.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String? labelText`: Names the field.
+- `ValueChanged<T>? onSelected`: Called with the option that was chosen.
+- `String? labelText`: The label.
 - `String? hintText`: A hint while it is empty.
 - `String? helperText`: A text below the field.
 - `String? errorText`: The error text under it; null when there is no error.
 - `String? initialValue`: The text at the start.
 - `int maxOptions = 6`: The most options to show for a typed text.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; all can when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawOptionSearch<T>? search`: Finds the options for the typed text, instead of `options`.
 - `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null searches after every change.
 

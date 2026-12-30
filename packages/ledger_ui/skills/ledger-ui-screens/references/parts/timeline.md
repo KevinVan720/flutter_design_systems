@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `LedgerTimeline(…)`
 
-- `required List<LedgerTimelineEntry> entries`: The entries, oldest first.
+- `required List<LedgerTimelineEntry> entries`: The entries, the oldest first.
 
 ## Its pieces
 

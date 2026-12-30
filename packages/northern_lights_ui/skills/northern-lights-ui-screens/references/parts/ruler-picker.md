@@ -13,18 +13,18 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `AuroraRulerPicker(…)`
 
-- `required double value`: The current value.
-- `required ValueChanged<double>? onChanged`: Called with the new value as the ruler moves. Null disables it.
-- `double min = 0`: The lowest value.
-- `double max = 100`: The highest value.
-- `double step = 1`: The value between two marks.
-- `int majorEvery = 10`: How many marks there are from one numbered mark to the next.
-- `String Function(double, RawWidgetsLocalizations)? format`: How the value is written above the ruler and read by a screen reader.
-- `String? semanticLabel`: The name of the ruler, for a screen reader.
+- `required double value`: The number.
+- `required ValueChanged<double>? onChanged`: Called with the new number while it changes; null disables it.
+- `double min = 0`: The lowest number.
+- `double max = 100`: The highest number.
+- `double step = 1`: The distance between two marks.
+- `int majorEvery = 10`: After how many marks there is a long one with its number.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes a number, such as "62.5 kg".
+- `String? semanticLabel`: The name for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `FocusNode? focusNode`: The focus node of the ruler.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

@@ -14,8 +14,8 @@ A text field takes an answer of a few words on one line.
 `StudioTextField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: Visible name of the editable field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty, as an example of what to type.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, shown instead of `helperText`.
@@ -25,12 +25,12 @@ A text field takes an answer of a few words on one line.
 - `Widget? error`: A widget in place of `errorText`.
 - `Widget? prefixIcon`: An icon at the start.
 - `Widget? suffix`: A widget at the end, as a unit or a button to clear the text.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `VoidCallback? onEditingComplete`: Called when editing is complete, before the focus moves on.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected and copied but not changed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
 - `TextInputType? keyboardType`: The keyboard it opens on a phone.
 - `TextInputAction? textInputAction`: What the Enter key of a phone's keyboard does.
@@ -39,7 +39,7 @@ A text field takes an answer of a few words on one line.
 - `Iterable<String>? autofillHints`: What autofill can put in.
 - `int? maxLines = 1`: The most lines it grows to; null sets no limit.
 - `int? minLines`: The least number of lines it is high.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: How the text could go on, from its first letter.
 - `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 
 Used with it: [`StudioButton`](button.md).

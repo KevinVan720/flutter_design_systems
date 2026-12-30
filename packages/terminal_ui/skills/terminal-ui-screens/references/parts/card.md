@@ -13,14 +13,14 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `TermPane(…)`
 
-- `Widget? title`: The main heading or row label.
+- `Widget? title`: The title, in the top of the frame.
 - `Widget? trailing`: A second text at the end of the top, such as a number.
 - `Color? trailingColor`: The colour of `trailing`; null takes that of secondary text.
 - `Widget? footer`: A text in the bottom of the frame.
 - `bool? focused`: Whether the line is double; null makes it so while something inside has the focus.
 - `bool raised = false`: Whether it has the background of something over the page, such as a menu.
-- `EdgeInsetsGeometry? padding`: Sets the space inside the component.
-- `required Widget child`: Supplies the contents of the component.
+- `EdgeInsetsGeometry? padding`: The space inside the frame; null takes that of the style, or else one cell at each side.
+- `required Widget child`: What is inside.
 
 `TermPane.list(…)`: A frame around rows, such as `TermListTile`s, without padding. Also takes `required List<Widget> children`. Without `padding`, `child`.
 

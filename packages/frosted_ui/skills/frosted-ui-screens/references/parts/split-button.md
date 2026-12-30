@@ -13,9 +13,9 @@ A split button joins an action with a menu of its variants.
 
 `FrostedSplitButton(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<FrostedSplitAction> actions`: Supplies the alternate save action.
+- `required Widget label`: The label of the button.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it.
+- `required List<FrostedSplitAction> actions`: The actions of the menu.
 - `String? menuLabel`: The name of the menu and of the arrow that opens it for a screen reader, as "Save options"; null uses "More options" in the reader's language.
 - `bool glass = false`: Whether it is of glass instead of dark, for an action of lesser importance.
 

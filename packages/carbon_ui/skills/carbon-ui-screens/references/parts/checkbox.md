@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `CarbonCheckbox(…)`
 
-- `required bool? value`: Ticked, not, or (with `tristate`) null for mixed.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns it off.
-- `bool tristate = false`: Whether null (mixed) is one of its values.
-- `bool isError = false`: Whether its value is wrong.
-- `Widget? label`: Its text, beside the box at its end; the row is the target and a screen reader reads them as its name.
-- `String? semanticLabel`: What a screen reader calls it; `label`'s text when null.
-- `FocusNode? focusNode`: Its focus node.
+- `required bool? value`: Whether it is checked; null for partly, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether `value` can be null, for partly checked.
+- `bool isError = false`: Whether its value is wrong: the border is red.
+- `Widget? label`: The label after it, usually a `Text`.
+- `String? semanticLabel`: The name for a screen reader; null uses the label.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Request a receipt
 

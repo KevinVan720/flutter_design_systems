@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `StudioSparkline(…)`
 
-- `required List<double> values`: Daily counts in chronological order.
-- `required String semanticLabel`: Names the series and period.
-- `double width = 96`: Sets the width of the small plot.
-- `double height = 28`: Sets the height of the small plot.
+- `required List<double> values`: The values, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `double width = 96`: The width.
+- `double height = 28`: The height.
 - `Color? color`: The colour; null uses `StudioColors.indicator`.
 
 Used with it: [`StudioButton`](button.md).

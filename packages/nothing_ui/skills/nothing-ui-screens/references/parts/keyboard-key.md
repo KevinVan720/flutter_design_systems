@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `NothingKbd(label, …)`
 
-- `String label`: What stands on the key.
-- `String? semanticLabel`: The name of the key for a screen reader, when the label is a sign such as ⌘.
+- `String label`: What is on the key.
+- `String? semanticLabel`: The name for a screen reader, if `label` is a symbol.
 
 Used with it: [`NothingButton`](button.md).
 

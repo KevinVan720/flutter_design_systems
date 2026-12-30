@@ -14,14 +14,14 @@ A toast says that something is done, and goes away by itself.
 
 `showNothingToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the page for four seconds, or for ten with an action.
 
-- `BuildContext context`: A context below a `NothingToaster`. `NothingApp` already has one.
-- `Widget message`: The text of the toast, usually a `Text`.
-- `Widget? title`: A heading above the text.
-- `Widget? actionLabel`: The text of the toast's button.
-- `String? semanticLabel`
-- `VoidCallback? onAction`: Called when that button is pressed.
-- `Duration? duration`: How long the toast stays.
-- `bool persist = false`: Whether the toast stays until someone closes it.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

@@ -18,15 +18,15 @@ A text field takes an answer of a few words on one line.
 - `String? initialValue`: The first text, for a field without a `controller`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new value; null disables it.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `Widget? leading`: What is before the text, usually an icon.
 - `Widget? trailing`: What is after the text, such as a small button or a `RetroDesktopKbd`.
 - `int lines = 1`: The number of lines.
 - `int? maxLines`: The number of lines it grows to before it scrolls; null keeps it at `lines`.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 - `TextInputType? keyboardType`: The kind of keyboard.
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.

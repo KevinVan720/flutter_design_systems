@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `KeycapRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Refreshes; the key turns until it completes.
-- `required Widget child`: The scroll view.
+- `required Future<void> Function() onRefresh`: Refreshes the content; the ring turns until the Future completes.
+- `required Widget child`: The scrolling widget.
 
 Used with it: [`KeycapButton`](button.md), [`KeycapListTile`](list-row.md).
 

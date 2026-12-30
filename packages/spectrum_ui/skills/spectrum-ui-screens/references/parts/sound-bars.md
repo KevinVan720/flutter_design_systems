@@ -13,11 +13,11 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `SpectrumSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How much has played.
-- `required Duration duration`: The length of the recording.
-- `ValueChanged<Duration>? onSeek`: Called with the new position when someone presses or drags along the bars.
-- `String? semanticLabel`: The name of the recording, for a screen reader.
+- `required List<double> levels`: How loud the sound is, from its start to its end, each from 0 to 1.
+- `required Duration position`: The current position of the player.
+- `required Duration duration`: The length of the sound.
+- `ValueChanged<Duration>? onSeek`: Called with the new position; null means it can't be changed.
+- `String? semanticLabel`: The name for a screen reader; "Voice message" or "Recording" in the app's language when null.
 
 `SpectrumSoundBars.recording(…)`: The bars of a sound that is being recorded, with the current `level`. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
 

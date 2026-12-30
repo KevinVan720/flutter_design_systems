@@ -14,12 +14,12 @@ Step progress shows the steps of a task and which one people are at.
 
 `CarbonStepProgress(…)`
 
-- `required List<Widget> steps`: The steps' names, in order (a `Text` takes `body-compact-01`).
-- `required int currentStep`: The step the reader is on, from 0; `steps`.length when all are done.
-- `Set<int> invalidSteps = const {}`: The steps (from 0) that need fixing: Carbon's `warning` in `support-error` in place of their icon.
-- `Set<int> disabledSteps = const {}`: The steps (from 0) that are off: their icon in `icon-disabled`, their name in `text-disabled` (Carbon's `disabled` step).
-- `Map<int, Widget> secondaryLabels = const {}`: Text under a step's name, by step (from 0): Carbon's `secondaryLabel` (`.cds--progress-optional`), `label-01` in `text-secondary`, 28 down and 24 in, wrapping within the step.
-- `bool spaceEqually = false`: Whether the steps share the row's width (Carbon's `spaceEqually`) rather than standing 128 across each.
+- `required List<Widget> steps`: The names of the steps, each usually a `Text`.
+- `required int currentStep`: The index of the current step; the number of `steps` when all are done.
+- `Set<int> invalidSteps = const {}`: The indexes of steps with an error.
+- `Set<int> disabledSteps = const {}`: The indexes of steps that are disabled.
+- `Map<int, Widget> secondaryLabels = const {}`: A second line for steps, by their index, such as "Optional".
+- `bool spaceEqually = false`: Whether the steps share the whole width; otherwise each is 128 wide, where there is room.
 - `bool vertical = false`: Whether the steps are below each other.
 
 Used with it: [`CarbonButton`](button.md).

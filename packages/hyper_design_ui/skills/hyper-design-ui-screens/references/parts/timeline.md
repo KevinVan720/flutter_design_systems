@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `HyperTimeline(…)`
 
-- `required List<HyperTimelineEntry> entries`: The events, from the top down. Each `HyperTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `HyperWorkMark`.
+- `required List<HyperTimelineEntry> entries`: The events, from the top.
 
 ## Its pieces
 

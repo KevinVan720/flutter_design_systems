@@ -13,19 +13,19 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `NeumorphicInputGroup(…)`
 
-- `String? labelText`: Identifies the value and its unit.
+- `String? labelText`: The label above it.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `String? hintText`: Shown while it is empty.
 - `String? prefix`: The fixed text before what is typed.
-- `String? suffix`: Fixed kilogram unit beside the editable value.
+- `String? suffix`: The fixed text after what is typed.
 - `Widget? leading`: What is at the start, usually an icon.
 - `Widget? trailing`: What is at the end, such as a small button.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
 - `String? errorText`: The error text under it.
 - `String? helperText`: The help text under it.
 - `bool enabled = true`: Whether it can be used.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
+- `TextInputType? keyboardType`: The keyboard to show.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Weigh a parcel

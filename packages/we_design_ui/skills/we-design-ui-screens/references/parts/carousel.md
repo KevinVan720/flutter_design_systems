@@ -14,17 +14,17 @@ A carousel shows a short series of items that people move through sideways.
 
 `WeCarousel(…)`
 
-- `required int itemCount`: How many slides there are.
-- `required IndexedWidgetBuilder itemBuilder`: A slide.
-- `WeCarouselController? controller`: Turns it from outside.
-- `int initialPage = 0`: The slide it opens on.
-- `double viewportFraction = 1`: How much of the width a slide takes; under 1 its neighbours show beside it.
-- `bool loop = false`: Whether the last slide leads on to the first.
-- `Duration? autoplayInterval`: How often it turns by itself; never when null. It waits while a pointer or the keyboard is on it, and when the reader asked for less motion.
-- `ValueChanged<int>? onPageChanged`: Called with the slide it turns to.
-- `String? semanticLabel`: What a screen reader calls it.
-- `bool showControls = true`: Whether its buttons and dots stand under it.
-- `double? height`: How tall a slide is. When null it fills the height it is given, or takes 220 where that has no end.
+- `required int itemCount`: The number of pages.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a page.
+- `WeCarouselController? controller`: The controller that turns the pages; null creates one.
+- `int initialPage = 0`: The index of the page shown at first.
+- `double viewportFraction = 1`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `bool loop = false`: Whether the first page follows the last.
+- `Duration? autoplayInterval`: The time after which it turns by itself; null for never.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page when it changes.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether the buttons and dots are shown below it.
+- `double? height`: The height of a page; when null, the available height, or 220 where that has no limit.
 
 Used with it: [`WeButton`](button.md).
 

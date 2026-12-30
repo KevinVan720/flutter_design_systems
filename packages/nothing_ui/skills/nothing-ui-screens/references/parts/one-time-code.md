@@ -13,18 +13,18 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `NothingOtpField(…)`
 
-- `int length = 6`: The number of characters in the code.
-- `RawOtpController? controller`: The controller of the code. By default the field has its own.
-- `FocusNode? focusNode`: The focus node of the field.
-- `ValueChanged<String>? onChanged`: Called with the code as it changes.
-- `ValueChanged<String>? onCompleted`: Called with the code when every place is filled.
-- `String? labelText`: The label above the field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The edge turns red.
-- `String? semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `bool obscureText = false`: Whether to hide the characters.
-- `bool enabled = true`: Whether the field can be used.
-- `bool autofocus = false`: Whether it takes the focus when it appears.
+- `int length = 6`: How many characters the code has.
+- `RawOtpController? controller`: The controller of the code; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the code so far when it changes.
+- `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `bool obscureText = false`: Whether dots replace the characters.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Enter a code
 

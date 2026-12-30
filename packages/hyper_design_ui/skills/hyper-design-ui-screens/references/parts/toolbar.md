@@ -14,12 +14,12 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `HyperToolbar(…)`
 
-- `required List<Widget> children`: The buttons, in reading order.
-- `String? semanticLabel`: The name of the toolbar, for a screen reader.
-- `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a More button for the buttons that do not fit. Without it the row scrolls.
-- `bool framed = true`: Whether the tools stand on a bar of their own. Over a picture that bar is glass.
-- `bool isFloating = false`: Whether the bar floats over the page, with a shadow and frosted glass, as a phone's bar of places does.
+- `required List<Widget> children`: The tools.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether it is horizontal or vertical.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds the menu for the tools that don't fit, from their numbers in `children`.
+- `bool framed = true`: Whether it has a background.
+- `bool isFloating = false`: Whether it is above the page, as the navigation bar of a phone is, and not on it.
 
 ## Its pieces
 

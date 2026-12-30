@@ -13,10 +13,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `LedgerSwipeActions(…)`
 
-- `required Widget child`: Supplies the content inside the component.
-- `List<LedgerSwipeAction> leading = const []`: Acts revealed by dragging toward the end edge, the first nearest the start edge.
-- `List<LedgerSwipeAction> trailing = const []`: Acts revealed by dragging toward the start edge, the first nearest the end edge.
-- `bool initiallyOpen = false`: Starts with the trailing acts shown (the leading ones with none).
+- `required Widget child`: The row.
+- `List<LedgerSwipeAction> leading = const []`: The buttons at the start.
+- `List<LedgerSwipeAction> trailing = const []`: The buttons at the end.
+- `bool initiallyOpen = false`: Whether the row begins open, to show that it can be swiped.
 
 ## Its pieces
 

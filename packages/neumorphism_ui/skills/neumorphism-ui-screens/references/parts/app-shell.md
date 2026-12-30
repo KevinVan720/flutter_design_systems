@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `NeumorphicAppShell(…)`
 
-- `required List<NeumorphicDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required List<Widget Function(BuildContext)> branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
-- `int? selectedIndex`: The place on screen.
-- `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `required List<NeumorphicDestination> destinations`: The app's destinations, from two to five.
+- `required List<Widget Function(BuildContext)> branches`: The first page of each destination, in the order of `destinations`.
+- `int? selectedIndex`: The index of the selected destination; null lets the shell keep it itself.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen destination.
+- `Widget? header`: What is at the top of the sidebar, usually a `NeumorphicBrandRow`.
 - `Widget? footer`: What is at the bottom of the sidebar, such as the account.
 - `List<GlobalKey<NavigatorState>>? navigatorKeys`: The keys of the destinations' navigators, to open a page from elsewhere, such as from a notification.
 - `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where "back" leads from the first page of a destination.

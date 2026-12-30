@@ -13,7 +13,7 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `ExpressiveInputOtp(…)`
 
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: How many characters the code has.
 - `TextEditingController? controller`: The controller of the code; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.outlined`: Whether the boxes have a border or are filled.
@@ -24,14 +24,14 @@ A one-time code field takes a code of a known length, with a place for each char
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool isError = false`: Whether the code is wrong, without a text that says so.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new code.
 - `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `TextInputAction textInputAction = TextInputAction.done`: The button for done on an on-screen keyboard.
 - `List<TextInputFormatter> inputFormatters = const <TextInputFormatter>[]`: Your own rules for what is typed, such as only capitals.
 - `Iterable<String> autofillHints = const <String>[AutofillHints.oneTimeCode]`: What autofill can offer.
-- `String? semanticLabel`: Names the single code entry.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

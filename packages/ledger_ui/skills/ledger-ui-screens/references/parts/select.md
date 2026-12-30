@@ -14,16 +14,16 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `LedgerSelect<T>(…)`
 
-- `required List<LedgerSelectItem<T>> items`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<LedgerSelectItem<T>> items`: The options.
+- `required T? value`: The chosen value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the value that is chosen; null disables it.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while nothing is chosen; null takes `LedgerLocalizations.chooseOne`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool isRequired = false`: Whether something must be chosen.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

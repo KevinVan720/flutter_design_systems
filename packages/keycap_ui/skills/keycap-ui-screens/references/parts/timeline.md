@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `KeycapTimeline(…)`
 
-- `required List<KeycapTimelineEntry> entries`: The entries, first to last.
+- `required List<KeycapTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

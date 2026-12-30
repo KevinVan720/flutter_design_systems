@@ -15,10 +15,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 `showSpectrumActionSheet(…)` gives `Future<void>`: Opens a sheet at the bottom of the screen with `actions` for one thing.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
-- `required List<SpectrumSheetAction> actions`: The choices. Each `SpectrumSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
-- `Widget? title`: A heading above the choices.
-- `Widget? message`: A line of text under the heading.
-- `String? semanticLabel`
+- `required List<SpectrumSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

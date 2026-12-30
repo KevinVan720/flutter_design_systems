@@ -14,13 +14,13 @@ A multi-select is a field that holds several answers from a list.
 
 `TermTagInput<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
-- `List<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The values.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values.
+- `List<T> options = const []`: The options, for a field without `search`.
 - `String Function(T)? displayStringForOption`: The text of a value; null takes its `toString`.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
 - `T? Function(String)? onCreate`: Makes a value from a text that isn't among the options; null allows only `options`.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `Widget? label`: A widget in place of `labelText`.

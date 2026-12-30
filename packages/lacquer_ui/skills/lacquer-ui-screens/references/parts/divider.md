@@ -13,10 +13,10 @@ A divider is a line between two parts of a page.
 
 `LacquerDivider(…)`
 
-- `Axis axis = Axis.horizontal`: Which way it runs.
-- `double indent = 0`: The space before it.
-- `double endIndent = 0`: The space after it.
-- `bool ornament = false`: Whether it is the brass rule with a lozenge.
+- `Axis axis = Axis.horizontal`: Its direction.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
+- `bool ornament = false`: Whether it is a metal line with a diamond in the middle.
 
 Used with it: [`LacquerButton`](button.md).
 

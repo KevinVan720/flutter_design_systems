@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `KeycapEmptyState(…)`
 
-- `required Widget title`: What will be here.
-- `Widget? message`: How it gets here.
-- `Widget? icon`: The icon; an empty tray when null.
-- `Widget? action`: The one thing to do: a key.
+- `required Widget title`: The title.
+- `Widget? message`: The text below the title.
+- `Widget? icon`: The icon; null shows an empty tray.
+- `Widget? action`: A button below the text.
 
 Used with it: [`KeycapButton`](button.md).
 

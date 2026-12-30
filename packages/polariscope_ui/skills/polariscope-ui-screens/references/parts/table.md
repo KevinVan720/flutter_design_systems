@@ -15,9 +15,9 @@ A table sets the same facts of several items side by side.
 `PolariscopeTable(…)`
 
 - `required List<PolariscopeTableColumn> columns`: The columns.
-- `required List<List<Widget>> rows`: The rows, a widget for each column.
-- `bool striped = false`: Whether every other row is tinted.
-- `String? semanticLabel`: What a screen reader calls the table.
+- `required List<List<Widget>> rows`: The rows.
+- `bool striped = false`: Whether every second row has a light background.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

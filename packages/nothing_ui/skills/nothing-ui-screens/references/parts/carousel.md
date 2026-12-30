@@ -14,17 +14,17 @@ A carousel shows a short series of items that people move through sideways.
 
 `NothingCarousel(…)`
 
-- `required int itemCount`: The number of slides.
+- `required int itemCount`: How many slides there are.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `NothingCarouselController? controller`: Turns the slides from your own buttons.
-- `int initialPage = 0`: The first slide to show.
-- `double viewportFraction = 1`: How much of the width one slide takes. Below 1, part of the next slide shows.
-- `bool loop = false`: Whether the first slide follows the last.
-- `Duration? autoplayInterval`: The time between automatic turns. Null turns them off. They pause under the pointer, with the focus and under Reduce Motion.
-- `ValueChanged<int>? onPageChanged`: Called with the index of the new slide.
-- `String? semanticLabel`: The name of the carousel, for a screen reader.
-- `bool showControls = true`: Whether to show the buttons and dots under the slides.
-- `double? height`: The height of the slides. Null fills the height available, or uses 240 where there is no limit.
+- `NothingCarouselController? controller`: Changes the slide from outside.
+- `int initialPage = 0`: The slide it starts with.
+- `double viewportFraction = 1`: How much of the width a slide takes.
+- `bool loop = false`: Whether the first slide comes after the last one.
+- `Duration? autoplayInterval`: How often it changes by itself; null for never.
+- `ValueChanged<int>? onPageChanged`: Called with the new slide.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether it has buttons and dots below.
+- `double? height`: The height of a slide.
 
 Used with it: [`NothingButton`](button.md).
 

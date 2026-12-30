@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `StreamlineCheckbox(…)`
 
-- `required bool? value`: Whether it is checked; null is mixed, with `tristate`.
-- `required ValueChanged<bool?>? onChanged`: Receives the next value; null turns it off.
-- `bool tristate = false`: Whether it cycles through mixed.
-- `bool isError = false`: Whether the choice is in error: an error mark stands after the label.
-- `Widget? label`: Words beside the box, one target with it.
-- `String? semanticLabel`: Names the box for a screen reader when it has no label.
+- `required bool? value`: Whether it is checked; null is neither, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the next value when pressed; null disables it.
+- `bool tristate = false`: Whether a press on a checked one makes it null before it is unchecked.
+- `bool isError = false`: Whether it shows an error, with a mark after the label.
+- `Widget? label`: The label beside it, which can be pressed too.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

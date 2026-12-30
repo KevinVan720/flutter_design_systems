@@ -14,12 +14,12 @@ A button runs an action on the current screen.
 
 `StreamlineButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `required Widget child`: The legend: usually a `Text`.
-- `VoidCallback? onLongPress`: Called when the key is held.
-- `Widget? icon`: A glyph before the legend: usually a `StreamlineIcon`.
-- `bool isDestructiveAction = false`: Whether the action destroys something: the key's legend in the stop red.
-- `bool small = false`: The compact size, for rows and bars.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `required Widget child`: The label, usually a `Text`, shown in capitals.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
+- `bool small = false`: Whether the button is lower, 36 instead of 46, for toolbars and dense rows.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader, in place of the label.

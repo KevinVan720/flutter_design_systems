@@ -13,20 +13,20 @@ A date range picker takes a first and a last day.
 
 `WeDateRangePicker(…)`
 
-- `required WeDateRange? value`: The days; null while there are none.
-- `required ValueChanged<WeDateRange>? onChanged`: Called with the days once both ends are chosen; null turns the field off.
+- `required WeDateRange? value`: The selected range; null for none.
+- `required ValueChanged<WeDateRange>? onChanged`: Called with the range when both days are selected; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `String? labelText`: Its name, before the value.
-- `String? hintText`: Words in the empty field.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
-- `DateTime? currentDate`: The day marked as today; the device's when null.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the days chosen marked. None by default.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `WeStyle? calendarStyle`: The calendar's look over `WeThemeData.calendarStyle`.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WeStyle? calendarStyle`: The style of the calendar, over `WeThemeData.calendarStyle`.
 
 ## Its pieces
 

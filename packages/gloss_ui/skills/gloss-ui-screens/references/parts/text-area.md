@@ -17,7 +17,7 @@ A text area takes an answer of several lines.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Name that stays with the note.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Shown while it is empty.
 - `String? suggestion`: How the text could go on: the whole text, from its first letter.
@@ -25,11 +25,11 @@ A text area takes an answer of several lines.
 - `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `int minLines = 3`: Height of the empty editing area, in lines.
-- `int? maxLines`: Maximum visible lines before the text scrolls.
+- `int minLines = 3`: The fewest lines it shows.
+- `int? maxLines`: The most lines it grows to before it scrolls; null for no limit.
 
 ## Write a note
 

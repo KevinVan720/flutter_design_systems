@@ -14,10 +14,10 @@ A table sets the same facts of several items side by side.
 
 `HologramTable(…)`
 
-- `required List<HologramTableColumn> columns`: The columns, each a `HologramTableColumn`: its name, its share of the width and whether its cells are figures.
-- `required List<List<Widget>> rows`: The rows: a cell for each column.
-- `bool striped = false`: Whether every second row stands on a faint plane of light.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<HologramTableColumn> columns`: The columns.
+- `required List<List<Widget>> rows`: The rows, each with a cell for every column.
+- `bool striped = false`: Whether every second row has a faint surface.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

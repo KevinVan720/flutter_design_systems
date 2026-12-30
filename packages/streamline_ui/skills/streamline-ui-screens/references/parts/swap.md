@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `StreamlineSwap<T>(…)`
 
-- `required T value`: What it shows now. A new value changes what stands here.
-- `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
+- `required T value`: The value shown.
+- `required RawSwapBuilder<T> builder`: Builds the content for a value.
+- `AlignmentGeometry? alignment`: Where the content stands while the size changes; null keeps the old one where it is.
 
 Used with it: [`StreamlineButton`](button.md).
 

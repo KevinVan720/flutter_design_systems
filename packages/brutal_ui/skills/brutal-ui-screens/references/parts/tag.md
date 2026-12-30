@@ -14,8 +14,8 @@ A tag is a word or two that says what state or kind an item is.
 
 `BrutalTag(label, …)`
 
-- `Widget label`: Supplies the displayed text.
-- `BrutalTagTone tone = BrutalTagTone.plain`: How it reads.
+- `Widget label`: The text, shown in capitals.
+- `BrutalTagTone tone = BrutalTagTone.plain`: The colours.
 
 ## Its pieces
 

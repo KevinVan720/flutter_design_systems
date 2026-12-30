@@ -14,11 +14,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 `PolariscopeSwipeActions(…)`
 
 - `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: The actions a swipe towards the end shows, at the start.
-- `List<RawSwipeAction> endActions = const []`: The actions a swipe towards the start shows, at the end.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start of the row, with the outermost first.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end of the row, with the outermost first.
 - `bool fullSwipe = true`: Whether a long swipe runs the outermost action.
-- `PolariscopeSwipeActionsController? controller`: Opens and closes it from outside.
-- `ValueChanged<bool>? onOpenChanged`: Called when it opens or closes.
+- `PolariscopeSwipeActionsController? controller`: Opens and closes it from outside; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 
 Used with it: [`PolariscopeButton`](button.md), [`PolariscopeListTile`](list-row.md).
 

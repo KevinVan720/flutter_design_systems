@@ -13,14 +13,14 @@ A switch turns one setting on or off, at once.
 
 `CarbonSwitch(…)`
 
-- `required bool value`: On or off.
-- `required ValueChanged<bool>? onChanged`: Called with the next value; null turns it off.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus node.
-- `bool small = false`: Carbon's small toggle (32 × 16).
-- `String? labelText`: Carbon's `labelText`: what it turns, over it in `label-01`, 16 above, and its name to a screen reader.
-- `String? labelA`: Carbon's `labelA`: the text beside it while off (`body-01`, 8 after).
-- `String? labelB`: Carbon's `labelB`: the text beside it while on.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool small = false`: Whether it is 32 by 16 in place of 48 by 24.
+- `String? labelText`: The label above it.
+- `String? labelA`: The text after it while it is off, such as "Off".
+- `String? labelB`: The text after it while it is on, such as "On".
 
 ## Set reminders
 

@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `StudioCheckbox(…)`
 
-- `required bool value`: Whether a receipt is requested.
-- `required ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
+- `required bool value`: Whether it is checked.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `bool isError = false`: Whether it shows an error.
-- `String? semanticLabel`: Names the choice.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String? semanticLabel`: The name for a screen reader, when nothing beside it names it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool mixed = false`: Whether it shows a dash instead of `value`, as for "Select all" when only some are.
 
 ## Request a receipt

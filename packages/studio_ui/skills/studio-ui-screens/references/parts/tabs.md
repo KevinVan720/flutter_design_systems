@@ -14,9 +14,9 @@ Tabs switch between the sections of one page.
 
 `StudioTabBar(…)`
 
-- `required List<Widget> tabs`: Ordered list of tab labels.
-- `required int selectedIndex`: Index of the current section.
-- `required ValueChanged<int> onChanged`: Receives the chosen index.
+- `required List<Widget> tabs`: The labels, in order: each a `Text` or any widget.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int> onChanged`: Called with the index of the tab the user pressed.
 
 ## Switch sections
 

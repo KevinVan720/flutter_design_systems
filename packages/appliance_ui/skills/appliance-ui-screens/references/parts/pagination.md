@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `AppliancePagination(…)`
 
-- `required int page`: Current page, counted from 1.
-- `required int pageCount`: Total number of result pages.
-- `ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int page`: The current page, from 1.
+- `required int pageCount`: The number of pages.
+- `ValueChanged<int>? onChanged`: Called with the page the user chose; null disables all buttons.
 - `String? semanticLabel`: The name for a screen reader; null uses `ApplianceLocalizations.paginationLabel`, "Pages".
 
 ## Browse result pages

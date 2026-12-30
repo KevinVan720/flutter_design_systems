@@ -14,15 +14,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `OneScaffold(…)`
 
-- `required List<OneDestination> destinations`: The pages to switch between, each with an icon and a label, and `selectedIcon` for the page that is open.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
-- `required Widget body`: The content of the chosen page.
-- `Widget? floatingAction`: The app's main action, beside a phone's bar.
-- `List<Widget> sideActions = const []`: Buttons at the top of the list at the side.
-- `List<Widget> sideChildren = const []`: What stands under the pages in that list, such as the app's projects.
-- `bool showNavigation = true`: Whether a phone's bar shows; it goes away while a page is open over the place.
-- `OneBarPlace? bar`: Whether a phone's bar floats or stands at the foot.
+- `required List<OneDestination> destinations`: The destinations in their order.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required Widget body`: The open page.
+- `Widget? floatingAction`: The main button of the app beside the bar of a phone, a `OneFloatingActionButton`.
+- `List<Widget> sideActions = const []`: Buttons at the top of the sidebar, while it shows its labels.
+- `List<Widget> sideChildren = const []`: What is below the destinations in the sidebar, such as projects or folders.
+- `bool showNavigation = true`: Whether the bar of a phone is shown.
+- `OneBarPlace? bar`: Whether the bar of a phone is above the page or fixed at the bottom; null takes `OneThemeData.bar`.
 - `OneGlow? glow`: The soft colour of the open destination, if its page has one (`OneScreen.glow`): on a wide window it is behind the sidebar too.
 
 `OneScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `OneBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.

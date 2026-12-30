@@ -13,11 +13,11 @@ An icon button is a button with a symbol in place of words.
 
 `RetroDesktopIconButton(icon, …)`
 
-- `Widget? icon`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `VoidCallback? onPressed`: Adds one day to the current loan period.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `Widget? icon`: The icon; null shows the `triangle`.
+- `required String semanticLabel`: The name for a screen reader.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool? selected`: Whether it is on; null for a button that can't be.
 - `String? badgeLabel`: A number or a state that a screen reader adds to the name.
 - `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: Its size.

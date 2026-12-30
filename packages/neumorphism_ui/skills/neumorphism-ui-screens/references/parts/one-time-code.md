@@ -13,13 +13,13 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `NeumorphicInputOtp(…)`
 
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: How many characters the code has.
 - `TextEditingController? controller`: The code; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Names the single code entry.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
 - `ValueChanged<String>? onCompleted`: Called with the code when its last character is typed.
 - `ValueChanged<String>? onSubmitted`: Called with the code when it is submitted, even if it isn't complete.
 - `VoidCallback? onEditingComplete`: Called when the code is submitted.

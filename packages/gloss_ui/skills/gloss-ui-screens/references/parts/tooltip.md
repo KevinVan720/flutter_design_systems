@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `GlossTooltip(…)`
 
-- `String? message`: Hint for the button in its current state.
+- `String? message`: What it says.
 - `InlineSpan? richMessage`: Text in several styles, in place of `message`.
-- `required Widget child`: The control that owns the hint.
+- `required Widget child`: What it explains.
 
 Used with it: [`GlossButton`](button.md).
 

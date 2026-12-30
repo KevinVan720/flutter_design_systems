@@ -14,12 +14,12 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `RetroDesktopBottomSheet(…)`
 
-- `Widget? title`: Heading inside the sheet.
-- `Widget? child`: Details shown below the heading.
+- `Widget? title`: The title.
+- `Widget? child`: What is in it.
 - `List<Widget>? slivers`: What is in it as slivers, such as for a long list, in place of `child`.
-- `ScrollController? controller`
+- `ScrollController? controller`: The text controller; null creates one.
 - `List<Widget> actions = const []`: The buttons at the bottom.
-- `VoidCallback? onClose`: Handles the close button.
+- `VoidCallback? onClose`: Called when the close button is pressed; null closes the sheet, if it has a `title`.
 - `String? closeLabel`: The name of the close button for a screen reader; null takes one in the app's language.
 - `bool inPlace = false`: Whether what it is in already sets its height and keeps it clear of the keyboard.
 

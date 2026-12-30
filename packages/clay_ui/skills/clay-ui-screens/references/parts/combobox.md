@@ -14,17 +14,17 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `ClayCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The options, filtered by the text typed.
+- `Iterable<T> options = const []`: The options, of which those that match the text show.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
-- `T? value`: The option taken.
-- `ValueChanged<T>? onSelected`: An option taken.
+- `T? value`: The chosen option.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
 - `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
 - `bool requireSelection = false`: Whether it can only hold an option, and not other text.
 - `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: The label above the field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.

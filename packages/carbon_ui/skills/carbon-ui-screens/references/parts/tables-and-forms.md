@@ -6,10 +6,10 @@ Holds a CarbonDataTable's rows, its order, its filter and its pages.
 
 `CarbonTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<CarbonDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## `CarbonField`

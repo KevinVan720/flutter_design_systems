@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `CyberdeckDataFrame(…)`
 
-- `Widget? header`: Optional column header bar (e.g. `CyberdeckListHeader`).
-- `required List<Widget> children`: The list rows inside the frame.
-- `double? trailingWidth`: Optional fixed width for the trailing column so dividers align across rows.
+- `Widget? header`: The titles of the columns, as a `CyberdeckListHeader`.
+- `required List<Widget> children`: The rows.
+- `double? trailingWidth`: The width of the last column in all rows; null: each row has its own.
 
 ## Its pieces
 

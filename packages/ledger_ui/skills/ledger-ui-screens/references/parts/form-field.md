@@ -15,18 +15,18 @@ A form field puts a label, a hint and an error message around one input.
 
 - `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Visible name for the entry.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `String? prefix`: The sign of a currency before the text.
 - `Widget? trailing`: A small button at the end, such as one to clear the text.
 - `bool isRequired = false`: Whether something must be typed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The kind of keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: When the keyboard begins with a capital letter.

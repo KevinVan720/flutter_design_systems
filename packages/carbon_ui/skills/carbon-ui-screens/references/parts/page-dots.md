@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `CarbonPageDots(…)`
 
-- `required int pageCount`: How many pages.
-- `required int page`: The current page, from 0.
-- `ValueChanged<int>? onPageChanged`: A page chosen; null: the dots only show.
+- `required int pageCount`: How many pages there are.
+- `required int page`: The index of the current page.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page that is pressed; null for dots that only show the page.
 
 ## Browse three pages
 

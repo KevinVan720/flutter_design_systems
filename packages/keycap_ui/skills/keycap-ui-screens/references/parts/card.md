@@ -14,10 +14,10 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `KeycapCard(…)`
 
-- `required Widget child`: What the card holds.
-- `EdgeInsetsGeometry? padding`: The padding round it; defaultPadding when null.
-- `VoidCallback? onTap`: Called when the card is pressed.
-- `String? semanticLabel`: What a screen reader says for a pressable card.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space between the card's edge and `child`; null uses `defaultPadding`.
+- `VoidCallback? onTap`: Called when it is pressed; null for a card that isn't a button.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`KeycapButton`](button.md).
 

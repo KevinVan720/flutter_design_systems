@@ -15,9 +15,9 @@ A card holds one subject and its actions, apart from the rest of the page.
 `GlossCard(…)`
 
 - `required Widget child`: What it holds.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `EdgeInsetsGeometry padding = const EdgeInsets.all(GlossSpacing.regular)`: The padding inside its rim.
-- `String? semanticLabel`: What a screen reader says for a pressable card.
+- `VoidCallback? onTap`: Called when pressed; null for a card that opens nothing.
+- `EdgeInsetsGeometry padding = const EdgeInsets.all(GlossSpacing.regular)`: The padding inside its border.
+- `String? semanticLabel`: What a screen reader reads for a card that can be pressed.
 
 Used with it: [`GlossButton`](button.md).
 

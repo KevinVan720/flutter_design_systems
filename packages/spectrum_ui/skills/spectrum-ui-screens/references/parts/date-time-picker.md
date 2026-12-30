@@ -12,18 +12,18 @@ A date-time picker takes a day and a time as one answer.
 
 `SpectrumDatePicker(…)`
 
-- `required DateTime? value`: The chosen date and time.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen date and time. Null disables the field.
-- `required DateTime firstDate`: The earliest day that can be chosen.
-- `required DateTime lastDate`: The latest day that can be chosen.
-- `bool showTime = false`: Set to true to choose a time with the day.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `DateTime? currentDate`: The day marked as today. Null uses the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
+- `required DateTime? value`: The date; null while it isn't complete.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
+- `required DateTime firstDate`: The first date that can be chosen.
+- `required DateTime lastDate`: The last date that can be chosen.
+- `bool showTime = false`: Whether it asks for a time too.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `int months = 1`: How many months are side by side in the calendar.
-- `String? labelText`: The label above the field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `String? semanticLabel`: The name for a screen reader; `labelText` when null.

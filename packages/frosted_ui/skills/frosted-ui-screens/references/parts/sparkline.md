@@ -13,8 +13,8 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `FrostedSparkline(values, …)`
 
-- `List<double?> values`: Daily request counts in order.
-- `required String label`: Names the series.
+- `List<double?> values`: The values.
+- `required String label`: Its name for a screen reader.
 - `Color? color`: Its colour; null uses several.
 - `bool area = true`: Whether there is a soft area below the line.
 - `double height = 32`: Its height.

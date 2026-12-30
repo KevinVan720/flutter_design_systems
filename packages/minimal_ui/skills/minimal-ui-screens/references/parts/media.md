@@ -14,13 +14,13 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `MinimalMedia(src, …)`
 
-- `MinimalPlaceholderImage src`: The placeholder picture shown while the photo loads, if it fails, or when there is none; null shows a quiet abstract one.
-- `double? width`: Its width; null fills the available width.
-- `double? height`: Sets the height of the media frame.
-- `double? radius`: Sets the frame’s corner radius.
-- `OutlinedBorder? shape`: Chooses the outline of the component.
-- `BoxFit fit = BoxFit.cover`: How a photograph sits in its frame. The placeholder always covers its box.
-- `String? semanticLabel`: What the image shows, for a screen reader. Null leaves the image decorative (silent).
+- `MinimalPlaceholderImage src`: The drawn picture; for a photo, the one that shows until it is loaded, or a plain one when null.
+- `double? width`: Its width; null uses the whole width.
+- `double? height`: Its height; null leaves it to the parent.
+- `double? radius`: The radius of its corners.
+- `OutlinedBorder? shape`: Its shape; when null, `radius` or the style's.
+- `BoxFit fit = BoxFit.cover`: How a photo fills the space.
+- `String? semanticLabel`: What the picture shows, for a screen reader; null when it doesn't matter.
 
 `MinimalMedia.photo(…)`: The photo `photo`. Also takes `ImageProvider<Object> photo`, `MinimalPlaceholderImage? placeholder`. Without `src`.
 

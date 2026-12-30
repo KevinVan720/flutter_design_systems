@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `GlassMenuBar(…)`
 
-- `required List<GlassMenuItem> menus`: The menus, each a `GlassMenuItem.submenu`: its label is the title on the bar, its entries the rows.
-- `required Widget child`: What the bar stands over: the app's page.
+- `required List<GlassMenuItem> menus`: The menus, each a `GlassMenuItem.submenu`: its label is the title on the bar, its items the rows.
+- `required Widget child`: What is below the bar: the app's page.
 - `String? appName`: The name on macOS's app menu, which macOS shows as the app's own name; null: none given.
 - `Brightness? brightness`: Light or dark, for the bar drawn in the window and its menus; null: the platform's.
 - `String? semanticLabel`: What a screen reader calls the bar drawn in the window; null: the platform's word for a menu bar.

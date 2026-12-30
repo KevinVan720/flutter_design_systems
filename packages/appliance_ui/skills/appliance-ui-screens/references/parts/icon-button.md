@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `ApplianceIconButton(…)`
 
-- `required Widget icon`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: What it does, for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `bool? selected`: Whether it stays down; null for a button that can't.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Add a day
 

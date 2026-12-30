@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `PolariscopeHoverCard(…)`
 
-- `required WidgetBuilder card`: Builds the card's content.
-- `required Widget child`: What the card opens from: on hover, or when it takes focus.
-- `double width = 300`: The card's width.
+- `required WidgetBuilder card`: Builds the content of the card.
+- `required Widget child`: The widget that the card is about.
+- `double width = 300`: The greatest width.
 
 Used with it: [`PolariscopeButton`](button.md).
 

@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `PolariscopeMenuBar(…)`
 
-- `required List<PolariscopeMenuEntry> menus`: The bar's menus: each a `PolariscopeMenuEntry` whose `children` are its items.
-- `String? semanticLabel`: Names the bar for a screen reader.
+- `required List<PolariscopeMenuEntry> menus`: The menus, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

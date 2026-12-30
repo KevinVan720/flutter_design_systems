@@ -14,10 +14,10 @@ A wheel picker turns through a list of values, one step at a time.
 
 `CyberdeckWheelPicker(…)`
 
-- `required List<Widget> items`: Display labels for each wheel row.
-- `required int selectedIndex`: Currently selected index.
-- `required ValueChanged<int>? onChanged`: Called when the selection settles; null disables interaction.
-- `String? semanticLabel`: Screen-reader name.
+- `required List<Widget> items`: The rows in their order.
+- `required int selectedIndex`: The index of the chosen row.
+- `required ValueChanged<int>? onChanged`: Called with the index when the wheel stops; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a day with a wheel
 

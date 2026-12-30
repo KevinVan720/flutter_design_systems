@@ -14,17 +14,17 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `WeSelect<T>(…)`
 
-- `required List<WeSelectItem<T>> items`: The choices, in order.
-- `required T? value`: The one chosen; null for none yet.
-- `required ValueChanged<T>? onChanged`: Called with the choice made; null turns it off.
-- `String? labelText`: Its name, before what is chosen.
-- `String? hintText`: What stands in it while nothing is chosen.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether a choice has to be made.
+- `required List<WeSelectItem<T>> items`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while nothing is selected.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `WeStyle? menuStyle`: The menu's look over `WeThemeData.menuStyle`.
+- `WeStyle? menuStyle`: The style of the menu, over `WeThemeData.menuStyle`.
 
 `WeSelect<T>.pill(…)`: A small button that shows the selected option and opens a menu, such as to sort a list. Also takes `String? semanticLabel`. Without `labelText`, `helperText`, `errorText`, `required`.
 

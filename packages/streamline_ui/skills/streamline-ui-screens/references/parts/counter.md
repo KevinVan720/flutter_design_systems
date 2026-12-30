@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `StreamlineCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, as with separators and a unit; null writes it as Dart does.
 - `TextStyle? textStyle`: The style of the digits, over the `DefaultTextStyle`.
 - `Duration stagger = Duration.zero`: How much later each digit that changes starts than the one before it.
 

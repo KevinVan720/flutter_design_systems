@@ -14,12 +14,12 @@ A toast says that something is done, and goes away by itself.
 
 `showGlossToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the screen for `duration`, with an optional button `actionLabel` that calls `onAction`.
 
-- `BuildContext context`
-- `Widget message`: The confirmation shown after a save.
-- `Widget? title`: Optional heading for the notice.
-- `Widget? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles that action.
-- `Duration? duration`: How long a confirmation remains visible.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 
 ## Its pieces
 

@@ -8,8 +8,8 @@ A file upload takes a file from someone’s device.
 
 `KeycapDropZone(…)`
 
-- `required Widget label`: What goes in it.
-- `required VoidCallback? onPressed`: Opens a file picker; null turns it off.
+- `required Widget label`: What the area takes, usually a `Text`.
+- `required VoidCallback? onPressed`: Called by the button to choose a file; null disables it.
 - `Widget? buttonLabel`: The label of the button; null says "Choose a file", or the text of your own `KeycapLocalizations`.
 - `Widget? hint`: A text below the `label`, such as "PNG or JPG, up to 10 MB".
 - `Widget? icon`: The icon above the label; null shows one for an upload.

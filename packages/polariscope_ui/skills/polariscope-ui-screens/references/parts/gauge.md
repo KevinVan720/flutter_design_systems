@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `PolariscopeGauge(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The scale's low end.
-- `double max = 1`: The scale's high end.
-- `double? low`: Below it, the reading is low.
-- `double? high`: Above it, the reading is high.
-- `double? optimum`: The best reading, which decides which zone is good: the fill turns success, warning or danger.
-- `Widget? label`: Words under the reading.
-- `double size = 180`: The dial's diameter.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `Widget? label`: The label under the value.
+- `double size = 180`: The diameter.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: The value for a screen reader; null reads what is shown.
-- `PolariscopeChartValueFormat? valueFormat`: How the reading is written; null: a whole percentage of the scale.
+- `PolariscopeChartValueFormat? valueFormat`: How the value is written; as a whole percentage of the scale when null.
 
 Used with it: [`PolariscopeButton`](button.md).
 

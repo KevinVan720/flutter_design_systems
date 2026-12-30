@@ -14,20 +14,20 @@ A number field takes a number, typed or changed in steps.
 
 `CarbonNumberField(…)`
 
-- `required double? value`: The number; null is empty.
-- `required ValueChanged<double?>? onChanged`: Called with the new number; null turns it off.
-- `double? min`: The least it may be.
-- `double? max`: The most it may be.
-- `double step = 1`: How far a key steps it.
-- `int? fractionDigits`: How many figures after the point it shows.
+- `required double? value`: The number; null while the field is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The lowest number; null for no limit.
+- `double? max`: The highest number; null for no limit.
+- `double step = 1`: How much a button changes the number.
+- `int? fractionDigits`: How many digits it shows after the decimal point.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `FocusNode? focusNode`: Its focus node.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Choose a quantity
 

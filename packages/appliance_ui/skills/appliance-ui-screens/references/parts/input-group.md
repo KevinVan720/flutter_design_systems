@@ -14,8 +14,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 `ApplianceInputGroup(…)`
 
 - `TextEditingController? controller`: The controller for the text; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Identifies the value and its unit.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
@@ -25,10 +25,10 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `Widget? error`: A widget in place of `errorText`; with one the field has an error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `String? prefix`: The text before what the user types, as "£" or "https://".
-- `String? suffix`: Fixed kilogram unit beside the editable value.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `String? suffix`: The text after what the user types, as "kg".
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
+- `TextInputType? keyboardType`: The kind of keyboard.
 - `List<TextInputFormatter>? inputFormatters`: Formatters for the text, as in `TextField`.
 - `bool enabled = true`: Whether it can be used.
 

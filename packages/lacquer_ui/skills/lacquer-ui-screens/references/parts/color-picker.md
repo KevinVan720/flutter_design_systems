@@ -13,8 +13,8 @@ A colour picker takes a colour and shows its hex code.
 `LacquerColorPicker(…)`
 
 - `required Color value`: The colour.
-- `required ValueChanged<Color> onChanged`: Called with the colour chosen.
-- `bool showAlpha = false`: Whether the opacity can change.
+- `required ValueChanged<Color> onChanged`: Called with the new colour while it changes.
+- `bool showAlpha = false`: Whether the opacity can be chosen too.
 
 ## Choose a colour
 

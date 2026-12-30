@@ -14,16 +14,16 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showWeSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the side of the window and returns what it is closed with; null when the user closes it another way.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required WidgetBuilder builder`: Builds the sheet's content.
-- `Widget? title`: The sheet's heading, with a close button beside it.
-- `List<Widget> actions = const []`: Buttons at the foot of the sheet.
-- `String? semanticLabel`: Names the sheet for a screen reader when it has no title.
-- `RawSheetEdge edge = RawSheetEdge.end`: The edge it slides from: the end of the reading direction by default.
-- `double width = 320`: The sheet's width.
-- `bool barrierDismissible = true`: Whether a tap outside closes it.
-- `bool showCloseButton = true`: Whether the close button stands beside the title.
-- `bool flush = false`: Whether the content reaches to its edges, as a list does.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 320`: The width of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `bool showCloseButton = true`: Whether the sheet has a close button.
+- `bool flush = false`: Whether the content reaches the edges, as a list does.
 
 Used with it: [`WeButton`](button.md).
 

@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `ClayRangeSlider(…)`
 
-- `required ClayRangeValues values`: The range's two ends.
-- `required ValueChanged<ClayRangeValues>? onChanged`: The new range as a ball moves; null turns the slider off.
+- `required ClayRangeValues values`: The two values.
+- `required ValueChanged<ClayRangeValues>? onChanged`: Called when a knob moves; null disables the slider.
 - `double min = 0`: The smallest value.
-- `double max = 1`: The groove's end.
-- `int? divisions`: How many steps it snaps to; null: any value.
+- `double max = 1`: The largest value.
+- `int? divisions`: How many steps it has; null moves freely.
 - `double minGap = 0`: The smallest distance between the two values.
 - `ValueChanged<ClayRangeValues>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<ClayRangeValues>? onChangeEnd`: Called when a drag ends.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says each end.
-- `String? startLabel`: What a screen reader calls the lower ball; null: the text's own.
-- `String? endLabel`: What a screen reader calls the upper ball.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader, such as "20 books"; null reads a percentage of the range.
+- `String? startLabel`: The name of the lower knob for a screen reader; null uses a text in the user's language.
+- `String? endLabel`: The name of the upper knob for a screen reader; null uses a text in the user's language.
 
 ## Choose a price range
 

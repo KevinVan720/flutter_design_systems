@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `ApplianceSplitView(…)`
 
-- `required Widget first`: The first pane.
-- `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: Side by side (Axis.horizontal) or stacked.
-- `double? fraction`: The first pane's share, when you hold it.
-- `double initialFraction = 0.4`: The first pane's share to start with.
-- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
-- `double minFirst = 160`: The minimum extent of the first pane.
-- `double minSecond = 160`: The minimum extent of the second pane.
-- `String? semanticLabel`: The grip's name for a screen reader.
+- `required Widget first`: The pane at the start or the top.
+- `required Widget second`: The pane at the end or the bottom.
+- `Axis axis = Axis.horizontal`: Whether the panes stand side by side or one above the other.
+- `double? fraction`: The share of the first pane, from 0 to 1; null keeps it inside.
+- `double initialFraction = 0.4`: The share of the first pane at first, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the new share of the first pane.
+- `double minFirst = 160`: The least width or height of the first pane.
+- `double minSecond = 160`: The least width or height of the second pane.
+- `String? semanticLabel`: The name of the handle for a screen reader; null says "Resize" in the user's language.
 
 ## Resize the panes
 

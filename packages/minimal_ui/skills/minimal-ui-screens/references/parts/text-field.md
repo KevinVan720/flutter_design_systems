@@ -14,7 +14,7 @@ A text field takes an answer of a few words on one line.
 
 `MinimalTextField(…)`
 
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above it.
 - `Widget? label`: Custom label content.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Custom hint content.
@@ -25,15 +25,15 @@ A text field takes an answer of a few words on one line.
 - `bool obscureText = false`: Whether the text is hidden, as a password is.
 - `int maxLines = 1`: The most lines it grows to; then it scrolls.
 - `int? minLines`: The fewest lines it shows; `maxLines` when null.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `bool bare = false`: Whether it is only text, without a border, a label, an icon or an error.
 - `TextStyle? textStyle`: The text style of a `bare` field; `MinimalThemeData.bodyLarge` when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`
+- `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`
+- `TextInputAction? textInputAction`: The keyboard's action button.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `Iterable<String>? autofillHints`: What autofill can offer.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
@@ -51,7 +51,7 @@ A text field takes an answer of a few words on one line.
 - `bool invalid = false`: Whether the border is red without an error text, for an app that shows the error elsewhere.
 - `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
 - `Widget Function(Widget)? fieldBuilder`: Wraps the text input, to give a screen reader your own name or hint for it with a `Semantics`.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: How the text could go on: the whole text, from its first letter.
 
 ## Its pieces
 

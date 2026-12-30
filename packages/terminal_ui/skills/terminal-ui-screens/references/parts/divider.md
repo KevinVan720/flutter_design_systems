@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `TermDivider(…)`
 
-- `Widget? label`: The label exposed to a screen reader.
+- `Widget? label`: The text at its start.
 
 `TermDivider.vertical(…)`: A vertical line, for between two columns. Without `label`.
 

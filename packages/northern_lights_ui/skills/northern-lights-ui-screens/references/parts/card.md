@@ -14,9 +14,9 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `AuroraCard(…)`
 
-- `required Widget child`: The content of the card.
-- `VoidCallback? onTap`: Called when the card is tapped. Without it the card is not a button.
-- `bool running = false`: Whether the card shows something in progress, such as a running timer.
+- `required Widget child`: What is on it.
+- `VoidCallback? onTap`: Called when it is pressed; null: it can't be pressed.
+- `bool running = false`: Whether it stands for something that is going on now.
 - `String? semanticLabel`: The name for a screen reader, in place of what is on it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

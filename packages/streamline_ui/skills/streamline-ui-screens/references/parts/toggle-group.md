@@ -14,13 +14,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `StreamlineToggleGroup<T>(…)`
 
-- `required List<StreamlineToggleOption<T>> options`: The toggles, in reading order: piano keys in one bank.
-- `required Set<T> selected`: The values that are on: their keys latch down.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values on after a press; null turns the group off.
-- `bool multiSelectionEnabled = true`: Whether more than one can be on.
-- `bool emptySelectionAllowed = true`: Whether all can be off.
-- `bool expanded = false`: Whether it fills the width it is given, the keys sharing it.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required List<StreamlineToggleOption<T>> options`: The options, in order.
+- `required Set<T> selected`: The values that are down.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new set; null disables the group.
+- `bool multiSelectionEnabled = true`: Whether several can be down.
+- `bool emptySelectionAllowed = true`: Whether all can be up.
+- `bool expanded = false`: Whether it fills the available width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,11 +13,11 @@ An avatar stands for a person, with a photo or initials.
 
 `ComicAvatar(initials, …)`
 
-- `String initials`: Letters shown when no portrait is supplied.
-- `ImageProvider<Object>? image`: Optional photo provider.
-- `String? name`: Names the person and supplies the fallback initials where supported.
-- `double size = 40`: Preferred frame size. Component styles can supply a larger minimum.
-- `bool selected = false`: Emphasizes the frame with the caption colour.
+- `String initials`: The initials, usually two letters.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `String? name`: The person's name for a screen reader; `initials` when null.
+- `double size = 40`: The width and height, unless the style sets them.
+- `bool selected = false`: Whether it is selected, which gives it the yellow of captions.
 
 Used with it: [`ComicButton`](button.md).
 

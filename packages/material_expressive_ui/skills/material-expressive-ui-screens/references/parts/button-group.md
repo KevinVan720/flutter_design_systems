@@ -14,7 +14,7 @@ A button group joins a few buttons that act on the same thing.
 
 `ExpressiveButtonGroup(…)`
 
-- `required List<Widget> children`: Zoom commands in reading order.
+- `required List<Widget> children`: The buttons, in order.
 - `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size of the buttons, which decides the space between them.
 - `bool expand = false`: Whether the buttons share the available width equally.
 - `List<double>? weights`: The part of the width for each button; 0 for one that keeps its own width.

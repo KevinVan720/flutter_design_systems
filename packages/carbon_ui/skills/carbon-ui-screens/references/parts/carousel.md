@@ -14,12 +14,12 @@ A carousel shows a short series of items that people move through sideways.
 
 `CarbonCarousel(…)`
 
-- `required int itemCount`: How many slides.
-- `required IndexedWidgetBuilder itemBuilder`: Builds slide i.
-- `double aspectRatio = 16 / 9`: The slides' width over their height.
-- `String? semanticLabel`: What a screen reader calls it; null: the app's word for a carousel.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called as a slide comes to rest.
+- `required int itemCount`: How many slides there are.
+- `required IndexedWidgetBuilder itemBuilder`: Builds the slide with an index.
+- `double aspectRatio = 16 / 9`: The width of the slides divided by their height.
+- `String? semanticLabel`: The name for a screen reader; null uses a standard one.
+- `RawCarouselController? controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide that shows.
 
 Used with it: [`CarbonButton`](button.md).
 

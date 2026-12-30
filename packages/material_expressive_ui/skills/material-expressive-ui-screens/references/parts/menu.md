@@ -14,15 +14,15 @@ A menu is a list of commands or choices that opens from a button.
 `ExpressiveMenu(…)`
 
 - `List<ExpressiveMenuGroup>? groups`: The groups of the menu.
-- `List<ExpressiveMenuEntry>? entries`: Commands shown in display order. An `ExpressiveMenuRadioItem` is a choice, and `selected` marks the one in force.
+- `List<ExpressiveMenuEntry>? entries`: The rows, when there is only one group.
 - `Widget? child`: What the menu opens from.
-- `Widget Function(BuildContext, ExpressiveMenuController)? builder`: Builds a trigger with the menu controller.
+- `Widget Function(BuildContext, ExpressiveMenuController)? builder`: Builds the button, which opens the menu with `menu.toggle`.
 - `ExpressiveMenuTrigger trigger = ExpressiveMenuTrigger.tap`: What opens the menu from `child`.
 - `bool vibrant = false`: Whether it has stronger colours, for the one menu that should stand out.
 - `ExpressiveMenuPosition position = ExpressiveMenuPosition.below`: Where the menu opens.
-- `String? label`: Names the menu.
+- `String? label`: The name for a screen reader.
 - `ExpressiveMenuController? controller`: Opens and closes the menu; null creates one.
-- `bool matchAnchorWidth = false`: Matches the panel to the trigger width.
+- `bool matchAnchorWidth = false`: Whether the menu is as wide as what opened it, or wider when a row needs more.
 - `double? maxHeight`: The largest height; null for the height of the window.
 - `double? textStart`: Where the text of the rows starts, from the edge of the menu, so that it lines up with the text of a field; null keeps the usual place.
 - `bool modal = true`: Whether the menu takes the focus and a press outside only closes it.

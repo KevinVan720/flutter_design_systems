@@ -13,12 +13,12 @@ A text field takes an answer of a few words on one line.
 
 `HologramTextField(…)`
 
-- `TextEditingController? controller`: The text's controller; the field keeps its own when null.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label over the field.
-- `String? hintText`: Words shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: The error under it, in the danger light.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it; '' shows an error without a text.
 - `Widget? leading`: An icon at the start.
 - `Widget? trailing`: An icon or a button at the end.
 - `bool enabled = true`: Whether it can be used.
@@ -33,8 +33,8 @@ A text field takes an answer of a few words on one line.
 - `int? maxLines = 1`: The most lines to show; null grows with the text.
 - `int? minLines`: The fewest lines to show.
 - `int? maxLength`: The most characters.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `ValueChanged<String>? onChanged`: Called on every change.
+- `String? suggestion`: The whole text as it could go on.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `VoidCallback? onEditingComplete`: Called when the user is done.
 - `String? semanticLabel`: The name for a screen reader, for a field without a label.

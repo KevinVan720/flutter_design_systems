@@ -13,11 +13,11 @@ A checkbox answers one question with yes or no.
 
 `ExpressiveCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `bool tristate = false`: Whether `value` can be null.
 - `bool isError = false`: Whether it shows an error.
-- `String? semanticLabel`: Names the choice.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

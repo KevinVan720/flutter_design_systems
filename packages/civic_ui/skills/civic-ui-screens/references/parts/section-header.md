@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `CivicSectionHeader(…)`
 
-- `required Widget title`: The heading's text.
-- `Widget? action`: What sits at the heading's end.
-- `bool isLarge = false`: Whether it is the large heading.
+- `required Widget title`: The text.
+- `Widget? action`: A link or a button at the end, such as "View all".
+- `bool isLarge = false`: Whether it is larger, for the main sections of a page.
 
 Used with it: [`CivicButton`](button.md).
 

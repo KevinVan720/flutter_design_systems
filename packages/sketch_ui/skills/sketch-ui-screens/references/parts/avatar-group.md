@@ -14,8 +14,8 @@ An avatar group shows several people in little room.
 `SketchAvatarGroup(…)`
 
 - `required List<SketchAvatar> avatars`: The avatars.
-- `int max = 4`: How many show before the rest are counted.
-- `double? size`: Each one's side.
+- `int max = 4`: How many avatars show at most.
+- `double? size`: The width and height of an avatar; null uses the style's, or else 36.
 
 Used with it: [`SketchAvatar`](avatar.md), [`SketchButton`](button.md).
 

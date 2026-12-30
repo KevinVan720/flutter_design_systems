@@ -14,11 +14,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `StreamlineToolbar(…)`
 
-- `required List<Widget> children`: The bar's keys and groups, in reading order.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
-- `Axis direction = Axis.horizontal`: Along a row, or down a column.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
-- `bool framed = true`: Whether the keys sit on an enamel plate.
+- `required List<Widget> children`: The buttons, with a `StreamlineToolbarDivider` between groups.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether it is a row or a column.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds the button that holds what doesn't fit.
+- `bool framed = true`: Whether the toolbar has a surface of its own.
 
 ## Its pieces
 

@@ -14,19 +14,19 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The words over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: An icon before the text.
 - `Widget? trailing`: An icon, a button or a short text after the text.
-- `String? prefixText`: Muted words before the text, inside the well (https://, $).
-- `String? suffixText`: Muted words after the text, inside the well (kg, .com).
+- `String? prefixText`: A text before the user's text, such as "https://" or a currency.
+- `String? suffixText`: A text after the user's text, such as a unit.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.
-- `TextInputType? keyboardType`: The keyboard to show.
+- `TextInputType? keyboardType`: The kind of keyboard to show, such as one for numbers.
 - `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says and does.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
 - `bool obscureText = false`: Whether the text is hidden.

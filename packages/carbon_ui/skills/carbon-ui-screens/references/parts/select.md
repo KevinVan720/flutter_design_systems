@@ -14,19 +14,19 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `CarbonSelect<T>(…)`
 
-- `required List<CarbonSelectItem<T>> items`: Its choices.
-- `required T? value`: The chosen value; null shows `hintText`.
-- `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
+- `required List<CarbonSelectItem<T>> items`: The options.
+- `required T? value`: The value of the chosen option; null when there is none.
+- `required ValueChanged<T>? onChanged`: Called with the value that is chosen; null disables it.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? hintText`: Text shown while nothing is chosen.
-- `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `String? semanticLabel`: Its name for a screen reader when there is no `labelText`.
-- `CarbonStyle? menuStyle`: Overrides for the list it opens, over `CarbonThemeData.menuStyle`: the panel's fill, line, outline, shadows and size (a `RawStyle.maximumSize` height its tallest, 360 of its own); each row's overlay, text, icons, padding and height, for the row's state.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? hintText`: Shown while nothing is chosen.
+- `Widget? hint`: Shown while nothing is chosen, in place of `hintText`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `CarbonStyle? menuStyle`: The style of the list, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style`.
 
 ## Its pieces
 

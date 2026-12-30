@@ -14,10 +14,10 @@ An avatar stands for a person, with a photo or initials.
 `WeAvatar(…)`
 
 - `required String initials`: One or two letters.
-- `ImageProvider<Object>? image`: Their picture, over the letters once it is there.
-- `double size = 36`: How wide it is.
-- `bool active = false`: Whether they are at something now. Say what in words beside it.
-- `String? semanticLabel`: Their name for a screen reader, where it does not stand beside it.
+- `ImageProvider<Object>? image`: The picture.
+- `double size = 36`: The width and the height.
+- `bool active = false`: Whether the person is active now.
+- `String? semanticLabel`: The name for a screen reader, when no text beside it says it.
 
 Used with it: [`WeButton`](button.md).
 

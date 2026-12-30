@@ -15,9 +15,9 @@ A popover is a small panel beside the thing that opened it.
 `WePopover(…)`
 
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
-- `required Widget Function(BuildContext, void Function()) content`: Builds what is on it; `close` closes it.
-- `String? semanticLabel`: Its name for a screen reader.
-- `double width = 320`: How wide it is at most.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `String? semanticLabel`: The name for a screen reader.
+- `double width = 320`: The largest width.
 - `bool alignEnd = false`: Whether its end is at the end of the button instead of its start at the start.
 
 Used with it: [`WeButton`](button.md).

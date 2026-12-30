@@ -14,17 +14,17 @@ A carousel shows a short series of items that people move through sideways.
 
 `SpectrumCarousel(…)`
 
-- `required int itemCount`: The number of slides.
-- `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `SpectrumCarouselController? controller`: Turns the slides from your own buttons.
-- `int initialPage = 0`: The first slide to show.
-- `double viewportFraction = 1`: How much of the width one slide takes. Below 1, part of the next slide shows.
-- `bool loop = false`: Whether the first slide follows the last.
-- `Duration? autoplayInterval`: The time between automatic turns. Null turns them off. They pause under the pointer, with the focus and under Reduce Motion.
-- `ValueChanged<int>? onPageChanged`: Called with the index of the new slide.
-- `String? semanticLabel`: The name of the carousel, for a screen reader.
-- `bool showControls = true`: Whether to show the buttons and dots under the slides.
-- `double? height`: The height of the slides. Null fills the height available, or uses 240 where there is no limit.
+- `required int itemCount`: The number of pages.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a page.
+- `SpectrumCarouselController? controller`: Turns the pages from outside; null creates one.
+- `int initialPage = 0`: The index of the page shown at first.
+- `double viewportFraction = 1`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `bool loop = false`: Whether the first page follows the last.
+- `Duration? autoplayInterval`: The time after which it turns by itself; null for never.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page when it changes.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether the buttons and dots are shown below it.
+- `double? height`: The height of a page; when null, the available height, or 220 where that has no limit.
 
 Used with it: [`SpectrumButton`](button.md).
 

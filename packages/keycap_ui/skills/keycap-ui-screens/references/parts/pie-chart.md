@@ -13,9 +13,9 @@ A pie or donut chart shows how a whole is divided.
 
 `KeycapDonutChart(…)`
 
-- `required List<(String, double)> slices`: The shares: a label and a value each.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `double size = 200`: The chart's size.
+- `required List<(String, double)> slices`: The name and the value of each slice.
+- `required String semanticLabel`: The name for a screen reader.
+- `double size = 200`: The width and height.
 - `String? centerLabel`: A text below the number in the middle, such as "Total".
 - `String Function(double)? valueText`: Writes a value with its unit; null writes the number in the user's language.
 - `bool loading = false`: Whether the values are still loading.

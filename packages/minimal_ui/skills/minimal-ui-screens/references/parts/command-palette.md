@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `MinimalCommand(…)`
 
-- `required List<MinimalCommandItem> actions`: Searchable action names and callbacks.
+- `required List<MinimalCommandItem> actions`: The commands.
 - `ValueChanged<MinimalCommandItem>? onSelected`: Called with the chosen command.
-- `String? hintText`: Prompt in the search field.
+- `String? hintText`: Shown while the search field is empty; `MinimalLocalizations.commandHint` when null.
 - `String initialQuery = ''`: The text in the search field at first.
 - `bool autofocus = true`: Whether the search field takes the focus when it first appears.
 - `FocusNode? focusNode`: The focus node of the search field; null creates one.
@@ -23,12 +23,12 @@ A command palette finds a command by its name and runs it.
 
 `MinimalCommand.show(context, …)` gives `Future<MinimalCommandItem?>`: Opens the palette over the app.
 
-- `BuildContext context`
-- `required List<MinimalCommandItem> actions`: Searchable action names and callbacks.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<MinimalCommandItem> actions`: The commands.
 - `String? title`
 - `String? subtitle`
-- `String? hintText`: Prompt in the search field.
-- `Widget? emptyTitle`
+- `String? hintText`: Shown while the search field is empty; `MinimalLocalizations.commandHint` when null.
+- `Widget? emptyTitle`: Shown when nothing is found; `MinimalLocalizations.noMatchingCommands` when null.
 
 ## Its pieces
 

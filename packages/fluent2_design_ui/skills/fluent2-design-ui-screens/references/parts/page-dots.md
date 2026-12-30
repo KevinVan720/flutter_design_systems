@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `Fluent2PageDots(…)`
 
-- `required int count`: Total number of pages.
-- `required int selectedIndex`: Zero-based position of the current page.
+- `required int count`: The number of pages.
+- `required int selectedIndex`: The index of the current page.
 - `required String semanticLabel`: The name for a screen reader.
-- `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
+- `ValueChanged<int>? onChanged`: Called with the index of a pressed dot; null makes the dots no buttons.
 - `double? position`: The position while the pages move, such as 1.5 between the second and the third page.
 
 ## Browse three pages

@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `KeycapKbd(label, …)`
 
-- `Widget label`: The one key's legend.
+- `Widget label`: The text on the key.
 - `String? semanticLabel`: The name for a screen reader; null reads the keys.
 
 `KeycapKbd.shortcut(…)`: The keys of `shortcut`. Also takes `MenuSerializableShortcut? shortcut`. Without `label`.

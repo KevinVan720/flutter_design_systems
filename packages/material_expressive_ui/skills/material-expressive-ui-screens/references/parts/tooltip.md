@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `ExpressiveTooltip.plain(…)`
 
-- `required Widget message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
-- `ExpressiveTooltipPosition position = ExpressiveTooltipPosition.above`: Preferred position relative to the control.
+- `required Widget message`: The text of a plain tooltip.
+- `required Widget child`: The control.
+- `ExpressiveTooltipPosition position = ExpressiveTooltipPosition.above`: Where it opens.
 - `bool persistent = false`: Whether it stays until a press outside, and doesn't go away by itself.
 - `ExpressiveTooltipController? controller`: Shows and hides the tooltip.
 

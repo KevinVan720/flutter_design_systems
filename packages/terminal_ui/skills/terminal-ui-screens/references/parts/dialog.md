@@ -14,11 +14,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `TermDialog(…)`
 
-- `required Widget title`: Heading that identifies the dialog.
-- `Widget? content`: Widget inside the box-drawn pane.
-- `List<Widget> actions = const []`: Action buttons in reading order.
-- `Widget? footer`: Key hints in the bottom line.
-- `int cols = 56`: Maximum width in character cells.
+- `required Widget title`: Its title.
+- `Widget? content`: What it says.
+- `List<Widget> actions = const []`: Its buttons, the main one last.
+- `Widget? footer`: The text in the bottom of the frame, such as "esc cancel".
+- `int cols = 56`: Its greatest width, in cells.
 
 Used with it: [`TermButton`](button.md).
 

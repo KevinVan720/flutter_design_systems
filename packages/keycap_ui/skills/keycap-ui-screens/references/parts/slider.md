@@ -14,13 +14,13 @@ A slider sets a value by moving a handle along a track.
 
 `KeycapSlider(…)`
 
-- `required double value`: Where the key is.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns the slider off.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called as the value changes; null disables the slider.
 - `double min = 0`: The smallest value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the track has; smooth when null.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `String Function(double)? valueText`: The value as text, for a screen reader ("16 pt").
+- `double max = 1`: The largest value.
+- `int? divisions`: The number of steps; null moves freely.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? valueText`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
 - `ValueChanged<double>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key has changed it.
 - `FocusNode? focusNode`: The focus node; null creates one.

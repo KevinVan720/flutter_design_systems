@@ -13,12 +13,12 @@ A pie or donut chart shows how a whole is divided.
 
 `CyberdeckDonutChart(…)`
 
-- `required List<RawPieSlice> slices`: Data slices.
-- `required String semanticLabel`: Screen-reader summary label.
-- `double size = 160`: Outer chart square dimension.
-- `double holeRadius = 0.56`: Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
-- `Widget? centerLabel`: Optional center mono readout; defaults to the total value.
-- `bool showLegend = true`: Whether to show the slice legend alongside the donut.
+- `required List<RawPieSlice> slices`: The slices.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double size = 160`: The width of the ring.
+- `double holeRadius = 0.56`: The radius of the hole, as a share of the ring's: 0 for a pie.
+- `Widget? centerLabel`: What is in the middle; null shows the total.
+- `bool showLegend = true`: Whether the names of the slices are shown.
 - `bool showTableToggle = false`: Whether a button below opens the values as a table.
 - `String? labelHeader`: The title of the table's first column, such as "Month"; null for none.
 

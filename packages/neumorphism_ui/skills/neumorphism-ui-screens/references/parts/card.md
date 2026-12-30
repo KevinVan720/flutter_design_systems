@@ -14,11 +14,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `NeumorphicCard(…)`
 
-- `Widget? title`: The primary heading.
-- `Widget? subtitle`: Secondary information displayed beside the heading.
-- `Widget? trailing`: Optional content at the end of the card heading.
-- `double gap = 18`: Space between adjacent children, in logical pixels.
-- `List<Widget> children = const []`: The content widgets, in reading order.
+- `Widget? title`: The title.
+- `Widget? subtitle`: A second text at the end of the line, or below the title if there is no space.
+- `Widget? trailing`: A widget at the end of the title's line, such as a button.
+- `double gap = 18`: The space between the `children`.
+- `List<Widget> children = const []`: The content, from top to bottom.
 - `NeumorphicMerge? merge`: How it is drawn on another surface: as one piece with it, or as on the page.
 
 ## Its pieces

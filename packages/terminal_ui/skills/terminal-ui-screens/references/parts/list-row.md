@@ -15,15 +15,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 `TermListTile(…)`
 
 - `Widget? leading`: What is at its start, such as a mark or a `TermAvatar`.
-- `required Widget title`: The main heading or row label.
-- `Widget? subtitle`: Adds supporting text to the row.
+- `required Widget title`: The title.
+- `Widget? subtitle`: The second text, beside or below the title.
 - `Widget? trailing`: What is at its end, such as a time or a number.
-- `VoidCallback? onTap`: Runs when the reader activates the row.
+- `VoidCallback? onTap`: Called when pressed; null makes the row only text.
 - `bool selected = false`: Whether it is selected.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `String? semanticLabel`: Names the component for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null reads the row's text.
 - `int? titleCols`: The width in cells of `leading` and `title` where `subtitle` is beside them; null takes three fifths of the row.
 - `bool? stacked`: Whether `subtitle` is always below `title`; null puts it there only in a row narrower than `besideCols`.
 - `bool option = false`: Whether it is an option in a list that a field opens, which shows a mouse over it more clearly.

@@ -13,15 +13,15 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `Fluent2SlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: The text on the track, such as "Slide to pay".
+- `required RawConfirmCallback? onConfirm`: Called when the user has confirmed; null disables it.
+- `String? workingLabel`: The text while the Future of `onConfirm` runs; "Working" in the app's language when null.
+- `String? doneLabel`: The text when it is done; "Done" in the app's language when null.
 - `Widget? icon`: The icon on the knob; an arrow when null.
-- `bool isDestructiveAction = false`: Draws it in the colour of danger.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool isDestructiveAction = false`: Whether it deletes something, which makes it red.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; when null, the error goes to Flutter's error report.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`Fluent2Button`](button.md), [`Fluent2HoldToConfirm`](forms.md).
 

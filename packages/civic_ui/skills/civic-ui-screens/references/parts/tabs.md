@@ -14,9 +14,9 @@ Tabs switch between the sections of one page.
 
 `CivicTabBar(…)`
 
-- `required List<CivicTab> tabs`: Tab labels in reading order.
-- `required int selectedIndex`: Index of the current section.
-- `required ValueChanged<int>? onTap`: Receives the chosen index.
+- `required List<CivicTab> tabs`: The tabs, in order.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onTap`: Called with the index of the new tab; null disables all of them.
 
 ## Its pieces
 

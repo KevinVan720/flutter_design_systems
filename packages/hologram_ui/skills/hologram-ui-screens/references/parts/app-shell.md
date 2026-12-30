@@ -14,16 +14,16 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `HologramScaffold(…)`
 
-- `required List<HologramDestination> destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<HologramDestination> destinations`: The sections.
+- `required int selectedIndex`: The index of the current section.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen section.
 - `required Widget body`: The page; null for `HologramScaffold.branches`.
-- `Widget? header`: The sidebar's header.
-- `Widget? action`: The main action: floated on a phone, at the head of the rail wider.
+- `Widget? header`: What is at the top of the sidebar, such as the name of the app.
+- `Widget? action`: A button for the main action: above the sections in the rail, and on a phone at the bottom end of the page, as a `HologramFloatingButton`.
 - `Widget? wideAction`: The same action as a button with a label, for the sidebar; null uses `action`.
 - `Widget? footer`: What is at the bottom of the sidebar.
 - `bool showNavigation = true`: Whether the navigation is shown.
-- `RawNavigationModeForWidth modeForWidth = HologramScaffold.modeFor`: How the places show for the shell's width: a bar, a rail or a sidebar.
+- `RawNavigationModeForWidth modeForWidth = HologramScaffold.modeFor`: Chooses the kind of navigation for a width.
 
 `HologramScaffold.branches(…)`: The navigation with pages of its own for each section, which start with one of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

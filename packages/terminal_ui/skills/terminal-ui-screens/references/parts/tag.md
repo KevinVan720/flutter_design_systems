@@ -14,9 +14,9 @@ A tag is a word or two that says what state or kind an item is.
 
 `TermTag(…)`
 
-- `required Widget label`: The visible tag text.
-- `TermTone tone = TermTone.neutral`: Sets the semantic colour treatment.
-- `VoidCallback? onDeleted`: Runs when the reader removes the tag.
+- `required Widget label`: Its text.
+- `TermTone tone = TermTone.neutral`: What it means, which sets its colour and the character before the text.
+- `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
 - `bool focused = false`: Whether it has the keyboard's focus, as in a `TermTagInput`.
 
 ## Its pieces

@@ -15,12 +15,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 `StudioMessageBubble(…)`
 
 - `required String text`: The message.
-- `bool outgoing = false`: Whether it is yours: at the end of the line, in your colour.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.
-- `String? sender`: The sender's name, over the first incoming message of a run.
-- `DateTime? time`: When it was sent, under the last of a run.
-- `RawChatStatus? status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
-- `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
+- `bool outgoing = false`: Whether the user sent it.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Its place in a run of messages from one sender.
+- `String? sender`: Who sent it, shown above the first message of a run from someone else.
+- `DateTime? time`: When it was sent, shown below the last message of a run.
+- `RawChatStatus? status`: Whether a sent message is on its way, was delivered or read, or failed, shown below the last message of a run.
+- `VoidCallback? onRetry`: Called by the button to send a failed message again; null shows no button.
 - `bool? alwaysUse24HourFormat`: Whether the time is shown on a 24-hour clock; null follows the platform.
 
 Used with it: [`StudioButton`](button.md), [`StudioIconButton`](icon-button.md).

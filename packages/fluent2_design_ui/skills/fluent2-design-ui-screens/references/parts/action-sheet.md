@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showFluent2ActionSheet<T>(context, …)` gives `Future<T?>`: Opens a `Fluent2ActionSheet` and returns the value of the chosen action; null when the user cancels.
 
-- `BuildContext context`
-- `required List<Fluent2ActionSheetAction<T>> actions`: Lists the choices in reading order.
-- `String? title`: Names the item or set of actions.
-- `String? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<Fluent2ActionSheetAction<T>> actions`: The actions to choose from.
+- `String? title`: A title above the actions.
+- `String? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

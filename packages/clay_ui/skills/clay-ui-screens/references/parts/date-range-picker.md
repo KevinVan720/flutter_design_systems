@@ -13,11 +13,11 @@ A date range picker takes a first and a last day.
 
 `ClayDateRangePicker(…)`
 
-- `required ClayDateRange? value`: The chosen span.
-- `required ValueChanged<ClayDateRange>? onChanged`: A span chosen; null disables it.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: The label above the field.
+- `required ClayDateRange? value`: The chosen range; null shows `hintText`.
+- `required ValueChanged<ClayDateRange>? onChanged`: Called with the range when its last day is chosen; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -25,8 +25,8 @@ A date range picker takes a first and a last day.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
 
 ## Its pieces
 

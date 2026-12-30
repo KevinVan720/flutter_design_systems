@@ -12,9 +12,9 @@ A link is text that takes people somewhere else.
 
 `HologramLink(child, …)`
 
-- `Widget child`: The words.
-- `required VoidCallback? onPressed`: Called on a tap or Enter; null turns the link off.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `Widget child`: The text.
+- `required VoidCallback? onPressed`: Called on a tap or Enter; null disables the link.
+- `String? semanticLabel`: What a screen reader says instead of the text.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

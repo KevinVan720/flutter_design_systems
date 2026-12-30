@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `CyberdeckPageDots(…)`
 
-- `required int count`: Total page count.
-- `required int selectedIndex`: Active zero-based index.
-- `ValueChanged<int>? onChanged`: Optional tap callback to jump directly to a page.
+- `required int count`: How many pages there are.
+- `required int selectedIndex`: The index of the current page.
+- `ValueChanged<int>? onChanged`: Called with the index of a pressed dot; null: they can't be pressed.
 
 ## Browse three pages
 

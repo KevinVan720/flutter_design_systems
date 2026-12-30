@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `KeycapChip(label, …)`
 
-- `Widget label`: Its text.
-- `bool selected = false`: Whether it is latched.
-- `ValueChanged<bool>? onSelected`: Called with its new state when pressed; null: it does not latch.
+- `Widget label`: The label.
+- `bool selected = false`: Whether it is selected.
+- `ValueChanged<bool>? onSelected`: Called with the new value when it is pressed; null for a chip that isn't switched on and off.
 - `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
 - `String? deleteLabel`: The name of the remove button for a screen reader; null uses a text in the user's language.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.

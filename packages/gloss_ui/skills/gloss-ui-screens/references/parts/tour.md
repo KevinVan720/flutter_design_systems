@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `GlossTour(…)`
 
-- `required List<GlossTourStep> steps`: The steps in order, each a GlossTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<GlossTourStep> steps`: The steps, in order.
 - `required int? step`: The current step; null shows no tour.
 - `required ValueChanged<int?> onStepChanged`: Called with the step to show next; null when the tour ends.
 - `required Widget child`: The screen it shows.

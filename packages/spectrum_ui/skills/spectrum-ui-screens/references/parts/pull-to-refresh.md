@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `SpectrumRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Called when the list is pulled down far enough and let go. Dots run in the mark until the returned `Future` completes.
-- `required Widget child`: The list to pull down.
-- `String? refreshLabel`: The name of the refresh action, for a screen reader.
+- `required Future<void> Function() onRefresh`: Loads the list again.
+- `required Widget child`: The list.
+- `String? refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 Used with it: [`SpectrumButton`](button.md), [`SpectrumListTile`](list-row.md).
 

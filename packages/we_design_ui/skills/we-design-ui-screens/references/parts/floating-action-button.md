@@ -14,10 +14,10 @@ A floating action button stays within reach while the page scrolls.
 `WeFloatingActionButton(…)`
 
 - `required Widget icon`: The icon.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `Widget? label`: Words beside it.
-- `String? semanticLabel`: What a screen reader says for it.
-- `bool accent = false`: Whether it is green: the one thing that matters.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? label`: A text beside the icon.
+- `String? semanticLabel`: The name for a screen reader; the `label` when null.
+- `bool accent = false`: Whether it is green, for the most important action.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

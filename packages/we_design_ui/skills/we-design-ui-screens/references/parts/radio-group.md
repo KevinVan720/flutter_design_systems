@@ -14,17 +14,17 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `WeRadioGroup<T>(…)`
 
-- `required List<T> options`: The choices, in order.
-- `required T? groupValue`: The one chosen.
-- `required String Function(T) labelOf`: Each choice's words.
-- `required ValueChanged<T>? onChanged`: Called with the choice made; null turns the group off.
-- `Widget Function(BuildContext, T)? itemBuilder`: Draws a choice's words in place of `labelOf`'s.
-- `bool Function(T)? isEnabled`: Whether a choice can be made; all can when null.
-- `Axis direction = Axis.vertical`: Down the page, or along it.
-- `String? labelText`: The group's name over it.
-- `String? helperText`: A line under it.
-- `String? errorText`: What is wrong, under it in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it; `labelText` when null.
+- `required List<T> options`: The options, in order.
+- `required T? groupValue`: The selected option; null for none.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables all of them.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the label of an option, instead of `labelOf`.
+- `bool Function(T)? isEnabled`: Whether an option can be selected; all can when null.
+- `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 
 ## Choose a delivery method
 

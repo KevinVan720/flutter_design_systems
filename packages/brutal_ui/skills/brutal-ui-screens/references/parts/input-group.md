@@ -14,15 +14,15 @@ An input group is a field with something fixed beside the answer, such as a unit
 `BrutalInputGroup(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: Identifies the value and its unit.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above the field.
 - `String? hintText`: The text in the empty field.
 - `String? helperText`: The help text below the field.
 - `String? errorText`: The error text below the field.
 - `String? before`: The text before the input.
-- `String? after`: Fixed kilogram unit beside the editable value.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `String? after`: The text after the input.
+- `TextInputType? keyboardType`: The keyboard that is shown.
+- `ValueChanged<String>? onChanged`: Called on every change of the text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `bool enabled = true`: Whether the field is enabled.
 

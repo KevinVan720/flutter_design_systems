@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `BrutalSectionHeader(label, …)`
 
-- `Widget label`: Supplies the displayed text.
-- `Widget? trailing`: An action at the line's end, such as a text button.
+- `Widget label`: The text, shown in capitals.
+- `Widget? trailing`: A widget at the end of the line, such as a text button.
 
 Used with it: [`BrutalButton`](button.md).
 

@@ -14,14 +14,14 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `AuroraToggleGroup<T>(…)`
 
-- `required List<AuroraSegment<T>> options`: The toggles, in reading order. Each is an `AuroraSegment`.
-- `required Set<T> selected`: The values that are on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values that are on after a press. Null disables the group.
+- `required List<AuroraSegment<T>> options`: The options.
+- `required Set<T> selected`: The options that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the options that are on; null disables all of them.
 - `bool multiSelectionEnabled = true`: Whether several can be on at once.
-- `bool emptySelectionAllowed = true`: Whether all of them can be off.
-- `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
-- `bool expand = false`: Whether the toggles share the whole width.
-- `String? semanticLabel`: The name of the group, for a screen reader.
+- `bool emptySelectionAllowed = true`: Whether all can be off.
+- `bool iconsOnly = false`: Whether only the icons are shown, where an option has one.
+- `bool expand = false`: Whether they fill the width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

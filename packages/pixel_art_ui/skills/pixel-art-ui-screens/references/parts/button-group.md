@@ -14,9 +14,9 @@ A button group joins a few buttons that act on the same thing.
 
 `PixelButtonGroup(…)`
 
-- `required List<PixelButtonGroupItem> items`: The keys, joined edge to edge.
-- `bool iconsOnly = false`: Shows each key's glyph alone; its label is still read out.
-- `String? semanticLabel`: The cluster's name, for a screen reader.
+- `required List<PixelButtonGroupItem> items`: The buttons, in order.
+- `bool iconsOnly = false`: Whether buttons with an icon show only the icon.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

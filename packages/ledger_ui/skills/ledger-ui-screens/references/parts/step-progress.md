@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `LedgerStepProgress(…)`
 
-- `required List<Widget> steps`: Step labels in the order they are completed.
-- `required int currentStep`: Zero-based index of the current step.
+- `required List<Widget> steps`: The names of the steps; at least two.
+- `required int currentStep`: The open step, from 0.
 
 Used with it: [`LedgerButton`](button.md).
 

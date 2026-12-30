@@ -13,11 +13,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `PolariscopeSparkline(…)`
 
-- `required List<double?> values`: The values, oldest first; null: a gap.
-- `required String semanticLabel`: What the line shows, for a screen reader: say the trend.
-- `Color? color`: The line's ink; null: the key ink.
-- `double width = 96`: The line's width.
-- `double height = 28`: The line's height.
+- `required List<double?> values`: The values, in order; null where one is missing.
+- `required String semanticLabel`: The name for a screen reader.
+- `Color? color`: The colour of the line; that of main buttons when null.
+- `double width = 96`: The width.
+- `double height = 28`: The height.
 
 Used with it: [`PolariscopeButton`](button.md).
 

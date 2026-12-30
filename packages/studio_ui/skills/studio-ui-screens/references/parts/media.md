@@ -14,10 +14,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `StudioMedia(…)`
 
-- `required ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
+- `required ImageProvider<Object>? image`: The picture; null shows an icon.
 - `required String semanticLabel`: What the picture shows, for a screen reader.
-- `double aspectRatio = 16 / 9`: The window's shape.
-- `BoxFit fit = BoxFit.cover`: How the picture fills it.
+- `double aspectRatio = 16 / 9`: The width divided by the height.
+- `BoxFit fit = BoxFit.cover`: How the picture fills the space.
 
 Used with it: [`StudioButton`](button.md), [`StudioFader`](slider.md).
 

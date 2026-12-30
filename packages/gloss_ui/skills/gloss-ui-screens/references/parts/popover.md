@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `GlossPopover(…)`
 
-- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the control that opens the popover.
-- `required Widget Function(BuildContext, void Function()) content`: Supplies the note inside the open panel.
-- `RawPopoverSide side = RawPopoverSide.below`: Chooses the preferred side of the anchor.
-- `double width = 280`: Sets the preferred width of the open panel.
-- `String? semanticLabel`: Names the panel for assistive technology.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button that opens it.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content; `close` closes the popover.
+- `RawPopoverSide side = RawPopoverSide.below`: The side it prefers.
+- `double width = 280`: Its width.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool alignEnd = false`: Whether it lines up with the button's end, as for one at the end of a page.
 
 Used with it: [`GlossButton`](button.md).

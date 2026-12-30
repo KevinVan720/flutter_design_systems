@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `PixelSkeleton(…)`
 
-- `int? width`: Its width, in art pixels; the room it is given when null.
-- `int height = 8`: Its height, in art pixels.
-- `String? semanticLabel`: What a screen reader says is loading.
+- `int? width`: The width in art pixels; null fills the space, or is 80 in a `Row`.
+- `int height = 8`: The height in art pixels.
+- `String? semanticLabel`: The name for a screen reader, such as "Loading tasks"; null for none.
 
 `PixelSkeleton.text(…)`: A placeholder for a line of text. Without `height`.
 

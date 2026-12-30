@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `MinimalPopover(…)`
 
-- `required Widget Function(BuildContext, void Function(), bool) anchor`: Builds the control that opens the popover.
-- `required Widget Function(BuildContext, void Function()) content`: Supplies the note inside the open panel.
-- `MinimalSide side = MinimalSide.bottom`: Chooses the preferred side of the anchor.
+- `required Widget Function(BuildContext, void Function(), bool) anchor`: Builds the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds what the card holds; `close` closes it.
+- `MinimalSide side = MinimalSide.bottom`: The side of the button where the card opens.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How the card lines up with the button.
-- `double width = 280`: Sets the preferred width of the open panel.
-- `String? semanticLabel`: Names the panel for assistive technology.
+- `double width = 280`: The width of the card.
+- `String? semanticLabel`: The name of the card for a screen reader.
 
 ## Its pieces
 

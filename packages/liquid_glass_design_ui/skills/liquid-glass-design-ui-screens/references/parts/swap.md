@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `GlassSwap<T>(…)`
 
-- `required T value`: What it shows now. A new value changes what stands here.
-- `required Widget Function(BuildContext, T) builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
+- `required T value`: What is shown; a value unlike the last is a change.
+- `required Widget Function(BuildContext, T) builder`: Builds what is shown for a value.
+- `AlignmentGeometry? alignment`: Where the old and the new stand while the width changes; null: where the old one stood, so that a word in the middle of a button stays there.
 
 `GlassSwap<T>.symbol(…)`: Changes one icon for another.
 

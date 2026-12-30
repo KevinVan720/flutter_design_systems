@@ -14,9 +14,9 @@ A tag is a word or two that says what state or kind an item is.
 
 `ExpressiveTag(label, …)`
 
-- `Widget label`: The label text.
-- `ExpressiveTone tone = ExpressiveTone.neutral`: The roles it is drawn in.
-- `Widget? icon`: Supplies the component’s icon.
+- `Widget label`: The label.
+- `ExpressiveTone tone = ExpressiveTone.neutral`: Its colour.
+- `Widget? icon`: An icon before the label.
 
 ## Its pieces
 

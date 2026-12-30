@@ -13,10 +13,10 @@ Pagination divides a long list into numbered pages.
 
 `PolariscopePagination(…)`
 
-- `required int page`: The current page, counted from 0.
+- `required int page`: The current page; the first is 0.
 - `required int count`: How many pages there are.
-- `required ValueChanged<int>? onChanged`: Receives the chosen page; null turns the keys off.
-- `String? semanticLabel`: Names the pages for a screen reader.
+- `required ValueChanged<int>? onChanged`: Called with the page to open; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse result pages
 

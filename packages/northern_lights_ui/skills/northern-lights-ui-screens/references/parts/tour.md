@@ -13,12 +13,12 @@ A tour leads people through a screen, one part at a time.
 
 `AuroraTour(…)`
 
-- `required List<AuroraTourStep> steps`: The steps. Each `AuroraTourStep` has a title, a text and the key of the widget it explains. Without a key it shows in the middle of the screen.
-- `required int? step`: The current step. Null hides the tour.
-- `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
-- `VoidCallback? onFinish`: Called after the last step.
-- `VoidCallback? onSkip`: Called when someone skips the tour.
-- `required Widget child`: The page the tour explains.
+- `required List<AuroraTourStep> steps`: The steps in their order.
+- `required int? step`: The number of the current step; null while there is no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the next step, or with null when the tour ends.
+- `VoidCallback? onFinish`: Called when the last step is finished.
+- `VoidCallback? onSkip`: Called when the tour is skipped.
+- `required Widget child`: The page.
 
 ## Its pieces
 

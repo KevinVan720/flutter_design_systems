@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showKeycapActionSheet(…)` gives `Future<void>`: Shows a `KeycapActionSheet` with `actions` at the bottom of the screen.
 
-- `required BuildContext context`
-- `required List<KeycapSheetAction> actions`: Lists the choices in reading order.
-- `Widget? title`: Names the item or set of actions.
-- `Widget? message`: Optional explanation above the choices.
-- `Widget? cancelLabel`: The label on the cancel action.
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<KeycapSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

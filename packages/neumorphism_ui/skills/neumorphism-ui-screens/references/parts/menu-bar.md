@@ -14,7 +14,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `NeumorphicMenuBar(…)`
 
-- `required List<RawMenuEntry> menus`: Top-level menus and their ordered commands.
+- `required List<RawMenuEntry> menus`: The menus, in order.
 - `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.
 
 ## Run an editing command

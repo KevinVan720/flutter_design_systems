@@ -13,10 +13,10 @@ An avatar group shows several people in little room.
 
 `FrostedAvatarGroup(names, …)`
 
-- `List<String> names`: The people in display order.
+- `List<String> names`: The names.
 - `double size = FrostedChromeMetrics.avatarStack`: The width of an avatar, with its gap.
-- `int max = 4`: The maximum number of people shown before the overflow count.
-- `int? total`: The total number of people represented by the group.
+- `int max = 4`: How many are shown at most.
+- `int? total`: How many people there are in all, when `names` has only some.
 
 Used with it: [`FrostedButton`](button.md).
 

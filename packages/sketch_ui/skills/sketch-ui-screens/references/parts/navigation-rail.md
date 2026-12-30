@@ -14,10 +14,10 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `SketchNavigationRail(…)`
 
-- `required List<SketchDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? action`: A key over the places (a screen's main action).
+- `required List<SketchDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
+- `Widget? action`: A button above the destinations, for the app's main action.
 
 Used with it: [`SketchDestination`](page.md), [`SketchIcon`](drawn-by-hand.md).
 

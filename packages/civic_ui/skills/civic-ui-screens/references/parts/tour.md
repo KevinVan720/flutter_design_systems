@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `CivicTour(…)`
 
-- `required List<CivicTourStep> steps`: The steps in order, each a CivicTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<CivicTourStep> steps`: The steps, in order.
 - `required int? step`: The index of the current step; null when the tour isn't running.
 - `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show, and with null at the end.
 - `required Widget child`: The page.

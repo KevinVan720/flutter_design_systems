@@ -15,11 +15,11 @@ A switch turns one setting on or off, at once.
 
 - `required bool value`: Whether it is on.
 - `required ValueChanged<bool>? onChanged`: Called when it is turned, by a finger, a key or a screen reader.
-- `Color? color`: The colour of the track where it is on; a green when null.
+- `Color? color`: The colour of the track where it is on; when null, a green, and on a Mac the page's accent, as a Mac's switch is.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

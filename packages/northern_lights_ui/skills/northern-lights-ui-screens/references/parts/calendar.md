@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `AuroraCalendar(…)`
 
-- `required DateTime firstDate`: The earliest day that can be chosen.
-- `required DateTime lastDate`: The latest day that can be chosen.
-- `required ValueChanged<DateTime>? onDateChanged`: Called with the chosen day. Null disables the calendar.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the new day; null disables it.
 - `DateTime? selectedDate`: The chosen day.
-- `DateTime? currentDate`: The day marked as today. Null uses the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
-- `bool autofocus = false`: Whether the calendar takes the focus when it appears.
+- `DateTime? currentDate`: The day marked as today; null takes that of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `bool autofocus = false`: Whether a day takes the focus when it first appears.
 
 `AuroraCalendar.range(…)`: A calendar for a range of days: press the first one and the last one. Also takes `required ValueChanged<AuroraDateRange>? onRangeChanged`, `AuroraDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 

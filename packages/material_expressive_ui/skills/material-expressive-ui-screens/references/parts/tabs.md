@@ -14,12 +14,12 @@ Tabs switch between the sections of one page.
 
 `ExpressiveTabBar(…)`
 
-- `required List<ExpressiveTab> tabs`: ExpressiveTab entries with a label, icon or both.
-- `required int selectedIndex`: Index of the current section.
-- `required ValueChanged<int> onChanged`: Receives the chosen index.
-- `ExpressiveTabBarVariant variant = ExpressiveTabBarVariant.primary`: Selects the primary or secondary tab bar treatment.
-- `bool scrollable = false`: Lets tabs scroll horizontally.
-- `double edgePadding`: Insets both ends of a scrollable tab row.
+- `required List<ExpressiveTab> tabs`: The tabs, in order.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int> onChanged`: Called with the index of the pressed tab.
+- `ExpressiveTabBarVariant variant = ExpressiveTabBarVariant.primary`: The kind.
+- `bool scrollable = false`: Whether the tabs scroll to the side.
+- `double edgePadding`: The space before the first and after the last tab when they scroll.
 
 ## Its pieces
 

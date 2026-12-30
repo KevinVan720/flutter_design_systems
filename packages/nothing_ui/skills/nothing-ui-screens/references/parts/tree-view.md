@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `NothingTree<T>(…)`
 
-- `required NothingTreeController<T> controller`: Holds the items and which of them are open.
-- `required String Function(T) labelOf`: The text of an item.
-- `Widget? Function(T, {required bool expanded})? iconOf`: The icon of an item. Null shows none.
-- `ValueChanged<T>? onActivate`: Called when an item is opened with Enter, or when an item without children is tapped.
-- `String? semanticLabel`: The name of the tree, for a screen reader.
+- `required NothingTreeController<T> controller`: The rows.
+- `required String Function(T) labelOf`: The label of a row.
+- `Widget? Function(T, {required bool expanded})? iconOf`: Builds what is before the label of a row.
+- `ValueChanged<T>? onActivate`: Called when a row is opened with Enter, or when one without rows inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

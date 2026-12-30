@@ -14,24 +14,24 @@ A number field takes a number, typed or changed in steps.
 
 `AntInputNumber(…)`
 
-- `required double? value`: The number; empty when null.
-- `required ValueChanged<double?>? onChanged`: Called with the number as it is taken, null for none; null turns the field off.
-- `double? min`: The least it takes.
-- `double? max`: The most it takes.
-- `double step = 1`: How much one press or an arrow key changes it.
-- `double? pageStep`: How much Page Up and Page Down change it; ten steps when null.
-- `int? fractionDigits`: How many digits stand after the point; as many as the `step` has when null.
-- `Widget? prefix`: What stands before the number and is not part of it, such as a currency.
-- `Widget? suffix`: What stands after it: a unit.
-- `AntNumberControls controls = AntNumberControls.arrows`: What steps it on a computer.
+- `required double? value`: The number; null for an empty field.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, and with null when the field is emptied; null disables it.
+- `double? min`: The lowest number.
+- `double? max`: The highest number.
+- `double step = 1`: How much a button or an arrow key changes it.
+- `double? pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `int? fractionDigits`: How many decimals it shows; as many as `step` has when null.
+- `Widget? prefix`: Something before the number, such as a currency.
+- `Widget? suffix`: Something after the number, such as a unit.
+- `AntNumberControls controls = AntNumberControls.arrows`: The buttons on a desktop.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `String Function(double)? semanticFormatterCallback`: Writes the number for a screen reader, such as "12 hours".
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.

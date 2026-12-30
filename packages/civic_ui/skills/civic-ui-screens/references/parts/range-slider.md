@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `CivicRangeSlider(…)`
 
-- `required RawRangeValues values`: The range, from its start to its end.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the range as either end moves.
-- `double min = 0`: The track’s start.
-- `double max = 1`: The track’s end.
-- `int? divisions`: How many steps the track has.
+- `required RawRangeValues values`: The range.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called with the new range while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are; null for none.
 - `double minGap = 0`: The least difference between the two values.
-- `String? labelText`: Asks for the range.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
-- `String Function(double)? valueLabel`: Says a value as text, at each end and to a screen reader.
+- `String Function(double)? valueLabel`: Writes a value, such as "£20", also for a screen reader; a number when null.
 - `String Function(String, String)? rangeLabel`: Writes the range from its two values as text; when null, such as "£20 to £60".
 - `String? startLabel`: The name of the first handle for a screen reader; in the app's language when null.
 - `String? endLabel`: The name of the second handle for a screen reader; in the app's language when null.

@@ -14,15 +14,15 @@ Chips are small labels that each turn a filter on or off.
 
 `GlassChip(…)`
 
-- `required Widget label`: Its words.
+- `required Widget label`: The label.
 - `required bool selected`: Whether it is chosen.
 - `required ValueChanged<bool>? onSelected`: Called with the other of `selected` after a tap, Enter or Space.
 - `Widget? icon`: Comes before the `label`.
 - `Color? tint`: The colour of the glass when it is chosen; the page's accent (`GlassScope.accentOf`) when null.
-- `Color? color`: The colour of its words when it is chosen; white when null. Give a dark one on yellow, mint and cyan.
+- `Color? color`: The colour of the `label` and the `icon` when it is chosen; when null, white, or black where a `tint` that lets light through leaves the glass too light for it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Filter saved items
 

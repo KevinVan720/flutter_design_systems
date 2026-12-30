@@ -14,14 +14,14 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `CivicToggleGroup<T>(…)`
 
-- `required List<CivicSegment<T>> segments`: The options, each with its value and label.
-- `required Set<T> selected`: The options turned on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the options turned on after a press.
-- `String? labelText`: Asks the question.
+- `required List<CivicSegment<T>> segments`: The options, in order.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
-- `bool emptySelectionAllowed = true`: Whether every option can be turned off.
+- `bool emptySelectionAllowed = true`: Whether all of them can be off.
 
 ## Its pieces
 

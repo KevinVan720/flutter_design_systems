@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `GlossSegmentedButton<T>(…)`
 
-- `required List<GlossSegment<T>> segments`: Available reporting periods in reading order.
-- `required T selected`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<GlossSegment<T>> segments`: The choices, in order.
+- `required T selected`: The chosen value.
+- `required ValueChanged<T>? onChanged`: Called with the value chosen; null disables the control.
 - `bool? expanded`: Whether it fills its row; null does so in a window under 600 wide.
 - `String? semanticLabel`: The name for a screen reader.
 

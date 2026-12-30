@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `PixelTooltip(…)`
 
-- `String? message`: Its text; a screen reader hears it with what it names.
-- `Widget? richMessage`: What the plate shows instead of `message`: a `Text.rich`, say.
-- `required Widget child`: What it names.
+- `String? message`: The text.
+- `Widget? richMessage`: Shown instead of `message`, such as a `Text.rich`.
+- `required Widget child`: The control.
 
 Used with it: [`PixelButton`](button.md).
 

@@ -14,19 +14,19 @@ A multi-select is a field that holds several answers from a list.
 
 `MinimalMultiSelect<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
-- `Iterable<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The selected values.
+- `ValueChanged<List<T>>? onChanged`: Called with the new values; null disables it.
+- `Iterable<T> options = const []`: The options it suggests, without those already selected.
 - `String Function(T) displayStringForOption = _text`: The text of a value.
 - `T? Function(String)? onCreate`: Makes a value from text that isn't an option; return null to refuse it.
 - `int? maxTags`: The most tags it takes; null for no limit.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `MinimalStyle? listStyle`: The style of its list, over `MinimalComponentThemes.menu`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Tag a draft
 

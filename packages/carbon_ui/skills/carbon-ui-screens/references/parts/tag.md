@@ -14,15 +14,15 @@ A tag is a word or two that says what state or kind an item is.
 
 `CarbonTag(…)`
 
-- `required Widget label`: Its text, in `label-01` on one line (a `Text` takes it).
-- `CarbonTone tone = CarbonTone.neutral`: What it says about its thing, when no `type` is given.
-- `CarbonTagType? type`: Carbon's colour; null: from `tone`.
-- `CarbonTagSize size = CarbonTagSize.md`: Carbon's size.
-- `IconData? icon`: A 16 icon before the label (Carbon's `renderIcon`).
-- `VoidCallback? onClose`: Called by the close key; null: no close key.
-- `String closeSemanticLabel = 'Dismiss'`: The close key's name to a screen reader.
-- `bool enabled = true`: Whether it is on; off, it is `layer` with `text-disabled`.
-- `String? semanticLabel`: Its name to a screen reader; null: `label`'s text.
+- `required Widget label`: Its label, usually a `Text`, on one line.
+- `CarbonTone tone = CarbonTone.neutral`: What it means, which gives it its colour when there is no `type`.
+- `CarbonTagType? type`: Its colour; null uses the one of `tone`.
+- `CarbonTagSize size = CarbonTagSize.md`: Its size.
+- `IconData? icon`: An icon before the label.
+- `VoidCallback? onClose`: Called by its close button; null for a tag without one.
+- `String closeSemanticLabel = 'Dismiss'`: What a screen reader calls the close button, before the label: "Dismiss Design". "Dismiss" is translated by itself; a word of your own isn't.
+- `bool enabled = true`: Whether it is enabled.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 ## Its pieces
 

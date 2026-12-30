@@ -16,12 +16,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required StreamlineChatSide side`: Whose message it is.
 - `required String text`: The message.
-- `StreamlineChatRunPosition position = StreamlineChatRunPosition.single`: Where it falls in a run from one sender: the first has the sender's name over it, the last the time under it.
-- `String? sender`: Who sent an incoming message.
+- `StreamlineChatRunPosition position = StreamlineChatRunPosition.single`: Where it stands among the messages one person sent in a row.
+- `String? sender`: The sender of an incoming message.
 - `DateTime? time`: When it was sent.
-- `StreamlineChatStatus? status`: Where a message you sent stands.
+- `StreamlineChatStatus? status`: The state of the user's own message.
 - `VoidCallback? onRetry`: Sends a failed message again.
-- `bool? alwaysUse24HourFormat`: Whether times read 24-hour; the platform's setting when null.
+- `bool? alwaysUse24HourFormat`: Whether times are shown in 24 hours; null follows the platform.
 
 Used with it: [`StreamlineButton`](button.md), [`StreamlineIcon`](instruments.md), [`StreamlineIconButton`](icon-button.md).
 

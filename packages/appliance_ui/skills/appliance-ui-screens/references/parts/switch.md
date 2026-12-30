@@ -13,10 +13,10 @@ A switch turns one setting on or off, at once.
 
 `ApplianceSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `String? semanticLabel`: Names the setting in both states.
-- `FocusNode? focusNode`
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Set reminders
 

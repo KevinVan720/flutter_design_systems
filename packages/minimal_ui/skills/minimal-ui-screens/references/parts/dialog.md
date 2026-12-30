@@ -14,16 +14,16 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `MinimalDialog(…)`
 
-- `required Widget title`: Heading that names this route.
-- `Widget? message`: Text explaining the decision.
-- `Widget? confirmLabel`: Label on the confirming action.
-- `Widget? cancelLabel`: Adds a second action that returns false.
-- `bool destructive = false`: Applies the destructive treatment to the confirming action.
-- `VoidCallback? onConfirm`: Runs when the reader confirms.
-- `VoidCallback? onCancel`: Runs when the reader cancels.
+- `required Widget title`: The question.
+- `Widget? message`: What confirming does, in one or two sentences.
+- `Widget? confirmLabel`: The label of the confirm button; `MinimalLocalizations.ok` when null.
+- `Widget? cancelLabel`: The label of the cancel button; null leaves the button out.
+- `bool destructive = false`: Whether confirming deletes something: the confirm button is red, and an open dialog starts with the focus on the cancel button.
+- `VoidCallback? onConfirm`: Called by the confirm button.
+- `VoidCallback? onCancel`: Called by the cancel button.
 - `List<RawDialogAction>? actions`: The answers, in place of the confirm and cancel buttons: the one that cancels first, the main one last.
-- `bool? autofocus`: Requests focus for an inline dialog. The raised dialog focuses the safe action.
-- `bool? elevated`: Controls the shadow below the dialog.
+- `bool? autofocus`: Whether a dialog in the page itself takes the focus when it first appears; Enter then confirms.
+- `bool? elevated`: Whether it has a shadow; when null, only an open dialog has one.
 
 Used with it: [`MinimalButton`](button.md).
 

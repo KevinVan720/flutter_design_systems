@@ -13,7 +13,7 @@ A button group joins a few buttons that act on the same thing.
 
 `AntCompact(…)`
 
-- `required List<Widget> children`: The controls; one in an `Expanded` takes the room that is left.
+- `required List<Widget> children`: The controls.
 
 ## Its pieces
 

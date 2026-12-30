@@ -14,17 +14,17 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 `StreamlineRulerPicker(…)`
 
 - `required double value`: The value under the needle.
-- `required ValueChanged<double>? onChanged`: Called with each new value; null turns the ruler off.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
 - `double min = 0`: The least value.
-- `double max = 100`: The greatest value.
-- `double step = 1`: The values it settles on: every `step` from `min`.
-- `int majorEvery = 10`: How many steps from one long, numbered mark to the next.
-- `String Function(double, RawWidgetsLocalizations)? format`: How a value reads, on the scale, in the window and to a screen reader.
-- `String? semanticLabel`: What a screen reader calls it.
-- `ValueChanged<double>? onChangeStart`: Called as a drag or a key starts changing the value.
-- `ValueChanged<double>? onChangeEnd`: Called once the value has settled.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes the focus when first shown.
+- `double max = 100`: The largest value.
+- `double step = 1`: The distance between two values it can have, from `min` on.
+- `int majorEvery = 10`: How many steps there are from one long mark with a number to the next.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes a value for the ruler, for the box above it and for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
+- `ValueChanged<double>? onChangeStart`: Called when a drag or a key begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called when the ruler has come to rest.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

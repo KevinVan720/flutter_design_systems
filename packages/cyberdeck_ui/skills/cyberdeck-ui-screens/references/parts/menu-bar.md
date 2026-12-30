@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `CyberdeckMenuBar(…)`
 
-- `required List<RawMenuEntry> menus`: Top-level menu definitions.
-- `String? semanticLabel`: Semantic label for the bar.
+- `required List<RawMenuEntry> menus`: The menus.
+- `String? semanticLabel`: The name for a screen reader.
 - `CyberdeckStyle? menuStyle`: The style of the menus, over `CyberdeckThemeData.menuStyle`, as `CyberdeckMenu.style`.
 
 ## Run an editing command

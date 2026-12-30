@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `HyperListGroup(…)`
 
-- `required List<Widget> children`: The rows, usually `HyperListTile`s.
-- `Widget? header`: The title above the group.
-- `Widget? footer`: A note under the group.
-- `bool divided = false`: Whether to draw lines between the rows.
+- `required List<Widget> children`: The rows.
+- `Widget? header`: The title above the rows.
+- `Widget? footer`: The note below the rows.
+- `bool divided = false`: Whether there are lines between the rows, for rows of different heights.
 
 Used with it: [`HyperListTile`](list-row.md).
 

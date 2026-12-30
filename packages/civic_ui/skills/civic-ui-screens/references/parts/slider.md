@@ -14,21 +14,21 @@ A slider sets a value by moving a handle along a track.
 
 `CivicSlider(…)`
 
-- `required double value`: The value.
-- `required ValueChanged<double>? onChanged`: Receives the value as it moves.
-- `double min = 0`: The track’s start.
-- `double max = 1`: The track’s end.
-- `int? divisions`: How many steps the track has.
-- `String? labelText`: Asks for the value.
+- `required double value`: The value, between `min` and `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are; null for none.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
-- `String Function(double)? valueLabel`: Says the value as text, over the track and to a screen reader.
+- `String Function(double)? valueLabel`: Writes a value, such as "40 minutes", also for a screen reader; a number when null.
 - `bool showLimits = true`: Whether `min` and `max` are shown below it.
 - `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor over it, which can be a `WidgetStateMouseCursor`; the usual ones when null.
 
 ## Set the volume

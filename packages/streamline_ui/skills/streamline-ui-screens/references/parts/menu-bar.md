@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `StreamlineMenuBar(…)`
 
-- `required List<StreamlineMenuEntry> menus`: The bar's menus: each a `StreamlineMenuEntry` whose `children` are its items.
-- `String? semanticLabel`: Names the bar for a screen reader.
+- `required List<StreamlineMenuEntry> menus`: The menus, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

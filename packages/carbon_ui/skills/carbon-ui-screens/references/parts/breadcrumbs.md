@@ -13,8 +13,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `CarbonBreadcrumb(…)`
 
-- `required List<CarbonCrumb> crumbs`: The pages, outermost first.
-- `bool trailingSlash = true`: Whether a slash follows the last place too (Carbon's, unless `noTrailingSlash`).
+- `required List<CarbonCrumb> crumbs`: The pages, the topmost first.
+- `bool trailingSlash = true`: Whether there is a slash after the last page too.
 
 ## Its pieces
 

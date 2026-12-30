@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `LedgerNavBar(…)`
 
-- `required List<LedgerNavItem> items`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<LedgerNavItem> items`: The destinations.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
 - `bool raised = true`: Whether the middle one of five destinations is a round button.
 - `LedgerShellAction? action`: The main action, as a round button in the middle.
 - `Widget? accessory`: A widget that floats above the bar.

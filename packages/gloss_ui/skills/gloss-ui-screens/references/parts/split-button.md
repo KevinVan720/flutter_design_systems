@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `GlossSplitButton(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<RawSplitAction> actions`: Supplies the alternate save action.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `required Widget label`: The main action's label.
+- `required VoidCallback? onPressed`: The main action; null disables it, and the menu stays.
+- `required List<RawSplitAction> actions`: The menu's actions.
+- `String? menuLabel`: The menu button's name for a screen reader.
 
 `GlossSplitButton.filled(…)`: A split button in the accent colour, for the one main action on a screen.
 

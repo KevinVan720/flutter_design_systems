@@ -14,12 +14,12 @@ A grouped list puts rows that belong together under one name.
 
 `ExpressiveListSection(…)`
 
-- `required List<Widget> children`: The items, top to bottom.
-- `Widget? header`: The group's title, above it.
-- `Widget? footer`: A note beneath the group.
-- `bool segmented = true`: Whether the items are segments (gapped, cornered) or a plain list.
-- `ExpressiveDividerInset? divider`: Supplies the divider between adjacent rows.
-- `Color? containerColor`: Overrides the group’s background colour.
+- `required List<Widget> children`: The items.
+- `Widget? header`: The title above the rows.
+- `Widget? footer`: A text below the rows.
+- `bool segmented = true`: Whether the rows have a small space between them and round outer corners.
+- `ExpressiveDividerInset? divider`: The line between the rows of a plain list; null for none.
+- `Color? containerColor`: The background of the rows; when null, that of the style, or else the theme's.
 
 ## Its pieces
 

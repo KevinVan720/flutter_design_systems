@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `StreamlineAvatarGroup(…)`
 
-- `required List<Widget> children`: The avatars.
-- `int? max`: How many show before a "+n" plate; all when null.
-- `double size = 40`: Each avatar's diameter.
-- `double overlap = 8`: How far each avatar lies over the next.
-- `String? semanticLabel`: What a screen reader hears for the group ("4 people").
+- `required List<Widget> children`: The avatars, each `size` across.
+- `int? max`: How many it shows before the count of the rest; null shows all.
+- `double size = 40`: The width of each avatar.
+- `double overlap = 8`: How far each covers the next.
+- `String? semanticLabel`: The names for a screen reader, as "Ada, Ben and 2 more".
 
 Used with it: [`StreamlineAvatar`](avatar.md), [`StreamlineButton`](button.md).
 

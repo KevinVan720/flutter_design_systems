@@ -13,12 +13,12 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `CivicSwipeActions(…)`
 
-- `required Widget child`: The row the actions belong to.
-- `required String menuLabel`: Names the button that holds the actions, for those who do not swipe.
-- `List<CivicSwipeAction> startActions = const []`: Actions revealed from the start side.
-- `List<CivicSwipeAction> endActions = const []`: Actions revealed from the end side.
-- `bool inSight = true`: Keeps a button on the row holding the actions.
-- `bool fullSwipe = false`: Runs the outermost action on a long swipe.
+- `required Widget child`: The row.
+- `required String menuLabel`: The name of the menu button for a screen reader and its tooltip, such as "Actions for Resident permit".
+- `List<CivicSwipeAction> startActions = const []`: The actions at the start, the first one at the edge.
+- `List<CivicSwipeAction> endActions = const []`: The actions at the end, the first one at the edge.
+- `bool inSight = true`: Whether the row has the button with the menu.
+- `bool fullSwipe = false`: Whether a swipe over most of the row runs the action at the edge.
 - `bool initiallyOpen = false`: Whether the actions are visible at first, to show that the row can be swiped.
 - `ValueChanged<bool>? onOpenChanged`: Called with true when the actions appear and false when they are hidden.
 - `RawSwipeActionsController? controller`: Opens and closes the row from outside; null creates one.

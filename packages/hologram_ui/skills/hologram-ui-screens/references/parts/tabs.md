@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `HologramTabs(…)`
 
-- `required List<Widget> tabs`: Each tab's words: a `Text`, whose words a screen reader says.
-- `required int selectedIndex`: The chosen tab.
-- `required ValueChanged<int>? onChanged`: Called with the tab chosen; null turns them off.
-- `bool isScrollable = false`: Whether the tabs take their own widths and scroll, rather than share the width.
+- `required List<Widget> tabs`: The labels.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the new tab; null disables the tabs.
+- `bool isScrollable = false`: Whether the tabs are as wide as their labels and scroll, instead of sharing the width.
 - `String? semanticLabel`: What a screen reader calls the tabs.
 
 ## Switch sections

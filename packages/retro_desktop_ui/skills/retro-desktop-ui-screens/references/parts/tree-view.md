@@ -14,12 +14,12 @@ A tree view shows items within items, which open and close in place.
 
 `RetroDesktopTreeView<T>(…)`
 
-- `required RawTreeController<T> controller`: Holds the tree’s nodes, expanded branches and selection.
-- `required String Function(T) labelOf`: A node's label.
+- `required RawTreeController<T> controller`: Holds the tree, what is open and what is selected.
+- `required String Function(T) labelOf`: Returns the text of a row.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: Builds a widget in place of the text of a row.
-- `Widget? Function(T)? iconOf`: A node's icon, if any.
-- `ValueChanged<T>? onActivate`: Called when a node is opened (Enter, or a double press).
-- `String? semanticLabel`: The tree's name for a screen reader.
+- `Widget? Function(T)? iconOf`: Returns the icon of a row; null for none.
+- `ValueChanged<T>? onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

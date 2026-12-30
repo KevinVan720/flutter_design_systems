@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `Fluent2NavigationDrawer(…)`
 
-- `required List<Fluent2NavItem> items`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<Fluent2NavItem> items`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `Fluent2ShellAction? action`: The app's main action, a button above the destinations.
 - `Widget? brand`: The app's name at the top; hidden while `collapsed`.
 - `bool collapsed = false`: Whether it is a narrow rail that shows only icons.

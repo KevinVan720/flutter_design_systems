@@ -14,13 +14,13 @@ A line chart shows how a value rises and falls over time.
 
 `FrostedLineChart(…)`
 
-- `required String label`: Names the chart and period.
-- `required List<FrostedChartSeries> series`: The series name and ordered measurements.
-- `List<String> labels = const <String>[]`: A label for each position along the horizontal axis.
-- `String Function(double)? format`: Formats numeric readings.
+- `required String label`: The name of the chart for a screen reader.
+- `required List<FrostedChartSeries> series`: The series.
+- `List<String> labels = const <String>[]`: The labels at the bottom, one for each point.
+- `String Function(double)? format`: How a value is written on the axis and read; null writes 1.2k.
 - `int? current`: The index of the current point; null for none.
 - `bool curved = true`: Whether the lines are curved; false makes them straight.
-- `double height = 200`: Sets the plot height.
+- `double height = 200`: The height of the chart without its legend.
 - `bool showTableToggle = false`: Whether there is a button below the chart that shows its values as a table.
 - `String? labelHeader`: The header of the table's first column, as "Month"; null for none.
 

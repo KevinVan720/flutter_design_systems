@@ -13,10 +13,10 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `FrostedInputOtp(…)`
 
-- `int length = 6`: Number of digits expected.
-- `String? labelText`: Names the single code entry.
+- `int length = 6`: How many characters the code has.
+- `String? labelText`: The label above the boxes.
 - `Widget? label`: The label as a widget, instead of `labelText`.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
 - `ValueChanged<String>? onCompleted`: Called with the code when all boxes are full.
 - `ValueChanged<String>? onSubmitted`: Called with the code at the action button of the on-screen keyboard.
 - `RawOtpController? controller`: The controller of the code; null uses its own.

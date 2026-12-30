@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `RetroDesktopAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `RetroDesktopDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
-- `bool collapsible = true`: Whether the open section of a one-open accordion shuts on its own press.
+- `required List<Widget> children`: The sections.
+- `Set<T>? expanded`: The values of the open sections, if you keep the state yourself; null lets it keep its own.
+- `Set<T> initiallyExpanded = const {}`: The values of the sections that are open at first.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections when one opens or closes.
+- `bool multiple = true`: Whether several can be open at once.
+- `bool collapsible = true`: Whether the open one can be closed, where only one can be open.
 - `int? headingLevel`: The level of the headings for a screen reader, from 1 to 6.
 
 Used with it: [`RetroDesktopDisclosure`](disclosure.md).

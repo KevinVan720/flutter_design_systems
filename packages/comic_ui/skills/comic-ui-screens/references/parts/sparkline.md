@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `ComicSparkline(…)`
 
-- `required String semanticLabel`: Names the series and period.
-- `required List<double?> values`: Daily counts in chronological order.
-- `double width = 96`: Sets the width of the small plot.
-- `double height = 28`: Sets the height of the small plot.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<double?> values`: The values, with the oldest first; null leaves a gap.
+- `double width = 96`: The width.
+- `double height = 28`: The height.
 - `bool area = true`: Whether the area below the line is filled.
 - `RawChartValueFormat? valueFormat`: How a value is written for a screen reader; as a whole number when null.
 

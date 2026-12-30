@@ -13,14 +13,14 @@ A form field puts a label, a hint and an error message around one input.
 
 `HologramField(…)`
 
-- `required Widget child`: The control.
-- `String? labelText`: The label over it.
-- `String? helperText`: Help under it.
-- `String? errorText`: The error under it, in place of the help.
-- `bool required = false`: Whether a value is required: a star after the label.
+- `required Widget child`: The field.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of the help text; '' shows an error without a text.
+- `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node of the field, which a tap on the label focuses.
-- `bool? mergeSemantics`: Whether the label and the control are one node to a screen reader.
+- `bool? mergeSemantics`: Whether a screen reader reads the label and `child` as one, as for a single control.
 - `Widget? counter`: What is at the end of the line under it, such as the number of characters.
 
 Used with it: [`HologramTextField`](text-area.md).

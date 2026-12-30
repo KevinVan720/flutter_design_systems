@@ -13,11 +13,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `BrutalSparkline(…)`
 
-- `required List<double> values`: Daily counts in chronological order.
-- `required String semanticLabel`: Names the series and period.
+- `required List<double> values`: The values, from the start to the end.
+- `required String semanticLabel`: The name for a screen reader.
 - `Color? color`: The colour of the line; null uses that of the style, or of the text.
-- `double width = 96`: Sets the width of the small plot.
-- `double height = 28`: Sets the height of the small plot.
+- `double width = 96`: The width.
+- `double height = 28`: The height.
 
 Used with it: [`BrutalButton`](button.md).
 

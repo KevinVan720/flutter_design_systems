@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `LedgerReorderableList<T>(…)`
 
-- `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Moves the item at `from` to `to`, both counted before the move.
-- `required String Function(T) labelOf`: What a screen reader calls an item.
-- `required Widget Function(BuildContext, T) itemBuilder`: A line's content, beside its grip.
-- `Object Function(T)? keyOf`: Returns a stable identity for each item as its position changes.
+- `required List<T> items`: The items.
+- `required void Function(int, int) onReorder`: Called when the item at `from` was moved to `to`; both are counted before the move.
+- `required String Function(T) labelOf`: The name of an item for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the row of an item.
+- `Object Function(T)? keyOf`: What tells one item from the others; null takes the item itself.
 
 Used with it: [`LedgerRow`](list-row.md).
 

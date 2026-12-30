@@ -14,18 +14,18 @@ A slider sets a value by moving a handle along a track.
 
 `ExpressiveSlider(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 - `double min = 0`: The value at the start.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int steps = 0`: Number of intermediate stops between the endpoints.
+- `double max = 1`: The value at the end.
+- `int steps = 0`: How many fixed values there are between `min` and `max`, without these two; 0 allows every value.
 - `ExpressiveSliderSize size = ExpressiveSliderSize.extraSmall`: How thick it is.
 - `bool centered = false`: Whether the track is filled from the middle.
 - `Widget? icon`: An icon in the track, from `ExpressiveSliderSize.medium` on.
-- `String Function(double)? valueLabel`: The value as the indicator and a screen reader show it; no indicator when null.
-- `String? semanticLabel`: Names the volume control.
+- `String Function(double)? valueLabel`: Writes the value, for a screen reader and above the handle while it moves.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor.

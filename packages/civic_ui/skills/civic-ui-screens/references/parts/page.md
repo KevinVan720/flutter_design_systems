@@ -8,14 +8,14 @@ The app itself: theme, dark theme, toasts, page motion.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The named pages.
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
 - `InitialRouteListFactory? onGenerateInitialRoutes`
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Puts a widget around the navigator.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The colour of the app for the system; the action colour of the light theme when null.
@@ -25,10 +25,10 @@ The app itself: theme, dark theme, toasts, page motion.
 - `Brightness? brightness`: Light or dark mode; the system's setting when null.
 - `TargetPlatform? platform`: The platform whose behaviour to follow; the device's when null.
 - `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The translations of the app.
 - `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language, as `WidgetsApp.localeResolutionCallback`.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`
@@ -74,9 +74,9 @@ Pushes a page.
 `CivicPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool maintainState = true`
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 
 ## `CivicTopBar`
 
@@ -98,4 +98,4 @@ The way back, above a page's heading.
 
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `Widget? label`: The text; "Back" in the app's language when null.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.

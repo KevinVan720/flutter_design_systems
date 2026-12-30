@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `AuroraSegmentedButton<T>(…)`
 
-- `required List<AuroraSegment<T>> segments`: The choices. Each `AuroraSegment` has a value and a label.
-- `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Called with the chosen value. Null disables the control.
-- `bool expand = false`: Whether the segments share the whole width.
-- `String? semanticLabel`: The name of the group, for a screen reader.
+- `required List<AuroraSegment<T>> segments`: The segments in their order.
+- `required T? value`: The chosen value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `bool expand = false`: Whether it fills the width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

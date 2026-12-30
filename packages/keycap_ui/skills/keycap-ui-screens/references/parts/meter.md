@@ -13,10 +13,10 @@ A meter shows how much of a limited amount is in use.
 
 `KeycapMeter(…)`
 
-- `required Widget label`: What it measures.
-- `required double value`: How full, 0 to 1.
+- `required Widget label`: What it measures, above the bar; usually a `Text`.
+- `required double value`: How full it is, from 0 to 1.
 - `Widget? valueLabel`: The text for the value; null shows a percentage, or nothing with `parts`.
-- `double? high`: Past this the bar turns to the danger plastic; never when null.
+- `double? high`: Above this the bar is red; null never makes it red.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 `KeycapMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with the name and the value of each below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `high`.

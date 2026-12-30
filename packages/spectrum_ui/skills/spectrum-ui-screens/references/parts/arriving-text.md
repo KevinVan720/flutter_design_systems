@@ -13,10 +13,10 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `SpectrumArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
-- `TextStyle? textStyle`: The style of the text. By default the body text.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the first words fade in too, for a paragraph that follows another.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 `SpectrumArrivingText.rich(…)`: The `span` so far, with styles and links. Also takes `InlineSpan span`. Without `text`.
 

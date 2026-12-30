@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `PolariscopeSpinner(…)`
 
-- `double size = 28`: The ring's diameter.
-- `String? semanticLabel`: What is under way, for a screen reader.
+- `double size = 28`: Its width and height.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 Used with it: [`PolariscopeButton`](button.md).
 

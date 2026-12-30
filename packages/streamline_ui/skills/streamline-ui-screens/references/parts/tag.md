@@ -14,10 +14,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `StreamlineTag(…)`
 
-- `required String label`: The words printed on the lozenge.
-- `StreamlineTone tone = StreamlineTone.neutral`: A pilot lamp in the tone's glass before the words: neutral shows none.
-- `Widget? icon`: An icon before the words, in the tone's ink, in place of the lamp.
-- `VoidCallback? onDeleted`: Shows a close key; called when it is pressed.
+- `required String label`: Its text.
+- `StreamlineTone tone = StreamlineTone.neutral`: The colour of its light; a neutral tag has none.
+- `Widget? icon`: An icon before the text in the colour of `tone`, in place of the light.
+- `VoidCallback? onDeleted`: Called by the button that removes it; null shows no button.
 
 ## Its pieces
 

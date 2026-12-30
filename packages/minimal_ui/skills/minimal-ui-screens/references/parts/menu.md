@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `MinimalMenu(…)`
 
-- `required List<MinimalMenuItem> items`: Commands in display order. `selected` marks the one in force.
+- `required List<MinimalMenuItem> items`: The items.
 - `required Widget child`: What the menu opens from, such as an icon.
 - `MinimalMenuTrigger trigger = MinimalMenuTrigger.tap`: What opens it.
-- `String? semanticLabel`: Accessible name for the sort action.
+- `String? semanticLabel`: The name for a screen reader, of the control and of the open menu; `MinimalLocalizations.moreActions` when null.
 - `String? regionLabel`: With `MinimalMenuTrigger.longPress`, the name for a screen reader of a `child` that holds several things; null reads those.
 - `bool mergeSemantics = false`: With `MinimalMenuTrigger.longPress`, whether a screen reader reads `child` as one thing, such as a message.
 

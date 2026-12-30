@@ -15,16 +15,16 @@ An app bar names the current page and holds its main actions.
 `GlassNavigationBar(…)`
 
 - `Widget? title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`.
-- `Widget? subtitle`: Words under the small title, 12 points in a soft grey.
-- `List<Widget> leading = const []`: What lies at the start: groups of buttons.
-- `List<Widget> trailing = const []`: What lies at the end: groups of buttons.
-- `bool large = false`: Whether the title stands large under the buttons.
+- `Widget? subtitle`: A small grey text under the title, on one line.
+- `List<Widget> leading = const []`: What is at the start: groups of buttons.
+- `List<Widget> trailing = const []`: What is at the end: groups of buttons.
+- `bool large = false`: Whether the title stands large under the buttons, or with `titleInRow` beside them.
 - `bool titleInRow = false`: Whether a `large` title stands in the row of the buttons, at its start, rather than under them, as in Apple's Music and App Store: the page starts right under the row then.
-- `bool smallTitle = true`: Whether the small title shows in the middle of the bar; with `large`, once the large one has gone under the buttons. Off where something else holds the middle, as an iPad's tabs along the top do; without `large` the title then has a line of its own under the buttons.
+- `bool smallTitle = true`: Whether the small title shows in the middle of the bar; with `large`, once the large one has gone under the buttons.
 - `ScrollController? controller`: What scrolls under the bar, for a `large` title to go up with it, and for the soft edge to come once something is under the bar.
 - `bool hidesOnScroll = false`: Whether the bar goes away while the page of `controller` scrolls down, as on iOS, and comes back, by the rules a `GlassTabBar` that `GlassTabBar.shrinksOnScroll` follows its page by.
 - `bool backOnScrollUp = true`: Whether a bar that `hidesOnScroll` comes back as soon as its page is scrolled up 16 points, as iOS's does; otherwise only at the top.
-- `bool scrollEdge = true`: Whether what scrolls under the bar is blurred and veiled, so that the bar stands clear of it, as on iOS.
+- `bool scrollEdge = true`: Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.
 - `GlassScrollEdgeStyle scrollEdgeStyle = GlassScrollEdgeStyle.hard`: How what scrolls under the bar is veiled.
 - `Color? scrollEdgeColor`: The colour what scrolls under the bar fades to.
 - `bool shown = true`: Whether it is there.
@@ -40,7 +40,7 @@ An app bar names the current page and holds its main actions.
 `GlassToolbarSearch(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: Shown while it is empty; "Search", in the app's language, when null.
 - `ValueChanged<String>? onChanged`: Called on every change of the words.
 - `ValueChanged<String>? onSubmitted`: Called by the keyboard's search key.

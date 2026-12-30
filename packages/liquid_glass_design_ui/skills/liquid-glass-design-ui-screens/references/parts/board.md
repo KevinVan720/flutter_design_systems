@@ -14,13 +14,13 @@ A board shows cards in columns, and people drag a card to another place or anoth
 `GlassBoard<T>(…)`
 
 - `required List<RawBoardColumn<T>> columns`: The columns with their cards.
-- `required String Function(T) labelOf`: A card’s name for a screen reader.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds what stands on a card.
-- `ValueChanged<RawBoardMove<T>>? onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `bool Function(RawBoardMove<T>)? canMove`: Whether a card may go to a place.
-- `Object Function(T)? keyOf`: Provides a stable identity for a card whose content changes.
-- `ValueChanged<T>? onActivate`: Runs when the reader opens a card.
-- `double? columnWidth`: A column’s width, where they don’t all fit.
+- `required String Function(T) labelOf`: A card's name, for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a card.
+- `ValueChanged<RawBoardMove<T>>? onMove`: Called with the move the user made; null: the cards stay where they are.
+- `bool Function(RawBoardMove<T>)? canMove`: Whether a card may go to a place; null: anywhere.
+- `Object Function(T)? keyOf`: A card's key, unique on the board; null: the card itself.
+- `ValueChanged<T>? onActivate`: Called when a card is tapped, or Enter pressed on it; null: a tap does nothing.
+- `double? columnWidth`: How wide a column is where they don't all fit; null: 307 on a phone, 225 on an iPad and 200 with a Mac's sizes.
 - `EdgeInsets padding = EdgeInsets.zero`: The room round the columns, which scrolls with them.
 - `ScrollController? controller`: Scrolls the board sideways.
 - `String? semanticLabel`: The name for a screen reader.

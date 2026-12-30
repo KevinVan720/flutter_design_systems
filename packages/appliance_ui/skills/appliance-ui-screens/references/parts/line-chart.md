@@ -14,11 +14,11 @@ A line chart shows how a value rises and falls over time.
 
 `ApplianceLineChart(…)`
 
-- `required List<String> labels`: A label for each position along the horizontal axis.
-- `required List<ApplianceChartSeries> series`: The series name and ordered measurements.
-- `required String semanticLabel`: Names the chart and period.
-- `double height = 200`: Sets the plot height.
-- `String Function(double)? valueText`: Formats a value in the chart readout.
+- `required List<String> labels`: The labels of the points, along the bottom.
+- `required List<ApplianceChartSeries> series`: The series, each a line.
+- `required String semanticLabel`: The name for a screen reader, as what the chart shows.
+- `double height = 200`: The height.
+- `String Function(double)? valueText`: Writes a value, as "£42"; null writes the number in the user's language.
 - `bool loading = false`: Whether the values are still loading.
 - `String? emptyLabel`: The text of a chart without values; null says "Empty" in the user's language.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.

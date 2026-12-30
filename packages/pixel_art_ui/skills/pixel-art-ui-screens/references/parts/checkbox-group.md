@@ -14,12 +14,12 @@ A checkbox group is one question with several answers, any number of which can b
 
 `PixelCheckboxGroup(…)`
 
-- `required List<Widget> children`: Its checkboxes, 4 art pixels apart: here All alerts, mixed while some are checked, over Orders, Messages and Offers.
-- `String? legendText`: The legend: the question the boxes answer.
-- `String? helperText`: Says what to choose, under the boxes.
-- `String? errorText`: Says what to fix, in the danger colour, in place of the help; every checkbox in the group shows the error.
-- `bool required = false`: Whether a choice is required: a star after the legend, and said.
-- `bool enabled = true`: Whether its words read as on; the checkboxes turn off on their own.
+- `required List<Widget> children`: The checkboxes.
+- `String? legendText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether at least one must be checked.
+- `bool enabled = true`: Whether its label and its help text look enabled.
 
 Used with it: [`PixelCheckbox`](checkbox.md), [`PixelGapY`](page.md), [`PixelGrid`](drawn-in-pixels.md).
 

@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `TermPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that finishes when the new content is ready.
-- `required Widget child`: Supplies the contents of the component.
+- `required Future<void> Function() onRefresh`: Loads the list; the line above it is shown until it is done.
+- `required Widget child`: The scroll view.
 
 Used with it: [`TermButton`](button.md), [`TermListTile`](list-row.md).
 

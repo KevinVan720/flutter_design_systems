@@ -14,11 +14,11 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `RetroDesktopRadioGroup<T>(…)`
 
-- `required String labelText`: Names the choice the group represents.
+- `required String labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `required List<RetroDesktopRadio<T>> options`: Pickup and Courier in reading order.
-- `T? value`: The single chosen delivery method.
-- `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
+- `required List<RetroDesktopRadio<T>> options`: The options.
+- `T? value`: The value of the chosen option; null for none.
+- `ValueChanged<T>? onChanged`: Called with the new value; null disables it.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
 - `bool showLabel = true`: Whether the label is shown; a screen reader reads it always.

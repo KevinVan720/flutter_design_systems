@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `StudioSkeleton(…)`
 
-- `double? width`: Width of one placeholder line.
-- `double height = 16`: Thickness of that line.
+- `double? width`: The width; null fills the available width, or is 160 in a `Row`, which sets no limit.
+- `double height = 16`: The height.
 - `double? radius`: The radius of its corners; null uses `StudioThemeData.radiusSmall`.
 
 Used with it: [`StudioButton`](button.md).

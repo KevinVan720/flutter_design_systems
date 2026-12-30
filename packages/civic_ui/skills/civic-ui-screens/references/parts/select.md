@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `CivicSelect<T>(…)`
 
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `required List<CivicSelectItem<T>> items`: Paper sizes in menu order.
-- `String? labelText`: Visible name of the selection field.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `required List<CivicSelectItem<T>> items`: The options, in order.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `Widget? label`: A widget as the label, instead of `labelText`.
@@ -25,8 +25,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? error`: A widget as the error text, instead of `errorText`.
 - `Widget? hint`: A widget to show while nothing is selected, instead of `hintText`.
 - `String? hintText`: Shown while nothing is selected.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

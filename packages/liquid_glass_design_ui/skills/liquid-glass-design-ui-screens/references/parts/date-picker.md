@@ -15,8 +15,8 @@ A date picker takes one day, chosen from a calendar or typed.
 
 - `required DateTime value`: The chosen day and time.
 - `required ValueChanged<DateTime>? onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
-- `required DateTime firstDate`: The earliest day the calendar offers.
-- `required DateTime lastDate`: The latest day the calendar offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `GlassDatePickerMode mode = GlassDatePickerMode.date`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days the calendar lets be chosen, beside the bounds; null for all.

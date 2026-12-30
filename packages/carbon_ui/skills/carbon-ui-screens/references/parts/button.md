@@ -14,15 +14,15 @@ A button runs an action on the current screen.
 
 `CarbonButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns the button off.
-- `required Widget child`: Its text.
-- `Widget? icon`: An icon 16 from its end (16 px; `CarbonIcon` draws Carbon's 16 px drawing). On a ghost button it follows the label, 8 after it.
-- `bool isDestructiveAction = false`: Whether it confirms a loss: Carbon's danger kind.
-- `bool small = false`: Carbon's `sm` button (32 high, a 40 target) for a row, a toolbar or a tile's foot.
-- `bool expand = false`: Whether it takes the width it is given, as a button in a fluid button set.
-- `FocusNode? focusNode`: Its focus node.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `required Widget child`: The label, usually a `Text`.
+- `Widget? icon`: An icon at its end, usually a `CarbonIcon`; on `CarbonButton.text` right after the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `bool small = false`: Whether it is 32 high in place of 48.
+- `bool expand = false`: Whether it fills the width.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: Its name for a screen reader, when its text is not.
+- `String? semanticLabel`: The name for a screen reader; null uses the label.
 
 `CarbonButton.primary(…)`: Carbon's primary button, for the main action on a screen.
 

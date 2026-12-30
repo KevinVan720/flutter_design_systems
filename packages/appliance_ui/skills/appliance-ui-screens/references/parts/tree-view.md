@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `ApplianceTree<T>(…)`
 
-- `required RawTreeController<T> controller`: Holds the tree’s nodes, expanded branches and selection.
-- `required String Function(T) labelOf`: A node's label.
+- `required RawTreeController<T> controller`: The nodes, with which ones are open and selected.
+- `required String Function(T) labelOf`: The text of a node, which a screen reader reads also when `itemBuilder` draws the row.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds the content of a row after its arrow, for its states; null shows `labelOf`.
-- `ValueChanged<T>? onActivate`: Opens a node (Enter, a press).
-- `String? semanticLabel`: Its name for a screen reader.
+- `ValueChanged<T>? onActivate`: Called when the user opens a node: with Enter, or with a press on one without children.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

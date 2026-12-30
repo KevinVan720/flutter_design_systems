@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `SpectrumAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections. Each is a `SpectrumDisclosure` with its own `value`.
-- `Set<T>? expanded`: The values of the open sections, when your code keeps them. Null lets the accordion keep them.
-- `Set<T> initiallyExpanded = const {}`: The sections that are open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections after a press.
-- `bool multiple = true`: Whether several sections can be open at once.
-- `bool collapsible = true`: Whether the last open section can be closed.
+- `required List<Widget> children`: The disclosures.
+- `Set<T>? expanded`: The values of the open ones; when null, it keeps them itself.
+- `Set<T> initiallyExpanded = const {}`: The values of those that are open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values that should be open when a title is pressed.
+- `bool multiple = true`: Whether several can be open.
+- `bool collapsible = true`: Whether the last open one can be closed.
 - `SpectrumSize size = SpectrumSize.m`: The size of the titles.
 - `SpectrumDisclosureDensity density = SpectrumDisclosureDensity.regular`: The height of the titles.
 - `bool quiet = false`: Whether there are no lines between them.

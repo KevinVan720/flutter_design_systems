@@ -12,7 +12,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `RetroDesktopCalendar(…)`
 
-- `RawCalendarController? controller`: Owns the date limits, visible month and selected day.
+- `RawCalendarController? controller`: Holds what is chosen, the month and the limits, for a range or several days.
 - `DateTime? firstDate`: The first day that can be chosen; null with a `controller`.
 - `DateTime? lastDate`: The last day that can be chosen; null with a `controller`.
 - `DateTime? value`: The chosen day; null with a `controller`.

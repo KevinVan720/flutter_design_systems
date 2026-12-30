@@ -14,9 +14,9 @@ A wheel picker turns through a list of values, one step at a time.
 
 `BrutalWheelPicker<T>(…)`
 
-- `required List<T> items`: Days available in order.
-- `required T value`: Currently selected day.
-- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<T> items`: The values, from the top.
+- `required T value`: The selected value.
+- `required ValueChanged<T>? onChanged`: Called with the new value when the wheel stops; null disables the wheel.
 - `required String Function(T) labelOf`: The text of a value.
 - `String? semanticLabel`: The name for a screen reader.
 - `int visibleRows = 5`: How many rows are shown.

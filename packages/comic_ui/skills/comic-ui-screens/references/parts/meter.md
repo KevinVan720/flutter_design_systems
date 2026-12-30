@@ -13,10 +13,10 @@ A meter shows how much of a limited amount is in use.
 
 `ComicMeter(…)`
 
-- `required Widget label`: Names the measured quantity.
-- `required double value`: Current number of occupants.
+- `required Widget label`: What it measures.
+- `required double value`: The value.
 - `double min = 0`: The lowest value.
-- `double max = 1`: The maximum value.
+- `double max = 1`: The highest value.
 - `String? unit`: A unit after the value, such as "h".
 - `Widget? valueLabel`: The value as a widget, in place of `value` with its `unit`.
 
@@ -24,7 +24,7 @@ A meter shows how much of a limited amount is in use.
 
 `ComicShare(label, amount, …)`
 
-- `String label`
+- `String label`: The label, also the name for a screen reader.
 - `num amount`: The amount.
 - `String? figure`: The text of the amount; when null, `ComicShares.formatValue` writes it.
 - `String? note`: A quieter text below the label.

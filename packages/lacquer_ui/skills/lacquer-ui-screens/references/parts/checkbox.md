@@ -13,11 +13,11 @@ A checkbox answers one question with yes or no.
 
 `LacquerCheckbox(…)`
 
-- `required bool? value`: Checked, unchecked, or (with `tristate`) null: mixed.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns it off.
-- `bool tristate = false`: Whether null (mixed) is a value.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `required bool? value`: Whether it is checked.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether it can be partly checked too, with the value null.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool isError = false`: Whether its value is wrong; it then has the colour of errors.
 
 ## Request a receipt

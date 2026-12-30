@@ -14,9 +14,9 @@ Step progress shows the steps of a task and which one people are at.
 
 `RetroDesktopStepProgress(…)`
 
-- `required int count`: Total number of steps.
-- `required int currentStep`: Zero-based index of the current step.
-- `required String name`: Accessible name for the sequence.
+- `required int count`: How many steps there are.
+- `required int currentStep`: The current step; the first is 0.
+- `required String name`: The name of the current step.
 - `String? phase`: A text after the name.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).

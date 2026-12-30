@@ -14,13 +14,13 @@ A carousel shows a short series of items that people move through sideways.
 
 `LedgerCarousel(…)`
 
-- `required int itemCount`: How many slides.
-- `required IndexedWidgetBuilder itemBuilder`: Builds slide index.
-- `required String semanticLabel`: What a screen reader calls it.
-- `double height = 180`: The slides' height.
-- `double viewportFraction = 1`: Each slide's share of the width.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called as the slide shown changes.
+- `required int itemCount`: How many slides there are.
+- `required IndexedWidgetBuilder itemBuilder`: Builds the slide at an index.
+- `required String semanticLabel`: The name for a screen reader.
+- `double height = 180`: The height of a slide at the normal text size.
+- `double viewportFraction = 1`: How much of the width a slide takes; below 1, the next ones can be seen.
+- `RawCarouselController? controller`: Turns the slides from your code, and tells which one is shown; null creates one.
+- `ValueChanged<int>? onPageChanged`: Called when another slide is shown.
 
 Used with it: [`LedgerButton`](button.md).
 

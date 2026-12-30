@@ -14,12 +14,12 @@ A tree view shows items within items, which open and close in place.
 
 `NeumorphicTreeView<T>(…)`
 
-- `required RawTreeController<T> controller`: The roots, the children, and which are open and chosen.
-- `required String Function(T) labelOf`: A row's label.
+- `required RawTreeController<T> controller`: Holds the tree, what is open and what is selected.
+- `required String Function(T) labelOf`: Returns the text of a row.
 - `Widget Function(BuildContext, T)? labelBuilder`: A widget for a row, in place of the text from `labelOf`.
-- `ValueChanged<T>? onActivate`: Called by Enter or a press on a row.
-- `Widget? Function(T)? iconOf`: A row's icon.
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `ValueChanged<T>? onActivate`: Called when a row without children is pressed, such as to open a file, and on Enter for any row.
+- `Widget? Function(T)? iconOf`: The icon of a row.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

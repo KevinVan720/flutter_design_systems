@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `BrutalTabBar(…)`
 
-- `required List<Widget> tabs`: Tab labels in reading order.
-- `required int selectedIndex`: Index of the visible section.
-- `required ValueChanged<int> onTap`: Receives the chosen index.
-- `bool? expand`: Controls whether tabs share the available width.
+- `required List<Widget> tabs`: The names of the tabs.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int> onTap`: Called with the index of a tab when it is chosen.
+- `bool? expand`: Whether the tabs fill the width; null does so in a window below 600.
 
 ## Switch sections
 

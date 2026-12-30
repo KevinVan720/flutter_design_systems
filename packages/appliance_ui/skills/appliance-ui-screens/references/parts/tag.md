@@ -14,8 +14,8 @@ A tag is a word or two that says what state or kind an item is.
 
 `ApplianceTag(label, …)`
 
-- `Widget label`: Its text.
-- `ApplianceTagTone tone = ApplianceTagTone.neutral`: What it says about its subject.
+- `Widget label`: The label: a `Text`, shown in capitals, or any widget.
+- `ApplianceTagTone tone = ApplianceTagTone.neutral`: What it says, which sets its light.
 
 ## Its pieces
 

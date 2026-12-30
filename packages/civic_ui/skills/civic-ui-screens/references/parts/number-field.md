@@ -14,19 +14,19 @@ A number field takes a number, typed or changed in steps.
 
 `CivicNumberField(…)`
 
-- `required double? value`: The number; null while the box is empty.
-- `required ValueChanged<double?>? onChanged`: Receives the number typed or stepped.
-- `double? min`: The least it can be.
-- `double? max`: The most it can be.
-- `double step = 1`: How far the buttons and the arrow keys move it.
+- `required double? value`: The number; null for none.
+- `required ValueChanged<double?>? onChanged`: Called with the new number, or null when the field is emptied; null disables it.
+- `double? min`: The lowest number; no limit when null.
+- `double? max`: The highest number; no limit when null.
+- `double step = 1`: How much a button or an arrow key changes the number.
 - `int? fractionDigits`: How many decimals a typed number keeps; as many as `step` has when null.
-- `String? labelText`: Asks for the number.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label, such as the limits.
 - `String? errorText`: The error text; null when there is no error.
-- `int widthInCharacters = 5`: Sizes the box for the number.
+- `int widthInCharacters = 5`: The width of the field, in digits.
 - `TextEditingController? controller`: The controller of the text; null creates one.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a quantity
 

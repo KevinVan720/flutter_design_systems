@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `CyberdeckColorPicker(…)`
 
-- `required Color value`: The current value.
-- `required ValueChanged<Color>? onChanged`: Called as the color changes.
-- `bool showAlpha = false`: Whether to include an alpha channel slider.
+- `required Color value`: The colour.
+- `required ValueChanged<Color>? onChanged`: Called with the new colour; null disables it.
+- `bool showAlpha = false`: Whether there is a bar for the opacity.
 
 ## Choose a colour
 

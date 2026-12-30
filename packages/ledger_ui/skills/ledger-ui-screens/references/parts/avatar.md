@@ -14,11 +14,11 @@ An avatar stands for a person, with a photo or initials.
 `LedgerAvatar(…)`
 
 - `required String initials`: One or two letters.
-- `String? semanticLabel`: Supplies the accessible name for the avatar or its action.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `AlignmentDirectional tapAlignment = AlignmentDirectional.center`: Positions the avatar within its larger hit target.
+- `String? semanticLabel`: The name for a screen reader; null reads the initials.
+- `VoidCallback? onTap`: Called when pressed; null makes it only a picture.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `AlignmentDirectional tapAlignment = AlignmentDirectional.center`: Where the avatar is in the area that can be pressed, when that is larger.
 - `double? maxTextScale = LedgerTag.textScale`: The most it grows with the device's text size, as a multiple; null has no limit.
 
 Used with it: [`LedgerButton`](button.md).

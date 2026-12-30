@@ -13,7 +13,7 @@ A password field hides what is typed into it, and shows it when asked.
 
 `LedgerPasswordField(…)`
 
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
@@ -22,10 +22,10 @@ A password field hides what is typed into it, and shows it when asked.
 - `bool isRequired = false`: Whether something must be typed.
 - `bool enabled = true`: Whether it can be used.
 - `bool hideOnBlur = false`: Whether a password that is shown is hidden again when the field loses the focus.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction? textInputAction`: The keyboard's action button.
 - `Iterable<String>? autofillHints = const [AutofillHints.password]`: What autofill can offer.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `FormFieldValidator<String>? validator`: Checks the text in a form and returns an error text, or null when it is right.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.

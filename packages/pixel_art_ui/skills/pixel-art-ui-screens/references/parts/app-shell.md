@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `PixelScaffold(…)`
 
-- `required List<PixelDestination> destinations`: The places, each a glyph and a name, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<PixelDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination the user pressed.
 - `required Widget body`: The page; null with `PixelScaffold.branches`.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `Widget? header`: Something above the destinations in the sidebar, such as the name of the app.
 - `Widget? action`: A button for the app's main action, above the destinations in the rail and in the sidebar.
 - `Widget? wideAction`: The same button for the sidebar, where there is space for a label; `action` when null.
 - `Widget? footer`: Something at the bottom of the sidebar, such as the settings or an account.

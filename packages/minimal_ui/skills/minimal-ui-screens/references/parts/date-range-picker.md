@@ -13,16 +13,16 @@ A date range picker takes a first and a last day.
 
 `MinimalDateRangePicker(…)`
 
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
-- `RawDateRange? value`: Selected arrival and departure dates.
-- `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `RawDateRange? value`: The chosen range; null shows `hintText`.
+- `ValueChanged<RawDateRange>? onChanged`: Called with the range when its end is chosen; null disables it.
 - `String? labelText`: The label above it, also the name for a screen reader.
 - `String? hintText`: Shown while `value` is null; `MinimalLocalizations.choose` when null.
 - `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses the language's.
 - `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges that can be chosen by name, such as "Last 7 days".
 - `String? errorText`: The error text under it.
 - `bool invalid = false`: Whether the range is wrong: the border is red, without an error text.
 

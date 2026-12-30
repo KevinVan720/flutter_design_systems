@@ -14,15 +14,15 @@ A line chart shows how a value rises and falls over time.
 
 `CivicLineChart(…)`
 
-- `required Widget title`: Names the chart, as its heading and its table’s caption.
-- `required List<String> labels`: The point names along the foot, in order.
-- `required List<CivicChartSeries> series`: Each line’s name and its values; a null value is a gap.
-- `Widget? summary`: What the chart shows, as text, above it.
+- `required Widget title`: The title, also for a screen reader.
+- `required List<String> labels`: The labels below the chart, one for each value of a series.
+- `required List<CivicChartSeries> series`: The series.
+- `Widget? summary`: A sentence below the title about what the chart shows.
 - `String Function(double)? valueLabel`: Writes a value, such as "€1,240"; a number in the app's language when null.
-- `String? labelHeader`: Names the table’s first column.
-- `String? missingLabel`: Says a missing value in the table and the card.
+- `String? labelHeader`: The heading of the table's first column, such as "Month".
+- `String? missingLabel`: The text for a missing value, such as "No data yet"; "Empty" in the app's language when null.
 - `double height = 240`: The height, with the labels but without the title and the legend.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

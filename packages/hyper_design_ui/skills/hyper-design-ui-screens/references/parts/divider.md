@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `HyperDivider(…)`
 
-- `double indent = 0`: The space left free at both ends of the line.
+- `double indent = 0`: How much shorter it is at both ends.
 
 Used with it: [`HyperButton`](button.md).
 

@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `PixelSectionHeader(text, …)`
 
-- `Widget text`: The header's text.
-- `Widget? trailing`: A text key or a count at its end.
-- `bool ruled = true`: Whether a dotted rule runs under it.
+- `Widget text`: The heading, such as a `Text`.
+- `Widget? trailing`: Something at the end, such as a count or a button.
+- `bool ruled = true`: Whether it has a dotted line under it.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

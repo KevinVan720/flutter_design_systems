@@ -13,18 +13,18 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `PixelHeatmap(…)`
 
-- `required List<List<double?>> values`: A list of values per row; null is a cell with no data, passed over.
-- `required List<String> rowLabels`: The rows' names, at their start.
-- `required List<String> columnLabels`: The columns' names, under the grid.
-- `required String semanticLabel`: What a screen reader calls the grid.
-- `double? min`: The value of the palest shade; the least value when null.
-- `double? max`: The value of the deepest shade; the greatest when null.
-- `int cell = 9`: A cell's side, in art pixels.
+- `required List<List<double?>> values`: The values, a list for each row; null for a missing one.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? min`: The value of the lightest cell; null uses the lowest value.
+- `double? max`: The value of the strongest colour; the highest value when null.
+- `int cell = 9`: The size of a cell in art pixels.
 - `PixelRamp? ramp`: The colours; the theme's main colour when null.
-- `PixelChartValueFormat? valueFormat`: Writes each value with its unit.
+- `PixelChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `bool showLegend = true`: Whether the colours are explained under the chart.
-- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
+- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: Which touches and clicks pick a cell.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -13,10 +13,10 @@ An avatar stands for a person, with a photo or initials.
 
 `MinimalAvatar(name, …)`
 
-- `String name`: Names the person and supplies the fallback initials where supported.
-- `double size = 28`: Its diameter.
-- `MinimalPlaceholderImage? image`: A placeholder picture in place of the initials.
-- `ImageProvider<Object>? photo`: Their photograph, over the initials once it loads.
+- `String name`: The person's name: gives the initials, and is the name for a screen reader.
+- `double size = 28`: Its width and height.
+- `MinimalPlaceholderImage? image`: A drawn picture in place of the initials.
+- `ImageProvider<Object>? photo`: A photo.
 
 ## Its pieces
 

@@ -13,10 +13,10 @@ A form field puts a label, a hint and an error message around one input.
 
 `ComicFormField(label, …)`
 
-- `Widget label`: Visible name for the entry.
+- `Widget label`: The label, also the name for a screen reader.
 - `required Widget child`: The control.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node of the control.

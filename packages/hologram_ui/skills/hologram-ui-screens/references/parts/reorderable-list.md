@@ -15,14 +15,14 @@ A reorderable list lets people put its rows in their own order.
 `HologramReorderableList<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Called when an item moves from `from` to `to` (indices before the move).
-- `required String Function(T) labelOf`: An item's words, and what a screen reader hears of it.
-- `Widget Function(BuildContext, T)? itemBuilder`: An item's content; null for its words.
-- `Object Function(T)? keyOf`: An item's identity across moves; null for the item itself.
-- `bool longPressToDrag = true`: Whether a long press anywhere on an item lifts it.
-- `bool shrinkWrap = false`: Whether the list is as tall as its items, in a scroll view of the app's.
-- `ScrollController? controller`: Its scroll controller.
-- `EdgeInsetsGeometry? padding`: Room round the items.
+- `required void Function(int, int) onReorder`: Called when an item was moved, with its old and its new index, both counted before the move.
+- `required String Function(T) labelOf`: The text of an item, also for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of an item; null shows its text.
+- `Object Function(T)? keyOf`: What identifies an item while it moves; null uses the item itself.
+- `bool longPressToDrag = true`: Whether holding an item and dragging moves it too.
+- `bool shrinkWrap = false`: Whether the list is as high as its items, to use it inside another scroll view.
+- `ScrollController? controller`: The scroll controller; null creates one.
+- `EdgeInsetsGeometry? padding`: The space round the items.
 
 Used with it: [`HologramButton`](button.md).
 

@@ -14,11 +14,11 @@ A toast says that something is done, and goes away by itself.
 
 `showMinimalSnackBar(context, message, …)` gives `void`: Shows a short message at the bottom of the screen, which goes away by itself.
 
-- `BuildContext context`
-- `String message`: The confirmation shown after a save.
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
 - `Widget? icon`
-- `String? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles that action.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
 
 ## Its pieces
 

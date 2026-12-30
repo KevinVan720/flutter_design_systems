@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `PixelPageDots(…)`
 
-- `required int pageCount`: How many pages.
-- `required int page`: The page showing, from 0.
-- `ValueChanged<int>? onPageChanged`: Goes to a page; the dots only show when null.
+- `required int pageCount`: The number of pages.
+- `required int page`: The index of the current page.
+- `ValueChanged<int>? onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
 
 Used with it: [`PixelGapY`](page.md).
 

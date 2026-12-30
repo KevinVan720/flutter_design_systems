@@ -13,14 +13,14 @@ A checkbox answers one question with yes or no.
 
 `LedgerCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
 - `bool tristate = false`: Whether `value` can be null, which is partly checked.
-- `Widget? label`: Names the choice.
+- `Widget? label`: The text beside it.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `bool isError = false`: Whether its value is wrong: it is red.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Request a receipt
 

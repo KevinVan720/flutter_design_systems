@@ -15,9 +15,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 `showSpectrumDialog<T>(…)` gives `Future<T?>`: Opens a dialog and returns what it is closed with; null when the user closes it another way.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
-- `required WidgetBuilder builder`: Builds the dialog, usually a `SpectrumDialog` with a title, content and actions.
-- `bool barrierDismissible = false`: Whether a press outside closes the dialog. By default it does not.
-- `String? semanticLabel`: The name of the dialog, for a screen reader.
+- `required WidgetBuilder builder`: Builds the dialog.
+- `bool barrierDismissible = false`: Whether a press outside closes the dialog. By default it doesn't.
+- `String? semanticLabel`: The name of the dialog for a screen reader.
 
 ## Its pieces
 

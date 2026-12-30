@@ -8,16 +8,16 @@ A file upload takes a file from someone’s device.
 
 `WeFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens the chooser; null turns it off.
-- `required String buttonLabel`: The words beside the square.
-- `List<String> files = const []`: The names of the files chosen.
-- `ValueChanged<int>? onRemoved`: Called with the place of a file whose cross is pressed; null: they stay.
-- `String? labelText`: Its name, over it.
-- `String? message`: More words under them.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
-- `bool dragging = false`: Whether a file is held over it.
+- `required VoidCallback? onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `required String buttonLabel`: The label of the button.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemoved`: Called with the index of a file whose delete button is pressed; null shows no such button.
+- `String? labelText`: The label.
+- `String? message`: A text below the label of the button.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
+- `bool dragging = false`: Whether files are being dragged over it.
 
 ## Attach a file
 

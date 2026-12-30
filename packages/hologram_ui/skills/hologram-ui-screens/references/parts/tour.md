@@ -13,11 +13,11 @@ A tour leads people through a screen, one part at a time.
 
 `HologramTour(…)`
 
-- `required List<HologramTourStep> steps`: The steps: `HologramTourStep`s, each with a target's key, a title and words; no target centres the card.
-- `required int? step`: The step shown; null when the tour is not on.
-- `required ValueChanged<int?> onStepChanged`: Called with the step to show, or null to end the tour.
-- `required Widget child`: The page the tour walks.
-- `VoidCallback? onFinish`: Called when the last step's Done is pressed.
+- `required List<HologramTourStep> steps`: The steps.
+- `required int? step`: The index of the step to show; null for none.
+- `required ValueChanged<int?> onStepChanged`: Called with the step to show next, or null when the tour ends.
+- `required Widget child`: The page.
+- `VoidCallback? onFinish`: Called when the button of the last step is pressed.
 - `VoidCallback? onSkip`: Called when the tour is skipped.
 
 ## Its pieces

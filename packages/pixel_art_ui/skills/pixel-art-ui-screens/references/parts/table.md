@@ -14,10 +14,10 @@ A table sets the same facts of several items side by side.
 
 `PixelTable(…)`
 
-- `required List<PixelTableColumn> columns`: The columns.
-- `required List<List<Widget>> rows`: The rows, a cell per column.
-- `bool striped = false`: Whether every other row is shaded.
-- `String? semanticLabel`: The table's name, for a screen reader.
+- `required List<PixelTableColumn> columns`: The columns, in order.
+- `required List<List<Widget>> rows`: The rows.
+- `bool striped = false`: Whether every second row has a background.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

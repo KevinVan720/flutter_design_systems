@@ -13,12 +13,12 @@ A tour leads people through a screen, one part at a time.
 
 `MinimalTour(…)`
 
-- `required List<MinimalTourStep> steps`: The steps, `MinimalTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `required int? step`: The step showing, or null while the tour is off.
-- `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
+- `required List<MinimalTourStep> steps`: The steps.
+- `required int? step`: The index of the step that shows; null for no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show next, and with null at the end of the tour.
 - `VoidCallback? onFinish`: Called when the reader is done with the last step.
 - `VoidCallback? onSkip`: Called when the reader leaves the tour early, with its button or Escape.
-- `double width = 320`: The card's greatest width.
+- `double width = 320`: The most the width of the card can be.
 - `required Widget child`: The screen.
 
 ## Its pieces

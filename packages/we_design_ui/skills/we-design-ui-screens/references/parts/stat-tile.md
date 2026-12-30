@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `WeStat(…)`
 
-- `required String label`: What it counts.
-- `required String value`: The figure in words.
-- `String? change`: How much it moved, without a sign: the arrow and the sign come from `trend`.
-- `WeStatTrend? trend`: Which way it moved.
-- `bool increaseIsPositive = true`: Whether more is good: false for costs, faults, waiting.
-- `String? comparison`: What it moved against.
-- `String? footnote`: A note under it.
-- `List<double>? history`: Its last values, the oldest first, drawn as a line.
-- `String? historySummary`: What the line says, for a screen reader.
+- `required String label`: The label.
+- `required String value`: The number as text.
+- `String? change`: How much it changed, without a sign.
+- `WeStatTrend? trend`: Whether it went up, went down or stayed the same.
+- `bool increaseIsPositive = true`: Whether more is good; false for costs or errors.
+- `String? comparison`: What the `change` is compared with, such as "than last week".
+- `String? footnote`: A note below it.
+- `List<double>? history`: The earlier values, with the oldest first, for a small chart.
+- `String? historySummary`: A sentence about the `history`, for a screen reader.
 
 ## Read the week's figures
 

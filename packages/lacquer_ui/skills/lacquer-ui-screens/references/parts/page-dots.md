@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `LacquerPageDots(…)`
 
-- `required int pageCount`: How many pages.
-- `required int page`: The current page, from 0.
-- `ValueChanged<int>? onPageChanged`: A page chosen; null: the dots only show.
+- `required int pageCount`: The number of pages.
+- `required int page`: The current page, counted from 0.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page that is pressed; null for dots that only show the page.
 
 ## Browse three pages
 

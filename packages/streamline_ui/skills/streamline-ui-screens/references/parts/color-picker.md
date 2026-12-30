@@ -14,8 +14,8 @@ A colour picker takes a colour and shows its hex code.
 
 - `required Color value`: The colour.
 - `required ValueChanged<Color> onChanged`: Called with each new colour.
-- `bool showAlpha = false`: Whether it sets how opaque the colour is.
-- `List<StreamlineSwatch> swatches = const []`: Ready-made colours, under the slots.
+- `bool showAlpha = false`: Whether the opacity can be changed.
+- `List<StreamlineSwatch> swatches = const []`: Colours to choose from, below the sliders.
 
 ## Its pieces
 

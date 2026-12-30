@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `TermCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, with a unit for example; null writes it as Dart does.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 Used with it: [`TermButton`](button.md).

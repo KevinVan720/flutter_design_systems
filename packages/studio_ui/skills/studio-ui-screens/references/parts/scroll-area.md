@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `StudioScrollArea(…)`
 
-- `required ScrollController controller`: The scroll it shows.
-- `required Widget child`: What scrolls.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: What a screen reader calls the pane.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: The scrolling widget.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

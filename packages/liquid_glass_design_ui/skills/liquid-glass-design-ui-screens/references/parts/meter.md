@@ -19,7 +19,7 @@ A meter shows how much of a limited amount is in use.
 - `double? warningValue`: Where it turns yellow; never when null.
 - `double? criticalValue`: Where it turns red; never when null.
 - `Widget? label`: What it measures, above the bar at the start, in semibold.
-- `Widget? valueLabel`: The level in words, above the bar at the end, smaller and grey.
+- `Widget? valueLabel`: The level as text, above the bar at the end, smaller and grey.
 - `Widget? caption`: What the level means, under the bar, smaller and grey: "Plenty of room", "Almost full".
 - `String? semanticLabel`: What a screen reader says for it, before the words.
 - `String? semanticValue`: What a screen reader hears as its level; the share of the scale when null.

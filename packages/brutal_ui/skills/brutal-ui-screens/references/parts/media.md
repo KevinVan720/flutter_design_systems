@@ -14,9 +14,9 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `BrutalMedia(…)`
 
-- `required ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
+- `required ImageProvider<Object>? image`: The picture; null shows the cross.
 - `required String semanticLabel`: What the picture shows, for a screen reader.
-- `double aspectRatio = 16 / 9`: Width over height.
+- `double aspectRatio = 16 / 9`: The width divided by the height.
 - `BoxFit fit = BoxFit.cover`: How the picture fills the frame.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalSlider`](slider.md).

@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `FrostedCounter.number(amount, …)`
 
-- `num amount`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `num amount`: The number.
+- `String Function(num)? format`: Writes a plain number, as with a unit.
 - `TextStyle? textStyle`: The text style of a plain number.
 - `Duration? duration`: How long it takes to count; null uses the theme's slow duration.
 

@@ -13,14 +13,14 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `FrostedRating(…)`
 
-- `required double value`: Score currently shown by the marks.
-- `required String semanticLabel`: Names what the reader is rating.
-- `ValueChanged<double>? onChanged`: Receives the new score.
+- `required double value`: The number of stars.
+- `required String semanticLabel`: Its name for a screen reader.
+- `ValueChanged<double>? onChanged`: Called with the new rating; null only shows it.
 - `int max = 5`: How many stars there are.
 - `bool allowHalf = false`: Whether half stars are allowed.
 - `double size = 28`: The size of a star.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Rate a guide
 

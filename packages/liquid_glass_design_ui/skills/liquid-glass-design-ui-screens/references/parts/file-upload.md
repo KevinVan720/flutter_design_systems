@@ -10,11 +10,11 @@ A file upload takes a file from someone’s device.
 
 - `required VoidCallback? onChoose`: Opens the app's file chooser; null when it can't be used.
 - `bool dragging = false`: Whether a file is being dragged over it.
-- `Widget? label`: What it says, in the page's ink.
-- `Widget? buttonLabel`: What its button says.
-- `String? semanticLabel`: What a screen reader calls it; the `label`'s and the `buttonLabel`'s words when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `Widget? label`: The text; "Drop files here" in the app's language when null.
+- `Widget? buttonLabel`: What its button says; "Choose", in the app's language, when null.
+- `String? semanticLabel`: What a screen reader calls it; the `label` and the `buttonLabel` when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces

@@ -13,15 +13,15 @@ A split button joins an action with a menu of its variants.
 
 `ExpressiveSplitButton(label, …)`
 
-- `Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
+- `Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
 - `Widget? icon`: An icon before the label.
 - `ExpressiveSplitButtonKind kind = ExpressiveSplitButtonKind.filled`: The kind.
 - `ExpressiveSplitButtonSize size = ExpressiveSplitButtonSize.small`: The size.
-- `Widget Function(BuildContext, void Function())? menu`: Supplies the alternate save action.
+- `Widget Function(BuildContext, void Function())? menu`: Builds the menu, usually an `ExpressiveMenu`.
 - `bool? menuOpen`: Whether the menu is open, when you keep that yourself.
 - `ValueChanged<bool>? onMenuOpenChanged`: Called when the user opens or closes the menu.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The arrow's name for a screen reader.
 - `Widget trailingIcon = const Icon(ExpressiveSymbols.keyboardArrowDown)`: The arrow.
 
 ## Its pieces

@@ -14,16 +14,16 @@ A carousel shows a short series of items that people move through sideways.
 
 `CivicCarousel(…)`
 
-- `required int itemCount`: How many slides there are.
-- `required IndexedWidgetBuilder itemBuilder`: Builds each slide.
-- `required String semanticLabel`: Names the set of slides for a screen reader.
-- `double height = 240`: The slides’ height.
+- `required int itemCount`: The number of pages.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a page.
+- `required String semanticLabel`: The name for a screen reader, such as "Photos of Zone B".
+- `double height = 240`: The height of the pages.
 - `double viewportFraction = 1`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
 - `int initialPage = 0`: The page shown at first.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Receives the slide now in sight.
-- `String? previousLabel`: The label on the previous button.
-- `String? nextLabel`: The label on the next button.
+- `RawCarouselController? controller`: Turns the pages from outside and has the current page; null creates one.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the page when it changes.
+- `String? previousLabel`: The label of the button back; "Previous" in the app's language when null.
+- `String? nextLabel`: The label of the button forward; "Next" in the app's language when null.
 
 Used with it: [`CivicButton`](button.md).
 

@@ -8,13 +8,13 @@ A file upload takes a file from someone’s device.
 
 `MinimalFileUpload(…)`
 
-- `required String title`: Identifies the attachment field.
+- `required String title`: The title, which says what to drop or choose.
 - `String? link`: The text in `title` that looks like a link, such as "browse".
 - `String? hint`: A second line, such as the kinds of files and the largest size.
-- `VoidCallback? onBrowse`: Opens the browser’s file chooser.
+- `VoidCallback? onBrowse`: Called when pressed, to open a file picker; null disables it.
 - `bool dragOver = false`: Whether files are being dragged over it, which your app has to find out.
-- `List<MinimalUploadFile> files = const []`: Files already selected.
-- `ValueChanged<MinimalUploadFile>? onRemove`: Removes the chosen file from this example.
+- `List<MinimalUploadFile> files = const []`: The files listed below it.
+- `ValueChanged<MinimalUploadFile>? onRemove`: Called with a file when its remove button is pressed; null leaves the buttons out.
 - `String? errorText`: The error text under it.
 - `bool invalid = false`: Whether the files are wrong: the border is red, without an error text.
 

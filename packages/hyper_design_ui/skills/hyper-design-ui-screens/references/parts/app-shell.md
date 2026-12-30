@@ -14,16 +14,16 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `HyperScaffold(…)`
 
-- `required List<HyperDestination> destinations`: The pages to switch between, each with an icon and a label, and a short count in `badge`.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
-- `required Widget body`: The content of the chosen page.
-- `Widget? floatingAction`: The app's main action, the round button beside a phone's bar.
-- `List<Widget> sideActions = const []`: Buttons at the top of the list at the side.
-- `List<Widget> sideChildren = const []`: What stands under the pages in that list, such as the app's projects.
-- `bool showNavigation = true`: Whether a phone's bar shows; it goes away while a page is open over the place.
-- `HyperBarPlace? bar`: Whether a phone's bar floats over the page (`HyperBarPlace.floating`) or stands at its foot from side to side (`HyperBarPlace.fixed`).
-- `HyperBackdrop? backdrop`: A picture behind the page. The bar, the cards and the list at the side are glass over it.
+- `required List<HyperDestination> destinations`: The destinations in their order.
+- `required int selectedIndex`: The number of the open one.
+- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required Widget body`: The open page.
+- `Widget? floatingAction`: The main button of the app beside the bar of a phone, a `HyperFloatingActionButton`.
+- `List<Widget> sideActions = const []`: Buttons at the top of the sidebar.
+- `List<Widget> sideChildren = const []`: What is below the destinations in the sidebar, such as projects or folders.
+- `bool showNavigation = true`: Whether the bar of a phone is shown.
+- `HyperBarPlace? bar`: Whether the bar of a phone is above the page or fixed at the bottom; null takes `HyperThemeData.bar`.
+- `HyperBackdrop? backdrop`: What is behind the open page, the bar and the sidebar, as in a `HyperScene`; null for a plain page.
 
 `HyperScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `HyperBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

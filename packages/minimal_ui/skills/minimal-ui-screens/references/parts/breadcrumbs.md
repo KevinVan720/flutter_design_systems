@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `MinimalBreadcrumb(…)`
 
-- `required List<MinimalBreadcrumbItem> crumbs`: Path from the outermost folder to the current location.
+- `required List<MinimalBreadcrumbItem> crumbs`: The steps; the last one is the current page.
 
 ## Its pieces
 

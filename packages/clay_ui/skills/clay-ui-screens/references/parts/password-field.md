@@ -14,8 +14,8 @@ A password field hides what is typed into it, and shows it when asked.
 `ClayPasswordField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: The label above the field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -23,7 +23,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `ValueChanged<String>? onChanged`: Each change of the password.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `bool enabled = true`: Whether it can be used.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform can fill in: a password by default.

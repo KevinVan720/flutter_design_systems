@@ -13,19 +13,19 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `StudioCodeField(…)`
 
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: How many digits the code has.
 - `RawOtpController? controller`: The code.
-- `FocusNode? focusNode`
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called as the code changes.
 - `ValueChanged<String>? onCompleted`: Called when all digits are filled in.
-- `String? labelText`: Names the single code entry.
+- `String? labelText`: The label above it.
 - `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether the digits are hidden.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Enter a code
 

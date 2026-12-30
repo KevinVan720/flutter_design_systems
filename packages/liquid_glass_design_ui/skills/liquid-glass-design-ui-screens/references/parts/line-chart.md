@@ -19,8 +19,8 @@ A line chart shows how a value rises and falls over time.
 - `bool showArea = false`: Whether the area under the line is filled, as AreaMark fills it.
 - `bool showSymbols = false`: Whether each value is marked, each series with its own symbol.
 - `bool includesZero = true`: Whether the value axis reaches 0.
-- `RawChartValueFormat? valueFormat`: How the values are written; null: the reader's numbers.
-- `RawChartFormat? formatX`: How x's numbers are written; null: the reader's numbers, or the categories.
+- `RawChartValueFormat? valueFormat`: How the values are written; null: as the user's language writes numbers.
+- `RawChartFormat? formatX`: How the numbers of x are written; null: as the user's language writes them, or the categories.
 - `ValueChanged<int?>? onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a value.

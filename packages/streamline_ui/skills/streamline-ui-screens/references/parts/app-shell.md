@@ -14,15 +14,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `StreamlineScaffold(…)`
 
-- `required List<StreamlineDestination> destinations`: The places, each a glyph and a label.
-- `required int selectedIndex`: The place shown.
-- `required ValueChanged<int> onDestinationSelected`: Receives the chosen place's index.
+- `required List<StreamlineDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination the user pressed.
 - `required Widget body`: The page of the selected destination.
-- `Widget? header`: The app's name over the rail or sidebar.
-- `Widget? action`: A key over the places.
+- `Widget? header`: The app's name, at the top of the sidebar.
+- `Widget? action`: The app's main action, above the destinations in the rail and the sidebar.
 - `Widget? footer`: What stands at the bottom of the sidebar, as the account.
 - `bool showNavigation = true`: Whether the navigation shows.
-- `RawNavigationModeForWidth modeForWidth = StreamlineScaffold.modeFor`: Which navigation a width gets: a bar under 600 px, a rail under 1024 px, then a sidebar.
+- `RawNavigationModeForWidth modeForWidth = StreamlineScaffold.modeFor`: Chooses a bar, a rail or a sidebar for a width.
 
 Used with it: [`StreamlineDestination`](page.md), [`StreamlineIcon`](instruments.md).
 

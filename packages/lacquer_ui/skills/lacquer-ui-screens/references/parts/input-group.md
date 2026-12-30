@@ -13,25 +13,25 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `LacquerInputGroup(…)`
 
-- `TextEditingController? controller`: Its text; the field makes its own when null.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `String? prefixText`: Text at the field's start, behind a hairline (https://).
-- `String? suffixText`: Text at the field's end, behind a hairline (pages, min).
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? prefixText`: A fixed text at the start.
+- `String? suffixText`: A fixed text at the end.
 - `Widget? prefix`: A widget at the start, in place of `prefixText`.
 - `Widget? suffix`: A widget at the end, in place of `suffixText`.
-- `Widget? leading`: An icon at the start, inside the field.
-- `Widget? trailing`: An icon or a key at the end, inside the field.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `List<TextInputFormatter>? inputFormatters`: What its input passes through.
-- `ValueChanged<String>? onChanged`: Called as its text change.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action key.
-- `FormFieldValidator<String>? validator`: In a `RawForm`: what is wrong with its text, or null.
-- `FormFieldSetter<String>? onSaved`: In a `RawForm`: called with its text when the form saves.
-- `bool enabled = true`: Whether it takes input.
+- `Widget? leading`: An icon at the start.
+- `Widget? trailing`: Something at the end, such as an icon or a button.
+- `TextInputType? keyboardType`: The on-screen keyboard to show.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

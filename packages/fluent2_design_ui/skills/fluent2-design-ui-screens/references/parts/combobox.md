@@ -14,18 +14,18 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `Fluent2Combobox<T>(…)`
 
-- `required List<Fluent2Option<T>> options`: The three city suggestions.
+- `required List<Fluent2Option<T>> options`: The options, in order.
 - `required T? value`: The value of the chosen option; null leaves the field empty.
-- `required ValueChanged<T>? onChanged`: Commits the chosen city to the destination.
-- `String? semanticLabel`: Names the field.
+- `required ValueChanged<T>? onChanged`: Called with the value of the chosen option; null disables it.
+- `String? semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
-- `bool invalid = false`
+- `bool invalid = false`: Whether it has a red border for an error.
 - `String? empty`: Shown when no option matches; "No matches" in the app's language when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `FutureOr<Iterable<Fluent2Option<T>>> Function(String)? search`: Finds the options for the typed text, instead of filtering `options`.
 - `Duration? debounceDuration`: How long to wait after the last key before `search` runs; null runs it on every change.
 

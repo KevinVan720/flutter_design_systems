@@ -14,12 +14,12 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showApplianceSideSheet<T>(…)` gives `Future<T?>`: Shows an `ApplianceSideSheet` with `title` and the content of `builder`, at the side that `edge` says.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `Widget? title`: Heading at the top of the panel.
-- `List<Widget> footer = const []`
-- `RawSheetEdge edge = RawSheetEdge.end`: Places the panel at the reading start or end.
-- `double width = 380`: Requested width of the open panel.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> footer = const []`: The buttons at the bottom of the sheet.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 380`: The width of the sheet.
 
 Used with it: [`ApplianceButton`](button.md).
 

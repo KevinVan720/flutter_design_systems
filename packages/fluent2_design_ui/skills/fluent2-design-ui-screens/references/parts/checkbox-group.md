@@ -14,17 +14,17 @@ A checkbox group is one question with several answers, any number of which can b
 
 `Fluent2CheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options, in order.
+- `required String Function(T) labelOf`: Returns the label of an option.
+- `Set<T>? value`: The checked options; when null, the group keeps them itself.
 - `Set<T> initialValue = const {}`: The options that are checked at first, without a `value`.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables the group.
 - `bool Function(T)? isEnabled`: Whether an option can be changed; all can when null.
-- `String? labelText`: The question, the field's label.
-- `String? helperText`: Says how to answer, under the boxes.
-- `String? errorText`: Says what to fix, Fluent's error validation message; the boxes take the error stroke.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text; null when all is well.
 - `bool required = false`: Whether a red asterisk shows that an answer is required.
-- `String? selectAllLabel`: Adds Fluent's parent checkbox over the options.
+- `String? selectAllLabel`: The label of a box above the others that checks or unchecks them all; null shows none.
 - `Axis direction = Axis.vertical`: Whether the boxes are one below the other or side by side.
 
 ## Choose alerts

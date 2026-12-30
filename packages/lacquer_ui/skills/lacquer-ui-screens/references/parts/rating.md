@@ -13,14 +13,14 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `LacquerRating(…)`
 
-- `required double value`: How many stars are given.
-- `ValueChanged<double>? onChanged`: Called with a new rating; null turns it off.
-- `int itemCount = 5`: How many stars there are.
-- `bool allowHalf = false`: Whether half a star can be given.
-- `bool readOnly = false`: Whether it only shows a rating.
-- `double size = 24`: A star's size; each sits in a finger-sized square.
-- `String? semanticLabel`: Its name to a screen reader; null: "Rating".
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `required double value`: The number of filled stars.
+- `ValueChanged<double>? onChanged`: Called with the new rating; null disables it.
+- `int itemCount = 5`: The number of stars.
+- `bool allowHalf = false`: Whether half stars can be chosen.
+- `bool readOnly = false`: Whether it only shows `value`.
+- `double size = 24`: The size of a star.
+- `String? semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Rate a guide
 

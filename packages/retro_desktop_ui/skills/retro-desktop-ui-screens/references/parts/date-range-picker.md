@@ -13,15 +13,15 @@ A date range picker takes a first and a last day.
 
 `RetroDesktopDateRangePicker(…)`
 
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
-- `RawDateRange? value`: Selected arrival and departure dates.
-- `ValueChanged<RawDateRange?>? onChanged`: Receives the chosen interval.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `RawDateRange? value`: The days that are chosen at first.
+- `ValueChanged<RawDateRange?>? onChanged`: Called when the chosen days change; null disables it.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `DateTime? initialMonth`: The month that is shown first.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", to choose beside the calendar.
 - `String? errorText`: The error text under it.
 
 ## Its pieces

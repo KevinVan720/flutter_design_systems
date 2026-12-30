@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `StreamlineArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the first words slide in too, as for the next paragraph of a text that is still being written.
 - `TextStyle? textStyle`: The style of the text, over the `DefaultTextStyle`.
 
 `StreamlineArrivingText.rich(…)`: Shows `span`, all of it so far, with text in several styles, links and small widgets in the line. Also takes `InlineSpan span`. Without `text`.

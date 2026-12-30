@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `NothingSkeleton(…)`
 
-- `double? width`: The width of the bar. Null fills the row.
-- `double height = 96`: The height of the bar. `NothingSkeleton.circle` makes a round one.
-- `String? semanticLabel`: What is loading, for a screen reader.
+- `double? width`: The width; null fills the width there is, or takes 160 in a `Row`.
+- `double height = 96`: The height.
+- `String? semanticLabel`: The name for a screen reader; null leaves it out.
 
 `NothingSkeleton.text(…)`: A line of text, as high as the text would be. Without `height`.
 

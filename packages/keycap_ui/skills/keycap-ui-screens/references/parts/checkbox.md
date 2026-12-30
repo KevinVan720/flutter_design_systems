@@ -13,10 +13,10 @@ A checkbox answers one question with yes or no.
 
 `KeycapCheckbox(…)`
 
-- `required bool? value`: Checked, unchecked, or (with tristate) null for mixed.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns the checkbox off.
+- `required bool? value`: Whether it is checked; null for partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
 - `bool tristate = false`: Whether a press can also set it to null, for partly checked.
-- `String? semanticLabel`: What it checks, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool isError = false`: Whether it shows an error.

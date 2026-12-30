@@ -14,12 +14,12 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `CyberdeckCombobox<T>(…)`
 
-- `required Iterable<T> options`: Candidate options.
-- `ValueChanged<T>? onSelected`: Called when an option is chosen.
-- `T? value`: Current selected value.
-- `String Function(T) displayStringForOption = RawAutocomplete.defaultStringForOption`: Formats an option as display text.
-- `String? labelText`: Optional label above the field.
-- `String? hintText`: Placeholder hint.
+- `required Iterable<T> options`: The options.
+- `ValueChanged<T>? onSelected`: Called with the option that is chosen.
+- `T? value`: The chosen option.
+- `String Function(T) displayStringForOption = RawAutocomplete.defaultStringForOption`: The text of an option.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty; null takes `RawWidgetsLocalizations.searchFieldLabel`, in the app's language.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.

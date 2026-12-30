@@ -31,8 +31,8 @@ How urgent a piece of work is, as three bars.
 - `MinimalPriority priority`: The priority.
 - `double? size`: Its width and height, which grow with the reader's text size; null uses the style's, or 16.
 - `VoidCallback? onPressed`: Called when pressed; null for an icon that can't be pressed.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `MinimalSegmentBar`
 

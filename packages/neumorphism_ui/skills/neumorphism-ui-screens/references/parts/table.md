@@ -14,10 +14,10 @@ A table sets the same facts of several items side by side.
 
 `NeumorphicTable(…)`
 
-- `required List<NeumorphicTableColumn> columns`: The column descriptions, in display order.
-- `required List<NeumorphicTableRow> rows`: The table records, in display order.
-- `String? semanticLabel`: The text identifying this item or control.
-- `double stackBelow = 520`: The width below which rows become labelled vertical records.
+- `required List<NeumorphicTableColumn> columns`: The columns, in order.
+- `required List<NeumorphicTableRow> rows`: The rows, in order.
+- `String? semanticLabel`: The name for a screen reader.
+- `double stackBelow = 520`: The width below which each row becomes a card, with the label of the column beside each value.
 
 ## Its pieces
 

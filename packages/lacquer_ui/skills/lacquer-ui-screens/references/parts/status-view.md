@@ -13,11 +13,11 @@ A status view says what happened to a part of the page and what people can do ab
 
 `LacquerStatusView(…)`
 
-- `required LacquerStatus status`: The state it shows.
-- `required Widget title`: What it says first.
-- `Widget? message`: More text under it.
-- `Widget? icon`: Its icon; null: the state's own.
-- `List<Widget> actions = const []`: Buttons under it.
+- `required LacquerStatus status`: What it says, which decides its colour and icon.
+- `required Widget title`: The title.
+- `Widget? message`: A text below the title, such as the reason or what to do.
+- `Widget? icon`: The icon; null uses that of the `status`.
+- `List<Widget> actions = const []`: The buttons below the text.
 
 ## Its pieces
 

@@ -14,18 +14,18 @@ A number field takes a number, typed or changed in steps.
 
 `FrostedNumberField(…)`
 
-- `required int value`: Current number of copies.
-- `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `String? labelText`: Identifies the quantity being adjusted.
+- `required int value`: The number.
+- `required ValueChanged<int>? onChanged`: Called with the new number; null disables it.
+- `String? labelText`: Its name for a screen reader.
 - `Widget? label`: The label as a widget, whose text a screen reader reads when there is no `labelText`.
 - `int step = 10`: How much one press changes the number.
-- `int min = 0`: Smallest quantity allowed.
-- `int? max`: Largest quantity allowed.
+- `int min = 0`: The lowest number.
+- `int? max`: The highest number; null for no limit.
 - `Widget? note`: The text below it, as "a month".
 - `String Function(int)? unit`: The text after the number, as "person" or "people"; null for none.
 - `bool money = false`: Whether it is an amount of money, with the currency sign before it.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `String? errorText`: The error message below it; null for none.
 
 ## Choose a quantity

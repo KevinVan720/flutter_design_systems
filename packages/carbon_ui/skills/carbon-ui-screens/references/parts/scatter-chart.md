@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `CarbonScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, CarbonChartSeries of CarbonChartPoint, each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, the points of each in the order of their x.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(double)? formatX`: The text of an x value; null writes the plain number.
 - `String Function(double)? formatY`: The text of a y value; null writes the plain number.
 - `RawChartValueFormat? valueFormat`: How a y value is written, such as with a unit, in place of `formatY`.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height of the chart with its labels, but without the legend.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the point that is picked, or with null when none is.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches pick a point.
+- `VoidCallback? onShowTable`: Called when somebody asks a screen reader for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

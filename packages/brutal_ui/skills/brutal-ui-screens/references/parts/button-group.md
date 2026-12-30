@@ -13,8 +13,8 @@ A button group joins a few buttons that act on the same thing.
 
 `BrutalButtonGroup(…)`
 
-- `required List<BrutalButtonGroupItem> items`: Zoom commands in reading order.
-- `String? semanticLabel`: Names the group for assistive technology.
+- `required List<BrutalButtonGroupItem> items`: The buttons, from the start to the end.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

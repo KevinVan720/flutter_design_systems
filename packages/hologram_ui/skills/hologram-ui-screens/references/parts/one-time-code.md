@@ -13,18 +13,18 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `HologramOtpField(…)`
 
-- `int length = 6`: How many figures.
+- `int length = 6`: The number of digits.
 - `RawOtpController? controller`: The controller for the code; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `ValueChanged<String>? onChanged`: Called as the code changes.
-- `ValueChanged<String>? onCompleted`: Called with the code when every cell is full.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
+- `ValueChanged<String>? onCompleted`: Called with the code when all boxes are filled.
 - `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool obscureText = false`: Whether the figures show as points.
+- `bool obscureText = false`: Whether dots are shown instead of the digits.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Enter a code
 

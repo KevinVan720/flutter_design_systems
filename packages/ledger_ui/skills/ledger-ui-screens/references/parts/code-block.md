@@ -14,8 +14,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `LedgerCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: What the code is, such as a language or a file's name.
+- `bool lineNumbers = false`: Whether the lines are numbered.
 - `bool wrap = false`: Whether a long line wraps instead of scrolling sideways.
 - `TextDirection? textDirection`: The direction of the lines; null is from left to right, as for code.
 - `bool copyable = true`: Whether there is a copy button.

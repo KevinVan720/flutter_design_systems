@@ -14,10 +14,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `PixelDialog(…)`
 
-- `required Widget title`: The dialog's question or name.
-- `Widget? content`: What it says.
-- `List<Widget> actions = const []`: Its keys, the main one last.
-- `String? semanticLabel`: What a screen reader calls it, when the title is not enough.
+- `required Widget title`: The title.
+- `Widget? content`: What it says, or a form.
+- `List<Widget> actions = const []`: The buttons, with the main one last.
+- `String? semanticLabel`: The name for a screen reader; `title` when null.
 
 Used with it: [`PixelButton`](button.md).
 

@@ -14,10 +14,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `CivicRadioGroup<T>(…)`
 
-- `required T? groupValue`: The single chosen delivery method.
-- `required ValueChanged<T?>? onChanged`: Updates the confirmation when another method is chosen.
-- `required List<Widget> children`: Pickup and Courier in reading order.
-- `String? labelText`: Names the choice the group represents.
+- `required T? groupValue`: The value of the selected button; null for none.
+- `required ValueChanged<T?>? onChanged`: Called with the new value; null disables all of them.
+- `required List<Widget> children`: The `CivicRadio` buttons, with `CivicRadioDivider`s between them if needed.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `bool isPageHeading = false`: Whether the label is the heading of the page, for a page with one question.
@@ -32,8 +32,8 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `String? helperText`: The help text under the label.
 - `bool enabled = true`: Whether it can be selected.
 - `bool toggleable = false`: Whether a press on the selected button selects nothing.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? leading`: Something before the label, such as a flag or a `CivicPaletteSwatch`.
 
 ## Choose a delivery method

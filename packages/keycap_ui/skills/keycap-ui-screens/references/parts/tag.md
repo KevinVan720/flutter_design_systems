@@ -14,9 +14,9 @@ A tag is a word or two that says what state or kind an item is.
 
 `KeycapTag(label, …)`
 
-- `Widget label`: Its word.
-- `KeycapTone? tone`: Its colour; the muted colour when null.
-- `Widget? icon`: An icon before the word.
+- `Widget label`: The text, usually a `Text`.
+- `KeycapTone? tone`: What it means, which decides the colour of its text; null uses the usual text colour.
+- `Widget? icon`: An icon before the text; null shows one only for a warning.
 
 ## Its pieces
 

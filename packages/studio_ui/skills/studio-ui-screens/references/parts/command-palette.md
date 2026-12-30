@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 
 `StudioCommandPalette(…)`
 
-- `required List<StudioCommand> commands`: Searchable action names and callbacks.
+- `required List<StudioCommand> commands`: The commands, in order.
 - `ValueChanged<StudioCommand>? onSelected`: Called with the command the user chose.
-- `String? hint`: Prompt in the search field.
+- `String? hint`: The text in the empty search field; null uses `StudioLocalizations.commandPaletteHintText`, "Type a command or search".
 - `String? emptyText`: The text of the list when nothing matches; null says "No commands match" in the user's language.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

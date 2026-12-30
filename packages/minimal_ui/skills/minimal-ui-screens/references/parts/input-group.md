@@ -13,24 +13,24 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `MinimalInputGroup(…)`
 
-- `String? labelText`: Identifies the value and its unit.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it; the border turns red.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? prefixText`: Fixed text before the field's text.
-- `String? suffixText`: Fixed kilogram unit beside the editable value.
+- `String? suffixText`: Fixed text after the field's text.
 - `Widget? leading`: Something before the text and after `prefixText`, such as an icon.
 - `Widget? trailing`: Something after the text and before `suffixText`, such as a small button.
 - `bool mono = false`: Whether the text is in Geist Mono, for a number, an id or a time.
 - `bool enabled = true`: Whether it can be used.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `TextInputAction? textInputAction`
+- `TextInputType? keyboardType`: The keyboard to show.
+- `TextInputAction? textInputAction`: The keyboard's action button.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Weigh a parcel
 

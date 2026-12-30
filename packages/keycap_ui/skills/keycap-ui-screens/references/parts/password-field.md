@@ -16,7 +16,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `RawPasswordController? passwordController`: Shows and hides the text from your code; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
@@ -24,7 +24,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform can fill in: a password by default.
 - `bool enabled = true`: Whether it can be used.

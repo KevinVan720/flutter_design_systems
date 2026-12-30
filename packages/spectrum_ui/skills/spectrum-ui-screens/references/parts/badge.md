@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `SpectrumNotificationBadge(…)`
 
-- `int? count`: The number to show. Null shows a dot.
-- `Widget? child`: The widget the badge sits on, at its top corner.
-- `SpectrumSize size = SpectrumSize.m`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `String? semanticLabel`: What a screen reader says for the badge.
+- `int? count`: The number; null shows a dot.
+- `Widget? child`: The widget below the badge; null shows only the badge.
+- `SpectrumSize size = SpectrumSize.m`: The size of the button that it belongs to.
+- `String? semanticLabel`: The name for a screen reader; the number when null.
 
 ## Its pieces
 

@@ -14,17 +14,17 @@ A checkbox group is one question with several answers, any number of which can b
 
 `FrostedCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options.
+- `required String Function(T) labelOf`: The label of an option.
+- `Set<T>? value`: The selected options; null leaves them to the widget, which starts with `initialValue`.
 - `Set<T> initialValue = const {}`: The options selected at first while `value` is null.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
+- `ValueChanged<Set<T>>? onChanged`: Called with the selected options; null disables the group.
 - `bool Function(T)? isEnabled`: Whether an option can be changed; null for all.
-- `String? labelText`: The question, over the boxes.
-- `String? helperText`: Says how to answer.
-- `String? errorText`: Says what to fix in the over ink; each check prints its mark in it and says it is invalid.
+- `String? labelText`: The label above the checkboxes.
+- `String? helperText`: The help text below them.
+- `String? errorText`: The error message below them; null for none.
 - `bool required = false`: Whether an answer is needed.
-- `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `String? selectAllLabel`: The label of a checkbox that selects all or none; null for none.
 - `Axis direction = Axis.vertical`: Whether they are below each other or side by side.
 
 ## Choose alerts

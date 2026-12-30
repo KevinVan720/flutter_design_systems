@@ -15,14 +15,14 @@ A wheel picker turns through a list of values, one step at a time.
 `ComicWheelPicker<T>(…)`
 
 - `required String semanticLabel`: The name for a screen reader.
-- `required List<T> values`: Days available in order.
-- `required T value`: Currently selected day.
+- `required List<T> values`: The values, in order.
+- `required T value`: The chosen value, which must be one of `values`.
 - `required String Function(T) labelOf`: The text of a value.
-- `ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `ValueChanged<T>? onChanged`: Called with the new value; null disables it.
 - `double itemExtent = 44`: The height of a row.
 - `int visible = 5`: How many rows it shows.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a day with a wheel
 

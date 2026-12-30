@@ -13,11 +13,11 @@ A status view says what happened to a part of the page and what people can do ab
 
 `ClayStateView(…)`
 
-- `required ClayState state`: Which state.
-- `required Widget title`: What it says first.
-- `Widget? message`: More.
+- `required ClayState state`: The state.
+- `required Widget title`: The title.
+- `Widget? message`: More about it.
 - `Widget? icon`: The icon; null uses the one of `state`.
-- `List<Widget> actions = const []`: Keys to move on.
+- `List<Widget> actions = const []`: Buttons to go on.
 
 ## Its pieces
 

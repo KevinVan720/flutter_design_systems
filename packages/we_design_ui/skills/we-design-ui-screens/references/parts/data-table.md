@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `WeDataTable<R>(…)`
 
-- `required WeDataTableController<R> controller`: The rows, the columns and the table's view of them.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: What stands in a cell.
-- `bool selectable = true`: Whether rows can be chosen, with a box before each.
-- `ValueChanged<R>? onActivate`: Called with a row that is opened: by Enter, or a double tap.
-- `Widget? Function(BuildContext, R)? detailBuilder`: What is inside a row; null for a row with nothing inside. The arrow at the row's start, or the right and left arrow keys, open it below the row. The `controller` knows which rows are open.
-- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; 1 for each when null.
-- `String? selectAllLabel`: What a screen reader calls the box that chooses the page's rows; the localized "Select all" when null.
+- `required WeDataTableController<R> controller`: The rows and columns, and what is sorted, shown and selected.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `bool selectable = true`: Whether rows can be selected, with a checkbox in each.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds more about a row, which an arrow opens below it; null for a row without more.
+- `int Function(RawDataColumn<R>)? flexOf`: The share of the width that a column gets; 1 for each when null.
+- `String? selectAllLabel`: The name of the checkbox in the header for a screen reader; "Select all" in the app's language when null.
 
 Used with it: [`WeListGroup`](grouped-list.md), [`WePagination`](pagination.md).
 

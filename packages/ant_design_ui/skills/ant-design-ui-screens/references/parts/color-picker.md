@@ -13,12 +13,12 @@ A colour picker takes a colour and shows its hex code.
 `AntColorPicker(…)`
 
 - `required Color value`: The colour.
-- `required ValueChanged<Color>? onChanged`: Called with the colour as it changes; null turns it off.
-- `bool showAlpha = true`: Whether it can be made clear.
-- `bool showText = false`: Whether its number stands beside the square.
-- `Map<String, Color>? presets`: Colours to choose from, by their names, under the panel.
-- `AntSize size = AntSize.middle`: How high it is.
-- `required String semanticLabel`: What a screen reader calls it.
+- `required ValueChanged<Color>? onChanged`: Called with the colour while it changes; null disables it.
+- `bool showAlpha = true`: Whether the opacity can be chosen too.
+- `bool showText = false`: Whether its number, such as #1677FF, is shown beside it.
+- `Map<String, Color>? presets`: Colours to choose from, shown below the panel, with their names.
+- `AntSize size = AntSize.middle`: The size.
+- `required String semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
