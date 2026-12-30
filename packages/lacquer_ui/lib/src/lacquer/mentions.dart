@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a panel at the caret's line.
+/// Mentions after "@" and commands after "/" in a text field.
 library;
 
 import 'dart:math' as math;
@@ -17,22 +16,17 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Shows a list in a text field when the user types a sign such as "@" or "/",
+/// to insert a name or something else.
 ///
-/// Typing one of the [triggers]' signs opens a lacquer panel at that line. Typing
-/// on narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, set in a colour of its
-/// own over a line of it: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the text field in [child] a [RawMentionsController]; its `mentions` has
+/// what was inserted. One Backspace deletes an inserted name.
 ///
 /// ```dart
 /// LacquerMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: LacquerTextField(labelText: 'Comment', controller: comment))
 /// ```
 class LacquerMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Lists for the text field in [child].
   const LacquerMentions({
     super.key,
     required this.triggers,
@@ -41,20 +35,19 @@ class LacquerMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The colour a piece is set in; null: the theme's brass for text.
+  /// The colour of a mention in the text; null takes the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Overrides, over [LacquerThemeData.mentionsStyle] and then
-  /// [LacquerThemeData.menuStyle]: the panel's `fill`, `side`, outline and
-  /// `shadows`; its rows' `foreground`, `iconColor` and `textStyle`.
+  /// Its style, over [LacquerThemeData.mentionsStyle], then
+  /// [LacquerThemeData.menuStyle].
   ///
   /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
   // The panel's width at the reader's normal text size.

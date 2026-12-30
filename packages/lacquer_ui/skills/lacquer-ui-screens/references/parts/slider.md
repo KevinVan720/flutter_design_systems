@@ -24,7 +24,7 @@ A slider sets a value by moving a handle along a track.
 - `ValueChanged<double>? onChangeStart`: Called as a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called as it ends.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `MouseCursor? mouseCursor`: The cursor over the track and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume
 

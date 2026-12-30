@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `LacquerTimelineEntry(…)`
 
 - `required Widget title`: What happened.
-- `Widget? time`: When, in the reader's text ("Nov 23").
+- `Widget? time`: The time or the date.
 - `Widget? body`: More about it.
-- `bool done = true`: Whether it has happened: a solid brass lozenge, or an outlined one.
-- `Widget? mark`: A small mark in the lozenge's place, 20 across at the reader's normal text size: a `LacquerWorkMark`.
+- `bool done = true`: Whether it has happened, which fills its mark.
+- `Widget? mark`: A mark of your own, 20 wide at the normal text size, such as a `LacquerWorkMark`.
 
 Used with it: [`LacquerButton`](button.md).
 

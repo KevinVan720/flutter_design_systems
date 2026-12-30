@@ -17,7 +17,7 @@ A time picker takes a time of day.
 - `required ValueChanged<LacquerTime>? onChanged`: Called with the time chosen; null turns it off.
 - `int minuteInterval = 5`: The minutes it steps by.
 - `String? semanticLabel`: Its name to a screen reader.
-- `String? errorText`: What is wrong, under the drums after the seal glyph, as a `LacquerField` writes it: the well's border turns to the danger lacquer and the drums are heard as invalid.
+- `String? errorText`: The error text under it; null when there is no error.
 
 ## Set a reminder time
 

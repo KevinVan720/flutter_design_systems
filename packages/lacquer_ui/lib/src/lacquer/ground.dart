@@ -1,5 +1,4 @@
-/// [LacquerGroundScope]: what the parts under it stand on, so a part inside
-/// a frame steps its own ornament down.
+/// What a component stands on: the page, or a frame such as a card's.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,23 +7,21 @@ import 'package:flutter/widgets.dart';
 import 'merge.dart';
 import 'theme.dart';
 
-/// What a part stands on ([LacquerGroundScope]).
+/// What a component stands on.
 enum LacquerGround {
-  /// The page's lacquer. The default.
+  /// The page. This is the default.
   page,
 
-  /// Inside a frame: a card, a dialog, a sheet. The frame is the ornament
-  /// there, so a part inside steps its own down.
+  /// The inside of a card, a dialog or a sheet, where components have less
+  /// decoration.
   framed,
 }
 
-/// Says what the parts under it stand on. Inside a frame a button keeps its
-/// border and filet and leaves the corner hardware to the frame, and a card
-/// takes one string for its frame. [LacquerCard], the dialog and the sheet set it; an
-/// app that draws a frame of its own wraps its content in one. With none
-/// above a part, the part is on the page. Read it with [maybeOf] or [of]; a
-/// part chooses whether to step down ([LacquerMerge], [LacquerMergeScope],
-/// [LacquerThemeData.merges]).
+/// Tells the components in it whether they are on the page or in a frame, where
+/// they have less decoration.
+///
+/// [LacquerCard], dialogs and sheets do this for their content; put one round a
+/// frame of your own. [LacquerMerge.separate] keeps all the decoration.
 ///
 /// ```dart
 /// LacquerGroundScope(ground: LacquerGround.framed, child: LacquerButton(onPressed: save, child: const Text('Save')))
@@ -37,11 +34,10 @@ class LacquerGroundScope extends InheritedWidget {
     required super.child,
   });
 
-  /// What the parts below stand on.
+  /// What the components in it stand on.
   final LacquerGround ground;
 
-  /// The scope round [context], or null with none above: the part is on the
-  /// page.
+  /// The scope above [context]; null when there is none, on the page.
   ///
   /// ```dart
   /// final framed = LacquerGroundScope.maybeOf(context)?.ground == LacquerGround.framed;
@@ -49,16 +45,15 @@ class LacquerGroundScope extends InheritedWidget {
   static LacquerGroundScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LacquerGroundScope>();
 
-  /// The ground [context] stands on: [LacquerGround.page] with no scope
-  /// above.
+  /// What [context] stands on; [LacquerGround.page] without a scope.
   static LacquerGround of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<LacquerGroundScope>()
           ?.ground ??
       LacquerGround.page;
 
-  /// [trim] as a part on [context]'s ground wears it: whole on the page,
-  /// its filet alone inside a frame.
+  /// The trim for a component at [context]: all of [trim] on the page, and only
+  /// the line inside the border in a frame.
   static LacquerTrim trimOf(BuildContext context, LacquerTrim trim) =>
       of(context) == LacquerGround.framed
       ? LacquerTrim(

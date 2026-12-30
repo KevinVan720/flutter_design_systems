@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showLacquerActionSheet<T>(…)` gives `Future<T?>`: Shows a Lacquer action sheet: a sheet rising from the screen's foot with its `title` in tracked capitals, its `message`, a button for each action and Cancel under a hairline.
+`showLacquerActionSheet<T>(…)` gives `Future<T?>`: Shows a list of actions with a button to cancel: from the bottom on a phone, as a dialog in a window at least `dialogFrom` wide.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required List<LacquerSheetAction<T>> actions`: Lists the choices in reading order.
@@ -25,10 +25,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `LacquerSheetAction<T>(…)`
 
-- `required Widget label`: Its text.
-- `required T value`: What choosing it gives back.
-- `Widget? icon`: Its glyph, before the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger red.
+- `required Widget label`: Its label.
+- `required T value`: What the sheet returns when it is pressed.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`LacquerButton`](button.md).

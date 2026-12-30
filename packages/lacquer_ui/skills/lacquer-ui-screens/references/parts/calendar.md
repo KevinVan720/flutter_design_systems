@@ -20,7 +20,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
 - `bool autofocus = false`: Requests focus when the control first appears.
 
-`LacquerCalendar.range(…)`: A calendar choosing a span of days: a first press its start, a second its end. Also takes `required ValueChanged<LacquerDateRange>? onRangeChanged`, `LacquerDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`LacquerCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `required ValueChanged<LacquerDateRange>? onRangeChanged`, `LacquerDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

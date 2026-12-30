@@ -11,18 +11,15 @@ import 'lists.dart' show LacquerListGroup;
 import 'merge.dart';
 import 'theme.dart';
 
-/// The corners a part whose own step is [step] draws: [corners] (its
-/// style's) over it, each corner as given.
+/// The step for each corner: the one in [corners], or else [step].
 RawCorners lacquerCorners(RawCorner step, RawCorners? corners) =>
     corners?.over(RawCorners.all(step)) ?? RawCorners.all(step);
 
-/// A part's outline at [step] on [theme]'s scheme, [corners] its style's.
+/// The outline of a small component: from the [shape], [borderRadius] or
+/// [corners] of its style, in this order, or else with corners of [step].
 ///
-/// A style's [shape] draws as given (any outline, a pill, a circle, corners
-/// that differ), with its own side unless the style gives [styleSide]. Else
-/// [borderRadius] (each corner's radius, in the scheme's corner style), else
-/// [corners], each a step of the scheme over the part's own [step]; their
-/// edge is [styleSide], else the part's own [side].
+/// Its border is [styleSide], or else [side]. A [shape] keeps its own border
+/// when [styleSide] is null.
 OutlinedBorder lacquerShape(
   LacquerThemeData theme,
   RawCorner step, {
@@ -49,9 +46,10 @@ OutlinedBorder lacquerShape(
   );
 }
 
-/// Resolves the border of an error or disabled control. A plain app border
-/// supplies its width. A state-specific colour takes precedence over the
-/// native error or the app colour blended into the page like an idle border.
+/// The border for the state of a control; null when the style sets none.
+///
+/// It changes for an error and for a disabled control, unless the style sets
+/// one for that state.
 BorderSide? lacquerStateSide(
   RawStyleOf style,
   LacquerThemeData theme, {
@@ -80,16 +78,14 @@ BorderSide? lacquerStateSide(
   return rim.copyWith(color: color);
 }
 
-/// A large part's Deco cut at [step] on [theme]'s scheme: the step's radius
-/// is the cut's size.
+/// How deep a corner of [step] is cut, in the theme's sizes.
 double lacquerCut(LacquerThemeData theme, RawCorner step) =>
     theme.shapeScheme.corners.radius(step);
 
-/// A large part's outline from its style: the style's [shape] as given;
-/// else the Deco cut, each corner's depth the style's [borderRadius] or the
-/// scheme's radius for each of [corners]' steps (over the part's own
-/// [step]), cut as the theme's ornament says ([LacquerOrnament.step]).
-/// [foot] false keeps the bottom corners square.
+/// The outline of a card, a dialog or a sheet: [shape] as it is, or else
+/// corners cut by [borderRadius], [corners] or [step], in this order.
+///
+/// Without [foot] the bottom corners stay square.
 OutlinedBorder lacquerOutline(
   LacquerThemeData theme,
   RawCorner step, {
@@ -132,14 +128,12 @@ OutlinedBorder lacquerOutline(
   );
 }
 
-/// [style] over [themed]: each slot [style] gives, else [themed]'s, as
-/// `ButtonStyle.merge`; null when both are.
+/// [style] over [themed]; null when both are.
 LacquerStyle? lacquerStyleOver(LacquerStyle? style, LacquerStyle? themed) =>
     style?.merge(themed) ?? themed;
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The height of a control at the user's text size, for one that is [height]
+/// high at the normal size.
 double lacquerGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,
@@ -147,11 +141,7 @@ double lacquerGrownHeight(BuildContext context, double height) =>
       LacquerTheme.of(context).textTheme.body,
     );
 
-/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
-/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
-/// the part's), else at least its `minimumSize` (else [minWidth] and
-/// [minHeight], the part's own) and at most its `maximumSize` (else
-/// [maxWidth] and [maxHeight]).
+/// The size limits from [style], or else the ones given here.
 ///
 /// ```dart
 /// ConstrainedBox(constraints: lacquerConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
@@ -190,7 +180,7 @@ BoxConstraints lacquerConstraints(
   ).normalize();
 }
 
-/// [child] in [lacquerConstraints]; untouched by [style], [child] itself.
+/// [child] with the limits of [lacquerConstraints].
 ///
 /// ```dart
 /// lacquerSized(RawStyleOf([style], const {}), chart)
@@ -202,9 +192,7 @@ Widget lacquerSized(RawStyleOf style, Widget child) =>
     ? child
     : ConstrainedBox(constraints: lacquerConstraints(style), child: child);
 
-/// A drawn surface's size ([own], a checkbox's plate, a switch's track) as
-/// [style] gives it: its `fixedSize` in each direction it gives, then at
-/// least its `minimumSize` and at most its `maximumSize`.
+/// The size of a surface: [own], unless [style] sets another.
 ///
 /// ```dart
 /// lacquerSizeOf(RawStyleOf([style], const {}), const Size.square(22))
@@ -226,10 +214,7 @@ Size lacquerSizeOf(RawStyleOf style, Size own) {
   );
 }
 
-/// The surface [by] inside [outline] round [rect], concentric with it: a
-/// round corner's radius less [by] (never below 0), a stadium still a
-/// stadium. The border of a part drawn with [outline] is as wide round a
-/// corner as along a side.
+/// The area [by] inside [outline], with corners that fit it.
 ///
 /// ```dart
 /// lacquerInside(const StadiumBorder(), const Rect.fromLTWH(0, 0, 50, 28), 1.5)
@@ -253,9 +238,8 @@ Path lacquerInside(
   return outline.getOuterPath(rect.deflate(by), textDirection: textDirection);
 }
 
-/// The shadows a part casts: its style's `shadows` as given, else [own]
-/// with their reach (offset, blur and spread) scaled by the style's
-/// `depth`: 1 the design, 0 none.
+/// A component's shadows: the style's `shadows`, or else [own] times the
+/// style's `depth` (0 is flat, 1 as it is).
 ///
 /// ```dart
 /// lacquerShadows(RawStyleOf([style], const {}), const [BoxShadow(blurRadius: 18)])
@@ -268,10 +252,7 @@ List<BoxShadow> lacquerShadows(RawStyleOf style, List<BoxShadow> own) {
   return [for (final s in own) s.scale(d)];
 }
 
-/// [child], a control's surface, kept at least the minimum touch target to a finger
-/// when [style] sizes it (its `fixedSize` or `maximumSize`): the typeface
-/// draws as small as given, its target never under the minimum. Untouched by
-/// [style], [child] itself.
+/// [child] with room around it for a finger, when [style] sets its size.
 ///
 /// ```dart
 /// lacquerTarget(RawStyleOf([style], states), row)
@@ -281,32 +262,25 @@ Widget lacquerTarget(RawStyleOf style, Widget child) =>
     ? child
     : RawTapTargetPadding(child: child);
 
-/// Where a part stands inside another's outline: a row in a group, a toggle
-/// in its frame. The frame draws the outline, so a part inside draws none
-/// of its kind's own (its theme style's `shape`, `borderRadius`, `corners`
-/// and `side`); only an outline on the part's own `style` stands apart. A
-/// fill at the frame's edge is clipped inside its border, so its corners run
-/// concentric: the frame's radius less the border, never below 0.
+/// Tells the components in it that their container draws the outline, so they
+/// don't draw their own.
 ///
-/// Read it with [maybeOf] or [of]. An app's own container that draws its rows'
-/// outline wraps them in one, and the rows inside draw none of their own, as
-/// in a [LacquerListGroup]:
+/// [LacquerListGroup] does it for its rows; put one round the rows of a
+/// container of your own. An outline in a component's own `style` is still
+/// drawn, and [LacquerMerge.separate] keeps the others too.
 ///
 /// ```dart
 /// LacquerNest(child: LacquerListTile(title: const Text('Ink'), onTap: () {}))
 /// ```
-///
-/// A part chooses whether to leave its outline to the frame ([LacquerMerge],
-/// [LacquerMergeScope], [LacquerThemeData.merges]).
 class LacquerNest extends InheritedWidget {
-  /// [child] inside a frame's outline.
+  /// [child] in a container that draws the outline.
   const LacquerNest({super.key, required super.child});
 
-  /// The frame's outline round [context], or null outside one.
+  /// The nearest one above [context], or null.
   static LacquerNest? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LacquerNest>();
 
-  /// Whether [context] stands inside a frame's outline.
+  /// Whether [context] is in one.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LacquerNest>() != null;
 
@@ -314,8 +288,8 @@ class LacquerNest extends InheritedWidget {
   bool updateShouldNotify(LacquerNest oldWidget) => false;
 }
 
-/// The style a part inside a [LacquerNest] draws its outline from: its own
-/// style ([own]) alone there, else [layered] (its style over its theme's).
+/// The style that a component takes its outline from: [own] in a [LacquerNest],
+/// or else [layered].
 ///
 /// ```dart
 /// lacquerOutlineStyle(context, layered, RawStyleOf([style], states))
@@ -326,19 +300,18 @@ RawStyleOf lacquerOutlineStyle(
   RawStyleOf own,
 ) => LacquerNest.of(context) ? own : layered;
 
-/// Clips to [outline]'s surface [by] inside it, concentric with it
-/// ([lacquerInside]): what stands inside a border [by] wide keeps clear of it.
+/// Clips to the area inside a border. See [lacquerInside].
 class LacquerInsideClipper extends CustomClipper<Path> {
-  /// Inside [outline] by [by].
+  /// Clips to the area [by] inside [outline].
   const LacquerInsideClipper(this.outline, this.by, this.direction);
 
-  /// The frame's outline.
+  /// The outline of the component.
   final ShapeBorder outline;
 
-  /// How far in: the border's width.
+  /// The width of the border.
   final double by;
 
-  /// The reading direction, for an outline given start and end.
+  /// The text direction, which decides the start and end corners.
   final TextDirection direction;
 
   @override

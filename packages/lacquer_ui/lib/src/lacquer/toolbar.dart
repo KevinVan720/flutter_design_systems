@@ -1,4 +1,4 @@
-/// A toolbar in Lacquer's hand.
+/// A row of controls that belong together.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,24 +7,15 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// The controls that act on one thing (a note's formatting, a shelf's
-/// view) on one line: [LacquerIconButton]s (brass while `selected`),
-/// [LacquerButton]s and a [LacquerSegmentedButton], a small space between
-/// them.
+/// A row of controls that belong together, such as those that format a text.
 ///
-/// The line is one tab stop: Tab lands on the control used last (the first
-/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
-/// mirrored right to left) move between the controls and wrap, Home and End
-/// go to the ends, turned-off controls are passed over and a text field
-/// keeps its own arrows; keyboard focus raises each control's brass
-/// lines. A screen reader hears a group named [semanticLabel] round the
-/// controls' own nodes. Built on ui_core's RawToolbar.
+/// For the keyboard it is one stop: the arrow keys move between the controls.
 ///
 /// ```dart
 /// LacquerToolbar(semanticLabel: 'Formatting', children: [LacquerIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', selected: bold, onPressed: toggleBold)])
 /// ```
 class LacquerToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const LacquerToolbar({
     super.key,
     required this.children,
@@ -33,18 +24,17 @@ class LacquerToolbar extends StatelessWidget {
     this.overflowBuilder,
   });
 
-  /// The controls, in order.
+  /// The buttons.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar ("Formatting").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along the line (the default) or down.
+  /// Whether they are side by side or below each other.
   final Axis direction;
 
-  /// Builds a "More" control for the controls that do not fit (a
-  /// [LacquerMenu] of them, say), given the indexes of the hidden
-  /// [children]; null: the line scrolls along instead.
+  /// Builds the button for the controls that don't fit, given their indexes in
+  /// [children]; when null, the row scrolls.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
   @override

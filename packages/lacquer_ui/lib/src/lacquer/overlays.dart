@@ -1,7 +1,4 @@
-/// What Lacquer lays over a page: a dialog (a Deco panel, its corners
-/// stepped, its ornament in its border, the page dimmed under it), a sheet
-/// (a panel rising from the screen's foot, its top corners stepped, a
-/// strung grip) and a toast (a lacquer slip with a brass border at the foot).
+/// What opens over a page: dialogs, sheets, action sheets and toasts.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,16 +18,13 @@ import 'plate.dart';
 import 'theme.dart';
 import 'ground.dart';
 
-/// A Deco panel: raised lacquer, its corners stepped twice alike on all
-/// four (the top two only, without [foot]), its border the theme's
-/// [LacquerFrame]. Nothing rises above its edge. The panel a dialog and a
-/// sheet stand on.
+/// The panel that dialogs and sheets are made of.
 ///
 /// ```dart
 /// LacquerPanel(child: content)
 /// ```
 class LacquerPanel extends StatelessWidget {
-  /// A panel round [child].
+  /// A panel with [child].
   const LacquerPanel({
     super.key,
     required this.child,
@@ -39,30 +33,20 @@ class LacquerPanel extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Whether its foot is stepped (false: a sheet meeting the screen's edge).
+  /// Whether the bottom corners are cut too; false for a sheet at the bottom of
+  /// the screen.
   final bool foot;
 
-  /// Its lacquer, over the style's `fill` and the theme's raised lacquer.
+  /// The background colour, in place of the style's.
   final Color? color;
 
-  /// Overrides, over [LacquerThemeData.panelStyle]: `fill` (under [color]),
-  /// `edge` (the frame's brass), `side` (a border round the outline, its own
-  /// width), `shape` (any outline: the frame's two strings follow one that
-  /// is not a [LacquerDecoBorder]), `borderRadius` or `corners` (each
-  /// corner's cut, cut as [LacquerOrnament.step] says) and `shadows` (its
-  /// depth; an empty list, none).
+  /// Its style, over [LacquerThemeData.panelStyle].
   ///
-  /// Also `depth` its shadow (1 the design, 0 none), and the frame's own
-  /// slots ([LacquerFrameSlots]: its band, pitch, corner mount and
-  /// structure). A corner mount needs room inside: a dialog and a sheet
-  /// make it; content of an app's own keeps
-  /// clear of the corners (40 or so for a palmette).
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `depth`, `shadows` and the frame's slots.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -268,15 +252,11 @@ class _PanelPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A dialog: a Deco panel, its corners stepped, its ornament in its
-/// border (the theme's [LacquerFrame]), its [title] in
-/// Marcellus, its [content] and its [actions] at the foot.
-/// Below 600 wide the actions share the row. Wider, they stand centred under
-/// a centred title and text (the default [alignment]), the panel
-/// symmetric; with the text at the start or the end they stand at the
-/// row's end. When they do not fit they stack, the main one on top (ui_core's
-/// `RawActionBar`). When it confirms a loss, its last action is
-/// `LacquerButton.primary(isDestructiveAction: true)`.
+/// A dialog with a [title], [content] and [actions].
+///
+/// Buttons that don't fit side by side are below each other, the main one on
+/// top. For something destructive, make the last one a `LacquerButton.primary`
+/// with `isDestructiveAction`.
 ///
 /// ```dart
 /// showLacquerDialog(context: context, builder: (context) => LacquerDialog(title: const Text('Remove this book?'), actions: [LacquerButton(onPressed: keep, child: const Text('Keep')), LacquerButton.primary(isDestructiveAction: true, onPressed: remove, child: const Text('Remove'))]))
@@ -292,35 +272,27 @@ class LacquerDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Its question or name.
+  /// The title.
   final Widget? title;
 
-  /// What it says. It takes the space the title and the actions leave in
-  /// the window: put a long one in a `SingleChildScrollView` and it scrolls
-  /// inside the panel.
+  /// The content below the title. Put long content in a
+  /// `SingleChildScrollView`.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, with the main one last.
   final List<Widget> actions;
 
-  /// Where its title and text stands: centred (a formal dialog, the
-  /// default), its actions centred under them from 600 wide; at the start
-  /// (`AlignmentDirectional.centerStart`) or the end, the actions at the end.
-  /// Only the horizontal part counts. The ornament is in its border either
-  /// way.
+  /// Where the text is, from side to side; in the middle by default. The
+  /// buttons are then in the middle too, and otherwise at the end.
   final AlignmentGeometry alignment;
 
-  /// Overrides, over [LacquerThemeData.dialogStyle]: fill the panel,
-  /// padding the space inside it, text style the title.
+  /// Its style, over [LacquerThemeData.dialogStyle].
   ///
-  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground` and `iconSize`. Also uses `edge`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foregroundColor` and `iconSize`. Also uses `sideColor`,
+  /// `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// The widest a dialog stands.
+  /// The greatest width.
   static const double maxWidth = 440;
 
   @override
@@ -427,10 +399,10 @@ class LacquerDialog extends StatelessWidget {
   }
 }
 
-/// Lays [builder]'s dialog over the page on the app's root navigator: the
-/// page dims, the panel rises the last few pixels into place, and Escape
-/// or a tap on the dim (unless [barrierDismissible] is false) closes it.
-/// [isAlert] marks it an alert for a screen reader.
+/// Shows the dialog that [builder] builds.
+///
+/// Escape closes it, and so does a press outside, unless [barrierDismissible]
+/// is false. With [isAlert], a screen reader reads it as an alert.
 ///
 /// ```dart
 /// showLacquerDialog<bool>(context: context, builder: (context) => const LacquerDialog(title: Text('Remove this book?')))
@@ -532,18 +504,14 @@ class _AtTheFoot extends StatelessWidget {
   );
 }
 
-/// A sheet: a Deco panel rising from the screen's foot, a strung grip at
-/// its top (pressed, or Down on it, closes the sheet), a [title], a
-/// close button, its [child] scrolling, and [footer] buttons sharing its
-/// foot.
-///
-/// [showLacquerBottomSheet] raises one round its content.
+/// A sheet with a [title], a [child] that scrolls, and buttons at the bottom.
+/// Open one with [showLacquerBottomSheet].
 ///
 /// ```dart
 /// LacquerSheet(title: const Text('Move to shelf'), onClose: close, child: shelves)
 /// ```
 class LacquerSheet extends StatelessWidget {
-  /// A sheet.
+  /// A sheet with [child].
   const LacquerSheet({
     super.key,
     required this.child,
@@ -553,31 +521,26 @@ class LacquerSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Its name.
+  /// The title.
   final Widget? title;
 
-  /// Called by its close button; shows one when given.
+  /// Called by the close button; null shows no button.
   final VoidCallback? onClose;
 
-  /// Buttons at its foot, sharing the row.
+  /// Buttons at the bottom, side by side.
   final List<Widget> footer;
 
-  /// Overrides, over [LacquerThemeData.sheetStyle] and then
-  /// [LacquerThemeData.dialogStyle]: `fill`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners` and `shadows` go to its panel
-  /// ([LacquerPanel.style]); `textStyle` sets its title.
+  /// Its style, over [LacquerThemeData.sheetStyle], then
+  /// [LacquerThemeData.dialogStyle].
   ///
-  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground` and `iconSize`. Also uses `edge`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foregroundColor` and `iconSize`. Also uses `sideColor`,
+  /// `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// The widest a sheet stands.
+  /// The largest width.
   static const double maxWidth = 560;
 
   @override
@@ -782,14 +745,12 @@ Future<T?> _showLacquerSheet<T>({
   );
 }
 
-/// Raises a [LacquerSheet] round [builder]'s content from the screen's foot,
-/// named [title], with a close button and [footer] buttons. On a phone the
-/// sheet rises on `RawBottomSheetRoute` and stands on the scaffold's bar of
-/// places, which stays whole under it, or on the screen's foot where there is
-/// none; a screen's footer is part of the page under its barrier, and the sheet
-/// covers it. In a window [dialogFrom] wide, whatever the width of the pane it
-/// is opened from, it stands in the middle, as a dialog; null keeps it at the
-/// foot there too.
+/// Opens a sheet from the bottom of the screen, or as a dialog in a window at
+/// least [dialogFrom] wide.
+///
+/// [builder] gives the content and [footer] the buttons. With a null
+/// [dialogFrom] it always comes from the bottom. It returns the value it was
+/// closed with, or null.
 ///
 /// ```dart
 /// showLacquerBottomSheet(context: context, title: const Text('Move to shelf'), builder: (context) => shelves)
@@ -816,15 +777,15 @@ Future<T?> showLacquerBottomSheet<T>({
   );
 }
 
-/// The width from which a window is a desk: a scaffold's places stand in a side
-/// column there.
+/// The width from which a window has the layout for a desktop.
 const double lacquerDeskWidth = 1024;
 
-/// Shows a Lacquer side sheet: a tall lacquer panel sliding in from the
-/// window's [edge] (its end by default), strung with brass along its inner
-/// edge, its [title] and a close button at its top, [builder]'s content
-/// under them and [footer] buttons at its foot. A tap beside it, a drag
-/// toward its edge, Escape and Android's back close it.
+/// Opens a sheet from the side of the window: from the end, unless [edge] says
+/// otherwise.
+///
+/// [builder] gives the content and [footer] the buttons. A press outside,
+/// Escape and a drag to its edge close it too. It returns the value it was
+/// closed with, or null.
 ///
 /// ```dart
 /// showLacquerSideSheet<void>(
@@ -979,10 +940,10 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One choice of [showLacquerActionSheet].
+/// An action of [showLacquerActionSheet].
 @immutable
 class LacquerSheetAction<T> {
-  /// A choice named [label] that gives [value].
+  /// An action labelled [label] that returns [value].
   const LacquerSheetAction({
     required this.label,
     required this.value,
@@ -991,26 +952,27 @@ class LacquerSheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// What choosing it gives back.
+  /// What the sheet returns when it is pressed.
   final T value;
 
-  /// Its glyph, before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its text in the danger red.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Shows a Lacquer action sheet: a sheet rising from the screen's foot
-/// with its [title] in tracked capitals, its [message], a button for each
-/// action and Cancel under a hairline. Gives back the chosen action's
-/// value, or null.
+/// Shows a list of actions with a button to cancel: from the bottom on a phone,
+/// as a dialog in a window at least [dialogFrom] wide.
+///
+/// It returns the value of the pressed action, or null.
 ///
 /// ```dart
 /// showLacquerActionSheet<String>(
@@ -1169,24 +1131,22 @@ class _ActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Shows [showLacquerToast]'s toasts over [child]: install it once, under
-/// [LacquerTheme] (`LacquerHost` does).
+/// Shows the toasts of [showLacquerToast] over [child].
+///
+/// `LacquerHost` has one already. Without it, put one below [LacquerTheme],
+/// once in the app.
 ///
 /// ```dart
 /// LacquerToaster(child: app)
 /// ```
 class LacquerToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// Shows messages over [child].
   const LacquerToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Overrides, over [LacquerThemeData.toastStyle]: fill the slip,
-  /// foreground its text.
-  ///
-  /// Also `padding` the space inside it; `depth` its shadow (1 the design, 0
-  /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.toastStyle].
   ///
   /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
@@ -1357,8 +1317,8 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// The words of a toast, on whose line its action stands. The line of several is
-/// in their middle, where the toast's sign stands.
+/// The text of a toast, which its action lines up with. Of several lines, the
+/// middle counts.
 class _MidLine extends SingleChildRenderObjectWidget {
   const _MidLine({required Widget super.child});
 
@@ -1367,7 +1327,7 @@ class _MidLine extends SingleChildRenderObjectWidget {
 }
 
 class _RenderMidLine extends RenderProxyBox {
-  /// How far the middle of words [height] high is under the one of a line.
+  /// How far the middle of a text of [height] is below that of its first line.
   double _down(double height) =>
       (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
 
@@ -1403,10 +1363,11 @@ class _EndLines extends CustomPainter {
   bool shouldRepaint(_EndLines old) => old.color != color || old.t != t;
 }
 
-/// Shows a toast at the foot of the screen: [message] (and a [title]),
-/// with an [actionLabel] button calling [onAction]. It leaves after
-/// [duration], never under 4 s, or under 10 s with an action, so it can be
-/// read and reached; null keeps it until it is closed.
+/// Shows [message] at the bottom of the screen, with an optional [title] and a
+/// button [actionLabel] that calls [onAction].
+///
+/// It stays for [duration], but at least 4 seconds, or 10 with a button; null
+/// keeps it until it is closed.
 ///
 /// ```dart
 /// showLacquerToast(context, 'Book moved to Finished', actionLabel: 'Undo', onAction: undo)

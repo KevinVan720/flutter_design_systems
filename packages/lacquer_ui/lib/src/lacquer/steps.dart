@@ -10,9 +10,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// The rectangles that cover what the closed outline through [corners] holds;
-/// null when one of its edges slants. Each is as wide as the outline is at one of
-/// its steps, and as high as it is that wide.
+/// The rectangles that fill the outline through [corners]; null when it has a
+/// slanted edge.
 List<Rect>? lacquerFillRects(List<Offset> corners) {
   final edges = _edges(corners, closed: true);
   if (edges == null) return null;
@@ -49,11 +48,10 @@ List<Rect>? lacquerFillRects(List<Offset> corners) {
   return rects.toList();
 }
 
-/// The rectangles of a line [width] wide along [corners], its joins square; null
-/// when it slants anywhere. An open line ends at its first and its last corner.
+/// The rectangles of a line [width] wide along [corners]; null when it has a
+/// slanted edge.
 ///
-/// At a join what runs across is as long as the join; what runs down ends in its
-/// middle, so that no edge is drawn twice.
+/// None of them overlap, so that a transparent colour looks even.
 List<Rect>? lacquerLineRects(
   List<Offset> corners,
   double width, {

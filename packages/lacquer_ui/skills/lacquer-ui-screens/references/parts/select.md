@@ -22,18 +22,18 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? hintText`: The text shown while nothing is chosen.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it.
-- `Widget? label`: The label, any widget, in place of `labelText`; a screen reader hears its `Text`'s text.
-- `Widget? hint`: Shown while nothing is chosen, any widget, in place of `hintText`.
-- `Widget? helper`: Help under it, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong under it, any widget, in place of `errorText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 
 ## Its pieces
 
 `LacquerSelectItem<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required Widget label`: Its text.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

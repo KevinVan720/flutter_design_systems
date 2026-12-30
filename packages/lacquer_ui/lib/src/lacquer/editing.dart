@@ -1,7 +1,5 @@
-/// What a Lacquer field shows while you edit in it, in place of Material's
-/// and Cupertino's: the menu over a selection (menu rows on a raised lacquer panel with a
-/// brass hairline), the selection handles (a brass lozenge on a stem) and the
-/// lens.
+/// The selection menu, the selection handles and the magnifier of Art Deco's
+/// fields.
 library;
 
 import 'dart:math' as math;
@@ -14,33 +12,31 @@ import 'package:ui_core/ui_core.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-/// The menu over a selection in a Lacquer field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as menu rows ([LacquerMenuRow]) on a raised lacquer panel with a
-/// brass hairline ([LacquerMenuPanel]). On a phone it
-/// stands as one row over the selection (under it where there is no room
-/// above); on a desktop it is a column at the pointer. ui_core's
-/// [RawTextSelectionMenu] places it and words its entries in the platform's
-/// words.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and
+/// what else the platform has.
+///
+/// On a phone it is a row above the selection, on a desktop a list at the
+/// pointer. Art Deco's fields already have it.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: LacquerTextContextMenu.editable)
 /// ```
 class LacquerTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const LacquerTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// The position of the selection. The menu stands above it, or below when
+  /// there is too little space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: a field's
+  /// The menu for the selection of [editableTextState], for a field's
   /// `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
@@ -133,12 +129,7 @@ class LacquerTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Lacquer field's selection handles: a lozenge of brass, a lighter facet on its upper half, on a
-/// brass stem. On Android
-/// it hangs under each end of the selection (and under the caret); on iOS
-/// its stem runs the line's height with the lozenge at its outer end, as iOS
-/// draws its own, and a tap on it does nothing. A desktop has none: a
-/// pointer selects.
+/// The handles at the ends of selected text, on a phone or a tablet.
 ///
 /// ```dart
 /// RawTextField(selectionControls: LacquerTextSelectionControls.of(defaultTargetPlatform))
@@ -305,16 +296,13 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// A Lacquer field's lens on Android and iOS: the page under the finger on a lacquer card with a brass hairline
-/// round it and a soft shadow outside it, placed and
-/// moved as the platform's own (ui_core's [RawTextMagnifier]). None on a
-/// desktop.
+/// The magnifier over the text while dragging, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: LacquerTextMagnifier.configuration)
 /// ```
 abstract final class LacquerTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

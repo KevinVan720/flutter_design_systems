@@ -1,8 +1,4 @@
-/// Lacquer's buttons: a lacquer plate strung with brass twice (its border and a
-/// line 3 px inside), the primary (polished brass in dark mode, red lacquer
-/// strung with brass in light mode), a destructive oxblood plate strung in brass,
-/// text in brass,
-/// and the icon button. Square-cornered: steps are for large surfaces.
+/// Buttons with a label, and buttons with only an icon.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,22 +14,16 @@ import 'theme.dart';
 import 'ground.dart';
 import 'merge.dart';
 
-/// A button. [LacquerButton] is a lacquer plate strung with brass twice;
-/// [LacquerButton.primary], one to a screen, is polished brass with a
-/// lacquer line inlaid in dark mode and the palette's lacquer (red in Laque
-/// noire) strung with brass in light mode; [LacquerButton.text] brass text.
-/// [isDestructiveAction] turns a primary to oxblood (in light mode deeper than the
-/// lacquer of a main action) and the others' text to the palette's
-/// danger; their borders, inlays and focus lines stay brass.
+/// A button with a label and an optional [icon].
 ///
-/// A hover lifts the lacquer, a press sinks it a pixel; keyboard focus
-/// raises two slim inlaid lines at its ends; when off it goes matte.
+/// Use [LacquerButton.primary] once on a page, for its main action, and
+/// [LacquerButton.text] for the least important ones.
 ///
 /// ```dart
 /// LacquerButton.primary(onPressed: save, child: const Text('Save book'))
 /// ```
 class LacquerButton extends StatelessWidget {
-  /// A lacquer button.
+  /// A plain button.
   const LacquerButton({
     super.key,
     required this.onPressed,
@@ -47,7 +37,7 @@ class LacquerButton extends StatelessWidget {
     this.semanticLabel,
   }) : _kind = LacquerButtonKind.lacquer;
 
-  /// The primary button: the screen's main action.
+  /// The button for the main action of a page.
   const LacquerButton.primary({
     super.key,
     required this.onPressed,
@@ -61,7 +51,7 @@ class LacquerButton extends StatelessWidget {
     this.semanticLabel,
   }) : _kind = LacquerButtonKind.primary;
 
-  /// Brass text: a quiet action.
+  /// A button without a surface, for a less important action.
   const LacquerButton.text({
     super.key,
     required this.onPressed,
@@ -77,34 +67,29 @@ class LacquerButton extends StatelessWidget {
 
   final LacquerButtonKind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where [LacquerButton.text]
-  /// keeps clear room round its words.
+  /// Whether it has a surface; only [LacquerButton.text] has none.
   @internal
   bool get isDrawnRound => _kind != LacquerButtonKind.text;
 
-  /// What a press does; null, the button is off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// What a long press does.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Its text (a [Text] is set in tracked capitals).
+  /// The label. A [Text] is written in capitals.
   final Widget child;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: vermilion.
+  /// Whether the action destroys something, such as deleting. The button then
+  /// has the colour of errors.
   final bool isDestructiveAction;
 
-  /// Overrides, over the theme's button style.
+  /// Its style, over the theme's for its kind of button.
   ///
-  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) is its outline; `side` its border.
-  ///
-  /// Also `fixedSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// Also uses `sideColor`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -113,7 +98,7 @@ class LacquerButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The name a screen reader says, when not its text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
   LacquerStyle? _themed(LacquerThemeData t) => switch (_kind) {
@@ -273,11 +258,9 @@ class LacquerButton extends StatelessWidget {
   }
 }
 
-/// A glyph and text, centred on the text's capitals: what a Lacquer
-/// button, chip or tab holds. The text keeps to [maxLines] lines, then end
-/// in an ellipsis.
+/// An icon and a label side by side, as in a button, a chip or a tab.
 class LacquerLabel extends StatelessWidget {
-  /// A label.
+  /// A label with [child].
   const LacquerLabel({
     super.key,
     required this.child,
@@ -291,21 +274,19 @@ class LacquerLabel extends StatelessWidget {
   /// The text.
   final Widget child;
 
-  /// Their style; the glyph takes its colour.
+  /// The text style. The icon takes its colour.
   final TextStyle style;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The glyph's size before text scaling.
+  /// The size of the icon. It grows with the text size of the user.
   final double iconSize;
 
-  /// The space between glyph and text.
+  /// The space between the icon and the label.
   final double gap;
 
-  /// The most lines the text takes: one for a chip or a tab, two for a
-  /// button, whose text wraps at a large text size rather than end cut
-  /// short.
+  /// The most lines the label can have. A longer one ends in "…".
   final int maxLines;
 
   @override
@@ -337,15 +318,13 @@ class LacquerLabel extends StatelessWidget {
   }
 }
 
-/// A glyph you press: the bars' actions, a row's more. Lacquer under a
-/// hover, sunk under a press, two inlaid lines at its sides under keyboard
-/// focus. [semanticLabel] names it.
+/// A square button with an icon. Give it a [semanticLabel].
 ///
 /// ```dart
 /// LacquerIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)
 /// ```
 class LacquerIconButton extends StatelessWidget {
-  /// An icon button.
+  /// A button with [icon].
   const LacquerIconButton({
     super.key,
     required this.icon,
@@ -357,23 +336,18 @@ class LacquerIconButton extends StatelessWidget {
     this.selected = false,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null, off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Overrides, over the theme's icon button style.
+  /// Its style, over [LacquerThemeData.iconButtonStyle].
   ///
-  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) is its outline; `side` its border.
-  ///
-  /// Also `fixedSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `padding` and `textStyle`. Also uses `edge`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -382,11 +356,10 @@ class LacquerIconButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it is on (a toggled tool): its glyph in brass, and a screen
-  /// reader hears it selected.
+  /// Whether it is on, for a button that switches something.
   final bool selected;
 
-  /// Its side.
+  /// The width and height.
   static const double size = 40;
 
   @override

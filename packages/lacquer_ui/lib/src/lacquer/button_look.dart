@@ -4,20 +4,20 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// A button's kind: lacquer, the primary, or brass text.
+/// The kind of a button.
 enum LacquerButtonKind {
-  /// A lacquer plate strung with brass.
+  /// A plain button.
   lacquer,
 
-  /// The screen's main action.
+  /// The button for the main action of a page.
   primary,
 
-  /// Brass text.
+  /// A button without a surface.
   text,
 }
 
-/// A button plate's layers: its fill (null, none), whether it is brass,
-/// its border, its inlaid line, its text and its focus lines.
+/// The colours of a button: its background, border, inner line, label and focus
+/// lines. `brass` is true for a metal background.
 typedef LacquerButtonLook = ({
   Color? fill,
   bool brass,
@@ -27,8 +27,8 @@ typedef LacquerButtonLook = ({
   Color lines,
 });
 
-/// The plate of a [kind] button on [theme], [off] when disabled and
-/// [danger] when it destroys something.
+/// The colours of a [kind] button. [off] is for one that is disabled, [danger]
+/// for one that destroys something.
 LacquerButtonLook lacquerButtonLook(
   LacquerThemeData theme,
   LacquerButtonKind kind, {

@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showLacquerToast(context, message, …)` gives `RawToastController`: Shows a toast at the foot of the screen: `message` (and a `title`), with an `actionLabel` button calling `onAction`.
+`showLacquerToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the screen, with an optional `title` and a button `actionLabel` that calls `onAction`.
 
 - `BuildContext context`: A context under the app’s `CyberdeckToaster`.
 - `String message`: What the notice says.

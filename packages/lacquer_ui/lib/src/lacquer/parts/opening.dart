@@ -2,10 +2,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Opens [child] from its middle as [presence] runs from 0 to 1, and closes it as it runs back. The tree is the same
-/// while it runs and after, so [child] keeps its state.
+/// Opens [child] from its middle, or closes it, as [presence] says.
 class LacquerOpening extends SingleChildRenderObjectWidget {
-  /// [child] as far as it is there.
+  /// Opens [child].
   const LacquerOpening({
     super.key,
     required this.presence,
@@ -14,13 +13,13 @@ class LacquerOpening extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far the piece is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// The share of the run that passes before it begins to open: half of it where another piece closes first.
+  /// The value of [presence] at which it begins to open.
   final double from;
 
-  /// Which way it opens.
+  /// The direction in which it opens.
   final Axis axis;
 
   @override
