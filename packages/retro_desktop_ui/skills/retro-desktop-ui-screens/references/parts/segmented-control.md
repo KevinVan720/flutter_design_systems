@@ -19,7 +19,7 @@ A segmented control is a row of short options, one of which is always on.
 - `T? value`: Period currently selected.
 - `ValueChanged<T>? onChanged`: Receives the chosen period.
 - `bool showLabel = true`: Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
-- `double rowSegmentWidth = 120`: Width reserved for each segment in a horizontal arrangement.
+- `double rowSegmentWidth = 120`: The width reserved for each segment beside other controls in a row; words that need more have it.
 
 ## Its pieces
 

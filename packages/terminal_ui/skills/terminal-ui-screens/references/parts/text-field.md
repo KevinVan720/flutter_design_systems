@@ -37,13 +37,14 @@ A text field takes an answer of a few words on one line.
 - `Iterable<String>? autofillHints`: What autofill may put here.
 - `TextDirection? textDirection`: The direction the text runs in, when not the app's: left to right for a path, a command or a config value in a right-to-left app.
 - `int lines = 1`: The lines of text the frame holds: more than one makes it a text area, Return starting a new line.
+- `int? maxLines`: The most lines the frame grows to: it is as high as its words from `lines` up to here, and scrolls from there on.
 - `String? prefixText`: An add-on before the text typed, dim, ruled off from them: `https://`.
 - `String? suffixText`: An add-on after the text typed, dim, ruled off from them: `.slipway.dev`, `MB`.
 - `Widget? suffix`: A control at the end of the line, inside the frame: a ``show`` that reveals a password, a `[×]` that clears.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `bool framed = true`: Whether it draws its own frame; false: its text alone on one line (the minimum tap target's height), for a part that frames them with more, as `TermTagInput` frames its tags and its text together.
 
-`TermTextField.inline(…)`: A text field on one line, as a config file lays one out: the label, then the text typed in brackets, `name [ atlas-api ]`, the help or the error on the line under them. Also takes `int? labelCols`. Without `lines`, `framed`.
+`TermTextField.inline(…)`: A text field on one line, as a config file lays one out: the label, then the text typed in brackets, `name [ atlas-api ]`, the help or the error on the line under them. Also takes `int? labelCols`. Without `lines`, `maxLines`, `framed`.
 
 Used with it: [`TermButton`](button.md).
 

@@ -37,7 +37,7 @@ Something of your own with light at its edge.
 `AuroraSurface(…)`
 
 - `required AuroraFace face`: How it looks in its `states`.
-- `Set<WidgetState> states = const <WidgetState>{}`: Its states: hovered and pressed open its edge.
+- `Set<WidgetState> states = const <WidgetState>{}`: Its states: hovered and pressed open its edge, and focused draws the line of keyboard focus, as `AuroraFace.line` does.
 - `AuroraEffects? effects`: How much of its light shows; the theme's when null.
 - `bool busy = false`: Whether work goes on in it: its light runs round its edge.
 - `bool running = false`: Whether it stands for something that goes on (a running timer): its colours drift, slowly.

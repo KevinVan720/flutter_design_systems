@@ -101,7 +101,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Containers
 
-- [Card](parts/card.md), `PolariscopeCard`: A card holds one subject and its actions, apart from the rest of the page. Use it for a subject that makes sense by itself, such as a note. Needs `child`. Takes `padding`, `bands`.
+- [Card](parts/card.md), `PolariscopeCard`: A card holds one subject and its actions, apart from the rest of the page. Use it for a subject that makes sense by itself, such as a note. Needs `child`. Takes `padding`, `bands`, `focused`.
 - [List row](parts/list-row.md), `PolariscopeListTile`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `subtitle`, `leading`, `trailing`, `onTap`, `selected`, `enabled`.
 - [Grouped list](parts/grouped-list.md), `PolariscopeListGroup`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `dividerIndent`.
 - [Section header](parts/section-header.md), `PolariscopeSectionHeader`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. First `text`, without its name. Takes `trailing`.
