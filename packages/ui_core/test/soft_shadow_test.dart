@@ -252,6 +252,54 @@ void main() {
     });
   }
 
+  test('corners rounder than the box is high are those of a pill', () async {
+    final pill = _box(80, 24, const Radius.circular(12));
+    for (final radius in [16.0, 999.0]) {
+      final box = _box(80, 24, Radius.circular(radius));
+      for (final (name, paint) in <(String, void Function(Canvas, RRect))>[
+        (
+          'shadow',
+          (c, box) => paintSoftShadow(
+            c,
+            box,
+            color: _black,
+            sigma: 6,
+            offset: const Offset(0, 4),
+            spread: -2,
+          ),
+        ),
+        (
+          'shadow outside',
+          (c, box) => paintSoftShadow(
+            c,
+            box,
+            color: _black,
+            sigma: 6,
+            offset: const Offset(0, 4),
+            outside: true,
+          ),
+        ),
+        (
+          'shade inside',
+          (c, box) => paintInnerShadow(c, box, color: _black, sigma: 3),
+        ),
+        (
+          'line',
+          (c, box) =>
+              paintSoftBorder(c, box, color: _black, width: 2, sigma: 2),
+        ),
+      ]) {
+        final right = await _drawn((c) => paint(c, pill));
+        expect(right.reduce(math.max), greaterThan(40), reason: name);
+        expect(
+          _apart(await _drawn((c) => paint(c, box)), right),
+          lessThan(1),
+          reason: '$name, $radius',
+        );
+      }
+    }
+  });
+
   test('nothing is blurred and nothing drawn in a layer', () {
     final canvas = TestRecordingCanvas();
     for (final box in _boxes.values) {

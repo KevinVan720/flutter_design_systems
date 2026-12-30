@@ -47,7 +47,12 @@ void paintSoftShadow(
   bool outside = false,
   double pixelRatio = 3,
 }) {
-  final cast = (spread == 0 ? box : box.inflate(spread)).shift(offset);
+  // Two corners rounder than the box is high share its side, as in
+  // [Canvas.drawRRect].
+  box = box.scaleRadii();
+  final cast = (spread == 0 ? box : box.inflate(spread)).scaleRadii().shift(
+    offset,
+  );
   if (color.a <= 0 || cast.isEmpty) return;
   if (outside && !box.isEmpty) {
     _paintRings(
@@ -110,6 +115,7 @@ void paintInnerShadow(
   double spread = 0,
 }) {
   if (color.a <= 0 || box.isEmpty) return;
+  box = box.scaleRadii();
   final lit = (spread == 0 ? box : box.deflate(spread)).shift(offset);
   if (lit.width <= 0 || lit.height <= 0) {
     canvas.drawRect(box.outerRect, Paint()..color = color);
@@ -164,6 +170,7 @@ void paintSoftBorder(
     );
     return;
   }
+  box = box.scaleRadii();
   final outer = box.inflate(width / 2), inner = box.deflate(width / 2);
   _paintNet(
     canvas,
