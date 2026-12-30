@@ -1,4 +1,4 @@
-/// The mark of a floating list's keyboard row.
+/// The keyboard focus of a row in an open list.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -7,19 +7,17 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Marks the keyboard's row of a floating list (a menu's, a select's, a
-/// combobox's) with a rule round it, inside its edges, in [color]. A cell
-/// between shared rules takes a bar along its foot; a list's rows share no
-/// rules, and that bar on its last row reads as the panel's own rule doubled.
+/// Draws a border inside a row, for the row with the keyboard focus in the list
+/// of a menu, a select or a combobox.
 class BrutalKeyedRowPainter extends CustomPainter {
-  /// A rule round the row in [color].
+  /// A border in this [color].
   BrutalKeyedRowPainter(this.color) : _row = null;
 
-  /// A rule in [color] round the row whose context is given, with the corners
-  /// of the [BrutalRowsIn] it stands in.
+  /// A border in this [color] that follows the corners of the list around the
+  /// row ([BrutalRowsIn]).
   BrutalKeyedRowPainter.within(BuildContext this._row, this.color);
 
-  /// The colour of the rule.
+  /// The colour of the border.
   final Color color;
 
   // The row, which knows where it lies in its list.
@@ -88,14 +86,13 @@ class BrutalKeyedRowPainter extends CustomPainter {
       old.color != color || old._row != _row;
 }
 
-/// A floating list's row with a rule in [color] round it while the keyboard is
-/// on it ([BrutalKeyedRowPainter]). In a [BrutalRowsIn] the first and the last
-/// row take the list's corners.
+/// A row of an open list with a border while it has the keyboard focus. The
+/// first and the last row take the corners of the list ([BrutalRowsIn]).
 class BrutalKeyedRow extends StatelessWidget {
-  /// [child] with a rule round it in [color], none where that is null.
+  /// [child] with a border in this [color]; null for none.
   const BrutalKeyedRow({super.key, required this.color, required this.child});
 
-  /// The colour of the rule; null while the keyboard is elsewhere.
+  /// The colour of the border; null while the focus is elsewhere.
   final Color? color;
 
   /// The row.
@@ -111,11 +108,11 @@ class BrutalKeyedRow extends StatelessWidget {
   );
 }
 
-/// The rows of a floating list, or the cells of a group, whose rule, [rule]
-/// wide, has the outline [shape].
+/// Tells the rows of a list or a group its [shape] and the width of its border,
+/// [rule].
 class BrutalRowsIn extends SingleChildRenderObjectWidget {
-  /// [child], the list's rows. With [within] its box lies inside the rule, else
-  /// the rule is drawn over it.
+  /// [child] with the rows. With [within] they are inside the border, else the
+  /// border is drawn over them.
   const BrutalRowsIn({
     super.key,
     required this.shape,
@@ -124,13 +121,13 @@ class BrutalRowsIn extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// The outline of the list; null in one that is square.
+  /// The shape of the list; null when it is square.
   final OutlinedBorder? shape;
 
-  /// How wide the list's rule is.
+  /// The width of the border of the list.
   final double rule;
 
-  /// Whether the child's box lies inside the rule.
+  /// Whether [child] is inside the border.
   final bool within;
 
   @override

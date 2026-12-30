@@ -15,23 +15,23 @@ A combobox is a field that suggests matching items from a list as people type.
 `BrutalCombobox<T>(…)`
 
 - `Iterable<T> options = const []`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Finds the options for the text typed, in place of filtering `options`: a future for a search that takes time, which may fail.
-- `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every letter.
-- `required String Function(T) displayStringForOption`: Each option's words.
-- `T? value`: The option chosen.
+- `RawOptionSearch<T>? search`: Finds the options for a text, instead of `options`.
+- `Duration? debounceDuration`: How long the user has to stop typing before `search` runs; null runs it for every letter.
+- `required String Function(T) displayStringForOption`: The text of an option.
+- `T? value`: The selected option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
-- `String? hintText`: Shown while it is empty.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it.
-- `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
-- `Widget? hint`: The hint as a widget, over `hintText`.
-- `Widget? helper`: The help as a widget, over `helperText`.
-- `Widget? error`: The error as a widget, over `errorText`; it marks the box as an error.
-- `String? emptyText`: What the list says when nothing matches; null says the reader's word (`RawWidgetsLocalizations.noResultsLabel`, "No results").
-- `bool requireSelection = true`: Whether only an option may stand in the box.
-- `bool enabled = true`: Whether it can be used.
-- `bool Function(T)? isOptionEnabled`: Whether an option may be taken; a disabled option stands grey in the list, the keys pass it by and neither a press nor Enter takes it.
+- `String? hintText`: The text in the empty field.
+- `String? helperText`: The help text below the field.
+- `String? errorText`: The error text below the field.
+- `Widget? label`: A label of your own, instead of `labelText`.
+- `Widget? hint`: A widget in the empty field, instead of `hintText`.
+- `Widget? helper`: A help text of your own, instead of `helperText`.
+- `Widget? error`: An error of your own, instead of `errorText`.
+- `String? emptyText`: The text when nothing matches; null uses "No results" in the user's language.
+- `bool requireSelection = true`: Whether the field can only hold an option.
+- `bool enabled = true`: Whether the field is enabled.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be selected; null allows all.
 
 ## Find a city
 

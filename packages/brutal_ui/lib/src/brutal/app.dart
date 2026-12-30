@@ -1,8 +1,6 @@
-/// Brutal's app frame: what an app's pages stand in. [BrutalApp] the app;
-/// [BrutalHost] once over the navigator of any other app widget;
-/// [BrutalScreen] round each page; [BrutalPage] the route a push raises one
-/// in (a sheet's is `BrutalSheetPage`), or [BrutalPageRoute] for
-/// `Navigator.push`. The app's places are [BrutalScaffold]'s.
+/// What an app is built with: [BrutalApp] for the app, [BrutalHost] in another
+/// app widget, [BrutalScreen] for a page, and [BrutalPage] or [BrutalPageRoute]
+/// to open one.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,20 +13,22 @@ import 'navigation.dart';
 import 'overlays.dart';
 import 'theme.dart';
 
-/// The widest a page's content stands, inside its margins.
+/// The greatest width of a page's content.
 const double _pageWidth = 1200;
 
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Brutal's theme for the brightness asked for, its toasts and the page
-/// colour of its palette. A new brightness or palette moves: every colour
-/// of the page lerps to it (at once under Reduce Motion).
+/// Brutalism for an app that isn't a [BrutalApp]: the theme, the toasts and the
+/// colour behind the pages.
+///
+/// Put it once into the `builder` of the app. When the brightness or the
+/// palette changes, the colours change gradually, or at once with Reduce
+/// Motion.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => BrutalHost(child: child!))
 /// ```
 class BrutalHost extends StatelessWidget {
-  /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the platform)
-  /// asks; either left out is [palette] in that brightness.
+  /// Gives [child] the [theme] or the [darkTheme]; one that is null is made
+  /// from [palette].
   const BrutalHost({
     super.key,
     this.palette,
@@ -39,25 +39,22 @@ class BrutalHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// [BrutalThemeData.defaultPalette] or one of the app's own (the app's
-  /// stored choice); null, Brutal's own.
+  /// The colours when [theme] or [darkTheme] is null:
+  /// [BrutalThemeData.defaultPalette], which null uses too, or your own.
   final RawNamedPalette? palette;
 
-  /// The theme in light mode.
+  /// The theme for light mode.
   final BrutalThemeData? theme;
 
-  /// The theme in dark mode.
+  /// The theme for dark mode.
   final BrutalThemeData? darkTheme;
 
-  /// The brightness to draw in; null follows the preview's or the
-  /// platform's.
+  /// Light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// How tight every part stands, in light and dark mode: given, it holds over
-  /// [theme]'s and [darkTheme]'s own, so a palette's presets need no
-  /// rebuilding for it; null keeps each theme's (a preset's is the
-  /// platform's, [BrutalDensity.adaptivePlatformDensity]).
+  /// How close the controls are, for both themes; null keeps that of each
+  /// theme, by default the platform's
+  /// ([BrutalDensity.adaptivePlatformDensity]).
   final BrutalDensity? density;
 
   /// The app.
@@ -144,32 +141,22 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A Brutal app: Flutter's [WidgetsApp] with what Brutal asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [BrutalHost] (the theme
-/// for the brightness in force, the layer toasts show in, the page), raises
-/// each route and named route in Brutal's page change (the iOS swipe back
-/// included), gives Hero flights their controller, scrolls with Brutal's square
-/// bar ([BrutalScrollBehavior]), and gives the parts their words: ui_core's
-/// [RawWidgetsLocalizations.delegates], its own words and Flutter's widget
-/// words in the reader's language. An app needs no other app widget and no
-/// Material import. Material or Cupertino widgets of the app's own under it
-/// read their own words: the app adds their delegates to
-/// [localizationsDelegates].
+/// An app in Brutalism, as `CupertinoApp` is one in Cupertino.
 ///
-/// [theme] and [darkTheme] are the themes in light and dark mode; either left
-/// out is [palette] in that brightness (Brutal's own palette when [palette]
-/// is null). [brightness] pins one; null follows the device. [density], when
-/// given, stands over both.
+/// It gives the app its theme, its toasts, page changes with iOS's swipe back,
+/// scrollbars, and the texts of its components in the user's language. An app
+/// needs no other app widget and no Material import.
 ///
-/// `MaterialApp`, `CupertinoApp` or [WidgetsApp] with
-/// `builder: (context, child) => BrutalHost(child: child!)` hosts Brutal too.
+/// [theme] and [darkTheme] are the themes; one that is null is made from
+/// [palette]. [brightness] chooses one, or else the device does. For Material
+/// or Cupertino widgets in it, add their delegates to [localizationsDelegates].
 ///
 /// ```dart
 /// BrutalApp(home: const BrutalScreen(topBar: BrutalAppBar(title: Text('Books')), body: BrutalListTile(title: Text('Stoner'))))
 /// ```
 class BrutalApp extends StatefulWidget {
-  /// An app whose navigator opens on [home] or [initialRoute] and builds
-  /// [routes] and [onGenerateRoute]'s pages in Brutal's page change.
+  /// An app that starts with [home] or [initialRoute] and opens the pages of
+  /// [routes] and [onGenerateRoute].
   const BrutalApp({
     super.key,
     this.navigatorKey,
@@ -209,10 +196,9 @@ class BrutalApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app on a [Router]: [routerConfig] (a go_router's, say), or
-  /// [routerDelegate] with [routeInformationParser] and
-  /// [routeInformationProvider]. Its pages are the router's; a [BrutalPage]
-  /// raises one in Brutal's page change.
+  /// An app with a [Router], as from go_router: with a [routerConfig], or a
+  /// [routerDelegate] and what belongs to it. A [BrutalPage] opens a page of it
+  /// in Brutalism's way.
   const BrutalApp.router({
     super.key,
     this.routeInformationProvider,
@@ -258,7 +244,7 @@ class BrutalApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The app's named routes, each raised in Brutal's page change.
+  /// The pages of the app by their names.
   ///
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -297,8 +283,7 @@ class BrutalApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Builds over the navigator, inside Brutal's host: [BrutalTheme.of] and
-  /// `showBrutalToast` work from it.
+  /// Builds something around all pages, below the theme and the toasts.
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -309,32 +294,31 @@ class BrutalApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the operating system's task switcher; null, the
-  /// accent in light mode.
+  /// The colour of the app in the list of open apps; null uses the accent
+  /// colour of light mode.
   final Color? color;
 
-  /// The theme in light mode; null, [palette] in light mode.
+  /// The theme for light mode; null uses [palette].
   final BrutalThemeData? theme;
 
-  /// The theme in dark mode; null, [palette] in dark mode.
+  /// The theme for dark mode; null uses [palette].
   final BrutalThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// the app's own (built with `RawNamedPalette`); null, Brutal's own.
+  /// The colours when [theme] or [darkTheme] is null; null uses Brutalism's
+  /// own.
   final RawNamedPalette? palette;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own.
+  /// How close the controls are, for both themes; null keeps that of each
+  /// theme.
   final BrutalDensity? density;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
-  /// The app's own delegates, ahead of Brutal's: one for a type Brutal also
-  /// gives (Flutter's widget words, say) is the one used.
+  /// Your own delegates, which come before Brutalism's.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -342,23 +326,23 @@ class BrutalApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the app's locale from the device's first one when
-  /// [localeListResolutionCallback] is null or gives none, as
-  /// [WidgetsApp.localeResolutionCallback] does.
+  /// Chooses the language from the first one of the device when
+  /// [localeListResolutionCallback] is null or chooses none, as
+  /// [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The locales the app speaks; `RawWidgetsLocalizations.supportedLocales`
-  /// is ui_core's thirty.
+  /// The languages of the app. `RawWidgetsLocalizations.supportedLocales` has
+  /// the thirty that ui_core knows.
   ///
   /// {@macro flutter.widgets.widgetsApp.supportedLocales}
   final Iterable<Locale> supportedLocales;
 
-  /// Whether a performance overlay stands over the app, as
-  /// [WidgetsApp.showPerformanceOverlay] shows it.
+  /// Whether Flutter's performance graphs are shown over the app, as with
+  /// [WidgetsApp.showPerformanceOverlay].
   final bool showPerformanceOverlay;
 
-  /// Whether the app shows what the semantics tree reports instead of
-  /// itself, as [WidgetsApp.showSemanticsDebugger] does.
+  /// Whether the app shows what a screen reader gets instead of itself, as with
+  /// [WidgetsApp.showSemanticsDebugger].
   final bool showSemanticsDebugger;
 
   /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
@@ -373,8 +357,7 @@ class BrutalApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; null, [BrutalScrollBehavior]: Brutal's
-  /// thin bar on a desktop, the stretch on Android.
+  /// How scroll views look and scroll; null uses [BrutalScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -547,16 +530,16 @@ class _BrutalAppState extends State<BrutalApp> {
   }
 }
 
-/// A page: its [topBar] (a pushed page's way back stands in it), its [body]
-/// in the page's margins on the 4 px grid, no wider than 1200 px, and its
-/// [footer] fixed at its foot on a rule. In a sheet it is as tall as its
-/// content allows and stands on the sheet's surface.
+/// A page: a [topBar], a [body] with space at its sides, at most 1200 wide, and
+/// a [footer] that stays at the bottom.
+///
+/// In a sheet it is only as tall as its content.
 ///
 /// ```dart
 /// BrutalScreen(topBar: BrutalAppBar(title: Text('Event'), leading: BrutalAppBar.autoLeading(context)), body: const Text('Doors at eight.'))
 /// ```
 class BrutalScreen extends StatelessWidget {
-  /// A page of [body].
+  /// A page with [body].
   const BrutalScreen({
     super.key,
     required this.body,
@@ -567,21 +550,20 @@ class BrutalScreen extends StatelessWidget {
     this.scrollController,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget body;
 
-  /// The bar over it, usually a [BrutalAppBar]; null on a root that opens
-  /// on its own head.
+  /// The bar at the top, usually a [BrutalAppBar]; null for none.
   final Widget? topBar;
 
-  /// What stands fixed at the foot, on a rule: the page's one action.
+  /// What stays at the bottom below a line, such as the page's main button.
   final Widget? footer;
 
-  /// Whether the page scrolls; false gives [body] the height left, to
-  /// scroll itself.
+  /// Whether the page scrolls. With false the [body] gets the space that is
+  /// left and scrolls itself.
   final bool scroll;
 
-  /// Whether [body] takes the whole width with no margins of the page's.
+  /// Whether [body] goes from side to side without space.
   final bool fullBleed;
 
   /// The page's scroll controller.
@@ -707,18 +689,17 @@ class BrutalScreen extends StatelessWidget {
   }
 }
 
-/// The router's page for a route pushed over a root: its screen on the
-/// white page, changed in Brutal's way ([BrutalPageTransitionsBuilder]): it
-/// slides a short way in from the end side over the page it covers, which
-/// stays where it is; going back is the reverse. On iOS it pops with iOS's
-/// swipe back from the leading edge too. A go_router route's
-/// `pageBuilder` returns it with the route's `state.pageKey`.
+/// A page for a router, such as go_router, which opens in Brutalism's way
+/// ([BrutalPageTransitionsBuilder]).
+///
+/// It moves in a little from the end over the page below. On iOS a swipe from
+/// the edge goes back.
 ///
 /// ```dart
 /// BrutalPage<void>(key: state.pageKey, child: const EventPage())
 /// ```
 class BrutalPage<T> extends Page<T> {
-  /// A page of [child].
+  /// A page with [child].
   const BrutalPage({
     required this.child,
     this.fullscreenDialog = false,
@@ -728,11 +709,11 @@ class BrutalPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The page's screen, usually a [BrutalScreen].
+  /// The content, usually a [BrutalScreen].
   final Widget child;
 
-  /// Whether it is raised as a whole-screen dialog, closed rather than
-  /// gone back from.
+  /// Whether it opens as a full-screen dialog, from below, with a close button
+  /// instead of a back button.
   final bool fullscreenDialog;
 
   @override
@@ -755,26 +736,23 @@ class BrutalPage<T> extends Page<T> {
   }
 }
 
-/// Brutal's page change, for a page pushed over another and its way back.
-/// The new page slides [travel] in from the end side (a whole-screen dialog
-/// rises it from below) over the page it covers, which stays where it is;
-/// it is solid within the first part of its move, so the page beneath never
-/// shows through it for long, and it stops dead. Going back is the reverse.
-/// With Reduce Motion it cuts. A switch between an app's places (its tabs,
-/// its side bar) is no page change: the shell swaps them in place.
+/// The change from one page to the next.
 ///
-/// [BrutalPage] changes this way on every platform, on iOS with iOS's swipe
-/// back from the leading edge round it. A `MaterialPageRoute` changes this
-/// way under a Material theme that gives it [brutalPageTransitions].
+/// The new page moves in a little ([travel]) from the end, or from below for a
+/// full-screen dialog, and appears quickly over the page below, which stays.
+/// Going back is the reverse. With Reduce Motion the page changes at once.
+///
+/// [BrutalPage] and [BrutalPageRoute] use it. For a `MaterialPageRoute`, give
+/// [brutalPageTransitions] to the Material theme.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: brutalPageTransitions))
 /// ```
 class BrutalPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Brutal's page change.
+  /// Brutalism's page change.
   const BrutalPageTransitionsBuilder();
 
-  /// How far a page moves: a short way, never across the screen.
+  /// How far a page moves: 24.
   static const double travel = 24;
 
   @override
@@ -797,13 +775,10 @@ class BrutalPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// Brutal's page change on every platform, with iOS's swipe back from the
-/// screen's leading edge round it there (ui_core's
-/// [SwipeBackPageTransitionsBuilder]): the builders for a
-/// `PageTransitionsTheme` (widgets-level builders, so one map fits Flutter's
-/// material library's and material_ui's). Brutal's own routes play them; an
-/// app that pushes Material's `MaterialPageRoute` gives them to its
-/// `ThemeData`, which that route reads.
+/// Brutalism's page change for each platform, on iOS with the swipe back.
+///
+/// Only an app that opens pages with Material's `MaterialPageRoute` needs it,
+/// in its `ThemeData`.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: brutalPageTransitions)), home: const Home())
@@ -820,17 +795,16 @@ const Map<TargetPlatform, PageTransitionsBuilder> brutalPageTransitions = {
   TargetPlatform.windows: BrutalPageTransitionsBuilder(),
 };
 
-/// A Brutal page pushed with `Navigator.push`, as `MaterialPageRoute` is a
-/// Material app's: an opaque page, changed by [BrutalPageTransitionsBuilder]
-/// (with iOS's swipe back from the leading edge on iOS) whatever the app's
-/// Material theme says. [BrutalApp] raises its home and its named routes in
-/// it, and a [BrutalPage] is its page in a router's list.
+/// A page for `Navigator.push`, as `MaterialPageRoute` is in a Material app.
+///
+/// It opens as [BrutalPageTransitionsBuilder] says, and on iOS a swipe from the
+/// edge goes back.
 ///
 /// ```dart
 /// Navigator.of(context).push(BrutalPageRoute<void>(builder: (context) => const BrutalScreen(topBar: BrutalAppBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
 class BrutalPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route whose page [builder] builds.
+  /// A page that [builder] builds.
   BrutalPageRoute({
     required this.builder,
     super.settings,
@@ -885,9 +859,8 @@ class BrutalPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }
 
-/// A page arriving (and, reversed, leaving): [BrutalPageTransitionsBuilder.travel]
-/// from the end side, or from below when it [rises], solid within the first
-/// part of its move.
+/// Moves a page in from the end, or from below when it [rises], while it
+/// appears.
 class _PageArrive extends StatefulWidget {
   const _PageArrive({
     required this.animation,

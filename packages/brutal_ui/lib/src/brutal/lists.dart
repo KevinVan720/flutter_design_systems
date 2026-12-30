@@ -1,6 +1,4 @@
-/// Brutal's lists: [BrutalListGroup], a table of rows in one frame, every
-/// row on a full-width rule it shares with the next; [BrutalListTile], one
-/// row; and [BrutalSectionHeader], the caption over a group.
+/// [BrutalListGroup], [BrutalListTile], [BrutalSectionHeader] and [BrutalRule].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,28 +14,25 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// The caption over a group: small capitals in bold, tracked, in the text colour, with
-/// an optional [trailing] action at the end of its line.
-///
-/// Reads [style]'s `foreground`, `padding` and `textStyle`, then
-/// [BrutalThemeData.sectionHeaderStyle]'s.
+/// A small heading over a group, in capitals, with an optional button at the
+/// end of its line.
 ///
 /// ```dart
 /// const BrutalSectionHeader(Text('Notifications'))
 /// ```
 class BrutalSectionHeader extends StatelessWidget {
-  /// A caption reading [label].
+  /// A heading with a [label].
   const BrutalSectionHeader(this.label, {super.key, this.trailing, this.style});
 
-  /// The text; shown in capitals.
+  /// The text, shown in capitals.
   final Widget label;
 
-  /// An action at the line's end, such as a text button.
+  /// A widget at the end of the line, such as a text button.
   final Widget? trailing;
 
   /// Its style, over [BrutalThemeData.sectionHeaderStyle].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -84,24 +79,17 @@ class BrutalSectionHeader extends StatelessWidget {
   }
 }
 
-/// Rows in one square frame, each on a full-width rule it shares with the
-/// next: a table you can see. The frame is flat (it has no shadow; only
-/// what you press has one) and its rows do not move when pressed: a
-/// pressed row turns over to text colour.
+/// Rows in one frame with lines between them.
 ///
-/// The group marks itself a keyline region: its rows' words start on one
-/// line, after a leading glyph on a second, and their trailing parts end on
-/// one.
-///
-/// Reads [style]'s `fill` (the frame), `edge` (the frame's and the rows'
-/// rules) and `textStyle` (the footer), then
-/// [BrutalThemeData.listGroupStyle]'s.
+/// The frame has no shadow, and a pressed row stays in its place and turns its
+/// colours over. The texts of all rows start on one line, and what is at their
+/// ends ends on one.
 ///
 /// ```dart
 /// BrutalListGroup(header: Text('Account'), children: [BrutalListTile(title: Text('Name'), trailingText: 'Ada Park', onTap: () {}), BrutalListTile(title: Text('Email'), trailingText: 'ada@example.com')])
 /// ```
 class BrutalListGroup extends StatelessWidget {
-  /// A group of [children].
+  /// A group with [children].
   const BrutalListGroup({
     super.key,
     required this.children,
@@ -113,16 +101,17 @@ class BrutalListGroup extends StatelessWidget {
   /// The rows, usually [BrutalListTile]s.
   final List<Widget> children;
 
-  /// A caption over the frame, as [BrutalSectionHeader] draws it.
+  /// A heading over the frame, as a [BrutalSectionHeader].
   final Widget? header;
 
-  /// Help under the frame.
+  /// A help text below the frame.
   final Widget? footer;
 
   /// Its style, over [BrutalThemeData.listGroupStyle].
   ///
-  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle` and `iconSize`.
+  /// Uses only `backgroundColor`, `sideColor` for the border and the lines,
+  /// `side`, `shape`, `borderRadius`, `corners`, `padding`, `textStyle` for the
+  /// footer and `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -214,28 +203,25 @@ class BrutalListGroup extends StatelessWidget {
   }
 }
 
-/// A full-width (or, [vertical], full-height) rule in the look's border
-/// width: the line two cells share.
-///
-/// Reads [style]'s `edge` (its colour, under [color]), then
-/// [BrutalThemeData.ruleStyle]'s.
+/// A line in the width of the theme's borders, horizontal or [vertical].
 ///
 /// ```dart
 /// const BrutalRule()
 /// ```
 class BrutalRule extends StatelessWidget {
-  /// A rule in [color], text colour when null.
+  /// A line in this [color].
   const BrutalRule({super.key, this.color, this.vertical = false, this.style});
 
-  /// Its colour; text colour when null.
+  /// The colour; null uses that of the style, or of the theme's borders.
   final Color? color;
 
-  /// Whether it stands upright.
+  /// Whether the line is vertical.
   final bool vertical;
 
   /// Its style, over [BrutalThemeData.ruleStyle].
   ///
-  /// Uses only `edge`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `sideColor`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -269,25 +255,17 @@ class BrutalRule extends StatelessWidget {
   }
 }
 
-/// One row of a [BrutalListGroup]: an optional [leading] glyph (or a
-/// thumbnail, in a [leadingSize] square), a [title]
-/// and a [subtitle], and at the end a [trailingText] value, a [trailing]
-/// control or, when it opens something, a chevron.
+/// A row of a [BrutalListGroup]: an icon or a small picture, a [title], a
+/// [subtitle], and at the end a text, a component or an arrow.
 ///
-/// With [onTap] it can be pressed: the cell turns over to text colour, its text to
-/// paper, and its keyboard focus is a bar inside the lower edge (a row
-/// shares its rules, so a ring outside it would sit on its neighbours).
-/// [selected] turns it over to text colour to stay.
-///
-/// Reads [style]'s `fill` (in its states: pressed, selected), `foreground`,
-/// `padding`, `minimumSize` (its least height), `textStyle` (the title) and
-/// `iconSize` (the leading glyph), then [BrutalThemeData.listTileStyle]'s.
+/// With [onTap] it can be pressed, which turns its colours over. A [selected]
+/// row keeps them turned over.
 ///
 /// ```dart
 /// BrutalListTile(leading: const Icon(LucideIcons.bell), title: Text('Reminders'), subtitle: Text('A day before each event'), trailing: BrutalSwitch(value: on, onChanged: (v) => setState(() => on = v)))
 /// ```
 class BrutalListTile extends StatelessWidget {
-  /// A row reading [title].
+  /// A row with a [title].
   const BrutalListTile({
     super.key,
     required this.title,
@@ -305,54 +283,53 @@ class BrutalListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words.
+  /// The title.
   final Widget title;
 
-  /// A second line under [title].
+  /// A second line below the [title].
   final Widget? subtitle;
 
-  /// A glyph or a person's monogram at the start, seated in a [leadingSize]
-  /// square: decoration, kept out of the row's name ([title] and
-  /// [semanticLabel] name it).
+  /// An icon, an avatar or a small picture at the start, in a square of
+  /// [leadingSize]. A screen reader skips it.
   final Widget? leading;
 
-  /// The side of the square [leading] is seated in: 24 for a glyph or a
-  /// monogram, more for a thumbnail a person makes out (40 or more), its
-  /// words moving along with it.
+  /// The size of the square for [leading]: 24 for an icon, 40 or more for a
+  /// picture.
   final double leadingSize;
 
-  /// A control at the end: a switch, a checkbox, a tag.
+  /// A component at the end, such as a switch or a tag.
   final Widget? trailing;
 
-  /// A value at the end, in the muted text colour.
+  /// A text at the end, in the colour of secondary text.
   final String? trailingText;
 
-  /// Called when the row is pressed; null: the row is not a button.
+  /// Called on a tap; null for a row that can't be tapped.
   final VoidCallback? onTap;
 
-  /// Whether the row stands chosen, filled with text colour.
+  /// Whether the row is selected.
   final bool selected;
 
-  /// Whether a chevron ends the row; null: it does when [onTap] is set and
-  /// there is no [trailing].
+  /// Whether there is an arrow at the end; null shows one with [onTap] and
+  /// without [trailing].
   final bool? showChevron;
 
-  /// Whether the row's action destroys something: its text is red.
+  /// Whether the row destroys something. Its text is then red.
   final bool isDestructiveAction;
 
-  /// Whether it can be pressed; off, its text goes grey.
+  /// Whether the row is enabled. The text of a disabled one is grey.
   final bool enabled;
 
-  /// What a screen reader calls it when [title] is not the right name.
+  /// The name for a screen reader; null uses the texts.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.listTileStyle].
   ///
-  /// Doesn't use `edge`. Also uses `iconSize` and `mouseCursor`.
+  /// Uses `backgroundColor` and `foregroundColor` for the row in its state,
+  /// `padding`, the height of `minimumSize`, `textStyle` for the title,
+  /// `iconSize` for [leading] and `mouseCursor`. Doesn't use `sideColor`.
   final BrutalStyle? style;
 
-  /// How far a row's words stand from its start when it has a [leading]
-  /// glyph, past the first keyline.
+  /// How far the text of a row moves in for an icon at the start.
   static const double leadingExtent = 24 + BrutalSpacing.medium;
 
   @override
@@ -611,7 +588,7 @@ class _EndedRow extends StatefulWidget {
 
   final Widget end;
 
-  /// The end as it stands on the row in its states.
+  /// Builds the end of the row for its states.
   final Widget Function(Set<WidgetState> states, Widget end) dressed;
   final Widget Function(Widget end, WidgetStatesController states) row;
 
@@ -659,9 +636,8 @@ class _EndedRowState extends State<_EndedRow> {
   }
 }
 
-/// [theme] turned over for a control on an coloured row: its text colour is the
-/// page's paper, its paper and surfaces the text colour, its supporting words a step
-/// toward the text colour, and its type recoloured to match.
+/// The [theme] for what stands on a selected or pressed row: the colours of the
+/// text and of the page change places.
 BrutalThemeData _turnedOver(BrutalThemeData theme) {
   final c = theme.colors;
   final over = c.copyWith(
@@ -692,8 +668,7 @@ BrutalThemeData _turnedOver(BrutalThemeData theme) {
   );
 }
 
-/// A plain arrow pointing to the end side: the row opens something. Drawn
-/// with square caps, mirrored in right-to-left text.
+/// An arrow towards the end, for a row that opens something.
 class _ArrowPainter extends CustomPainter {
   _ArrowPainter(this.color, this.width);
 

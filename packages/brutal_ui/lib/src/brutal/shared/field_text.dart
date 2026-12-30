@@ -3,8 +3,8 @@ import 'package:ui_core/ui_core.dart' show rawWithKeySigns;
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Brutal's own: the body size
-/// and spacing Flutter's text fields have, in Brutal's text face and colour.
+/// The text style of a field before those of the theme and the style: Flutter's
+/// size and spacing with Brutalism's font and colour.
 TextStyle brutalFieldBaseStyle(BrutalThemeData theme) => TextStyle(
   inherit: false,
   fontFamily: theme.typeface.fontFamily,

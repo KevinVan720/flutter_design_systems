@@ -19,8 +19,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool? expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
 - `bool initiallyExpanded = false`: Where its own state starts.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the state a press asks for.
-- `Object? value`: Its name in a `BrutalAccordion`'s open set; null keeps its own state.
-- `int? headingLevel`: The heading's level to a screen reader, 1 to 6, where the page's outline places it.
+- `Object? value`: The value of this one in a `BrutalAccordion`; null keeps its own state there.
+- `int? headingLevel`: The level of the heading for a screen reader, 1 to 6.
 
 ## Read pickup instructions
 

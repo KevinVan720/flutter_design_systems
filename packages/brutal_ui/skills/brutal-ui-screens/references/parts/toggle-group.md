@@ -17,8 +17,8 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<T> options`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `required String Function(T) labelOf`: Each toggle's words (or, with `iconOf`, its name).
-- `Widget Function(T)? iconOf`: Each toggle's glyph; the cells show glyphs alone when given.
+- `required String Function(T) labelOf`: The label of a value, or its name for a screen reader with `iconOf`.
+- `Widget Function(T)? iconOf`: The icon of a value, shown instead of its label; null shows the labels.
 - `bool multiSelectionEnabled = true`: Allows a single layout when false.
 - `bool emptySelectionAllowed = true`: Keeps one layout selected when false.
 - `String? semanticLabel`: Names the group.

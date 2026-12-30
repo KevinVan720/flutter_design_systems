@@ -15,7 +15,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 `BrutalProgressBar(…)`
 
 - `double? value`: Completed files divided by the total.
-- `Color? color`: The fill; text colour when null.
+- `Color? color`: The colour of the bar; null uses that of the style, or of the text.
 - `String? semanticLabel`: Names the task the bar measures.
 - `double? height`: Sets the height of the progress track.
 

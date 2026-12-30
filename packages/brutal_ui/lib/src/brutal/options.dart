@@ -1,7 +1,5 @@
-/// Brutal's signature elements as options: the hard shadow's offset, colour
-/// and fill, the rule's line, the press, the lettering and the focus mark.
-/// Each is a field of [BrutalThemeData]; the defaults draw the look as it
-/// has always been.
+/// The options of Brutalism: the shadow, the border, the press, capitals and
+/// the keyboard focus. Each is a value of the [BrutalThemeData].
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -11,45 +9,40 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart' show BrutalMetrics;
 
-/// The thickness of a focus bar by default ([BrutalFocusStyle.width]): the
-/// whole of the hard shadow's lower edge under a raised surface, so the part
-/// the keyboard is on stands out from its neighbours at a glance.
+/// The thickness of the bar for the keyboard focus by default
+/// ([BrutalFocusStyle.width]): as high as the shadow below a surface.
 const double brutalFocusBar = 2 * BrutalMetrics.focusWidth;
 
-/// What fills Brutal's hard shadow.
+/// How the hard shadow is filled.
 enum BrutalShadowFill {
-  /// A flat block of the shadow's colour: the look's own.
+  /// In one colour, as by default.
   solid,
 
-  /// Thin lines across the shadow at [BrutalShadow.angle], [BrutalShadow.spacing]
-  /// apart: an engraver's hatching.
+  /// With thin lines at [BrutalShadow.angle], [BrutalShadow.spacing] apart.
   hatched,
 
-  /// Bands as wide as the gaps between them, at [BrutalShadow.angle]: a
-  /// poster's stripes.
+  /// With stripes at [BrutalShadow.angle], as wide as the gaps between them.
   striped,
 
-  /// Round dots on a grid [BrutalShadow.spacing] apart: a halftone screen.
+  /// With round dots, [BrutalShadow.spacing] apart.
   dotted,
 
-  /// The shadow's outline alone, in the rule's width: a drawn shadow.
+  /// Not at all: only its outline is drawn.
   outline,
 }
 
-/// Brutal's hard shadow: where it stands from its surface, its colour and what
-/// fills it. The surface of anything you can press stands on it, and a press
-/// moves the surface along [offset] ([BrutalThemeData.press]).
+/// The hard shadow of what can be pressed: its place, colour and pattern.
 ///
-/// [offset]'s x points toward the end side (right in left-to-right text, left
-/// in right-to-left), its y down: `Offset(4, 4)` by default. Any offset
-/// draws; `Offset.zero` is a flat look, a negative one casts up or back.
+/// [offset] is how far it is from its surface, towards the end and down, which
+/// is also how far a press moves the surface. `Offset.zero` has no shadow, and
+/// a negative one goes up or towards the start.
 ///
 /// ```dart
 /// const BrutalShadow(offset: Offset(6, 6), fill: BrutalShadowFill.hatched)
 /// ```
 @immutable
 class BrutalShadow with Diagnosticable {
-  /// A shadow [offset] from its surface, in [color], filled with [fill].
+  /// A shadow at this [offset] from its surface.
   const BrutalShadow({
     this.offset = const Offset(4, 4),
     this.color,
@@ -59,40 +52,37 @@ class BrutalShadow with Diagnosticable {
     this.angle = 0.7853981633974483,
   });
 
-  /// No shadow: a flat surface, and a press that has nowhere to go.
+  /// No shadow. A press then doesn't move the surface.
   static const BrutalShadow none = BrutalShadow(offset: Offset.zero);
 
-  /// Where the shadow stands from its surface: x toward the end side, y down.
+  /// The distance from the surface, towards the end and down.
   final Offset offset;
 
-  /// The shadow's colour; null takes the theme's text colour.
+  /// The colour; null uses that of the text.
   final Color? color;
 
-  /// What fills it.
+  /// How it is filled.
   final BrutalShadowFill fill;
 
-  /// The weight of a hatched fill's lines and the radius of a dotted fill's
-  /// dots; null takes the rule's width, so a pattern is as heavy as the
-  /// lines round it.
+  /// The width of the lines or the radius of the dots; null uses the width of
+  /// the border.
   final double? weight;
 
-  /// The pitch of a hatched, striped or dotted fill, from one line (or dot)
-  /// to the next; null: three weights for hatching, four for stripes (each
-  /// stripe half of it) and three and a half for dots.
+  /// The distance from one line or dot to the next; null uses 3 times the
+  /// [weight] for lines, 4 for stripes and 3.5 for dots.
   final double? spacing;
 
-  /// The angle of a hatched or striped fill's lines, in radians from the
-  /// horizontal: a quarter turn (45°) by default.
+  /// The angle of the lines or stripes in radians: 45 degrees by default.
   final double angle;
 
-  /// Whether it casts anything: an offset other than zero.
+  /// Whether there is a shadow.
   bool get casts => offset != Offset.zero;
 
-  /// [offset] in [direction]: its x turned to point toward the end side.
+  /// The [offset] in a text of this [direction].
   Offset shiftIn(TextDirection direction) =>
       direction == TextDirection.rtl ? Offset(-offset.dx, offset.dy) : offset;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   BrutalShadow copyWith({
     Offset? offset,
     Color? color,
@@ -109,7 +99,7 @@ class BrutalShadow with Diagnosticable {
     angle: angle ?? this.angle,
   );
 
-  /// Between [a] and [b] at [t]; the fill changes half way.
+  /// A shadow between [a] and [b]. The way it is filled changes in the middle.
   static BrutalShadow lerp(BrutalShadow a, BrutalShadow b, double t) {
     if (identical(a, b)) return a;
     return BrutalShadow(
@@ -148,64 +138,59 @@ class BrutalShadow with Diagnosticable {
   }
 }
 
-/// How Brutal's rule is drawn.
+/// How borders are drawn.
 enum BrutalBorderLine {
-  /// One line the rule's width: the look's own.
+  /// As one line, as by default.
   single,
 
-  /// Two lines in the rule's width, each a third of it with a third between:
-  /// a newspaper's double rule.
+  /// As two lines, as in a newspaper, together as wide as one.
   double,
 }
 
-/// What a press does to a surface that stands on its shadow.
+/// What a press does to a surface with a shadow.
 enum BrutalPress {
-  /// The surface slides along the shadow's offset until the shadow is gone
-  /// under it: the look's own.
+  /// It moves into the shadow until that is covered, as by default.
   sink,
 
-  /// The surface rises away from its shadow by half the offset, so the shadow
-  /// grows under a finger.
+  /// It moves away from the shadow by half the distance.
   lift,
 
-  /// The surface stays put.
+  /// Nothing.
   none,
 }
 
-/// How Brutal sets the text it sets in capitals (a section's heading, a
-/// tag, a column's head, a bar's places).
+/// How small headings, tags and the names in a bar are written.
 enum BrutalLettering {
-  /// In capitals: the look's own.
+  /// In capitals, as by default.
   upper,
 
   /// As the app wrote them.
   asWritten,
 }
 
-/// The form of Brutal's keyboard focus mark.
+/// The form of the keyboard focus.
 enum BrutalFocusForm {
-  /// A block along the lower edge: on the shadow under a raised surface, inside
-  /// the lower edge of a flat one. The look's own.
+  /// A bar along the lower edge, as by default: on the shadow below a raised
+  /// surface, and inside a flat one.
   bar,
 
-  /// A rule round the whole surface, [BrutalFocusStyle.gap] outside it.
+  /// An outline around the surface, [BrutalFocusStyle.gap] away from it.
   outline,
 
-  /// No mark of the look's own: for an app that marks focus itself (a part's
-  /// style `overlay` at `WidgetState.focused`, say).
+  /// Nothing, for an app that shows the focus in its own way.
   none,
 }
 
-/// Brutal's keyboard focus mark: its form, colour, weight and gap. It shows
-/// for the keyboard alone, never under a finger or a pointer.
+/// How the keyboard focus looks: its form, colour, width and distance. It is
+/// shown only while the user uses the keyboard.
 ///
 /// ```dart
 /// const BrutalFocusStyle(form: BrutalFocusForm.outline, color: Color(0xFF2B50FF), width: 3)
 /// ```
 @immutable
 class BrutalFocusStyle with Diagnosticable {
-  /// A focus mark of [form] in [color]. Where no [width] is given, an outline
-  /// is [BrutalMetrics.focusWidth] wide and a bar twice as thick.
+  /// A focus of this [form]. Without a [width], an outline is
+  /// [BrutalMetrics.focusWidth] wide and a bar twice that.
   const BrutalFocusStyle({
     this.form = BrutalFocusForm.bar,
     this.color,
@@ -217,21 +202,21 @@ class BrutalFocusStyle with Diagnosticable {
                ? brutalFocusBar
                : BrutalMetrics.focusWidth);
 
-  /// Its form.
+  /// The form.
   final BrutalFocusForm form;
 
-  /// Its colour; null takes the signal.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// The bar's thickness, or the outline's width.
+  /// The thickness of the bar or the width of the outline.
   final double width;
 
-  /// How far an outline stands outside the surface, and how far a cell's bar
-  /// stands inside the cell.
+  /// How far an outline is from the surface, or a bar from the edge of its
+  /// cell.
   final double gap;
 
-  /// A copy with the given fields replaced. A new [form] takes its own
-  /// default width unless this one's was set.
+  /// A copy with the given values replaced. A new [form] has its own default
+  /// width, unless a width was set.
   BrutalFocusStyle copyWith({
     BrutalFocusForm? form,
     Color? color,
@@ -248,7 +233,7 @@ class BrutalFocusStyle with Diagnosticable {
     gap: gap ?? this.gap,
   );
 
-  /// Between [a] and [b] at [t]; the form changes half way.
+  /// A focus between [a] and [b]. The form changes in the middle.
   static BrutalFocusStyle lerp(
     BrutalFocusStyle a,
     BrutalFocusStyle b,

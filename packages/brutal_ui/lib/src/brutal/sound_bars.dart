@@ -7,13 +7,12 @@ import 'package:ui_core/ui_core.dart';
 import 'options.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([BrutalSoundBars.recording]). Thin rules stand on a line, and each
-/// turns into a solid block as it is heard, the one heard now in the signal
-/// colour. It plays and records nothing itself: give it the [levels] and where
-/// the player stands, and put the play button and the time beside it. A press,
-/// a drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// Sound as bars: a voice message, or one that is being recorded
+/// ([BrutalSoundBars.recording]).
+///
+/// It plays and records nothing itself. Give it the [levels] and the [position]
+/// of your player. With [onSeek], a tap, a drag or the arrow keys change the
+/// position.
 ///
 /// ```dart
 /// BrutalSoundBars(
@@ -23,7 +22,7 @@ import 'theme.dart';
 /// )
 /// ```
 class BrutalSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with these [levels], heard up to [position].
   const BrutalSoundBars({
     super.key,
     required this.levels,
@@ -34,8 +33,8 @@ class BrutalSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is being recorded, with the current [level], 0 to 1. Ten
+  /// times a second a new bar appears at the end, and the others move on.
   const BrutalSoundBars.recording(
     double this.level, {
     super.key,
@@ -46,29 +45,30 @@ class BrutalSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// The loudness from the start to the end, 0 to 1, with as many values as you
+  /// like.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with a new position; null when it can't be changed.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// The current loudness while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null uses "Voice message" or "Recording" in
+  /// the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [BrutalThemeData.soundBarsStyle]: `foreground` the
-  /// bars and their line, `fill` the one heard now.
+  /// Its style, over [BrutalThemeData.soundBarsStyle].
   ///
-  /// Reads only `foreground` and `fill`.
+  /// Uses only `foregroundColor` for the bars and `backgroundColor` for the one
+  /// that is heard.
   final BrutalStyle? style;
 
   @override

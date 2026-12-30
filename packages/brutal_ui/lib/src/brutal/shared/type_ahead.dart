@@ -1,16 +1,13 @@
-/// A typed letter in an open list (a select's, a menu's): the keyboard goes
-/// to the next row whose words start with it, after the row it is on and
-/// round to the top, as a native select and menu do on every platform.
+/// Typing in an open list: a letter goes to the next row that starts with it.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Round an open list's rows: [labels] are their words and [nodes] their
-/// focus nodes, top to bottom (a null node, a row the keyboard skips: a
-/// disabled one).
+/// Lets the user type in a list to go to a row: [labels] are the texts of the
+/// rows and [nodes] their focus nodes.
 class BrutalTypeAhead extends StatelessWidget {
-  /// Type-ahead over [child]'s rows.
+  /// Typing for the rows in [child].
   const BrutalTypeAhead({
     super.key,
     required this.labels,
@@ -18,10 +15,10 @@ class BrutalTypeAhead extends StatelessWidget {
     required this.child,
   }) : assert(labels.length == nodes.length);
 
-  /// The rows' words, top to bottom.
+  /// The texts of the rows, from the top.
   final List<String> labels;
 
-  /// The rows' focus nodes, top to bottom; null for a row the keyboard skips.
+  /// The focus nodes of the rows, from the top; null for a disabled row.
   final List<FocusNode?> nodes;
 
   /// The list.

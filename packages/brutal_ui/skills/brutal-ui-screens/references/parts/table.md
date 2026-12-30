@@ -23,8 +23,8 @@ A table sets the same facts of several items side by side.
 `BrutalTableColumn(label, …)`
 
 - `String label`: The heading.
-- `bool numeric = false`: Whether its cells are numbers: set to the end, in tabular figures.
-- `double flex = 1`: Its share of the table's width.
+- `bool numeric = false`: Whether the cells are numbers, which stand at the end in digits of the same width.
+- `double flex = 1`: Its share of the width of the table.
 
 Used with it: [`BrutalButton`](button.md).
 

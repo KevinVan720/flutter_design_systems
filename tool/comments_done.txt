@@ -1,4 +1,5 @@
 appliance_ui
+brutal_ui
 carbon_ui
 civic_ui
 fluent2_design_ui

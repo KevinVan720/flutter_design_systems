@@ -3,13 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A full-width column with [gap] between each two children that take space,
-/// and, given a [rule] colour, that gap coloured as a rule: a child that draws
-/// nothing (a `SizedBox.shrink` an app leaves where a row is hidden) adds no
-/// gap and no doubled rule. A list group's rows and a sheet's foot stand in
-/// one.
+/// A column with [gap] between its children, coloured as a line with [rule]. A
+/// child without a height, such as a hidden row, adds no gap.
 class BrutalRuledColumn extends MultiChildRenderObjectWidget {
-  /// Stacks [children] with [gap] between those that take space.
+  /// A column of [children] with [gap] between them.
   const BrutalRuledColumn({
     super.key,
     required this.gap,
@@ -17,10 +14,10 @@ class BrutalRuledColumn extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// The space between two children that take space.
+  /// The distance between two children.
   final double gap;
 
-  /// The gap's text colour; null leaves it empty.
+  /// The colour of the lines between the children; null for none.
   final Color? rule;
 
   @override
@@ -38,10 +35,10 @@ class BrutalRuledColumn extends MultiChildRenderObjectWidget {
   }
 }
 
-/// The parent data of a [BrutalRuledColumn]'s children.
+/// The parent data of the children.
 class BrutalRuledColumnParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// Lays a [BrutalRuledColumn].
+/// Lays out a [BrutalRuledColumn].
 class RenderBrutalRuledColumn extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, BrutalRuledColumnParentData>,
@@ -49,7 +46,7 @@ class RenderBrutalRuledColumn extends RenderBox
           RenderBox,
           BrutalRuledColumnParentData
         > {
-  /// A column with [gap] between its children that take space.
+  /// A column with [gap] between its children.
   RenderBrutalRuledColumn({required double gap, Color? rule})
     : _space = gap,
       _ink = rule;
@@ -68,7 +65,7 @@ class RenderBrutalRuledColumn extends RenderBox
     markNeedsPaint();
   }
 
-  /// Where each rule starts, down from the top.
+  /// The top of each line.
   final List<double> _inkAt = [];
 
   @override
@@ -95,7 +92,7 @@ class RenderBrutalRuledColumn extends RenderBox
     return constraints.constrainWidth(widest);
   }
 
-  /// Stacks [heights], a gap between the ones that take space.
+  /// The height of children with these [heights] and the gaps between them.
   double _stack(Iterable<double> heights) {
     var total = 0.0;
     var any = false;
