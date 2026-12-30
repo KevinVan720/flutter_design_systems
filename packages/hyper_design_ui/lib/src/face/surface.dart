@@ -964,8 +964,12 @@ class RenderHyperSurface extends RenderProxyBox {
     // A dark piece takes more from the middle tones than from the light ones,
     // and only then comes the tint.
     final deepens = _piece.isDark && !_piece.isScene;
+    // Pieces of one group have their blur together in a browser where it has the
+    // same colours: each is tinted by itself then.
+    final tintsAfter =
+        deepens || RawBackdropScope.shares && _piece.group != null;
     final colors = _under(
-      deepens ? const Color(0x00000000) : tint,
+      tintsAfter ? const Color(0x00000000) : tint,
       _piece.glass!.vividness! *
           (deepens
               ? switch (lift) {
@@ -979,16 +983,16 @@ class RenderHyperSurface extends RenderProxyBox {
       deepens ? (0.34, 0.66, 0) : (0.2126, 0.7152, 0.0722),
     );
     void deepen(Canvas canvas) {
-      if (!deepens) return;
       final all = box.inflate(1);
-      canvas
-        ..drawRect(
+      if (deepens) {
+        canvas.drawRect(
           all,
           Paint()
             ..blendMode = BlendMode.softLight
             ..color = const Color(0xFF474747),
-        )
-        ..drawRect(all, Paint()..color = tint);
+        );
+      }
+      if (tintsAfter) canvas.drawRect(all, Paint()..color = tint);
     }
 
     if (RawBackdropScope.shares) {

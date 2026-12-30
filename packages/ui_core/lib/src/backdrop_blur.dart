@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/drawn_ahead.dart';
@@ -95,7 +96,9 @@ class RawBackdropScope extends StatelessWidget {
 /// Glass that isn't [RawBackdropBlur.grouped], a bar say, does see the parts
 /// under it and near it, and blurs them with the page. Parts that float beside
 /// each other, a bar and the button beside it, have a [BackdropGroup] round them
-/// and grouped glass: none of them sees another.
+/// and grouped glass: none of them sees another, and those that blur as far, with
+/// the same colours, are blurred once for all. So paint a pane's own colour over
+/// its glass, where it has another than the one beside it.
 ///
 /// {@category Shapes & painting}
 class RawBackdropSurface extends StatelessWidget {
@@ -691,12 +694,21 @@ class RawBackdropBlurLayer extends ContainerLayer {
   int _seen = -1, _stood = 0;
   List<_Op> _behind = const [];
 
+  // Whether that has moved or changed on the page since it is there, as under a bar
+  // of a page that scrolls, and when it did so last.
+  bool _slid = false;
+  Duration _since = Duration.zero;
+
   // Whether it is in a layer of its own ([_Wrap.apart]).
   bool _apart = false;
 
+  // Those of its group that show the same blur in this frame: the first draws them
+  // all, and the others have an empty list. Null for one by itself.
+  List<RawBackdropBlurLayer>? _strip;
+
   // Holds the pictures of the frame: the engine's layers free only those right
   // in them.
-  ui.EngineLayer? _inner;
+  ui.EngineLayer? _inner, _under;
 
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -704,7 +716,8 @@ class RawBackdropBlurLayer extends ContainerLayer {
   @override
   void dispose() {
     _inner?.dispose();
-    _inner = null;
+    _under?.dispose();
+    _inner = _under = null;
     super.dispose();
   }
 
@@ -712,12 +725,25 @@ class RawBackdropBlurLayer extends ContainerLayer {
   void addToScene(ui.SceneBuilder builder) {
     final scope = _scope,
         look = scope != null && _turn == scope._turn ? _look : null;
-    final old = _inner;
-    _inner = null;
+    final old = _inner, oldUnder = _under;
+    _inner = _under = null;
     if (look is _Out) {
       engineLayer = null;
       old?.dispose();
+      oldUnder?.dispose();
       return;
+    }
+    final strip = look is _Fresh ? _strip : null;
+    if (strip != null && strip.isNotEmpty) {
+      _under = _space.undo(builder);
+      final recorder = ui.PictureRecorder();
+      final box = _boxOf(strip);
+      scope!._together(Canvas(recorder, box), strip, box);
+      final picture = recorder.endRecording();
+      builder
+        ..addPicture(Offset.zero, picture)
+        ..pop();
+      picture.dispose();
     }
     final alpha = (opacity.clamp(0.0, 1.0) * 255).round();
     engineLayer = switch (outline) {
@@ -782,7 +808,7 @@ class RawBackdropBlurLayer extends ContainerLayer {
       _inner = _space.undo(builder);
       if (look is _Kept) {
         builder.addPicture(Offset.zero, look.picture!);
-      } else if (look is _Fresh) {
+      } else if (look is _Fresh && strip == null) {
         final recorder = ui.PictureRecorder();
         look.draw(Canvas(recorder, _box), _box, look.scope.pixels);
         final picture = recorder.endRecording();
@@ -796,6 +822,23 @@ class RawBackdropBlurLayer extends ContainerLayer {
     }
     builder.pop();
     old?.dispose();
+    oldUnder?.dispose();
+  }
+
+  static Rect _boxOf(List<RawBackdropBlurLayer> panes) =>
+      [for (final p in panes) p._box].reduce((a, b) => a.expandToInclude(b));
+
+  void _fill(Canvas c, Paint paint) {
+    switch (outline) {
+      case final Rect r:
+        c.drawRect(r, paint);
+      case final RRect r:
+        c.drawRRect(r, paint);
+      case final RSuperellipse r:
+        c.drawRSuperellipse(r, paint);
+      case final Path p:
+        c.drawPath(p, paint);
+    }
   }
 }
 
@@ -944,13 +987,18 @@ class _Op {
 
   bool get known => picture != null || look != null;
 
-  bool same(_Op o) =>
+  bool same(_Op o) => identical(look, o.look) && known && _stands(o);
+
+  bool _stands(_Op o) =>
       identical(picture, o.picture) &&
-      identical(look, o.look) &&
+      identical(pane, o.pane) &&
       _pane == o._pane &&
-      known &&
       space.near(o.space) &&
       _sameWraps(wraps, o.wraps);
+
+  // Whether it lies where [o] lay, a frame before. A pane under which nothing
+  // moves may have got its picture since.
+  bool rests(_Op o) => same(o) || pane != null && !pane!._slid && _stands(o);
 }
 
 bool _sameOps(List<_Op> a, List<_Op> b) {
@@ -984,6 +1032,15 @@ class _Part {
     return i >= 0 && i < _clear;
   }
 }
+
+// A pane that is blurred for this frame alone, with its place in the page.
+typedef _Drawn = ({
+  RawBackdropBlurLayer pane,
+  int at,
+  List<_Wrap> wraps,
+  _SurfaceLayer? part,
+  BackdropKey group,
+});
 
 // What a pane shows.
 sealed class _Look {}
@@ -1079,6 +1136,7 @@ class _ScopeLayer extends ContainerLayer {
   final List<_Op> _all = [], _page = [];
   final List<_Part> _parts = [];
   final Map<LeaderLayer, _Space> _leaders = {};
+  final List<_Drawn> _fresh = [];
 
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -1112,6 +1170,7 @@ class _ScopeLayer extends ContainerLayer {
     _making = false;
     _moving.clear();
     if (covers) _visit(this, this, _Space.none, const [], null, true);
+    _share();
     _all.clear();
     _page.clear();
     _parts.clear();
@@ -1340,7 +1399,8 @@ class _ScopeLayer extends ContainerLayer {
       .._turn = _turn
       .._scope = this
       .._space = at
-      .._look = null;
+      .._look = null
+      .._strip = null;
     // A pixel more than its outline, whose edge is soft.
     final box = at.rect(p._bounds);
     p._box = box.inflate(1);
@@ -1350,7 +1410,86 @@ class _ScopeLayer extends ContainerLayer {
     }
     if (known) _find(p, box, wraps, part);
     if (p._look == null) _alone++;
+    final group = part?.layer.group;
+    if (p._look is _Fresh &&
+        p.grouped &&
+        !p._apart &&
+        p.mask == null &&
+        group != null) {
+      _fresh.add((
+        pane: p,
+        at: _count,
+        wraps: wraps,
+        part: part?.layer,
+        group: group,
+      ));
+    }
     _add(_Op.glass(_count++, at, wraps, box, p), part);
+  }
+
+  // The panes of a group with the same blur have it once: small, then cut to all
+  // their outlines. That needs one more drawing as large as they are together, so
+  // only for what lies close to each other.
+  void _share() {
+    while (_fresh.length > 1) {
+      final first = _fresh.removeAt(0), a = first.pane;
+      final near = [first];
+      for (final o in _fresh) {
+        final b = o.pane;
+        if (o.group == first.group &&
+            b.sigma == a.sigma &&
+            listEquals(b.colors, a.colors) &&
+            _sameWraps(o.wraps, first.wraps) &&
+            // Nothing that it shows was painted since but its own shadow.
+            b._behind.every((op) => op.at < first.at || op.part == o.part)) {
+          near.add(o);
+        }
+      }
+      if (near.length == 1) continue;
+      final panes = [for (final o in near) o.pane];
+      final box = RawBackdropBlurLayer._boxOf(panes).intersect(area);
+      double size(Rect r) => r.width * r.height;
+      if (size(box) > panes.fold(0.0, (sum, p) => sum + size(p._box)) * 1.5 ||
+          size(box) > size(area) / 4) {
+        continue;
+      }
+      for (final o in near) {
+        o.pane._strip = const [];
+        _fresh.remove(o);
+      }
+      a._strip = panes;
+      _blurs -= panes.length - 1;
+    }
+    _fresh.clear();
+  }
+
+  // Draws the glass of [panes] on the page's canvas, within [box].
+  void _together(Canvas c, List<RawBackdropBlurLayer> panes, Rect box) {
+    final seen = {for (final p in panes) ...p._behind}.toList()
+      ..sort((a, b) => a.at - b.at);
+    c
+      ..clipRect(box, doAntiAlias: false)
+      ..saveLayer(box, Paint());
+    for (final p in panes) {
+      c.save();
+      p._space.apply(c);
+      p._fill(
+        c,
+        Paint()..color = Color.fromRGBO(0, 0, 0, p.opacity.clamp(0.0, 1.0)),
+      );
+      c.restore();
+    }
+    final first = panes.first;
+    _blurred(
+      c,
+      seen,
+      first.sigma,
+      first.colors,
+      pixels,
+      apart: false,
+      blend: BlendMode.srcIn,
+    );
+    c.restore();
   }
 
   // What lies behind [p], and what it shows of it.
@@ -1408,6 +1547,13 @@ class _ScopeLayer extends ContainerLayer {
       if (!o.known) return;
     }
     final stands = p._seen == _turn - 1 && _sameOps(behind, p._behind);
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    if (!stands) {
+      p._since = now;
+      // Not so for a card that itself moves over what stands still.
+      p._slid =
+          p._slid || p._behind.any((was) => !_all.any((o) => o.rests(was)));
+    }
     p
       .._seen = _turn
       .._stood = stands ? p._stood + 1 : 0
@@ -1421,8 +1567,11 @@ class _ScopeLayer extends ContainerLayer {
       }
     }
     // Nothing moved for a few frames: cards get their picture now, as they may
-    // be about to scroll over what stands still; one in a frame at most.
-    if (ahead ? _turn > 1 : p.grouped && !_making && p._stood >= _still) {
+    // be about to scroll over what stands still; one in a frame at most. Where the
+    // page moves under the pane it may only have stopped for a moment, and the
+    // picture would be made for nothing, in the middle of a scroll.
+    final rests = p._slid ? now - p._since >= _long : p.grouped;
+    if (ahead ? _turn > 1 : rests && !_making && p._stood >= _still) {
       _making = true;
       p._look = _keep(p, behind, box);
       _drawn++;
@@ -1430,10 +1579,11 @@ class _ScopeLayer extends ContainerLayer {
     }
     p._look = _Fresh(this, behind, p.sigma, p.colors, apart: p._apart);
     _blurs++;
-    _moving.add((p, box));
+    if (!p._slid) _moving.add((p, box));
   }
 
   static const int _still = 3;
+  static const Duration _long = Duration(seconds: 5);
 
   // The panes that were blurred for the last frame alone. Once the page rests
   // they get a picture too, one at a time and between the frames: the engine
@@ -1486,6 +1636,7 @@ class _ScopeLayer extends ContainerLayer {
     List<double>? colors,
     double fine, {
     required bool apart,
+    BlendMode blend = BlendMode.srcOver,
   }) {
     final small = _small(sigma, fine);
     final all = Offset.zero & _full(area.size, small * fine) * small;
@@ -1496,6 +1647,7 @@ class _ScopeLayer extends ContainerLayer {
       ..saveLayer(
         all,
         Paint()
+          ..blendMode = blend
           ..imageFilter = small == 1
               ? filter
               : ui.ImageFilter.compose(

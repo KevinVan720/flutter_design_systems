@@ -17,6 +17,8 @@
   every frame, also while only a caret blinked, and the strips in which a page on a picture goes out under its bars were
   worked out over the whole window. Now a page is blurred from a small drawing, and not at all while it stands still
   (`RawBackdropScope` of ui_core 3.22.0).
+- The first scroll of a visit in a browser doesn't wait. What the app drew ahead for it, unseen, was far more than a
+  first page can show, and not all of it was drawn as on a page.
 - On the black page of the dark look what is under a pointer is seen: the numbers of a `HyperPagination`, a place of a
   navigation drawer, a row that stands on no card. They were as good as black.
 - A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a

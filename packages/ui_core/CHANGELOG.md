@@ -27,13 +27,21 @@
   web engine blurs for each `BackdropFilter` by itself in every frame, also under a `BackdropGroup` and also while only a
   caret blinks. Under a scope each pane knows what was painted behind it. What stays the same is blurred once and kept,
   for all panes that see it, so that cards scroll over a still background without a blur; where something moves, a pane
-  is blurred from a drawing a few pixels across. Glass over what can't be read, a platform view say, blurs as before.
+  is blurred from a drawing a few pixels across, once for the panes of a `BackdropGroup` that blur alike. Glass over what
+  can't be read, a platform view say, blurs as before.
   Everywhere but on the web they are a `ColoredBox`, their child, and a `BackdropFilter` in a clip.
 - `RawBackdropBlurLayer`: the same for a render object that paints its glass itself. `RawPaintsNothing`: what a layout
   of an app's own says of itself, so that the glass standing in it knows that nothing lies under it.
 - `clipOut` leaves marks out of what is painted next, so that a point cut free of a line shows what the chart stands
   on, without a layer. `RawPieChartDetails.slicePath` is the outline of a slice, its gap to the next one as wide at the
   rim as at the middle.
+
+### Changed
+
+- `RawDrawAhead` draws nothing while a finger or a mouse button is down, a list scrolls or a page comes in, nor in the
+  40 frames after. It left 40 frames after a touch, and drew under a finger that stayed down longer and into a list that
+  was still running. A `RawBackdropScope` among its pieces makes the pictures it keeps in the piece's second frame: in a
+  CanvasKit build these are drawn in a second place, with programs of its own, for which the first scroll waited.
 
 ### Changed
 
