@@ -3,6 +3,7 @@
 ### Fixed
 
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- `PolariscopeDialPicker`: the value stands clear of the figures round it. "20.5 °C" lay against "15 °C" and "25 °C".
 
 ## 5.7.0
 
