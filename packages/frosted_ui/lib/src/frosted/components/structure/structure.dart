@@ -607,7 +607,7 @@ RadialGradient _radial(
   required double to,
 }) {
   final ellipse = FrostedEllipse(rx: rx, ry: ry, cx: cx, cy: cy);
-  return RadialGradient(
+  return RawRadialGradient(
     center: ellipse.center,
     radius: 1,
     colors: [color, color.withValues(alpha: 0)],
@@ -623,7 +623,7 @@ LinearGradient _insightWash(FrostedHue hue) {
     [hue.tintSolid, hue.tint, hue.tint.withValues(alpha: 0)],
     stops: const [0, 0.45, 1],
   );
-  return LinearGradient(
+  return RawLinearGradient(
     colors: mixed.colors,
     stops: mixed.stops,
     transform: const FrostedCssAngle(160),
@@ -2492,7 +2492,7 @@ class FrostedBanner extends StatelessWidget {
       radius: BorderRadius.circular(FrostedBreakpoints.tileRadius(context)),
       color: t.glass.plane.withValues(alpha: _bannerFill),
       gradients: [
-        LinearGradient(
+        RawLinearGradient(
           colors: [t.colorScheme.coldTint, t.colorScheme.coldTint],
         ),
       ],

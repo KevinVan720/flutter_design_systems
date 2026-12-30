@@ -420,7 +420,7 @@ class _Shade extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      gradient: LinearGradient(
+      gradient: RawLinearGradient(
         begin: begin,
         end: -begin,
         colors: [_ground.withValues(alpha: .72), _ground.withValues(alpha: 0)],

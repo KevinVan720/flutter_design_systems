@@ -454,7 +454,7 @@ class FrostedHoldToConfirm extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: RawLinearGradient(
                         begin: AlignmentDirectional.centerStart,
                         end: AlignmentDirectional.centerEnd,
                         colors: trail,
@@ -685,7 +685,7 @@ class _Trail extends StatelessWidget {
             duration: motion.slow,
             curve: motion.curve,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: RawLinearGradient(
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
                 colors: done ? [good, good] : colors,

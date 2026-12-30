@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawWidgetsLocalizations, avatarGroupStep;
+    show RawLinearGradient, RawWidgetsLocalizations, avatarGroupStep;
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
@@ -136,7 +136,7 @@ class FrostedAvatar extends StatelessWidget {
         dimmed ? Color.lerp(t.colorScheme.background, c, share)! : c;
     final pearl = t.pearl.avatarGradient;
     final gradient = dimmed
-        ? LinearGradient(
+        ? RawLinearGradient(
             begin: pearl.begin,
             end: pearl.end,
             colors: [for (final c in pearl.colors) quiet(c)],

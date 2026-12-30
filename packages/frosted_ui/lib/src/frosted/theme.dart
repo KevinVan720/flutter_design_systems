@@ -610,10 +610,10 @@ final class FrostedHue {
   final Color? foregroundNote;
 
   /// A band's light, left to right (`linear-gradient(90deg, a, b)`).
-  LinearGradient get band => LinearGradient(colors: [a, b]);
+  LinearGradient get band => RawLinearGradient(colors: [a, b]);
 
   /// A dot's light, top left to bottom right (`135deg`).
-  LinearGradient get dot => LinearGradient(
+  LinearGradient get dot => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [a, b],
@@ -1164,10 +1164,10 @@ final class FrostedChartColors {
 
   /// The line's light as a shader's gradient.
   LinearGradient get lineGradient =>
-      LinearGradient(colors: line, stops: const [0, 0.55, 1]);
+      RawLinearGradient(colors: line, stops: const [0, 0.55, 1]);
 
   /// The light under the line as a shader's gradient, top to foot.
-  LinearGradient get area => LinearGradient(
+  LinearGradient get area => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [areaFrom, areaTo],
@@ -4393,7 +4393,7 @@ class FrostedColorScheme with Diagnosticable {
   final Color? onUnreadDot;
 
   /// The act's fill: [buttonTop] falling to [buttonBottom].
-  LinearGradient get buttonFill => LinearGradient(
+  LinearGradient get buttonFill => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [buttonTop, buttonBottom],
@@ -5264,7 +5264,7 @@ class FrostedGlassColors with Diagnosticable {
 
   /// The spectrum's rim, left to right: nothing at 4%, the five stops at 18,
   /// 38, 56 and 76%, nothing at 96%.
-  LinearGradient get spectrumRim => LinearGradient(
+  LinearGradient get spectrumRim => RawLinearGradient(
     colors: [
       spectrumStops[0].withValues(alpha: 0),
       spectrumStops[0],
@@ -5277,7 +5277,7 @@ class FrostedGlassColors with Diagnosticable {
   );
 
   /// A sheet's surface, top to foot.
-  LinearGradient get sheetGradient => LinearGradient(
+  LinearGradient get sheetGradient => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [sheetTop, sheetBottom],
@@ -5493,14 +5493,14 @@ class FrostedPearlColors with Diagnosticable {
   final List<Color> avatar;
 
   /// The pearl's base, top left to bottom right.
-  LinearGradient get base => LinearGradient(
+  LinearGradient get base => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [from, to],
   );
 
   /// The pearl's rim, top left to bottom right.
-  LinearGradient get rimGradient => LinearGradient(
+  LinearGradient get rimGradient => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: rim,
@@ -5508,7 +5508,7 @@ class FrostedPearlColors with Diagnosticable {
   );
 
   /// An avatar's pearl.
-  LinearGradient get avatarGradient => LinearGradient(
+  LinearGradient get avatarGradient => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: avatar,
@@ -5516,7 +5516,7 @@ class FrostedPearlColors with Diagnosticable {
   );
 
   /// The card's utilisation bar.
-  LinearGradient get usage => LinearGradient(colors: [usageFrom, usageTo]);
+  LinearGradient get usage => RawLinearGradient(colors: [usageFrom, usageTo]);
 
   /// This FrostedPearlColors with the named values replaced.
   FrostedPearlColors copyWith({
@@ -5649,7 +5649,7 @@ class FrostedToastColors with Diagnosticable {
   final Color action;
 
   /// The toast's slab, top to foot.
-  LinearGradient get slab => LinearGradient(
+  LinearGradient get slab => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [top, bottom],

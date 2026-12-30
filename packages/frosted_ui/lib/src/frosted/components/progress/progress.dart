@@ -379,7 +379,7 @@ class _ArcPainter extends CustomPainter {
     );
     if (sweep <= 0) return;
     // The band runs the arc's length, from its start at the top to its end.
-    final band = SweepGradient(
+    final band = RawSweepGradient(
       colors: arc,
       endAngle: math.pi * 2 * sweep.clamp(.01, 1),
       transform: const GradientRotation(-math.pi / 2),
@@ -633,7 +633,7 @@ class _BoneState extends State<_Bone> with SingleTickerProviderStateMixin {
             child: DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: RawLinearGradient(
                   begin: Alignment(x - .6, 0),
                   end: Alignment(x + .6, 0),
                   colors: [

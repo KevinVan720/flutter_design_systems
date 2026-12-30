@@ -140,13 +140,13 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
           ),
           child: const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: RawLinearGradient(
                 colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
               ),
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: RawLinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [Color(0x00000000), Color(0xFF000000)],
@@ -164,7 +164,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
         // left to right under a right-to-left thumb, each thumb stood on
         // another colour.
         final gradient = switch (channel) {
-          RawColorChannel.hue => LinearGradient(
+          RawColorChannel.hue => RawLinearGradient(
             begin: AlignmentDirectional.centerStart,
             end: AlignmentDirectional.centerEnd,
             colors: [
@@ -172,7 +172,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
                 HSVColor.fromAHSV(1, h.toDouble(), 1, 1).toColor(),
             ],
           ),
-          _ => LinearGradient(
+          _ => RawLinearGradient(
             begin: AlignmentDirectional.centerStart,
             end: AlignmentDirectional.centerEnd,
             colors: [

@@ -47,6 +47,8 @@
   the first menu and the first change of page of a visit need almost none. The page stands still while one is compiled. A
   rim is drawn as a line and the light along an edge without a clip, every pane is cut and blurred in one way wherever it
   lies, and what was drawn ahead for the other ways is no longer.
+- In a browser the gradients of glass, rims and charts are compiled sooner when a visit begins (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 5.11.1
 

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawLinearGradient, RawCorner;
 
 import '../chrome_metrics.dart';
 import '../parts/chosen_plate.dart';
@@ -154,7 +154,7 @@ class FrostedNavigationBar extends StatelessWidget {
   /// The fade the bar stands on, 104 up from the screen's foot
   /// ([FrostedChromeMetrics.tabBarFade]) across the window: nothing at its
   /// top, most of the canvas at 48%, the canvas from 80%.
-  static LinearGradient fade(FrostedThemeData t) => LinearGradient(
+  static LinearGradient fade(FrostedThemeData t) => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient;
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
@@ -152,7 +153,7 @@ void frostedPaintEndDot(
 /// The line's spectrum from [from] to [to], its three stops at 0, .55 and 1
 /// along the way. Plumbing of the charts.
 ui.Shader frostedSpectrum(Offset from, Offset to, List<Color> line) =>
-    ui.Gradient.linear(
+    RawGradient.linear(
       from,
       to,
       line,
@@ -185,7 +186,7 @@ Paint frostedAreaPaint(
   FrostedChartColors inks, {
   Color? to,
 }) => Paint()
-  ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, foot), [
+  ..shader = RawGradient.linear(Offset(0, top), Offset(0, foot), [
     inks.areaFrom,
     to ?? inks.areaTo,
   ]);
@@ -199,7 +200,7 @@ Paint frostedBarPaint(
   double foot, {
   double opacity = 1,
 }) => Paint()
-  ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, foot), [
+  ..shader = RawGradient.linear(Offset(0, top), Offset(0, foot), [
     hue.b.withValues(alpha: hue.b.a * opacity),
     hue.a.withValues(alpha: hue.a.a * opacity),
   ]);

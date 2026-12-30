@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient;
 
 import '../materials.dart';
 import '../merge.dart';
@@ -470,7 +471,7 @@ class _LightBackdropPainter extends FrostedWashPainter {
       canvas.drawRect(
         rect,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             centre,
             r,
             [
@@ -506,7 +507,7 @@ class _NightBackdropPainter extends FrostedWashPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           rect.topCenter,
           rect.bottomCenter,
           const [Color(0xFF070A1C), Color(0xFF111338), Color(0xFF24154A)],
@@ -540,7 +541,7 @@ class _NightBackdropPainter extends FrostedWashPainter {
       canvas.drawRect(
         rect,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             centre,
             span * reach,
             [

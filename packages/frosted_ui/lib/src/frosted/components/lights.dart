@@ -1,8 +1,7 @@
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart' show RawGradient, paintSoftShadow;
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
@@ -171,7 +170,7 @@ class FrostedLightPainter extends CustomPainter {
       field,
       Paint()
         ..blendMode = BlendMode.dstIn
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           field.topCenter,
           field.bottomCenter,
           const [keep, keep, gone],

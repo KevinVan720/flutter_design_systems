@@ -79,7 +79,7 @@ const double _dueBeadRing = 1.5;
 const double _limitOffOpacity = 0.45;
 
 /// A top-down sheen: [color] at the top fading to nothing at [stop].
-LinearGradient _topSheen(Color color, double stop) => LinearGradient(
+LinearGradient _topSheen(Color color, double stop) => RawLinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [color, color.withValues(alpha: 0)],
@@ -1170,7 +1170,7 @@ class _BandBox extends StatelessWidget {
         radius: radius,
         shape: cut,
         gradients: [
-          LinearGradient(colors: [t.colorScheme.moneyInTint, _keptTo]),
+          RawLinearGradient(colors: [t.colorScheme.moneyInTint, _keptTo]),
         ],
         ring: _keptRing,
         clipChild: true,
@@ -1190,7 +1190,7 @@ class _BandBox extends StatelessWidget {
         radius: radius,
         shape: cut,
         gradients: [
-          LinearGradient(colors: [hue.b, hue.a]),
+          RawLinearGradient(colors: [hue.b, hue.a]),
           _topSheen(t.sheens.arriveSheen, 0.7),
         ],
         ring: t.sheens.arriveRing,
@@ -2221,12 +2221,12 @@ class _DoneRings extends CustomPainter {
       centre,
       half,
       Paint()
-        ..shader = RadialGradient(
+        ..shader = RawRadialGradient(
           colors: [_doneGlow, _doneGlow.withValues(alpha: 0)],
         ).createShader(Rect.fromCircle(center: centre, radius: half)),
     );
     final shader =
-        const LinearGradient(
+        const RawLinearGradient(
           colors: _doneRingStops,
           stops: [0, 0.5, 1],
         ).createShader(

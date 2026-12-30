@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawWholeLetters;
+import 'package:ui_core/ui_core.dart'
+    show RawLinearGradient, RawCorner, RawWholeLetters;
 
 import '../../glyphs.dart';
 
@@ -223,7 +224,7 @@ class FrostedMark extends StatelessWidget {
               blendMode: BlendMode.srcIn,
               // The look's five spectrum hues, corner to corner (the
               // pearl card's rim is neutral; the mark keeps its colour).
-              shaderCallback: (bounds) => LinearGradient(
+              shaderCallback: (bounds) => RawLinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: t.glass.spectrumStops,

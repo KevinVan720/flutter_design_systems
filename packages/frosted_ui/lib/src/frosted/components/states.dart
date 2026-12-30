@@ -572,7 +572,7 @@ class _FrostedPainter extends CustomPainter {
       const Offset(0, 66),
       const Offset(88, 62.3),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: [ink.withValues(alpha: 0), ink.withValues(alpha: 0.22)],
         ).createShader(const Rect.fromLTWH(0, 0, 86, 1))
         ..strokeWidth = 2
@@ -593,7 +593,7 @@ class _FrostedPainter extends CustomPainter {
         ..lineTo(p[2].dx, p[2].dy)
         ..close(),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: eased(c, a),
           stops: const [0.15, 0.3, 0.45, 0.6, 0.75],
         ).createShader(const Rect.fromLTRB(132, 0, 220, 1)),
@@ -614,7 +614,7 @@ class _FrostedPainter extends CustomPainter {
         // Feathered on every side: its start at full strength stood as a
         // pale box with a hard top corner off the prism's face.
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           // Gone before the art's edge, and past the rays' end: in dark mode
           // the wash (the surface, lighter than the dark glass) ran out on
           // the edge, then on the rays' own line.
@@ -633,7 +633,7 @@ class _FrostedPainter extends CustomPainter {
     canvas.drawPath(
       prism,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -648,7 +648,7 @@ class _FrostedPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [lilac, rose, peach, mint],
@@ -683,7 +683,7 @@ class _FrostedPainter extends CustomPainter {
 /// line), not as a line of text colour.
 LinearGradient _overRim(FrostedThemeData t) {
   final band = t.colorScheme.overTint.withValues(alpha: 1);
-  return LinearGradient(
+  return RawLinearGradient(
     colors: [band.withValues(alpha: 0), band, band, band.withValues(alpha: 0)],
     stops: const [0.04, 0.18, 0.82, 0.96],
   );

@@ -1707,7 +1707,7 @@ class _FacePainter extends CustomPainter {
   /// to nothing at the foot.
   Paint _rim(Color color, Rect rect) => litFromAbove
       ? (Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: rim.angle == 0
                 ? Alignment.topCenter
                 : Alignment(

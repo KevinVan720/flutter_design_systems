@@ -2,7 +2,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -298,7 +297,7 @@ class _GaugePainter extends CustomPainter {
         sweep,
         false,
         tube(thick)
-          ..shader = ui.Gradient.linear(rect.bottomLeft, rect.topRight, [
+          ..shader = RawGradient.linear(rect.bottomLeft, rect.topRight, [
             fill.b,
             fill.a,
           ]),

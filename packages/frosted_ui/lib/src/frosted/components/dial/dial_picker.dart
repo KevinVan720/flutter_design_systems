@@ -2,7 +2,6 @@
 /// the slider's knob riding it.
 library;
 
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -351,7 +350,7 @@ class _DialPainter extends CustomPainter {
         sweep,
         false,
         tube(thick)
-          ..shader = ui.Gradient.linear(rect.bottomLeft, rect.topRight, [
+          ..shader = RawGradient.linear(rect.bottomLeft, rect.topRight, [
             hue.b,
             hue.a,
           ]),

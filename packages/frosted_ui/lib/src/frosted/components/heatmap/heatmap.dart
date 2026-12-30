@@ -2,7 +2,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -410,7 +409,7 @@ void _glassCell(
     ..drawRRect(
       box,
       Paint()
-        ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+        ..shader = RawGradient.linear(rect.topCenter, rect.bottomCenter, [
           hue.b.withValues(alpha: hue.b.a * strength),
           hue.a.withValues(alpha: hue.a.a * strength),
         ]),
@@ -425,7 +424,7 @@ void _glassCell(
         rect.top + rect.height * 0.6,
       ),
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           rect.topCenter,
           Offset(rect.center.dx, rect.top + rect.height * 0.6),
           [
