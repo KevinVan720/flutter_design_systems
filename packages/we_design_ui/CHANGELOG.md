@@ -22,6 +22,7 @@
 - The highlight of the last row in a `WeCommandPalette` reached out of the round corners. Now it stays inside.
 - In dark mode the marks of a `WeDialPicker` could hardly be seen. Now they are as strong as the long ones of a
   `WeRulerPicker`.
+- In a browser the bottom of the "g" in "60 kg" was cut off in a `WeRulerPicker`.
 - At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
   56 to 76.
 - A field's name is above the field if one of its words is too wide for the column of names. The word's last letter was

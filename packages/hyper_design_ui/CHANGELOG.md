@@ -26,6 +26,7 @@
 - The focus ring round a number of a `HyperPagination` touched the number beside it. Now it is inside its own.
 - The chosen text of a `HyperToggleGroup` was hard to read under the mouse and with the focus: grey behind blue. Now it
   can be read.
+- In a browser the bottom of the "g" in "60 kg" was cut off in a `HyperRulerPicker`.
 - A tap beside a short step of a `HyperBreadcrumb` reaches it now, so it is easier to press.
 - The space beside the slashes of a date is even now, also after a day or a month of one digit. A press beside the
   digits goes to the nearest part.
