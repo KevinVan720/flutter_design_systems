@@ -4,10 +4,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 
-/// The modifier keys a shortcut writes as symbols, each drawn as its glyph
-/// and read aloud as its name. The look's typefaces carry none of these
-/// symbols: set as text they fall back to whatever font the platform has,
-/// and on the web the engine fetches one.
+/// The keys that are written as a symbol, each with its icon and its name. They
+/// are icons because the typefaces of Frosted don't have them.
 const Map<String, (IconData, String Function(RawWidgetsLocalizations))>
 _modifiers = {
   '⌘': (FrostedGlyphs.command, _command),
@@ -21,8 +19,8 @@ String _shift(RawWidgetsLocalizations words) => words.keyboardKeyShift;
 String _option(RawWidgetsLocalizations words) => words.keyboardKeyOption;
 String _control(RawWidgetsLocalizations words) => words.keyboardKeyControl;
 
-/// [keys] as a screen reader says them: each modifier symbol named in
-/// [words] ("⇧⌘Z" is "Shift Command Z" in English).
+/// The [keys] as a screen reader reads them, with the names of the symbols from
+/// [words], as "Shift Command Z" for "⇧⌘Z".
 String frostedKeysSpoken(String keys, RawWidgetsLocalizations words) {
   final said = <String>[];
   final run = StringBuffer();
@@ -40,18 +38,16 @@ String frostedKeysSpoken(String keys, RawWidgetsLocalizations words) {
   return said.join(' ');
 }
 
-/// A shortcut's [keys] as written (⌘K, ⇧⌘Z, Ctrl+K) in [style] over the
-/// ambient text style: the modifier symbols drawn as glyphs at the type's
-/// size and colour, the rest as text, read aloud with the symbols named
-/// ("Shift Command Z"). Plumbing of the components; pages never place one.
+/// A keyboard shortcut, as "⌘K" or "Ctrl+K", with icons for the symbols. A
+/// screen reader reads their names. For Frosted's own components.
 class FrostedKeys extends StatelessWidget {
-  /// Creates [FrostedKeys] for [keys].
+  /// The shortcut [keys].
   const FrostedKeys(this.keys, {this.style, super.key});
 
-  /// The shortcut as written.
+  /// The shortcut as text.
   final String keys;
 
-  /// The type over the ambient style.
+  /// The text style, over that of the line.
   final TextStyle? style;
 
   @override

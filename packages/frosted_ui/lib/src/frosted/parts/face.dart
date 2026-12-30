@@ -17,20 +17,13 @@ import 'styled.dart';
 export '../components/glass.dart' show FrostedOnGlass;
 export '../materials.dart' show FrostedMaterial;
 
-/// The edge a pane of glass wears, as the look draws it: in light mode the lit
-/// hairline, white light along every side, never a dark line (a pane
-/// stands apart by its blur, its fill and its shadow); in dark mode [dark],
-/// the rim the dark glass keeps.
+/// The border of glass: white in light mode, and [dark] in dark mode.
 Color frostedLitEdge(FrostedThemeData t, Color dark) =>
     t.isDark ? dark : FrostedChromeMetrics.litEdge;
 
-/// An empty opening's glass in light mode (an unchosen radio, an unchecked box, a
-/// switch turned off): its well a step deeper, the space behind the glass
-/// tinted with the text colour as a shaded glass act is, so it reads on a pale
-/// canvas (the white well alone stood at 1.0-1.1:1 on it); its rim stays the
-/// lit hairline, never a dark line. One that takes no input stands on paint
-/// ([frostedOpeningMaterial]) at a smaller step, fainter than a live one. In
-/// dark mode the well's own dark glass reads: null.
+/// The colour of an empty control, as a checkbox that isn't checked, so that it
+/// can be seen on a pale page. It is weaker when it isn't [enabled], and null
+/// in dark mode, where the glass is enough.
 Color? frostedOpening(FrostedThemeData t, {bool enabled = true}) => t.isDark
     ? null
     : t.colorScheme.textPrimary.withValues(
@@ -39,42 +32,31 @@ Color? frostedOpening(FrostedThemeData t, {bool enabled = true}) => t.isDark
             : FrostedChromeMetrics.openingStepOffLight,
       );
 
-/// What an opening is made of (a radio's bead, a box's, a switch's track):
-/// glass, or in light mode, where it takes no input, paint. At the disabled
-/// share a well loses its milk and stands darker than an enabled empty one,
-/// more present than the live part; paint at the same step (an empty one's text colour
-/// over it, a chosen one's frost) steps back toward the canvas, fainter than
-/// the enabled opening, as Material's disabled control stands at 38%. In dark mode
-/// the dimmed well's own dark glass already stands back.
+/// The material of a checkbox, a radio button or the track of a switch:
+/// [glass], or a plain colour in light mode when it isn't [enabled], because
+/// pale glass would look darker there.
 FrostedMaterial frostedOpeningMaterial(
   FrostedThemeData t,
   FrostedMaterial glass, {
   required bool enabled,
 }) => enabled || t.isDark ? glass : FrostedMaterial.paint;
 
-/// The ring just inside a dialog's lit edge: in light mode none (the slab's own
-/// ring, a dark hairline, would stand inside the light), in dark mode the
-/// slab's own light ring, lit from above with its edge
-/// ([FrostedGlass.litFromAbove]).
+/// The line inside the border of a dialog: none in light mode, and that of the
+/// glass in dark mode (null).
 Color? frostedSlabRing(FrostedThemeData t) =>
     t.isDark ? null : const Color(0x00000000);
 
 // The luminance of the darkest place on the theme's dawn: its ground, or a
 // wash of its light over it at its strongest.
 
-/// How far a part's frost has cleared, for the surfaces under it: 0 at rest,
-/// [hover] under a pointer, 1 while the keyboard holds it. The keyboard's
-/// focus, said in glass: the frost wipes partway clear (less blur, less
-/// milk, more of the colour behind) and the part's own thin rim catches
-/// white light ([lit]). No colour of its own, no line of its own, nothing
-/// outside the part. A pointer clears it a little, lights the rim half as
-/// far and steps the face once toward the middle.
+/// How much clearer the glass below it is: more under the pointer, and most
+/// with the keyboard focus, which Frosted shows in this way.
 ///
-/// [FrostedFocusRing] sets it round a part. The outermost [FrostedGlass]
-/// under it clears and lights its rim, easing to them, and hands 0 to the
-/// surfaces it holds, so a chip on a cleared card stays as it was.
+/// [FrostedFocusRing] puts it round a control. Only the outermost
+/// [FrostedGlass] changes, and not what is on it.
 class FrostedClearing extends InheritedWidget {
-  /// Clears the surfaces under [child] to [level], their rims lit to [lit].
+  /// Makes the glass in [child] clearer by [level], and its border lighter by
+  /// [lit].
   const FrostedClearing({
     required this.level,
     required super.child,
@@ -82,22 +64,21 @@ class FrostedClearing extends InheritedWidget {
     super.key,
   });
 
-  /// How far the frost clears: 0 to 1.
+  /// How much clearer, from 0 to 1.
   final double level;
 
-  /// How far the part's rim catches the light: 0 to 1, 1 for the keyboard's
-  /// focus and half under a pointer.
+  /// How much lighter the border is, from 0 to 1: 1 with the keyboard focus,
+  /// and half of it under the pointer.
   final double lit;
 
-  /// A pointer's clearing: lighter than the keyboard's.
+  /// The [level] under the pointer.
   static const double hover = .45;
 
-  /// The level the surfaces under [context] clear to.
+  /// The [level] at [context].
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedClearing>()?.level ?? 0;
 
-  /// How far the rim of the part under [context] catches the light, for a
-  /// part that draws its own rim.
+  /// The [lit] at [context], for a component that draws its own border.
   static double litOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedClearing>()?.lit ?? 0;
 
@@ -114,20 +95,14 @@ class FrostedClearing extends InheritedWidget {
   }
 }
 
-/// How far the frost of the glass under [child] has formed: 1 whole, 0 none.
-/// A panel opening (a menu, a select's list, a dialog, a sheet) forms its
-/// frost as it comes: the outermost [FrostedGlass] under it grows its
-/// backdrop's blur and colour from none to its own and lays its tint, rim
-/// and what stands on it at [value]'s share, never an Opacity over its blur
-/// (one there reads an empty layer); as the panel closes the frost melts
-/// back. The glass hands 1 to the surfaces it holds, so nothing fades
-/// twice. Without one, glass stands whole.
+/// How much of the glass is there, for a panel that opens or closes: its blur
+/// and its colour grow with [value]. An [Opacity] can't do that, because the
+/// blur has nothing behind it then.
 ///
-/// What fades as a whole, glass and bare words together (a [FrostedSwap]),
-/// gives [face] 1 and holds [value] at 0 until it has faded in: the glass is
-/// its tint alone under the Opacity, and its frost forms once that is gone.
+/// Where a whole widget fades, as in a [FrostedSwap], set [face] to 1 and keep
+/// [value] at 0 until it has appeared.
 class FrostedPresence extends InheritedWidget {
-  /// Forms the frost under [child] to [value].
+  /// Shows the glass in [child] as far as [value].
   const FrostedPresence({
     required this.value,
     this.face,
@@ -135,18 +110,18 @@ class FrostedPresence extends InheritedWidget {
     super.key,
   });
 
-  /// How far the frost has formed: 0 to 1.
+  /// How much of the blur is there, from 0 to 1.
   final double value;
 
-  /// The share the glass's tint, rim and what stands on it are laid at; null:
+  /// How much of the colour, the border and the content is there; null uses
   /// [value].
   final double? face;
 
-  /// The nearest presence's value, or null where none is set.
+  /// The nearest [value], or null without one.
   static double? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedPresence>()?.value;
 
-  /// The nearest presence's [face], or null where none is set.
+  /// The nearest [face], or null without one.
   static double? faceOf(BuildContext context) {
     final nearest = context
         .dependOnInheritedWidgetOfExactType<FrostedPresence>();
@@ -166,14 +141,13 @@ class FrostedPresence extends InheritedWidget {
   }
 }
 
-/// Marks a part that draws its own clearing (a menu's or a list's row, lit
-/// by its place in the menu as well as by focus): a [FrostedFocusRing] under
-/// it draws nothing, so the row never clears twice.
+/// Marks a component that becomes clearer by itself, as the row of a menu, so
+/// that a [FrostedFocusRing] inside it doesn't do it again.
 class FrostedClearingHeld extends InheritedWidget {
-  /// Holds the clearing for [child].
+  /// Marks [child].
   const FrostedClearingHeld({required super.child, super.key});
 
-  /// Whether a part above [context] draws its clearing.
+  /// Whether something above [context] is marked.
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<FrostedClearingHeld>() != null;
 
@@ -181,16 +155,13 @@ class FrostedClearingHeld extends InheritedWidget {
   bool updateShouldNotify(FrostedClearingHeld old) => false;
 }
 
-/// [child] with its frost cleared to [level] (eased to it, a cut under
-/// Reduce Motion): what is behind its [outline], standing [insets] inside
-/// its box, clears ([FrostedClearPatch]), and unless [inside] its outermost
-/// surface clears too ([FrostedClearing]). While [lit], the rim the part's
-/// glass has catches a little more white light ([frostedRimLight]); a part
-/// with no rim of its own (a row, a link) takes the clearing alone, no line
-/// drawn round it. [FrostedFocusRing] places one; a row lit by its place in a
-/// menu places its own.
+/// Makes a [child] clearer by [level], or at once under Reduce Motion: what is
+/// behind its [outline] ([FrostedClearPatch]), and its glass unless [inside].
+/// With [lit] its border also becomes lighter.
+///
+/// [FrostedFocusRing] uses it, and the rows of menus.
 class FrostedCleared extends StatelessWidget {
-  /// Clears [child] to [level], its rim lit to [lit].
+  /// Makes [child] clearer by [level].
   const FrostedCleared({
     required this.level,
     required this.outline,
@@ -202,26 +173,26 @@ class FrostedCleared extends StatelessWidget {
     super.key,
   });
 
-  /// How far: 0 to 1.
+  /// How much clearer, from 0 to 1.
   final double level;
 
-  /// Whether a finger holds the part down (a row, which doesn't sink): the
-  /// face steps further toward the middle than under a pointer.
+  /// Whether it is pressed, for a row that doesn't become smaller.
   final bool pressed;
 
-  /// How far the rim catches the light: 0 to 1, 1 for the keyboard's focus.
+  /// How much lighter the border is, from 0 to 1.
   final double lit;
 
-  /// The part's shape.
+  /// The shape of the component.
   final ShapeBorder outline;
 
-  /// How far inside [child]'s box the part stands.
+  /// The distance of the shape from the edges of [child].
   final EdgeInsetsGeometry insets;
 
-  /// Whether only what is behind the part clears, not the surfaces it holds.
+  /// Whether only what is behind the component becomes clearer, and not its own
+  /// glass.
   final bool inside;
 
-  /// The part.
+  /// The component.
   final Widget child;
 
   @override
@@ -403,12 +374,9 @@ class _ClearedState extends State<_Cleared> {
   }
 }
 
-/// The shadow a part rises on in light mode while the keyboard holds it, at [lit]
-/// (0 to 1): a close, faint shadow in the theme's raised shade, no deeper
-/// than the shade itself, so the part stands a little off the glass with a
-/// clean edge and nothing smudged round it. None in dark mode, where the rim's
-/// light shows focus, and none at rest. It is drawn for a part 36 high: a
-/// focused part casts it scaled to its size, from 0.55 to 1.25 times.
+/// The shadow of a component with the keyboard focus in light mode, at [lit]
+/// from 0 to 1. In dark mode there is none, because the lighter border is
+/// enough. A larger component has a larger shadow.
 List<BoxShadow> frostedLift(FrostedThemeData t, double lit) {
   if (t.isDark || lit <= 0) return const <BoxShadow>[];
   final raised = t.shadows.raised;
@@ -610,9 +578,8 @@ class _RenderRise extends RenderBox {
   }
 }
 
-/// Whether [rim] is a part's dark boundary (a dark line, mostly opaque, as
-/// an empty check's ring is): white light over it would take the outline
-/// away, so a highlighted part keeps it and catches the light just inside it.
+/// Whether [rim] is a dark border, as that of an empty checkbox. It stays as it
+/// is with the focus, and the light is inside it.
 bool frostedRimIsBoundary(Color rim) =>
     rim.a >= .5 && rim.withValues(alpha: 1).computeLuminance() < .3;
 
@@ -620,9 +587,9 @@ bool frostedRimIsBoundary(Color rim) =>
 // and in dark mode.
 const double _inkDay = .24, _inkNight = .1;
 
-/// What the keyboard's focus lays over ink (the main button, a check or a
-/// switch that is on), whose rim is lit to [lit]: a share of white in light
-/// mode, of black in dark mode, and nothing up to a pointer's half light.
+/// The colour over a dark button, or a checkbox or a switch that is on, with
+/// the keyboard focus: a pale white in light mode, and a pale black in dark
+/// mode.
 Color frostedInkLight(FrostedThemeData t, double lit) => t.isDark
     ? const Color(0xFF000000).withValues(alpha: _inkNight * _keysOf(lit))
     : const Color(0xFFFFFFFF).withValues(alpha: _inkDay * _keysOf(lit));
@@ -647,10 +614,8 @@ List<BoxShadow> _nightGlow(double lit) {
   ];
 }
 
-/// The light a focused part's rim catches, at [lit] (0 to 1): its own [rim]
-/// catching a little more white light, never turned into a hard white line: in
-/// light mode up to white, in dark mode a little under half again of white over
-/// what it holds at rest. With no [rim], white fading in, softer in dark mode.
+/// The colour of a border [rim] with the focus, at [lit] from 0 to 1. It
+/// becomes lighter, but not plain white in dark mode.
 Color frostedRimLight(FrostedThemeData t, Color? rim, double lit) {
   final white = t.isDark ? const Color(0xE6FFFFFF) : const Color(0xFFFFFFFF);
   if (rim == null) return white.withValues(alpha: white.a * lit);
@@ -676,30 +641,26 @@ Color frostedRimLight(FrostedThemeData t, Color? rim, double lit) {
   );
 }
 
-/// The frost under a part cleared to [level], over its shape [outline]: what
-/// is behind loses some of its milk and shows more of its colour. In light mode
-/// every colour is drawn toward the darkest background any of the theme's glass
-/// can show (over black, where its base holds the text at their contrast)
-/// and no further, so words on a cleared part read as they do at rest
-/// whatever is behind; in dark mode it dims toward black, which only parts
-/// light words further from their background. One colour matrix, the lift its
-/// offset, clipped to the part: a lift drawn after the filter would miss
-/// the part's anti-aliased edge and leave a dark seam there.
+/// What is behind a component that becomes clearer by [level]: less white and
+/// more colour, inside [outline].
+///
+/// In light mode it never becomes darker than what the text of the theme is
+/// made for, so that the text stays easy to read.
 class FrostedClearPatch extends StatelessWidget {
-  /// Clears what is behind [outline] to [level].
+  /// Makes what is behind [outline] clearer by [level].
   const FrostedClearPatch({
     required this.level,
     required this.outline,
     super.key,
   });
 
-  /// How far: 0 draws nothing.
+  /// How much clearer; 0 draws nothing.
   final double level;
 
-  /// The part's shape.
+  /// The shape of the component.
   final ShapeBorder outline;
 
-  /// How much of the milk a full clearing takes away, in light and dark mode.
+  /// How much of the white goes away at most, in light and in dark mode.
   static const double light = .65, dark = .45;
 
   /// The old name of [light].
@@ -710,11 +671,11 @@ class FrostedClearPatch extends StatelessWidget {
   @Deprecated('Use dark. This was deprecated after frosted_ui 5.6.0.')
   static const double night = dark;
 
-  /// How much more of the colour behind a full clearing shows.
+  /// How much more colour shows at most.
   static const double colour = 1;
 
-  /// The grey a light clearing draws toward: the brightest of the theme's
-  /// glass backgrounds over black, the least background its text is held on.
+  /// The grey towards which the colours move in light mode, from the glass of
+  /// the theme over black.
   static double fixedPoint(FrostedThemeData t) {
     final m = t.materials;
     var most = 0.0;
@@ -725,7 +686,7 @@ class FrostedClearPatch extends StatelessWidget {
     return most;
   }
 
-  /// The matrix of a clearing to [level], and the lift added after it.
+  /// The colour matrix for [level], and what is added after it.
   static (List<double>, double) of(FrostedThemeData t, double level) {
     final m = frostedSaturate(1 + colour * level);
     final k = 1 - (t.isDark ? dark : light) * level;
@@ -759,8 +720,8 @@ class FrostedClearPatch extends StatelessWidget {
   }
 }
 
-/// The frost a frosted surface stands on, as CSS's `backdrop-filter: blur(24px)
-/// saturate(130%)` draws a tile's: what is behind blurred, then saturated.
+/// A blur with more colour, as `backdrop-filter: blur(24px) saturate(130%)` in
+/// CSS.
 ui.ImageFilter frostedFrost({
   double blur = FrostedChromeMetrics.frostBlur,
   double saturation = FrostedChromeMetrics.frostSaturation,
@@ -769,7 +730,7 @@ ui.ImageFilter frostedFrost({
   inner: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
 );
 
-/// The colour matrix of CSS's `saturate(s)`.
+/// The colour matrix of `saturate(s)` in CSS.
 List<double> frostedSaturate(double s) => <double>[
   0.213 + 0.787 * s,
   0.715 - 0.715 * s,
@@ -793,30 +754,21 @@ List<double> frostedSaturate(double s) => <double>[
   0,
 ];
 
-/// A surface, painted in this order: its outer shadows (outside the surface only,
-/// so a translucent surface is never darkened by its own shadow), its fill (a
-/// colour and gradients, the first painted first), the light along its top
-/// inside edge ([sheen]), a ring inside its edge ([ring]), its edge (1 wide
-/// on the [edges] it has), then its child.
-///
-/// Its [material] decides what is under the fill. Paint is the fill alone.
-/// The theme's corner style ([RawCornerScale.style]) on a surface drawn at
-/// [borderRadius]: each corner cut in [style], as a part's own `corners`
-/// cut it. A surface round to half its shorter side (a pill, a bead, a switch's
-/// track) keeps its round form: a stadium bevelled would be a hexagon.
+/// The corners of the theme in another style, as cut corners
+/// ([RawCornerScale.style]). A surface with fully round ends keeps them.
 @immutable
 class _ThemeCut extends OutlinedBorder {
-  /// [borderRadius]'s corners in [style].
+  /// Corners with [borderRadius] in [style].
   const _ThemeCut({
     required this.style,
     required this.borderRadius,
     super.side,
   });
 
-  /// How each corner is cut.
+  /// The style of the corners.
   final RawCornerStyle style;
 
-  /// Each corner's radius.
+  /// The radius of the corners.
   final BorderRadius borderRadius;
 
   OutlinedBorder _at(Rect rect) {
@@ -904,22 +856,16 @@ OutlinedBorder _asDrawn(OutlinedBorder outline) {
   };
 }
 
-/// Glass first blurs what is behind it inside its shape (sharing one read of
-/// the backdrop with its neighbours under a `BackdropGroup` when it is a
-/// sheer, pane or well; bars and slabs stand over other glass and read it
-/// themselves), then lays the theme's tint; [color] and [gradients] are laid
-/// over that, the recipe's sheen, rim and shadows stand where the surface sets
-/// none. Glass on glass is raised a step, not blurred twice; without
-/// transparency it is the recipe's opaque fill.
+/// A surface of glass or of a plain colour, with its border, its shadows and
+/// its content.
 ///
-/// When a state changes what it paints (a press, a hover, focus, a choice,
-/// an error, light to dark), the surface eases from what it shows to the new
-/// paint over [FrostedMotion.fast]: tint, fill, overlays, edge, sheen, rim and
-/// shadows together, the glass thickening and brightening, never springing.
-/// A change that comes mid-way turns from where the surface is; under Reduce
-/// Motion it is a cut. Plumbing of the components; pages never place one.
+/// Glass blurs what is behind it. On other glass it isn't blurred again, but
+/// becomes lighter ([merge]). Under Reduce Transparency it is opaque.
+///
+/// A change of its colours is smooth, or at once under Reduce Motion. For
+/// Frosted's own components.
 class FrostedGlass extends StatelessWidget {
-  /// Creates a [FrostedGlass].
+  /// A surface of a [material] round its [child].
   const FrostedGlass({
     required this.material,
     required this.radius,
@@ -950,56 +896,47 @@ class FrostedGlass extends StatelessWidget {
   /// ([FrostedThemeData.merges]).
   final FrostedMerge? merge;
 
-  /// The surface's corners.
+  /// The corners.
   final BorderRadius radius;
 
-  /// The surface's outline when an app's style or the look's corners cut it to
-  /// one: a rounded rectangle is drawn at its own corners in place of
-  /// [radius]; any other border (a superellipse, a bevel, a stadium) is cut
-  /// to its path. Null draws [radius].
+  /// The shape from a style, instead of [radius].
   final OutlinedBorder? shape;
 
-  /// An overlay laid over the fill in a state (a style's overlay).
+  /// A colour over the background, as for the pointer.
   final Color? overlayColor;
 
-  /// A flat fill under the [gradients].
+  /// A plain colour below the [gradients].
   final Color? color;
 
-  /// Gradient fills, the first painted first (CSS lists its layers the other
-  /// way round, the top one first).
+  /// The gradients. The first is at the bottom, unlike in CSS.
   final List<Gradient> gradients;
 
-  /// The edge's colour; null draws none.
+  /// The colour of the border; null draws none.
   final Color? edge;
 
-  /// How wide the edge is on each side: 1 all round, or none on a side the
-  /// surface has none (a phone sheet's foot).
+  /// The width of the border on each side; 0 leaves a side out.
   final EdgeInsets edges;
 
-  /// The light along the surface's top inside edge.
+  /// The light at the top edge.
   final Color? sheen;
 
-  /// The ring just inside the surface's edge.
+  /// The colour of the line inside the border.
   final Color? ring;
 
-  /// Whether the [edge] and the [ring] catch the light from above: at their
-  /// full strength along the top, fading down the sides to nothing at the
-  /// foot, so a raised slab in dark mode wears a highlighted rim rather than a stroke
-  /// (law 2). False draws them even all round.
+  /// Whether the border and the line inside it are strongest at the top and
+  /// fade towards the bottom. False draws them the same all round.
   final bool litFromAbove;
 
-  /// The surface's outer shadows, as Flutter draws CSS's, in CSS's order: the
-  /// first stands on top.
+  /// The shadows. The first is on top, as in CSS.
   final List<BoxShadow> shadows;
 
-  /// The space inside the surface round its child, inside its edge (the edge
-  /// takes its own space, as CSS's border does).
+  /// The padding, inside the border.
   final EdgeInsets padding;
 
-  /// Whether the child is clipped to the surface's shape.
+  /// Whether the child is cut off at the shape.
   final bool clipChild;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
   @override
@@ -1320,8 +1257,7 @@ class FrostedGlass extends StatelessWidget {
   }
 }
 
-/// An [Opacity] with no layer of its own at 1, so that it can stay in the tree
-/// at rest.
+/// An [Opacity] without a layer of its own at 1.
 class _Laid extends Opacity {
   const _Laid({required super.opacity, required super.child});
 
@@ -1341,9 +1277,8 @@ class _RenderLaid extends RenderOpacity implements RawPaintsNothing {
       super.alwaysNeedsCompositing && opacity < 1;
 }
 
-/// Light glass's minimum: white laid at [floor] over the filtered backdrop, so
-/// black behind the glass comes out [floor] and every hue keeps its colour
-/// ([frostedPaneBlur]).
+/// Lays white over what is behind light glass, so that it is never darker than
+/// [floor].
 class _Lift extends CustomPainter {
   const _Lift(this.floor);
 
@@ -1435,8 +1370,8 @@ class _Grain extends CustomPainter {
       oldDelegate.formed != formed;
 }
 
-/// What a surface paints for its state: the part that eases when the state
-/// changes. Its shape and the space its edge takes stay the new state's.
+/// What a surface draws in a state, and what changes smoothly to the next one.
+/// Its shape changes on its own.
 @immutable
 class _FaceStyle {
   const _FaceStyle({
@@ -1461,7 +1396,7 @@ class _FaceStyle {
   final Color? ring;
   final List<BoxShadow> shadows;
 
-  /// [a] at 0 to [b] at 1: a layer one side lacks fades in or out.
+  /// Mixes [a] and [b]. What only one of them has fades in or out.
   static _FaceStyle lerp(_FaceStyle a, _FaceStyle b, double t) => _FaceStyle(
     base: Color.lerp(a.base, b.base, t),
     color: Color.lerp(a.color, b.color, t),
@@ -1524,9 +1459,7 @@ class _FaceStyleTween extends Tween<_FaceStyle> {
   _FaceStyle lerp(double t) => _FaceStyle.lerp(begin!, end!, t);
 }
 
-/// A surface's paint, easing to a new [style] (Frosted's one motion for a
-/// change of state): an implicit animation over the whole style, so a
-/// change mid-way turns from the paint shown.
+/// Draws a surface, with a smooth change to a new [style].
 class _FacePaint extends ImplicitlyAnimatedWidget {
   const _FacePaint({
     required this.style,
@@ -1628,8 +1561,7 @@ class _FacePainter extends CustomPainter {
   final Color? wash;
   final Color? edge;
 
-  /// Whether the edge takes its space (the new state's, while the edge's
-  /// colour eases).
+  /// Whether the border takes up space, which is that of the new state at once.
   final bool edged;
   final EdgeInsets edges;
   final Color? sheen;
@@ -1652,9 +1584,8 @@ class _FacePainter extends CustomPainter {
   // The ring's width.
   double get _ringWidth => FrostedChromeMetrics.outline * rim.width;
 
-  /// The paint of the edge or the ring: [color] even all round, or, lit
-  /// from above, at its full strength along the top, fading down the sides
-  /// to nothing at the foot.
+  /// The paint of the border and of the line inside it, which can fade towards
+  /// the bottom.
   Paint _rim(Color color, Rect rect) => litFromAbove
       ? (Paint()
           ..shader = LinearGradient(
@@ -1768,8 +1699,7 @@ class _FacePainter extends CustomPainter {
       ..restore();
   }
 
-  /// The same layers cut to [cut]'s path: the shadows round it, the fill,
-  /// the overlay, the sheen, the ring and the edge (as wide as the top edge).
+  /// Draws the same surface in the shape [cut].
   void _paintPath(Canvas canvas, Rect rect, OutlinedBorder cut) {
     final dir = textDirection;
     Path pathIn(Rect r, [double width = 0]) => width <= 0
@@ -1861,8 +1791,7 @@ class _FacePainter extends CustomPainter {
     }
   }
 
-  /// The surface's padding box: inside its edge, each corner's curve less the
-  /// edge's width, as CSS draws a border's inner edge.
+  /// The shape inside the border.
   static RRect _inside(RRect o, EdgeInsets w) => RRect.fromLTRBAndCorners(
     o.left + w.left,
     o.top + w.top,

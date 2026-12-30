@@ -3,11 +3,9 @@ import 'package:flutter/widgets.dart';
 import '../components/glass.dart';
 import '../theme.dart';
 
-/// [wash], the see-through fill of a part that stands straight on the page (a
-/// table, a toolbar, a strip of toggles), as it is drawn at [context]: as it
-/// is, or laid on the solid glass where glass draws its opaque form
-/// ([frostedOpaqueAt]), so nothing behind the part shows through its words.
-/// On another glass it stays a wash: that glass is solid under it.
+/// The background [wash] of a table or a toolbar. Under Reduce Transparency it
+/// is laid on an opaque colour, so that nothing shows through behind the text,
+/// but not on other glass, which is opaque itself then.
 Color frostedWash(BuildContext context, Color wash) =>
     wash.a == 1 || !frostedOpaqueAt(context) || FrostedOnGlass.of(context)
     ? wash

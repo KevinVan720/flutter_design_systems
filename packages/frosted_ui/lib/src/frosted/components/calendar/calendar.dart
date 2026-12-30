@@ -25,20 +25,21 @@ import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
 
-/// A month (or [months] side by side) laid open on the page (shadcn's
-/// Calendar, Material's CalendarDatePicker): the month's name with its
-/// steps back and on, the weekdays, then the days, the chosen one on the
-/// ink act and today ringed. One Tab stop for the grid; the arrows walk
-/// the days (Page Up and Down the months, Home and End the week), Return
-/// or Space chooses. Days outside [firstDate] to [lastDate], or that
-/// [selectableDayPredicate] refuses, fade and take no press. ui_core's
-/// [RawCalendarDatePicker] is the behaviour.
+/// A calendar on the page, with one month or several [months] side by side. The
+/// selected day has a dark background, and today a ring.
+///
+/// It is one Tab stop. The arrow keys move by a day, Page Up and Page Down by a
+/// month, and Home and End go to the ends of the week. Enter or Space selects
+/// the day.
+///
+/// Days outside [firstDate] and [lastDate], or refused by
+/// [selectableDayPredicate], can't be selected.
 ///
 /// ```dart
 /// FrostedCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), value: due, onChanged: (d) => setState(() => due = d))
 /// ```
 class FrostedCalendar extends StatefulWidget {
-  /// A calendar between [firstDate] and [lastDate], [value] chosen.
+  /// A calendar from [firstDate] to [lastDate], with [value] selected.
   const FrostedCalendar({
     required this.firstDate,
     required this.lastDate,
@@ -51,29 +52,29 @@ class FrostedCalendar extends StatefulWidget {
     super.key,
   });
 
-  /// The first day that can be chosen.
+  /// The first day that can be selected.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last day that can be selected.
   final DateTime lastDate;
 
-  /// The chosen day.
+  /// The selected day.
   final DateTime? value;
 
-  /// Called with the day chosen.
+  /// Called with the selected day.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Today (the clock's, when null).
+  /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// How many months stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Whether a day can be chosen, beyond the range.
+  /// Whether a day between the first and the last can be selected.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// This part's style, over the theme's `components.calendar`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.calendar], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -163,16 +164,12 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
   );
 }
 
-/// A range of days chosen on an open calendar (shadcn's Calendar in range
-/// mode, Material's date range picker): the first press sets the start,
-/// the second the end (an earlier day starts over); between the two a band
-/// of the accent's tint joins the ends, each on the ink act, and before
-/// the second press the band follows the pointer or the keyboard as a
-/// paler preview. Two months stand side by side by default. With
-/// [namedRanges] it offers ranges by their names, "Last 7 days": one press
-/// chooses both ends. They stand beside the months, and where there is no room
-/// for that in a row over them that scrolls. ui_core's [RawCalendarDatePicker]
-/// (range mode) is the behaviour.
+/// A calendar to select a range of days: the first press sets the start, and
+/// the second the end. Before the second press a pale band follows the pointer
+/// or the keyboard.
+///
+/// With [namedRanges] it also has ranges by name, as "Last 7 days", beside the
+/// months, or above them where there is less space.
 ///
 /// ```dart
 /// FrostedDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), value: trip, onChanged: (r) => setState(() => trip = r))
@@ -192,7 +189,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
 /// )
 /// ```
 class FrostedDateRangePicker extends StatefulWidget {
-  /// A range picker between [firstDate] and [lastDate], [value] chosen.
+  /// A calendar from [firstDate] to [lastDate], with [value] selected.
   const FrostedDateRangePicker({
     required this.firstDate,
     required this.lastDate,
@@ -206,36 +203,34 @@ class FrostedDateRangePicker extends StatefulWidget {
     super.key,
   });
 
-  /// The first day that can be chosen.
+  /// The first day that can be selected.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last day that can be selected.
   final DateTime lastDate;
 
-  /// The chosen range.
+  /// The selected range.
   final RawDateRange? value;
 
-  /// Called with the range as it is chosen: first with its start alone,
-  /// then whole.
+  /// Called with the range: first with the start only, then with both ends.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// Today (the clock's, when null).
+  /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// How many months stand side by side (one on a narrow page).
+  /// How many months are side by side; one where there is less space.
   final int months;
 
-  /// Ranges to choose by their names, "Last 7 days", the one with the days
-  /// chosen now marked; none by default.
+  /// The ranges by name. The one that is the same as the selected range is
+  /// marked.
   final List<RawNamedDateRange> namedRanges;
 
-  /// What is wrong with the dates chosen, said and drawn under it in the over text
-  /// colour; null when nothing is. A FrostedFormField round it in error
-  /// marks it as well.
+  /// The error message below it; null for none. A FrostedFormField with an
+  /// error marks it too.
   final String? errorText;
 
-  /// This part's style, over the theme's `components.calendar`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.calendar], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -343,7 +338,8 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
 // The named ranges' column beside the months.
 const double _namedWidth = 168;
 
-/// The width named ranges take beside the months. Plumbing of the pickers.
+/// The width for the ranges by name beside the months. For Frosted's own
+/// pickers.
 const double frostedNamedRangesRoom = _namedWidth + FrostedSpacing.s24;
 
 bool _same(DateTime a, DateTime? b) =>
@@ -362,8 +358,8 @@ double _weekRow(BuildContext context) =>
   return (row: row, gap: math.max(0, FrostedSpacing.s8 - (row - 36) / 2));
 }
 
-/// The height of a [FrostedDateRangePicker] of one month: its head, and the
-/// weekdays over six weeks. Plumbing of the pickers.
+/// The height of a [FrostedDateRangePicker] with one month. For Frosted's own
+/// pickers.
 ({double head, double body}) frostedRangeHeight(
   BuildContext context, {
   bool hasNamedRanges = false,
@@ -403,8 +399,8 @@ class _BandWidth extends InheritedWidget {
   bool updateShouldNotify(_BandWidth old) => old.width != width;
 }
 
-/// The months a calendar shows, painted: the head with its steps, the
-/// weekdays, the day cells for their states.
+/// The months of a calendar, with their arrows, the days of the week and the
+/// days.
 class _FrostedMonths extends StatelessWidget {
   const _FrostedMonths({
     required this.controller,
@@ -414,19 +410,19 @@ class _FrostedMonths extends StatelessWidget {
     this.beside = false,
   });
 
-  /// The days, the chosen ones and the month shown.
+  /// The days, what is selected, and the month shown.
   final RawCalendarController controller;
 
-  /// How many months stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Called as the choice changes.
+  /// Called when the selection changes.
   final ValueChanged<RawCalendarController>? onChanged;
 
-  /// Ranges to choose by their names.
+  /// The ranges by name.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether [namedRanges] stand beside the months, not over them.
+  /// Whether [namedRanges] are beside the months instead of above them.
   final bool beside;
 
   // The place of [month] among those that show.
@@ -796,8 +792,8 @@ class _FrostedMonths extends StatelessWidget {
   }
 }
 
-/// The named ranges laid out: one under the other beside the months, or in a
-/// row over them that scrolls.
+/// The ranges by name, in a column beside the months or in a row above them
+/// that scrolls.
 class _NamedRanges extends StatelessWidget {
   const _NamedRanges({required this.beside, required this.children});
 
@@ -836,8 +832,8 @@ class _NamedRanges extends StatelessWidget {
   }
 }
 
-/// A range by its name: a chip of the filter chips' glass over the months, a
-/// line of the sidebar's beside them; chosen, the glass lit under it.
+/// A range by name: a chip above the months, or a row beside them. The selected
+/// one has a lighter background.
 class _NamedRange extends StatelessWidget {
   const _NamedRange(this.range, {required this.beside});
 

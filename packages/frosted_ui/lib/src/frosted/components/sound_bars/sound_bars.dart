@@ -6,21 +6,19 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([FrostedSoundBars.recording]). Fine bars, pale
-/// ahead and in ink as far as they are heard.
+/// Sound as bars, for a voice message or, with [FrostedSoundBars.recording],
+/// while one is recorded. What was played already is darker.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It plays and records nothing itself: give it the [levels] and the [position]
+/// of your player. With [onSeek] a press, a drag and the keys change the
+/// position: the arrow keys by a second, Page Up and Page Down by five.
 ///
 /// ```dart
 /// FrostedSoundBars(levels: const [.2, .7, .4], position: const
 /// Duration(seconds: 4), duration: const Duration(seconds: 21))
 /// ```
 class FrostedSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The sound of [levels], played up to [position].
   const FrostedSoundBars({
     super.key,
     required this.levels,
@@ -31,8 +29,8 @@ class FrostedSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is recorded, with the current [level] from 0 to 1. New bars
+  /// come at the end.
   const FrostedSoundBars.recording(
     double this.level, {
     super.key,
@@ -43,29 +41,29 @@ class FrostedSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is along its length, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How much is played.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position; null for a sound without one.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud the recording is now.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
+  /// Its name for a screen reader; null says a voice message or a recording, in
   /// the reader's language.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.soundBars`:
-  /// `backgroundColor` the bars heard, `foregroundColor` those still to come.
+  /// Its style, over [FrostedComponentThemes.soundBars].
   ///
-  /// Reads only `backgroundColor` and `foregroundColor`.
+  /// Uses only `backgroundColor`, for the bars already played, and
+  /// `foregroundColor`, for the others.
   final FrostedStyle? style;
 
   @override

@@ -8,18 +8,17 @@ import '../theme.dart';
 import 'routes.dart' show FrostedPageRoute;
 import 'sheet.dart';
 
-/// The [Page] whose route is Frosted's page sheet, created on the
-/// root navigator so it rises over the shell's bar. [drawer] stands it as
-/// tall as its content; [fullScreen] raises a full-screen cover on the
-/// background instead, with no barrier, drawn as a pushed page whose exit is
-/// the close. Either publishes `RawRoutePresentation.sheet` around its child, so
-/// the screen inside derives its close, or with [back] the way back.
+/// A page of a router in a sheet, over the whole app.
+///
+/// With [drawer] the sheet is only as high as its content, and with
+/// [fullScreen] it covers the window. A [FrostedScaffold] in it has the close
+/// button, or with [back] a back button.
 ///
 /// ```dart
 /// Navigator(pages: [FrostedSheetPage<void>(name: 'goal-new', drawer: true, child: NewGoalPage())], onDidRemovePage: (page) {})
 /// ```
 class FrostedSheetPage<T> extends Page<T> {
-  /// Creates a [FrostedSheetPage].
+  /// A page in a sheet, with [child].
   const FrostedSheetPage({
     required this.child,
     this.drawer = false,
@@ -29,21 +28,19 @@ class FrostedSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The sheet's content.
+  /// What is on the page, usually a [FrostedScaffold].
   final Widget child;
 
-  /// As tall as its content (at most the sheet's tallest).
+  /// Whether the sheet is as high as its content.
   final bool drawer;
 
-  /// A full-screen cover: no barrier, no card.
+  /// Whether it covers the whole window.
   final bool fullScreen;
 
-  /// Closes by the way back rather than the close: a detail read and left
-  /// like a page.
+  /// Whether it has a back button instead of a close button.
   final bool back;
 
-  /// Whether the sheet page [context] stands in closes by the way back
-  /// ([back]); the top bar reads it to derive its exit.
+  /// Whether the page at [context] is in a sheet with [back].
   static bool closesBack(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_BackExit>() != null;
 
@@ -80,7 +77,7 @@ class FrostedSheetPage<T> extends Page<T> {
   }
 }
 
-/// Marks a sheet page that closes by the way back ([FrostedSheetPage.back]).
+/// Marks what is in a sheet with a back button.
 class _BackExit extends InheritedWidget {
   const _BackExit({required super.child});
 

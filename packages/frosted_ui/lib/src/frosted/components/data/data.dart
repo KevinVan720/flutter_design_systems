@@ -25,23 +25,22 @@ export 'package:ui_core/ui_core.dart' show RawTreeController;
 // Data table
 // ---------------------------------------------------------------------------
 
-/// A table of records to sort, select and page through (Material's
-/// DataTable, shadcn's data table): the column names over hairline-ruled
-/// rows 52 tall on the glass, a sortable column's name pressed to sort it
-/// (its chevron saying which way), a check at each row's start and one over
-/// them for the whole page, the chosen rows on the accent's tint, the page
-/// numbers under the table once there is more than a page. One Tab stop
-/// for the rows. Narrow tables scroll horizontally, and longer cells wrap.
-/// The arrows walk the rows, Space selects, Shift extends, and Return
-/// opens a row with [onActivate]. With [detailBuilder] a row has something
-/// inside, and an arrow at its start opens it. ui_core's [RawDataTable] and
-/// [RawDataTableController] are the behaviour.
+/// A table of records that can be sorted, selected and divided into pages.
+///
+/// The [controller] is a [RawDataTableController], which keeps the rows, the
+/// order, the page and the selection. A press on the header of a column sorts
+/// by it. The pages are below the table when there is more than one. A table
+/// that is too narrow scrolls sideways.
+///
+/// The rows are one Tab stop. The arrow keys move between them, Space selects,
+/// Shift extends the selection, and Enter calls [onActivate]. With
+/// [detailBuilder] a row can open to show more.
 ///
 /// ```dart
 /// FrostedDataTable<({String payee, int cents})>(controller: RawDataTableController(rows: payments, pageSize: 10, columns: [RawDataColumn(id: 'who', label: 'Payee', sortKey: (p) => p.payee), RawDataColumn(id: 'sum', label: 'Amount', numeric: true, sortKey: (p) => p.cents)]), cellBuilder: (context, p, column) => Text(column.id == 'who' ? p.payee : money(p.cents)))
 /// ```
 class FrostedDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s rows, each cell from [cellBuilder].
+  /// A table of the rows of [controller], with cells from [cellBuilder].
   const FrostedDataTable({
     required this.controller,
     required this.cellBuilder,
@@ -53,38 +52,36 @@ class FrostedDataTable<R> extends StatelessWidget {
     super.key,
   });
 
-  /// The rows, columns, sort, pages and selection.
+  /// The rows, the columns, the order, the pages and the selection.
   final RawDataTableController<R> controller;
 
-  /// Builds a cell (a [Text] takes the table's type).
+  /// Builds a cell. A [Text] gets the text style of the table.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// Whether rows carry a check and can be selected.
+  /// Whether the rows have checkboxes and can be selected.
   final bool selectable;
 
   /// Called with a row on Enter, or when it is pressed if rows can't be
   /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. An arrow at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what a row shows when it is open; null for a row without more. The
+  /// arrow at the start of the row or the arrow keys open it, over the whole
+  /// width of the table.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
   static const double _row = 52;
   static const double _head = 40;
   static const double _check = 44;
 
-  /// This part's style, over the theme's `components.table`: the table's own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; the pagination
-  /// under it keeps its own.
+  /// Its style, over [FrostedComponentThemes.table], for its surface, its size,
+  /// its text and its icons, but not for the pages below it.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -486,20 +483,20 @@ class _RowArrowState extends State<_RowArrow> {
 // Tree view
 // ---------------------------------------------------------------------------
 
-/// Nested rows to open and close (Material's TreeView, a folder list):
-/// each row indented 20 a level, a chevron before a row with children
-/// (turned down while open), its [leadingOf] glyph and [labelOf] words;
-/// the chosen row on the accent's tint. One Tab stop for the tree: Up and
-/// Down walk the visible rows, Right opens (then steps in), Left closes
-/// (then steps out), Home and End go to the ends, Return opens a row with
-/// [onActivate]. A screen reader hears each row's level and place.
-/// ui_core's [RawTree] is the behaviour.
+/// A tree of rows that open and close, as for folders.
+///
+/// The [controller] is a [RawTreeController], which keeps what is open and what
+/// is selected.
+///
+/// It is one Tab stop. The up and down keys move between the rows, the right
+/// key opens a row and the left one closes it, and Home and End go to the ends.
+/// A screen reader reads the level and the place of a row.
 ///
 /// ```dart
 /// FrostedTreeView<String>(controller: RawTreeController(roots: const ['Bills', 'Trips'], childrenOf: (f) => folders[f] ?? const <String>[]), labelOf: (f) => f, onActivate: open)
 /// ```
 class FrostedTreeView<T extends Object> extends StatelessWidget {
-  /// A tree of [controller]'s nodes.
+  /// A tree of the nodes of [controller].
   const FrostedTreeView({
     required this.controller,
     required this.labelOf,
@@ -510,24 +507,24 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
     super.key,
   });
 
-  /// The nodes, which are open and which chosen.
+  /// The nodes, which of them are open, and which is selected.
   final RawTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of a node.
   final String Function(T node) labelOf;
 
-  /// A node's glyph, before its text.
+  /// The icon of a node, before its label.
   final Widget? Function(T node)? leadingOf;
 
-  /// Called as Return or a press opens a node.
+  /// Called with a node at Enter, and also at a press on a node without
+  /// children.
   final ValueChanged<T>? onActivate;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.tree`: a plate round the
-  /// part, its text and glyphs ([FrostedStyled]); its rows keep their own
-  /// surfaces, which show the chosen row.
+  /// Its style, over [FrostedComponentThemes.tree], for the surface round it,
+  /// its text and its icons. Its rows keep their own surfaces.
   final FrostedStyle? style;
 
   @override
@@ -674,7 +671,7 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The width of a data table's checks' column, as its space allows.
+/// The width of the column with the checkboxes, by how much space there is.
 class _CheckColumn extends InheritedWidget {
   const _CheckColumn({required this.width, required super.child});
 

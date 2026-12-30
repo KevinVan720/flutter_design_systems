@@ -16,9 +16,9 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `DateTime? value`: Day marked on the grid.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? currentDate`: Today (the clock's, when null).
-- `int months = 1`: How many months stand side by side.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, beyond the range.
+- `DateTime? currentDate`: Today; null uses the clock.
+- `int months = 1`: How many months are side by side.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day between the first and the last can be selected.
 
 ## Choose a day on the calendar
 

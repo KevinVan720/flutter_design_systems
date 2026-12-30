@@ -15,15 +15,15 @@ A disclosure hides a detail under a line that opens it.
 
 - `required Widget title`: The main heading or row label.
 - `required Widget child`: Supplies the contents of the component.
-- `Widget? meta`: A quiet line under the title.
-- `Widget? leading`: What stands before the title (a glyph).
+- `Widget? meta`: The text below the title.
+- `Widget? leading`: What is before the title, such as an icon.
 - `bool initiallyExpanded = false`: Sets the initial open state for an uncontrolled disclosure.
 - `bool? expanded`: Sets the open state when the caller controls the disclosure.
 - `ValueChanged<bool>? onExpansionChanged`: Receives the updated open state.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `Object? value`: Its name in a `FrostedAccordion`'s open set; null keeps its own state.
-- `int? headingLevel`: The heading's level to a screen reader, 1 to 6, where the page's outline places it.
+- `Object? value`: What it is recognised by in a `FrostedAccordion`; null keeps its own state.
+- `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
 
 ## Read pickup instructions
 

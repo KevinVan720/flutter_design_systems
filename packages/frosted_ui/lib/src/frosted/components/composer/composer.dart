@@ -22,33 +22,28 @@ import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../pressable/pressable.dart';
 
-/// How a [FrostedComposer] stands: [messages] a single round line with the
-/// seat for send at its end (a thread's reply bar), [assistant] a taller
-/// box with its text over a row of tools (a prompt to an assistant).
+/// The kinds of [FrostedComposer].
 enum FrostedComposerVariant {
-  /// A single round line with send at its end.
+  /// One line, with the send button at its end.
   messages,
 
-  /// A taller box, its text over a row of tools.
+  /// A higher box, with the buttons below the text, for an assistant.
   assistant,
 }
 
-/// A composer: the box a message or a prompt is written in, a pill 48 tall of
-/// the high glass in its rim and edge (the search well's), 4 round its parts.
-/// The text grows with what is written (to five lines, six for an assistant),
-/// an attach button (a glass round) stands before it when [onAttach] is given,
-/// and at its end one seat: send, a round of the ink act once there is text;
-/// stop while a reply is [busy] and [onStop] is given; a microphone (a glass
-/// round) while the box is empty and [onVoice] is given. Send, or Enter on a
-/// computer's keyboard ([sendOnEnter]), hands [onSend] the trimmed text and
-/// empties the box. A false [enabled] fades it and takes
-/// no text.
+/// A field to write a message in, which grows with the text.
+///
+/// The button at its end sends the message. While the field is empty it is a
+/// microphone (with [onVoice]), and while a reply comes ([busy]) a stop button
+/// (with [onStop]). With [onAttach] there is a button to attach a file.
+///
+/// Sending calls [onSend] with the text and empties the field.
 ///
 /// ```dart
 /// FrostedComposer(hintText: 'Message Maren', onSend: send, onAttach: attach)
 /// ```
 class FrostedComposer extends StatefulWidget {
-  /// Creates a [FrostedComposer].
+  /// A field for a message.
   const FrostedComposer({
     this.controller,
     this.hintText,
@@ -68,20 +63,21 @@ class FrostedComposer extends StatefulWidget {
     super.key,
   });
 
-  /// The text, when the page owns it; the composer keeps its own otherwise.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The hint while the box is empty: "Message", or "Ask anything" for an
+  /// The hint in the empty field; null uses "Message", or "Ask anything" for an
   /// assistant.
   final String? hintText;
 
-  /// What send does with the written text.
+  /// Called with the text to send.
   final ValueChanged<String>? onSend;
 
-  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
-  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
-  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
-  /// starts a line.
+  /// Whether Enter on a computer's keyboard sends the message, and Shift+Enter
+  /// begins a new line. With false Enter begins a new line, as for long texts.
+  ///
+  /// Cmd+Enter or Ctrl+Enter always sends, and on an on-screen keyboard Enter
+  /// always begins a new line.
   final bool sendOnEnter;
 
   /// {@macro frosted.focusNode}
@@ -90,36 +86,34 @@ class FrostedComposer extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// How the text could read: the whole of it, with what is typed so far. The
-  /// field shows the words it adds after the caret, in grey. Tab takes them all,
-  /// Option (Ctrl on Windows) with the arrow key one word, Escape hides them;
-  /// typing the same letters goes on with them. Null: none.
+  /// The whole text with a suggestion for how it goes on, which is grey after
+  /// the cursor; null for none. Tab takes it, and Option (Ctrl on Windows) with
+  /// the arrow key takes one word. Escape hides it.
   final String? suggestion;
 
-  /// What the attach button does; null hides it.
+  /// Called by the button to attach a file; null leaves it out.
   final VoidCallback? onAttach;
 
-  /// What the voice button does; null hides it.
+  /// Called by the microphone; null leaves it out.
   final VoidCallback? onVoice;
 
-  /// What stopping a reply that is streaming does.
+  /// Called by the stop button.
   final VoidCallback? onStop;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// A reply is streaming: the send seat becomes stop.
+  /// Whether a reply comes, which makes the send button a stop button.
   final bool busy;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// How it stands.
+  /// Its kind.
   final FrostedComposerVariant variant;
 
-  /// This part's style, over the theme's `components.composer`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.composer], for its surface, its
+  /// size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -424,8 +418,8 @@ class _FrostedComposerState extends State<FrostedComposer>
   }
 }
 
-/// The composer's one seat: a round of the ink act 40 across wearing a
-/// glyph in the text colour on it; a null [onTap] fades it.
+/// The round dark button at the end of a composer; disabled with null as
+/// [onTap].
 class _Seat extends StatelessWidget {
   const _Seat({
     required this.icon,

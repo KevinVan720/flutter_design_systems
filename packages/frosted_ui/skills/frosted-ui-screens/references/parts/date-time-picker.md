@@ -13,16 +13,16 @@ A date-time picker takes a day and a time as one answer.
 
 `FrostedDateTimePicker(…)`
 
-- `required DateTime? value`: The day and the time; null while none is chosen.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day at the time once both are whole; null turns the field off.
-- `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last day that can be chosen.
-- `String? labelText`: The text over the glass, the field's spoken name and the card's title.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place.
+- `required DateTime? value`: The day with the time; null for none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day and the time when both are complete, and with null when one is cleared.
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `String? labelText`: The label above the field, which is also the title of the calendar.
+- `Widget? label`: The label as a widget, instead of `labelText`.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.

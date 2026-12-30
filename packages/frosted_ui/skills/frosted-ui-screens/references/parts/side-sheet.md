@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`FrostedSheet.showSide<T>(context, …)` gives `Future<T?>`: Raises a side sheet at `edge` over the whole app (the root navigator, `FrostedHost.navigatorOf`): a `FrostedSheet` headed by `title`, holding `builder`'s parts and `foot`'s acts, `width` wide.
+`FrostedSheet.showSide<T>(context, …)` gives `Future<T?>`: Shows a side sheet at `edge` over the whole app and completes with its result, or null when it is dismissed.
 
 - `BuildContext context`
 - `required String title`: Heading in the side sheet.

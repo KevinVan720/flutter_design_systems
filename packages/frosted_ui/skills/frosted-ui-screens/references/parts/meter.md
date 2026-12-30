@@ -15,35 +15,35 @@ A meter shows how much of a limited amount is in use.
 
 - `double fraction`: Occupied fraction between zero and one.
 - `required FrostedHue hue`: Colour sampled for the filled portion.
-- `bool over = false`: Whether the pane is over its budget: no track, the rest in the over red.
-- `FrostedMeterSize size = FrostedMeterSize.regular`: How tall the meter stands: 4, or a small pane's 3.
+- `bool over = false`: Whether more than the budget was spent.
+- `FrostedMeterSize size = FrostedMeterSize.regular`: Its height.
 - `String? label`: Names the meter.
 
 ## Its pieces
 
 `FrostedBand(weight, …)`
 
-- `num weight`: The amount the band stands for; its share of the track's width.
-- `FrostedHue? hue`: The band's hue; the prism's when none (a left or kept band needs none).
-- `FrostedBandVariant variant = FrostedBandVariant.hue`: What the band is made of.
-- `String? name`: What the band is called, for the track's semantics.
-- `Widget? label`: Words laid inside the band: a `FrostedSegmentLabel`.
+- `num weight`: The amount that it stands for.
+- `FrostedHue? hue`: Its colour; null uses the default.
+- `FrostedBandVariant variant = FrostedBandVariant.hue`: Its kind.
+- `String? name`: Its name, for the legend and a screen reader.
+- `Widget? label`: What is inside it, usually a `FrostedSegmentLabel`.
 
 `FrostedBandVariant`: `hue`, `part`, `left`, `kept`, `leave`, `arrive`
 
 `FrostedHue(…)`
 
-- `required Color a`: The first stop of the hue's marks.
-- `required Color b`: The second stop of the hue's marks.
-- `required Color foreground`: The hue's text colour for words and figures on its tint.
-- `required Color foregroundDeep`: The deeper text colour for labels set on the marks themselves.
-- `required Color tint`: The hue's fill.
-- `required Color tintSolid`: The hue's small solid: a monogram, a token, a legend dot.
-- `required Color edge`: The hue's hairline.
-- `Color? foregroundQuiet`: A share's figures on the hue's pane, quieter than `foreground`.
-- `Color? foregroundNote`: A note or a due day on the hue's pane.
+- `required Color a`: The first colour of the gradient.
+- `required Color b`: The second colour of the gradient.
+- `required Color foreground`: The colour of text on `tint`.
+- `required Color foregroundDeep`: The colour of text on the gradient itself.
+- `required Color tint`: The pale background.
+- `required Color tintSolid`: A stronger background, for an avatar or the dot of a legend.
+- `required Color edge`: The thin line round a surface in this hue.
+- `Color? foregroundQuiet`: The colour of secondary text on `tint`; null uses `foreground` at 72%.
+- `Color? foregroundNote`: The colour of a note on `tint`; null uses `foreground` at 80%.
 
-`FrostedHue.turned(…)`: A hue of the spectrum turned to `degrees` on the wheel, at Frosted's pastel lightness, for a record that names no spectrum: its marks at 74% and 72% lightness fifteen degrees apart, its text colour at 36% (80% when `dark`), its deep text colour (on the marks themselves, a share's plate) at 24%. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
+`FrostedHue.turned(…)`: A pastel hue at `degrees` on the colour wheel, for a palette that names no hues of its own. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
 
 `FrostedMeterSize`: `regular`, `small`
 

@@ -6,42 +6,39 @@ import 'package:ui_core/ui_core.dart';
 import '../components/button/button.dart';
 import '../theme.dart';
 
-/// The sizes an act shows, smallest first.
+/// The sizes of the buttons in a [FrostedActRow], from small to large.
 enum FrostedActSize {
-  /// A tile head's or a line's small pill.
+  /// A small button, as in the header of a card.
   small,
 
-  /// The ordinary button.
+  /// The usual button.
   regular,
 
-  /// The wide act of a sheet's or a dialog's foot (48, the larger word).
+  /// A button as wide as a sheet or a dialog.
   wide,
 }
 
-/// An act of the look's own, other than a [FrostedButton], that stands in a
-/// row of acts: the size it asks for. Plumbing of the components.
+/// A control other than a [FrostedButton] that can be in a row of buttons. For
+/// Frosted's own components.
 abstract interface class FrostedSizedAct {
-  /// The size this act asks for on its own.
+  /// The size of this control on its own.
   FrostedActSize get actSize;
 }
 
-/// One row of acts (a sheet's foot, a dialog's pair, a [FrostedButtonRow]):
-/// every act in it shows the size the largest of them asks for, so the row
-/// shows one top and one bottom whatever each act's variant. A variant
-/// differs in its fill, never in the size it shows. Plumbing of the
-/// components; pages place a [FrostedButtonRow].
+/// A row of buttons, in which all have the size of the largest one. For
+/// Frosted's own components; use a [FrostedButtonRow] on a page.
 class FrostedActRow extends InheritedWidget {
-  /// Every act under [child] shows at least [size].
+  /// Makes every button in [child] at least [size].
   const FrostedActRow({required this.size, required super.child, super.key});
 
-  /// The size the row's acts show.
+  /// The size of the buttons.
   final FrostedActSize size;
 
-  /// The row's size above [context]; null outside a row.
+  /// The size of the row round [context]; null outside of one.
   static FrostedActSize? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedActRow>()?.size;
 
-  /// The size [act] asks for on its own.
+  /// The size of [act] on its own.
   static FrostedActSize ask(Widget act) => switch (act) {
     FrostedButton(size: FrostedButtonSize.small) => FrostedActSize.small,
     FrostedButton(expand: true) => FrostedActSize.wide,
@@ -50,7 +47,7 @@ class FrostedActRow extends InheritedWidget {
     _ => FrostedActSize.small,
   };
 
-  /// [acts], each standing at the size the largest of them asks for.
+  /// The buttons in [acts], each with the size of the largest one.
   static List<Widget> wrap(List<Widget> acts) {
     var size = FrostedActSize.small;
     for (final act in acts) {
@@ -60,7 +57,8 @@ class FrostedActRow extends InheritedWidget {
     return [for (final act in acts) FrostedActRow(size: size, child: act)];
   }
 
-  /// What [asked] shows in the row above [context]: the larger of the two.
+  /// The size of a button that asks for [asked] in the row round [context]: the
+  /// larger of the two.
   static FrostedActSize shown(BuildContext context, FrostedActSize asked) {
     final row = of(context);
     return row == null || row.index <= asked.index ? asked : row;
@@ -76,17 +74,16 @@ class FrostedActRow extends InheritedWidget {
   }
 }
 
-/// A sheet's or a dialog's acts, on ui_core's [RawActionBar]: side by side
-/// and sharing the row while every act fits its share, each at the size the
-/// largest asks for; else stacked, each a wide act across the foot, the
-/// confirming one (the last given) on top. Which of the two is the width's
-/// alone to say, whatever the bar showed before. Give [acts] in reading
-/// order, the dismissive one first. Plumbing of the components.
+/// The buttons of a sheet or a dialog: side by side when they all fit, or else
+/// below each other with the last one at the top.
+///
+/// Give [acts] in reading order, the one that cancels first. For Frosted's own
+/// components.
 class FrostedActBar extends StatefulWidget {
-  /// A bar of [acts].
+  /// A row or a column of [acts].
   const FrostedActBar(this.acts, {super.key});
 
-  /// The acts, the dismissive one first and the confirming one last.
+  /// The buttons: first the one that cancels, last the one that confirms.
   final List<Widget> acts;
 
   @override
@@ -115,14 +112,12 @@ class _FrostedActBarState extends State<FrostedActBar> {
   }
 }
 
-/// Builds its bar as a row and, where that is wider than its room, as a
-/// stack, before either is laid out. A stacked act's word is set larger than
-/// a row's, so a stack can't say whether the row would fit: each new room, and
-/// each change in the acts, asks the row itself.
+/// Builds the buttons as a row, and as a column when the row is too wide. It
+/// measures the row again when the width or the buttons change.
 class _RowOrStack extends AbstractLayoutBuilder<bool> {
   const _RowOrStack({required this.builder});
 
-  /// Builds the bar, stacked or not.
+  /// Builds the buttons, as a column or not.
   @override
   final Widget Function(BuildContext context, bool stacked) builder;
 
@@ -144,8 +139,8 @@ class _RenderRowOrStack extends RenderProxyBox
     implements RawPaintsNothing {
   bool _stacked = false;
 
-  /// The room and the width of the bar as it stands, when the row was last
-  /// asked; null to ask it again.
+  /// The space and the width of the row when it was last measured; null
+  /// measures it again.
   (double, double)? _asked;
 
   void askAgain() => _asked = null;

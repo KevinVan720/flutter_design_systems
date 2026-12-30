@@ -10,12 +10,10 @@ import 'field_text.dart';
 import 'hit_slop.dart';
 import 'words.dart';
 
-/// A line of text with no well of its own: the field's type (400 16 in the
-/// text colour, the hint in the tertiary text colour), the look's selection handles and
-/// menu. The parts that draw their own frame round a field (an input
-/// group, a tag input) stand it inside. Plumbing of the components.
+/// A line of text to edit without a background, for controls that draw their
+/// own round it, as an input group. For Frosted's own components.
 class FrostedBareField extends StatelessWidget {
-  /// A bare field on [controller] and [focusNode].
+  /// A field with a [controller] and a [focusNode].
   const FrostedBareField({
     required this.controller,
     required this.focusNode,
@@ -43,54 +41,53 @@ class FrostedBareField extends StatelessWidget {
   /// The focus node.
   final FocusNode focusNode;
 
-  /// Shown while it is empty.
+  /// The text while it is empty.
   final String? hintText;
 
-  /// The placeholder as a widget of the app's own, in place of [hintText].
+  /// A widget instead of [hintText].
   final Widget? hint;
 
-  /// What a screen reader calls the field.
+  /// Its name for a screen reader.
   final String? labelText;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on Return; the field then lets the focus go.
+  /// Called on Enter, after which the field loses the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Takes Return in place of [onSubmitted] and keeps the focus: a field
-  /// that stays focused after Return (a tag input's, a palette's search)
-  /// must not also have [onSubmitted], or in a browser typing after Return
-  /// goes nowhere (Flutter restarts the text input of a submitted field that
-  /// still holds the focus).
+  /// Called on Enter instead of [onSubmitted], and the field keeps the focus,
+  /// as in a list of tags. Don't give both: in a browser nothing could be typed
+  /// after Enter then.
   final VoidCallback? onEditingComplete;
 
-  /// Whether the text is hidden.
+  /// Whether the text is hidden, as a password.
   final bool obscureText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard to raise.
+  /// The kind of on-screen keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// What autofill may put in it.
+  /// What the platform may fill in.
   final Iterable<String>? autofillHints;
 
-  /// Rules the text is held to.
+  /// The formatters of the text.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Where the text stands.
+  /// The alignment of the text.
   final TextAlign textAlign;
 
-  /// Whether the field's line makes its node ([FrostedFieldTarget.ownNode]);
-  /// false inside a field that names it.
+  /// Whether a screen reader reads the line itself as the field
+  /// ([FrostedFieldTarget.ownNode]). False is for a field that already has a
+  /// name.
   final bool ownNode;
 
   @override
@@ -193,19 +190,17 @@ class FrostedBareField extends StatelessWidget {
   }
 }
 
-/// Whether the list a text entry opens stands open, for the entry under it
-/// to say on its own node (expanded, or collapsed): a combobox's or a tag
-/// input's field builder sets it from its field's `isOpen`. Outside one an
-/// entry says neither. Plumbing of the components.
+/// Tells a text field whether the list that it opens is open, so that a screen
+/// reader reads it as expanded or collapsed. For Frosted's own components.
 class FrostedEntryOpen extends InheritedWidget {
-  /// Marks the entry under [child] as opening a list that is [open].
+  /// Marks the text field in [child] as one whose list is [open] or closed.
   const FrostedEntryOpen({required this.open, required super.child, super.key});
 
-  /// Whether the entry's list stands open.
+  /// Whether the list is open.
   final bool open;
 
-  /// Whether the list of the entry at [context] stands open; null where
-  /// the entry opens none.
+  /// Whether the list of the text field at [context] is open; null when it has
+  /// none.
   static bool? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedEntryOpen>()?.open;
 
@@ -219,9 +214,8 @@ class FrostedEntryOpen extends InheritedWidget {
   }
 }
 
-/// Wraps [entry] so its node says whether its list stands open
-/// ([FrostedEntryOpen]); [entry] as it is outside one. Plumbing of the
-/// components.
+/// Adds to [entry] whether its list is open, inside a [FrostedEntryOpen]. For
+/// Frosted's own components.
 Widget frostedOpenEntry(BuildContext context, Widget entry) {
   final open = FrostedEntryOpen.maybeOf(context);
   return open == null ? entry : Semantics(expanded: open, child: entry);

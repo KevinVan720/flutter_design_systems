@@ -1,23 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks a part that answers a pointer in its own drawing (a link's words, a
-/// page's dot): the surface round it takes no step and lights no rim under a
-/// pointer. The keyboard's focus shows on it as on any part.
+/// Marks a component that shows the pointer in its own way, as a link, so that
+/// the surface round it doesn't change too. The keyboard focus shows as usual.
 class FrostedOwnPointer extends InheritedWidget {
-  /// Marks [child] while [own].
+  /// Marks [child] when [own].
   const FrostedOwnPointer({required super.child, this.own = true, super.key});
 
-  /// Whether it does now. A choice's chosen part does: it keeps its light face
-  /// under a pointer, for shaded it would read as switched off right after the
-  /// press. The others answer. False round a chosen [FrostedPressable] without
-  /// a face of its own (a row in a list) lets it answer too.
+  /// Whether it does so. That is so for a selected control, which would look as
+  /// if it weren't selected when it became darker under the pointer.
   final bool own;
 
-  /// Whether the part here answers a pointer itself.
+  /// Whether the component at [context] shows the pointer by itself.
   static bool of(BuildContext context) => maybeOf(context) ?? false;
 
-  /// As [of]; null where nothing above says.
+  /// As [of], but null when nothing above says so.
   static bool? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedOwnPointer>()?.own;
 
@@ -31,7 +28,8 @@ class FrostedOwnPointer extends InheritedWidget {
   }
 }
 
-/// Whether a pointer rests on or presses a live part in [states].
+/// Whether a control in [states] is enabled and is pressed or has the pointer
+/// over it.
 bool frostedPointed(Set<WidgetState> states) =>
     !states.contains(WidgetState.disabled) &&
     (states.contains(WidgetState.hovered) ||

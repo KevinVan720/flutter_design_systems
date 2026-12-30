@@ -14,21 +14,20 @@ import '../../parts/own_pointer.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 
-/// A slider: a value along a glass tube 6 tall (the prism bar's track in its
-/// hairline), filled to the value in accent text colour, under a
-/// white knob 22 across in the toggle's shadow. Drag it or press where it
-/// should stand; the arrow keys move it a step. With [divisions] it stands
-/// only on the beads along the tube. Read aloud as an adjustable value named
-/// [semanticLabel], saying [semanticFormatterCallback]'s words for it (the share of the way by
-/// default). [onChangeStart] and [onChangeEnd] bracket a drag, a press or
-/// a key step, for work that should wait for the hand to lift (saving the
-/// value). A null [onChanged] disables the slider.
+/// A slider for a value between [min] and [max], or for steps with [divisions].
+/// With null as [onChanged] it is disabled.
+///
+/// The arrow keys move it by a step. A screen reader reads [semanticLabel] with
+/// the value from [semanticFormatterCallback], or else the percentage.
+///
+/// Save the value in [onChangeEnd], which is called once after a drag, a press
+/// or a key.
 ///
 /// ```dart
 /// FrostedSlider(value: alertAt, min: 0, max: 100, divisions: 20, semanticLabel: 'Alert at', semanticFormatterCallback: (v) => '\${v.round()}% of budget', onChanged: setAlertAt, onChangeEnd: saveAlertAt)
 /// ```
 class FrostedSlider extends StatelessWidget {
-  /// Creates a [FrostedSlider].
+  /// A slider with a [value].
   const FrostedSlider({
     required this.value,
     required this.onChanged,
@@ -54,10 +53,10 @@ class FrostedSlider extends StatelessWidget {
          'A slider\'s value lies between its min and max.',
        );
 
-  /// Where the knob stands, from [min] to [max].
+  /// The value.
   final double value;
 
-  /// What the slider reports as it moves; null makes it inert.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -66,33 +65,32 @@ class FrostedSlider extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The value as a drag, press or key step begins.
+  /// Called when a drag, a press or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// The value the drag, press or key step ended on: the one to keep.
+  /// Called with the last value of a drag, a press or a key.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many equal steps the range is cut into; null for a continuous
-  /// one.
+  /// How many steps there are; null moves freely.
   final int? divisions;
 
-  /// The text for a value, as a screen reader reads it; null says the
-  /// share of the way. Flutter's `Slider` takes it under this name.
+  /// Writes a value for a screen reader, as in Flutter's `Slider`; null reads
+  /// the percentage.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// This slider's own style, over `FrostedThemeData.components.slider`:
-  /// the filled run of the track (fill, a flat colour in place of the
-  /// signature band), the thumb's colour (foreground), its edge or side and
-  /// its shape, each per state (disabled while inert).
+  /// Its style, over [FrostedComponentThemes.slider].
+  ///
+  /// `backgroundColor` is the part of the track up to the knob, and
+  /// `foregroundColor` the knob.
   ///
   /// ```dart
   /// FrostedSlider(
@@ -100,7 +98,7 @@ class FrostedSlider extends StatelessWidget {
   ///   onChanged: setVolume,
   ///   semanticLabel: 'Volume',
   ///   style: const FrostedStyle(
-  ///     fill: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
   ///   ),
   /// )
   /// ```
@@ -122,11 +120,8 @@ class FrostedSlider extends StatelessWidget {
       RawWidgetsLocalizations.of(context)
           .formatPercent((v - min) / (max - min));
 
-  /// The cursor over the track and the knob; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// knob, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse pointer; a [WidgetStateMouseCursor] can differ while it is
+  /// dragged or disabled. Null uses a hand over the track and the knob.
   final MouseCursor? mouseCursor;
 
   @override

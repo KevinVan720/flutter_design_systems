@@ -17,10 +17,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `ImageProvider<Object>? image`: The image to show when available.
 - `String seed = ''`: A stable value for the fallback image treatment.
 - `double? aspect`: The ratio of width to height.
-- `double? radius`: The corners; null takes 14, a tile's inner pane.
+- `double? radius`: The corner radius; null uses 14.
 - `BoxFit fit = BoxFit.cover`: Controls how the image fills the available space.
 - `String? label`: Describes the media to a screen reader.
-- `Widget? child`: A part laid over the picture, in dark mode's text colour.
+- `Widget? child`: What is over the picture, in light text.
 
 Used with it: [`FrostedButton`](button.md), [`FrostedSlider`](slider.md).
 

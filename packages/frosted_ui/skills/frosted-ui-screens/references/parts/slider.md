@@ -17,15 +17,15 @@ A slider sets a value by moving a handle along a track.
 - `required double value`: Current volume on the track.
 - `required ValueChanged<double>? onChanged`: Receives the new volume.
 - `required String semanticLabel`: Names the volume control.
-- `double min = 0`: The least value.
+- `double min = 0`: The lowest value.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
 - `String Function(double)? semanticFormatterCallback`: The text for a value as a screen reader reads it; null says the share of the way, as Flutter's Slider does.
-- `ValueChanged<double>? onChangeStart`: The value as a drag, press or key step begins.
-- `ValueChanged<double>? onChangeEnd`: The value the drag, press or key step ended on: the one to keep.
+- `ValueChanged<double>? onChangeStart`: Called when a drag, a press or a key begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called with the last value of a drag, a press or a key.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `MouseCursor? mouseCursor`: The cursor over the track and the knob; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse pointer; a `WidgetStateMouseCursor` can differ while it is dragged or disabled.
 
 ## Set the volume
 

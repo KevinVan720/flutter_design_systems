@@ -16,7 +16,7 @@ Pagination divides a long list into numbered pages.
 - `required int pageCount`: Total number of result pages.
 - `required int selectedIndex`: Current page, counted from 0.
 - `ValueChanged<int>? onChanged`: Receives the requested page.
-- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Browse result pages
 

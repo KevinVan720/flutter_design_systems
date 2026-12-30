@@ -15,20 +15,20 @@ A pie or donut chart shows how a whole is divided.
 
 - `required String label`: Names the budget and plan.
 - `required List<FrostedPieSlice> slices`: Names each category and its share of the total.
-- `Widget? center`: What stands in the hole.
-- `bool donut = true`: Whether the middle is open (a donut) or full (a pie).
+- `Widget? center`: What is in the middle of the ring.
+- `bool donut = true`: Whether it is a ring; false makes it a full circle.
 - `double size = 180`: Sets the diameter of the chart.
-- `bool showLegend = true`: Whether the names and shares stand under the ring.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the ring opens its slices as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the slices are: "Category"); none when null.
+- `bool showLegend = true`: Whether it has a legend.
+- `bool showTableToggle = false`: Whether there is a button below the chart that shows its values as a table.
+- `String? labelHeader`: The header of the table's first column, as "Category"; null for none.
 
 ## Its pieces
 
 `FrostedPieSlice(label, value, …)`
 
 - `String label`: Its name.
-- `double value`: Its worth.
-- `Color? color`: Its text colour; null for its place's hue.
+- `double value`: Its value, in any unit.
+- `Color? color`: Its colour; null uses one of the chart's.
 
 Used with it: [`FrostedButton`](button.md).
 

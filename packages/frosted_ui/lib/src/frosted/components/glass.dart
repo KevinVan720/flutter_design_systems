@@ -11,15 +11,16 @@ import '../parts/light_frame.dart';
 import '../theme.dart';
 import '../parts/styled.dart';
 
-/// A surface of glass, or of paint: [child] on [material], cut to [shape]
-/// (or [borderRadius]). Over the page it blurs what is behind; on another
-/// glass it is raised a step instead; without transparency it is opaque.
+/// A surface of a [FrostedMaterial], with a [shape] or a [borderRadius].
+///
+/// On the page it blurs what is behind it. On another glass it is only a little
+/// lighter. When all glass is opaque, it is too.
 ///
 /// ```dart
 /// FrostedSurface(material: FrostedMaterial.sheer, borderRadius: BorderRadius.circular(20), padding: const EdgeInsets.all(16), child: Text('Balance'))
 /// ```
 class FrostedSurface extends StatelessWidget {
-  /// Creates a [FrostedSurface].
+  /// A surface of glass.
   const FrostedSurface({
     required this.material,
     this.borderRadius = BorderRadius.zero,
@@ -30,24 +31,23 @@ class FrostedSurface extends StatelessWidget {
     super.key,
   });
 
-  /// What the surface is made of.
+  /// What it is made of.
   final FrostedMaterial material;
 
-  /// Its corners, unless [shape] cuts it.
+  /// Its corners, unless it has a [shape].
   final BorderRadiusGeometry borderRadius;
 
-  /// Its outline, in place of [borderRadius].
+  /// Its outline, instead of [borderRadius].
   final OutlinedBorder? shape;
 
   /// The space round [child].
   final EdgeInsetsGeometry padding;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget? child;
 
-  /// This part's style, over the theme's `components.surface`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.surface], for its surface, its
+  /// size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -93,20 +93,20 @@ class FrostedSurface extends StatelessWidget {
   }
 }
 
-/// Paints [backdrop] (the theme's when null) over the box it is given. It is
-/// decoration: it takes no taps and says nothing. Under a [FrostedHost] the
-/// light is laid over the whole app and each backdrop paints its own part of
-/// it, so pages side by side (a list beside its detail, a page beside the
-/// sidebar) stand on one light, with no seam where they meet.
+/// Draws a [backdrop], or the theme's when that is null. It takes no presses,
+/// and a screen reader doesn't read it.
+///
+/// Below a [FrostedHost] every one of them draws its piece of one picture for
+/// the whole app, so that there is no edge between two pages side by side.
 ///
 /// ```dart
 /// Positioned.fill(child: FrostedBackdropView())
 /// ```
 class FrostedBackdropView extends StatelessWidget {
-  /// Creates a [FrostedBackdropView].
+  /// Draws a [backdrop].
   const FrostedBackdropView({this.backdrop, super.key});
 
-  /// What to paint; null is the theme's.
+  /// The backdrop; null uses the theme's.
   final FrostedBackdrop? backdrop;
 
   @override
@@ -157,38 +157,31 @@ class FrostedBackdropView extends StatelessWidget {
   }
 }
 
-/// Where words stand straight on [backdrop] (the theme's when null): a page's
-/// own words, a heading, a field's label, a bare row, a tab bar's other tabs.
-/// They take the text colour of the appearance that reads on it: over the night
-/// sky, a dark picture or a dark decoration in light mode, dark mode's light
-/// text colour; over a light one in dark mode, light mode's dark text colour.
-/// Words on a surface with a fill (glass, a chosen plate) keep the theme's own,
-/// and a backdrop of the theme's own appearance keeps the theme's own
-/// throughout. [FrostedScaffold] puts it round its page; an app that paints a
-/// [FrostedBackdropView] of its own puts it round what stands on it.
+/// Gives text directly on a [backdrop] a colour that can be read there: light
+/// text on the night sky or a dark picture in light mode, and dark text on a
+/// light one in dark mode. Text on a surface keeps the theme's colour.
 ///
-/// A picture is measured once it is decoded, its colours over the theme's
-/// background; until then, and for a picture neither clearly light nor clearly
-/// dark (its text reads about as well in either text colour), the theme's text colour stands.
-/// `FrostedBackdrop.image(picture, brightness: Brightness.dark)` says which
-/// it is.
+/// [FrostedScaffold] has it. Use it round what you put on a
+/// [FrostedBackdropView] of your own.
+///
+/// A picture is measured after it is loaded; `FrostedBackdrop.image(picture,
+/// brightness: Brightness.dark)` makes that unnecessary.
 ///
 /// ```dart
 /// Stack(children: [const Positioned.fill(child: FrostedBackdropView()), FrostedPageForeground(child: Center(child: Text('Recent')))])
 /// ```
 class FrostedPageForeground extends StatefulWidget {
-  /// [child]'s words straight on [backdrop] in the text colour that reads on it.
+  /// Gives the text in [child] a colour for the [backdrop].
   const FrostedPageForeground({this.backdrop, required this.child, super.key});
 
-  /// What the text stands on; null is the theme's.
+  /// The backdrop; null uses the theme's.
   final FrostedBackdrop? backdrop;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
-  /// How much better the other appearance's text colour must read on a measured
-  /// backdrop before the text takes it: a picture of mixed light keeps the
-  /// theme's.
+  /// How much easier to read the other text colour has to be before it is used,
+  /// so that a picture both light and dark keeps the theme's.
   static const double clearly = 1.25;
 
   @override
@@ -287,9 +280,8 @@ class _FrostedPageForegroundState extends State<FrostedPageForeground> {
     super.dispose();
   }
 
-  /// The backdrop's light, as relative luminance: its colours' geometric
-  /// mean (so a dark half and a light half meet in the middle, as the text's
-  /// contrast does), over the theme's [background]. Null where it is not known.
+  /// How light the backdrop is over this [background]: the geometric mean of
+  /// the luminance of its colours. Null when it isn't known.
   static double? _toneOf(FrostedBackdrop b, Color background) {
     double over(Color c) => Color.alphaBlend(c, background).computeLuminance();
     double mean(Iterable<double> tones) {
@@ -337,11 +329,11 @@ class _FrostedPageForegroundState extends State<FrostedPageForeground> {
     return tone.isNaN ? null : tone;
   }
 
-  /// The night sky's middle: its deep blue lit by its glows.
+  /// The colour in the middle of the night sky.
   static const Color _night = Color(0xFF26407E);
 
-  /// [b]'s colour as the text see it: a plain one's own, the night sky's
-  /// middle, else a grey as light as its measure (as given: the far end).
+  /// The colour of [b] behind text: its own, the middle of the night sky, or a
+  /// grey as light as what was measured.
   static Color _groundOf(FrostedBackdrop b, Color ground) {
     if (b.kind == FrostedBackdropKind.night) return _night;
     if (b.kind == FrostedBackdropKind.plain) {
@@ -359,7 +351,8 @@ class _FrostedPageForegroundState extends State<FrostedPageForeground> {
     return Color.from(alpha: 1, red: v, green: v, blue: v);
   }
 
-  /// Whether the text straight on [b] take [other]'s text colour over [base]'s.
+  /// Whether text directly on [b] uses the text colour of [other] instead of
+  /// that of [base].
   static bool _takesOther(
     FrostedThemeData base,
     FrostedThemeData other,
@@ -419,9 +412,8 @@ class _FrostedPageForegroundState extends State<FrostedPageForeground> {
   }
 }
 
-/// The preset's dawn, the whole screen through: its background, then three
-/// broad glows of its lilac, rose and peach (top start, middle end, low
-/// start), each a radial gradient to nothing.
+/// Draws the page's colour and three large soft patches: at the top start, in
+/// the middle at the end, and at the bottom start.
 class _LightBackdropPainter extends FrostedWashPainter {
   const _LightBackdropPainter({
     required this.ground,
@@ -489,15 +481,15 @@ class _LightBackdropPainter extends FrostedWashPainter {
       old.ground != ground || old.lights != lights || old.dark != dark;
 }
 
-/// The night sky: deep blue into violet down the screen, a band of green
-/// light and a violet glow low over it, and stars, fewer toward the glow.
+/// Draws the night sky: deep blue to violet, with a green and a violet light
+/// near the bottom, and stars.
 class _NightBackdropPainter extends FrostedWashPainter {
   const _NightBackdropPainter();
 
-  /// The band at the top a page's title and its bar stand in.
+  /// The height at the top where the title and the top bar are, without stars.
   static const double _titleBand = 132;
 
-  /// How far under the band the stars come in.
+  /// The height over which the stars appear below that.
   static const double _titleFade = 48;
 
   @override
@@ -580,16 +572,12 @@ class _NightBackdropPainter extends FrostedWashPainter {
   bool shouldRepaint(_NightBackdropPainter old) => false;
 }
 
-/// Marks a subtree that stands on glass: a glass surface inside it is raised a
-/// step rather than blurring a second time. With [on] false it marks a
-/// subtree that stands off the glass around it (a panel raised over the
-/// page from a field on a card): its glass reads what is behind it itself.
+/// Says that the widgets below are on glass, so that a glass surface there
+/// isn't blurred a second time. With [on] false they are on the page again, as
+/// a panel that opens from a card.
 ///
-/// Every glass face says so to what stands on it, with its [material]: a
-/// card's sheer glass, a section's pane, a sheet's or a dialog's slab, a
-/// bar's. Read it with [maybeOf]. An app's own host that draws glass of its
-/// own wraps its content in one, and the parts inside stand on it as on the
-/// look's card:
+/// Every surface of Frosted has one. Use it round what you put on a glass
+/// surface of your own. What the components do on it is their [FrostedMerge].
 ///
 /// ```dart
 /// FrostedOnGlass(
@@ -598,12 +586,9 @@ class _NightBackdropPainter extends FrostedWashPainter {
 /// )
 /// ```
 ///
-/// A part chooses whether to be raised on it ([FrostedMerge],
-/// [FrostedMergeScope], [FrostedThemeData.merges]).
-///
 /// {@category Theme}
 class FrostedOnGlass extends InheritedWidget {
-  /// Creates a [FrostedOnGlass].
+  /// Says that [child] is on glass.
   const FrostedOnGlass({
     required super.child,
     this.on = true,
@@ -611,21 +596,17 @@ class FrostedOnGlass extends InheritedWidget {
     super.key,
   });
 
-  /// Whether the subtree stands on glass.
+  /// Whether the widgets below are on glass.
   final bool on;
 
-  /// The glass it stands on (sheer, pane, well, slab or bar), or null when
-  /// it stands off the glass or its host did not say.
+  /// The glass they are on; null for none, or when it isn't known.
   final FrostedMaterial? material;
 
-  /// Whether [context] stands on glass.
+  /// Whether [context] is on glass.
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<FrostedOnGlass>()?.on ?? false;
 
-  /// The nearest [FrostedOnGlass] above [context], or null on the page.
-  ///
-  /// [context] depends on it, so it builds again when the glass under it
-  /// changes.
+  /// The nearest one above [context], or null on the page.
   static FrostedOnGlass? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedOnGlass>();
 
@@ -646,9 +627,8 @@ class FrostedOnGlass extends InheritedWidget {
   }
 }
 
-/// Whether [context]'s glass draws its opaque form: the theme asks for it
-/// ([FrostedThemeData.opaqueMaterials]) or the platform reports high
-/// contrast.
+/// Whether glass is opaque at [context]: the theme asks for it
+/// ([FrostedThemeData.opaqueMaterials]), or the platform for high contrast.
 bool frostedOpaqueAt(BuildContext context) =>
     context.frostedTheme.opaqueMaterials ||
     (MediaQuery.maybeHighContrastOf(context) ?? false);

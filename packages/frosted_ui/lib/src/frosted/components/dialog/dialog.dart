@@ -19,28 +19,21 @@ import '../glass.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
 
-/// A dialog: a short decision or an acknowledgement on the desktop sheet's
-/// surface (its white falling to the canvas, corners of 20, its edge and rim,
-/// the dialog's shadow), centred over the scrim at most 320 wide, 24 in at
-/// every side. Its [title] (the h1) and [message] stand centred; under them
-/// [cancelLabel] (a glass act) and [confirmLabel] (the ink act, or the danger fill
-/// when the act is [isDestructiveAction]: Delete, Remove) share the row as the
-/// sheet's foot sets them; words too long for half the width, or text set
-/// large, stack them as wide acts instead, the confirm on top. Without a
-/// cancel there is one wide act and nothing to decide. [actions] (the
-/// page's own buttons, the dismissive one first and the confirming one
-/// last) take the acts' place the same way: side by side while they fit,
-/// else stacked with the last on top, as ui_core's `RawActionBar` lays
-/// them out. This is the card;
-/// [FrostedDialog.show] raises it over the whole app and completes with
-/// whether it was confirmed (null when dismissed). A phone shows the same
-/// card over the scrim.
+/// A dialog in the middle of the window for a decision or a message, with a
+/// [title], a [message], and the buttons [cancelLabel] and [confirmLabel], or
+/// [actions] of your own.
+///
+/// The buttons are side by side, or below each other when they don't fit. With
+/// [isDestructiveAction] the confirming one is red. Without a [cancelLabel]
+/// there is only one.
+///
+/// [FrostedDialog.show] shows it over the whole app.
 ///
 /// ```dart
 /// FrostedDialog(title: Text('Freeze this card?'), message: Text('Payments stop until you unfreeze it.'), confirmLabel: Text('Freeze'), cancelLabel: Text('Cancel'), onConfirm: freeze, onCancel: close)
 /// ```
 class FrostedDialog extends StatelessWidget {
-  /// Creates a [FrostedDialog].
+  /// A dialog with a [title].
   const FrostedDialog({
     required this.title,
     this.message,
@@ -55,38 +48,35 @@ class FrostedDialog extends StatelessWidget {
     super.key,
   });
 
-  /// The dialog's head.
+  /// The title.
   final Widget title;
 
-  /// The text under the title.
+  /// The text below the title.
   final Widget? message;
 
-  /// A part of the page's own between the text and the acts.
+  /// What is between the text and the buttons.
   final Widget? content;
 
-  /// The page's own acts, in place of [cancelLabel] and [confirmLabel];
-  /// empty for none, when [content] carries its own keys.
+  /// The buttons, instead of [cancelLabel] and [confirmLabel], with the
+  /// confirming one last. An empty list shows none.
   final List<Widget>? actions;
 
-  /// The confirming act's word.
+  /// The label of the confirming button.
   final Widget? confirmLabel;
 
-  /// The declining act's word; null leaves a single act.
+  /// The label of the button that cancels; null leaves it out.
   final Widget? cancelLabel;
 
-  /// What the confirming act does.
+  /// Called by the confirming button.
   final VoidCallback? onConfirm;
 
-  /// What the declining act does.
+  /// Called by the button that cancels.
   final VoidCallback? onCancel;
 
-  /// Whether confirming is a loss, set in the danger fill.
+  /// Whether confirming loses something, which makes the button red.
   final bool isDestructiveAction;
 
-  /// This dialog's own style, over `FrostedThemeData.components.dialog`: its
-  /// fill (a flat colour in place of the sheet's surface), the edge's colour or
-  /// a whole side, its shape ([FrostedCorners.large] by default) and
-  /// its padding.
+  /// Its style, over [FrostedComponentThemes.dialog].
   ///
   /// ```dart
   /// FrostedDialog(
@@ -97,12 +87,12 @@ class FrostedDialog extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `foreground`, `iconColor` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `iconColor` and `iconSize`.
   final FrostedStyle? style;
 
-  /// Raises a dialog over the whole app (the app's root navigator,
-  /// [FrostedHost.navigatorOf]). Completes with true when confirmed, false
-  /// when declined, null when dismissed (the scrim, the system back).
+  /// Shows a dialog over the whole app. It completes with true when confirmed,
+  /// false when cancelled, and null when dismissed by a press outside or the
+  /// back button.
   static Future<bool?> show(
     BuildContext context, {
     required String title,
@@ -314,8 +304,8 @@ class FrostedDialog extends StatelessWidget {
   }
 }
 
-/// The confirming act of a loss: the button's shape in the danger fill, its
-/// word in the text colour on it; [expand] sets it wide (48, the larger word).
+/// The red button of a dialog that loses something; with [expand] as wide as
+/// the dialog.
 class _DangerAct extends StatelessWidget implements FrostedSizedAct {
   const _DangerAct(this.label, {required this.onTap, required this.expand});
 

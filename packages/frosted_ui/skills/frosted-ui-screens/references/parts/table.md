@@ -23,8 +23,8 @@ A table sets the same facts of several items side by side.
 
 `FrostedTableColumn(label, …)`
 
-- `Widget label`: The column's head.
-- `bool numeric = false`: Whether its cells are figures, set to the end.
+- `Widget label`: The header.
+- `bool numeric = false`: Whether it has numbers, which are at the end of the column.
 - `double flex = 1`: Its share of the width.
 
 Used with it: [`FrostedButton`](button.md).

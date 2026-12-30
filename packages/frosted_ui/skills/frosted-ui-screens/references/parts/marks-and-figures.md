@@ -6,8 +6,8 @@ A pane's title, with a note or a small control at its end.
 
 `FrostedCardHeader(title, …)`
 
-- `Widget title`: The head's words.
-- `Widget? trailing`: What stands at the head's end.
+- `Widget title`: The title.
+- `Widget? trailing`: What is at the end.
 
 ## `FrostedMonogram`
 
@@ -15,10 +15,10 @@ A name's initials on a tinted square, before a row.
 
 `FrostedMonogram(name, …)`
 
-- `String name`: Whose monogram it is: the merchant's or the payer's name.
-- `FrostedHue? hue`: The hue it is set in; null is the quiet mark on the tint.
-- `FrostedMarkSize size = FrostedMarkSize.regular`: How large it stands.
-- `String? label`: What a screen reader says; null leaves it out as decoration.
+- `String name`: The name.
+- `FrostedHue? hue`: The colour; null is grey.
+- `FrostedMarkSize size = FrostedMarkSize.regular`: Its size.
+- `String? label`: What a screen reader reads; null for nothing.
 
 ## `FrostedIconMark`
 
@@ -26,11 +26,11 @@ An icon on a tinted square, before a row.
 
 `FrostedIconMark(icon, …)`
 
-- `Widget icon`: The glyph, from the Lucide set.
-- `FrostedHue? hue`: The hue it is set in; null is the mark on the tint.
-- `FrostedMarkSize size = FrostedMarkSize.regular`: How large it stands.
-- `bool quiet = false`: The plain token: the tint, the tertiary text colour, no hairline.
-- `String? label`: What a screen reader says; null leaves it out as decoration.
+- `Widget icon`: The icon.
+- `FrostedHue? hue`: The colour; null is grey.
+- `FrostedMarkSize size = FrostedMarkSize.regular`: Its size.
+- `bool quiet = false`: Whether it is grey, without a border.
+- `String? label`: What a screen reader reads; null for nothing.
 
 ## `FrostedHueDot`
 
@@ -38,7 +38,7 @@ A dot in a category's colour.
 
 `FrostedHueDot(color)`
 
-- `Color color`: The dot's colour.
+- `Color color`: The colour.
 
 ## `FrostedAmount`
 
@@ -46,12 +46,12 @@ Money in a row or a column, green with a plus when it comes in.
 
 `FrostedAmount(amount, …)`
 
-- `num amount`: The amount in dollars; negative is money out.
-- `bool signed = true`: Whether the amount carries its direction (a plus and the green for money in, a minus for money out).
-- `FrostedAmountSize size = FrostedAmountSize.regular`: How large the figure stands.
-- `bool cents = true`: Whether the cents are shown; false rounds to whole dollars.
-- `Color? color`: The dollars' colour; null takes the page text colour.
-- `TextAlign? textAlign`: Where the line sits in its space; null is the end (`text-align: right`).
+- `num amount`: The amount in dollars.
+- `bool signed = true`: Whether it shows with a plus or a minus which way the money moved.
+- `FrostedAmountSize size = FrostedAmountSize.regular`: Its size.
+- `bool cents = true`: Whether it has cents; false rounds to dollars.
+- `Color? color`: The colour of the dollars; null uses the text colour.
+- `TextAlign? textAlign`: The alignment; null is at the end.
 
 ## `FrostedMoney`
 
@@ -59,15 +59,15 @@ The one large sum of a page; leave FrostedSpacing.s8 between it and a line under
 
 `FrostedMoney(amount, …)`
 
-- `num amount`: The amount in dollars; negative is money out (or owed).
-- `FrostedMoneyFlow flow = FrostedMoneyFlow.balance`: Which way the money moved: inflow sets the figure in the green.
-- `FrostedMoneySize size = FrostedMoneySize.large`: How large the figure stands.
-- `bool sign = false`: Whether a positive amount carries its plus (and the green).
-- `bool cents = true`: Whether the cents are shown; false rounds to whole dollars.
-- `bool fit = true`: Whether a figure wider than its space shrinks to fit it.
-- `Color? color`: The dollars' colour; null takes the flow's text colour.
-- `bool unsigned = false`: Whether a negative amount drops its minus (a card's balance owed is printed as what is owed).
-- `bool tabular = false`: Whether the digits are set at one width (a figure that rolls).
+- `num amount`: The amount in dollars.
+- `FrostedMoneyFlow flow = FrostedMoneyFlow.balance`: Which way the money moved.
+- `FrostedMoneySize size = FrostedMoneySize.large`: Its size.
+- `bool sign = false`: Whether a positive amount has a plus and is green.
+- `bool cents = true`: Whether it has cents; false rounds to dollars.
+- `bool fit = true`: Whether it becomes smaller when it doesn't fit.
+- `Color? color`: The colour of the number; null uses that of the `flow`.
+- `bool unsigned = false`: Whether a negative amount has no minus, as for a balance that is owed.
+- `bool tabular = false`: Whether all digits have the same width, as for a number that changes.
 
 ## `FrostedStats`
 
@@ -75,8 +75,8 @@ Two or three small figures together in a pane, each a FrostedFigure.
 
 `FrostedStats(…)`
 
-- `required List<FrostedFigure> children`: The figures, in order.
-- `FrostedStatVariant variant = FrostedStatVariant.lines`: How they stand.
+- `required List<FrostedFigure> children`: The statistics.
+- `FrostedStatVariant variant = FrostedStatVariant.lines`: The layout.
 
 ## `FrostedPercent`
 
@@ -84,9 +84,9 @@ A percentage as a figure.
 
 `FrostedPercent(percent, …)`
 
-- `int percent`: The whole percentage.
-- `FrostedPercentSize size = FrostedPercentSize.regular`: How large the figure stands.
-- `Color? color`: The figure's colour; null takes the size's text colour.
+- `int percent`: The percentage.
+- `FrostedPercentSize size = FrostedPercentSize.regular`: Its size.
+- `Color? color`: The colour; null uses that of the size.
 
 ## `FrostedTrack`
 
@@ -94,17 +94,17 @@ One bar cut into parts of a whole.
 
 `FrostedTrack(…)`
 
-- `required List<FrostedBand> bands`: The bands, start to end.
-- `FrostedTrackSize size = FrostedTrackSize.large`: How tall the track is.
-- `double? pace`: Where the pace tick stands, as a fraction of the bands' whole; null draws none.
-- `String? paceLabel`: The pace's caption under the track, its end before the tick.
-- `Widget? scaleStart`: The caption at the scale's start.
-- `Widget? scaleEnd`: The caption at the scale's end.
-- `double scaleGap = FrostedChromeMetrics.frostedScaleGap`: The space between the track and its scale: 10, 8 in Activity's flow.
-- `String? label`: What a screen reader says; the named bands and their shares when null.
-- `bool legend = false`: Whether each band's name and value stand under the track.
-- `String Function(double)? formatValue`: A band's weight in words ("84.2 GB"), for the `legend` and a screen reader; null: its share of the whole.
-- `ValueChanged<int?>? onActiveBandChanged`: Called with the band a pointer, a tap or an arrow key picks, by its place in `bands`; null: none.
+- `required List<FrostedBand> bands`: The segments, from the start.
+- `FrostedTrackSize size = FrostedTrackSize.large`: Its height.
+- `double? pace`: Where the mark for the expected value is, as a share of the whole; null for none.
+- `String? paceLabel`: The label of that mark.
+- `Widget? scaleStart`: The label at the start, below the bar.
+- `Widget? scaleEnd`: The label at the end, below the bar.
+- `double scaleGap = FrostedChromeMetrics.frostedScaleGap`: The space between the bar and its labels.
+- `String? label`: What a screen reader reads; null reads the names with their shares.
+- `bool legend = false`: Whether the names and values are below the bar.
+- `String Function(double)? formatValue`: Writes the value of a segment, as "84.2 GB", for the legend and a screen reader; null uses its share.
+- `ValueChanged<int?>? onActiveBandChanged`: Called with the index of the highlighted segment, or null for none, as to show its value elsewhere.
 
 ## Its pieces
 
@@ -112,35 +112,35 @@ One bar cut into parts of a whole.
 
 `FrostedBand(weight, …)`
 
-- `num weight`: The amount the band stands for; its share of the track's width.
-- `FrostedHue? hue`: The band's hue; the prism's when none (a left or kept band needs none).
-- `FrostedBandVariant variant = FrostedBandVariant.hue`: What the band is made of.
-- `String? name`: What the band is called, for the track's semantics.
-- `Widget? label`: Words laid inside the band: a `FrostedSegmentLabel`.
+- `num weight`: The amount that it stands for.
+- `FrostedHue? hue`: Its colour; null uses the default.
+- `FrostedBandVariant variant = FrostedBandVariant.hue`: Its kind.
+- `String? name`: Its name, for the legend and a screen reader.
+- `Widget? label`: What is inside it, usually a `FrostedSegmentLabel`.
 
 `FrostedFigure(amount, …)`
 
 - `num amount`: The amount in dollars.
-- `required Widget caption`: The text over the figure.
-- `bool signed = false`: Whether the figure carries its direction.
-- `bool cents = true`: Whether the cents are shown.
-- `Widget? note`: A second caption under the figure.
-- `FrostedMoneyFlow flow = FrostedMoneyFlow.balance`: Which way the money moved: inflow sets the figure in the green.
-- `Widget? value`: Any figure in the amount's place.
+- `required Widget caption`: The label.
+- `bool signed = false`: Whether it shows with a plus or a minus which way the money moved.
+- `bool cents = true`: Whether it has cents.
+- `Widget? note`: The text below the number.
+- `FrostedMoneyFlow flow = FrostedMoneyFlow.balance`: Which way the money moved.
+- `Widget? value`: Another number instead of the amount.
 
 `FrostedHue(…)`
 
-- `required Color a`: The first stop of the hue's marks.
-- `required Color b`: The second stop of the hue's marks.
-- `required Color foreground`: The hue's text colour for words and figures on its tint.
-- `required Color foregroundDeep`: The deeper text colour for labels set on the marks themselves.
-- `required Color tint`: The hue's fill.
-- `required Color tintSolid`: The hue's small solid: a monogram, a token, a legend dot.
-- `required Color edge`: The hue's hairline.
-- `Color? foregroundQuiet`: A share's figures on the hue's pane, quieter than `foreground`.
-- `Color? foregroundNote`: A note or a due day on the hue's pane.
+- `required Color a`: The first colour of the gradient.
+- `required Color b`: The second colour of the gradient.
+- `required Color foreground`: The colour of text on `tint`.
+- `required Color foregroundDeep`: The colour of text on the gradient itself.
+- `required Color tint`: The pale background.
+- `required Color tintSolid`: A stronger background, for an avatar or the dot of a legend.
+- `required Color edge`: The thin line round a surface in this hue.
+- `Color? foregroundQuiet`: The colour of secondary text on `tint`; null uses `foreground` at 72%.
+- `Color? foregroundNote`: The colour of a note on `tint`; null uses `foreground` at 80%.
 
-`FrostedHue.turned(…)`: A hue of the spectrum turned to `degrees` on the wheel, at Frosted's pastel lightness, for a record that names no spectrum: its marks at 74% and 72% lightness fifteen degrees apart, its text colour at 36% (80% when `dark`), its deep text colour (on the marks themselves, a share's plate) at 24%. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
+`FrostedHue.turned(…)`: A pastel hue at `degrees` on the colour wheel, for a palette that names no hues of its own. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
 
 `FrostedMarkSize`: `small`, `regular`, `large`
 

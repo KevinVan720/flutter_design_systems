@@ -4,11 +4,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// Marks a row's content: the text and controls the row stands at the
-/// centre of its minimum height. A [FrostedFlushEnd] above it reads where
-/// the last row's content ends. Plumbing of the components.
+/// Marks the content of a row, so that a [FrostedFlushEnd] knows where that of
+/// the last row ends. For Frosted's own components.
 class FrostedRowContent extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedRowContent].
+  /// Marks a child as the content of a row.
   const FrostedRowContent({required Widget super.child, super.key});
 
   @override
@@ -16,8 +15,7 @@ class FrostedRowContent extends SingleChildRenderObjectWidget {
 }
 
 class _RenderRowContent extends RenderProxyBox implements RawPaintsNothing {
-  /// The lowest edge of what the row draws, in [ancestor]'s coordinates:
-  /// the bottom of whichever of its parts reaches lowest.
+  /// The lowest edge of the content, in the coordinates of [ancestor].
   double? bottomIn(RenderObject ancestor) {
     final box = child;
     if (box == null || !box.hasSize) return null;
@@ -37,15 +35,11 @@ class _RenderRowContent extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// A card's rows with the space under the last row's content given back:
-/// a row keeps its minimum height (its target) with its text at the
-/// centre, so the last one leaves a share of it under its text, and the
-/// card's padding under them would outgrow its padding over its head.
-/// Lays out [child] whole, then stands as tall as the last
-/// row's content reaches; the share given back still paints and still
-/// answers a tap. Plumbing of the components.
+/// Rows in a card, without the empty space below the content of the last one,
+/// so that the card has the same padding at its top and its bottom. The last
+/// row can still be pressed there. For Frosted's own components.
 class FrostedFlushEnd extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedFlushEnd].
+  /// Rows without the space below the last one.
   const FrostedFlushEnd({required Widget super.child, super.key});
 
   @override
@@ -78,8 +72,7 @@ class _RenderFlushEnd extends RenderProxyBox implements RawPaintsNothing {
     size = constraints.constrain(Size(box.size.width, box.size.height - slack));
   }
 
-  /// The space under the last row's content: [box]'s height below the
-  /// lowest edge a row's parts reach.
+  /// The space below the content of the last row in [box].
   double _slack(RenderBox box) {
     double? lowest;
     void find(RenderObject o) {

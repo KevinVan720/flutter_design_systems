@@ -5,13 +5,11 @@ import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 import '../components/pressable/pressable.dart';
 
-/// Keyboard reach for an adjustable control (the switch, the sliders, the
-/// stepper, the segmented strip): it takes focus, answers [keys], and clears
-/// its frost ([FrostedFocusRing]) while it holds the focus and the focus shows:
-/// after a key, not after a press of a pointer ([RawFocusShown]).
-/// Plumbing of the controls; pages never place one.
+/// Gives a control the keyboard focus and its [keys], as a slider or a stepper,
+/// and shows the focus with a [FrostedFocusRing] after a key, but not after a
+/// press. For Frosted's own components.
 class FrostedKeyFocus extends StatefulWidget {
-  /// Creates a [FrostedKeyFocus].
+  /// Gives [child] the focus and its [keys].
   const FrostedKeyFocus({
     required this.enabled,
     required this.keys,
@@ -24,29 +22,29 @@ class FrostedKeyFocus extends StatefulWidget {
     super.key,
   });
 
-  /// Whether the control takes focus and keys at all.
+  /// Whether it can have the focus.
   final bool enabled;
 
   /// What each key does.
   final Map<LogicalKeyboardKey, VoidCallback> keys;
 
-  /// The cleared object's corner radius.
+  /// The corner radius of the focus ring.
   final double radius;
 
-  /// How far inside [child]'s box the cleared object stands.
+  /// The distance of the focus ring from the edges of [child].
   final EdgeInsets ringInsets;
 
-  /// Whether only what is behind the object clears, not the surfaces it holds
-  /// (a nav bar's tab).
+  /// Whether only what is behind the control becomes clearer, as for a tab of
+  /// the navigation bar.
   final bool ringInside;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
-  /// The part.
+  /// The control.
   final Widget child;
 
   @override
@@ -127,16 +125,13 @@ class _FrostedKeyFocusState extends State<FrostedKeyFocus> {
   }
 }
 
-/// Whether the [FrostedKeyFocus] under it holds the focus, for the control's
-/// node above it to say (`Semantics(focused: ...)`). A node that excludes
-/// what it holds hears nothing of the focus inside it otherwise, and a screen
-/// reader then hears nothing as Tab arrives. Plumbing of the controls; pages
-/// never place one.
+/// Tells a control whether the [FrostedKeyFocus] in it has the focus, so that a
+/// screen reader can be told too. For Frosted's own components.
 class FrostedFocusHeard extends StatefulWidget {
-  /// Creates a [FrostedFocusHeard].
+  /// Tells [builder] about the focus.
   const FrostedFocusHeard({required this.builder, super.key});
 
-  /// The control, told whether the focus is in it.
+  /// Builds the control, with whether it has the focus.
   final Widget Function(BuildContext context, bool focused) builder;
 
   @override

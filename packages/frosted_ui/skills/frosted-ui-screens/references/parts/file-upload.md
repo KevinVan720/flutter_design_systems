@@ -9,16 +9,16 @@ A file upload takes a file from someone’s device.
 `FrostedFileUpload(…)`
 
 - `String? labelText`: Identifies the attachment field.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
+- `Widget? label`: The label as a widget, instead of `labelText`.
 - `VoidCallback? onPressed`: Opens the browser’s file chooser.
 - `List<FrostedUploadFile> files = const []`: Files already selected.
 - `ValueChanged<FrostedUploadFile>? onRemoved`: Removes the chosen file from this example.
-- `String? hintText`: What it takes ("PDF or images, up to 10 MB").
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `bool dragging = false`: Whether a dragged file is over it.
-- `bool acceptsDrops = true`: Whether the app takes files dropped on it: the well then invites a drop beside Choose a file ("or drop it here").
-- `String? errorText`: The error text under it.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `String? hintText`: What it takes, as "PDF or images, up to 10 MB".
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
+- `bool dragging = false`: Whether a file is being dragged over it.
+- `bool acceptsDrops = true`: Whether files can be dropped on it.
+- `String? errorText`: The error message below it; null for none.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 
 ## Its pieces
 
@@ -26,8 +26,8 @@ A file upload takes a file from someone’s device.
 
 - `Widget name`: Its name.
 - `int? bytes`: Its size.
-- `double? progress`: How far it has gone up, 0 to 1; null when it is up.
-- `Widget? error`: What went wrong with it.
+- `double? progress`: How much of it is uploaded, from 0 to 1; null when it is done.
+- `Widget? error`: The error message.
 
 ## Attach a file
 

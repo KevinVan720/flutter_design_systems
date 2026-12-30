@@ -18,27 +18,17 @@ import 'wordmark/wordmark.dart';
 import '../parts/styled.dart';
 import '../parts/words.dart';
 
-/// The desktop sidebar from 1024 wide: a column 240 wide (at most the screen less
-/// 56; a parent that sets a width wins) down the window's left
-/// edge in a translucent white over the light, a hairline at its right edge, 28
-/// above its parts, 20 at their start, 16 at their end and 24 under them, 24
-/// between: the app's wordmark ([brand], its mark on the text colour), the main act as
-/// the text colour button (the tab the phone draws as the pill), the tabs as links in pills (the selected one on the brighter
-/// glass, its glyph and word in the text colour), and at the foot the account: the
-/// avatar, the name and its quiet line, on the highlighted pill while its profile is
-/// shown. On a page that lights none ([noneCurrent]: the notifications) no
-/// destination is current. A [header] stands in the wordmark's place and a
-/// [footer] in the account's.
+/// The sidebar of a desktop, on glass: the name of the app ([brand]), the main button, the pages, and the account at
+/// the bottom. A [header] or a [footer] replaces the name or the account.
 ///
-/// For an app that builds a frame of its own: mount it in place of the tab
-/// bar at desktop width, outside the pages. `FrostedAppShell` draws its own
-/// sidebar.
+/// The account comes from the [FrostedAccountScope] of the app. [FrostedAppShell] has its own sidebar. Use this one for
+/// a layout of your own, outside the pages.
 ///
 /// ```dart
 /// FrostedNavigationDrawer(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: 'Harbor')
 /// ```
 class FrostedNavigationDrawer extends StatelessWidget {
-  /// Creates a [FrostedNavigationDrawer].
+  /// A sidebar with [items].
   const FrostedNavigationDrawer({
     required this.items,
     this.selectedIndex = 0,
@@ -53,39 +43,36 @@ class FrostedNavigationDrawer extends StatelessWidget {
     super.key,
   });
 
-  /// The destinations, in the tab bar's order.
+  /// The pages, as in the bar at the bottom.
   final List<FrostedNavItem> items;
 
-  /// The selected destination's index.
+  /// The index of the selected page.
   final int selectedIndex;
 
-  /// Called with the index of the pressed destination; null leaves the
-  /// destinations inert.
+  /// Called with the index of the pressed page; null disables them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What stands at the top in place of the [brand]'s wordmark.
+  /// What is at the top, instead of the name of the app.
   final Widget? header;
 
-  /// What stands at the foot in place of the account.
+  /// What is at the bottom, instead of the account.
   final Widget? footer;
 
-  /// The app's wordmark.
+  /// The name of the app.
   final String? brand;
 
-  /// Whether the account's profile is the page shown.
+  /// Whether the profile is open, so that the account looks selected.
   final bool profileCurrent;
 
-  /// Whether the page shown lights no destination (the notifications).
+  /// Whether no page looks selected, as for the notifications.
   final bool noneCurrent;
 
-  /// Paint the solid background (the media background).
+  /// Whether the background is a plain colour, as beside a video.
   final bool solid;
 
-  /// This part's style, over the theme's `components.navigationDrawer`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.navigationDrawer], for its surface, its size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -217,15 +204,15 @@ class FrostedNavigationDrawer extends StatelessWidget {
   }
 }
 
-/// The sidebar's main act: the text colour button 40 tall across the sidebar, its glyph
-/// 8 before its word, both on the text colour; ringed in white and text colour while [selected]
-/// (Move money).
+/// The dark main button of the sidebar, as wide as the sidebar. While its page is open it has a ring ([selected]).
+///
+/// [FrostedNavigationDrawer] has it by itself.
 ///
 /// ```dart
 /// FrostedSidebarAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: Text('Move money'), onPressed: openMove)
 /// ```
 class FrostedSidebarAction extends StatelessWidget {
-  /// Creates a [FrostedSidebarAction].
+  /// A button with an [icon] and a [label].
   const FrostedSidebarAction({
     required this.icon,
     required this.label,
@@ -237,13 +224,13 @@ class FrostedSidebarAction extends StatelessWidget {
     super.key,
   });
 
-  /// The act's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// The act's words.
+  /// Its label.
   final Widget label;
 
-  /// What a press does.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -252,12 +239,10 @@ class FrostedSidebarAction extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether the act's page is the one shown.
+  /// Whether its page is open.
   final bool selected;
 
-  /// This part's style, over the theme's `components.navigationDrawer`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.navigationDrawer], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override

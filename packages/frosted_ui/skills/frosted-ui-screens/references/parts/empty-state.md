@@ -16,9 +16,9 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required Widget title`: The main heading or row label.
 - `Widget? body`: Explains why the list is empty.
 - `Widget? actionLabel`: The visible label of the available action.
-- `Widget? actionIcon`: The act's glyph.
+- `Widget? actionIcon`: The icon of the button.
 - `VoidCallback? onAction`: Runs when the reader activates the action.
-- `Key? actionKey`: A key for the act, where a tap lands: an app's walk names it by it.
+- `Key? actionKey`: The key of the button.
 
 Used with it: [`FrostedButton`](button.md).
 

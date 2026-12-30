@@ -15,24 +15,24 @@ A multi-select is a field that holds several answers from a list.
 `FrostedMultiSelect<T>(…)`
 
 - `String? labelText`: Names the collection of selected tags.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
+- `Widget? label`: The label as a widget, instead of `labelText`.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
 - `Iterable<T> options = const []`: Labels available to attach.
 - `FutureOr<Iterable<T>> Function(String)? search`
 - `Duration? debounceDuration`
 - `bool Function(T)? isOptionEnabled`
-- `String Function(T) displayStringForOption = _plain`: A value's words.
-- `T? Function(String)? onCreate`: Turns typed text into a value of its own; null takes only `options`.
-- `int? maxTags`: The most values it takes.
-- `String? hintText`: Shown while it is empty.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
+- `String Function(T) displayStringForOption = _plain`: The label of a value.
+- `T? Function(String)? onCreate`: Makes a value of a typed text; null allows only `options`.
+- `int? maxTags`: How many values there can be.
+- `String? hintText`: The hint in the empty field.
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `double maxListHeight = 300`: The tallest the list stands before it scrolls.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `double maxListHeight = 300`: The greatest height of the list, before it scrolls.
 - `bool autofocus = false`
 
 ## Tag a draft

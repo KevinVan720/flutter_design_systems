@@ -60,18 +60,16 @@ const double _searchTypedOpacity = 0.9;
 // Text field
 // ---------------------------------------------------------------------------
 
-/// A line of text in a well: the label 8 over a 48 well, 12
-/// round, 14 in at each side, the text 400 16 in the text colour and the placeholder in
-/// the tertiary text colour, an optional help line 8 under. The page owns the text
-/// through [value] and [onChanged], or hands a [controller]; with neither
-/// callback nor controller the field is read only. A screen reader hears a text
-/// field named [labelText].
+/// A text field with a label above it and a help text or an error message below.
+///
+/// Your app keeps the text in [value] and [onChanged], or in a [controller]. With neither [onChanged] nor a controller
+/// the field is read-only.
 ///
 /// ```dart
 /// FrostedTextField(labelText: 'Name', hintText: 'What are you saving for?', value: name, onChanged: (v) => setState(() => name = v))
 /// ```
 class FrostedTextField extends StatefulWidget {
-  /// Creates a [FrostedTextField].
+  /// A text field.
   const FrostedTextField({
     this.labelText,
     this.label,
@@ -108,110 +106,90 @@ class FrostedTextField extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The direction the text is typed in; null follows the page. Codes,
-  /// addresses and hex values read left to right in any language
-  /// ([TextDirection.ltr]): under a right-to-left page "#FF7A59B3" would
-  /// otherwise show as "FF7A59B3#".
+  /// The direction of the text; null uses that of the page. Codes, addresses and hex values need [TextDirection.ltr],
+  /// so that they are right on a page from right to left too.
   final TextDirection? textDirection;
 
-  /// The fewest lines the well stands for; null for one.
+  /// The smallest number of lines; null for one.
   final int? minLines;
 
-  /// The most lines the well grows to before it scrolls; 1 is a single
-  /// line, null grows without end ([FrostedTextArea] sets several).
+  /// The greatest number of lines, before it scrolls; 1 is a single line, and null has no limit. For several lines use
+  /// [FrostedTextArea].
   final int? maxLines;
 
-  /// How the text could read: the whole of it, with what is typed so far. The
-  /// field shows the words it adds after the caret, in grey. Tab takes them all,
-  /// Option (Ctrl on Windows) with the arrow key one word, Escape hides them;
-  /// typing the same letters goes on with them. Null: none.
+  /// The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none. Tab takes it,
+  /// and Option (Ctrl on Windows) with the arrow key takes one word. Escape hides it.
   final String? suggestion;
 
-  /// What is wrong with the text: drawn under the well in the over text colour, in
-  /// place of [helperText], with the well's edge in the same text colour.
+  /// The error message below the field, instead of [helperText]; the border has its colour too.
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// Whether the field takes text; a disabled field stands at half strength
-  /// and takes no focus.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text is hidden as it is typed (a passcode).
+  /// Whether the text is hidden, as for a passcode.
   final bool obscureText;
 
-  /// What the platform's autofill may offer (`AutofillHints.email`,...).
+  /// What the platform can fill in, as `AutofillHints.email`.
   final Iterable<String>? autofillHints;
 
-  /// What the text is held to as it is typed.
+  /// Change or refuse what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// The longest the text may grow, in characters.
+  /// The greatest number of characters.
   final int? maxLength;
 
-  /// The text, when the page owns it.
+  /// The text, when your app keeps it.
   final String? value;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the keyboard's done key is pressed; the field
-  /// then lets the focus go. A field that keeps the focus after Enter takes
-  /// it in [onEditingComplete] instead: never both.
+  /// Called with the text at Enter, and then the field loses the focus. For a field that keeps the focus use
+  /// [onEditingComplete] instead, never both.
   final ValueChanged<String>? onSubmitted;
 
-  /// Takes the keyboard's done key in place of [onSubmitted], for a field
-  /// that keeps the focus after Enter (an "add another" field): the focus
-  /// stays where it is. In a browser, typing after Enter goes nowhere in a
-  /// field that keeps the focus through [onSubmitted].
+  /// Called at Enter instead of [onSubmitted], for a field that keeps the focus, as to add one thing after another. In
+  /// a browser a field that keeps the focus in [onSubmitted] can't be typed in any more.
   final VoidCallback? onEditingComplete;
 
-  /// The text's controller, when the page keeps one.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// What the empty well says (What are you saving for?).
+  /// The hint in the empty field.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
-  /// A glyph or word before the text, drawn in the tertiary text colour.
+  /// An icon or a word before the text.
   final Widget? leading;
 
   /// A control after the text.
   final Widget? trailing;
 
-  /// Which keyboard it raises.
+  /// The type of the on-screen keyboard.
   final TextInputType? keyboardType;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`:
-  /// the well's fill, the text's colour and style, the ring's colour or a
-  /// whole side, an overlay, its shape ([FrostedCorners.small] by
-  /// default), padding and least size, each per state (focused, error,
-  /// disabled).
+  /// Its style, over [FrostedComponentThemes.textField], also in the states `focused`, `error` and `disabled`.
   ///
   /// ```dart
   /// FrostedTextField(
@@ -219,7 +197,7 @@ class FrostedTextField extends StatefulWidget {
   ///   value: name,
   ///   onChanged: setName,
   ///   style: FrostedStyle(
-  ///     edge: WidgetStateProperty.resolveWith(
+  ///     sideColor: WidgetStateProperty.resolveWith(
   ///       (states) => states.contains(WidgetState.focused)
   ///           ? const Color(0xFF5B5BD6)
   ///           : null,
@@ -227,16 +205,14 @@ class FrostedTextField extends StatefulWidget {
   ///   ),
   /// )
   /// ```
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
   ///
-  /// Doesn't use `iconColor`. Also uses `overlay`.
+  /// Doesn't use `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
-  /// The keyboard's done key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -575,16 +551,14 @@ class _FrostedTextFieldState extends State<FrostedTextField>
   }
 }
 
-/// A field for a few lines of text (a note, a message, a description):
-/// [FrostedTextField]'s well standing [minLines] lines tall and growing to
-/// [maxLines] before it scrolls, its label over it and its help or error
-/// under it. Return starts a new line.
+/// A [FrostedTextField] for several lines, as for a note. It grows from [minLines] to [maxLines] and then scrolls.
+/// Enter begins a new line.
 ///
 /// ```dart
 /// FrostedTextArea(labelText: 'Notes', hintText: 'Anything the team should know', value: notes, onChanged: (v) => setState(() => notes = v))
 /// ```
 class FrostedTextArea extends StatelessWidget {
-  /// A text area labelled [labelText].
+  /// A field for several lines.
   const FrostedTextArea({
     this.labelText,
     this.label,
@@ -611,75 +585,64 @@ class FrostedTextArea extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The text, when the page owns it.
+  /// The text, when your app keeps it.
   final String? value;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// The text's controller, when the page keeps one.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Shown while it is empty.
+  /// The hint in the empty field.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
-  /// One line of help under the well.
+  /// The help text below the field.
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error message below the field, instead of [helperText].
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
-  /// The longest the text may grow, in characters.
+  /// The greatest number of characters.
   final int? maxLength;
 
-  /// The lines it stands at empty, and the most it grows to.
+  /// How many lines it has when it is empty.
   final int minLines;
 
-  /// The most lines it grows to before it scrolls.
+  /// How many lines it has at most, before it scrolls.
   final int maxLines;
 
-  /// How the text could read: the whole of it, with what is typed so far. The
-  /// field shows the words it adds after the caret, in grey. Tab takes them all,
-  /// Option (Ctrl on Windows) with the arrow key one word, Escape hides them;
-  /// typing the same letters goes on with them. Null: none.
+  /// The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none. Tab takes it,
+  /// and Option (Ctrl on Windows) with the arrow key takes one word. Escape hides it.
   final String? suggestion;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the text's colour and style, the ring's colour or a whole side, an overlay, its shape, padding and least size, each per state.
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
+  /// Its style, over [FrostedComponentThemes.textField].
   ///
-  /// Doesn't use `iconColor`. Also uses `overlay`.
+  /// Doesn't use `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -751,14 +714,12 @@ class FrostedTextArea extends StatelessWidget {
 // Amount field
 // ---------------------------------------------------------------------------
 
-/// How large a [FrostedAmountField] stands.
+/// The sizes of a [FrostedAmountField].
 enum FrostedAmountFieldSize {
-  /// A 64 well, 14 round, the figure 500 40 in the display style: a page's
-  /// own amount.
+  /// For the main amount of a page: 64 high, with large digits.
   regular,
 
-  /// A 48 well, 12 round, the figure 400 16 in the text surface on the centre
-  /// line: an amount among a form's fields.
+  /// For a field of a form: 48 high, with the text size of the others.
   small,
 }
 
@@ -773,24 +734,16 @@ class _InNumberField extends InheritedWidget {
   bool updateShouldNotify(_InNumberField oldWidget) => false;
 }
 
-/// An amount in a well: the label 8 over a 64 well, 14 round, with the dollar
-/// sign in the quiet text colour (500 16 display, dropped 6) before the figure in the
-/// 500 40 display style, tabular and tracked −.03em, 12 under the top; the
-/// placeholder at .22 of the text colour. A small [size] is a form's:
-/// a 48 well, 12 round, the figure 400 16 in the text surface on the centre line.
-/// [centered] is a stepper's: the sign and figure together on
-/// the well's centre. [showLabel]
-/// false drops the label, keeping it as the spoken name. Takes digits and one
-/// point, in the reader's digits and decimal sign too, which it writes as 0 to
-/// 9 and a point; the page owns the text through [value] and [onChanged], or a
-/// [controller]; with neither it is read only. A screen reader hears a text
-/// field named [labelText].
+/// A field for an amount of money, with its currency [sign] and large digits.
+///
+/// It takes digits and a decimal sign, also those of the reader's language, and always gives them as 0 to 9 and a
+/// point. Your app keeps the text in [value] and [onChanged], or in a [controller]; with neither it is read-only.
 ///
 /// ```dart
 /// FrostedAmountField(labelText: 'Amount', value: amount, onChanged: (v) => setState(() => amount = v))
 /// ```
 class FrostedAmountField extends StatefulWidget {
-  /// Creates a [FrostedAmountField].
+  /// A field for an amount.
   const FrostedAmountField({
     this.labelText,
     this.label,
@@ -818,76 +771,66 @@ class FrostedAmountField extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The figure's text, when the page owns it (500.00).
+  /// The amount as text, when your app keeps it, as "500.00".
   final String? value;
 
-  /// Called as the figure changes.
+  /// Called when the amount changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the figure when the keyboard's done key is pressed.
+  /// Called with the amount at Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as Enter takes what is typed, the focus staying in the field
-  /// (a number field's commit); null: none.
+  /// Called at Enter when the field keeps the focus; null for no action.
   final VoidCallback? onEditingComplete;
 
-  /// What may be typed; null: figures and the decimal point.
+  /// Change or refuse what is typed; null allows digits and a decimal sign.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// The keyboard it asks for; null: figures with a decimal point.
+  /// The type of the on-screen keyboard; null is for decimal numbers.
   final TextInputType? keyboardType;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// What the empty well shows after the sign.
+  /// The hint in the empty field, after the sign.
   final String hintText;
 
-  /// The currency sign before the figure, in the quiet text colour; null, none (a
-  /// plain number).
+  /// The currency sign before the amount; null for none.
   final String? sign;
 
-  /// Words after the figure, in the quiet text colour (a unit: "people"); null,
-  /// none.
+  /// The text after the amount, as "people"; null for none.
   final String? suffix;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
-  /// How large the field stands: the 64 well, or the form's 48.
+  /// Its size.
   final FrostedAmountFieldSize size;
 
-  /// The sign and figure on the well's centre.
+  /// Whether the amount is in the middle of the field.
   final bool centered;
 
-  /// Whether the [labelText] stands over the well; without it the label stays
-  /// the spoken name.
+  /// Whether [labelText] is shown above the field. A screen reader always reads it.
   final bool showLabel;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape, each per state.
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
+  /// Its style, over [FrostedComponentThemes.textField].
   ///
-  /// Doesn't use `foreground`, `iconColor` and `iconSize`. Also uses `overlay`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `iconSize`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -1259,23 +1202,17 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
 // Text form field
 // ---------------------------------------------------------------------------
 
-/// A [FrostedTextField] in a [Form], as Material's `TextFormField` is: its
-/// [validator] runs when the form validates (or as [autovalidateMode] says)
-/// and what it returns stands under the well as the field's error; [onSaved]
-/// hands the text over when the form saves, and resetting the form brings
-/// [initialValue] back. Keep the text in a [controller] or start it at
-/// [initialValue], not both.
+/// A [FrostedTextField] for a [Form], as Material's `TextFormField`: the [validator] gives its error message, [onSaved]
+/// gets the text, and a reset brings [initialValue] back.
 ///
-/// With a controller, the field's initial value is the controller's text when it was last built; reset() restores it.
-/// To empty a form, call reset() and then clear the controllers.
+/// Use a [controller] or an [initialValue], not both. With a controller a reset brings back the text that the
+/// controller had when the field was last built, so to empty a form reset it first and then clear its controllers.
 ///
 /// ```dart
 /// FrostedTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Give the book a title' : null, onSaved: (v) => title = v!)
 /// ```
 class FrostedTextFormField extends FormField<String> {
-  /// A text field named [labelText] (or drawn with [label]) that takes part
-  /// in its [Form]. [label], [hint] and [helper] are drawn in place of the
-  /// words beside them, as [FrostedTextField]'s are.
+  /// A field for a form. [label], [hint] and [helper] replace the texts beside them, as in a [FrostedTextField].
   FrostedTextFormField({
     String? labelText,
     Widget? label,
@@ -1355,12 +1292,10 @@ class FrostedTextFormField extends FormField<String> {
          },
        );
 
-  /// The text's controller, when the page keeps one; without it the field
-  /// keeps its own, started at the initial value.
+  /// The controller of the text; null uses its own, which starts with the initial value.
   final TextEditingController? controller;
 
-  /// Called as the text changes, and with the initial text when the form
-  /// resets.
+  /// Called when the text changes, and with the initial text at a reset.
   final ValueChanged<String>? onChanged;
 
   @override
@@ -1442,9 +1377,7 @@ double _searchHeight(BuildContext context, FrostedStyle? style) => math.max(
   FrostedBreakpoints.touchTargetOf(context),
 );
 
-/// The search pill's surface: 44 tall on the brighter glass with
-/// its rim and hairline edge, 16 in at each side; once it holds a query,
-/// the plane at .9 and the text colour.
+/// The background of a search field, which is lighter while there is text in it.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({
     required this.typed,
@@ -1457,19 +1390,16 @@ class _SearchPill extends StatelessWidget {
 
   final bool typed;
 
-  /// The field's own style: the pill's fill, edge or side, shape, size,
-  /// padding, shadows and glyph size.
+  /// The style of the field.
   final FrostedStyle? style;
 
-  /// Whether the clear round stands at the end, pulled 6 into the inset.
+  /// Whether the clear button is at the end.
   final bool clearing;
 
-  /// Whether the field holds focus: the edge takes the accent, as a
-  /// well's does.
+  /// Whether the field has the focus.
   final bool focused;
 
-  /// Whether a form field round it is in error: the glass takes the
-  /// danger's tint, as a wrong well's does.
+  /// Whether the form field round it has an error.
   final bool error;
   final Widget child;
 
@@ -1570,20 +1500,16 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-/// A line of search: the pill with the 18 glass
-/// glyph, the query 400 16 in the text colour, the placeholder in the tertiary text colour;
-/// once it holds a query the pill brightens and a 28 round of the tint with a
-/// 14 cross clears it. The page owns the query through [value] and [onChanged],
-/// or hands a [controller]. [onClear] makes the clear a link of the page's
-/// (back to the plain list); without it the clear empties the field. A screen
-/// reader hears a search field named [labelText] (else [hintText]) and a
-/// button, [clearLabel] (Clear).
+/// A search field with a clear button.
+///
+/// Your app keeps the text in [value] and [onChanged], or in a [controller]. The clear button empties the field, or
+/// calls [onClear] when it is given. A screen reader reads [labelText], or else [hintText].
 ///
 /// ```dart
 /// FrostedSearchField(hintText: 'Search activity', value: query, onChanged: (v) => setState(() => query = v))
 /// ```
 class FrostedSearchField extends StatefulWidget {
-  /// Creates a [FrostedSearchField].
+  /// A search field.
   const FrostedSearchField({
     this.hintText,
     this.value,
@@ -1600,44 +1526,42 @@ class FrostedSearchField extends StatefulWidget {
     super.key,
   });
 
-  /// What the empty pill says (Search activity); null says the platform's
-  /// word (`RawWidgetsLocalizations.searchFieldLabel`, Search).
+  /// The hint in the empty field; null uses `RawWidgetsLocalizations.searchFieldLabel`, "Search".
   final String? hintText;
 
-  /// The query, when the page owns it.
+  /// The text, when your app keeps it.
   final String? value;
 
-  /// Called as the query changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the query when the keyboard's search key is pressed.
+  /// Called with the text at the search key of the keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// The field's spoken name; null speaks [hintText].
+  /// Its name for a screen reader; null uses [hintText].
   final String? labelText;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
-  /// Where the clear goes instead of emptying the field: the page's own
-  /// way back to the plain list.
+  /// Called by the clear button instead of emptying the field, as to leave the search.
   final VoidCallback? onClear;
 
-  /// What a screen reader calls the clear; null says `RawWidgetsLocalizations.clearButtonTooltip` ("Clear").
+  /// The name of the clear button for a screen reader; null uses `RawWidgetsLocalizations.clearButtonTooltip`, "Clear".
   final String? clearLabel;
 
-  /// The walkthrough key set on the clear's hit target.
+  /// The key of the clear button.
   final Key? clearKey;
 
-  /// This field's own style: the pill's fill, its edge and its shape, each per state.
+  /// Its style, for the field and its text.
   ///
-  /// Doesn't use `foreground` and `iconColor`.
+  /// Doesn't use `foregroundColor` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -1808,16 +1732,13 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
   }
 }
 
-/// The search pill as a way in (`<a class="search">`): the same surface and
-/// glyph with [hintText] in the tertiary text colour, or [value], a query the
-/// page already holds, in the text colour on the brightened pill; one link that
-/// opens the search. A null [onPressed] leaves it inert.
+/// A link that looks like a [FrostedSearchField] and opens the search. It shows [value], or else [hintText].
 ///
 /// ```dart
 /// FrostedSearchLink(hintText: 'Search activity', onPressed: () => Navigator.of(context).pushNamed('/activity/search'))
 /// ```
 class FrostedSearchLink extends StatelessWidget {
-  /// Creates a [FrostedSearchLink].
+  /// A link to the search.
   const FrostedSearchLink({
     this.hintText,
     required this.onPressed,
@@ -1829,11 +1750,10 @@ class FrostedSearchLink extends StatelessWidget {
     super.key,
   });
 
-  /// What the pill says with no query (Search activity); null says the
-  /// platform's word (`RawWidgetsLocalizations.searchFieldLabel`, Search).
+  /// The text while there is no [value]; null uses `RawWidgetsLocalizations.searchFieldLabel`, "Search".
   final String? hintText;
 
-  /// Opens the search; null leaves the pill inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -1842,15 +1762,13 @@ class FrostedSearchLink extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// A query the page already holds, shown in the text colour.
+  /// The text that is searched for at the moment.
   final String? value;
 
-  /// The link's spoken name; null speaks [hintText].
+  /// Its name for a screen reader; null uses [hintText].
   final String? labelText;
 
-  /// This part's style, over the theme's `components.row`: its own surface's fill,
-  /// edge or side, outline, shadows, depth and space ([FrostedStyled.isSurface]), its
-  /// size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.row], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1922,18 +1840,14 @@ class FrostedSearchLink extends StatelessWidget {
 // Picker row and swap
 // ---------------------------------------------------------------------------
 
-/// A choice that opens a picker: the label 8 over a well at least 60 tall, 14
-/// round, 10 in (14 at its end), holding the choice's mark ([leading], a
-/// [FrostedIconMark]), its [title] in the body over a quiet [subtitle], what
-/// the page puts at the end ([trailing], a [FrostedAmount]) and a 16 chevron
-/// down. One button read as the label, the title and the subtitle; a null
-/// [onPressed] leaves it inert.
+/// A button that shows a choice and opens a list to change it: a [label] above it, and in it a [leading] mark, the
+/// [title], the [subtitle], and what is at the end ([trailing]).
 ///
 /// ```dart
 /// FrostedPickerRow(label: Text('From'), title: Text('Everyday'), subtitle: Text('Checking ·· 4821'), leading: FrostedIconMark(Icon(FrostedGlyphs.wallet), hue: t.hues.cyan), trailing: const FrostedAmount(6248.30, signed: false), onPressed: pickFrom)
 /// ```
 class FrostedPickerRow extends StatelessWidget {
-  /// Creates a [FrostedPickerRow].
+  /// A button for a choice.
   const FrostedPickerRow({
     required this.label,
     required this.title,
@@ -1947,22 +1861,22 @@ class FrostedPickerRow extends StatelessWidget {
     super.key,
   });
 
-  /// The label over the well (From, To).
+  /// The label above it, as "From".
   final Widget label;
 
-  /// The choice's name (Everyday).
+  /// The name of the choice.
   final Widget title;
 
-  /// The quiet line under the title (Checking ·· 4821).
+  /// The text below the name.
   final Widget? subtitle;
 
-  /// The choice's mark, before the text.
+  /// The mark before the name.
   final Widget? leading;
 
-  /// What stands at the end before the chevron: the account's balance.
+  /// What is before the arrow, such as a balance.
   final Widget? trailing;
 
-  /// What a press does (opens the picker); null leaves it inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -1971,8 +1885,7 @@ class FrostedPickerRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This part's style, over the theme's `components.row`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.row], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -2093,26 +2006,20 @@ class FrostedPickerRow extends StatelessWidget {
 // Stepper
 // ---------------------------------------------------------------------------
 
-/// A number you step: a 48 glass round with a minus, the number's well with its
-/// figure on the centre, and a 48 round with a plus, 12 apart; an optional
-/// [note] centred 8 under (a month). The figure is a plain number, with its
-/// [unit] after it (2 people); with [money] it is an amount, the currency sign
-/// before it (a budget's $250). The page owns [value]; each round moves it to
-/// the next multiple of [step] from [min] that way (repeating while held),
-/// never under [min] or over [max] (a round with nowhere to go is disabled). A
-/// figure typed into the well is handed back as it is typed while it stands
-/// between [min] and [max] (so a Save beside it reads it), and as it is taken
-/// (Return, or the focus leaving) clamped to them; one that does not read puts
-/// the value back. Up and Down in the well step too. A null [onChanged] leaves
-/// it inert. A screen reader hears a text field named [labelText] that steps up
-/// and down; the rounds are for the eye and the finger. ui_core's
-/// [RawNumberField] is the behaviour.
+/// A field for a number with a minus and a plus button. With [unit] it is a number of something, as "2 people", and
+/// with [money] an amount.
+///
+/// The buttons go to the next multiple of [step] from [min], again and again while they are held, and the up and down
+/// keys do the same.
+///
+/// A number typed between [min] and [max] counts at once. Any other is corrected at Enter or when the field loses the
+/// focus. With null as [onChanged] it is disabled.
 ///
 /// ```dart
 /// FrostedNumberField(value: guests, onChanged: (v) => setState(() => guests = v), labelText: 'Guests', min: 1, max: 12, step: 1, unit: (n) => n == 1 ? 'person' : 'people')
 /// ```
 class FrostedNumberField extends StatelessWidget {
-  /// Creates a [FrostedNumberField].
+  /// A field with a [value].
   const FrostedNumberField({
     required this.value,
     required this.onChanged,
@@ -2146,7 +2053,7 @@ class FrostedNumberField extends StatelessWidget {
   /// The number.
   final int value;
 
-  /// Called with the new number; null leaves it inert.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -2155,45 +2062,37 @@ class FrostedNumberField extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// What is wrong with the number, said and drawn under it in the over text
-  /// colour; null when nothing is. A FrostedFormField round it in error
-  /// marks it as well.
+  /// The error message below it; null for none. A FrostedFormField with an error marks it too.
   final String? errorText;
 
-  /// What the rounds and the well are named by (the budget).
+  /// Its name for a screen reader.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, whose text a screen reader reads when there is no [labelText].
   final Widget? label;
 
-  /// How far one press moves the value.
+  /// How much one press changes the number.
   final int step;
 
-  /// The base the value never goes under.
+  /// The lowest number.
   final int min;
 
-  /// The ceiling, if any.
+  /// The highest number; null for no limit.
   final int? max;
 
-  /// The quiet line centred under the stepper (a month).
+  /// The text below it, as "a month".
   final Widget? note;
 
-  /// The text after the figure for a value, in the quiet text colour, so a count says
-  /// what it counts (`(n) => n == 1 ? 'person' : 'people'`); read with the
-  /// figure. Null, none.
+  /// The text after the number, as "person" or "people"; null for none.
   final String Function(int value)? unit;
 
-  /// Whether the figure is an amount of money: the currency sign before it
-  /// (a budget's stepper). False, a plain number.
+  /// Whether it is an amount of money, with the currency sign before it.
   final bool money;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape (the step rounds keep `components.numberField`), each per state.
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
+  /// Its style, over [FrostedComponentThemes.textField]. The minus and plus buttons use
+  /// [FrostedComponentThemes.numberField].
   ///
-  /// Doesn't use `iconColor`. Also uses `overlay`.
+  /// Doesn't use `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -2347,9 +2246,7 @@ class FrostedNumberField extends StatelessWidget {
   }
 }
 
-/// Draws its child smaller where it is wider than its room, about its middle
-/// height: the child keeps its own width up to where it would be drawn at
-/// [_least] of its size, and its height stays as it is.
+/// Draws its child smaller when it is wider than the space, down to [_least] of its size. Its height stays the same.
 class _ShrinkToRoom extends SingleChildRenderObjectWidget {
   const _ShrinkToRoom({super.child});
 
@@ -2442,9 +2339,7 @@ class _RenderShrinkToRoom extends RenderProxyBox {
       );
 }
 
-/// A stepper's figure, whose least width is the three figures it always
-/// shows ([floor]), whatever it holds: its row gives the well that space
-/// beside its rounds, and a longer figure gets smaller in it.
+/// Gives the number a smallest width for three digits ([floor]). A longer number becomes smaller.
 class _FigureFloor extends SingleChildRenderObjectWidget {
   const _FigureFloor({required this.floor, super.child});
 
@@ -2475,13 +2370,8 @@ class _RenderFigureFloor extends RenderProxyBox implements RawPaintsNothing {
   double computeMinIntrinsicWidth(double height) => _floor;
 }
 
-/// A stepper's row: its lower round, its well and its raise round, 12
-/// apart, in reading order. The well takes the width the rounds leave; each
-/// round is a square as tall as the well, so the three stand at one height
-/// whatever the text size, unless the row is too narrow for the well's
-/// three figures beside rounds that large: then the rounds give way, as
-/// large as leaves them whole (never under a large icon button's), centred
-/// on the well.
+/// The layout of the field between its two buttons. The buttons are squares as high as the field. Where the row is too
+/// narrow for three digits they become smaller, but not smaller than a large icon button.
 class _StepperRow extends MultiChildRenderObjectWidget {
   const _StepperRow({required super.children});
 
@@ -2507,7 +2397,7 @@ class _RenderStepperRow extends RenderBox
 
   static const double _gap = FrostedChromeMetrics.stepperGap;
 
-  /// The round's side before the well is measured (a large icon button's).
+  /// The size of a button before the field is measured.
   static final double _guess = FrostedIconButtonSize.large.diameter;
 
   TextDirection _direction;
@@ -2531,7 +2421,7 @@ class _RenderStepperRow extends RenderBox
   double _wellWidth(double width, double round) =>
       math.max(0, width - 2 * (round + _gap));
 
-  /// The rounds' side beside a well [tall] high in a row [width] wide.
+  /// The size of a button beside a field with the height [tall], in a row of [width].
   double _side(double width, double tall) {
     final room = (width - _well.getMinIntrinsicWidth(tall)) / 2 - _gap;
     return math.min(tall, math.max(math.min(tall, _guess), room));
@@ -2615,11 +2505,10 @@ class _RenderStepperRow extends RenderBox
 // Select
 // ---------------------------------------------------------------------------
 
-/// One value a [FrostedSelect] offers: its [value], the [label] shown and
-/// spoken, a quiet [note] at the row's end, and whether it can be chosen.
+/// An option of a [FrostedSelect].
 @immutable
 class FrostedSelectOption<T> {
-  /// An option for [value], named [label].
+  /// An option with a [label] for a [value].
   const FrostedSelectOption(
     this.value,
     this.label, {
@@ -2627,34 +2516,30 @@ class FrostedSelectOption<T> {
     this.enabled = true,
   });
 
-  /// What choosing it hands to [FrostedSelect.onChanged].
+  /// The value that it stands for.
   final T value;
 
-  /// Its text, in the well once chosen and in the menu.
+  /// Its label.
   final Widget label;
 
-  /// A quiet note at the end of its menu row.
+  /// The text at the end of its row.
   final Widget? note;
 
-  /// Whether it can be chosen; a disabled one stands faded in the menu.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// One value of a few, chosen from a menu (Material's `DropdownMenu`): the
-/// [labelText] 8 over a 48 well like a text field's, the chosen option's words
-/// in it (or the [hintText] in the tertiary text colour) and a 16 chevron down at its
-/// end; a press drops a [FrostedMenu] of the [options] from the well, the
-/// chosen one checked. The [helperText] or the [errorText] (the well ringed in the
-/// over text colour) stands 8 under, fading out while the list drops over it. A null
-/// [onChanged] leaves it faded and inert.
-/// A screen reader hears a button named [labelText] with the chosen words as
-/// its value.
+/// A field to select one of several [options] from a menu, with a label above it and a help text or an error message
+/// below.
+///
+/// Without a [value] it shows the [hintText]. With null as [onChanged] it is disabled. Enter, Space and the up and down
+/// keys open the menu. A screen reader reads a button with the label and the selected option.
 ///
 /// ```dart
 /// FrostedSelect<String>(labelText: 'Room', options: const [FrostedSelectOption('k', Text('Kitchen')), FrostedSelectOption('s', Text('Study'))], value: room, onChanged: (v) => setState(() => room = v))
 /// ```
 class FrostedSelect<T> extends StatefulWidget {
-  /// A select over [options]; a null [onChanged] disables it.
+  /// A field for [options].
   const FrostedSelect({
     required this.options,
     this.value,
@@ -2673,13 +2558,13 @@ class FrostedSelect<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The choices, in the menu's order.
+  /// The options.
   final List<FrostedSelectOption<T>> options;
 
-  /// The chosen value; null shows the [hintText].
+  /// The selected value; null shows the hint.
   final T? value;
 
-  /// Hands over the value chosen in the menu.
+  /// Called with the selected value; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -2688,44 +2573,33 @@ class FrostedSelect<T> extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// What the well says before anything is chosen (Select, by default).
+  /// The hint while nothing is selected; null uses "Select".
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error message below the field, instead of [helperText].
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// This select's own style, over `FrostedThemeData.components.textField`
-  /// (a select wears a field's well): the well's fill, ring, shape,
-  /// padding and least size, each per state.
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
+  /// Its style, over [FrostedComponentThemes.textField].
   ///
-  /// Doesn't use `foreground` and `iconColor`. Also uses `overlay`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -2931,20 +2805,17 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
 // Date field
 // ---------------------------------------------------------------------------
 
-/// A day in a field's well, picked from a calendar: the label over the well,
-/// the day in it as a field shows one, with its year ("Nov 9, 2026"), or the
-/// [hintText] in the tertiary text colour while there is none, and a calendar glyph
-/// at its end. A press raises [showFrostedDatePicker] on the day, between
-/// [firstDate] and [lastDate]; the day chosen comes back through
-/// [onChanged], and a cancel changes nothing. A null [value] is no day yet;
-/// a null [onChanged] leaves the field faded and inert. A screen reader hears
-/// a button named [labelText] with the day as its value.
+/// A field for a day, which opens a calendar ([showFrostedDatePicker]) with the days from [firstDate] to [lastDate].
+/// Without a [value] it shows the [hintText].
+///
+/// A calendar that is cancelled changes nothing. With null as [onChanged] the field is disabled. A screen reader reads
+/// a button with the label and the day.
 ///
 /// ```dart
 /// FrostedDateField(labelText: 'Finished', value: finished, lastDate: DateTime.now(), onChanged: (day) => setState(() => finished = day))
 /// ```
 class FrostedDateField extends StatelessWidget {
-  /// A field for a day named [labelText]; a null [onChanged] disables it.
+  /// A field for a day.
   const FrostedDateField({
     this.labelText,
     this.label,
@@ -2967,49 +2838,40 @@ class FrostedDateField extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The text over the well, the field's spoken name and the calendar's
-  /// title.
+  /// The label above the field, which is also the title of the calendar.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The day shown; null shows the [hintText].
+  /// The day; null shows the hint.
   final DateTime? value;
 
-  /// Hands over the day chosen in the calendar.
+  /// Called with the selected day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day that can be chosen; null sets no limit.
+  /// The first day that can be selected; null for no limit.
   final DateTime? firstDate;
 
-  /// The last day that can be chosen; null sets no limit.
+  /// The last day that can be selected; null for no limit.
   final DateTime? lastDate;
 
-  /// What the well says before a day is chosen ("Select a date", by
-  /// default).
+  /// The hint while no day is selected; null uses "Select a date".
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
   /// {@macro frosted.focusNode}
@@ -3018,11 +2880,9 @@ class FrostedDateField extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape, each per state.
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
+  /// Its style, over [FrostedComponentThemes.textField].
   ///
-  /// Doesn't use `foreground` and `iconColor`. Also uses `overlay`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -3102,22 +2962,17 @@ class FrostedDateField extends StatelessWidget {
   }
 }
 
-/// A span of days in a field's well, picked from a calendar, as a
-/// [FrostedDateField] holds one day: the label over the well, the span in it as
-/// the field shows a day ("Sep 7 – Dec 18, 2026", the first day's year left
-/// off when the two share it), or the [hintText] in the tertiary text colour
-/// while there is none, and a calendar glyph at its end. A press raises a
-/// [FrostedDateRangePicker] in the date picker's card, standing on the span:
-/// its first press starts a new span, the next ends it, and OK takes it once
-/// both its ends are set; a cancel changes nothing. A null [onChanged] leaves
-/// the field faded and inert. A screen reader hears a button named
-/// [labelText] with the span as its value.
+/// A field for a range of days, as [FrostedDateField] is for one day. It opens a [FrostedDateRangePicker], in which the
+/// first press sets the start and the second the end.
+///
+/// A calendar that is cancelled changes nothing. With null as [onChanged] the field is disabled. A screen reader reads
+/// a button with the label and the range.
 ///
 /// ```dart
 /// FrostedDateRangeField(labelText: 'Trip', value: trip, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (span) => setState(() => trip = span))
 /// ```
 class FrostedDateRangeField extends StatelessWidget {
-  /// A field for a span named [labelText]; a null [onChanged] disables it.
+  /// A field for a range of days.
   const FrostedDateRangeField({
     this.labelText,
     this.label,
@@ -3142,56 +2997,46 @@ class FrostedDateRangeField extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The text over the well, the field's spoken name and the calendar's
-  /// title.
+  /// The label above the field, which is also the title of the calendar.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The span shown; null, or a span with no end, shows the [hintText].
+  /// The range; null, or a range without an end, shows the hint.
   final RawDateRange? value;
 
-  /// Hands over the span chosen in the calendar, both its ends set.
+  /// Called with the selected range, with both ends; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The first day that can be chosen.
+  /// The first day that can be selected.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last day that can be selected.
   final DateTime lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names in the calendar, "Last 7 days", the one
-  /// with the days chosen now marked; none by default.
+  /// The ranges by name in the calendar, as "Last 7 days". The one that is the same as the selected range is marked.
   final List<RawNamedDateRange> namedRanges;
 
-  /// What the well says before a span is chosen (ui_core's
-  /// `dateRangePickerHelpText`, "Select range" in English, by default).
+  /// The hint while no range is selected; null uses ui_core's `dateRangePickerHelpText`, "Select range".
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
   /// {@macro frosted.focusNode}
@@ -3200,10 +3045,9 @@ class FrostedDateRangeField extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`, as
-  /// [FrostedDateField.style] reads it.
+  /// Its style, over [FrostedComponentThemes.textField].
   ///
-  /// Doesn't use `foreground`, `iconColor`, `depth` and `shadows`. Also uses `overlay`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

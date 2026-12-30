@@ -23,11 +23,11 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`FrostedButton.glass(…)`: Creates a lesser act: the brighter glass with its rim of light and hairline edge, the word in the text colour (Clear filters, Cancel).
+`FrostedButton.glass(…)`: A button of lesser importance, on glass, as "Cancel".
 
-`FrostedButton.quiet(…)`: Creates the quietest act, Material's text button in glass: its word alone on the page at rest, the glass act's pane forming under it as a pointer rests on it, the keyboard holds it or a finger presses it, and melting as they leave (Skip for now, Not now, Show all).
+`FrostedButton.quiet(…)`: A button that is only text until the pointer is over it, it has the focus or it is pressed, as "Not now".
 
-`FrostedButton.destructive(…)`: Creates an act that destroys or cannot be undone (Delete, Remove): glass tinted with the theme's danger hue, its word and glyph in the danger text colour.
+`FrostedButton.destructive(…)`: A button for something that can't be undone, as "Delete": red text on glass with a little red.
 
 ## Its pieces
 

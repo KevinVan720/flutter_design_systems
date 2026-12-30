@@ -7,21 +7,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings Frosted's own parts say when the caller gives none (a card's
-/// number and CVC, the composer's Send, the text menu's Cut and Copy), as
-/// Material's `MaterialLocalizations` are. The strings every design system
-/// shares (Close, Back, Cancel, Today) are ui_core's `RawWidgetsLocalizations`.
-/// English ships ([FrostedLocalizationsEn]); another language is a subclass
-/// and a delegate that loads it. ui_core speaks the shared words in 30
-/// languages (`RawWidgetsLocalizations.delegate`); an app words them its own way
-/// with a `DefaultRawWidgetsLocalizations` subclass. [delegate] serves every
-/// locale with the English words: where a part says a word every design
-/// system shares (Done, Try again, a day's or a month's name, a time, the
-/// time wheel's columns), a reader of another language hears
-/// `RawWidgetsLocalizations`' word for it, unless the app gives Frosted words of
-/// its own. So do Frosted's own words that ui_core has too (Select all, Back,
-/// Previous page, Remove, Hour), with [delegate] or with no delegate
-/// installed; the rest are English.
+/// The texts of Frosted's components, as Material's `MaterialLocalizations`.
+/// The package has them in English. For another language make a subclass, and a
+/// delegate that loads it.
+///
+/// Texts that ui_core has too, such as Done, Back or the name of a month, come
+/// from `RawWidgetsLocalizations` in the reader's language, even without texts
+/// of your own. The others stay English.
 ///
 /// ```dart
 /// MaterialApp(
@@ -33,11 +25,11 @@ import 'package:ui_core/ui_core.dart';
 /// )
 /// ```
 abstract class FrostedLocalizations {
-  /// Const constructor, for subclasses.
+  /// For subclasses.
   const FrostedLocalizations();
 
-  /// The strings in force at [context]: the app's installed delegate's, else
-  /// English, with ui_core's words in another language where it has them.
+  /// The texts at [context]: those of your app, or else the English ones, with
+  /// ui_core's in another language where it has them.
   static FrostedLocalizations of(BuildContext context) {
     final words = Localizations.of<FrostedLocalizations>(
       context,
@@ -51,187 +43,181 @@ abstract class FrostedLocalizations {
         : _FrostedLocalizationsShared(RawWidgetsLocalizations.of(context));
   }
 
-  /// Loads Frosted's English words, for every locale: an app in any
-  /// language installs it beside `RawWidgetsLocalizations.delegate`, and the
-  /// words the two share come from `RawWidgetsLocalizations` in the reader's
-  /// language.
+  /// Loads the English texts for every language. Install it beside
+  /// `RawWidgetsLocalizations.delegate`, from which the texts that both have
+  /// come in the reader's language.
   static const LocalizationsDelegate<FrostedLocalizations> delegate =
       _FrostedLocalizationsDelegate();
 
-  /// What a finished step says.
+  /// A finished step.
   String get done;
 
-  /// The error state's way to try again.
+  /// The button of an error state.
   String get tryAgain;
 
-  /// A tab bar's spoken name.
+  /// The label of a tab bar for a screen reader.
   String get sections;
 
-  /// The avatar in the app bar.
+  /// The label of the avatar in the top bar.
   String get profileAndSettings;
 
-  /// The bell in the app bar.
+  /// The label of the bell in the top bar.
   String get notifications;
 
-  /// A composer's send.
+  /// The button to send in a composer.
   String get send;
 
-  /// A composer's stop while a reply streams.
+  /// The button to stop a reply in a composer.
   String get stop;
 
-  /// A composer's microphone.
+  /// The microphone button in a composer.
   String get dictate;
 
-  /// A composer's attach.
+  /// The button to attach a file in a composer.
   String get attach;
 
-  /// An empty composer's hint.
+  /// The hint in an empty composer.
   String get message;
 
-  /// An empty composer's hint when it talks to an assistant.
+  /// The hint in an empty composer for an assistant.
   String get askAnything;
 
-  /// A row of filter chips' spoken name.
+  /// The label of a row of filter chips for a screen reader.
   String get filters;
 
-  /// A month switch's spoken name.
+  /// The label of a month switch for a screen reader.
   String get month;
 
-  /// A row of quick actions' spoken name.
+  /// The label of a row of quick actions for a screen reader.
   String get quickActions;
 
-  /// An icon picker's spoken name.
+  /// The label of an icon picker for a screen reader.
   String get icon;
 
-  /// A card's balance.
+  /// The balance of a card.
   String get balance;
 
-  /// A card's holder.
+  /// The name on a card.
   String get name;
 
-  /// Money in, over a split of in and out.
+  /// Money received, above a comparison.
   String get moneyIn;
 
-  /// Money out, over the same split.
+  /// Money spent, above a comparison.
   String get spent;
 
-  /// The kept share of a split, named.
+  /// The money that is left, in a comparison.
   String get kept;
 
-  /// An unread note's dot.
+  /// The dot for something unread.
   String get unread;
 
-  /// Select all: a table's checkbox over every row. (The text menu says
-  /// Material's word, in the app's language.)
+  /// The checkbox that selects all rows of a table.
   String get selectAll;
 
-  /// A number field's minus, for [what].
+  /// The minus button of a number field for [what].
   String lower(String what);
 
-  /// A number field's plus, for [what].
+  /// The plus button of a number field for [what].
   String raise(String what);
 
-  /// The bell with [count] unread.
+  /// The label of the bell with [count] unread notifications.
   String unreadNotifications(int count);
 
-  /// An act whose work is under way.
+  /// A button whose action is running.
   String get working;
 
   // The finance parts' words round their figures. Each figure comes in
   // already written ("$1,150.00", "Oct 26", "42%"), so a language orders
   // the words round it as it reads.
 
-  /// A back button's spoken name toward [place]: "Back to Home".
+  /// The label of a back button that goes to a [place], as in "Back to Home".
   String backTo(String place);
 
-  /// A budget pane's meter past its budget, to a screen reader.
+  /// The label of a meter over its budget, for a screen reader.
   String get overBudget;
 
-  /// [part] of [whole]: "$2,840 of $4,000", a goal's or a budget's progress.
+  /// A [part] of a [whole], as in "$2,840 of $4,000".
   String partOf(String part, String whole);
 
-  /// A week day that was kept, to a screen reader after its date.
+  /// A day of the week that was kept, for a screen reader.
   String get dayComplete;
 
-  /// A week day that was missed, to a screen reader after its date.
+  /// A day of the week that was missed, for a screen reader.
   String get dayMissed;
 
-  /// Today in a week strip, to a screen reader after its date.
+  /// The current day of the week, for a screen reader.
   String get dayCurrent;
 
-  /// A week day still to come, to a screen reader after its date.
+  /// A day of the week still to come, for a screen reader.
   String get dayUpcoming;
 
-  /// The step back through pages.
+  /// The button to the page before.
   String get previous;
 
-  /// The step on through pages.
+  /// The button to the next page.
   String get next;
 
-  /// A page's place among [count].
+  /// The number of a page.
   String page(int page, int count);
 
-  /// A step's place among [count].
+  /// The number of a step.
   String step(int step, int count);
 
-  /// A chip's remove button.
+  /// The button that removes a chip.
   String get remove;
 
-  /// A rating's value out of [max].
+  /// The value of a rating.
   String rating(num value, int max);
 
-  /// A file drop's button.
+  /// The button to choose a file.
   String get chooseFile;
 
-  /// A file drop's invitation, beside its button.
+  /// The text beside that button.
   String get dropFile;
 
-  /// A date picker's title and its field's prompt.
+  /// The title of a date picker, and the hint of its field.
   String get selectDate;
 
-  /// A time picker's title and its field's prompt.
+  /// The title of a time picker, and the hint of its field.
   String get selectTime;
 
-  /// A select's prompt before anything is chosen.
+  /// The hint of a select without a selection.
   String get select;
 
-  /// The time wheel's hour column. Left at English ("Hour"), the wheel says
-  /// ui_core's `RawWidgetsLocalizations` word in the reader's language
-  /// (`timePickerHourLabel`).
+  /// The label of the hours in a time picker. While it is "Hour", the reader
+  /// sees ui_core's text in their language.
   String get hour;
 
-  /// The time wheel's minute column. Left at English ("Minute"), the wheel says
-  /// `RawWidgetsLocalizations`' word in the reader's language
-  /// (`timePickerMinuteLabel`).
+  /// The label of the minutes in a time picker. While it is "Minute", the
+  /// reader sees ui_core's text in their language.
   String get minute;
 
-  /// Before noon. Left at English, the time wheel says
-  /// `RawWidgetsLocalizations`' (`anteMeridiemAbbreviation`, and
-  /// `timeFieldDayPeriodLabel` for the column).
+  /// Before noon. While it is "AM", the reader sees ui_core's text in their
+  /// language.
   String get am;
 
-  /// After noon. Left at English, the time wheel says
-  /// `RawWidgetsLocalizations`' (`postMeridiemAbbreviation`, and
-  /// `timeFieldDayPeriodLabel` for the column).
+  /// After noon. While it is "PM", the reader sees ui_core's text in their
+  /// language.
   String get pm;
 
-  /// Whether times are told on a 24-hour clock.
+  /// Whether times have 24 hours.
   bool get alwaysUse24HourFormat;
 
-  /// A month's name, January 1 to December 12.
+  /// The name of a [month], from 1 to 12.
   String monthName(int month);
 
-  /// A day as the calendar says it: "Monday, November 9, 2026".
+  /// A whole date, as in "Monday, November 9, 2026".
   String fullDate(DateTime date);
 
-  /// A day as a field shows it: "Nov 9, 2026".
+  /// A date in a field, as in "Nov 9, 2026".
   String shortDate(DateTime date);
 
-  /// A time as a field shows it: "9:05 AM", or "09:05" on a 24-hour clock.
+  /// A time in a field, as in "9:05 AM", or "09:05" with 24 hours.
   String time(int hour, int minute);
 
-  /// A chart's series read aloud: its name, where it starts and ends, its
-  /// high and its low (Sales: 12 to 18, high 20, low 10).
+  /// A chart's series for a screen reader, as in "Sales: 12 to 18, high 20, low
+  /// 10".
   String seriesSummary({
     required String name,
     required String first,
@@ -240,62 +226,62 @@ abstract class FrostedLocalizations {
     required String low,
   });
 
-  /// What a chart with nothing to plot says.
+  /// A chart without data.
   String get noData;
 
-  /// A slice of a pie read aloud: its name and its share (Rent, 40%).
+  /// A slice of a pie chart for a screen reader, as in "Rent, 40%".
   String sliceShare(String name, int percent);
 
-  /// A one-time code's boxes, read as one field.
+  /// The label of the boxes for a one-time code.
   String get oneTimeCode;
 
-  /// The command palette's field.
+  /// The hint in the field of the command palette.
   String get searchCommands;
 
-  /// Starts a carousel turning.
+  /// The button that starts a carousel.
   String get play;
 
-  /// Stops a carousel turning.
+  /// The button that stops a carousel.
   String get pause;
 
-  /// A row's drag handle.
+  /// The label of the handle by which a row is dragged.
   String get reorder;
 
-  /// Moves a row one place up.
+  /// Moves a row up by one place.
   String get moveUp;
 
-  /// Moves a row one place down.
+  /// Moves a row down by one place.
   String get moveDown;
 
-  /// A split view's divider.
+  /// The label of the divider in a split view.
   String get resize;
 
-  /// A colour picker's hue slider.
+  /// The slider for the hue in a colour picker.
   String get hue;
 
-  /// A colour picker's opacity slider.
+  /// The slider for the opacity in a colour picker.
   String get opacity;
 
-  /// A colour picker's hex field.
+  /// The field for the hex code in a colour picker.
   String get hex;
 
-  /// A data table row's check.
+  /// The checkbox of a table's row.
   String get selectRow;
 
-  /// A list's pull, before it is armed.
+  /// The text while a list is pulled, before it is far enough.
   String get pullToRefresh;
 
-  /// A list's pull, once armed.
+  /// The text while a list is pulled far enough.
   String get releaseToRefresh;
 
-  /// An avatar group to a screen reader: the [names] it shows, already
-  /// joined, and the [more] it leaves out ("Ana, Kai and 3 more").
+  /// An avatar group for a screen reader: the [names] that it shows and how
+  /// many [more] there are, as in "Ana, Kai and 3 more".
   String namesAndMore(String names, int more) => '$names and $more more';
 }
 
-/// Frosted's English words.
+/// The English texts.
 class FrostedLocalizationsEn extends FrostedLocalizations {
-  /// The English words.
+  /// The English texts.
   const FrostedLocalizationsEn();
 
   @override
@@ -548,8 +534,8 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
   }
 }
 
-/// Frosted's words in another language when the app gives none: ui_core's
-/// where it has the word, English where it has none.
+/// The texts for another language when your app gives none: ui_core's where it
+/// has them, or else the English ones.
 class _FrostedLocalizationsShared extends FrostedLocalizationsEn {
   const _FrostedLocalizationsShared(this._shared);
 

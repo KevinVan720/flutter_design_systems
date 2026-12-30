@@ -5,13 +5,10 @@ import '../theme.dart';
 import 'cap.dart';
 import 'styled.dart';
 
-/// [words], a part's words given as a widget, set in [look] (the part's own
-/// type and text colour) with what a styled part above asks of them
-/// ([FrostedPartContentStyle]) over it. A [Text] keeps its own style over [look] and
-/// its own lines, overflow and alignment over the part's, and with [cap] its
-/// capitals stand on its box's middle ([frostedCapCentred]); any other widget
-/// is laid out as given in a [DefaultTextStyle] of [look]. Plumbing of the
-/// components.
+/// Shows [words] in the text style [look], with the style that a component
+/// above sets ([FrostedPartContentStyle]). A [Text] keeps its own style. With
+/// [cap] its capital letters are in the middle of its box
+/// ([frostedCapCentred]). For Frosted's own components.
 Widget frostedText(
   BuildContext context,
   Widget words,
@@ -119,17 +116,16 @@ Widget _set(
   );
 }
 
-/// The text of [words] when it is a [Text] of plain words (for a screen
-/// reader, a search, a measure), else null. Plumbing of the components.
+/// The text of [words] when it is a [Text], for a screen reader or a search;
+/// otherwise null. For Frosted's own components.
 String? frostedPlainText(Widget? words) => switch (words) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
   _ => null,
 };
 
-/// [words] in capitals: a [Text]'s own string upper-cased, in [locale]'s
-/// capitals ([upperCaseFor]), any other widget as given. A screen reader
-/// hears the words as written.
+/// The [words] in capital letters, with the rules of [locale]. A screen reader
+/// reads them as they were written. Only a [Text] changes.
 Widget frostedUpper(Widget words, {Locale? locale}) => switch (words) {
   Text(data: final data?) => Text(
     upperCaseFor(data, locale),
@@ -144,8 +140,8 @@ Widget frostedUpper(Widget words, {Locale? locale}) => switch (words) {
   _ => words,
 };
 
-/// [words] as a run in a line of text, in [style]: a [Text]'s own words (its
-/// style over [style]), any other widget standing in the line as given.
+/// The [words] as a part of a line of text in [style]. Another widget than a
+/// [Text] stays as it is.
 InlineSpan frostedSpan(Widget words, TextStyle style) => switch (words) {
   Text(data: final data?) => TextSpan(
     text: data,

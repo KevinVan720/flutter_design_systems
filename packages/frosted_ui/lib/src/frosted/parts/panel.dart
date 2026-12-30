@@ -18,18 +18,12 @@ import 'styled.dart';
 import 'words.dart';
 import 'soft_routes.dart' show frostedForming;
 
-/// The look's floating panel, as a menu stands (`.menu`): the menu fill,
-/// its hairline ring and soft drop, corners at [FrostedCorners.medium],
-/// 6 in. Every part ui_core raises over the page (a popover, a hover
-/// card, a combobox's list, a split button's or a menubar's menu, the
-/// command palette) stands on it, so they read as one family with
-/// [FrostedMenu]. Raised over the page, it is a slab of its own wherever its
-/// part stands: a list dropping from a field on a card still frosts the card
-/// and the text under it, rather than taking the card's glass as its own.
-/// Built in place ([inPlace], a command palette set in a page) it stands on
-/// the glass it is set in. Plumbing of the components.
+/// The panel of thick glass on which menus, popovers and lists open.
+///
+/// It is glass of its own, also over a field or a card. With [inPlace] it is
+/// part of the page, as a command palette in it. For Frosted's own components.
 class FrostedPanel extends StatelessWidget {
-  /// A panel round [child], [width] wide (null: as wide as [child]).
+  /// A panel with a [child].
   const FrostedPanel({
     required this.child,
     this.width,
@@ -39,20 +33,19 @@ class FrostedPanel extends StatelessWidget {
     super.key,
   });
 
-  /// Whether the panel is set in the page rather than raised over it.
+  /// Whether it is part of the page instead of above it.
   final bool inPlace;
 
-  /// What the panel holds.
+  /// The content.
   final Widget child;
 
-  /// The panel's width; null sizes it to [child].
+  /// The width; null is as wide as the content.
   final double? width;
 
-  /// The space inside the surface.
+  /// The padding.
   final EdgeInsets padding;
 
-  /// ui_core's 0→1 spring as the panel opens: it grows from 96% with it,
-  /// frosted from its first frame; null stands it whole.
+  /// How far it is open, from 0 to 1, for its animation; null shows it open.
   final Animation<double>? presence;
 
   @override
@@ -152,8 +145,8 @@ class FrostedPanel extends StatelessWidget {
   }
 }
 
-/// [child] laid out and kept (its focus too), but drawn, hit and read out
-/// only while [drawn].
+/// Keeps [child] and its focus, but draws it, lets it be pressed and has it
+/// read only when [drawn].
 class _Drawn extends SingleChildRenderObjectWidget {
   const _Drawn({required this.drawn, required super.child});
 
@@ -193,24 +186,13 @@ class _RenderDrawn extends RenderProxyBox {
   }
 }
 
-/// A row of a [FrostedPanel] painted for its [states]: 40 tall,
-/// and at least a finger's target on every platform
-/// ([FrostedBreakpoints.touchTargetOf]), so the row a tap reaches is the row a screen reader
-/// outlines and no neighbour's; 10 in, corners 10; the check's column 16 wide when [checkable], then the
-/// [label] in the link type, then [trailing]. The chosen row (`selected`)
-/// stands on the chosen plate, the brighter glass every chosen chip, segment
-/// and link stands on, with the check and its text in the text colour,
-/// semibold; the list's one held row (`focused`: the keys', or the
-/// pointer's where the list moves its highlight with the pointer) and a
-/// press lay the quieter tint under a row that is not chosen, so neither
-/// reads as a second choice and a resting pointer never lights a second
-/// row. With [followsPointer] a pointer moving over the row gives it the
-/// focus, for the lists whose highlight is the focus (a menu bar's or a
-/// split button's menu). A [isDestructiveAction] row sets its text in the over
-/// tone, as a `FrostedMenuItem`'s loss is. A disabled row fades. Plumbing
-/// of the components.
+/// A row of a [FrostedPanel] in its [states], with a check mark when it is
+/// selected.
+///
+/// With [followsPointer] it gets the focus when the pointer moves over it. With
+/// [isDestructiveAction] its text is red. For Frosted's own components.
 class FrostedPanelRow extends StatelessWidget {
-  /// A row saying [label] in [states].
+  /// A row with a [label].
   const FrostedPanelRow({
     required this.label,
     required this.states,
@@ -223,33 +205,30 @@ class FrostedPanelRow extends StatelessWidget {
     super.key,
   });
 
-  /// Whether the row destroys something (Delete): its text in the over
-  /// tone.
+  /// Whether it loses something, as "Delete", which makes it red.
   final bool isDestructiveAction;
 
-  /// Whether a pointer moving over the row gives it the focus (the row's
-  /// own [Focus], above it), so the list's one lit row follows the pointer.
+  /// Whether it gets the focus when the pointer moves over it.
   final bool followsPointer;
 
-  /// The row's words.
+  /// The label.
   final Widget label;
 
-  /// The row's states, from ui_core.
+  /// Its states.
   final Set<WidgetState> states;
 
-  /// A glyph or swatch in the check's column, while the row is not chosen,
-  /// in the words' colour.
+  /// What is in place of the check mark while it isn't selected, such as an
+  /// icon.
   final Widget? leading;
 
-  /// A note or shortcut at the row's end.
+  /// What is at the end, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether the row keeps the check's column.
+  /// Whether there is space for a check mark.
   final bool checkable;
 
-  /// The row's least height: the theme's medium control height
-  /// ([FrostedControlHeights]) when that is taller, and never under the
-  /// target of what presses it ([FrostedBreakpoints.hitTargetOf]).
+  /// The smallest height. It is never smaller than a medium control of the
+  /// theme or a tap target.
   final double height;
 
   @override
@@ -394,9 +373,7 @@ class FrostedPanelRow extends StatelessWidget {
   }
 }
 
-/// [child]'s frost cleared ([FrostedFocusRing]) while [states] say the
-/// keyboard holds it (ui_core puts `focused` in the set only when focus came
-/// by the keyboard), and a little under a pointer.
+/// A [child] with the focus ring for [states] ([FrostedFocusRing]).
 Widget frostedRingFor(
   Set<WidgetState> states,
   Widget child, {

@@ -1,6 +1,4 @@
-/// Frosted's cards: the pearl credit card with its orbits, glow and frost,
-/// the debit card, a card's number for the person alone, a goal's card and
-/// row, the new-goal card, and the mosaic of tinted panes.
+/// The panels of a budget ([FrostedPane]).
 library;
 
 import 'dart:math' as math;
@@ -50,7 +48,7 @@ const double _paneSpecularAngle = 122;
 // (`.cell` radial); its share and its meta in the hue's quiet and note inks.
 const double _paneHazeEnd = 0.7;
 
-/// The pane head's line: 12 point words on a 15 line.
+/// The line height of a panel's header.
 const double _paneHeadLine = 15;
 // metric: the new-goal card's inset ring is the CSS's 1.5 drawn 1
 // (`.new-goal`).
@@ -66,8 +64,8 @@ const double _paneHeadLine = 15;
 // card (390 less its gutters). On the desktop's 300 stage the face is drawn
 // at this size and its picture scaled down.
 
-/// A single line of words that clips instead of wrapping: a [Text] set in
-/// [style], any other widget as given.
+/// A line that is cut off instead of wrapped: a [Text] in [style], or any other
+/// widget as it is.
 Widget _lineOf(BuildContext context, Widget words, TextStyle style) =>
     frostedText(
       context,
@@ -78,7 +76,7 @@ Widget _lineOf(BuildContext context, Widget words, TextStyle style) =>
       overflow: TextOverflow.clip,
     );
 
-/// A single line of words that clips instead of wrapping.
+/// A line of text that is cut off instead of wrapped.
 Widget _line(String text, TextStyle style, {TextAlign? align}) => Text(
   text,
   style: style,
@@ -88,7 +86,7 @@ Widget _line(String text, TextStyle style, {TextAlign? align}) => Text(
   textAlign: align,
 );
 
-/// A CSS specular band: nothing, [color], nothing at [stops], at [angle].
+/// A band of light in [color], fading out at both sides, at [angle].
 LinearGradient _band(Color color, List<double> stops, double angle) =>
     LinearGradient(
       colors: [color.withValues(alpha: 0), color, color.withValues(alpha: 0)],
@@ -96,8 +94,8 @@ LinearGradient _band(Color color, List<double> stops, double angle) =>
       transform: FrostedCssAngle(angle),
     );
 
-/// A CSS radial of [color] fading to nothing at [end], [rx] x [ry] of the
-/// box round ([cx], [cy]).
+/// An oval patch of [color] that fades out at [end], with its size and its
+/// middle as shares of the box.
 RadialGradient _radial(
   Color color, {
   required double rx,
@@ -132,34 +130,30 @@ RadialGradient _radial(
 // The spend mosaic
 // ---------------------------------------------------------------------------
 
-/// What a [FrostedPane] is in the mosaic.
+/// The kinds of panel in a group.
 enum FrostedPaneVariant {
-  /// The band across the top: the rent, its figure 40 over its ticket, the due
-  /// line on its base.
+  /// A panel as wide as the group, as for the rent.
   wide,
 
-  /// A column's first pane: its figure 28 over a meter.
+  /// The first panel of a column, with a large number and a meter.
   featured,
 
-  /// A pane under another: its figure 20 over a meter.
+  /// A panel below another, with a smaller number and a meter.
   regular,
 
-  /// A pane in the block of four: its figure 16 over a 3 tall meter, its share
-  /// hidden on a phone and on the desktop its percent alone (`head(cid,
-  /// full=False)`: "72%").
+  /// One of four small panels.
   small,
 }
 
-/// One pane of tinted glass in a budget mosaic: the category's name and its
-/// share of budget on one line, the figure under them in the text colour, and on its base
-/// a meter with a note under it (or the rent's due line). A link to the
-/// category when [onPressed].
+/// A panel for a category in a group of panels: its [name], its share of the
+/// budget, the amount, a meter, and a note ([meta] or [alert]). With
+/// [onPressed] it opens the category.
 ///
 /// ```dart
 /// FrostedPane(name: Text('Groceries'), hue: t.hues.orchid, spent: 412.36, budget: 450, variant: FrostedPaneVariant.featured, meta: Text('8% less than Sep'), onPressed: open)
 /// ```
 class FrostedPane extends StatelessWidget {
-  /// Creates a [FrostedPane].
+  /// A panel for a category.
   const FrostedPane({
     required this.name,
     required this.hue,
@@ -177,8 +171,8 @@ class FrostedPane extends StatelessWidget {
        paid = null,
        nextDue = null;
 
-  /// The rent band: its one payment as a [ticket] (a FrostedTicket) beside
-  /// the figure, and the month between two due days on its base.
+  /// A panel for the rent: its payment as a [ticket], and a line from the last
+  /// due date to the next.
   const FrostedPane.rent({
     required this.name,
     required this.hue,
@@ -196,28 +190,29 @@ class FrostedPane extends StatelessWidget {
        meta = null,
        alert = null;
 
-  /// The category's name.
+  /// The name.
   final Widget name;
 
-  /// The category's hue.
+  /// The colour.
   final FrostedHue hue;
 
-  /// What was spent.
+  /// How much was spent.
   final num spent;
 
-  /// The category's budget.
+  /// The budget.
   final num budget;
 
-  /// What the pane is in the mosaic.
+  /// The kind of panel.
   final FrostedPaneVariant variant;
 
-  /// The note on the base ("8% less than Sep").
+  /// The note at the bottom, as "8% less than Sep".
   final Widget? meta;
 
-  /// The alert on the base, in bold ("Over by $36.40"); over [meta].
+  /// The warning at the bottom in bold text, instead of [meta], as "Over by
+  /// $36.40".
   final Widget? alert;
 
-  /// Opens the category; null makes the pane inert.
+  /// Called when it is pressed; null for no action.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -226,21 +221,19 @@ class FrostedPane extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The rent's ticket, beside its figure.
+  /// The payment beside the amount.
   final Widget? ticket;
 
-  /// The text under the rent's first due dot.
+  /// The text below the first due date.
   final Widget? paid;
 
-  /// The text under the rent's second due dot.
+  /// The text below the second due date.
   final Widget? nextDue;
 
-  /// The pane's share of the whole it is laid by.
+  /// By how much its size is measured against the others: what was spent.
   double get weight => math.max(0, spent.toDouble());
 
-  /// The pane's padding (10, 12 on the desktop; a small pane 8, 10 by 12),
-  /// also the least a slot of the mosaic gives it: a pane is never smaller
-  /// than its padding.
+  /// The padding, which is also the smallest size of a panel.
   EdgeInsets _inset(bool wide) => variant == FrostedPaneVariant.small
       ? wide
             ? FrostedChromeMetrics.paneSmallInsetWide
@@ -251,9 +244,8 @@ class FrostedPane extends StatelessWidget {
               : FrostedChromeMetrics.paneInset,
         );
 
-  /// This part's style, over the theme's `components.pane`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.pane], for its surface, its size,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -538,10 +530,9 @@ class FrostedPane extends StatelessWidget {
 
 enum _RentPart { head, money, ticket, floor }
 
-/// The rent band's parts on the desktop: the head at the top and the base
-/// at the bottom, [gap] from what lies between them; there the figure at
-/// the start of the top and the ticket, 340 wide, at the end, centred down
-/// the space (or at its top when the space is shorter than the ticket).
+/// The layout of the rent's panel on a desktop: the header at the top, the line
+/// at the bottom, and between them the amount at the start and the payment at
+/// the end.
 class _RentBand extends MultiChildLayoutDelegate {
   _RentBand({required this.gap, required this.rtl});
 
