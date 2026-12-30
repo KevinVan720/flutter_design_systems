@@ -2440,12 +2440,12 @@ class _Lifted extends CustomPainter {
     final rect = Offset.zero & size, wide = rect.inflate(_spread);
     canvas
       ..save()
+      // Both outlines in one path: round some outlines a browser fills the hole that Path.combine cuts.
       ..clipPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRect(rect.inflate(_spread + 4 * _blur)),
-          shape.path(rect),
-        ),
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(rect.inflate(_spread + 4 * _blur))
+          ..addPath(shape.path(rect), Offset.zero),
       )
       // As a rounded box, for whose blur the renderer has a shader of its own: another outline it blurs in passes, anew in every frame. In a
       // blur this wide no one tells the corners apart.
