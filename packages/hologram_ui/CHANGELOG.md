@@ -3,6 +3,7 @@
 ### Fixed
 
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A picture before a menu's row keeps its shape. A person's round one was squeezed to the width of a sign.
 
 ## 5.7.0
 
