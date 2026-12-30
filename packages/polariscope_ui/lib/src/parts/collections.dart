@@ -247,8 +247,8 @@ class PolariscopeDataTable<R> extends StatelessWidget {
   /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called when a row is opened: with a double click or Enter, or with one
-  /// press when the rows aren't [selectable].
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// Builds what a row shows below it when it is opened; null for a row that

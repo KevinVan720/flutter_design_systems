@@ -114,7 +114,8 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   /// Whether the rows have checks.
   final bool selectable;
 
-  /// Called by Enter or a double press on a row.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// What is inside a row; null for a row with nothing inside. A chevron at the row's start, or the right and left arrow

@@ -127,7 +127,8 @@ class GlossDataTable<R> extends StatelessWidget {
   /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called when a row is opened with Enter or a double press.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// The text for a table without rows; ui_core's when null.

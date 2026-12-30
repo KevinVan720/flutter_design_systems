@@ -66,7 +66,8 @@ class OneDataTable<R> extends StatelessWidget {
   /// Whether rows can be chosen, with a box before each.
   final bool selectable;
 
-  /// Called with a row that is opened: by Enter, or a double tap.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// What is inside a row; null for a row with nothing inside. The arrow at the
