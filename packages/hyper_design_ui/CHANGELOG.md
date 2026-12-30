@@ -22,6 +22,8 @@
 - The words on a piece that turns blue as it is chosen can be read all the way: a day of a `HyperCalendar`, a
   `HyperChip` and the number of a step in a `HyperStepProgress`. In light mode they turned white before the blue came,
   and were gone for some 140 ms.
+- The documentation of `HyperTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with
+  a cross for what went wrong.
 
 ## 1.0.2
 
