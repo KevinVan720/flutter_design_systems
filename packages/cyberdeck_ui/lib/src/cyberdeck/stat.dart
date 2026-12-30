@@ -179,11 +179,12 @@ class CyberdeckStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => CyberdeckSparkline(
+              LimitedBox(
+                maxWidth: 160,
+                child: CyberdeckSparkline(
                   values: d.history,
                   semanticLabel: historySummary ?? label,
-                  width: room.maxWidth.isFinite ? room.maxWidth : 160,
+                  width: double.infinity,
                   height: 32,
                   // On a card that is a button, a tap is the card's.
                   interaction: onPressed == null

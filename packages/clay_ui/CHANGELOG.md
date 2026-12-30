@@ -31,6 +31,7 @@
   over and under it. It was 2 px from it, or on it.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
 - A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
+- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It was an error in Flutter.
 
 ## 5.9.1
 

@@ -195,13 +195,10 @@ class FrostedStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => FrostedSparkline(
-                  d.history,
-                  label: historySummary ?? label,
-                  width: room.maxWidth.isFinite ? room.maxWidth : 160,
-                  height: 32,
-                ),
+              FrostedSparkline(
+                d.history,
+                label: historySummary ?? label,
+                height: 32,
               ),
             if (d.footnote case final note?)
               frostedText(context, Text(note), type.bodySmall),

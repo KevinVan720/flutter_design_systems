@@ -21,6 +21,8 @@
 - A button in a `CyberdeckTextField`, a `CyberdeckInputGroup` or a `CyberdeckDateTimePicker` takes the field's height,
   and so does the cross of a search field and the eye of a password. Under a pointer it made a field of 36 one of 40.
 - A `CyberdeckInputGroup` shows its `hintText` while it is empty, and a screen reader hears it. It left it out.
+- An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` makes them equally high. It was an error in
+  Flutter.
 
 ## 5.11.1
 

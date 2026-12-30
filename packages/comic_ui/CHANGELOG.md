@@ -34,6 +34,7 @@
   `ComicLines` and `ComicCrosshatch`, the dots of `ComicDots` and the grains of `ComicStipple` were drawn one by one
   in every frame, most of the time a frame has. An outline and a tone are one draw each now and look the same.
   Only the grains of a stipple lie elsewhere, as many of them.
+- An `IntrinsicHeight` round a row of `ComicStat`s makes them equally high. It was an error in Flutter.
 
 ## 5.11.1
 

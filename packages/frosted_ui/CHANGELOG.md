@@ -37,6 +37,8 @@
   and 44 with a tag.
 - A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` leaves the field's edge free, 4 px over and
   under it. It was 1 px from it.
+- An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` makes them equally high. It was an error in
+  Flutter.
 
 ## 5.11.1
 

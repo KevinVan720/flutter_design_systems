@@ -24,6 +24,8 @@
   and under it. It filled the field from edge to edge.
 - The holes of a perforated housing (`ApplianceTextureKind.perforated`) cost no more than a plain one while a page scrolls
   in a browser, which drew each of them anew in every frame.
+- An `IntrinsicHeight` round a row of `ApplianceStat`s with a `history` makes them equally high. It was an error in
+  Flutter.
 
 ## 5.9.2
 

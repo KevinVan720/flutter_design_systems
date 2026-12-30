@@ -216,11 +216,12 @@ class ApplianceStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => ApplianceSparkline(
+              LimitedBox(
+                maxWidth: 160,
+                child: ApplianceSparkline(
                   values: d.history,
                   semanticLabel: historySummary ?? '',
-                  width: room.maxWidth.isFinite ? room.maxWidth : 160,
+                  width: double.infinity,
                   height: 28,
                 ),
               ),
