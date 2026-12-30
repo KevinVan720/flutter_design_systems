@@ -14,6 +14,10 @@
 
 - The arrows of a `SpectrumBreadcrumbs` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as high to press as before.
+- `SpectrumSliverAppBar` without a back button or actions showed its title twice on a phone while the page was at its
+  top. The small one now comes when the large one has gone.
+- The ring of a picked point in a line or area chart is open: it shows the card or the colour the chart stands on,
+  where it was filled with the page's colour.
 
 ## 1.1.1
 

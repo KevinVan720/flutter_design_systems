@@ -23,6 +23,7 @@ import 'package:ui_core/ui_core.dart';
 import 'display.dart' show BrutalDisclosure;
 import 'options.dart' show BrutalFocusForm, BrutalFocusStyle;
 import 'localizations.dart';
+import 'shared/chart_marks.dart' show brutalSeriesColor;
 import 'surface.dart';
 import 'theme.dart';
 
@@ -44,16 +45,8 @@ class BrutalSeries {
   final Color? color;
 }
 
-List<Color> _palette(BrutalColors c) => [
-  c.blue,
-  c.pink,
-  c.lead,
-  c.violet,
-  c.signal,
-];
-
 Color _colorOf(BrutalColors c, List<BrutalSeries> series, int i) =>
-    series[i].color ?? _palette(c)[i % 5];
+    series[i].color ?? brutalSeriesColor(c, i);
 
 String _readOut(
   List<String> labels,

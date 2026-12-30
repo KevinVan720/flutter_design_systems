@@ -1918,7 +1918,7 @@ class BrutalMeter extends StatelessWidget {
 Color _blockOf(BrutalColors c, RawMeterPartDetails part, int i) =>
     part.color ?? brutalSeriesColor(c, i);
 
-// Fills [box] for the [index]th part: a flat block; from the fifth on, where the
+// Fills [box] for the [index]th part: a flat block; from the sixth on, where the
 // colours come round again, with holes in it, so that no two look alike. [thin],
 // it is slanted lines of its colour.
 void _paintPart(
@@ -1942,7 +1942,7 @@ void _paintPart(
     );
   } else {
     canvas.drawRect(box, Paint()..color = color);
-    if (index >= 4) {
+    if (index >= 5) {
       brutalPaintPattern(
         canvas,
         box,

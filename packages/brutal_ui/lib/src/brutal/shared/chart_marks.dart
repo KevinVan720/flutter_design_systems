@@ -9,10 +9,10 @@ import '../options.dart';
 import '../surface.dart' show brutalPaintPattern;
 import '../theme.dart';
 
-/// The [index]th series' block colour: blue, pink, violet, then the lead
-/// block's colour, round again.
+/// The [index]th series' block colour: blue, pink, the lead block's colour,
+/// violet, then the signal, round again.
 Color brutalSeriesColor(BrutalColors c, int index) =>
-    [c.blue, c.pink, c.violet, c.lead][index % 4];
+    [c.blue, c.pink, c.lead, c.violet, c.signal][index % 5];
 
 /// Paints the theme's hard shadow under [outline]: [outline] moved by the
 /// shadow's offset (its x toward the end side, so to the left right to

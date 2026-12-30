@@ -16,6 +16,9 @@
   back. They faded with the bar and were gone for some 70 ms.
 - The words under the cursor's block can be read as it comes and goes: the value of a date field and of a select under
   a finger, and any control the keys come to. They faded with the block and were gone for some 80 ms.
+- Signs that are painted as letters (the bars of a chart, a progress bar and a meter, a spinner, and frames and
+  brackets made of glyphs) grow with the reader's text. They kept their size, so at 200 % text a `#` stood in a cell
+  twice its width.
 
 ## 5.11.0
 

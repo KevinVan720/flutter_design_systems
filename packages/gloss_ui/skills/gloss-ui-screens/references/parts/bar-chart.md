@@ -28,7 +28,7 @@ A bar chart compares amounts by the length of their bars.
 
 - `String label`: Its name, in the legend and for a screen reader.
 - `List<double> values`: Its figures.
-- `Color? color`: Its gel; null: the next in Gloss's set (jade, lagoon, amber, plum).
+- `Color? color`: Its gel; null: the next in Gloss's set (jade, then a blue, an amber, a violet and a rose turned from it).
 
 Used with it: [`GlossButton`](button.md).
 
