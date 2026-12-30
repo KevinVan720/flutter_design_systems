@@ -195,6 +195,8 @@ class _Folder extends StatelessWidget {
     return RetroDesktopPressable(
       onPressed: () => context.host.openRoom(id),
       inside: true,
+      // Next to its neighbours in one panel, which would cut a ring round it.
+      ringInside: true,
       label: [
         name,
         w.stageName(plan.stage),
