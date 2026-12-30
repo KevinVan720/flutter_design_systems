@@ -206,7 +206,7 @@ class _PageState extends State<_Page> {
       body = Padding(
         padding: EdgeInsets.only(bottom: keys),
         child: under(
-          SingleChildScrollView(
+          _OnUnderKeyboard(
             key: context.scrollKey,
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, (keys > 0 ? 0 : foot) + _footerHigh + 24),

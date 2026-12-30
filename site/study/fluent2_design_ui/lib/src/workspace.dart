@@ -1093,7 +1093,8 @@ class _PageState extends State<_Page> {
                           padding: edges.add(
                             EdgeInsets.only(
                               top: widget.views == null ? 8 : 16,
-                              bottom: 32 + foot,
+                              // A field at the foot makes its own room.
+                              bottom: 32 + (widget.footer == null ? foot : 0),
                             ),
                           ),
                           child: widget.body,

@@ -310,6 +310,9 @@ jobs:
       - name: Every page keeps its rows at every width
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/page_layout_test.mjs
+      - name: Stint makes room for a phone's keyboard
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        run: node site/tool/phone_keyboard_test.mjs
       - name: Under Adjust a page shows what these examples show
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/adjust_acts.mjs --check

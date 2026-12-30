@@ -782,14 +782,17 @@ class _PageState extends State<_Page> {
                                   padding: edges.add(
                                     EdgeInsets.only(
                                       top: 8,
-                                      bottom:
-                                          32 +
-                                          math.max(
-                                            MediaQuery.paddingOf(context)
-                                                .bottom,
-                                            MediaQuery.viewInsetsOf(context)
-                                                .bottom,
-                                          ),
+                                      // A field at the foot makes its own room.
+                                      bottom: widget.footer != null
+                                          ? 32
+                                          : 32 +
+                                                math.max(
+                                                  MediaQuery.paddingOf(context)
+                                                      .bottom,
+                                                  MediaQuery.viewInsetsOf(
+                                                    context,
+                                                  ).bottom,
+                                                ),
                                     ),
                                   ),
                                   child: widget.body,

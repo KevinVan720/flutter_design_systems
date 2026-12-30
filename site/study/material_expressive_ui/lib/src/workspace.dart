@@ -638,9 +638,10 @@ class _PageState extends State<_Page> {
                             EdgeInsets.only(
                               top: 8,
                               // Clear of the round button over a phone's page.
+                              // A field at the foot makes its own room.
                               bottom:
                                   (phone && widget.back == null ? 96 : 32) +
-                                  foot,
+                                  (widget.footer == null ? foot : 0),
                             ),
                           ),
                           child: widget.body,

@@ -26,6 +26,12 @@ if (window === window.parent) {
     host.style.width = width;
     document.body.append(host);
     config.hostElement = host;
+  } else {
+    // Light or dark from the start, as the app will be: it brings its own colour with its first frame.
+    const asked = new URLSearchParams(location.search.slice(1) + '&' + (location.hash.split('?')[1] ?? ''));
+    const theme = asked.get('brightness') ?? asked.get('theme');
+    document.documentElement.style.colorScheme = ['night', 'dark'].includes(theme) ? 'dark'
+      : theme || !asked.has('stint') ? 'light' : 'light dark';
   }
   // The app can't move from the page into an element, or back.
   window.addEventListener('hashchange', () => {
