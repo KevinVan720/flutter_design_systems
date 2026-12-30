@@ -5,6 +5,8 @@
 - The focus ring on a half of a `Fluent2SplitButton` is square where the halves meet, as the half is; it was round at all
   four corners. In a control whose style has a `shape` its two lines keep their distance round the corners, and the
   place that opens for a card in a `Fluent2Board` has the card's shape.
+- In a low window the calendar of a `Fluent2DatePicker` and a `Fluent2DateTimePicker` stays whole, over its field where it
+  has to. It shrank and scrolled, and the buttons at its foot were cut off.
 
 ## 5.9.1
 
