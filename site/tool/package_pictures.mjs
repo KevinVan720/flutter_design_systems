@@ -1,6 +1,8 @@
 // Takes the pictures on each package's page, in its README and on pub.dev: packages/<package>/screenshots/, Stint in light
-// and in dark mode, on a desktop and on a phone, the one the site draws. package_pictures.json says which page each shows
-// and what one sees on it; the words go into the README and the pubspec. Run it on a build whose Stint has changed:
+// and in dark mode, on a desktop and on a phone, the one the site draws. package_pictures.json says which page each large
+// one shows and what one sees on it; the words go into the README and the pubspec. Under them every README has the same
+// row of small phones, a page of Stint each (PAGES), which the package itself leaves out (.pubignore). Run it on a build
+// whose Stint has changed:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium
@@ -26,25 +28,31 @@ const {values: args} = parseArgs({
 const all = JSON.parse(fs.readFileSync(new URL('package_pictures.json', import.meta.url)));
 const packages = new URL('../packages/', site);
 
+// The pages of Stint in the row of small phones, in light mode and under it in dark mode: 96 px wide in the README.
+const PAGES = {today: 'Today', tasks: 'Tasks', detail: 'A task', projects: 'Projects', time: 'Time', chats: 'Chats'};
+const MODES = ['light', 'dark'];
+const small = Object.fromEntries(MODES.flatMap(mode => Object.entries(PAGES).map(([page, title]) =>
+  [`stint/${page}_${mode}`, {page, says: `${title}, ${mode} mode`}])));
+
 // How large the window is, by how a picture's name begins, and how large the picture: a phone's with its body, on a
-// clear ground. The pages of Stint in a row under each other in some READMEs are small.
+// clear ground. A picture keeps every pixel up to [whole] bytes, which looks in flat colours keep to; above it it is as
+// good as fits into [most].
 const inPhone = height => ({width: Math.round(height * phone.body.width / phone.body.height), height, inPhone: true});
+const large = {whole: 150e3, most: 600e3};
 const frames = [
-  [/^(desktop|tablet)_/, {width: 1024, height: 768}, {width: 2048, height: 1536}],
-  [/^stint\//, phone.screen, inPhone(598)],
-  [/^/, phone.screen, inPhone(2 * phone.body.height)],
+  [/^(desktop|tablet)_/, {width: 1024, height: 768}, {width: 2048, height: 1536}, large],
+  [/^stint\//, phone.screen, inPhone(598), {whole: 0, most: 20e3}],
+  [/^/, phone.screen, inPhone(2 * phone.body.height), large],
 ];
 
 // pub.dev's limit for the words under a picture, which this repository keeps for a README's too.
 const longest = 160;
-// Every pixel as it is up to this size, which looks in flat colours keep to; above it as good as fits.
-const [whole, most] = [150e3, 600e3];
 
 const jobs = [], faults = [];
 for (const [id, pictures] of Object.entries(all)) {
   if (args.looks && !args.looks.split(',').includes(id)) continue;
   if (!looks[id]) faults.push(`${id} is no look of looks.json`);
-  for (const [name, picture] of Object.entries(pictures)) {
+  for (const [name, picture] of Object.entries({...pictures, ...small})) {
     const mode = name.match(/_(light|dark)$/)?.[1];
     if (!mode) faults.push(`${id}/${name} ends in neither _light nor _dark`);
     if (picture.says.length > longest) faults.push(`${id}/${name} says ${picture.says.length} characters, over ${longest}`);
@@ -64,12 +72,12 @@ if (!args.words) {
   async function work() {
     for (let job; (job = waiting.shift());) {
       const {id, name, mode, page, press} = job;
-      const [, frame, size] = frames.find(([begins]) => begins.test(name));
+      const [, frame, size, {whole, most}] = frames.find(([begins]) => begins.test(name));
       const onPhone = frame === phone.screen;
       const address = addressOf(id, `page=${page}&theme=${mode}`, args, {phone: onPhone});
       const {shot} = await still(address, {...frame, press, night: onPhone ? mode === 'dark' : undefined});
       let picture;
-      for (const quality of [1, .92, .86, .8, .72]) {
+      for (const quality of [1, .92, .86, .8, .72, .64, .56, .48]) {
         picture = Buffer.from((await drawn(shot, {...size, quality})).webp, 'base64');
         if (picture.length <= (quality === 1 ? whole : most)) break;
       }
@@ -83,19 +91,31 @@ if (!args.words) {
   await close();
 }
 
-// The words: a README's alt texts, and the descriptions of a pubspec's screenshots.
+// The row of small phones in the README of [id].
+const rows = id => {
+  const at = `${looks[id].package}/screenshots/stint`, home = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/';
+  const phones = MODES.map(mode => ['<p>', ...Object.entries(PAGES).map(([page, title]) =>
+    `<a href="${home}?look=${id}&page=${page}"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/${at}/${page}_${mode}.webp" width="96" alt="${title}, ${mode} mode"></a>`),
+  '</p>'].join('\n')).join('\n');
+  return `[Stint](${home}?look=${id}), a sample app, in light and dark mode:\n\n${phones}\n`;
+};
+
+// The words: a README's alt texts and its row of small phones, and the descriptions of a pubspec's screenshots.
 if (!args.out) {
   for (const id of new Set(jobs.map(job => job.id))) {
     const folder = new URL(looks[id].package + '/', packages);
     const readme = new URL('README.md', folder), pubspec = new URL('pubspec.yaml', folder);
+    const old = /^(\[Stint\]\(\S+\)|Stint), a sample app, in light and dark mode:\n\n(<p>\n(<a .*\n)+<\/p>\n)+/m;
     let page = fs.readFileSync(readme, 'utf8'), spec = fs.readFileSync(pubspec, 'utf8');
-    for (const {name, says} of jobs.filter(job => job.id === id)) {
+    if (!old.test(page)) throw new Error(`${looks[id].package}/README.md has no row of Stint's pages`);
+    page = page.replace(old, () => rows(id));
+    for (const {name, says} of jobs.filter(job => job.id === id && !(job.name in small))) {
       const image = new RegExp(`(<img src="[^"]*/screenshots/${name}\\.webp"[^>]* alt=")[^"]*"`);
       if (!image.test(page)) throw new Error(`${looks[id].package}/README.md shows no ${name}.webp`);
       page = page.replace(image, (_, before) => `${before}${says}"`);
       const listed = new RegExp(`(- description: ).*(\\n +path: screenshots/${name}\\.webp)`);
       if (listed.test(spec)) spec = spec.replace(listed, (_, before, after) => `${before}"${says}"${after}`);
-      else if (!name.includes('/')) throw new Error(`${looks[id].package}/pubspec.yaml lists no ${name}.webp`);
+      else throw new Error(`${looks[id].package}/pubspec.yaml lists no ${name}.webp`);
     }
     fs.writeFileSync(readme, page);
     fs.writeFileSync(pubspec, spec);

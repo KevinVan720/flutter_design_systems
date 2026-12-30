@@ -253,54 +253,6 @@
         "More"
       ],
       "says": "A menu in dark mode, open in the place of the button it grew out of."
-    },
-    "stint/today_light": {
-      "page": "today",
-      "says": "Today, light mode"
-    },
-    "stint/tasks_light": {
-      "page": "tasks",
-      "says": "Tasks, light mode"
-    },
-    "stint/detail_light": {
-      "page": "detail",
-      "says": "A task, light mode"
-    },
-    "stint/projects_light": {
-      "page": "projects",
-      "says": "Projects, light mode"
-    },
-    "stint/time_light": {
-      "page": "time",
-      "says": "Time, light mode"
-    },
-    "stint/chats_light": {
-      "page": "chats",
-      "says": "Chats, light mode"
-    },
-    "stint/today_dark": {
-      "page": "today",
-      "says": "Today, dark mode"
-    },
-    "stint/tasks_dark": {
-      "page": "tasks",
-      "says": "Tasks, dark mode"
-    },
-    "stint/detail_dark": {
-      "page": "detail",
-      "says": "A task, dark mode"
-    },
-    "stint/projects_dark": {
-      "page": "projects",
-      "says": "Projects, dark mode"
-    },
-    "stint/time_dark": {
-      "page": "time",
-      "says": "Time, dark mode"
-    },
-    "stint/chats_dark": {
-      "page": "chats",
-      "says": "Chats, dark mode"
     }
   },
   "keycap": {
@@ -400,7 +352,7 @@
     },
     "phone_light": {
       "page": "today",
-      "says": "Minimal on a 402 × 874 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each."
+      "says": "Minimal on a 402 × 874 phone in light mode: the running timer between thin lines, and questions from agents with one blue button each."
     },
     "desktop_dark": {
       "page": "report",
@@ -558,19 +510,19 @@
   "spectrum": {
     "desktop_light": {
       "page": "project&id=guide",
-      "says": "The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
+      "says": "Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
     },
     "phone_light": {
       "page": "today",
-      "says": "The Spectrum look on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
+      "says": "Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
     },
     "desktop_dark": {
       "page": "time",
-      "says": "The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
+      "says": "Adobe Spectrum on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
     },
     "phone_dark": {
       "page": "chat&id=tally",
-      "says": "The Spectrum look on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot."
+      "says": "Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field."
     }
   },
   "streamline": {
