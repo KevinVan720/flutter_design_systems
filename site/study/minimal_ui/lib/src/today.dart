@@ -9,8 +9,11 @@ extension _Today on _WorkspaceState {
       topBar: _InBar(
         child: MinimalAppBar(
           title: w.today,
-          subtitle:
-              '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
+          // Beside a phone's buttons large words have room for the date alone.
+          subtitle: [
+            if (!phone || !largeText(context)) w.weekday(studyToday),
+            w.shortDate(studyToday),
+          ].join(w.dot),
           large: false,
           actions: [
             if (searchAct case final search?)

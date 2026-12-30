@@ -137,14 +137,11 @@ class _WeekCell extends StatelessWidget {
                   child: FittedBox(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      w.duration(total),
-                      style: _spaced(
-                        context,
-                        theme.textTheme.display.copyWith(
-                          fontSize: 72,
-                          height: 1.1,
-                          letterSpacing: -3,
-                        ),
+                      w.duration(total).onOneLine,
+                      style: theme.textTheme.display.copyWith(
+                        fontSize: 72,
+                        height: 1.1,
+                        letterSpacing: -3,
                       ),
                     ),
                   ),

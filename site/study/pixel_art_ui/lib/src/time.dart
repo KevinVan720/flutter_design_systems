@@ -180,14 +180,25 @@ class _EntryDays extends StatelessWidget {
           expanded: c.openDays(week, all: !context.isPhone),
           onExpansionChanged: (days) => c.unfoldDays(week, days),
           children: [
-            for (final day in c.daysWorked(week))
+            for (final (day, hours) in [
+              for (final day in c.daysWorked(week))
+                (
+                  day,
+                  KitText(
+                    w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+                    style: text.small,
+                  ),
+                ),
+            ])
               PixelDisclosure(
                 value: day,
-                title: Text(w.dayHeading(day)),
-                trailing: KitText(
-                  w.duration(c.dailyMinutes(week)[day.weekday - 1]),
-                  style: text.small,
-                ),
+                title: largeText(context)
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [Text(w.dayHeading(day)), hours],
+                      )
+                    : Text(w.dayHeading(day)),
+                trailing: largeText(context) ? null : hours,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

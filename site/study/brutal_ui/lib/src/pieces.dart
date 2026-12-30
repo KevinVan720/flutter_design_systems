@@ -133,13 +133,6 @@ class _Pasted extends StatelessWidget {
   }
 }
 
-/// A figure's [style] in the reader's language. Chinese is not set closer: a
-/// browser would cut the last stroke of a line, which stands out of it then.
-TextStyle _spaced(BuildContext context, TextStyle style) =>
-    context.words.language == StintLanguage.zh
-    ? style.copyWith(letterSpacing: 0)
-    : style;
-
 /// A figure in its cell, as large as the cell takes.
 class _Figure extends StatelessWidget {
   const _Figure({required this.label, required this.value, this.note});
@@ -159,10 +152,10 @@ class _Figure extends StatelessWidget {
           RawStatValue(
             fit: true,
             child: Text(
-              value,
+              value.onOneLine,
               maxLines: 1,
               softWrap: false,
-              style: _spaced(context, context.brutalTheme.textTheme.display),
+              style: context.brutalTheme.textTheme.display,
             ),
           ),
           if (note case final note?) Text(note, style: text.quiet),
