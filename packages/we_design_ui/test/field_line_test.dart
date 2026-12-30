@@ -40,5 +40,21 @@ void main() => testFieldLine(
       maxLines: 6,
       trailing: _button(mark),
     ),
+    'message field with an icon at its end': (words, mark) => WeTextField(
+      controller: words,
+      minLines: 1,
+      maxLines: 6,
+      trailing: mark,
+    ),
+    'message field with any button at its end': (words, mark) => WeTextField(
+      controller: words,
+      minLines: 1,
+      maxLines: 6,
+      trailing: WeIconButton(
+        icon: mark,
+        semanticLabel: 'Send',
+        onPressed: _nothing,
+      ),
+    ),
   },
 );
