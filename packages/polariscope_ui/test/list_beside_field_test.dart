@@ -1,7 +1,9 @@
 // The list of a combobox stands as far from its field as a select's, under it and
-// over it, and the arrow of both turns up while the list is open.
+// over it, and the arrow of both stands at one place and turns up while the list
+// is open.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/parts/common.dart' show ListArrow;
 import 'package:polariscope_ui/src/parts/field.dart' show FieldWindow;
 
 import 'support.dart';
@@ -26,6 +28,33 @@ final _fields = <String, Widget Function()>{
 };
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('the arrow of both stands as far in (${direction.name})', (
+      tester,
+    ) async {
+      final insets = <double>[];
+      for (final field in _fields.values) {
+        await tester.pumpWidget(
+          host(
+            Directionality(
+              textDirection: direction,
+              child: SizedBox(width: 280, child: field()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final box = tester.getRect(find.byType(FieldWindow));
+        final arrow = tester.getRect(find.byType(ListArrow));
+        insets.add(
+          direction == TextDirection.ltr
+              ? box.right - arrow.right
+              : arrow.left - box.left,
+        );
+      }
+      expect(insets.last, moreOrLessEquals(insets.first, epsilon: .01));
+    });
+  }
+
   for (final MapEntry(key: name, value: field) in _fields.entries) {
     for (final up in [false, true]) {
       testWidgets("$name's list opens 6 px ${up ? 'over' : 'under'} it", (

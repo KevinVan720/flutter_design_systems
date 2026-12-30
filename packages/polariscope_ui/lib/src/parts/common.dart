@@ -64,7 +64,12 @@ WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>
 /// is open.
 class ListArrow extends StatelessWidget {
   /// An arrow showing [glyph].
-  const ListArrow(this.glyph, {super.key, required this.up});
+  const ListArrow(
+    this.glyph, {
+    super.key,
+    required this.up,
+    required this.enabled,
+  });
 
   /// The arrow down.
   final RawGlyph glyph;
@@ -72,16 +77,25 @@ class ListArrow extends StatelessWidget {
   /// Whether the list is open.
   final bool up;
 
+  /// Whether the field can be used.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    return AnimatedRotation(
-      turns: up ? .5 : 0,
-      duration: rawReduceMotionOf(context)
-          ? Duration.zero
-          : theme.motion.release,
-      curve: Curves.easeOutCubic,
-      child: theme.glyphs.build(context, glyph),
+    return IconTheme.merge(
+      data: IconThemeData(
+        color: enabled ? theme.colors.inkSoft : theme.colors.annealedInk,
+        size: 20,
+      ),
+      child: AnimatedRotation(
+        turns: up ? .5 : 0,
+        duration: rawReduceMotionOf(context)
+            ? Duration.zero
+            : theme.motion.release,
+        curve: Curves.easeOutCubic,
+        child: theme.glyphs.build(context, glyph),
+      ),
     );
   }
 }

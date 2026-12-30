@@ -541,7 +541,8 @@ class PolariscopeTextField extends StatelessWidget {
             padding: EdgeInsetsDirectional.fromSTEB(
               kFieldNotchRoom,
               several ? 0 : v,
-              14,
+              // A combobox's arrow stands where a select's does.
+              trailing is ListArrow ? 10 : 14,
               several ? 0 : v,
             ),
             child: IconTheme.merge(
@@ -832,12 +833,10 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      color: enabled ? c.inkSoft : c.annealedInk,
-                      size: 20,
-                    ),
-                    child: ListArrow(RawGlyph.dropdown, up: field.isOpen),
+                  ListArrow(
+                    RawGlyph.dropdown,
+                    up: field.isOpen,
+                    enabled: enabled,
                   ),
                 ],
               ),

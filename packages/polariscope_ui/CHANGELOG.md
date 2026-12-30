@@ -19,7 +19,8 @@
   at the start to the first. Both stayed at the top.
 - The list of a `PolariscopeCombobox` and a `PolariscopeTagInput` that opens upwards keeps as far from its field as one that
   opens downwards. It touched it.
-- The arrow of a `PolariscopeSelect` turns up while its list is open, as a `PolariscopeCombobox`'s does.
+- The arrow of a `PolariscopeSelect` turns up while its list is open, as a `PolariscopeCombobox`'s does, and both stand as
+  far from the field's end. A combobox's stood 4 further in.
 - `PolariscopeDialPicker`: the value stands clear of the figures round it. "20.5 °C" lay against "15 °C" and "25 °C".
 - The row that Enter chooses is marked as soon as a `PolariscopeCommandPalette` opens, and as you type in a
   `PolariscopeCombobox`, a `PolariscopeTagInput` and a `PolariscopeMentions`: in a share of the
