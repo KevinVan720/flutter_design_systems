@@ -14,6 +14,7 @@
 - The words on lacquer or brass can be read while it comes: a calendar's day, a page number, a segment, a chip, a menu
   bar's menu, the part of a date that is typed and the navigation's places. In light mode they faded with it and were
   gone half way.
+- The README gives `LacquerThemeData.from` its `background`. It said `ground`, which does not exist.
 
 ## 5.10.1
 

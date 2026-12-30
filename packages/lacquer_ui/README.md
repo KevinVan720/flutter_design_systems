@@ -82,7 +82,7 @@ Every value Art Deco draws is open.
 
 - **Dark and light mode.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
   `Brightness.dark` or `Brightness.light` pins it, and the change moves on a calm spring.
-- **Your own lacquer and typefaces.** `LacquerThemeData.from(brightness:, ground:, metal:, lacquer:, text:, display:)`
+- **Your own lacquer and typefaces.** `LacquerThemeData.from(brightness:, background:, metal:, lacquer:, text:, display:)`
   builds a theme from a brand's colours (see Colour) and its typefaces.
 - **Ornament.** `LacquerThemeData.ornament` (or `LacquerHost(ornament:)`) sets the signature layers.
 - **Corners.** `shapeScheme:` gives every part its corners and its line, drawn as given.
