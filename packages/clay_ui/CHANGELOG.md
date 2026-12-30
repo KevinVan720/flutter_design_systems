@@ -7,6 +7,8 @@
   steps, the dock of a `ClayNavigationBar` and the chosen row of a drum, goes along. A switch, a slider, a progress
   bar, a radio button and a person's picture stay round.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The glow round what has the focus has the corners of a style's own shape as far out as it reaches, and square ones
+  round a square part. It had the shape's own radius out there, and was rounded round a square corner.
 
 ## 5.9.0
 
