@@ -778,6 +778,8 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
         options: [for (final i in items) i.value],
         value: value,
         onChanged: onChanged,
+        // The arrow keys go on from the value, as in a combobox's list.
+        pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
         focusNode: focusNode,
         semanticLabel: label,
         displayStringForOption: _label,

@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- An arrow key goes on from the value in the list of a `PolariscopeSelect` that a click opened, as it does in one opened from the
+  keyboard. The first press landed on the value itself, as if it had done nothing.
+
 ## 5.8.0
 
 ### Added
