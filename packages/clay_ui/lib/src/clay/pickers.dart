@@ -17,6 +17,7 @@ import 'shared/glyph_slot.dart';
 import 'shared/named_ranges.dart';
 import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
+import 'shared/date_figure.dart';
 import 'shared/entry_parts.dart';
 import 'shared/menu.dart';
 import 'shared/words_fit.dart';
@@ -1710,10 +1711,8 @@ class ClayTimeField extends StatelessWidget {
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
-                    // With the pill's own room the first figure stands where a
-                    // text field's words do.
                     const EdgeInsetsDirectional.only(
-                      start: ClaySpacing.small,
+                      start: ClayDateFigure.start,
                       end: ClaySpacing.tight,
                     ).resolve(Directionality.of(context)),
                 child: Row(
@@ -1746,57 +1745,36 @@ class ClayTimeField extends StatelessWidget {
         ),
         segmentBuilder: (context, segment) {
           final focused = segment.states.contains(WidgetState.focused);
-          // Each segment takes a press over the well's height, round a pill that
-          // fits its figures.
-          return MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: SizedBox(
-              height: height,
-              child: Center(
-                widthFactor: 1,
-                child: SizedBox(
-                  height: pill,
-                  child: AnimatedClaySurface(
-                    decoration: focused
-                        ? _pill(
-                            theme,
-                            const {},
-                          ).copyWith(radius: clayHeldCorner(theme, 10))
-                        : ClaySurfaceDecoration.flat(
-                            c,
-                            radius: clayHeldCorner(theme, 10),
-                          ).copyWith(
-                            color: c.clay.withValues(alpha: 0),
-                            shadowOpacity: 0,
-                            lightOpacity: 0,
-                            shadeOpacity: 0,
-                          ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ClaySpacing.small,
-                      ),
-                      child: Center(
-                        widthFactor: 1,
-                        child: Text(
-                          segment.text,
-                          style: theme.textTheme.body
-                              .merge(words)
-                              .copyWith(
-                                color: !enabled
-                                    ? c.textDisabled
-                                    : segment.isPlaceholder
-                                    ? c.textSecondary
-                                    : c.text,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                        ),
-                      ),
-                    ),
+          return ClayDateFigure(
+            enabled: enabled,
+            height: height,
+            pill: pill,
+            decoration: focused
+                ? _pill(
+                    theme,
+                    const {},
+                  ).copyWith(radius: clayHeldCorner(theme, 10))
+                : ClaySurfaceDecoration.flat(
+                    c,
+                    radius: clayHeldCorner(theme, 10),
+                  ).copyWith(
+                    color: c.clay.withValues(alpha: 0),
+                    shadowOpacity: 0,
+                    lightOpacity: 0,
+                    shadeOpacity: 0,
                   ),
-                ),
-              ),
+            child: Text(
+              segment.text,
+              style: theme.textTheme.body
+                  .merge(words)
+                  .copyWith(
+                    color: !enabled
+                        ? c.textDisabled
+                        : segment.isPlaceholder
+                        ? c.textSecondary
+                        : c.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
             ),
           );
         },

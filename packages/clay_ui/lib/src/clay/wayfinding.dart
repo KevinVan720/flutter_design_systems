@@ -85,7 +85,13 @@ class ClayBreadcrumb extends StatelessWidget {
                   ),
                 ),
               if (i < crumbs.length - 1 && crumb.onPressed != null)
-                ClayLink(crumb.label, onPressed: crumb.onPressed)
+                ClayLink(
+                  RawCapCenter(
+                    capHeightFactor: theme.capHeightFactor,
+                    child: crumb.label,
+                  ),
+                  onPressed: crumb.onPressed,
+                )
               else
                 Semantics(
                   // The place the reader is: said as the current page.
@@ -105,7 +111,7 @@ class ClayBreadcrumb extends StatelessWidget {
                           )
                           .merge(layered.textStyle),
                       (w, s) => RawCapCenter(
-                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                        capHeightFactor: theme.capHeightFactor,
                         child: Text(w, style: s),
                       ),
                     ),

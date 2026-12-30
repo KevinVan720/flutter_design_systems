@@ -13,6 +13,7 @@ import 'button.dart';
 import 'pickers.dart' show ClayCalendar, ClayTime;
 import 'select.dart' show ClayMenuReveal;
 import 'shared/corners.dart';
+import 'shared/date_figure.dart';
 import 'shared/entry_parts.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/menu.dart';
@@ -329,10 +330,9 @@ Widget _well(
         children: [
           Expanded(
             child: Padding(
-              // With the pill's own room the first figure stands where a text
-              // field's words do.
-              padding: const EdgeInsets.symmetric(
-                horizontal: ClaySpacing.small,
+              padding: const EdgeInsetsDirectional.only(
+                start: ClayDateFigure.start,
+                end: ClaySpacing.small,
               ),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -371,50 +371,30 @@ Widget _segment(
   final theme = ClayTheme.of(context);
   final c = theme.colors;
   final focused = segment.states.contains(WidgetState.focused);
-  return MouseRegion(
-    cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-    child: SizedBox(
-      height: height,
-      child: Center(
-        widthFactor: 1,
-        child: SizedBox(
-          height: pill,
-          child: AnimatedClaySurface(
-            decoration: focused
-                ? ClaySurfaceDecoration.raised(
-                    c,
-                    radius: clayHeldCorner(theme, 10),
-                  )
-                : ClaySurfaceDecoration.flat(
-                    c,
-                    radius: clayHeldCorner(theme, 10),
-                  ).copyWith(
-                    color: c.clay.withValues(alpha: 0),
-                    shadowOpacity: 0,
-                    lightOpacity: 0,
-                    shadeOpacity: 0,
-                  ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ClaySpacing.small,
-              ),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  segment.text,
-                  style: theme.textTheme.body.copyWith(
-                    color: !enabled
-                        ? c.textDisabled
-                        : segment.isPlaceholder
-                        ? c.textSecondary
-                        : c.text,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ),
+  return ClayDateFigure(
+    enabled: enabled,
+    height: height,
+    pill: pill,
+    decoration: focused
+        ? ClaySurfaceDecoration.raised(c, radius: clayHeldCorner(theme, 10))
+        : ClaySurfaceDecoration.flat(
+            c,
+            radius: clayHeldCorner(theme, 10),
+          ).copyWith(
+            color: c.clay.withValues(alpha: 0),
+            shadowOpacity: 0,
+            lightOpacity: 0,
+            shadeOpacity: 0,
           ),
-        ),
+    child: Text(
+      segment.text,
+      style: theme.textTheme.body.copyWith(
+        color: !enabled
+            ? c.textDisabled
+            : segment.isPlaceholder
+            ? c.textSecondary
+            : c.text,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     ),
   );
