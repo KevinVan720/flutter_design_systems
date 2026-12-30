@@ -1674,9 +1674,8 @@ void _printedFrame(
 }
 
 // A line [width] wide (a pixel by default) inside the top (or the bottom) edge, following the
-// corners: the face and the face moved by [width], filled even-odd and clipped
-// to the face, which leaves the crescent between them. No path boolean is
-// computed per paint.
+// corners: what is outside the face moved by [width], clipped to the face, which leaves the
+// crescent between them.
 void _edgeLine(
   Canvas canvas,
   _Outline body,
@@ -1685,13 +1684,41 @@ void _edgeLine(
   double width = 1,
 }) {
   if (color.a == 0) return;
+  final moved = body.shift(Offset(0, top ? width : -width));
+  final paint = Paint()..color = color;
   canvas.save();
   body.clip(canvas);
-  final path = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addPath(body.path, Offset.zero)
-    ..addPath(body.shift(Offset(0, top ? width : -width)).path, Offset.zero);
-  canvas.drawPath(path, Paint()..color = color);
+  if (moved.rrect case final hole?) {
+    // The sides below the corners lie on each other: between two pixels their soft
+    // edges would show as a line.
+    final box = body.outerRect.inflate(1);
+    final reach =
+        1 +
+        width +
+        (top
+            ? math.max(hole.tlRadiusY, hole.trRadiusY)
+            : math.max(hole.blRadiusY, hole.brRadiusY));
+    canvas.clipRect(
+      top
+          ? Rect.fromLTRB(box.left, box.top, box.right, box.top + reach)
+          : Rect.fromLTRB(box.left, box.bottom - reach, box.right, box.bottom),
+      doAntiAlias: false,
+    );
+    // Not a path: a browser would make a picture of it in every frame of a scroll.
+    canvas.drawDRRect(
+      RawClipRRect.outlineOf(body.inflate(width + 1).rrect!),
+      RawClipRRect.outlineOf(hole),
+      paint,
+    );
+  } else {
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addPath(body.path, Offset.zero)
+        ..addPath(moved.path, Offset.zero),
+      paint,
+    );
+  }
   canvas.restore();
 }
 
