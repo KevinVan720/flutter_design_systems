@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/gradient_wait.dart';
+
 /// Gradients for a painter that a browser draws much sooner than [ui.Gradient]. They look the same.
 ///
 /// Flutter's needs a shader for each combination of colors, shape and clip, and a phone's browser stands still for up
@@ -423,7 +425,7 @@ class RawSweepGradient extends SweepGradient {
 /// Loads the shader of [RawGradient] in a browser. Put it around the app.
 ///
 /// Until the shader is there, for three seconds at most, the app is not built and its first frame waits, so the page's
-/// own loading screen stays. The app of a design system on ui_core may have one already. Outside a browser it does nothing.
+/// own loading screen stays. The app of a design system on ui_core may have one already. Outside a browser it does nothing. In a widget test the app is built at once.
 ///
 /// ```dart
 /// const RawGradientHost(child: Text('Today'))
@@ -444,7 +446,7 @@ class RawGradientHost extends StatefulWidget {
 class _RawGradientHostState extends State<RawGradientHost> {
   // The app is built only then: what it starts as it is built, an animation or a
   // [RawDrawAhead], would be over before anyone could see it.
-  bool _shows = _GradientProgram.isSettled;
+  bool _shows = _GradientProgram.isSettled || !gradientHostWaits;
 
   @override
   void initState() {

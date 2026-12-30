@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/src/internal/gradient_wait.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// Fades in as soon as it is built.
@@ -46,7 +47,36 @@ class _Piece extends CustomPainter {
 }
 
 void main() {
+  testWidgets('a widget test finds the app at once', (tester) async {
+    var saved = 0;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: RawGradientHost(
+          child: Center(
+            child: GestureDetector(
+              onTap: () => saved++,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RawLinearGradient(
+                    colors: [Color(0xFF204060), Color(0xFF6080A0)],
+                  ),
+                ),
+                child: Text('Save'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.binding.sendFramesToEngine, isTrue);
+    await tester.tap(find.text('Save'));
+    expect(saved, 1);
+  });
+
   testWidgets('the app begins as it shows', (tester) async {
+    gradientHostWaits = true;
+    addTearDown(() => gradientHostWaits = false);
     var painted = 0;
     await tester.pumpWidget(
       Directionality(
