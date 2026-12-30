@@ -1,18 +1,11 @@
 ## 1.1.0
 
-### Added
-
-- `RawStatGroup` round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
-
-### Fixed
-
-- Right to left a field's words and its hint begin at its edge, in line with what stands over it. Both began 3 px further
-  in.
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
   the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
   keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
+- **New: `RawStatGroup`** round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its own tile, so the
+  longer figure was the smaller one.
 - **On a sheet a `GlassList` has the sheet's ground.** On a grouped one short of its full height the glass shows between the cards, and in the
   dark the list was black on the sheet's grey.
 - **A `GlassSheet` that all but reaches its full height is as at that**, opaque and as wide as the screen, as an iPhone's, by itself or raised by the
@@ -27,6 +20,7 @@
   Down went to the first option and Up to the last.
 - **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
   there on a phone and an iPad.
+- **Right to left a field's words and its hint begin at its edge**, in line with what stands over it. Both began 3 px further in.
 
 ## 1.0.1
 
