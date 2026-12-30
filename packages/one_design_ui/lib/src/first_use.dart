@@ -1,4 +1,4 @@
-import 'dart:ui' as ui;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -8,11 +8,12 @@ import 'face/face.dart';
 import 'face/fading.dart';
 import 'face/glow.dart';
 import 'face/surface.dart';
+import 'icons/icons.dart';
+import 'parts/button.dart';
+import 'parts/card.dart';
+import 'parts/choices.dart';
 import 'parts/common.dart';
-import 'parts/pickers.dart';
-import 'parts/progress.dart';
 import 'parts/select.dart';
-import 'parts/slider.dart';
 import 'theme/theme.dart';
 
 // Not exported.
@@ -45,50 +46,18 @@ class _OneFirstUseState extends State<OneFirstUse>
     value: OneFirstUse.isOn ? 0 : 1,
   );
 
-  // A blur is made in steps, and how far it goes decides which: each of these
-  // brings one or two that the ones before it did without, so that no frame has
-  // many.
-  static const List<Widget> _behind = [
-    _Word(),
-    _Behind(0, 0),
-    _Behind(0, 20),
-    _Behind(0, 28),
-    _Behind(2, 0),
-    _Scaled(1.01, FilterQuality.medium),
-    _Behind(9, 0, isVivid: false),
-    _Behind(9, 0),
-    _Scaled(0.5, FilterQuality.low),
-    _Behind(17, 0),
-    _Glow(),
-    _Piece(_Kind.button),
-    _Piece(_Kind.bar),
-  ];
-  static const List<Widget> _layered = [
-    _Piece(_Kind.button, shown: 0.5),
-    _Piece(_Kind.button, pressed: true),
-    _Piece(_Kind.bar, shown: 0.5),
-    _Piece(_Kind.bar, cut: true),
-    _Opening(0.12),
-    _Opening(0.5),
-    _Opening(1),
-    _Piece(_Kind.menu),
-    _Piece(_Kind.dialog, shown: 0.5),
-    _Piece(_Kind.dialog),
-    _Piece(_Kind.side),
-    _Word(tilt: 0.6),
-    _Words(),
-    _Values(),
-  ];
+  // What a page and its foot need: once these are drawn its pieces let through
+  // what lies behind them.
+  static const List<Widget> _first = [_Page(), _Page(foot: true)];
 
-  // Drawn right on the window: too faint by themselves.
-  static const List<Widget> _onWindow = [
-    _Fades(),
-    _Fades(0.4),
-    _Ground(),
-    _Piece(_Kind.button, shown: 1 / 255),
-    _Piece(_Kind.bar, shown: 1 / 255),
-    _Page(0.5),
-    _Page(0.02),
+  // Then what a scroll needs, a press, a menu and a dialog. One new kind in each:
+  // a finger that comes down in between waits for the frame it is in.
+  static const List<Widget> _then = [
+    _Page(head: true),
+    _Page(foot: true, isDown: true),
+    _Page(foot: true, over: _Opening(0.3)),
+    _Page(foot: true, over: _Opening(1)),
+    _Page(head: true, over: _Dialog()),
   ];
 
   static List<WidgetBuilder> _built(List<Widget> pieces) => [
@@ -96,9 +65,9 @@ class _OneFirstUseState extends State<OneFirstUse>
   ];
 
   late final List<WidgetBuilder> _pieces = [
-    ..._built(_behind),
+    ..._built(_first),
     (_) => _Then(_through.forward),
-    ..._built(_layered),
+    ..._built(_then),
   ];
 
   @override
@@ -111,7 +80,6 @@ class _OneFirstUseState extends State<OneFirstUse>
   Widget build(BuildContext context) => RawDrawAhead(
     enabled: OneFirstUse.isOn,
     pieces: _pieces,
-    windowPieces: _built(_onWindow),
     child: OneThrough(far: _through, child: widget.child),
   );
 }
@@ -137,222 +105,242 @@ class _ThenState extends State<_Then> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-// A word, flat or leaning back by [tilt], as those of a wheel do.
-class _Word extends StatelessWidget {
-  const _Word({this.tilt = 0});
+// A page of its own on a soft colour, with cards that a scroll has left between two
+// pixels, and on it what fades at its [head], or the bar at its [foot].
+class _Page extends StatelessWidget {
+  const _Page({
+    this.head = false,
+    this.foot = false,
+    this.isDown = false,
+    this.over,
+  });
 
-  final double tilt;
+  // Whether a finger is on the bar.
+  final bool head, foot, isDown;
 
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.identity()
-        ..setEntry(3, 2, tilt == 0 ? 0 : 0.001)
-        ..rotateX(tilt),
-      child: Text('08', style: OneTheme.of(context).textTheme.largeTitle),
-    ),
-  );
-}
-
-// What lies behind it, [by] times as large: the first and the last step of a
-// wide blur.
-class _Scaled extends StatelessWidget {
-  const _Scaled(this.by, this.quality);
-
-  final double by;
-  final FilterQuality quality;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.matrix(
-          Matrix4.diagonal3Values(by, by, 1).storage,
-          filterQuality: quality,
-        ),
-        child: const SizedBox(width: 320, height: 56),
-      ),
-    ),
-  );
-}
-
-// What lies behind a bar, blurred so [far] and cut [round].
-class _Behind extends StatelessWidget {
-  const _Behind(this.far, this.round, {this.isVivid = true});
-
-  final double far, round;
-
-  // Whether its colours are made stronger.
-  final bool isVivid;
+  // What has opened over it.
+  final Widget? over;
 
   @override
   Widget build(BuildContext context) {
-    // Round all the way it is as wide as high: a circle.
-    final size = Size(round == 28 ? 56 : 320, 56);
-    final blur = ui.ImageFilter.blur(
-      sigmaX: far,
-      sigmaY: far,
-      tileMode: TileMode.mirror,
-    );
-    final blurred = BackdropFilter(
-      filter: isVivid
-          ? ui.ImageFilter.compose(
-              outer: const ColorFilter.matrix(_vivid),
-              inner: blur,
-            )
-          : blur,
-      child: SizedBox.fromSize(size: size),
-    );
-    return Center(
-      child: round == 0
-          ? ClipRect(child: blurred)
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(round),
-              child: blurred,
+    final theme = OneTheme.of(context);
+    final page = theme.colors.page;
+    return RawBackdropScope(
+      color: page,
+      child: OneGlowGround(
+        glow: const OneGlow(),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 24.4, 10, 50),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [_Card(), _Card()],
+              ),
             ),
+            if (head) ...[
+              Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  height: 90,
+                  width: double.infinity,
+                  child: CustomPaint(painter: _WayOut(page)),
+                ),
+              ),
+              const Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(0, 6, 12, 0),
+                  child: _Glass(width: 84, height: 48),
+                ),
+              ),
+              Center(
+                child: Opacity(
+                  opacity: 0.5,
+                  child: Transform.translate(
+                    offset: const Offset(0, 0.4),
+                    child: Text('08', style: theme.textTheme.largeTitle),
+                  ),
+                ),
+              ),
+            ],
+            if (foot) ...[
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  height: 150,
+                  width: double.infinity,
+                  child: DecoratedBox(
+                    decoration: OneFootFade(OneGroundLook.plain(page)),
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 22),
+                  child: BackdropGroup(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        _Glass(width: 300, isDown: isDown),
+                        const _Glass(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            ?over,
+          ],
+        ),
+      ),
     );
   }
-
-  static const List<double> _vivid = [
-    1.2, -0.1, -0.1, 0, 20, //
-    -0.1, 1.2, -0.1, 0, 20, //
-    -0.1, -0.1, 1.2, 0, 20, //
-    0, 0, 0, 1, 0, //
-  ];
 }
 
-// A page's soft colour by itself.
-class _Glow extends StatelessWidget {
-  const _Glow();
+// A card with words, an icon, a box to tick and two buttons.
+class _Card extends StatelessWidget {
+  const _Card();
 
   @override
-  Widget build(BuildContext context) =>
-      const OneGlowGround(glow: OneGlow(), child: SizedBox.expand());
+  Widget build(BuildContext context) => const OneCard(
+    child: Row(
+      spacing: 8,
+      children: [
+        _icon,
+        OneCheckbox(value: false, onChanged: _choose),
+        Expanded(child: Text('08')),
+        OneButton.primary(onPressed: _nothing, child: Text('08')),
+        OneButton(onPressed: _nothing, child: Text('08')),
+      ],
+    ),
+  );
 }
 
-enum _Kind { button, bar, menu, dialog, side }
+void _nothing() {}
 
-// One piece, as large and with the corners it has on a page.
-class _Piece extends StatelessWidget {
-  const _Piece(
-    this.kind, {
-    this.shown = 1,
-    this.pressed = false,
-    this.cut = false,
-  });
+void _choose(bool? _) {}
 
-  final _Kind kind;
-  final double shown;
+const _icon = OneIcon(OneIcons.back);
 
-  // Under a finger; half outside the window.
-  final bool pressed, cut;
+// A bar or a button that floats, with an icon.
+class _Glass extends StatelessWidget {
+  const _Glass({this.width = 56, this.height = 56, this.isDown = false});
+
+  final double width, height;
+
+  // Whether a finger is on it.
+  final bool isDown;
 
   @override
   Widget build(BuildContext context) {
     final part = OnePart(context, const [], const {});
-    final c = part.colors;
-    final round = part.feel.corners!;
-    final (face, size) = switch (kind) {
-      _Kind.button => (
-        OneFace(
-          fill: c.bar,
-          radius: 100,
-          through: OneFace.buttonThrough,
-          lift: OneLift.low,
-        ),
-        const Size(48, 48),
+    final isBar = width > height;
+    final piece = OneSurface(
+      feel: part.feel,
+      face: OneFace(
+        fill: part.colors.bar,
+        radius: isBar && part.feel.corners! == 0 ? 0 : 100,
+        through: isBar ? OneFace.barThrough : OneFace.buttonThrough,
+        lift: OneLift.low,
       ),
-      _Kind.bar => (
-        OneFace(
-          fill: c.bar,
-          radius: round == 0 ? 0 : 100,
-          through: OneFace.barThrough,
-          lift: OneLift.low,
-        ),
-        const Size(320, 56),
-      ),
-      _Kind.menu => (
-        OneFace(
-          fill: c.menu,
-          radius: 24 * round,
-          smooth: OneFace.running,
-          through: OneFace.barThrough,
-          lift: OneLift.high,
-        ),
-        const Size(220, 280),
-      ),
-      _Kind.dialog => (
-        OneFace(
-          fill: c.float,
-          radius: 26 * round,
-          through: OneFace.dialogThrough,
-        ),
-        const Size(360, 240),
-      ),
-      _Kind.side => (
-        OneFace(fill: c.side, radius: 26 * round, lift: OneLift.high),
-        const Size(311, 600),
-      ),
-    };
-    final piece = OneFading(
-      opacity: AlwaysStoppedAnimation(shown),
-      child: OneSurface(
-        feel: part.feel,
-        face: face,
-        child: SizedBox.fromSize(size: size),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: const Center(child: _icon),
       ),
     );
-    // Under a finger it gets a little smaller; on its way it stands between
-    // two pixels, or half outside the window.
-    final place = Center(
-      child: pressed
-          ? Transform.scale(scale: 0.963, child: piece)
-          : cut
-          ? Transform.translate(
-              offset: Offset(-MediaQuery.sizeOf(context).width / 2, 0.4),
-              child: piece,
-            )
-          : shown < 1
-          ? Transform.translate(offset: const Offset(0.4, 0.4), child: piece)
-          : piece,
-    );
-    return kind == _Kind.dialog
-        ? ColoredBox(color: c.scrim, child: place)
-        : place;
+    return isDown ? Transform.scale(scale: 0.963, child: piece) : piece;
   }
 }
 
-// A menu on its way out of a button, with a word on it.
+// A search half there over a dimmed page: a dialog from side to side, right under
+// the buttons at the page's head.
+class _Dialog extends StatelessWidget {
+  const _Dialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final part = OnePart(context, const [], const {});
+    return ColoredBox(
+      color: part.colors.scrim,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 79, 16, 0),
+          child: OneFading(
+            opacity: const AlwaysStoppedAnimation(0.5),
+            child: OneSurface(
+              feel: part.feel,
+              face: OneFace(
+                fill: part.colors.menu,
+                radius: 28 * part.feel.corners!,
+                smooth: OneFace.running,
+                through: OneFace.barThrough,
+                lift: OneLift.high,
+              ),
+              child: const SizedBox(
+                width: 560,
+                height: 420,
+                child: Center(child: Text('08')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// A menu on its way out of a button, over the bar at the foot, with two
+// rows, one under a finger.
 class _Opening extends StatelessWidget {
   const _Opening(this.way);
 
   final double way;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topLeft,
-    child: Padding(
-      padding: const EdgeInsets.only(left: 40, top: 120),
-      child: OneMenuPanel(
-        info: RawPopoverInfo(
-          side: RawPopoverSide.below,
-          anchorRect: const Rect.fromLTWH(40, 120, 132, 40),
-          surfaceRect: const _Fixed(Rect.fromLTWH(40, 120, 204, 240)),
-          maxSize: const Size(300, 600),
-          animation: AlwaysStoppedAnimation(way),
-          close: _nothing,
+  Widget build(BuildContext context) {
+    // Over the end of the bar and the button beside it.
+    final size = MediaQuery.sizeOf(context);
+    final box = Rect.fromLTWH(size.width - 224, size.height - 270, 204, 240);
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: math.max(0, box.left),
+          top: math.max(0, box.top),
         ),
-        child: SizedBox(
-          width: 204,
-          height: 240,
-          child: Text('A', style: OneTheme.of(context).textTheme.body),
+        child: OneMenuPanel(
+          info: RawPopoverInfo(
+            side: RawPopoverSide.below,
+            anchorRect: box.topLeft & const Size(132, 40),
+            surfaceRect: _Fixed(box),
+            maxSize: const Size(300, 600),
+            animation: AlwaysStoppedAnimation(way),
+            close: _nothing,
+          ),
+          child: const SizedBox(
+            width: 204,
+            height: 240,
+            child: Column(
+              children: [
+                OneMenuRow(leading: _icon, label: Text('08')),
+                OneMenuRow(
+                  leading: _icon,
+                  label: Text('08'),
+                  states: {WidgetState.pressed},
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-    ),
-  );
-
-  static void _nothing() {}
+    );
+  }
 }
 
 class _Fixed extends ValueListenable<Rect?> {
@@ -368,55 +356,6 @@ class _Fixed extends ValueListenable<Rect?> {
   void removeListener(VoidCallback listener) {}
 }
 
-// How a page goes out at its top and its foot, and a name half gone; while the
-// page comes in they stand [between] two pixels.
-class _Fades extends StatelessWidget {
-  const _Fades([this.between = 0]);
-
-  final double between;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = OneTheme.of(context);
-    final page = theme.colors.page.withValues(alpha: 1 / 255);
-    return Transform.translate(
-      offset: Offset(between, 0),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              height: 90,
-              width: double.infinity,
-              child: CustomPaint(painter: _WayOut(page)),
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SizedBox(
-              height: 150,
-              width: double.infinity,
-              child: DecoratedBox(
-                decoration: OneFootFade(OneGroundLook.plain(page)),
-              ),
-            ),
-          ),
-          Center(
-            child: Opacity(
-              opacity: 1 / 255,
-              child: Transform.translate(
-                offset: const Offset(0, 0.4),
-                child: Text('08', style: theme.textTheme.largeTitle),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _WayOut extends CustomPainter {
   const _WayOut(this.page);
 
@@ -428,115 +367,4 @@ class _WayOut extends CustomPainter {
 
   @override
   bool shouldRepaint(_WayOut old) => page != old.page;
-}
-
-// A soft colour behind a page, with a card and a field on it.
-class _Ground extends StatelessWidget {
-  const _Ground();
-
-  @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: 1 / 255,
-    child: OneGlowGround(
-      glow: const OneGlow(),
-      child: Center(
-        child: Builder(
-          builder: (context) {
-            final part = OnePart(context, const [], const {});
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 20,
-              children: [
-                part.surface(
-                  oneCardFace(part),
-                  child: const SizedBox(width: 300, height: 120),
-                ),
-                part.surface(
-                  OneFace(
-                    fill: part.colors.field,
-                    edge: part.colors.rule,
-                    edgeWidth: 0.7,
-                    lift: OneLift.low,
-                  ),
-                  child: const SizedBox(width: 300, height: 50),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    ),
-  );
-}
-
-// A page on its way in from the side, half clear and between two pixels.
-class _Page extends StatelessWidget {
-  const _Page(this.left);
-
-  final double left;
-
-  @override
-  Widget build(BuildContext context) => ClipRect(
-    child: Transform.translate(
-      offset: Offset(MediaQuery.sizeOf(context).width * left + 0.4, 0),
-      child: Opacity(
-        opacity: 1 / 255,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: OneTheme.of(context).colors.page),
-            Center(
-              child: Text('08', style: OneTheme.of(context).textTheme.body),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-// A wheel that goes out at both ends.
-class _Words extends StatelessWidget {
-  const _Words();
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: SizedBox(
-      width: 200,
-      child: OneWheelPicker(
-        columns: [
-          OneWheelColumn(
-            semanticLabel: '',
-            itemCount: 5,
-            itemLabel: (i) => '$i',
-          ),
-        ],
-        selection: const [2],
-        onChanged: _nothing,
-      ),
-    ),
-  );
-
-  static void _nothing(List<int> _) {}
-}
-
-// A slider and a bar, whose values are cut round.
-class _Values extends StatelessWidget {
-  const _Values();
-
-  @override
-  Widget build(BuildContext context) => const Center(
-    child: SizedBox(
-      width: 240,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OneSlider(value: 0.4, onChanged: _nothing),
-          OneProgressBar(value: 0.4),
-        ],
-      ),
-    ),
-  );
-
-  static void _nothing(double _) {}
 }

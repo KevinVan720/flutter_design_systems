@@ -191,6 +191,8 @@ class _OnePageState extends State<OneScreen> {
         foot != null ||
         media.padding.bottom + keyboard < 60 && media.size.width < oneWideWidth;
     final fade = foot == null ? 104.0 : under + _height + 90;
+    // The page, the colour it fades into and its foot are each in a layer of
+    // their own: a key typed at the foot leaves the page as it was painted.
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -205,7 +207,9 @@ class _OnePageState extends State<OneScreen> {
                   ),
             child: _PageWidth(
               width: widget.maxWidth,
-              child: widget.child ?? Builder(builder: _scrolls),
+              child: RepaintBoundary(
+                child: widget.child ?? Builder(builder: _scrolls),
+              ),
             ),
           ),
         ),
@@ -218,11 +222,13 @@ class _OnePageState extends State<OneScreen> {
             bottom: foot == null ? 0 : keyboard,
             height: fade,
             child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: OneFootFade(
-                  OneGroundScope.of(context),
-                  share: (fade / media.size.height).clamp(0.0, 1.0),
-                  under: foot == null ? 0 : keyboard / media.size.height,
+              child: RepaintBoundary(
+                child: DecoratedBox(
+                  decoration: OneFootFade(
+                    OneGroundScope.of(context),
+                    share: (fade / media.size.height).clamp(0.0, 1.0),
+                    under: foot == null ? 0 : keyboard / media.size.height,
+                  ),
                 ),
               ),
             ),
@@ -249,7 +255,9 @@ class _OnePageState extends State<OneScreen> {
                   constraints: BoxConstraints(maxWidth: widget.maxWidth),
                   child: _Measured(
                     onChanged: _measured,
-                    child: OneKeepsClear(child: OneAtFoot(child: foot)),
+                    child: OneKeepsClear(
+                      child: RepaintBoundary(child: OneAtFoot(child: foot)),
+                    ),
                   ),
                 ),
               ),

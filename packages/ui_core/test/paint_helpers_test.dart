@@ -686,6 +686,9 @@ void main() {
     });
 
     testWidgets('runs at its angle, clipped to any outline', (tester) async {
+      // The map has one pixel to a logical one.
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       const diagonal = RawPattern(
         kind: RawPatternKind.lines,
         color: _ink,
@@ -707,11 +710,11 @@ void main() {
           '..........##....',
           '...##......##...',
           '...###......##..',
-          '....###.....##..',
-          '.....###.....##.',
+          '....###......#..',
+          '.....###......#.',
           '......###.......',
           '.......###......',
-          '.##.....###.....',
+          '.#......###.....',
           '.##......###....',
           '..##......###...',
           '...##......##...',

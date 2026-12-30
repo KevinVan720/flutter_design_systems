@@ -9,6 +9,9 @@
 
 ### Fixed
 
+- Scrolling is much less work for a phone's browser. The navigation bar blurred the page in every frame, even while
+  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
+  (`RawBackdropScope` of ui_core 3.22.0).
 - The arrows of a `NothingBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes

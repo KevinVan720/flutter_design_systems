@@ -5,7 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show rawWithKeySigns, upperCaseFor;
+import 'package:ui_core/ui_core.dart'
+    show rawWithKeySigns, tileShader, upperCaseFor;
 
 import 'parts/geometry.dart';
 import 'parts/lettering.dart'
@@ -90,23 +91,31 @@ class ComicScreenGrid {
     return Float32List.fromList([for (final v in device) v / dpr]);
   }
 
-  /// Paints this screen's dots in [rect], clipped to it. The dots go down in device pixels so that every one of them lands on the
-  /// same part of a pixel: no drift, no moire.
+  /// Paints this screen's dots in [rect], clipped to it. A few of them are drawn once, on whole device pixels, and
+  /// repeated: no drift, no moire, and a page of them scrolls as lightly as a plain colour.
   void paint(Canvas canvas, Rect rect, Color color) {
     if (rect.isEmpty || color.a == 0) return;
-    canvas.save();
-    canvas.clipRect(rect);
-    canvas.translate(rect.left, rect.top);
-    canvas.scale(1 / dpr);
-    canvas.drawRawPoints(
-      ui.PointMode.points,
-      _deviceCentres(rect.size),
-      Paint()
-        ..color = color
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = radius * dpr * 2,
-    );
-    canvas.restore();
+    canvas
+      ..save()
+      ..translate(rect.left, rect.top)
+      ..drawRect(
+        Offset.zero & rect.size,
+        Paint()
+          ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+          ..shader = tileShader(
+            (ComicScreenGrid, devicePitch, deviceRow, radius, staggered),
+            size: Size(pitch, staggered ? 2 * row : row),
+            pixelRatio: dpr,
+            draw: (canvas) {
+              final dot = Paint()..color = const Color(0xFFFFFFFF);
+              canvas.drawCircle(Offset.zero, radius, dot);
+              if (staggered) {
+                canvas.drawCircle(Offset(pitch / 2, row), radius, dot);
+              }
+            },
+          ),
+      )
+      ..restore();
   }
 }
 
