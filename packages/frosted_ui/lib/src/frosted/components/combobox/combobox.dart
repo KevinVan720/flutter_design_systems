@@ -726,7 +726,11 @@ class _FrostedMultiSelectState<T extends Object>
                 // list (ui_core's lists sweep: 4 px in short of them).
                 padding: EdgeInsets.symmetric(
                   horizontal: FrostedChromeMetrics.fieldInset,
-                  vertical: math.max(0.0, FrostedSpacing.s8 - past / 2),
+                  // One run of tags is as high as the field.
+                  vertical: math.max(
+                    0.0,
+                    (frostedFieldHeight(context) - (tag + past)) / 2,
+                  ),
                 ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
