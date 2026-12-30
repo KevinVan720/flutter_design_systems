@@ -459,25 +459,30 @@ class _HologramTagInputState<T extends Object>
             child,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...tags,
-              // The words take the rest of the line, or a line of their
-              // own.
-              RawTapTargetPadding(
-                alignment: AlignmentDirectional.centerStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    // The hint of an empty field has the whole line.
-                    minWidth: tags.isEmpty ? double.infinity : 0,
+          // In the middle, where the reader's letters make the field higher.
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...tags,
+                // The words take the rest of the line, or a line of their
+                // own.
+                RawTapTargetPadding(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      // The hint of an empty field has the whole line.
+                      minWidth: tags.isEmpty ? double.infinity : 0,
+                    ),
+                    child: IntrinsicWidth(stepWidth: 120, child: field),
                   ),
-                  child: IntrinsicWidth(stepWidth: 120, child: field),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
