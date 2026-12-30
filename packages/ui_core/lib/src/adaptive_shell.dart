@@ -1410,6 +1410,10 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     // a rail or a sidebar beside it, whatever stands above or below it, so
     // they centre on the body. The bar is the one part a sheet opened over
     // the shell stands on; a page's foot kept clear on it is covered.
+    navigation = _NavigationLayer(
+      visibility: bar ? _over.visibility : null,
+      child: navigation,
+    );
     navigation = KeptNavigationBar(
       child: RawToasterKeepClear(
         edge: switch (mode) {
@@ -1430,6 +1434,9 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     // What stands at a page's foot rides on the bar as it moves.
     if (!bar) _over.barHeight = 0;
     body = BarOverPageScope(over: _over, child: body);
+    // What changes on the bar over it, a chosen place's pill say, leaves the
+    // page as it was painted.
+    body = RepaintBoundary(child: body);
     final under = widget.extendBody;
     final content = body;
     body = Pane(
@@ -1514,6 +1521,76 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       ),
     };
     return PaneCycle(child: frame);
+  }
+}
+
+// Paints the navigation in a layer of its own: a page that scrolls under it
+// leaves it as it was painted. A bar that has gone paints nothing. Its shadow,
+// which reaches further than the bar, was still drawn at the window's foot, and
+// in a browser that costs as much in every frame as a bar that is there.
+class _NavigationLayer extends SingleChildRenderObjectWidget {
+  const _NavigationLayer({required this.visibility, super.child});
+
+  // How much of a bar has come; null for what is always there.
+  final ValueListenable<double>? visibility;
+
+  @override
+  _RenderNavigationLayer createRenderObject(BuildContext context) =>
+      _RenderNavigationLayer(visibility);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderNavigationLayer renderObject,
+  ) => renderObject.visibility = visibility;
+}
+
+class _RenderNavigationLayer extends RenderProxyBox {
+  _RenderNavigationLayer(this._visibility);
+
+  ValueListenable<double>? _visibility;
+  set visibility(ValueListenable<double>? value) {
+    if (value == _visibility) return;
+    if (attached) {
+      _visibility?.removeListener(_moved);
+      value?.addListener(_moved);
+    }
+    _visibility = value;
+    _moved();
+  }
+
+  // A spring comes to rest near its end, not on it.
+  bool get _gone => (_visibility?.value ?? 1) < 0.001;
+
+  bool _wasGone = false;
+
+  void _moved() {
+    if (_gone != _wasGone) markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _visibility?.addListener(_moved);
+    _moved();
+  }
+
+  @override
+  void detach() {
+    _visibility?.removeListener(_moved);
+    super.detach();
+  }
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  bool paintsChild(RenderObject child) => !_gone;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    _wasGone = _gone;
+    if (!_wasGone) super.paint(context, offset);
   }
 }
 
