@@ -16,16 +16,11 @@ import 'searching.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Shows a list in a text field when the user types a sign such as "@" or "/",
+/// to insert a name or something else.
 ///
-/// Typing one of the [triggers]' signs opens a plate at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, dyed in its colour:
-/// one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the text field in [child] a [RawMentionsController]; its `mentions` has
+/// what was inserted. One Backspace deletes an inserted name.
 ///
 /// ```dart
 /// PolariscopeMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: PolariscopeTextField(label: 'Comment', controller: comment))
@@ -33,7 +28,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Inputs}
 class PolariscopeMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Lists for the text field in [child].
   const PolariscopeMentions({
     super.key,
     required this.triggers,
@@ -42,19 +37,21 @@ class PolariscopeMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The ink a piece is written in; null: the theme's info ink.
+  /// The colour of an inserted name; that of information in the theme when
+  /// null.
   final Color Function(RawMention mention)? colorOf;
 
-  /// The list's style over [PolariscopeThemeData.mentionsStyle]:
-  /// `backgroundColor` (its plate), `foregroundColor` and `textStyle` (its
-  /// words), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// The style of its list, over [PolariscopeThemeData.mentionsStyle] and
+  /// [PolariscopeThemeData.menuStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
   // The list's width at the reader's normal text size.

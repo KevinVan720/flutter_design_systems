@@ -22,14 +22,14 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? helperText`: The help text under it.
 - `String? errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `PolariscopeStyle? menuStyle`: The list's style over `PolariscopeThemeData.menuStyle`.
+- `PolariscopeStyle? menuStyle`: The style of its list, over `PolariscopeThemeData.menuStyle`.
 
 ## Its pieces
 
 `PolariscopeSelectItem<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required String label`: Its words.
+- `required T value`: The value.
+- `required String label`: The label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

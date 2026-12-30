@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `PolariscopeKbd(label, …)`
 
-- `String label`: What the cap reads.
-- `String? semanticLabel`: What a screen reader hears ("Control").
+- `String label`: The name of the key.
+- `String? semanticLabel`: The name for a screen reader, as "Control"; null uses `label`.
 
 Used with it: [`PolariscopeButton`](button.md).
 

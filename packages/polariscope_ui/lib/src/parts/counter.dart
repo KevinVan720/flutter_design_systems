@@ -6,10 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'turned_light.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes goes out in its place and comes on again as
-/// the new one. A screen reader hears the value it lands on alone. Under Reduce
-/// Motion it changes in place.
+/// A number that changes digit by digit, such as a balance or a score.
 ///
 /// ```dart
 /// const PolariscopeCounter(value: 1204)
@@ -28,20 +25,20 @@ class PolariscopeCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, such as with a unit; as the app's language does when
+  /// null.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together.
+  /// How much later each digit that changes starts than the one before it. With
+  /// zero they change together.
   final Duration stagger;
 
-  /// This part's style, over [PolariscopeThemeData.counterStyle].
+  /// Its style, over [PolariscopeThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final PolariscopeStyle? style;
 
   @override

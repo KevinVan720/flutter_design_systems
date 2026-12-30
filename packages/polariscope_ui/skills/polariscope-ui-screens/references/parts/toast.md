@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showPolariscopeToast(context, message, …)` gives `RawToastController`: Shows a toast reading `message` from the nearest `PolariscopeToaster`.
+`showPolariscopeToast(context, message, …)` gives `RawToastController`: Shows `message` for a short time, with an optional button `actionLabel` that calls `onAction`.
 
 - `BuildContext context`: A context under a `PolariscopeToaster` (`PolariscopeApp` puts one over the app).
 - `Widget message`: What the toast says: usually a `Text`.

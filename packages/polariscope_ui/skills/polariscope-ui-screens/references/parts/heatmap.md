@@ -20,9 +20,9 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `double? min`: The scale's low end; null: the smallest value.
 - `double? max`: The scale's high end; null: the largest value.
 - `String Function(double)? formatValue`: How a value is written in the readout.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader.
-- `bool showLegend = true`: Whether the scale's key stands under the grid: its steps, with the least and the greatest value at their ends.
-- `ValueChanged<PolariscopeHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `bool showLegend = true`: Whether the colours are explained under the chart.
+- `ValueChanged<PolariscopeHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or with null when none is picked any more.
 
 ## Read a week of activity
 

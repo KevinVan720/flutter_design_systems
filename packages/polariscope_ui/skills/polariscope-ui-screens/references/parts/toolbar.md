@@ -24,7 +24,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `PolariscopeToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The toolbar's direction: a line down a row, across a column.
+- `Axis direction = Axis.horizontal`: The toolbar's direction.
 
 Used with it: [`PolariscopeButton`](button.md), [`PolariscopeIconButton`](icon-button.md).
 

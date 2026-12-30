@@ -1,17 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Polariscope's palette: the neutral body of the plastic (the lamp's light
-/// leaking through it) and the ink printed on it.
+/// Polariscope's colours: the plastic, and the text and the lines on it.
 ///
-/// Interference colours are not in the palette: they are the material's, and
-/// follow the stress. Dark mode is the dark field (crossed polarisers), light
-/// mode the light field (parallel ones).
+/// The colours of the bands aren't here. They come from the material.
 ///
 /// {@category Theme}
 @immutable
 class PolariscopeColors with Diagnosticable {
-  /// A palette of the given colours.
+  /// Colours with every value given.
   const PolariscopeColors({
     required this.brightness,
     required this.stage,
@@ -34,7 +31,7 @@ class PolariscopeColors with Diagnosticable {
     required this.selection,
   });
 
-  /// Dark mode: the dark field. Plastic is black until stress lights it.
+  /// Dark mode: black plastic.
   const PolariscopeColors.dark()
     : brightness = Brightness.dark,
       stage = const Color(0xFF050607),
@@ -56,7 +53,7 @@ class PolariscopeColors with Diagnosticable {
       scrim = const Color(0xAA000000),
       selection = const Color(0x10FFFFFF);
 
-  /// Light mode: the light field. Plastic is white until stress colours it.
+  /// Light mode: white plastic.
   const PolariscopeColors.light()
     : brightness = Brightness.light,
       stage = const Color(0xFFEBEAE5),
@@ -90,8 +87,11 @@ class PolariscopeColors with Diagnosticable {
   )
   const PolariscopeColors.day() : this.light();
 
-  /// A palette built from a few colours: [key] is the printed ink of primary
-  /// actions and selections; the body follows [brightness] unless given.
+  /// Colours for [brightness] from a few of your own; the others are
+  /// Polariscope's.
+  ///
+  /// The text on your [key] is dark or light, whichever is easier to read,
+  /// unless you give [onKey].
   factory PolariscopeColors.from({
     required Brightness brightness,
     Color? key,
@@ -119,16 +119,16 @@ class PolariscopeColors with Diagnosticable {
       ? const Color(0xFF0B0D10)
       : const Color(0xFFFBFBF9);
 
-  /// Dark or light.
+  /// Light or dark.
   final Brightness brightness;
 
-  /// The page: the bench under the specimens.
+  /// The page.
   final Color stage;
 
-  /// A plate: cards, sheets, dialogs, bars.
+  /// Cards, menus and bars.
   final Color plate;
 
-  /// A part on a plate: a button, a chip.
+  /// What opens or lies over the page, such as a dialog, a sheet or a toast.
   final Color raised;
 
   /// Text and icons.
@@ -137,13 +137,13 @@ class PolariscopeColors with Diagnosticable {
   /// Secondary text.
   final Color inkSoft;
 
-  /// Hints and disabled text on the plate.
+  /// Hints and disabled text.
   final Color inkFaint;
 
-  /// Hairlines between rows.
+  /// The lines between rows.
   final Color rule;
 
-  /// The printed face of a primary action or a selection.
+  /// The main button, and what is selected.
   final Color key;
 
   /// Text on [key].
@@ -158,25 +158,25 @@ class PolariscopeColors with Diagnosticable {
   /// Warning.
   final Color warning;
 
-  /// Errors and destructive actions.
+  /// Errors, and actions that destroy something.
   final Color danger;
 
   /// Text on [danger].
   final Color onDanger;
 
-  /// A disabled part's body: annealed plastic, no stress left.
+  /// The background of a disabled component.
   final Color annealed;
 
   /// Text on [annealed].
   final Color annealedInk;
 
-  /// Under a dialog.
+  /// The colour over the page behind a dialog.
   final Color scrim;
 
-  /// A selected row's wash.
+  /// A light background, such as that of every second row of a table.
   final Color selection;
 
-  /// Whether this is the light field.
+  /// Whether this is a light palette.
   bool get isLight => brightness == Brightness.light;
 
   /// The old name of [isLight].

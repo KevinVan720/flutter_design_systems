@@ -1,8 +1,6 @@
-/// Polariscope: Flutter controls moulded in clear plastic and seen between
-/// polarisers. Stress shows as interference colours (the Michel-Levy chart):
-/// moulding stress along every edge, and rings round every touch that relax as
-/// it lifts. Dark mode is the dark field, light mode the light field. An app
-/// imports this library for every widget it draws.
+/// Polariscope: a design system of clear plastic, in which bands of colour show
+/// and move where it is pressed. An app imports this library for every widget
+/// it draws.
 ///
 /// ```dart
 /// import 'package:polariscope_ui/polariscope_ui.dart';

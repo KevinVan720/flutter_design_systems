@@ -13,31 +13,31 @@ A text area takes an answer of several lines.
 
 `PolariscopeTextField(…)`
 
-- `TextEditingController? controller`: The text; null creates a controller.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The field's name, over its window.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under it; puts it in error.
+- `String? errorText`: The error text under it; null when there is no error.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether its text can be selected but not changed.
-- `bool obscureText = false`: Whether it hides what is typed (a password).
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How it capitalises.
+- `TextInputType? keyboardType`: The kind of keyboard to show, such as one for numbers.
+- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says and does.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `int? maxLines = 1`: The most lines the window grows to; 1, the default, is one line.
 - `int? minLines`: The fewest lines the window shows.
-- `int? maxLength`: The most characters it takes.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `List<TextInputFormatter>? inputFormatters`: Formatters of what is typed.
-- `Iterable<String> autofillHints = const <String>[]`: What autofill may put in it.
+- `int? maxLength`: The most characters; null for no limit.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `Iterable<String> autofillHints = const <String>[]`: What autofill can fill in.
 - `Widget? leading`: An icon before the text.
-- `Widget? trailing`: A control after the text (a clear button, a unit).
-- `EditableTextContextMenuBuilder? contextMenuBuilder = PolariscopeTextSelectionMenu.editable`: The menu over a selection: `PolariscopeTextSelectionMenu` unless given; null for none.
-- `String? semanticLabel`: The field's name for a screen reader when it has no `label` (a search field's "Search"), said on the entry's own node before its hint.
+- `Widget? trailing`: Something after the text, such as a button to clear it or a unit.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = PolariscopeTextSelectionMenu.editable`: Builds the menu for selected text; null for none.
+- `String? semanticLabel`: The name for a screen reader, when there is no `label`.
 
 ## Write a note
 

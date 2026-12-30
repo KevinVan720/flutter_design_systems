@@ -9,14 +9,14 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'field.dart';
 
-/// The menu over selected text (Cut, Copy, Paste, Select all): a row of
-/// keys on a raised plate over a touch selection, a list at the pointer on
-/// a desktop. [PolariscopeTextField] shows it; give [editable] to any
-/// other `EditableText`'s `contextMenuBuilder`.
+/// The menu for selected text, with actions such as copy and paste.
+///
+/// A [PolariscopeTextField] shows it by itself. For another text field, give
+/// [editable] to its `contextMenuBuilder`.
 ///
 /// {@category Inputs}
 class PolariscopeTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] placed by [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const PolariscopeTextSelectionMenu({
     super.key,
     required this.anchors,
@@ -24,14 +24,13 @@ class PolariscopeTextSelectionMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Where the selection is.
+  /// Where the selection is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The actions.
+  /// The items, from [EditableTextState.contextMenuButtonItems].
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: an
-  /// `EditableTextContextMenuBuilder`.
+  /// The menu for the `contextMenuBuilder` of a text field.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -40,10 +39,10 @@ class PolariscopeTextSelectionMenu extends StatelessWidget {
     buttonItems: editableTextState.contextMenuButtonItems,
   );
 
-  /// Its style over [PolariscopeThemeData.textContextMenuStyle]:
-  /// `backgroundColor` (its plate), `foregroundColor` and `textStyle` (its
-  /// words), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.textContextMenuStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

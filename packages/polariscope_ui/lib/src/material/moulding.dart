@@ -14,8 +14,7 @@ import 'surface.dart';
 
 export 'stress.dart' show kPolariscopeHover, kPolariscopePress;
 
-/// How the theme above [context] shows the material, or a part with
-/// [effects] of its own.
+/// How the theme at [context], or [effects] when given, shows the plastic.
 MouldOptics opticsOf(BuildContext context, [PolariscopeEffects? effects]) {
   final theme = PolariscopeTheme.of(context);
   final e = effects ?? theme.effects;
@@ -35,30 +34,23 @@ MouldOptics opticsOf(BuildContext context, [PolariscopeEffects? effects]) {
   );
 }
 
-/// The pointers a part has taken, so a press loads only the innermost part
-/// under it (a button, not also the card it rests on).
+/// The component that each pointer presses. Only the innermost one under a
+/// pointer gets the press.
 final Map<int, Object> _taken = <int, Object>{};
 
-/// The last mouse movement and the part it loaded: the innermost part under
-/// the mouse hears it first, and the parts it rests on leave it be.
+/// The last movement of the mouse, and the component that got it: the innermost
+/// one under the mouse.
 PointerEvent? _hoverEvent;
 Object? _hoverOwner;
 
-/// A part's plastic: its outline and moulding, loaded where it is touched,
-/// tinted while it shows keyboard focus.
+/// A piece of plastic whose colours show under a pointer and which has a tint
+/// with the keyboard focus.
 ///
-/// Wherever a mouse rests on plastic it loads it lightly
-/// ([kPolariscopeHover]), and the load follows it; a press or a drag raises
-/// the same load to a press's ([kPolariscopePress]), and a release eases it
-/// back. Only the innermost part under the pointer takes it (a button, not
-/// also the card it rests on). [pressed] null: a plate, which a pointer that
-/// lands on it presses, its field no wider than a fingertip's. Otherwise a
-/// key, pressed while
-/// [pressed] is true, where the pointer went down, or at the centre (ui_core's
-/// pressable decides when a touch in a scroll view becomes a press). A
-/// disabled part ([enabled] false) takes no load.
+/// Only the innermost piece under a pointer gets the press. With [pressed] null
+/// the piece shows a press wherever a pointer touches it. Else it shows one
+/// while [pressed] is true.
 class Moulding extends StatefulWidget {
-  /// A part moulded as [mould].
+  /// A piece with the shape [mould].
   const Moulding({
     super.key,
     required this.mould,
@@ -82,92 +74,83 @@ class Moulding extends StatefulWidget {
     this.child,
   });
 
-  /// Whether the part's control hears a mouse resting where the plastic
-  /// does not (on a checkbox's label beside it, or on a thumb or a drum
-  /// lying over it): the resting load goes to [hoverAt], or the plastic's
-  /// centre. A mouse over the plastic itself loads it where it is.
+  /// Whether the pointer is over something that belongs to the piece but lies
+  /// outside it, such as the label of a checkbox.
   final bool hovered;
 
-  /// Where a mouse the control hears ([hovered]) loads the plastic, in its
-  /// own coordinates: a range slider's hovered thumb. The centre when null.
+  /// Where the colours show then, in the piece's own coordinates; its middle
+  /// when null.
   final Offset? hoverAt;
 
-  /// Whether a mouse resting on the plastic loads it. Not where one picks
-  /// between names beside each other (tabs, segments, the places of a bar or
-  /// a rail): the light under each name the mouse passed read as a choice.
-  /// The plastic still takes the mouse, so nothing behind it is loaded.
+  /// Whether the colours show under a mouse that is over it. Set it to false
+  /// for names side by side, such as tabs, where they could look like a
+  /// selection.
   final bool hoverLoads;
 
-  /// How far inside its box the plastic keeps, while the pointer is heard
-  /// over the whole box: an item in a part, its face over it ([child]) and
-  /// round it.
+  /// The space between the edge of the box and the plastic. The pointer counts
+  /// in the whole box.
   final double inset;
 
-  /// How far inside its box the plastic keeps on each side, where the sides
-  /// differ (a wheel's lens across the middle of its drum), while the
-  /// pointer is heard over the whole box. [inset] on every side when null.
+  /// The space on each side, when the sides differ; [inset] on every side when
+  /// null.
   final EdgeInsets? insets;
 
-  /// What is printed on the plastic itself, inside [inset] (a selection's
-  /// print), under [child].
+  /// What is printed on the plastic, below [child].
   final Widget? inside;
 
-  /// Whether the part is held by a pointer that went down elsewhere (a row
-  /// lifted off a list and carried): while any pointer is down and moving,
-  /// it is pressed where that pointer is.
+  /// Whether it is pressed by a pointer that went down somewhere else, such as
+  /// a row that is dragged.
   final bool followsPointer;
 
-  /// The outline and moulding.
+  /// The shape and the colour.
   final Mould mould;
 
-  /// Whether the part is pressed, or null for a plate a pointer loads.
+  /// Whether it is pressed; when null, it finds that out itself.
   final bool? pressed;
 
-  /// Whether the part has the focus. The tint plate slides in only while
-  /// focus is shown (it came from a key, not a touch or a click), or while
-  /// a part that takes typing has it ([typing]).
+  /// Whether it has the focus. The tint shows only for a focus that came from
+  /// the keyboard, or with [typing].
   final bool focused;
 
-  /// Whether the part is the row of a list that Enter chooses though no key
-  /// has moved there: the focus tint stands over it at [kPolariscopeMark].
-  /// Under a mouse the load it lays is the mark.
+  /// Whether Enter chooses this row although the keyboard focus isn't on it. It
+  /// then has a fainter tint.
   final bool marked;
 
-  /// Whether the part takes typed text (a field): its focus shows however it
-  /// came, a click or a touch too, as its caret does.
+  /// Whether text is typed into it. Its focus then always shows.
   final bool typing;
 
-  /// The box focus holds inside a one-piece part, or null for the whole part.
+  /// The area that has the focus, for one item of a larger piece; the whole
+  /// piece when null.
   final Rect? focusBox;
 
-  /// Whether touches load the part (a disabled part takes none).
+  /// Whether it answers to a pointer.
   final bool enabled;
 
-  /// Whether labels and icons inside are relieved.
+  /// Whether the plastic around the letters and icons in it stays clear, so
+  /// that they are easy to read.
   final bool relieve;
 
-  /// A touch's core radius; from the part's size when null.
+  /// How far a press spreads, in logical pixels; by the size of the piece when
+  /// null.
   final double? core;
 
-  /// The kind of part, as the theme's [PolariscopeThemeData.merges]
-  /// names it: the part's widget type.
+  /// The kind of component for [PolariscopeThemeData.merges]: the type of the
+  /// widget.
   final Object? kind;
 
-  /// The part's own effects, from its style; the theme's when null.
+  /// The effects from the component's own style; the theme's when null.
   final PolariscopeEffects? effects;
 
-  /// The part's content.
+  /// The content.
   final Widget? child;
 
-  /// How far the focus tint has slid over the part round [context]: 0 with
-  /// none, or when it covers one item's box rather than the whole part.
+  /// How much of the focus tint is over the piece around [context], from 0 to
+  /// 1. It is 0 when only one item has the focus.
   static double focusOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FocusTint>()?.amount ?? 0;
 
-  /// The face of [ground] under the focus tint of one item's box, for the
-  /// focused item of a part focused that way (a segment, a place on a bar)
-  /// to relieve its words to: [ground] itself where the tint covers the
-  /// whole part or none.
+  /// The colour behind the text of the focused item: [ground] with the focus
+  /// tint over it.
   static Color focusedItemGround(BuildContext context, Color ground) =>
       polariscopeTintedFace(
         ground,
@@ -189,16 +172,16 @@ class _FocusTint extends InheritedWidget {
     required super.child,
   });
 
-  /// The tint over the whole part.
+  /// How much of the tint is over the whole piece.
   final double amount;
 
-  /// The tint over one item's box.
+  /// How much of the tint is over one item.
   final double item;
 
-  /// The part's state: its box, and the prints in the focused item's box.
+  /// The state of the piece.
   final _MouldingState part;
 
-  /// The focused item's box, while the tint covers one.
+  /// The area of the focused item; null when the whole piece has the focus.
   final Rect? box;
 
   @override
@@ -208,15 +191,13 @@ class _FocusTint extends InheritedWidget {
       box != oldWidget.box;
 }
 
-/// Builds a print inside a part with how far the focus tint has slid over
-/// it: the whole part's tint, or its item's when the print lies in the
-/// focused item's box. A print there tells the part, whose box then takes a
-/// small part's share of the tint: the item's words are on the ink.
+/// Builds something printed inside a piece, with how much of the focus tint is
+/// over it.
 class MouldPrintTint extends StatefulWidget {
-  /// A print built by [builder] with the tint over it.
+  /// Builds it with [builder].
   const MouldPrintTint({super.key, required this.builder});
 
-  /// Builds the print for the tint over it, 0 to 1.
+  /// Builds it. The tint is from 0 to 1.
   final Widget Function(BuildContext context, double tint) builder;
 
   @override
@@ -282,11 +263,11 @@ class _MouldingState extends State<Moulding>
   late final PolariscopeStress _stress = PolariscopeStress(vsync: this)
     ..addListener(_pressed);
 
-  /// How hard the part is pressed, for its prints' halos: 0 up to a hover's
-  /// soft load, 1 at a press.
+  /// How strongly the piece is pressed, from 0 while a pointer is only over it
+  /// to 1 when pressed.
   final ValueNotifier<double> _press = ValueNotifier<double>(0);
 
-  /// Ties the words of a part laid out over its plastic to that plastic.
+  /// Connects the text over the plastic with the plastic.
   final PlasticLink _link = PlasticLink();
 
   void _pressed() {
@@ -314,15 +295,13 @@ class _MouldingState extends State<Moulding>
   int? _pointer;
   Offset? _down;
 
-  /// Where the pointer holding the part is on screen, while it is down (or
-  /// carries the part): its load is placed from it as the part paints.
+  /// Where the pointer that presses it is on the screen.
   Offset? _held;
   Object? _heldId;
   final Set<Object> _inkedPrints = <Object>{};
 
-  /// A print inside reports whether it lies in the focused item's box;
-  /// [later] when it goes away, as the tree is locked then, so the part
-  /// hears after the frame.
+  /// Called by something printed inside, with whether it is in the area of the
+  /// focused item. With [later] true, the piece hears of it after the frame.
   void _inked(Object print, bool inBox, {bool later = false}) {
     if (inBox) {
       _inkedPrints.add(print);
@@ -466,10 +445,8 @@ class _MouldingState extends State<Moulding>
 
   Offset get _centre => _size.center(Offset.zero);
 
-  /// A pointer's place in the box, in the plastic's own coordinates, kept to
-  /// the plastic: a drag that leaves the part sideways (off a slider's
-  /// track, a wheel's drum past its lens) keeps its load on the plastic
-  /// nearest the pointer.
+  /// A place in the box in the coordinates of the plastic. A place outside is
+  /// moved to the nearest edge.
   Offset _local(Offset inBox) {
     final s = _size;
     final p = inBox - _insets.topLeft;

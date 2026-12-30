@@ -9,8 +9,10 @@ import '../theme/style.dart';
 import 'field_room.dart';
 import 'route_theme.dart';
 
-/// A dialog: a plate set down over the page. Its title, its words and its
-/// actions, the main one last.
+/// A dialog with a [title], [content] and [actions].
+///
+/// Show it with [showPolariscopeDialog]. Long content scrolls, and buttons that
+/// don't fit side by side stand below each other.
 ///
 /// ```dart
 /// showPolariscopeDialog<bool>(
@@ -32,7 +34,7 @@ import 'route_theme.dart';
 ///
 /// {@category Overlays}
 class PolariscopeDialog extends StatelessWidget {
-  /// A dialog of the given parts.
+  /// A dialog with [title], [content] and [actions].
   const PolariscopeDialog({
     super.key,
     this.title,
@@ -42,23 +44,22 @@ class PolariscopeDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Its title, usually a [Text].
+  /// The title.
   final Widget? title;
 
   /// What it says.
   final Widget? content;
 
-  /// Its buttons; they stack when a row would not fit.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its widest: 400, a message's measure. A dialog that shows a picture or
-  /// a wide form takes more; the window still bounds it.
+  /// The most width it takes. Give it more for a picture or a wide form.
   final double maxWidth;
 
-  /// Its style over [PolariscopeThemeData.dialogStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.dialogStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `padding`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -129,8 +130,11 @@ class PolariscopeDialog extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s dialog over the page: the page dims and the plate is
-/// set down. A tap outside closes it unless [barrierDismissible] is false.
+/// Shows the dialog that [builder] builds.
+///
+/// Escape and back close it. A press outside closes it too, unless
+/// [barrierDismissible] is false, which it is by default when [isAlert] is
+/// true. Set [isAlert] for a question that needs an answer.
 ///
 /// {@category Overlays}
 Future<T?> showPolariscopeDialog<T>({

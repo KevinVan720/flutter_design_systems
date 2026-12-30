@@ -27,9 +27,9 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `PolariscopeToggleOption<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before the words.
+- `required T value`: The value that choosing it gives.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a layout

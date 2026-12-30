@@ -3,14 +3,13 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// How a part relates to the piece of plastic it lies in (a card, a dialog,
-/// a sheet, a menu, a bar).
+/// Whether a component continues the bands of what it is on, such as a card or
+/// a dialog, or has its own.
 ///
-/// Chosen for everything below a [PolariscopeMergeScope], one part or a
-/// whole subtree, and for every part of a kind in the theme
-/// ([PolariscopeThemeData.merges]). Every part merges by default. A part
-/// given bands of its own is always a piece of its own, and so is a part with
-/// no piece round it.
+/// Set it for the widgets below a [PolariscopeMergeScope], or for a kind of
+/// component in [PolariscopeThemeData.merges].
+///
+/// A component whose style has bands always has its own.
 ///
 /// ```dart
 /// PolariscopeCard(
@@ -23,34 +22,25 @@ import '../theme/theme.dart';
 ///
 /// {@category Theme}
 enum PolariscopeMerge {
-  /// Cut from the piece it lies in: the part shows the piece's bands at its
-  /// place, running on across its outline, and a press on it loads the
-  /// piece. A filled part (ink, a body of dye) takes the piece's flow at its
-  /// own strength, so it keeps its colour wherever it lies.
+  /// It continues the bands of the piece that it is on.
   merge,
 
-  /// A piece of its own laid on it: the part shows bands of its own, and
-  /// the parts inside it are cut from it.
+  /// It has bands of its own, as a piece laid on another.
   separate,
 }
 
-/// How a part of [kind] relates to the piece it lies in: as the nearest
-/// [PolariscopeMergeScope] above [context] says, else as the theme says for
-/// [kind] ([PolariscopeThemeData.merges]).
-///
-/// [context] depends on the scope and the theme, so the part builds again
-/// when either changes.
+/// Whether a component of [kind] at [context] continues the bands of what it is
+/// on: what the nearest [PolariscopeMergeScope] says, else what the theme says.
 PolariscopeMerge mergeOf(BuildContext context, Object? kind) =>
     context
         .dependOnInheritedWidgetOfExactType<PolariscopeMergeScope>()
         ?.merge ??
     PolariscopeTheme.of(context).merges.of(kind);
 
-/// The theme's defaults for how parts relate to the piece they lie in:
-/// [fallback] for every kind of part, and [byKind] for kinds that differ.
+/// Whether each kind of component continues the bands of what it is on:
+/// [fallback] for all kinds, and [byKind] for those that differ.
 ///
-/// A kind is a part's widget type (`PolariscopeCard`, `PolariscopeButton`,
-/// `PolariscopeTextField`...).
+/// The kind is the type of the widget, such as `PolariscopeCard`.
 ///
 /// ```dart
 /// PolariscopeThemeData.light().copyWith(
@@ -63,23 +53,22 @@ PolariscopeMerge mergeOf(BuildContext context, Object? kind) =>
 /// {@category Theme}
 @immutable
 class PolariscopeMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// [fallback] for all, except for the kinds in [byKind].
   const PolariscopeMerges({
     this.fallback = PolariscopeMerge.merge,
     this.byKind = const {},
   });
 
-  /// How a part of a kind not in [byKind] relates to its piece.
+  /// The value for the kinds that aren't in [byKind].
   final PolariscopeMerge fallback;
 
-  /// How a part of each of these kinds relates to its piece.
+  /// The value for each kind, by the type of the widget.
   final Map<Object, PolariscopeMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else
-  /// [fallback].
+  /// The value for [kind].
   PolariscopeMerge of(Object? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   PolariscopeMerges copyWith({
     PolariscopeMerge? fallback,
     Map<Object, PolariscopeMerge>? byKind,
@@ -117,12 +106,12 @@ class PolariscopeMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to the piece it lies in: round one
-/// part, or round a toolbar whose keys should each keep bands of their own
-/// ([PolariscopeMerge.separate]). The nearest scope wins over the theme's
-/// default ([PolariscopeThemeData.merges]). A dialog, a sheet or a menu opens
-/// above the page, out of reach of a scope round the widget that opens it:
-/// put the scope inside it, or set the theme's default.
+/// Sets whether the components in [child] continue the bands of what they are
+/// on.
+///
+/// It comes before [PolariscopeThemeData.merges]. It doesn't reach dialogs,
+/// sheets and menus, which open above the page: put a scope into them, or set
+/// the theme.
 ///
 /// ```dart
 /// PolariscopeMergeScope(
@@ -142,7 +131,7 @@ class PolariscopeMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the parts below relate to the piece they lie in.
+  /// Whether they continue the bands.
   final PolariscopeMerge merge;
 
   @override
