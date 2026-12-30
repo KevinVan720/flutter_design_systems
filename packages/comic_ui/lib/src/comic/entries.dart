@@ -1631,7 +1631,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
         final look = comicStyleOf(layers, states);
         final ink =
             look.foregroundColor ??
-            (chosen
+            (ComicTrack.hasThumb(context, i)
                 ? c.onCaption
                 : c.dark
                 ? c.text

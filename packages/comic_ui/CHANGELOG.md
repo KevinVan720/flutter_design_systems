@@ -10,9 +10,11 @@
 - The arrows of a `ComicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as high to press as before.
 - The figures of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
-- An arrow key goes on from the value in the list of a `ComicSelect` that a click opened, as it does in one opened from the
-  keyboard. The first press landed on the value itself, as if it had done nothing.
+- An arrow key goes on from the value in the list of a `ComicSelect` that a click opened, as it does in one opened
+  from the keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `ComicMenu` with a chosen item the arrow keys go on from that item, too.
+- The numbers of a `ComicPagination` and the words of a `ComicSegmentedButton` turn as the yellow comes to them. They
+  turned before it was there, dark on the dark ground in dark mode.
 
 ## 5.11.1
 
