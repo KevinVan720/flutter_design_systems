@@ -13,7 +13,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show paintInnerShadow, paintSoftShadow;
+import 'package:ui_core/ui_core.dart'
+    show RawClipRRect, paintInnerShadow, paintSoftShadow;
 
 import 'plain_corners.dart';
 
@@ -89,9 +90,11 @@ void clayClipShape(Canvas canvas, Rect rect, double radius) {
   radius = math.max(0, radius);
   if (clayPlainCorners || clayIsRound(rect.size, radius)) {
     canvas.clipRRect(
-      RRect.fromRectAndRadius(
-        rect,
-        Radius.circular(math.min(radius, rect.shortestSide / 2)),
+      RawClipRRect.outlineOf(
+        RRect.fromRectAndRadius(
+          rect,
+          Radius.circular(math.min(radius, rect.shortestSide / 2)),
+        ),
       ),
     );
   } else {

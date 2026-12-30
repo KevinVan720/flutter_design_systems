@@ -621,7 +621,7 @@ class ClayCornerClip extends StatelessWidget {
         ClayTheme.maybeOf(context)?.shapeScheme.corners.style ??
         RawCornerStyle.continuous;
     if (shape == null && corners == RawCornerStyle.continuous) {
-      return ClipRRect(
+      return RawClipRRect(
         borderRadius: BorderRadius.circular(math.max(0, radius)),
         child: child,
       );

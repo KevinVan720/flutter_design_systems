@@ -1947,7 +1947,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
               decoration: ClaySurfaceDecoration.well(c, radius: 8),
               child: Padding(
                 padding: const EdgeInsets.all(ClaySpacing.hairline),
-                child: ClipRRect(
+                child: RawClipRRect(
                   borderRadius: BorderRadius.circular(8 - ClaySpacing.hairline),
                   child: CustomPaint(
                     painter: _TrackPainter(channel, color),

@@ -1076,7 +1076,7 @@ class _ActionSheet<T> extends StatelessWidget {
               Flexible(
                 child: ClaySurface(
                   decoration: face,
-                  child: ClipRRect(
+                  child: RawClipRRect(
                     borderRadius: BorderRadius.circular(
                       theme.shapeScheme.corners.extraLarge,
                     ),

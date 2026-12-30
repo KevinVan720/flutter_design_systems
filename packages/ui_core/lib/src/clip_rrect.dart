@@ -29,6 +29,10 @@ class RawClipRRect extends ClipRRect {
     super.child,
   });
 
+  /// The outline [box] is cut to, for a painter that clips by itself with
+  /// [Canvas.clipRRect].
+  static RRect outlineOf(RRect box) => steadyRound(box);
+
   @override
   RenderClipRRect createRenderObject(BuildContext context) => _RenderClip(
     borderRadius: borderRadius,
