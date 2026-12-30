@@ -177,6 +177,10 @@ stay as they are.
 `package:ui_core_test/toast.dart` tests a toast: `testToast` holds that it is as wide as its words and its action need,
 with no hole between the two, and that long words wrap at the greatest width.
 
+`package:ui_core_test/shader_pixels.dart` counts what a phone's chip pays for: `shaderScreens` says how many times over a
+window's pixels go through the design system's own fragment programs when a page is painted once. Hold it low in a test,
+and a layer drawn over a whole card for an edge that shows is seen at once.
+
 `package:ui_core_test/text_actions.dart` keeps a test run small: call `answerTextActions()` in your package's
 `test/flutter_test_config.dart`, and a page with a text field is let go once its test is over. Without it Flutter keeps
 every such page to the end of the file, which can come to gigabytes.

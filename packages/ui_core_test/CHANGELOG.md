@@ -15,6 +15,8 @@
   parts are left out.
 - `testRowCorners` in `select_beside_combobox.dart`: the first row and the last of a list, a menu and a command palette
   keep to its corners under the pointer. Run it in the roundest theme a design system has.
+- `shader_pixels.dart` with `shaderScreens`: how many times over a window's pixels go through the design system's own
+  fragment programs when the page is painted once. A phone's chip pays for each time, so a test holds it low.
 - `select_keys.dart` with `testSelectKeys`: the arrow keys go on from a select's value, whether its list was opened with a
   click, with Return or with Space.
 - `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen that a browser draws in several passes, again in
