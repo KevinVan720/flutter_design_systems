@@ -18,11 +18,11 @@ A sheet at the bottom, with a title and buttons.
 
 `AuroraSheet(…)`
 
-- `Widget? title`: Its heading.
-- `List<Widget> actions = const []`: The buttons at its foot, the main one last.
-- `VoidCallback? onClose`: Closes it: a button beside the title when given.
-- `ScrollController? scrollController`: Scrolls `child`, so that a drag moves the sheet once the content is at its top.
-- `required Widget child`: What it holds.
+- `Widget? title`: The title.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called by the close button; null shows none.
+- `ScrollController? scrollController`: The scroll controller of `child`, so that a drag moves the sheet when the content is at its top.
+- `required Widget child`: What is on it.
 
 ## `AuroraSideSheet`
 
@@ -30,11 +30,11 @@ A sheet at the side.
 
 `AuroraSideSheet(…)`
 
-- `Widget? title`: Its heading.
-- `List<Widget> actions = const []`: The buttons at its foot, the main one last.
-- `VoidCallback? onClose`: Closes it: a button beside the title when given.
-- `RawSheetEdge edge = RawSheetEdge.end`: The side it stands at.
-- `required Widget child`: What it holds.
+- `Widget? title`: The title.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called by the close button; null shows none.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side it is at.
+- `required Widget child`: What is on it.
 
 ## `AuroraContextMenu`
 

@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showAuroraBottomSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on an `AuroraSheet` that rises from the window's foot.
+`showAuroraBottomSheet<T>(…)` gives `Future<T?>`: Opens an `AuroraSheet` that `builder` builds, and returns what it was closed with.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
