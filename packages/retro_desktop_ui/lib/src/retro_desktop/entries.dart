@@ -1536,12 +1536,13 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
       ),
       slotBuilder: (context, s) {
         final here = s.focused && s.active;
+        final states = {
+          if (!s.enabled) WidgetState.disabled,
+          if (s.isError) WidgetState.error,
+          if (here) WidgetState.focused,
+        };
         final box = retroDesktopSurface(
-          states: {
-            if (!s.enabled) WidgetState.disabled,
-            if (s.isError) WidgetState.error,
-            if (here) WidgetState.focused,
-          },
+          states: states,
           component: component,
           style: widget.style,
           sunken: true,
@@ -1564,7 +1565,13 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
           ),
         );
         return RetroDesktopHighlight(
-          shape: t.shapes.small,
+          shape: retroDesktopOutlineOf(
+            context,
+            own: t.shapes.small,
+            style: widget.style,
+            component: component,
+            states: states,
+          ),
           focused: here,
           child: box,
         );

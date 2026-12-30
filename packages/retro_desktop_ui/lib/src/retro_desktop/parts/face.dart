@@ -340,6 +340,26 @@ Widget retroDesktopFieldButton(
   );
 }
 
+/// The outline that [style] over [component] gives a surface, [own] where neither names one: for what is drawn round
+/// the surface or stands in its place (a focus ring, the place a card goes to), so that it has the surface's corners.
+OutlinedBorder retroDesktopOutlineOf(
+  BuildContext context, {
+  required OutlinedBorder own,
+  RetroDesktopStyle? style,
+  RetroDesktopStyle? component,
+  Set<WidgetState> states = const {},
+}) {
+  T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
+      RetroDesktopStyle.first([style, component], get, states);
+  return RetroDesktopTheme.of(context).shapes.styled(
+    slot((s) => s.shape),
+    own,
+    radius: slot((s) => s.borderRadius),
+    corners: slot((s) => s.corners),
+    textDirection: Directionality.of(context),
+  );
+}
+
 /// The edge a surface draws around its content: its outline and its bevel.
 double retroDesktopEdgeWidth(RetroDesktopThemeData t) =>
     t.strokes.regular + retroDesktopBevelWidth(t);
