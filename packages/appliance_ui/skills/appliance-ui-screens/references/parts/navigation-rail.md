@@ -17,16 +17,16 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required List<ApplianceDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onSelected`: Receives the index of the chosen destination.
-- `Widget? leading`: What stands at its top.
+- `Widget? leading`: A widget at the top, as a logo.
 
 ## Its pieces
 
 `ApplianceDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon`, an SVG or a mark of the app's own, which the key sizes and colours through `IconTheme`.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null: `icon`.
-- `required Widget label`: Its name: a `Text` in the key's print (said to a screen reader, and measured for the keys' width), or any widget as given.
-- `String? badge`: A short figure beside it (a basket's count), in a small display window; null: none.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.
+- `required Widget label`: The label: a `Text` or any widget.
+- `String? badge`: A small text beside it, as a number of new things; null for none.
 
 ## Navigate along a rail
 

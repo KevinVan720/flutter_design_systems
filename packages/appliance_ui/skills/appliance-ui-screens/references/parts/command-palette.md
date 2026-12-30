@@ -14,11 +14,11 @@ A command palette finds a command by its name and runs it.
 `ApplianceCommandPalette(…)`
 
 - `required List<RawCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<RawCommand>? onSelected`: Takes the command chosen; null runs its own `RawCommand.onPressed`.
+- `ValueChanged<RawCommand>? onSelected`: Called with the chosen command; null calls its own `RawCommand.onPressed`.
 - `String? hintText`: Prompt in the search field.
-- `String? emptyLabel`: What the list says when nothing matches; null reads the reader's words ("No results").
+- `String? emptyLabel`: The text when nothing fits; null says "No results" in the user's language.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `double maxHeight = 320`: The list's greatest height before it scrolls.
+- `double maxHeight = 320`: The largest height of the list, from which on it scrolls.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// How tall a field with its label stands at the reader's text size: the least
-/// a dialog, a sheet or a popover leaves what it holds before all of it
+/// The height of a field with its label at the user's text size: the least that
+/// a dialog, a sheet or a popover keeps for its content before all of it
 /// scrolls.
 double applianceFieldRoom(BuildContext context) =>
     34 + 42 * MediaQuery.textScalerOf(context).scale(16) / 16;

@@ -15,10 +15,10 @@ A checkbox answers one question with yes or no.
 
 - `required bool? value`: Whether a receipt is requested.
 - `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
-- `bool tristate = false`: Whether null (mixed) is a state of its own.
+- `bool tristate = false`: Whether null is a state of its own, shown as a dash.
 - `String? semanticLabel`: Names the choice.
 - `FocusNode? focusNode`
-- `bool isError = false`: Whether the box is in error: it says it is invalid, and the red lamp by the message says so on the panel, as a text field's does; its rim keeps its moulding.
+- `bool isError = false`: Whether it has an error, which a screen reader reads.
 
 ## Request a receipt
 

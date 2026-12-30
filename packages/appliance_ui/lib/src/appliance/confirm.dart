@@ -1,4 +1,4 @@
-/// Slide to confirm and hold to confirm: a step that should not happen by accident.
+/// [ApplianceSlideToConfirm] and [ApplianceHoldToConfirm], for actions that shouldn't happen by accident.
 library;
 
 import 'dart:math' as math;
@@ -20,23 +20,20 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a latch pushed along its rail into the catch at the end, for a
-/// step that should not happen by accident. Behind it the rail shows its colour, and
-/// the catch closes on it.
+/// A control that confirms when its knob is slid to the end, for an action that shouldn't happen by accident, as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: the latch stays in the catch while the work runs, then shows a check, or goes
-/// back if it fails, and a screen reader hears each. Done stays
-/// done; to start again, give it a new key.
+/// [onConfirm] can return a Future: the control shows that it works, and then a check mark, or goes back when it fails.
+/// To use it again, give it a new key.
 ///
-/// Without sliding: press the latch, then its place at the end. With the
-/// keyboard, the arrow keys and End move the latch and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// It also works without sliding: press the knob, then the end. With the keyboard, the arrow keys and End move the
+/// knob, and Enter confirms at the end.
 ///
 /// ```dart
 /// ApplianceSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class ApplianceSlideToConfirm extends StatelessWidget {
-  /// A rail whose latch confirms in the catch at its end.
+  /// A control with a knob to slide.
   const ApplianceSlideToConfirm({
     super.key,
     required this.label,
@@ -51,26 +48,25 @@ class ApplianceSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the track: what sliding does.
+  /// The text in it, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. While the Future that it returns runs, it can't be slid again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// On the latch at rest, such as an [Icon]; null draws an arrow the way it slides.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// For what cannot be undone: the rail in the danger colour behind the latch.
+  /// Whether the action destroys something; the control is then in the danger colour.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -79,9 +75,7 @@ class ApplianceSlideToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [ApplianceThemeData.confirmStyle]: `fill` the colour behind
-  /// the latch, `foreground` and `textStyle` the words, `edge`, `side`, `shape`,
-  /// `borderRadius` or `corners` the rail.
+  /// Its style, over [ApplianceThemeData.confirmStyle]. `backgroundColor` is behind the knob.
   final ApplianceStyle? style;
 
   @override
@@ -332,21 +326,19 @@ class ApplianceSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a key that acts once it was held down for [duration], for a step
-/// that should not happen by accident. The lamps under its words light one after the
-/// other, and go out when it is let go.
+/// A button that acts after it was held for [duration], for an action that shouldn't happen by accident, as deleting.
+/// Small lights below its label go on one by one, and go out when it is let go.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
+/// [onConfirm] can return a Future: the button shows that it works, and then a check mark or that it failed. To use it
+/// again, give it a new key.
 ///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// Enter and Space can be held too. With a screen reader it takes two steps in place of holding.
 ///
 /// ```dart
 /// ApplianceHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class ApplianceHoldToConfirm extends StatelessWidget {
-  /// A key that confirms when it is held.
+  /// A button to hold.
   const ApplianceHoldToConfirm({
     super.key,
     required this.label,
@@ -362,29 +354,29 @@ class ApplianceHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it was held long enough; null disables it. While the Future that it returns runs, it can't be held
+  /// again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// For what cannot be undone: the words and the lamps in the danger colour.
+  /// Whether the action destroys something; the label and the lights are then in the danger colour.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -393,9 +385,7 @@ class ApplianceHoldToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [ApplianceThemeData.confirmStyle]: `foreground` and
-  /// `textStyle` the words, `edge`, `side`, `shape`, `borderRadius` or `corners` the
-  /// key.
+  /// Its style, over [ApplianceThemeData.confirmStyle].
   final ApplianceStyle? style;
 
   @override

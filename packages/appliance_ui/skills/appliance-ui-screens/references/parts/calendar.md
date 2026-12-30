@@ -13,11 +13,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 `ApplianceCalendar(…)`
 
 - `RawCalendarController? controller`: Owns the date limits, visible month and selected day.
-- `ValueChanged<DateTime>? onChanged`: Called with the day chosen, after `controller` took it.
-- `int months = 1`: How many months show side by side.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the months or in a row over them, the one with the days chosen marked.
+- `ValueChanged<DateTime>? onChanged`: Called with the day the user chose, after `controller` has it.
+- `int months = 1`: How many months stand side by side.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, as "Last 7 days", to choose beside or above the months; none by default.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether the days take the focus when shown.
+- `bool autofocus = false`: Whether the days take the focus when it first appears.
 
 ## Choose a day on the calendar
 

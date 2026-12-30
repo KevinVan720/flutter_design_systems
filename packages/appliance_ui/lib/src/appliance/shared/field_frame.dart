@@ -1,6 +1,5 @@
-/// A field's label over its control and its help or error under it, on
-/// ui_core's [RawInputDecorator]: the label, the help and the error are read
-/// on the control's own node, and the drawn words are left out of the tree.
+/// A control with a label, a help text and an error text, on ui_core's
+/// [RawInputDecorator].
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,14 +9,11 @@ import '../text_field.dart';
 import '../theme.dart';
 import 'slot.dart';
 
-/// [control] under its label, over its help or its error. The field's
-/// name for a screen reader is [semanticLabel], else [labelText]; none when
-/// [labelSaid], the control saying those words itself.
+/// [control] with its label above and its help or error text below. A screen
+/// reader reads [semanticLabel], or else [labelText], as its name, unless
+/// [labelSaid] says that the control does that itself.
 ///
-/// [style] reads only `foreground`, `padding` and `textStyle`.
-///
-/// With [stretch] false the field is as wide as [control] (or its message)
-/// rather than as wide as it is given: for a control of its own size.
+/// With [stretch] false it is only as wide as [control].
 Widget applianceFieldFrame({
   required Widget control,
   String? labelText,
@@ -79,8 +75,7 @@ Widget applianceFieldFrame({
   child: control,
 );
 
-/// [label] marked as required: a [Text]'s words with " *", any other widget
-/// with a " *" after it; as it is when not [required].
+/// [label] with an asterisk when [required].
 Widget? applianceRequired(Widget? label, bool required) => switch (label) {
   _ when !required => label,
   null => null,

@@ -11,20 +11,18 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([ApplianceCodeBlock.lines]). It stands on a display let into a plate, with
-/// its name and a copy button over the glass, a line that a change adds in the
-/// signal's light behind a `+`, one it takes away in a red one behind a `−`.
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap]. A
-/// screen reader hears which lines a change adds and takes away. The copy
-/// leaves out the numbers, the signs and the lines taken away. Colouring the
-/// language is the app's, through [RawCodeLine.span].
+/// Code to read and copy, as a command, a file or a change to one.
+///
+/// With [ApplianceCodeBlock.lines] each line can be marked as added or removed,
+/// which a screen reader reads too, or have colours of its own
+/// ([RawCodeLine.span]). The copy leaves out line numbers, signs and removed
+/// lines. Long lines scroll sideways, unless [wrap].
 ///
 /// ```dart
 /// ApplianceCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class ApplianceCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   ApplianceCodeBlock(
     String code, {
     super.key,
@@ -39,7 +37,7 @@ class ApplianceCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], as for a change or for coloured code.
   const ApplianceCodeBlock.lines(
     this.lines, {
     super.key,
@@ -57,35 +55,33 @@ class ApplianceCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, as its language or the name of the file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is left to right, as for code. For text
+  /// that isn't code, give that of the user's language.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a button to copy the code.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the button; null says "Copy" in the user's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label for a moment after a copy; null says "Copied" in the user's
+  /// language.
   final String? copiedLabel;
 
-  /// This part's style, over [ApplianceThemeData.codeBlockStyle]: the
-  /// display's, `textStyle` the code's.
+  /// Its style, over [ApplianceThemeData.codeBlockStyle].
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;

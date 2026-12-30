@@ -6,13 +6,12 @@ import '../material.dart';
 import '../theme.dart';
 import 'glyphs.dart';
 
-/// What takes the words a field suggests, behind them: a small
-/// key marked Tab, or on a phone one with an arrow.
+/// The button that takes a suggested text: a Tab key, or an arrow on a phone.
 class ApplianceTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const ApplianceTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Takes the suggested text.
   final VoidCallback take;
 
   @override

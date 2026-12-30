@@ -17,18 +17,18 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<ApplianceDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands at its top, on the top bar's title line.
-- `Widget? footer`: What stands at its foot.
-- `String? legend`: A caps legend printed over the places.
+- `Widget? header`: A widget at the top, as a logo.
+- `Widget? footer`: A widget at the bottom.
+- `String? legend`: A small heading in capitals above the destinations.
 
 ## Its pieces
 
 `ApplianceDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon`, an SVG or a mark of the app's own, which the key sizes and colours through `IconTheme`.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null: `icon`.
-- `required Widget label`: Its name: a `Text` in the key's print (said to a screen reader, and measured for the keys' width), or any widget as given.
-- `String? badge`: A short figure beside it (a basket's count), in a small display window; null: none.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.
+- `required Widget label`: The label: a `Text` or any widget.
+- `String? badge`: A small text beside it, as a number of new things; null for none.
 
 ## Choose from a sidebar
 

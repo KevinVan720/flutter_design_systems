@@ -17,13 +17,13 @@ A range slider sets a lowest and a highest value on one track.
 - `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
 - `double min = 0`: The least value.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: How many steps the slot is cut into; null: smooth.
-- `double minGap = 0`: The least the two may stand apart.
+- `int? divisions`: The number of steps; null has none.
+- `double minGap = 0`: The least distance between the two values.
 - `String? startLabel`: Names the lower price.
 - `String? endLabel`: Names the upper price.
 - `String Function(double)? semanticFormatterCallback`: Announces each price in dollars.
-- `ValueChanged<RawRangeValues>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Called as a drag ends.
+- `ValueChanged<RawRangeValues>? onChangeStart`: Called when the user begins to drag.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called when the user ends to drag.
 
 ## Choose a price range
 

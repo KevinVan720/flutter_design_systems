@@ -1,7 +1,5 @@
-/// Appliance's text entry: [ApplianceTextField], a sunken well with the
-/// caret in signal orange; its [ApplianceFieldLabel] above and its
-/// [ApplianceFieldMessage] (help, or an error beside a red fault lamp)
-/// below, which every field of Appliance's shares.
+/// [ApplianceTextField], with the [ApplianceFieldLabel] above and the
+/// [ApplianceFieldMessage] below that all fields use.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,14 +18,13 @@ import 'shared/field_text.dart';
 import 'shared/take_key.dart';
 import 'text_selection.dart';
 
-/// The text over a field: printed on the panel, 14 px medium, 8 px above
-/// the well.
+/// The label above a field.
 ///
 /// ```dart
 /// const ApplianceFieldLabel(Text('Display name'))
 /// ```
 class ApplianceFieldLabel extends StatelessWidget {
-  /// A label reading [text].
+  /// A label with [text].
   const ApplianceFieldLabel(
     this.text, {
     super.key,
@@ -35,16 +32,15 @@ class ApplianceFieldLabel extends StatelessWidget {
     this.style,
   });
 
-  /// The text: a [Text] in the label's print, or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget text;
 
-  /// Whether the field is live; a disabled field's label greys.
+  /// Whether the field can be used; the label is fainter when not.
   final bool enabled;
 
-  /// Its style, over [ApplianceThemeData.fieldLabelStyle]: `foreground`,
-  /// `textStyle` and `padding` (8 under it unless given).
+  /// Its style, over [ApplianceThemeData.fieldLabelStyle].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -83,17 +79,14 @@ class ApplianceFieldLabel extends StatelessWidget {
   }
 }
 
-/// A field's help, or its error beside a red fault lamp, under its control:
-/// a [RawInputDecorator]'s [RawInputDecoratorDetails.helper] and
-/// [RawInputDecoratorDetails.error], which a screen reader hears on the
-/// control's own node (the error announced as it appears). An empty error
-/// marks the well alone.
+/// The help text of a field, or its error text with a red light, for a field of
+/// your own on a [RawInputDecorator].
 ///
 /// ```dart
 /// RawInputDecorator(helperText: 'We ring before we come', builder: (context, parts) => Column(children: [parts.control, ApplianceFieldMessage(parts)]), child: const ApplianceTextField())
 /// ```
 class ApplianceFieldMessage extends StatelessWidget {
-  /// The help or the error of [parts].
+  /// The help or error text of [parts].
   const ApplianceFieldMessage(
     this.parts, {
     super.key,
@@ -102,24 +95,18 @@ class ApplianceFieldMessage extends StatelessWidget {
     this.error,
   });
 
-  /// The field's parts, from its [RawInputDecorator].
+  /// The texts of the field, from its [RawInputDecorator].
   final RawInputDecoratorDetails parts;
 
-  /// Its style: `textStyle` and the help's `foreground` (an error keeps
-  /// its danger red).
+  /// Its style; an error keeps its red.
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the line takes
-  /// the field's width and its text's height.
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
-  /// The help drawn in place of [parts]' (a field's `helper`): a [Text] in
-  /// the help's print, any other widget as given.
+  /// A widget in place of the help text of [parts].
   final Widget? helper;
 
-  /// The error drawn in place of [parts]' (a field's `error`), beside the
-  /// fault lamp.
+  /// A widget in place of the error text of [parts].
   final Widget? error;
 
   // The line grows open and fades in (and out) as the field's words come
@@ -186,21 +173,8 @@ class ApplianceFieldMessage extends StatelessWidget {
   }
 }
 
-/// A text field: a sunken well in the panel, the text printed in it, the
-/// caret in signal orange. Focused, the window's backlight comes on, a
-/// warm glow from its edge; with an [errorText], the message under it is
-/// red beside a red lamp and the well keeps its moulded edge.
-///
-/// It is a bare `TextField` (no decoration) in the look's own box, one line
-/// centred by its capitals, so it stands level with a key or a select
-/// beside it at every density and on every platform.
-///
-/// A tap anywhere in the well focuses the text. [enabled] false greys it
-/// and takes it out of the focus order.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `minimumSize` (the well's
-/// height) and `textStyle` in its states, then
-/// [ApplianceThemeData.textFieldStyle]'s.
+/// A text field. With an [errorText] the text below it is red, with a red light
+/// beside it. It is as high as a button or a select beside it.
 ///
 /// ```dart
 /// ApplianceTextField(labelText: 'Postcode', hintText: 'e.g. EH3 9DR', controller: postcode)
@@ -240,8 +214,8 @@ class ApplianceTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text's controller; without one the field keeps its own. One you
-  /// give is yours to dispose.
+  /// The controller for the text; null creates one. You dispose the one you
+  /// give.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -250,74 +224,69 @@ class ApplianceTextField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the well says while it is empty: a format, never the label.
+  /// Shown while it is empty, as an example of the format.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text that the user may want to type, which stands fainter after
+  /// the cursor. Tab takes all of it, Alt (Ctrl on Windows) with the arrow key
+  /// takes one word, and Escape hides it; on a phone there is a button. Null
+  /// shows none.
   final String? suggestion;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well beside a red lamp.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// A glyph at the well's start (a search's lens).
+  /// A widget at the start, as an icon.
   final Widget? leading;
 
-  /// What stands at the well's end (a unit, a clear key).
+  /// A widget at the end, as a unit or a button.
   final Widget? trailing;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the text.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing completes.
+  /// Called when the user presses Enter, before [onSubmitted]; with one the
+  /// field keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard to show.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the Enter key of the keyboard does.
   final TextInputAction? textInputAction;
 
-  /// Whether the keyboard starts words or sentences in capitals.
+  /// Whether the keyboard begins words or sentences with a capital.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as a password.
   final bool obscureText;
 
-  /// What the platform may fill in.
+  /// What the platform can fill in.
   final Iterable<String>? autofillHints;
 
-  /// Formatters run on every change.
+  /// Formatters for the text, as in [TextField].
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
@@ -329,13 +298,13 @@ class ApplianceTextField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The most lines; 1 centres one line in the well.
+  /// The largest number of lines; null has no limit.
   final int? maxLines;
 
-  /// The fewest lines the well shows.
+  /// The least number of lines.
   final int? minLines;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   ///
   /// Also uses `iconSize`.
   final ApplianceStyle? style;

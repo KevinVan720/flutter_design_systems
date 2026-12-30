@@ -1,5 +1,4 @@
-/// The row of an option in the list of a select, a combobox and a tag input: one
-/// drawing, so that the three read as one list.
+/// The row of an option in the lists of [ApplianceSelect], [ApplianceCombobox] and [ApplianceTagInput].
 library;
 
 import 'package:flutter/widgets.dart';
@@ -11,13 +10,12 @@ import '../theme.dart';
 import 'corners.dart';
 import 'slot.dart';
 
-/// How tall an option's row is where the field it belongs to is [field] tall.
+/// The height of a row for a field that is [field] high.
 double applianceOptionHeight(double field) => field - ApplianceSpacing.tight;
 
-/// An option reading [label], its lamp lit where it is [chosen]. The one the
-/// pointer or the keys are on ([lit]) is a key held down.
+/// An option with [label], with its light on when it is [chosen]. The highlighted one ([lit]) looks pressed.
 class ApplianceOptionRow extends StatelessWidget {
-  /// A row [height] tall in [states].
+  /// A row in [states], [height] high.
   const ApplianceOptionRow({
     super.key,
     required this.label,
@@ -29,25 +27,25 @@ class ApplianceOptionRow extends StatelessWidget {
     this.leading,
   });
 
-  /// Its words, mostly a [Text].
+  /// The label.
   final Widget label;
 
-  /// How tall it is.
+  /// The height.
   final double height;
 
-  /// Whether it is the value, or one of them.
+  /// Whether it is chosen.
   final bool chosen;
 
-  /// Whether the pointer or the keys are on it.
+  /// Whether it is highlighted, by the pointer or the keyboard.
   final bool lit;
 
-  /// Its states, which a menu's style may read.
+  /// Its states, for a style.
   final Set<WidgetState> states;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before the words.
+  /// An icon before the label.
   final Widget? leading;
 
   @override

@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showApplianceSideSheet<T>(…)` gives `Future<T?>`: Slides an `ApplianceSideSheet` of `title` round `builder`'s content in from the reading end (or start), over the dimmed housing.
+`showApplianceSideSheet<T>(…)` gives `Future<T?>`: Shows an `ApplianceSideSheet` with `title` and the content of `builder`, at the side that `edge` says.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.
