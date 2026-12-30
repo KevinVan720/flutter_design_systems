@@ -2989,6 +2989,7 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
                       children: [
                         Stack(
                           alignment: Alignment.center,
+                          clipBehavior: Clip.none,
                           children: [
                             // The longest value the range allows, in its widest figures, whatever the face's digits.
                             for (final end in {w.min, w.max})
@@ -3004,7 +3005,13 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
                                     ),
                                   ),
                                 ),
-                            Positioned.fill(child: editable),
+                            // An editable keeps its caret's width and a pixel free at its right edge, and cuts off
+                            // what doesn't fit beside them: they stand past the digits, which so have the box to
+                            // themselves and its middle.
+                            Positioned.fill(
+                              right: -_numberCaret(t) - 1,
+                              child: editable,
+                            ),
                           ],
                         ),
                         if (w.unit.isNotEmpty)
@@ -3021,6 +3028,10 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
     );
   }
 }
+
+// How wide the caret in a number is.
+double _numberCaret(RetroDesktopThemeData t) =>
+    t.strokes.regular == 0 ? 1 : t.strokes.regular;
 
 // The number's own text input: an EditableText with the platform's selection gestures, as a text field's. It joins the
 // number field's node, which takes its value from it: the number is heard once, with its name and its steps. That node
@@ -3064,7 +3075,6 @@ class _NumberInputState extends State<_NumberInput>
     final c = t.colors;
     final input = widget.input;
     final platform = RawPlatformScope.of(context);
-    final caret = t.strokes.regular == 0 ? 1.0 : t.strokes.regular;
     return _gestures.buildGestureDetector(
       behavior: HitTestBehavior.translucent,
       child: MouseRegion(
@@ -3080,39 +3090,34 @@ class _NumberInputState extends State<_NumberInput>
           // The look's own reach, as a text field's: a press past the box puts the caret at its nearest point.
           child: RetroDesktopReach(
             keepsPoint: true,
-            // An editable keeps its caret's width and a pixel free at its right edge: as much stands at its left, so that
-            // the figure is in the middle.
             child: widget.box(
-              Padding(
-                padding: EdgeInsets.only(left: caret + 1),
-                child: EditableText(
-                  key: editableTextKey,
-                  controller: input.controller,
-                  focusNode: input.focusNode,
-                  // Disabled, it reads but takes no typing (ui_core keeps the focus out).
-                  readOnly: !widget.enabled,
-                  keyboardType: input.keyboardType,
-                  inputFormatters: input.inputFormatters,
-                  // Enter takes the number and keeps the focus (not onSubmitted, which restarts the text input in a
-                  // browser).
-                  onEditingComplete: input.onEditingComplete,
-                  style: widget.style,
-                  textAlign: TextAlign.center,
-                  selectionColor: c.highlightContainer,
-                  selectionControls: RetroDesktopTextSelectionControls.of(
-                    platform,
-                  ),
-                  contextMenuBuilder: RetroDesktopTextContextMenu.editable,
-                  rendererIgnoresPointer: true,
-                  cursorColor: c.text,
-                  backgroundCursorColor: c.textTertiary,
-                  cursorWidth: caret,
-                  cursorRadius: Radius.zero,
-                  cursorOpacityAnimates: false,
-                  mouseCursor: widget.enabled
-                      ? SystemMouseCursors.text
-                      : SystemMouseCursors.basic,
+              EditableText(
+                key: editableTextKey,
+                controller: input.controller,
+                focusNode: input.focusNode,
+                // Disabled, it reads but takes no typing (ui_core keeps the focus out).
+                readOnly: !widget.enabled,
+                keyboardType: input.keyboardType,
+                inputFormatters: input.inputFormatters,
+                // Enter takes the number and keeps the focus (not onSubmitted, which restarts the text input in a
+                // browser).
+                onEditingComplete: input.onEditingComplete,
+                style: widget.style,
+                textAlign: TextAlign.center,
+                selectionColor: c.highlightContainer,
+                selectionControls: RetroDesktopTextSelectionControls.of(
+                  platform,
                 ),
+                contextMenuBuilder: RetroDesktopTextContextMenu.editable,
+                rendererIgnoresPointer: true,
+                cursorColor: c.text,
+                backgroundCursorColor: c.textTertiary,
+                cursorWidth: _numberCaret(t),
+                cursorRadius: Radius.zero,
+                cursorOpacityAnimates: false,
+                mouseCursor: widget.enabled
+                    ? SystemMouseCursors.text
+                    : SystemMouseCursors.basic,
               ),
             ),
           ),

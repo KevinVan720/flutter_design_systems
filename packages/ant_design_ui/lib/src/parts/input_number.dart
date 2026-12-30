@@ -519,11 +519,14 @@ class _AntInputNumberState extends State<AntInputNumber> {
                 spacing: 2,
                 children: [
                   less,
-                  Container(
-                    width: scaler.scale(40),
-                    height: scaler.scale(28),
-                    color: part.colors.fillTertiary,
-                    child: Center(child: field),
+                  // Wider where the number needs it.
+                  IntrinsicWidth(
+                    child: Container(
+                      constraints: BoxConstraints(minWidth: scaler.scale(40)),
+                      height: scaler.scale(28),
+                      color: part.colors.fillTertiary,
+                      child: Center(child: field),
+                    ),
                   ),
                   more,
                 ],

@@ -20,6 +20,7 @@ sizes for a finger and for a mouse.
 | `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, however its list was opened. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height. |
+| `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |
 | `even_gaps.dart` | `testCrumbGaps`, `testTypedGaps` | The arrows of a breadcrumb, the colon of a time and the strokes of a date are in the middle of their gaps. |
 | `message_in_view.dart` | `testMessageInView` | A message field stays in view with its send button as it grows. |
 | `states_read.dart` | `testStatesRead` | Rows, selects, menus and tabs can be read in every state, in light, dark and high contrast. |
