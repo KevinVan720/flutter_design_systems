@@ -357,29 +357,35 @@ double _shown(double t, {required bool closing}) {
       : Curves.easeOut.transform((p / 0.9).clamp(0.0, 1.0));
 }
 
-/// A sheet that fades as it slides in and out.
+/// A sheet that fades as it opens and closes in the middle of a wide window. At
+/// the bottom, where it slides and can be dragged, it is never see-through.
 class _Fade extends StatelessWidget {
-  const _Fade({required this.animation, required this.ms, required this.child});
+  const _Fade({required this.sheet, required this.ms, required this.child});
 
-  final Animation<double> animation;
+  final RawBottomSheetDetails sheet;
   final int ms;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => _Arrival(
-    animation: animation,
-    ms: ms,
-    child: child,
-    builder: (context, clock, child) => Opacity(
-      opacity: clock != null
-          ? _arriving(clock)
-          : _shown(
-              animation.value,
-              closing: animation.status == AnimationStatus.reverse,
-            ),
+  Widget build(BuildContext context) {
+    final animation = sheet.isDialog
+        ? sheet.animation
+        : kAlwaysCompleteAnimation;
+    return _Arrival(
+      animation: animation,
+      ms: ms,
       child: child,
-    ),
-  );
+      builder: (context, clock, child) => Opacity(
+        opacity: clock != null
+            ? _arriving(clock)
+            : _shown(
+                animation.value,
+                closing: animation.status == AnimationStatus.reverse,
+              ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// A dialog that fades and grows from [scaleFrom] as it opens.
@@ -541,7 +547,7 @@ Future<T?> showGlossSheet<T>({
       semanticLabel: title == null ? null : glossLabelText(title),
       builder: (context, details) => dressed(
         _Fade(
-          animation: details.animation,
+          sheet: details,
           ms: 380,
           child: _TapBeside(
             close: details.close,
@@ -982,7 +988,7 @@ class GlossSheetPage<T> extends Page<T> {
       ms: 300,
       builder: (context, details) => scoped(
         _Fade(
-          animation: details.animation,
+          sheet: details,
           ms: 300,
           child: _TapBeside(
             close: details.close,
@@ -1295,7 +1301,7 @@ Future<T?> showGlossActionSheet<T>({
       ms: 340,
       builder: (context, details) => dressed(
         _Fade(
-          animation: details.animation,
+          sheet: details,
           ms: 340,
           child: _TapBeside(
             close: details.close,
