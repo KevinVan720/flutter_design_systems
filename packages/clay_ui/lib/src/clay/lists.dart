@@ -879,7 +879,11 @@ class ClayIconTile extends StatelessWidget {
       dimension: side,
       child: ClaySurface(
         decoration: clayStyledDecoration(
-          ClaySurfaceDecoration.raised(c, color: fill, radius: side * 0.36),
+          ClaySurfaceDecoration.raised(
+            c,
+            color: fill,
+            radius: clayHeldCorner(theme, side * 0.36),
+          ),
           theme,
           layered,
           RawCorner.medium,
