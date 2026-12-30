@@ -85,7 +85,7 @@ class GlassComposer extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Words shown while it is empty.
+  /// Words shown while it is empty, on one line, cut short where it is too long.
   final String? hintText;
 
   /// The most lines it grows to before its words scroll. When null, as Messages': until its top comes 8 points under the bar at the top of

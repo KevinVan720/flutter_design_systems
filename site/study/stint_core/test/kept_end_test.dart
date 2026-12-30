@@ -5,6 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/studio.dart';
 
 void main() {
+  for (final list in [false, true]) {
+    group(list ? 'in a list' : 'in a box', () => _checks(list: list));
+  }
+}
+
+void _checks({required bool list}) {
   Future<ScrollPosition> show(
     WidgetTester tester, {
     double window = 400,
@@ -21,13 +27,21 @@ void main() {
             child: SizedBox(
               height: window,
               child: StandsAtItsEnd(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.only(bottom: field),
-                  child: OpensAtEnd(
-                    count: 3,
-                    own: false,
-                    child: SizedBox(key: const Key('said'), height: said),
-                  ),
+                child: Builder(
+                  builder: (context) {
+                    final padding = EdgeInsets.only(bottom: field);
+                    final written = OpensAtEnd(
+                      count: 3,
+                      own: false,
+                      child: SizedBox(key: const Key('said'), height: said),
+                    );
+                    return list
+                        ? ListView(padding: padding, children: [written])
+                        : SingleChildScrollView(
+                            padding: padding,
+                            child: written,
+                          );
+                  },
                 ),
               ),
             ),

@@ -134,6 +134,7 @@ Groups one under another, scrolling, on the grouped page colour.
 - `bool background = true`: Whether it paints the grouped page colour under the cards.
 - `ScrollController? controller`: Scrolls it from outside.
 - `EdgeInsetsGeometry? padding`: Room round the sections; the system bars' when null.
+- `bool shrinkWrap = false`: Whether it is as high as its sections, up to the room there is, as a `ListView.shrinkWrap`: for a `GlassSheet` that is no higher than the form on it.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
 ## `GlassSizes`

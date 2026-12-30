@@ -355,7 +355,7 @@ void main() {
         await ready(t);
         await t.pumpWidget(_on(_trip()));
         await t.pumpAndSettle();
-        const rule = Color(0xFFE8E8E8);
+        const rule = Color(0x1E3C3C3C);
         for (final title in ['Name', 'Places', 'Night market', 'Kyoto']) {
           final h = _row(t, title).height;
           expect(_paintOf(t, title), _rule(h, rule), reason: title);
@@ -436,9 +436,9 @@ void main() {
       (t) async {
         await ready(t);
         for (final (brightness, contrast, card, rule) in [
-          (Brightness.dark, false, [28, 28, 30], const Color(0xFF38383B)),
-          (Brightness.dark, true, [36, 36, 38], const Color(0xFF3C3C3F)),
-          (Brightness.light, true, [255, 255, 255], const Color(0xFFE8E8E8)),
+          (Brightness.dark, false, [28, 28, 30], const Color(0x80545458)),
+          (Brightness.dark, true, [36, 36, 38], const Color(0x80545458)),
+          (Brightness.light, true, [255, 255, 255], const Color(0x1E3C3C3C)),
         ]) {
           await t.pumpWidget(
             _on(_trip(), brightness: brightness, contrast: contrast),

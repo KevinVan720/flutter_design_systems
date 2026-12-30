@@ -183,9 +183,10 @@ class _GlassKit extends StudioKit {
     final keys = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.only(bottom: keys),
-      child: _OnUnderKeyboard(
+      child: GlassList(
+        background: false,
         padding: padding.copyWith(bottom: padding.bottom - keys),
-        child: child,
+        children: [child],
       ),
     );
   }

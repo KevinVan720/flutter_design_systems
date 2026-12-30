@@ -184,10 +184,10 @@ void main() {
     await t.tap(handle());
     await t.pumpAndSettle();
     expect(top(t), 62);
-    // In a window lower than that it is as high as the room.
+    // In a window lower than that it is as at the full height.
     set(() => heights = const [900]);
     await t.pumpAndSettle();
-    expect(top(t), closeTo(62 + 8, .5));
+    expect(top(t), closeTo(62, .5));
   });
 
   testWidgets('a card is as high as its points, on an iPad', (t) async {

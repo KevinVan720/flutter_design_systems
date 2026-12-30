@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -103,6 +104,34 @@ void main() {
       expect(red(await see(t), rest, near).abs(), lessThan(12));
     });
   }
+
+  testWidgets(
+    'on an iPad keys that come back from a tag to the words bring a ring, keys typed after a click none',
+    (t) async {
+      await show(
+        t,
+        GlassTagInput<String>(values: const ['Work'], onChanged: (_) {}),
+        platform: TargetPlatform.iOS,
+      );
+      final box = t.getRect(find.byType(GlassTextField));
+      // A finger's ring lies within the outline.
+      final near = box.topCenter + const Offset(0, 2), rest = await see(t);
+      await t.tapAt(
+        box.centerRight - const Offset(24, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+      await t.pump(const Duration(seconds: 1));
+      expect(red(await see(t), rest, near).abs(), lessThan(12));
+      // To the tag, and back: what a browser's Tab does with a screen reader on.
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await t.pump(const Duration(seconds: 1));
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(red(await see(t), rest, near), greaterThan(60));
+    },
+  );
 
   testWidgets('with less motion the ring is there at once', (t) async {
     await show(t, const GlassSearchField(), still: true);

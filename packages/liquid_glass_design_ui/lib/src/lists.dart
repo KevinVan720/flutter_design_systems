@@ -15,14 +15,14 @@ import 'check_mark.dart';
 import 'choice.dart' show OverLens;
 import 'concentric.dart';
 import 'faint.dart';
-import 'fields.dart' show firstLetterWay;
+import 'fields.dart' show GlassTextField, firstLetterWay;
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
 import 'margin.dart';
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
-import 'nav.dart' show GlassSplitView, columnIdle, columnRule;
+import 'nav.dart' show GlassSplitView, GlassSwipeRow, columnIdle, columnRule;
 import 'on_glass.dart';
 import 'press_reach.dart';
 import 'ring.dart';
@@ -33,6 +33,8 @@ import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'tree.dart' show GlassTree;
+import 'under_keyboard.dart';
 
 // Apple's inset grouped list, as iOS 26 draws it (every number is measured on Apple's).
 
@@ -136,19 +138,15 @@ class _StepCard extends GlassStep {
       old.tinted != tinted;
 }
 
-// Separators: one point, opaque.
-const _rule = Tones(
-  Color(0xFFE8E8E8),
-  Color(0xFF38383B),
-  Color(0xFFE8E8E8),
-  Color(0xFF3C3C3F),
-);
-// And a Mac's.
+// Separators: one point, a tint, so that a row on a colour of its own shows through (232, 131, 43 on 255, 141, 40; in the dark 169, 115, 68
+// on 255, 146, 48).
+const _rule = OnSheet.line;
+// And a Mac's, a tint as well: 235 on its white card, 47 on its dark one.
 const _deskRule = Tones(
-  Color(0xFFEBEBEB),
-  Color(0xFF2F2F2F),
-  Color(0xFFEBEBEB),
-  Color(0xFF2F2F2F),
+  Color(0x14000000),
+  Color(0x0CFFFFFF),
+  Color(0x14000000),
+  Color(0x0CFFFFFF),
 );
 
 // A row held down: at once, and back on a spring of 0.28 s when let go.
@@ -327,10 +325,22 @@ const _page = Tones(
   Color(0xFF000000),
 );
 
+// On a sheet: raised in the dark, as its cards are.
+const _sheetPage = Tones(
+  Color(0xFFF2F2F7),
+  Color(0xFF1C1C1E),
+  Color(0xFFEBEBF0),
+  Color(0xFF1C1C1E),
+);
+
 /// An inset grouped list, as iOS draws SwiftUI's List: [GlassListSection]s one under another on the grouped page colour, scrolling.
 ///
 /// The list keeps clear of the system's bars (the [MediaQuery]'s padding), as a [ListView] does. With [background] false the page shows
 /// through, as SwiftUI's `.scrollContentBackground(.hidden)` lets a picture show behind the cards.
+///
+/// It is the list for a form, too, on a page and in a [GlassSheet]. Where it ends at an on-screen keyboard, the field one types in and the
+/// last row come over that, and the rows go on under it and shine through, as an iPhone's do. In a sheet that is no higher than the form,
+/// take [shrinkWrap].
 ///
 /// ```dart
 /// GlassList(
@@ -353,13 +363,15 @@ class GlassList extends StatelessWidget {
     this.background = true,
     this.controller,
     this.padding,
+    this.shrinkWrap = false,
     this.brightness,
   });
 
   /// The sections.
   final List<Widget> children;
 
-  /// Whether it paints the grouped page colour under the cards.
+  /// Whether it paints the grouped page colour under the cards. On a sheet that is [GlassSheet.grouped] it never does: that has the colour
+  /// itself.
   final bool background;
 
   /// Scrolls it from outside.
@@ -368,21 +380,33 @@ class GlassList extends StatelessWidget {
   /// Room round the sections; the system bars' when null.
   final EdgeInsetsGeometry? padding;
 
+  /// Whether it is as high as its sections, up to the room there is, as a [ListView.shrinkWrap]: for a [GlassSheet] that is no higher than
+  /// the form on it.
+  final bool shrinkWrap;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
   @override
   Widget build(BuildContext context) {
-    final list = ListView(
+    Widget list([Color? ground]) => KeyboardList(
       controller: controller,
       padding: padding,
+      shrinkWrap: shrinkWrap,
+      ground: ground,
       children: children,
     );
-    if (!background) return list;
+    // A grouped sheet has that colour itself, and is glass short of its full height.
+    if (!background || OnSheet.groundOf(context) != null) return list();
     return TonesChange(
       brightness: brightness,
-      builder: (context, dark, strong) =>
-          ColoredBox(color: _page.at(dark, strong), child: list),
+      builder: (context, dark, strong) {
+        final ground = (OnSheet.of(context) ? _sheetPage : _page).at(
+          dark,
+          strong,
+        );
+        return ColoredBox(color: ground, child: list(ground));
+      },
     );
   }
 }
@@ -390,7 +414,8 @@ class GlassList extends StatelessWidget {
 /// A group of rows on a card of the page, as iOS's inset grouped list draws a section: a header above the card, words under it.
 ///
 /// The rows ([GlassListRow], [GlassDisclosure], or any widget) lie one under another, a separator between two of them; a row that is held
-/// down turns grey. Sections follow each other in a scroll view on the grouped page (`Color(0xFFF2F2F7)`, black in the dark), as in
+/// down turns grey. A row on a colour or a picture of its own, such as a [ColoredBox] round a [GlassListRow], is cut to the card's round
+/// corners. Sections follow each other in a scroll view on the grouped page (`Color(0xFFF2F2F7)`, black in the dark), as in
 /// `ListView(children: [GlassListSection(...), GlassListSection(...)])`. All of its rows are built at once: from about 200 on, a
 /// [GlassSliverListSection] opens faster.
 ///
@@ -1075,12 +1100,16 @@ class _Place extends InheritedWidget {
     this.column,
     this.indent = 0,
     double? rule,
+    this.round = (top: 0, bottom: 0),
     this.note,
     this.next,
     required super.child,
   }) : rule = rule ?? (last && column == null ? 0.0 : 1.0);
 
   final bool first, last;
+
+  // How round the card is at its top and bottom now, in points: less while rows beyond it come or go.
+  final ({double top, double bottom}) round;
 
   // How its rows stand in a column; null on a card.
   final ColumnRows? column;
@@ -1131,8 +1160,110 @@ class _Place extends InheritedWidget {
       old.column != column ||
       old.indent != indent ||
       old.rule != rule ||
+      old.round != round ||
       old.note != note ||
       old.next != next;
+}
+
+// Whether [row] keeps within the card's round corners by itself, as the list's own rows do. Any other is cut to them.
+bool _keepsWithin(Widget row) => switch (row) {
+  GlassListRow() || GlassTree() || GlassTextField() || _Lazy() => true,
+  GlassSwipeRow(:final child) => _keepsWithin(child),
+  GlassDisclosure(:final children) => children.every(_keepsWithin),
+  _ => false,
+};
+
+Widget _cut(Widget row) => _keepsWithin(row) ? row : _Cut(child: row);
+
+// Around a row that isn't the list's own, such as one on a colour or a picture: Apple cuts it to the card's round corners. One swiped aside
+// is cut by its card.
+class _Cut extends SingleChildRenderObjectWidget {
+  const _Cut({super.child});
+
+  @override
+  _RenderCut createRenderObject(BuildContext context) {
+    final place = _Place.of(context);
+    return _RenderCut(place.round, place.note);
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderCut renderObject) {
+    final place = _Place.of(context);
+    renderObject
+      ..round = place.round
+      ..note = place.note;
+  }
+}
+
+class _RenderCut extends RenderProxyBox {
+  _RenderCut(this._round, this._note);
+
+  ({double top, double bottom}) _round;
+  set round(({double top, double bottom}) value) {
+    if (value == _round) return;
+    _round = value;
+    markNeedsPaint();
+  }
+
+  RowExitNote? _note;
+  set note(RowExitNote? value) {
+    if (value == _note) return;
+    if (attached) {
+      _note?.removeListener(markNeedsPaint);
+      value?.addListener(markNeedsPaint);
+    }
+    _note = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _note?.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _note?.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  final _clip = LayerHandle<ClipPathLayer>();
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final (:top, :bottom) = _round;
+    if (top == 0 && bottom == 0 || _note?.aside != null) {
+      _clip.layer = null;
+      return super.paint(context, offset);
+    }
+    // Where the card goes on, what reaches over the next row isn't cut.
+    final area = Rect.fromLTRB(
+      0,
+      top == 0 ? -size.height : 0,
+      size.width,
+      bottom == 0 ? 2 * size.height : size.height,
+    );
+    _clip.layer = context.pushClipPath(
+      needsCompositing,
+      offset,
+      area,
+      CardShape.border(
+        BorderRadius.vertical(
+          top: Radius.circular(top),
+          bottom: Radius.circular(bottom),
+        ),
+      ).getOuterPath(area),
+      super.paint,
+      oldLayer: _clip.layer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
+  }
 }
 
 // What the row in a place tells its list, however the app has wrapped it: that it is one of the list's own, which draws its separator
@@ -1462,11 +1593,16 @@ mixin _Passing<W extends StatefulWidget>
         // while they come or go.
         ..rule = column != null || below.stands ? 1 : 1 - below.round;
     }
+    // As the card is drawn there: a row that comes or goes has its own slice of it.
+    double round(_Beyond beyond) => beyond.stands || column != null
+        ? 0
+        : look.radius * (e.passing ? 1 : beyond.round);
     final place = _Place(
       column: column,
       first: e.first,
       last: e.last,
       rule: e.rule,
+      round: (top: round(above), bottom: round(below)),
       note: e.note,
       next: i + 1 < _entries.length ? _entries[i + 1].note : null,
       child: RowExit(
@@ -1491,7 +1627,7 @@ mixin _Passing<W extends StatefulWidget>
                         e.first ? look.radius : 0,
                         bottom: e.last ? look.radius : 0,
                       ),
-                      child: Ground(color: look.color, child: row),
+                      child: Ground(color: look.color, child: _cut(row)),
                     ),
             ),
           ),
@@ -1685,7 +1821,7 @@ class _LazyState extends State<_Lazy> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context);
+  Widget build(BuildContext context) => _cut(widget.builder(context));
 }
 
 // The card and its rows, one under another on the card's colour. While rows come or go, each of them is drawn first, at its place and
@@ -3837,7 +3973,7 @@ class GlassTable extends StatelessWidget {
               controller == null && Scrollable.maybeOf(context) != null;
           // Given no height, it is as tall as its rows.
           final fits = !box.hasBoundedHeight;
-          final list = ListView.builder(
+          final list = KeyboardList.builder(
             controller: controller,
             primary: nested || fits ? false : null,
             shrinkWrap: fits,

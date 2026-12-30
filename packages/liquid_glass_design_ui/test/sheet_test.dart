@@ -67,10 +67,11 @@ void main() {
     expect(find.byKey(body), findsNothing);
   });
 
+  // As at the full height, out at the sides.
   on(phone, 'is no higher than the room there is', (t) async {
     await t.pumpWidget(page(open: true, height: 2000));
     await t.pumpAndSettle();
-    expect(t.getRect(find.byKey(body)), const Rect.fromLTWH(8, 8, 424, 584));
+    expect(t.getRect(find.byKey(body)), const Rect.fromLTRB(0, 24, 440, 600));
   });
 
   on(phone, 'a tap beside it asks to close it, one on it does not', (t) async {

@@ -9,6 +9,24 @@
 
 - Right to left a field's words and its hint begin at its edge, in line with what stands over it. Both began 3 px further
   in.
+- **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
+  the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
+  keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
+- **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
+- **On a sheet a `GlassList` has the sheet's ground.** On a grouped one short of its full height the glass shows between the cards, and in the
+  dark the list was black on the sheet's grey.
+- **A `GlassSheet` that all but reaches its full height is as at that**, opaque and as wide as the screen, as an iPhone's, by itself or raised by the
+  keyboard. It stayed glass, set in from the sides.
+- **The keyboard raises a sheet of several heights that has no full one**, at its highest. Its content was squeezed over the keyboard.
+- **The hint of a `GlassComposer` is one line**, cut short where it is too long. At a large size of text it took two, and a short message stood
+  over an empty line.
+- **A row on a colour or a picture of its own is cut to the card's round corners**, first or last in a `GlassListSection`, a
+  `GlassSliverListSection` or a `GlassDisclosure`. Its corners stood out of the card. The separator under it lets the colour through; it was
+  a light grey line.
+- **A Mac's `GlassMenuPicker` opened with a click goes on from its value** at the first press of Up or Down, as it does opened with Return.
+  Down went to the first option and Up to the last.
+- **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
+  there on a phone and an iPad.
 
 ## 1.0.1
 

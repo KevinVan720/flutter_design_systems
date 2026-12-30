@@ -76,6 +76,7 @@ import 'tone.dart';
 import 'tones.dart';
 import 'traversal.dart';
 import 'type.dart' show inSystemFont;
+import 'under_keyboard.dart';
 import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
 
@@ -3679,7 +3680,7 @@ class GlassColumnList<T> extends StatelessWidget {
           child: FocusTraversalGroup(
             child: _Arrows(
               step: null,
-              child: ListView.builder(
+              child: KeyboardList.builder(
                 controller: controller,
                 primary: controller == null ? false : null,
                 padding: padding,

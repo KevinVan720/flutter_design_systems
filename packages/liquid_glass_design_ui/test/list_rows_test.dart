@@ -220,7 +220,7 @@ void main() {
     return out;
   }
 
-  // How strong the separator under a row is drawn, 0 when there is none.
+  // How strong the separator under a row is drawn, 0 when there is none and 1 at rest.
   double rule(WidgetTester t, int id) {
     var alpha = 0.0;
     expect(
@@ -232,7 +232,7 @@ void main() {
         return true;
       }),
     );
-    return alpha;
+    return alpha * 0xFF / 0x1E;
   }
 
   // What a screen reader can reach.
@@ -321,7 +321,7 @@ void main() {
       final before = slices(t);
       expect(before, hasLength(1));
       expect(before.single.$1.blRadiusX, 26);
-      expect(rule(t, 2), 1);
+      expect(rule(t, 2), closeTo(1, 1e-4));
       change(() => ids.remove(3));
       await t.pump();
       for (var k = 1; k <= 16; k++) {
@@ -365,7 +365,7 @@ void main() {
       }
       await t.pumpAndSettle();
       expect(slices(t).single.$1.blRadiusX, 26);
-      expect(rule(t, 2), 1);
+      expect(rule(t, 2), closeTo(1, 1e-4));
     },
   );
 

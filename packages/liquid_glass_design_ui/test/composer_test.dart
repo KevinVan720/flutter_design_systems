@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,7 @@ void main() {
     List<Widget> attachments = const [],
     TextDirection way = TextDirection.ltr,
     double text = 1,
+    String hint = 'Message',
   }) async {
     final size = screen ?? (desk ? mac : phone);
     await ready(t, size: size);
@@ -57,7 +59,7 @@ void main() {
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: GlassComposer(
-                    hintText: 'Message',
+                    hintText: hint,
                     maxLines: maxLines,
                     attachments: attachments,
                     onAdd: () => added++,
@@ -486,6 +488,34 @@ void main() {
       expect(box.bottom - key.center.dy, closeTo(30.33, .05));
       expect(plus.center.dy, closeTo(key.center.dy, .05));
       seeing.dispose();
+    },
+  );
+
+  testWidgets(
+    'a long hint is one line, cut short, so that a short message is as high and the send key in its middle',
+    (t) async {
+      for (final desk in [false, true]) {
+        const hint =
+            'Write a comment for everyone on this walk along the river';
+        await show(
+          t,
+          desk: desk,
+          text: 2,
+          hint: hint,
+          screen: desk ? const Size(360, 700) : null,
+        );
+        final line = t.renderObject<RenderParagraph>(find.text(hint));
+        expect(line.didExceedMaxLines, isTrue);
+        final empty = t.getRect(field());
+        await t.enterText(words(), 'Hi');
+        await t.pumpAndSettle();
+        expect(t.getSize(field()).height, closeTo(empty.height, .1));
+        expect(
+          t.getCenter(send()).dy,
+          closeTo(t.getCenter(words()).dy, 1),
+          reason: 'on a Mac: $desk',
+        );
+      }
     },
   );
 
