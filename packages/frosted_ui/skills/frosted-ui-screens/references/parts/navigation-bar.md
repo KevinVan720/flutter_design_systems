@@ -17,18 +17,18 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<FrostedNavItem> items`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? accessory`: What rides over the slab (a now-playing strip).
-- `bool solid = false`: Paint the solid background and blur nothing (the media background).
+- `Widget? accessory`: What is above the bar, such as a player.
+- `bool solid = false`: Whether the background is a plain colour without blur, as over a video.
 
 ## Its pieces
 
 `FrostedNavItem(icon, label, …)`
 
-- `Widget icon`: The destination's glyph.
-- `Widget label`: The destination's name.
-- `Widget? selectedIcon`: The glyph while it is the current destination; null keeps `icon`.
+- `Widget icon`: Its icon.
+- `Widget label`: Its name.
+- `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
-`FrostedNavItem.action(…)`: The app's main act as a tab (the text colour pill on a phone), whose text colour button in the sidebar says `actionLabel`: "Move money" where the pill is "Move". Also takes `required Widget actionLabel`. Without `selectedIcon`.
+`FrostedNavItem.action(…)`: The main button of the app: a dark button with `label` in the bar at the bottom, as "Move", and with `actionLabel` in the sidebar, as "Move money". Also takes `required Widget actionLabel`. Without `selectedIcon`.
 
 ## Switch destinations
 

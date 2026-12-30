@@ -21,17 +21,17 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `LacquerMenuBarMenu(…)`
 
-- `required Widget label`: Its name on the bar: a `Text` is what a screen reader says and the arrows' letters find; any other widget speaks for itself.
-- `required List<LacquerMenuItem> items`: What it holds.
+- `required Widget label`: The name in the bar.
+- `required List<LacquerMenuItem> items`: The items.
 
 `LacquerMenuItem(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `Widget? icon`: Its glyph, before the text.
-- `bool? checked`: Whether it is the choice in force: its text heavier with a brass check at the row's end, as a select's chosen item, and a screen reader says so.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D), after the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required Widget label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it is the option in use, which shows a check mark; null when it isn't an option.
+- `String? shortcut`: Its keyboard shortcut as a text, such as "⌘D".
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 ## Run an editing command
 

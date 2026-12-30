@@ -8,16 +8,11 @@ import 'common.dart';
 import 'popover.dart' show OneFloating;
 import 'well.dart' show OneFieldButton;
 
-/// A control with its name over it, and a line of help or what is wrong under
-/// it.
-///
-/// [OneTextField] and [OneSelect] bring their own; use this round
-/// anything else, such as a group of checkboxes. A control inside one with an
-/// [errorText] shows itself as wrong.
+/// A label, a help text and an error text for a control of your own. [OneTextField] and [OneSelect] have theirs.
 ///
 /// {@category Inputs}
 class OneField extends StatelessWidget {
-  /// [child] with its words.
+  /// A field around [child].
   const OneField({
     super.key,
     this.labelText,
@@ -30,14 +25,13 @@ class OneField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text under it, in place of [helperText]. An empty text only marks the control as an error.
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -46,11 +40,10 @@ class OneField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label focuses it.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as one; null lets the control decide.
   final bool? mergeSemantics;
 
   /// The control.
@@ -80,17 +73,16 @@ class OneField extends StatelessWidget {
   }
 }
 
-/// Tells what is typed in from what is only near it: while [hasFocus], a button in
-/// a field or what opens beside it may have the focus, not its text. Not exported.
+/// Tells whether the text of a field has the focus, or only something beside it, such as a button in the field.
 class OneTypedFocus extends StatefulWidget {
-  /// [builder] with whether the text in it has the focus.
+  /// Calls [builder] with whether the text has the focus.
   const OneTypedFocus({
     super.key,
     required this.hasFocus,
     required this.builder,
   });
 
-  /// Whether something in it has the focus.
+  /// Whether something in the field has the focus.
   final bool hasFocus;
 
   /// Builds the field.
@@ -152,9 +144,8 @@ class _OneTypedFocusState extends State<OneTypedFocus> {
   Widget build(BuildContext context) => widget.builder(context, _typed);
 }
 
-/// [child] with a field's words. The name of one that [isTyped] in takes the
-/// accent while it is: it says where the letters go. No other does. [gap] is the room
-/// under the name of a control that brings none, one with a box. Not exported.
+/// The label and the texts of a field around [child]. The label has the accent colour while something [isTyped] in the
+/// field. [gap] is the space below the label.
 Widget oneField({
   String? labelText,
   String? helperText,
@@ -267,13 +258,12 @@ class _Control extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// What opens beside the control of a field: it stands past the field's name over
-/// the control or past the line under it, not half on them. Not exported.
+/// Keeps what a field opens away from the field's label and from the text below it.
 class OneClearOfWords extends StatelessWidget {
-  /// [child], clear of the field's words.
+  /// [child], away from the texts of the field.
   const OneClearOfWords({super.key, required this.side, required this.child});
 
-  /// The side of the control that it opens on.
+  /// The side it opens on.
   final RawPopoverSide? side;
 
   /// What opens.

@@ -14,11 +14,9 @@ import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// One act of a [FrostedButtonGroup]: its [label] (spoken, and printed
-/// unless it has only an [icon]), what a press does, and whether it is
-/// [selected] (a group that toggles a view).
+/// A button of a [FrostedButtonGroup], with a [label] and perhaps an [icon].
 class FrostedButtonGroupItem {
-  /// An act named [label].
+  /// A button with a [label].
   const FrostedButtonGroupItem({
     required this.label,
     this.icon,
@@ -28,43 +26,37 @@ class FrostedButtonGroupItem {
     this.key,
   });
 
-  /// The act's words.
+  /// Its label, also for a screen reader.
   final Widget label;
 
-  /// Its glyph, before the text.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a press does; null makes this act inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it stands chosen; null for a plain act.
+  /// Whether it is selected; null for a button that can't be.
   final bool? selected;
 
-  /// Whether the text is printed (an icon-only act keeps them spoken).
+  /// Whether the label is shown. Without it the button has only its icon, and a
+  /// screen reader still reads the label.
   final bool showLabel;
 
-  /// A key for its target.
+  /// Its key.
   final Key? key;
 }
 
-/// Acts that belong together on one glass capsule (a toolbar's undo and
-/// redo, a zoom out and in, bold, italic and underline): the brighter
-/// glass with its rim of light and hairline edge round all of them, a
-/// hairline between each two, each act its glyph and word in the text colour, 44
-/// tall, the chosen one on the tint. Acts too wide for their row scroll
-/// along the capsule.
+/// Buttons that belong together on one glass bar, as undo and redo, with a thin
+/// line between them. When they don't fit they scroll.
 ///
-/// It is a toolbar: one Tab stop, Tab entering on the act last used, else
-/// the first, and the next Tab leaving. Left and Right move between the
-/// acts, round the ends, mirrored right to left; Home and End go to the
-/// first and the last; acts that are off are passed over. A screen reader
-/// hears one toolbar named by [semanticLabel].
+/// It is one Tab stop, which goes to the button used last. The arrow keys, Home
+/// and End move between the buttons, and disabled ones are passed over.
 ///
 /// ```dart
 /// FrostedButtonGroup(items: [FrostedButtonGroupItem(label: Text('Undo'), icon: Icon(FrostedGlyphs.back), showLabel: false, onPressed: undo), FrostedButtonGroupItem(label: Text('Redo'), icon: Icon(FrostedGlyphs.forward), showLabel: false, onPressed: redo)])
 /// ```
 class FrostedButtonGroup extends StatelessWidget {
-  /// A group of [items].
+  /// A bar with [items].
   const FrostedButtonGroup({
     required this.items,
     this.semanticLabel,
@@ -72,17 +64,16 @@ class FrostedButtonGroup extends StatelessWidget {
     super.key,
   });
 
-  /// The acts, start to end.
+  /// The buttons.
   final List<FrostedButtonGroupItem> items;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.buttonGroup`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.buttonGroup], for its surface, its
+  /// size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -211,11 +202,8 @@ class FrostedButtonGroup extends StatelessWidget {
   }
 }
 
-/// A key of the keyboard, as a shortcut names it (⌘, K, Esc): a keycap of
-/// the brighter glass in its hairline (no foot: light falls from above), the
-/// key's [label] in the small mono type. [FrostedKbd.combo] sets several
-/// keys pressed together with a quiet plus between. Read aloud as its
-/// words ([semanticsLabel] for a glyph: "Command").
+/// A key of the keyboard, as in a shortcut: "Esc" or "⌘". [FrostedKbd.combo]
+/// shows several, with a plus between them.
 ///
 /// ```dart
 /// FrostedKbd('Esc')
@@ -230,7 +218,7 @@ class FrostedKbd extends StatelessWidget {
     : keys = const [],
       _label = label;
 
-  /// Keys pressed together.
+  /// Keys that are pressed together.
   const FrostedKbd.combo(
     this.keys, {
     this.semanticsLabel,
@@ -240,14 +228,14 @@ class FrostedKbd extends StatelessWidget {
 
   final String? _label;
 
-  /// The keys of a combination, in the order they are held.
+  /// The keys, in the order in which they are pressed.
   final List<String> keys;
 
-  /// What a screen reader says; null says the keys.
+  /// What a screen reader reads, as "Command K"; null reads the keys.
   final String? semanticsLabel;
 
-  /// This part's style, over the theme's `components.kbd`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.kbd], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override

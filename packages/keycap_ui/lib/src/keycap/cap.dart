@@ -1735,7 +1735,8 @@ class KeycapPanel extends StatelessWidget {
     this.shape,
     this.color,
     this.elevated = true,
-  });
+    this.extendBelow = 0,
+  }) : assert(extendBelow >= 0);
 
   /// What the panel holds.
   final Widget child;
@@ -1754,6 +1755,10 @@ class KeycapPanel extends StatelessWidget {
   /// Whether it casts its shadow (a sheet at the foot of the screen still
   /// does; a panel inside another does not).
   final bool elevated;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -1784,10 +1789,15 @@ class KeycapPanel extends StatelessWidget {
     final direction = Directionality.of(context);
     if (outline != null) {
       return DecoratedBox(
-        decoration: ShapeDecoration(
-          color: color ?? c.panel,
-          shape: outline.copyWith(side: BorderSide(color: c.edge, width: 0.5)),
-          shadows: shadows,
+        decoration: _ExtendBelow.of(
+          ShapeDecoration(
+            color: color ?? c.panel,
+            shape: outline.copyWith(
+              side: BorderSide(color: c.edge, width: 0.5),
+            ),
+            shadows: shadows,
+          ),
+          extendBelow,
         ),
         child: ClipPath(
           clipper: ShapeBorderClipper(shape: outline, textDirection: direction),
@@ -1796,17 +1806,68 @@ class KeycapPanel extends StatelessWidget {
       );
     }
     return DecoratedBox(
-      decoration: RawBoxDecoration(
-        color: color ?? c.panel,
-        borderRadius: corners,
-        border: Border.all(color: c.edge, width: 0.5),
-        boxShadow: shadows,
+      decoration: _ExtendBelow.of(
+        RawBoxDecoration(
+          color: color ?? c.panel,
+          borderRadius: corners,
+          border: Border.all(color: c.edge, width: 0.5),
+          boxShadow: shadows,
+        ),
+        extendBelow,
       ),
       child: ClipRRect(
         borderRadius: corners.resolve(direction),
         child: KeycapGroundScope(ground: KeycapGround.sheet, child: child),
       ),
     );
+  }
+}
+
+// [panel] painted on [by] below its box.
+class _ExtendBelow extends Decoration {
+  const _ExtendBelow(this.panel, this.by);
+
+  static Decoration of(Decoration panel, double by) =>
+      by == 0 ? panel : _ExtendBelow(panel, by);
+
+  final Decoration panel;
+  final double by;
+
+  @override
+  EdgeInsetsGeometry get padding => panel.padding;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _ExtendBelowPainter(panel.createBoxPainter(onChanged ?? () {}), by);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ExtendBelow && other.panel == panel && other.by == by;
+
+  @override
+  int get hashCode => Object.hash(panel, by);
+}
+
+class _ExtendBelowPainter extends BoxPainter {
+  _ExtendBelowPainter(this._panel, this._by);
+
+  final BoxPainter _panel;
+  final double _by;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final box = configuration.size!;
+    _panel.paint(
+      canvas,
+      offset,
+      configuration.copyWith(size: Size(box.width, box.height + _by)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _panel.dispose();
+    super.dispose();
   }
 }
 

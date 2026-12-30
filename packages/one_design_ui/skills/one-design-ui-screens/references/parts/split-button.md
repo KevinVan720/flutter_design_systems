@@ -18,10 +18,10 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The other actions, shown in the menu.
 - `Widget? icon`: An icon before the text.
 - `String? menuLabel`: The name of the menu button, for a screen reader.
-- `OneButtonSize size = OneButtonSize.medium`: How high it is.
-- `OneStyle? menuStyle`: The menu's look over `OneThemeData.menuStyle`.
+- `OneButtonSize size = OneButtonSize.medium`: Its size.
+- `OneStyle? menuStyle`: The style of the menu, over `OneThemeData.menuStyle`.
 
-`OneSplitButton.primary(…)`: The main action, in the accent.
+`OneSplitButton.primary(…)`: A main button, in the accent colour.
 
 ## Its pieces
 

@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `frosted_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// The helpers behind Frosted's components, for a component that you copy into your app and change.
 ///
 /// ```dart
 /// import 'package:frosted_ui/frosted_parts.dart';

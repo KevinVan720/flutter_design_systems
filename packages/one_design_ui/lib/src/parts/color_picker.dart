@@ -10,7 +10,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A field of shades with a strip of hues under it, to pick any colour.
+/// A colour picker: an area for the shade, a slider for the hue and, with
+/// [showAlpha], one for the opacity.
 ///
 /// ```dart
 /// OneColorPicker(
@@ -21,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class OneColorPicker extends StatefulWidget {
-  /// A picker at the colour [value].
+  /// A picker with the colour [value].
   const OneColorPicker({
     super.key,
     required this.value,
@@ -30,17 +31,17 @@ class OneColorPicker extends StatefulWidget {
     this.style,
   });
 
-  /// The colour picked.
+  /// The chosen colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether a second strip sets how clear the colour is.
+  /// Whether the opacity can be chosen.
   final bool showAlpha;
 
-  /// Its look over [OneThemeData.pickerStyle]: the words and the knobs'
-  /// ring as [OneStyle.iconColor].
+  /// Its style, over [OneThemeData.pickerStyle]: the text, and the ring of the
+  /// knobs ([OneStyle.iconColor]).
   final OneStyle? style;
 
   @override

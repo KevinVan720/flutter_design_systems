@@ -130,13 +130,12 @@ Widget _body(
   child: DefaultTextStyle(style: part.theme.textTheme.body, child: child),
 );
 
-/// A sheet at the window's foot: a grip, a title between two round buttons,
-/// what the app puts on it and the buttons under that. [showHyperBottomSheet]
-/// shows one.
+/// A sheet at the bottom of the window, with a title and buttons. Open it with
+/// [showHyperBottomSheet].
 ///
 /// {@category Overlays}
 class HyperSheet extends StatelessWidget {
-  /// A sheet that holds [child].
+  /// A sheet with [child].
   const HyperSheet({
     super.key,
     this.title,
@@ -148,27 +147,27 @@ class HyperSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button at the title's start when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// What stands at the title's end: a tick that saves, a menu.
+  /// What is at the end of the title, such as a button that saves, or a menu.
   final Widget? trailing;
 
-  /// Scrolls [child], so that a drag moves the sheet once the content is at
-  /// its top.
+  /// The scroll controller of [child], so that a drag moves the sheet when the
+  /// content is at its top.
   final ScrollController? scrollController;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the feel, the
-  /// face, the title's words, the corner and the padding.
+  /// Its style, over [HyperThemeData.sheetStyle]: the background, the text of
+  /// the title, the corners and the space inside.
   final HyperStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -236,10 +235,8 @@ class HyperSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [HyperSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it.
-///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// Opens a [HyperSheet] that [builder] builds, and returns what it was closed
+/// with. It can be dragged between [snapSizes], and down to close it.
 ///
 /// ```dart
 /// showHyperBottomSheet<void>(
@@ -297,12 +294,12 @@ Future<T?> showHyperBottomSheet<T>({
   );
 }
 
-/// A sheet as tall as the window at one of its sides, for details beside a
-/// page or an app's places on a phone. [showHyperSideSheet] shows one.
+/// A sheet at the side of the window, for details or for the navigation of an
+/// app on a phone. Open it with [showHyperSideSheet].
 ///
 /// {@category Overlays}
 class HyperSideSheet extends StatelessWidget {
-  /// A sheet at [edge] that holds [child].
+  /// A sheet at [edge] with [child].
   const HyperSideSheet({
     super.key,
     this.title,
@@ -313,23 +310,23 @@ class HyperSideSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// The side it stands at.
+  /// The side it is at.
   final RawSheetEdge edge;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the face, the title's words,
-  /// the corner and the padding.
+  /// Its style, over [HyperThemeData.sheetStyle]: the background, the text of
+  /// the title, the corners and the space inside.
   final HyperStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -386,8 +383,9 @@ class HyperSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [HyperSideSheet] that comes in at
-/// [edge], [width] wide or the window less 56. A drag back out closes it.
+/// Opens a [HyperSideSheet] that [builder] builds, and returns what it was
+/// closed with. It is [width] wide, or 56 less than the window. It can be
+/// dragged back out to close it.
 ///
 /// ```dart
 /// showHyperSideSheet<void>(

@@ -11,6 +11,11 @@
 
 - `RetroDesktopRadioGroup.rowSegmentWidth`: it never had an effect.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the strip of places, down to the bottom of the screen, under the home bar
+  too. They ended above the dimmed strip.
+
 ### Fixed
 
 - The marks of a `RetroDesktopBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had

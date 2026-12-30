@@ -10,11 +10,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The place of something still loading, in the shape it will have.
+/// A grey shape for something that is still loading.
 ///
-/// A slow wave of grey goes through all of them on a page together. Build the
-/// page's own layout from them and give one [semanticLabel] to say that it
-/// loads.
+/// Build the layout of the page from several of them, and give one a
+/// [semanticLabel] that says it is loading.
 ///
 /// ```dart
 /// const Row(
@@ -28,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class OneSkeleton extends StatefulWidget {
-  /// A block [width] by [height], for a picture or a card.
+  /// A rectangle of [width] and [height], for a picture or a card.
   const OneSkeleton({
     super.key,
     this.width,
@@ -37,8 +36,7 @@ class OneSkeleton extends StatefulWidget {
     this.style,
   }) : _kind = _Kind.block;
 
-  /// The place of a line of words, as high as they are at the reader's text
-  /// size.
+  /// A line of text, as high as the text would be.
   const OneSkeleton.text({
     super.key,
     this.width,
@@ -47,7 +45,7 @@ class OneSkeleton extends StatefulWidget {
   }) : height = 11,
        _kind = _Kind.text;
 
-  /// The place of an avatar or a round button.
+  /// A circle, for an avatar or a round button.
   const OneSkeleton.circle({
     super.key,
     double size = 36,
@@ -57,17 +55,17 @@ class OneSkeleton extends StatefulWidget {
        height = size,
        _kind = _Kind.circle;
 
-  /// How wide it is; null fills the room.
+  /// The width; null fills the width there is.
   final double? width;
 
-  /// How high it is.
+  /// The height.
   final double height;
 
-  /// What a screen reader says for it; null, nothing.
+  /// The name for a screen reader; null leaves it out.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.skeletonStyle]: its grey
-  /// ([OneStyle.backgroundColor]) and its corners.
+  /// Its style, over [OneThemeData.skeletonStyle]: the colour
+  /// ([OneStyle.backgroundColor]) and the corners.
   final OneStyle? style;
 
   final _Kind _kind;

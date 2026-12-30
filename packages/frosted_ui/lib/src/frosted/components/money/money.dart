@@ -10,11 +10,10 @@ import '../../parts/glide.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// How large a [FrostedMoney] stands (96, 64, 40 or 28): the whole dollars at the size, its `$` (with any sign) and its cents
-/// stepped down to the cents size and dropped from the top.
+/// The sizes of a [FrostedMoney]. The dollar sign and the cents are smaller and
+/// higher than the number.
 enum FrostedMoneySize {
-  /// 96, cents 40: the desktop's hero figure (a phone draws
-  /// it at [large]).
+  /// 96, for the main number of a desktop. A phone shows it as [large].
   extraLarge(
     FrostedChromeMetrics.moneyGiant,
     FrostedChromeMetrics.moneyCentsGiant,
@@ -22,8 +21,7 @@ enum FrostedMoneySize {
     -0.035,
   ),
 
-  /// 64, cents 28: a page's one figure on a phone (a net worth, a month's
-  /// spend).
+  /// 64, for the main number of a phone.
   large(
     FrostedChromeMetrics.moneyDisplay,
     FrostedChromeMetrics.moneyCentsDisplay,
@@ -31,8 +29,7 @@ enum FrostedMoneySize {
     -0.035,
   ),
 
-  /// 40, cents 16: a figure in a tile (a category's spend, a card's
-  /// balance).
+  /// 40, for a number in a card.
   regular(
     FrostedChromeMetrics.moneyFigure,
     FrostedChromeMetrics.moneyCentsFigure,
@@ -40,8 +37,7 @@ enum FrostedMoneySize {
     -0.03,
   ),
 
-  /// 28, cents 16: a smaller figure (a rent band's, a transaction's, a
-  /// goal's saved).
+  /// 28, for a smaller number.
   small(
     FrostedChromeMetrics.moneyFigureSmall,
     FrostedChromeMetrics.moneyCentsFigureSmall,
@@ -51,27 +47,25 @@ enum FrostedMoneySize {
 
   const FrostedMoneySize(this.size, this.cents, this.drop, this.tracking);
 
-  /// The whole dollars' size.
+  /// The size of the number.
   final double size;
 
-  /// The `$`, sign and cents' size.
+  /// The size of the dollar sign, the plus or minus, and the cents.
   final double cents;
 
-  /// How far the `$` and cents drop from the top, in em of [cents].
+  /// How far those are below the top, in ems.
   final double drop;
 
-  /// The whole dollars' letter spacing, in em.
+  /// The letter spacing of the number, in ems.
   final double tracking;
 }
 
-/// A figure that stands alone: the whole dollars
-/// carry the weight in the display style; the `$` (with its sign when [sign])
-/// before it and the cents after step down to the cents size, ride the cap line
-/// and go quiet. Money in ([flow] inflow, or [sign] with a positive amount) is
-/// set in the green of money in, its `$` and cents at 0.72. [unsigned] drops a
-/// negative's minus (a card's balance owed); [cents] false prints whole
-/// dollars; [color] recolours the dollars (a pane's figure in its own text colour); [fit]
-/// shrinks one wider than its space. Read aloud as one amount.
+/// A large amount of money, with a smaller dollar sign and smaller cents.
+///
+/// Money that came in ([flow], or a positive amount with [sign]) is green.
+/// [unsigned] leaves out the minus, and [cents] false the cents. With [fit] an
+/// amount that is too wide becomes smaller. A screen reader reads it as one
+/// amount.
 ///
 /// ```dart
 /// FrostedMoney(48210.66)
@@ -81,7 +75,7 @@ enum FrostedMoneySize {
 /// FrostedMoney(286.40, size: FrostedMoneySize.regular)
 /// ```
 class FrostedMoney extends StatelessWidget {
-  /// Creates a [FrostedMoney].
+  /// An [amount] of money.
   const FrostedMoney(
     this.amount, {
     this.flow = FrostedMoneyFlow.balance,
@@ -96,36 +90,35 @@ class FrostedMoney extends StatelessWidget {
     super.key,
   });
 
-  /// The amount in dollars; negative is money out (or owed).
+  /// The amount in dollars. A negative one is money that went out or is owed.
   final num amount;
 
-  /// Which way the money moved: inflow sets the figure in the green.
+  /// Which way the money moved. Money that came in is green.
   final FrostedMoneyFlow flow;
 
-  /// How large the figure stands.
+  /// Its size.
   final FrostedMoneySize size;
 
-  /// Whether a positive amount carries its plus (and the green).
+  /// Whether a positive amount has a plus and is green.
   final bool sign;
 
-  /// Whether the cents are shown; false rounds to whole dollars.
+  /// Whether it has cents; false rounds to dollars.
   final bool cents;
 
-  /// Whether a figure wider than its space shrinks to fit it.
+  /// Whether it becomes smaller when it doesn't fit.
   final bool fit;
 
-  /// The dollars' colour; null takes the flow's text colour.
+  /// The colour of the number; null uses that of the [flow].
   final Color? color;
 
-  /// Whether a negative amount drops its minus (a card's balance owed is
-  /// printed as what is owed).
+  /// Whether a negative amount has no minus, as for a balance that is owed.
   final bool unsigned;
 
-  /// Whether the digits are set at one width (a figure that rolls).
+  /// Whether all digits have the same width, as for a number that changes.
   final bool tabular;
 
-  /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.money], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -214,10 +207,8 @@ class FrostedMoney extends StatelessWidget {
   }
 }
 
-/// The three parts on one top line (`.money { display: flex; align-items:
-/// flex-start }`): the `$` with its sign, the dollars, the cents; the small
-/// parts dropped by the size's share of their own height and spaced by the
-/// source's gaps.
+/// The layout of the dollar sign, the number and the cents, with their tops on
+/// one line.
 class _Stepped extends StatelessWidget {
   const _Stepped({
     required this.amount,
@@ -286,30 +277,30 @@ class _Stepped extends StatelessWidget {
   }
 }
 
-/// How large a [FrostedAmount] stands.
+/// The sizes of a [FrostedAmount].
 enum FrostedAmountSize {
-  /// 12, in the text surface and the quieter text colour: a day head's net.
+  /// 12, in a paler colour, as for the total of a day.
   extraSmall,
 
-  /// 14: a part's or a menu option's amount.
+  /// 14, as for an option of a menu.
   small,
 
-  /// 16: an amount at a row's end.
+  /// 16, for the end of a row.
   regular,
 
-  /// 20, -.02em: a stat's figure.
+  /// 20, for a statistic.
   large,
 
-  /// 28, -.025em: a stat's figure on the desktop.
+  /// 28, for a statistic on a desktop.
   extraLarge,
 }
 
-/// An amount in a column: the display style at 16 in
-/// figures of one width, right-aligned, its cents in the quiet text colour. [signed]
-/// (the default) reads its direction: a positive amount is money in, in the
-/// green with its plus; a negative carries a true minus. [signed] false is a
-/// balance or a legend's figure, unsigned. [color] recolours the dollars; the
-/// cents stay quiet unless the amount is money in. Read aloud as one amount.
+/// An amount of money in a row or a column, with digits of one width and paler
+/// cents.
+///
+/// With [signed] a positive amount has a plus and is green, and a negative one
+/// has a minus. Without it the amount is a balance. A screen reader reads it as
+/// one amount.
 ///
 /// ```dart
 /// FrostedAmount(-10.99)
@@ -319,7 +310,7 @@ enum FrostedAmountSize {
 /// FrostedAmount(6248.30, signed: false)
 /// ```
 class FrostedAmount extends StatelessWidget {
-  /// Creates a [FrostedAmount].
+  /// An [amount] of money.
   const FrostedAmount(
     this.amount, {
     this.signed = true,
@@ -331,28 +322,25 @@ class FrostedAmount extends StatelessWidget {
     super.key,
   });
 
-  /// The amount in dollars; negative is money out.
+  /// The amount in dollars. A negative one is money that went out.
   final num amount;
 
-  /// Whether the amount carries its direction (a plus and the green for
-  /// money in, a minus for money out).
+  /// Whether it shows with a plus or a minus which way the money moved.
   final bool signed;
 
-  /// How large the figure stands.
+  /// Its size.
   final FrostedAmountSize size;
 
-  /// Whether the cents are shown; false rounds to whole dollars.
+  /// Whether it has cents; false rounds to dollars.
   final bool cents;
 
-  /// The dollars' colour; null takes the page text colour.
+  /// The colour of the dollars; null uses the text colour.
   final Color? color;
 
-  /// Where the line sits in its space; null is the end (`text-align: right`).
+  /// The alignment; null is at the end.
   final TextAlign? textAlign;
 
-  /// The figure's own text style, merged over its [size]'s: a part that
-  /// sets its figure its own way (a pane's, in the stat surface at its own
-  /// tracking).
+  /// The text style, over that of its [size].
   final TextStyle? style;
 
   @override
@@ -368,8 +356,7 @@ class FrostedAmount extends StatelessWidget {
     ),
   );
 
-  /// The figure's width on one line at the page's text scale, as [build]
-  /// lays it out (a set of figures that shares one scale measures each).
+  /// The width of the amount on one line at the text scale of [context].
   double _naturalWidth(BuildContext context) {
     final painter = TextPainter(
       text: TextSpan(
@@ -457,23 +444,21 @@ class FrostedAmount extends StatelessWidget {
   }
 }
 
-/// Figures inside a line of words: the display style at the
-/// line's own size and colour, medium, in figures of one width ("·· 4821", "of
-/// $4,000 limit", "13 results"). [style] replaces the line's style it would
-/// inherit.
+/// A number in a line of text, in the typeface for numbers, with the size and
+/// the colour of the line.
 ///
 /// ```dart
 /// FrostedNumberText('4,000')
 /// ```
 class FrostedNumberText extends StatelessWidget {
-  /// Creates a [FrostedNumberText].
+  /// A number as [text].
   const FrostedNumberText(this.text, {this.style, super.key});
 
-  /// The figures.
+  /// The number.
   final String text;
 
-  /// The style the figures take their size and colour from; null inherits
-  /// the line's.
+  /// The text style from which it takes its size and colour; null uses that of
+  /// the line.
   final TextStyle? style;
 
   @override
@@ -498,10 +483,8 @@ class FrostedNumberText extends StatelessWidget {
   }
 }
 
-/// Where figures set left to right (as figures read in every language, so
-/// "−\$1,326.44" keeps its sign in front) align on the line: [align] taken
-/// against the line's own reading direction, so `end` is still the line's
-/// end right to left.
+/// The alignment of a number. Numbers are always written from left to right,
+/// but their start and end are those of the page.
 TextAlign? _figureAlign(BuildContext context, TextAlign? align) {
   final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
   return switch (align) {
@@ -511,24 +494,19 @@ TextAlign? _figureAlign(BuildContext context, TextAlign? align) {
   };
 }
 
-/// `.pct small { margin-left: 1px }`: the space before the `%`.
+/// The space before the percent sign.
 const double _percentSignGap = 1;
 
-/// How large a [FrostedPercent] stands.
+/// The sizes of a [FrostedPercent].
 enum FrostedPercentSize {
-  /// 20, -.02em: a category's share of its budget, a goal's progress in its
-  /// row.
+  /// 20, for a row.
   regular,
 
-  /// 16, -.01em, at least 40 wide and right-aligned: a goal card's share after
-  /// its tube.
+  /// 16, at least 40 wide and at the end, for a card.
   small,
 }
 
-/// A percentage in the display style's own (proportional) figures, its `%`
-/// small and quiet after the figure (115%, 71%). The regular size stands in the secondary text colour as
-/// the category's share does, the small in the page text colour as a goal card's;
-/// [color] sets either. Read aloud as the percentage.
+/// A percentage, with a small percent sign.
 ///
 /// ```dart
 /// FrostedPercent(115)
@@ -538,7 +516,7 @@ enum FrostedPercentSize {
 /// FrostedPercent(71, size: FrostedPercentSize.small)
 /// ```
 class FrostedPercent extends StatelessWidget {
-  /// Creates a [FrostedPercent].
+  /// A percentage of [percent].
   const FrostedPercent(
     this.percent, {
     this.size = FrostedPercentSize.regular,
@@ -547,17 +525,17 @@ class FrostedPercent extends StatelessWidget {
     super.key,
   });
 
-  /// The whole percentage.
+  /// The percentage.
   final int percent;
 
-  /// How large the figure stands.
+  /// Its size.
   final FrostedPercentSize size;
 
-  /// The figure's colour; null takes the size's text colour.
+  /// The colour; null uses that of the size.
   final Color? color;
 
-  /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.money], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -655,29 +633,23 @@ String? _plainWords(Widget? words) => switch (words) {
   _ => null,
 };
 
-/// How a set of [FrostedFigure]s is laid out in a [FrostedStats].
+/// The layouts of [FrostedStats].
 enum FrostedStatVariant {
-  /// One under the other with hairlines between, each figure at
-  /// the line's start and its caption at the end; on the desktop a row of
-  /// columns, the caption over its figure at 28, hairlines between.
+  /// One below the other, each with the label at the start and the number at
+  /// the end, and thin lines between them. On a desktop they are columns with
+  /// large numbers.
   lines,
 
-  /// Side by side 24 apart, each caption over its figure.
+  /// Side by side, each with the label above the number.
   columns,
 
-  /// Three across (.8, 1.2 and 1 of the width) with inset
-  /// hairlines between, a caption over each figure and its note under; on
-  /// the desktop one under the other, label beside figure, hairlines
-  /// between.
+  /// Three side by side with thin lines between them. On a desktop they are
+  /// below each other.
   cells,
 }
 
-/// One stat: a caption and its figure: the caption in the caption text colour over the figure at 20
-/// in the display style, tabular. [flow] inflow sets the figure in the green
-/// with its plus; [signed] keeps a negative's minus; [value] replaces the
-/// amount with any figure (a percentage, a count); [note] a second caption
-/// under the figure (a card's "of $4,000"). Several share a [FrostedStats].
-/// Read aloud as the caption then the figure.
+/// A statistic: a [caption] with an [amount], or with any other number as
+/// [value], and perhaps a [note]. Several belong in a [FrostedStats].
 ///
 /// ```dart
 /// FrostedFigure(3214.09, caption: Text('Spent'))
@@ -687,7 +659,7 @@ enum FrostedStatVariant {
 /// FrostedFigure(6825, caption: Text('In'), flow: FrostedMoneyFlow.inflow)
 /// ```
 class FrostedFigure extends StatelessWidget {
-  /// Creates a [FrostedFigure].
+  /// A statistic with an [amount].
   const FrostedFigure(
     this.amount, {
     required this.caption,
@@ -703,32 +675,31 @@ class FrostedFigure extends StatelessWidget {
   /// The amount in dollars.
   final num amount;
 
-  /// The text over the figure.
+  /// The label.
   final Widget caption;
 
-  /// Whether the figure carries its direction.
+  /// Whether it shows with a plus or a minus which way the money moved.
   final bool signed;
 
-  /// Whether the cents are shown.
+  /// Whether it has cents.
   final bool cents;
 
-  /// A second caption under the figure.
+  /// The text below the number.
   final Widget? note;
 
-  /// Which way the money moved: inflow sets the figure in the green.
+  /// Which way the money moved. Money that came in is green.
   final FrostedMoneyFlow flow;
 
-  /// Any figure in the amount's place.
+  /// Another number instead of the amount.
   final Widget? value;
 
-  /// The figure as drawn, at [size].
+  /// The number in [size].
   Widget figure(BuildContext context, {required FrostedAmountSize size}) =>
       value ?? _amountAt(context, size);
 
-  /// [drawn] read as one stat: the [caption] as its name, then the figure
-  /// and, where it is drawn ([noted]), the [note], as RawStat reads one. A
-  /// caption, [value] or note other than plain words is read in turn, in
-  /// one container.
+  /// Reads [drawn] as one statistic: the [caption], the number, and with
+  /// [noted] the [note]. When one of them isn't plain text they are read one
+  /// after the other.
   Widget _read(BuildContext context, Widget drawn, {bool noted = true}) {
     final name = _plainWords(caption);
     final heard = switch (value) {
@@ -769,8 +740,8 @@ class FrostedFigure extends StatelessWidget {
         textAlign: TextAlign.start,
       );
 
-  /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.money], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -819,15 +790,13 @@ class FrostedFigure extends StatelessWidget {
   }
 }
 
-/// A set of [FrostedFigure]s in one of three arrangements: the lines of a
-/// spending tile with hairlines between, the columns of a record's summary, or
-/// a card's three cells. Read as its figures in order.
+/// Statistics in a card or on a page, in one of three layouts.
 ///
 /// ```dart
 /// FrostedStats(children: [FrostedFigure(3214.09, caption: Text('Spent')), FrostedFigure(285.91, caption: Text('Left'))])
 /// ```
 class FrostedStats extends StatelessWidget {
-  /// Creates a [FrostedStats].
+  /// A group of [FrostedFigure]s.
   const FrostedStats({
     required this.children,
     this.variant = FrostedStatVariant.lines,
@@ -835,14 +804,14 @@ class FrostedStats extends StatelessWidget {
     super.key,
   });
 
-  /// The figures, in order.
+  /// The statistics.
   final List<FrostedFigure> children;
 
-  /// How they stand.
+  /// The layout.
   final FrostedStatVariant variant;
 
-  /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.money], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1111,22 +1080,18 @@ class FrostedStats extends StatelessWidget {
   }
 }
 
-/// A figure that rolls to its new value (animated-number): a [FrostedMoney] in
-/// digits of one width that counts from where it stood to [amount] when it
-/// changes, easing out over [duration]; a screen reader hears the amount it
-/// lands on, never the ones between. With animation off it stands still. Drawn
-/// from the tokens: Frosted never rolls a figure.
+/// An amount of money that counts to its new value when it changes. A screen
+/// reader reads only the new value. Under Reduce Motion it changes at once.
 ///
-/// [FrostedCounter.number] is any other number: seconds, points, the items in
-/// a basket. Only its places that change move, gliding up as it grows and
-/// down as it falls; a unit's word is one piece. It stands as in a sentence of
-/// the reader's direction.
+/// [FrostedCounter.number] is for any other number, as seconds or points. Only
+/// the digits that change move, up when the number grows and down when it
+/// falls.
 ///
 /// ```dart
 /// FrostedCounter(balance, size: FrostedMoneySize.regular)
 /// ```
 class FrostedCounter extends StatelessWidget {
-  /// Creates a [FrostedCounter].
+  /// An [amount] of money that counts to a new value.
   const FrostedCounter(
     this.amount, {
     this.flow = FrostedMoneyFlow.balance,
@@ -1139,9 +1104,9 @@ class FrostedCounter extends StatelessWidget {
        textStyle = null,
        _isMoney = true;
 
-  /// A plain number, as [format] writes it (null: in the reader's digits), in
-  /// [textStyle] over the [DefaultTextStyle]. Of its [style] it reads only
-  /// `motion`.
+  /// A plain number, written by [format]; null uses the digits of the reader's
+  /// language. The [textStyle] is over the [DefaultTextStyle]. Its [style] uses
+  /// only `motion`.
   const FrostedCounter.number(
     this.amount, {
     this.format,
@@ -1156,29 +1121,29 @@ class FrostedCounter extends StatelessWidget {
 
   final bool _isMoney;
 
-  /// How a plain number is written, with the reader's marks and a unit.
+  /// Writes a plain number, as with a unit.
   final String Function(num value)? format;
 
-  /// A plain number's text style.
+  /// The text style of a plain number.
   final TextStyle? textStyle;
 
-  /// The amount it stands at, and rolls to when it changes.
+  /// The number.
   final num amount;
 
-  /// Which way the figure reads (in, out, neither).
+  /// Which way the money moved.
   final FrostedMoneyFlow flow;
 
-  /// How large the figure stands.
+  /// The size.
   final FrostedMoneySize size;
 
-  /// Whether a positive amount carries its plus.
+  /// Whether a positive amount has a plus.
   final bool sign;
 
-  /// How long the roll takes; null is the theme's slow timing.
+  /// How long it takes to count; null uses the theme's slow duration.
   final Duration? duration;
 
-  /// This part's style, over the theme's `components.money`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.money], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override

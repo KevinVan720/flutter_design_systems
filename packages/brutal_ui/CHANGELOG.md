@@ -9,6 +9,11 @@
 - The skill `brutal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. What scrolls in a sheet without a footer runs on to the bottom; it was cut off above the home bar.
+
 ### Fixed
 
 - The slashes of a `BrutalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the

@@ -526,6 +526,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> with _EscapeCloses<T> {
   }) : _raise = carried.motion.raise,
        _leave = carried.motion.leave,
        super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          useSafeArea: true,
          motion: RawMotion.spring(
            dampingRatio: 1,
@@ -816,11 +818,17 @@ class NeumorphicBottomSheet extends StatelessWidget {
     final own =
         controller ??
         (onSheet ? PrimaryScrollController.maybeOf(context) : null);
+    // On the screen's bottom it runs down under the home bar, and what scrolls runs on too; its end and the actions
+    // stand clear of the bar.
+    final inset = onSheet ? MediaQuery.paddingOf(context).bottom : 0.0;
+    final runsOn = onSheet && actions.isEmpty;
     final footer = actions.isNotEmpty
         ? Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + inset),
             child: _Actions(children: actions),
           )
+        : runsOn
+        ? null
         : const SizedBox(height: 20);
     return Semantics(
       scopesRoute: !inPlace,
@@ -830,9 +838,10 @@ class NeumorphicBottomSheet extends StatelessWidget {
         style: style,
         themeStyle: t.sheetStyle,
         outlined: true,
+        extendBelow: onSheet ? 48 : 0,
         child: SafeArea(
           top: false,
-          bottom: !inPlace,
+          bottom: !inPlace && !onSheet,
           left: !inPlace,
           right: !inPlace,
           child: LayoutBuilder(
@@ -852,13 +861,24 @@ class NeumorphicBottomSheet extends StatelessWidget {
               bottom: footer,
               child: slivers == null
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        0,
+                        20,
+                        runsOn ? 20 + inset : 0,
+                      ),
                       child: child,
                     )
                   : CustomScrollView(
                       controller: own,
                       shrinkWrap: true,
-                      slivers: slivers!,
+                      slivers: [
+                        ...slivers!,
+                        if (runsOn)
+                          SliverPadding(
+                            padding: EdgeInsets.only(bottom: 20 + inset),
+                          ),
+                      ],
                     ),
             ),
           ),

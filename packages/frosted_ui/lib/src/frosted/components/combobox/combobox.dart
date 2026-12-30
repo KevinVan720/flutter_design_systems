@@ -27,26 +27,18 @@ String _plain(Object option) => '$option';
 // Combobox
 // ---------------------------------------------------------------------------
 
-/// A text field that narrows a list as you type and takes one of its
-/// [options] (Material's Autocomplete, shadcn's Combobox): the field in
-/// [FrostedTextField]'s well with a chevron at its end, the options on the
-/// look's panel under it (above it when there is more space there), the chosen one on
-/// the chosen plate, the one row the arrow keys or the pointer last held
-/// under the tint (a pointer moving over a row moves the keys' place there,
-/// and the keys go on from it); words no option fits say so on the panel. Opened before the text
-/// are edited, the list shows every option, the chosen one held; once they
-/// are edited, the options they match. The arrows go round the ends (on a
-/// closed list they open it), Return or a press takes the held row, Escape
-/// closes the list. With
-/// [requireSelection] text that is not an option is put back. [search]
-/// fetches matches from elsewhere (a server). ui_core's [RawCombobox] is
-/// the behaviour.
+/// A text field with a list of [options] that match what is typed.
+///
+/// The arrow keys move through the list, Enter or a press selects, and Escape closes it. The list is below the field,
+/// or above it where there is more space.
+///
+/// With [requireSelection] only an option can stay in the field. [search] finds the options elsewhere, as on a server.
 ///
 /// ```dart
 /// FrostedCombobox<String>(labelText: 'Country', options: countries, value: country, onSelected: (v) => setState(() => country = v))
 /// ```
 class FrostedCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox named [labelText] over [options].
+  /// A field for [options].
   const FrostedCombobox({
     this.labelText,
     this.label,
@@ -75,90 +67,78 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// What it offers.
+  /// The options.
   final Iterable<T> options;
 
   /// {@template frosted.search}
-  /// Fetches the matches for a query, in place of filtering [options].
-  /// While it runs the list says it is loading; when it fails, it says so
-  /// over a Try again row (Down moves the keys there, Return runs it).
+  /// Finds the options for a query, instead of filtering [options]. The list says when it is loading, and when it fails
+  /// it has a button to try again.
   /// {@endtemplate}
   final FutureOr<Iterable<T>> Function(String query)? search;
 
   /// {@template frosted.debounceDuration}
-  /// How long typing rests before [search] runs: a search per pause, not
-  /// per letter. Null runs it at every change.
+  /// How long to wait after the last key before [search] is called; null calls it at every change.
   /// {@endtemplate}
   final Duration? debounceDuration;
 
-  /// The chosen option.
+  /// The selected option.
   final T? value;
 
-  /// Called with the option taken.
+  /// Called with the selected option.
   final ValueChanged<T>? onSelected;
 
   /// {@template frosted.isOptionEnabled}
-  /// Whether an option can be taken; null: every one can. One that cannot
-  /// stands dimmed in the list: the arrow keys pass over it, and neither a
-  /// press nor Return takes it.
+  /// Whether an option can be selected; null for all. The others are pale, and the arrow keys pass over them.
   /// {@endtemplate}
   final bool Function(T option)? isOptionEnabled;
 
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// An option's words.
+  /// The label of an option.
   final String Function(T option) displayStringForOption;
 
-  /// Shown while it is empty.
+  /// The hint in the empty field.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@template frosted.helper}
-  /// The help text under it.
+  /// The help text below it.
   /// {@endtemplate}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@template frosted.error}
-  /// The error text under it, shown instead of [helperText].
+  /// The error message below it, instead of [helperText].
   /// {@endtemplate}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// Whether only an option may stand in the field.
+  /// Whether only an option can stay in the field.
   final bool requireSelection;
 
-  /// The text's controller, when the caller holds it.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// The tallest the list stands before it scrolls.
+  /// The greatest height of the list, before it scrolls.
   final double maxListHeight;
 
-  /// This part's style, over the theme's `components.combobox`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.combobox], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -402,20 +382,18 @@ Widget _wordsRound(
 // Multi-select
 // ---------------------------------------------------------------------------
 
-/// Several of a list's [options] taken as chips in one well (shadcn's
-/// multi-select, a tag input): each chosen value a chip with its own ✕,
-/// the text after them narrowing the list under the well. Return or a
-/// press takes the highlighted option (lit by the keys or, as the combobox's, by a
-/// pointer moving over it: one place); Backspace in an empty field lights the last
-/// chip and a second removes it; the arrow keys walk the chips. With
-/// [onCreate] what is typed becomes a value of its own (a new tag); [maxTags]
-/// stops taking more. ui_core's [RawTagInput] is the behaviour.
+/// A text field for several values, each shown as a chip that can be removed.
+///
+/// The list below it has the [options] that match what is typed. Enter or a press adds one, and Backspace in the empty
+/// field marks the last chip and then removes it. The arrow keys move between the chips.
+///
+/// With [onCreate] a typed text becomes a new value, and [maxTags] limits how many there are.
 ///
 /// ```dart
 /// FrostedMultiSelect<String>(labelText: 'Tags', options: tags, values: chosen, onChanged: (v) => setState(() => chosen = v))
 /// ```
 class FrostedMultiSelect<T extends Object> extends StatefulWidget {
-  /// A multi-select named [labelText] holding [values].
+  /// A field with [values].
   const FrostedMultiSelect({
     this.labelText,
     this.label,
@@ -444,15 +422,13 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// What is chosen, in order.
+  /// The selected values.
   final List<T> values;
 
   /// Called with the values after a change.
@@ -461,7 +437,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// What it offers.
+  /// The options.
   final Iterable<T> options;
 
   /// {@macro frosted.search}
@@ -473,49 +449,42 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// {@macro frosted.isOptionEnabled}
   final bool Function(T option)? isOptionEnabled;
 
-  /// A value's words.
+  /// The label of a value.
   final String Function(T value) displayStringForOption;
 
-  /// Turns typed text into a value of its own; null takes only [options].
+  /// Makes a value of a typed text; null allows only [options].
   final T? Function(String text)? onCreate;
 
-  /// The most values it takes.
+  /// How many values there can be.
   final int? maxTags;
 
-  /// Shown while it is empty.
+  /// The hint in the empty field.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// The tallest the list stands before it scrolls.
+  /// The greatest height of the list, before it scrolls.
   final double maxListHeight;
 
-  /// This part's style, over the theme's `components.combobox`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.combobox], for its surface, its size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -774,11 +743,8 @@ class _FrostedMultiSelectState<T extends Object>
   }
 }
 
-/// A multi-select's tag: a small pane of glass holding its [name] and its
-/// remove key. The key draws no surface of its own (no disc round the x):
-/// while the keys hold the tag or its key, the tag's frost clears and its rim
-/// catches more light, as every part's does, and under a pointer on the key
-/// the tag clears a little; the x itself only darkens.
+/// A chip of a selected value with its remove button. While the chip or its button has the focus, or the pointer is
+/// over the button, the whole chip is lighter.
 class _TagPane extends StatefulWidget {
   const _TagPane({
     required this.name,
@@ -872,10 +838,8 @@ class _TagPaneState extends State<_TagPane> {
   }
 }
 
-/// Tags in runs, the last child (the field) filling what is left of the
-/// last run, or a run of its own where less than [fieldMin] is left: a tag
-/// input's line follows its tags. Each run stands as tall as its tallest
-/// child, the others centred in it; mirrored right to left.
+/// The layout of the chips, in lines. The text field is the last child and takes the rest of the last line, or a line
+/// of its own when less than [fieldMin] is left.
 class _TagFlow extends MultiChildRenderObjectWidget {
   const _TagFlow({
     required this.spacing,
@@ -949,8 +913,7 @@ class _RenderTagFlow extends RenderBox
     if (child.parentData is! _TagFlowData) child.parentData = _TagFlowData();
   }
 
-  /// Each child's size and offset (start-relative, mirrored at the end),
-  /// and the flow's size, at [constraints]' width.
+  /// The size of the layout, and the size and the place of each child from the start.
   (Size, List<(RenderBox, Size, Offset)>) _flow(
     BoxConstraints constraints,
     Size Function(RenderBox child, BoxConstraints c) measure,

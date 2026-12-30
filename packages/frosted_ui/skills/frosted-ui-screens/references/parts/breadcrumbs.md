@@ -14,14 +14,14 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `FrostedBreadcrumb(…)`
 
 - `required List<FrostedBreadcrumbItem> items`: Path from the outermost folder to the current location.
-- `String? semanticLabel`: What a screen reader calls the trail.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Its pieces
 
 `FrostedBreadcrumbItem(label, …)`
 
-- `Widget label`: The step's words.
-- `VoidCallback? onPressed`: Where a press goes; null for a step that is not a link.
+- `Widget label`: The label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for a step that isn't a link.
 
 Used with it: [`FrostedButton`](button.md).
 

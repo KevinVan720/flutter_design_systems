@@ -22,11 +22,8 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // From this width on there is room for buttons beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images],
-/// as large as the box it is given. It sinks a little under a finger.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer when it is pressed. It fills the
+/// box it is in.
 ///
 /// ```dart
 /// const AspectRatio(
@@ -58,19 +55,19 @@ class HyperThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images of the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The number of the image that is shown here.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A small picture of your own, in place of the image's.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the image viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null reads the title of the image.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -79,7 +76,7 @@ class HyperThumbnail extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.mediaStyle]: the feel and the corner.
+  /// Its style, over [HyperThemeData.mediaStyle]: the corners.
   final HyperStyle? style;
 
   @override
@@ -154,16 +151,12 @@ class HyperThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or the arrow at the top.
-/// Completes with the index of the image shown last.
+/// Shows [images] on the whole screen, one at a time, starting with the one
+/// numbered [initialIndex]. They can be swiped and zoomed. Returns the number
+/// of the last one shown.
 ///
-/// The image stands on white, in the dark look on black, with its title in a
-/// bar of glass at the top. A finger's tap on it takes the bars away and the
-/// ground goes black. It opens out of the image's [HyperThumbnail], where one is
-/// on the page, and closes into that of the image shown last. [actionsBuilder]
-/// fills a bar at the foot with buttons (share, delete) for the image shown.
+/// An image opens out of its [HyperThumbnail] if there is one on the page. For
+/// buttons at the bottom, such as share, give [actionsBuilder].
 ///
 /// ```dart
 /// showHyperImageViewer(

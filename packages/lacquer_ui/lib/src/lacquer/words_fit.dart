@@ -4,8 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// The widest of [texts] in [style] at the reader's text size: of each
-/// text's text, or of each text whole when [whole].
+/// The width of the widest word in [texts], or with [whole] of the widest text.
 double lacquerWidestWord(
   BuildContext context,
   Iterable<String> texts,

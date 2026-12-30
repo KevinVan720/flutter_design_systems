@@ -6,16 +6,16 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 
-/// The suggested words after a field's text: the text's own, quieter.
-/// Plumbing of the fields.
+/// The text style of a suggestion after the text of a field: the same text in a
+/// paler colour.
 TextStyle frostedSuggestionStyle(FrostedThemeData t) => TextStyle(
   color: t.colorScheme.textSecondary.withValues(
     alpha: t.colorScheme.textSecondary.a * .72,
   ),
 );
 
-/// What takes a field's suggestion, behind its words: the Tab key's cap, or on
-/// a phone a small round button. Plumbing of the fields.
+/// The button that accepts the suggestion in a text field: the Tab key, or a
+/// small round button on a phone.
 Widget frostedSuggestionButton(BuildContext context, VoidCallback take) =>
     _Take(take: take);
 

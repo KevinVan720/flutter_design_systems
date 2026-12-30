@@ -1,8 +1,5 @@
-/// Lacquer's pickers: the calendar (the chosen day a lacquer plaque strung
-/// with brass, a range strung between two brass lines), the date and
-/// date-range fields that open it, the time field typed in a well, the
-/// wheel and the time picker made of wheels, the rating and the colour
-/// picker.
+/// The calendar, the fields for dates and times, the wheels, the rating and the
+/// colour picker.
 library;
 
 import 'dart:math' as math;
@@ -26,14 +23,14 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A span of days, both ends counted.
+/// A range of days, from [start] to [end], with both of them.
 ///
 /// ```dart
 /// LacquerDateRange(start: DateTime(2026, 12, 20), end: DateTime(2027, 1, 3))
 /// ```
 @immutable
 class LacquerDateRange {
-  /// The days from [start] to [end], each at midnight.
+  /// The days from [start] to [end]. The time of day is left out.
   LacquerDateRange({required DateTime start, required DateTime end})
     : assert(!end.isBefore(start)),
       start = _day(start),
@@ -45,7 +42,7 @@ class LacquerDateRange {
   /// The last day.
   final DateTime end;
 
-  /// How many days it spans, both ends counted.
+  /// How many days it has, both ends included.
   int get days => end.difference(start).inDays + 1;
 
   @override
@@ -59,8 +56,8 @@ class LacquerDateRange {
   String toString() => 'LacquerDateRange($start – $end)';
 }
 
-/// A time of day (hour 0 to 23, minute); the reader's clock writes it with
-/// `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`.
+/// A time of day. `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`
+/// writes it in the format of the app's language.
 typedef LacquerTime = RawTimeOfDay;
 
 // [n] (0 to 99) as two figures in the reader's digits.
@@ -68,17 +65,16 @@ String _twoDigits(RawWidgetsLocalizations words, int n) => n < 10
     ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
     : words.formatDecimal(n);
 
-/// A month calendar in lacquer: the month and its turning keys along the
-/// top, the weekdays in tracked capitals, the days as figures. The chosen
-/// day stands on a lacquer plaque strung with brass; today's figure is
-/// brass with a lozenge under it; a range runs between two brass lines from
-/// one plaque to the other.
+/// A calendar with the days of a month, to choose one day or a range.
+///
+/// The arrow keys move between the days, Page Up and Page Down between the
+/// months, and Enter or Space chooses a day.
 ///
 /// ```dart
 /// LacquerCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
 /// ```
 class LacquerCalendar extends StatefulWidget {
-  /// A calendar choosing one day.
+  /// A calendar to choose one day.
   const LacquerCalendar({
     super.key,
     required this.firstDate,
@@ -95,8 +91,8 @@ class LacquerCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span of days: a first press its start, a second
-  /// its end.
+  /// A calendar to choose a range, with a press on its first day and one on its
+  /// last.
   const LacquerCalendar.range({
     super.key,
     required this.firstDate,
@@ -122,43 +118,35 @@ class LacquerCalendar extends StatefulWidget {
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns it off.
+  /// Called with the day that is chosen; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final LacquerDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns it off.
+  /// Called with the range once both its ends are chosen; null disables it.
   final ValueChanged<LacquerDateRange>? onRangeChanged;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null means that all can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.calendarStyle], for each day at its
-  /// states (selected for a chosen day or a span's ends): `foreground` the
-  /// digits, `textStyle` over their typeface, `shape`, `borderRadius` or `corners`
-  /// the plaque's outline, `edge` the span's brass lines and `iconColor`
-  /// today's lozenge.
+  /// Its style, over [LacquerThemeData.calendarStyle].
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `side` and `iconSize`. Also uses `iconColor` and
-  /// `edge`.
+  /// Doesn't use `backgroundColor`, `side` and `iconSize`. Also uses
+  /// `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   final bool _range;
@@ -722,20 +710,17 @@ const RawPopoverPlacement _calendarPlacement = RawPopoverPlacement(
   matchAnchorWidth: false,
 );
 
-/// A date field: a lacquer well showing the chosen day as the app's locale
-/// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
-/// Pressed, it opens the calendar in a lacquer panel; choosing a day closes
-/// it and calls [onChanged].
+/// A date field that opens a calendar below it.
 ///
-/// It shows a day with `RawWidgetsLocalizations.formatMediumDate`; use
-/// the same elsewhere (a list row's date, a detail's), so a day reads alike
-/// across the app: `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
+/// It writes the day as
+/// `RawWidgetsLocalizations.of(context).formatMediumDate(day)` does; use that
+/// for the dates in the rest of your app too.
 ///
 /// ```dart
 /// LacquerDatePicker(labelText: 'Started on', value: day, firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: setDay)
 /// ```
 class LacquerDatePicker extends StatelessWidget {
-  /// A date field at [value].
+  /// A date field with [value].
   const LacquerDatePicker({
     super.key,
     required this.value,
@@ -754,7 +739,7 @@ class LacquerDatePicker extends StatelessWidget {
   /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen; null turns the field off.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -775,17 +760,13 @@ class LacquerDatePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null means that all can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Overrides, over [LacquerThemeData.selectStyle]: `fill` the well,
-  /// `foreground` the date, `corners` its outline.
-  ///
-  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
-  /// its glyphs; and `fixedSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.selectStyle]. It isn't for the calendar.
   final LacquerStyle? style;
 
   @override
@@ -865,15 +846,16 @@ String _rangeWords(
   return '$first – $last';
 }
 
-/// A date-range field that opens a calendar: a first day and a last close
-/// it and give the span to [onChanged]. Two months side by side where
-/// there is space.
+/// A field for a range of days, which opens a calendar.
+///
+/// The calendar closes when both ends are chosen. It shows two months in a wide
+/// window.
 ///
 /// ```dart
 /// LacquerDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
 /// ```
 class LacquerDateRangePicker extends StatelessWidget {
-  /// A date-range field at [value].
+  /// A field with [value].
   const LacquerDateRangePicker({
     super.key,
     required this.value,
@@ -889,10 +871,10 @@ class LacquerDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen span; null shows [hintText].
+  /// The chosen range; null shows [hintText].
   final LacquerDateRange? value;
 
-  /// Called with the span chosen; null turns the field off.
+  /// Called with the range once both its ends are chosen; null disables it.
   final ValueChanged<LacquerDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -913,18 +895,14 @@ class LacquerDateRangePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Overrides, over [LacquerThemeData.selectStyle].
-  ///
-  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
-  /// its glyphs; and `fixedSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.selectStyle]. It isn't for the calendar.
   final LacquerStyle? style;
 
   @override
@@ -995,15 +973,14 @@ class LacquerDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A time typed in a well: the hour, the minute (and the half of the day)
-/// as segments, the one the keys are on standing on a lacquer plaque. Up
-/// and Down step a segment; typing fills it and moves on.
+/// A text field for a time. The up and down arrow keys change the number that
+/// has the focus.
 ///
 /// ```dart
 /// LacquerTimeField(labelText: 'Remind me at', value: const LacquerTime(hour: 21, minute: 30), onChanged: setTime)
 /// ```
 class LacquerTimeField extends StatelessWidget {
-  /// A time field at [value].
+  /// A field with [value].
   const LacquerTimeField({
     super.key,
     required this.value,
@@ -1016,10 +993,11 @@ class LacquerTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null for none yet.
+  /// The time; null while it isn't complete.
   final LacquerTime? value;
 
-  /// Called with the time typed; null turns the field off.
+  /// Called with the time when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<LacquerTime?>? onChanged;
 
   /// The label above it.
@@ -1031,18 +1009,15 @@ class LacquerTimeField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes seconds too.
+  /// Whether it has seconds too.
   final bool showSeconds;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
-  /// its glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final LacquerStyle? style;
 
   @override
@@ -1089,20 +1064,15 @@ class LacquerTimeField extends StatelessWidget {
   }
 }
 
-/// A day and a time typed in one lacquer well, a calendar button at its
-/// end: the date's segments, then the time's, each on a plaque as the
-/// keys reach it. The button opens the calendar and the time in a lacquer
-/// panel; OK sets both at once, Cancel or Escape leaves the value as it was.
+/// A field for a date and a time, with a button that opens a calendar.
 ///
-/// [onChanged] gets the moment once every segment holds a figure, and null
-/// when one is cleared. [initialTime] is the time the panel offers before
-/// one is set (null makes it typed).
+/// In the calendar, OK sets both; Cancel and Escape change nothing.
 ///
 /// ```dart
 /// LacquerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class LacquerDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const LacquerDateTimePicker({
     super.key,
     required this.value,
@@ -1120,10 +1090,11 @@ class LacquerDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The moment; null while a part is empty.
+  /// The date and time; null while a part of it is missing.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null turns the field off.
+  /// Called with the new date and time, or with null when a part of it is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -1132,8 +1103,7 @@ class LacquerDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the panel offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time the calendar offers while [value] is null; null leaves it empty.
   final RawTimeOfDay? initialTime;
 
   /// The label above it.
@@ -1145,21 +1115,21 @@ class LacquerDateTimePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null means that all can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final LacquerStyle? style;
 
   @override
@@ -1650,9 +1620,7 @@ Widget _drumWell(
   );
 }
 
-/// A wheel: a drum of [items] turning in a sunk well, the chosen one
-/// standing on a lacquer plaque across the middle. A drag or a fling turns
-/// it; Up and Down turn it a row.
+/// A wheel of [items], turned by dragging or with the arrow keys.
 ///
 /// ```dart
 /// LacquerWheelPicker<int>(items: const [10, 20, 30, 45, 60], value: 30, labelOf: (n) => '$n min', onChanged: setMinutes, semanticLabel: 'Reading time')
@@ -1677,28 +1645,24 @@ class LacquerWheelPicker<T> extends StatelessWidget {
   /// The chosen one.
   final T value;
 
-  /// Called with the one chosen; null turns it off.
+  /// Called with the new item; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// An item's text.
+  /// The text of an item.
   final String Function(T item) labelOf;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows show.
+  /// How many rows are shown.
   final int visibleRows;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Overrides: `fill` the sunk well, `side` its border, `shape`, `borderRadius`
-  /// or `corners` its outline; `foreground` the rows' text at their states
-  /// (selected for the chosen one, disabled) and `textStyle` over their typeface.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
+  /// `foregroundColor` and `textStyle` are for the rows, by their state.
   /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
@@ -1745,9 +1709,8 @@ class LacquerWheelPicker<T> extends StatelessWidget {
   }
 }
 
-/// A time picker: drums for the hour and the minute (and the half of the
-/// day, on a 12-hour clock) in one well, the time standing on one lacquer
-/// plaque.
+/// A time picker made of wheels: the hour, the minute and, on a 12-hour clock,
+/// AM or PM.
 ///
 /// ```dart
 /// LacquerTimePicker(value: const LacquerTime(hour: 21, minute: 30), onChanged: setTime)
@@ -1767,30 +1730,23 @@ class LacquerTimePicker extends StatelessWidget {
   /// The chosen time.
   final LacquerTime value;
 
-  /// Called with the time chosen; null turns it off.
+  /// Called with the chosen time; null disables the field.
   final ValueChanged<LacquerTime>? onChanged;
 
-  /// The minutes it steps by.
+  /// The step between minutes.
   final int minuteInterval;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides: `fill` the sunk well, `side` its border, `shape`, `borderRadius`
-  /// or `corners` its outline; `foreground` the rows' text at their states
-  /// (selected for the chosen one, disabled), the colon too and `textStyle`
-  /// over their typeface.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
+  /// `foregroundColor` and `textStyle` are for the rows, by their state.
   /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
-  /// What is wrong, under the drums after the seal glyph, as a [LacquerField]
-  /// writes it: the well's border turns to the danger lacquer and the drums
-  /// are heard as invalid. Inside a [LacquerField], leave it null and give
-  /// the field the error.
+  /// The error text under it; null when there is no error. In a [LacquerField],
+  /// set the error of the field instead.
   final String? errorText;
 
   @override
@@ -1946,16 +1902,13 @@ class LacquerTimePicker extends StatelessWidget {
   }
 }
 
-/// A rating: five stars, those given polished brass, the rest a brass
-/// hairline. Half stars with [allowHalf]; a pointer over them shows what a
-/// tap would give. The keys' two brass lines stand either side of the star
-/// they are on.
+/// A rating with stars, to choose or only to show.
 ///
 /// ```dart
 /// LacquerRating(value: 4, onChanged: setRating, semanticLabel: 'Your rating')
 /// ```
 class LacquerRating extends StatefulWidget {
-  /// A rating at [value] of [itemCount].
+  /// A rating of [value].
   const LacquerRating({
     super.key,
     required this.value,
@@ -1969,37 +1922,36 @@ class LacquerRating extends StatefulWidget {
     this.style,
   }) : assert(itemCount > 0);
 
-  /// How many stars are given.
+  /// The number of filled stars. A part of a star is shown too, such as for an
+  /// average.
   final double value;
 
-  /// Called with a new rating; null turns it off.
+  /// Called with the new rating; null disables it. To only show a rating, set
+  /// [readOnly].
   final ValueChanged<double>? onChanged;
 
-  /// How many stars there are.
+  /// The number of stars.
   final int itemCount;
 
-  /// Whether half a star can be given.
+  /// Whether half stars can be chosen.
   final bool allowHalf;
 
-  /// Whether it only shows a rating.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// A star's size; each stands in a finger's square.
+  /// The size of a star.
   final double size;
 
-  /// Its name to a screen reader; null: "Rating".
+  /// The name for a screen reader; "Rating" in the app's language when null.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for each star at its states (hovered, focused, disabled): `edge`
-  /// its outline and `fill` what is given of it, a flat colour in place of the
-  /// polished brass.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `sideColor`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final LacquerStyle? style;
 
   @override
@@ -2190,9 +2142,8 @@ class _StarPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A colour picker: the hue's shades in a sunk well strung with brass,
-/// channels for the hue (and the opacity), each thumb a disc of the colour
-/// in a brass ring, and the colour itself on a plate with its hex code.
+/// A colour picker: an area for saturation and brightness, a slider for the
+/// hue, and the colour with its hex code.
 ///
 /// ```dart
 /// LacquerColorPicker(value: const Color(0xFF7A1F2B), onChanged: setColor)
@@ -2210,20 +2161,16 @@ class LacquerColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the colour chosen.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether the opacity can change.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// Overrides: `side` the borders of the shade well and the tracks, `edge` the
-  /// thumbs' brass ring at their states (hovered, focused, pressed),
-  /// `foreground` and `textStyle` the hex text.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `padding` and `iconSize`. Also uses `edge`.
+  /// `sideColor` is for the handles. Doesn't use `backgroundColor`, `padding`
+  /// and `iconSize`.
   final LacquerStyle? style;
 
   @override

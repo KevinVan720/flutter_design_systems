@@ -1,6 +1,4 @@
-/// Lacquer's fields: a sunk lacquer well with a hairline border. Focus lays a
-/// polished brass band inside it, brightest at its start; an error sets a
-/// vermilion seal at its end. The select opens a lacquer menu on its value.
+/// The text field, the select, and what fields are made of.
 library;
 
 import 'dart:async' show scheduleMicrotask;
@@ -25,13 +23,13 @@ import 'ornaments.dart';
 import 'plate.dart';
 import 'theme.dart';
 
-/// A field's label: tracked capitals over it, vermilion when it is wrong.
+/// The label above a field. Art Deco's fields already have one.
 ///
 /// ```dart
 /// const LacquerFieldLabel(Text('Title'))
 /// ```
 class LacquerFieldLabel extends StatelessWidget {
-  /// A label showing [child].
+  /// A label with [child].
   const LacquerFieldLabel(
     this.child, {
     super.key,
@@ -40,22 +38,18 @@ class LacquerFieldLabel extends StatelessWidget {
     this.style,
   });
 
-  /// Its text: a [Text] of a string is set in capitals; any other widget
-  /// is laid out as given, in the label's text.
+  /// The label. A [Text] is written in capitals.
   final Widget child;
 
-  /// Whether the field it names is on.
+  /// Whether the field can be used.
   final bool enabled;
 
-  /// Whether the field is wrong.
+  /// Whether the field has an error.
   final bool error;
 
-  /// Overrides at its states (disabled, error): `foreground` the text and
-  /// `textStyle` over their typeface.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `padding` the space inside it.
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -99,15 +93,16 @@ class LacquerFieldLabel extends StatelessWidget {
   }
 }
 
-/// A control with its label over it and its help or error under it, on
-/// ui_core's `RawInputDecorator` (a screen reader hears the control named
-/// by the label, its help and its error).
+/// A label, a help text and an error text for a control that has none, such as
+/// a slider or one of your own.
+///
+/// With an [errorText], the control in it has the colour of errors too.
 ///
 /// ```dart
 /// LacquerField(labelText: 'Shelf', child: picker)
 /// ```
 class LacquerField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with a label, a help text and an error text.
   const LacquerField({
     super.key,
     required this.child,
@@ -127,7 +122,7 @@ class LacquerField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
@@ -136,36 +131,33 @@ class LacquerField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help under it, any widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong under it, any widget, in place of [errorText].
+  /// A widget in place of [errorText]. With one the field has an error.
   final Widget? error;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control, so that a press on the label gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node named by the label.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; when null, the control decides.
   final bool? mergeSemantics;
 
-  /// Overrides for the text round the control: `foreground` and `textStyle`
-  /// the label at its states (disabled, error), `iconColor` the error's seal.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `side`, `shape`, `borderRadius` and `corners`. Also
-  /// uses `iconColor`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius` and
+  /// `corners`. Also uses `iconColor`.
   final LacquerStyle? style;
 
   @override
@@ -286,11 +278,9 @@ class LacquerField extends StatelessWidget {
   }
 }
 
-/// The well a field and a select stand in: sunk lacquer, a hairline border,
-/// the polished band of focus inside it ([focus], 0 to 1, brightest at
-/// the reading start) and the seal at its end when [error].
+/// The box that fields and selects are drawn in.
 class LacquerWell extends StatelessWidget {
-  /// A well round [child].
+  /// A box round [child].
   const LacquerWell({
     super.key,
     required this.child,
@@ -306,43 +296,38 @@ class LacquerWell extends StatelessWidget {
     this.side,
   });
 
-  /// What stands in it.
+  /// The content.
   final Widget child;
 
-  /// How far the focus band has come up.
+  /// How much of the focus shows, from 0 to 1.
   final double focus;
 
-  /// How far a hover has lifted it.
+  /// How much of the pointer over it shows, from 0 to 1.
   final double hover;
 
-  /// Whether to set the seal at its end.
+  /// Whether it has a red mark at its end.
   final bool error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its fill, over the look's sunk lacquer.
+  /// The background colour; null uses the theme's.
   final Color? fill;
 
-  /// Its least height.
+  /// The least height.
   final double minHeight;
 
-  /// The step each corner takes over the well's own (a field's style's
-  /// `corners`).
+  /// The step for each corner.
   final RawCorners? corners;
 
-  /// Its outline as given (a field's style's `shape`), over [borderRadius]
-  /// and [corners]. The bracket pins sit on a rounded rectangle's corners
-  /// only; any other outline goes without them.
+  /// The outline, in place of [borderRadius] and [corners]. The trim is only
+  /// drawn on a rectangle with round corners.
   final OutlinedBorder? shape;
 
-  /// Each corner's radius (a field's style's `borderRadius`), over
-  /// [corners].
+  /// The radius of each corner, in place of [corners].
   final BorderRadiusGeometry? borderRadius;
 
-  /// Its border (a field's style's `side`): colour and width, at every state;
-  /// a side of no width or [BorderStyle.none] leaves none. Null: the look's
-  /// hairline.
+  /// The border; null uses the theme's. One without a width draws none.
   final BorderSide? side;
 
   @override
@@ -501,10 +486,8 @@ class _WellPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A text field: its label in tracked capitals over a sunk lacquer well.
-/// Focus lays a polished brass band inside the well, brightest at its
-/// start; an error sets a vermilion seal at its end and its text under
-/// it. In a `RawForm` give it a [validator].
+/// A text field with a label above and a help or error text below. In a
+/// `RawForm`, give it a [validator].
 ///
 /// ```dart
 /// LacquerTextField(labelText: 'Author', controller: author)
@@ -547,7 +530,7 @@ class LacquerTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -562,97 +545,93 @@ class LacquerTextField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it; the seal stands at its end.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Shown while it is empty, any widget, in place of [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Help under it, any widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong under it, any widget, in place of [errorText]; the seal
-  /// stands at its end.
+  /// A widget in place of [errorText]. With one the field has an error.
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether its text is hidden (a password).
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// Which letters the on-screen keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// What autofill may put in it.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// What its input passes through.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as its text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing ends.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// In a `RawForm`: what is wrong with its text, or null.
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with its text when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// In a `RawForm`: when it checks itself.
+  /// When the [validator] checks the text by itself, in a form.
   final AutovalidateMode? autovalidateMode;
 
-  /// Its most lines; null grows without end.
+  /// The most lines before it scrolls; null has no limit.
   final int? maxLines;
 
-  /// Its fewest lines.
+  /// The least number of lines it is high.
   final int? minLines;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, quieter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small brass key beside it takes
-  /// it. Null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning.
+  ///
+  /// The rest is shown after the caret. Tab takes all of it, Alt (Ctrl on
+  /// Windows) with the arrow key one word, and Escape hides it. A phone shows a
+  /// button.
   final String? suggestion;
 
-  /// A glyph at its start.
+  /// Something at the start, such as an icon.
   final Widget? leading;
 
-  /// A glyph or a button at its end.
+  /// Something at the end, such as an icon or a button.
   final Widget? trailing;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` its well, `side`
-  /// its border, its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) its outline, `minimumSize` its least
-  /// height, `foreground` the text entered and `textStyle` over their typeface.
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
   @override
@@ -757,40 +736,37 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
   }
 }
 
-/// One choice in a [LacquerSelect].
+/// An option of a [LacquerSelect].
 ///
 /// ```dart
 /// const LacquerSelectItem(value: 'fiction', label: Text('Fiction'))
 /// ```
 @immutable
 class LacquerSelectItem<T> {
-  /// A choice.
+  /// The option [value], labelled [label].
   const LacquerSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What choosing it gives.
+  /// The value it stands for.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a lacquer well showing the chosen [value]'s text, a chevron
-/// at its end. Pressed (or Down, Up, Space or Enter on it) it opens a
-/// lacquer menu over the page on the chosen row. Keyboard focus lays the
-/// field's polished band in it.
+/// A field that opens a list of options, to choose one of them.
 ///
 /// ```dart
 /// LacquerSelect<String>(labelText: 'Shelf', value: shelf, items: shelves, onChanged: setShelf)
 /// ```
 class LacquerSelect<T> extends StatefulWidget {
-  /// A select over [items].
+  /// A select with [items] and [value] chosen.
   const LacquerSelect({
     super.key,
     required this.items,
@@ -809,22 +785,22 @@ class LacquerSelect<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<LacquerSelectItem<T>> items;
 
-  /// The chosen value; null shows [hintText].
+  /// The value of the chosen option; null when there is none.
   final T? value;
 
-  /// Called with a new choice; null turns the select off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The text over the select.
+  /// The label above it.
   final String? labelText;
 
-  /// The select's name for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Shown while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
   /// The help text under it.
@@ -833,31 +809,24 @@ class LacquerSelect<T> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Shown while nothing is chosen, any widget, in place of [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Help under it, any widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong under it, any widget, in place of [errorText].
+  /// A widget in place of [errorText]. With one the select has an error.
   final Widget? error;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides, over [LacquerThemeData.selectStyle].
+  /// Its style, over [LacquerThemeData.selectStyle].
   ///
-  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
-  /// corner's step in the theme's scale) is its outline; `side` its border.
-  ///
-  /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
-  /// its glyphs; and `fixedSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `foreground`.
+  /// Doesn't use `backgroundColor` and `foregroundColor`.
   final LacquerStyle? style;
 
   @override
@@ -1071,15 +1040,16 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
   }
 }
 
-/// The arrow of a field that opens a list, turned up while the list is [open].
+/// The arrow of a field that opens a list. It points up while the list is
+/// [open].
 class LacquerListArrow extends StatelessWidget {
-  /// An arrow, [child] while the list is shut.
+  /// An arrow that shows [child], which points down.
   const LacquerListArrow({super.key, required this.open, required this.child});
 
-  /// Whether the list shows.
+  /// Whether the list is open.
   final bool open;
 
-  /// The arrow, pointing down.
+  /// The icon, which points down.
   final Widget child;
 
   @override
@@ -1092,14 +1062,13 @@ class LacquerListArrow extends StatelessWidget {
   );
 }
 
-/// How an open menu arrives: it fades in and settles the last few pixels
-/// toward its field; it leaves the same way.
+/// Shows an open menu with [animation], for a menu of your own.
 ///
 /// ```dart
 /// LacquerMenuReveal(animation: info.animation, child: menu)
 /// ```
 class LacquerMenuReveal extends StatelessWidget {
-  /// Reveals [child] as [animation] runs.
+  /// [child], shown with [animation].
   const LacquerMenuReveal({
     super.key,
     required this.animation,
@@ -1107,10 +1076,10 @@ class LacquerMenuReveal extends StatelessWidget {
     this.below = true,
   });
 
-  /// From 0 (gone) to 1 (open).
+  /// From 0, closed, to 1, open.
   final Animation<double> animation;
 
-  /// Whether it opens below its field.
+  /// Whether the menu opens below its button.
   final bool below;
 
   /// The menu.
@@ -1133,14 +1102,13 @@ class LacquerMenuReveal extends StatelessWidget {
   );
 }
 
-/// The lacquer panel a menu's rows stand on: raised lacquer, a brass
-/// hairline border, a soft shadow.
+/// The panel of a menu.
 ///
 /// ```dart
 /// LacquerMenuPanel(child: Column(children: rows))
 /// ```
 class LacquerMenuPanel extends StatelessWidget {
-  /// A panel round [child].
+  /// A panel with [child].
   const LacquerMenuPanel({
     super.key,
     required this.child,
@@ -1152,21 +1120,16 @@ class LacquerMenuPanel extends StatelessWidget {
   /// The rows.
   final Widget child;
 
-  /// The tallest it stands before its rows scroll.
+  /// The largest height, from which on the rows scroll; null has no limit.
   final double? maxHeight;
 
-  /// Its part's style, over [LacquerThemeData.menuStyle] when [menu]: `fill`
-  /// the panel, `side` its border, `shape` (as given; the corner trim goes with
-  /// it), `borderRadius` or `corners` its outline and `shadows` its depth.
+  /// Its style, over [LacquerThemeData.menuStyle].
   ///
-  /// Also `padding` the space inside it; `depth` its shadow (1 the design, 0
-  /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses `depth`
-  /// and `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `iconSize`. Also uses
+  /// `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// Whether it is a menu's panel (false: a popover's or a hover card's).
+  /// Whether it has the style of menus; false for a popover or a hover card.
   final bool menu;
 
   @override
@@ -1181,16 +1144,13 @@ class LacquerMenuPanel extends StatelessWidget {
   );
 }
 
-/// One row of a menu: its text on the panel, the highlighted row lifted, the
-/// chosen one with a brass check at its end. Where the keys light one row
-/// and the pointer rests on another (a command palette's), the pointer's row
-/// is [hovered]: the polish alone, so one row reads as the highlighted one.
+/// A row of a menu.
 ///
 /// ```dart
 /// const LacquerMenuRow(label: Text('Fiction'), chosen: true)
 /// ```
 class LacquerMenuRow extends StatelessWidget {
-  /// A row reading [label].
+  /// A row with [label].
   const LacquerMenuRow({
     super.key,
     required this.label,
@@ -1204,41 +1164,34 @@ class LacquerMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// Whether it is the chosen one.
+  /// Whether it has a check mark.
   final bool chosen;
 
-  /// Whether it is the highlighted row.
+  /// Whether it is the row that Enter chooses.
   final bool highlighted;
 
-  /// Whether the pointer rests on it while the keys light another row: the
-  /// highlighted row's faint polish without its brass lines.
+  /// Whether the pointer is over it while another row is [highlighted].
   final bool hovered;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// What follows the text in the quieter text colour: an item's keys (⌘D).
+  /// Something at the end, such as the keyboard shortcut.
   final Widget? trailing;
 
-  /// Whether choosing it destroys something.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// Its menu's style, over [LacquerThemeData.menuStyle], at the row's states
-  /// (disabled, focused when highlighted, hovered, selected when chosen): `foreground`
-  /// the text, `iconColor` the glyph, `textStyle` over the text's typeface,
-  /// `padding` round them and `minimumSize` the least row.
+  /// Its style, over [LacquerThemeData.menuStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `iconSize` its glyphs; and `fixedSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`. Also uses `iconColor`.
+  /// Doesn't use `backgroundColor`. Also uses `iconColor`.
   final LacquerStyle? style;
 
   @override

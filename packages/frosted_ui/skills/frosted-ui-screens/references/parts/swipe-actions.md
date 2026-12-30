@@ -17,16 +17,16 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `List<FrostedSwipeAction> leading = const []`: Actions at the reading-start edge.
 - `List<FrostedSwipeAction> trailing = const []`: Actions revealed from the reading-end edge.
 - `bool fullSwipe = false`: Allows a full swipe to run the outer action.
-- `bool initiallyOpen = false`: Whether it starts open: the trailing actions showing (the leading ones when it has no trailing).
+- `bool initiallyOpen = false`: Whether the row is open at first, with the `trailing` actions, or the `leading` ones when there are no others.
 
 ## Its pieces
 
 `FrostedSwipeAction(…)`
 
-- `required Widget label`: The word, and what a screen reader calls the action.
-- `required Widget icon`: The glyph, from the Lucide set.
-- `required VoidCallback onPressed`: What the action does.
-- `FrostedSwipeTone tone = FrostedSwipeTone.quiet`: How its tile is highlighted.
+- `required Widget label`: The label, also for a screen reader.
+- `required Widget icon`: The icon.
+- `required VoidCallback onPressed`: Called when it is pressed.
+- `FrostedSwipeTone tone = FrostedSwipeTone.quiet`: Its colour.
 
 Used with it: [`FrostedButton`](button.md), [`FrostedListTile`](list-row.md).
 

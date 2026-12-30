@@ -17,33 +17,30 @@ import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// One step of a [FrostedBreadcrumb]: its [label], and where a press takes
-/// the reader ([onPressed]); the last step is the page itself.
+/// A step of a [FrostedBreadcrumb].
 class FrostedBreadcrumbItem {
-  /// A step named [label].
+  /// A step with a [label].
   const FrostedBreadcrumbItem(this.label, {this.onPressed, this.key});
 
-  /// The step's words.
+  /// The label.
   final Widget label;
 
-  /// Where a press goes; null for a step that is not a link.
+  /// Called when it is pressed; null for a step that isn't a link.
   final VoidCallback? onPressed;
 
-  /// A key for the step's target.
+  /// The key of the step.
   final Key? key;
 }
 
-/// Where the page stands in the app's tree: each step from the root as a
-/// link in the quiet text colour, a chevron between (mirrored right to left), the
-/// last step (the page) in the text colour and not a link. The steps wrap onto a
-/// second line rather than cut. Read aloud as a navigation list, the last
-/// step said to be the current page.
+/// The path to the current page, as "Home, Projects, Lighthouse", with an arrow
+/// between two steps. All but the last are links, and the steps wrap when they
+/// don't fit. A screen reader reads a list with the current page at its end.
 ///
 /// ```dart
 /// FrostedBreadcrumb(items: [FrostedBreadcrumbItem(Text('Home'), onPressed: home), FrostedBreadcrumbItem(Text('Projects'), onPressed: projects), FrostedBreadcrumbItem(Text('Lighthouse'))])
 /// ```
 class FrostedBreadcrumb extends StatelessWidget {
-  /// The trail of [items], root first.
+  /// A path with [items].
   const FrostedBreadcrumb({
     required this.items,
     this.semanticLabel,
@@ -51,14 +48,14 @@ class FrostedBreadcrumb extends StatelessWidget {
     super.key,
   });
 
-  /// The steps, root first; the last is the page.
+  /// The steps. The last one is the current page.
   final List<FrostedBreadcrumbItem> items;
 
-  /// What a screen reader calls the trail.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.breadcrumb`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.breadcrumb], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -165,20 +162,19 @@ class FrostedBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Pages of a long list, one at a time: the previous and next glyph
-/// buttons either side of the page numbers, the selected page on the
-/// brighter glass in the text colour, the rest in the quiet text colour; past seven pages
-/// the middle folds into an ellipsis round the selected one (past five
-/// where seven touch targets do not fit the width, as on a phone). Each
-/// number is a button that says its page and whether it is selected; the
-/// arrows say previous and next and go inert at the ends. Each stands in
-/// its touch target, the targets edge to edge.
+/// The page numbers of a long list, with buttons to the page before and the
+/// next page.
+///
+/// With more than seven pages some in the middle are left out, and where there
+/// is little space with more than five. A screen reader reads each number with
+/// whether it is selected.
 ///
 /// ```dart
 /// FrostedPagination(pageCount: 12, selectedIndex: page, onChanged: (p) => setState(() => page = p))
 /// ```
 class FrostedPagination extends StatelessWidget {
-  /// [pageCount] pages, [selectedIndex] (from 0) selected.
+  /// Numbers for [pageCount] pages, of which [selectedIndex], from 0, is
+  /// selected.
   const FrostedPagination({
     required this.pageCount,
     required this.selectedIndex,
@@ -192,22 +188,21 @@ class FrostedPagination extends StatelessWidget {
          'The page shown is one of the pages.',
        );
 
-  /// How many pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// The selected page, from 0.
+  /// The index of the selected page, from 0.
   final int selectedIndex;
 
-  /// Called with the page pressed; null makes it inert.
+  /// Called with the index of the pressed page; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// The pages shown in [width] at [target] apiece: every one when up to
-  /// seven fit (four or fewer always show), else the ends and the selected
-  /// page's neighbours in seven places or, where seven do not fit, five,
-  /// null for a fold.
+  /// The pages that are shown at [width], with a [target] for each; null stands
+  /// for those left out. All are shown when they fit and are seven at most;
+  /// otherwise the first, the last and those round the selected one.
   List<int?> _shown(double width, double target) {
     bool fits(double w) => !width.isFinite || w <= width;
     if (pageCount <= 4 || (pageCount <= 7 && fits((pageCount + 2) * target))) {
@@ -230,8 +225,8 @@ class FrostedPagination extends StatelessWidget {
   // A fold's width.
   static const double _fold = 27;
 
-  /// This part's style, over the theme's `components.pagination`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.pagination], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -390,16 +385,15 @@ class FrostedPagination extends StatelessWidget {
   }
 }
 
-/// Where a flow of steps stands: [count] segments of the glass tube across
-/// the width, those up to [currentStep] filled with the signature band,
-/// over the step's [name] and its place ("Step 2 of 4", or [phase] in its
-/// stead). Display only; read aloud as the step's place and its name.
+/// The steps of a task as a bar of [count] segments, filled up to
+/// [currentStep], with the [name] of the step and "Step 2 of 4" below it. It
+/// can't be pressed.
 ///
 /// ```dart
 /// FrostedStepProgress(count: 4, currentStep: 1, name: Text('Your details'))
 /// ```
 class FrostedStepProgress extends StatelessWidget {
-  /// Step [currentStep] (from 0) of [count], named [name].
+  /// The step [currentStep], from 0, of [count].
   const FrostedStepProgress({
     required this.count,
     required this.currentStep,
@@ -409,20 +403,20 @@ class FrostedStepProgress extends StatelessWidget {
     super.key,
   }) : assert(count > 0 && currentStep >= 0 && currentStep < count);
 
-  /// How many steps.
+  /// How many steps there are.
   final int count;
 
-  /// The step it stands at, from 0.
+  /// The index of the current step, from 0.
   final int currentStep;
 
-  /// The step's name.
+  /// The name of the step.
   final Widget name;
 
-  /// Words in place of "Step 2 of 4" ("Almost done").
+  /// The text instead of "Step 2 of 4", as "Almost done".
   final Widget? phase;
 
-  /// This part's style, over the theme's `components.stepProgress`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.stepProgress], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -509,19 +503,17 @@ class FrostedStepProgress extends StatelessWidget {
   }
 }
 
-/// Which of a few pages is shown: [pageCount] dots, the selected one a short
-/// capsule in the text colour, the rest small rounds of the text colour at
-/// half strength, 3:1 at least on the page and on a surface. With
-/// [onChanged] each dot takes a press (in a target of the base, 40) and
-/// the arrow keys move along them; read aloud as [semanticLabel] and the page's
-/// place. Given a [position], the capsule moves with the pages as they
-/// slide.
+/// Dots for a few pages, of which the selected one is longer. With [onChanged]
+/// the dots can be pressed, and the arrow keys move between them.
+///
+/// With a [position] the selected dot moves together with the pages. A screen
+/// reader reads [semanticLabel] with the current page.
 ///
 /// ```dart
 /// FrostedPageDots(pageCount: 4, selectedIndex: page, semanticLabel: 'Welcome', onChanged: (i) => controller.animateToPage(i, duration: d, curve: c))
 /// ```
 class FrostedPageDots extends StatelessWidget {
-  /// [pageCount] dots, [selectedIndex] (from 0) lit.
+  /// Dots for [pageCount] pages, of which [selectedIndex], from 0, is selected.
   const FrostedPageDots({
     required this.pageCount,
     required this.selectedIndex,
@@ -536,27 +528,26 @@ class FrostedPageDots extends StatelessWidget {
          'The page shown is one of the pages.',
        );
 
-  /// How many pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// The page shown, from 0.
+  /// The index of the current page, from 0.
   final int selectedIndex;
 
-  /// What a screen reader calls the pages.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// Called with the dot pressed; null makes the dots display only.
+  /// Called with the index of the pressed dot; null for dots that can't be
+  /// pressed.
   final ValueChanged<int>? onChanged;
 
-  /// Where the pages are, in pages, frame by frame (1.5 is half way from the
-  /// second to the third; past the last it runs on towards the first, as a
-  /// looping carousel's does). Given, the capsule grows from one dot into
-  /// the next as the pages slide, rather than easing after a page lands;
-  /// null follows [selectedIndex].
+  /// Where the pages are at the moment: 1.5 is half way from the second to the
+  /// third, and after the last comes the first, as in a carousel. Null follows
+  /// [selectedIndex].
   final ValueListenable<double>? position;
 
-  /// This part's style, over the theme's `components.pageDots`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.pageDots], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override

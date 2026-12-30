@@ -19,18 +19,17 @@ import 'sheet_page.dart';
 import '../parts/styled.dart';
 import '../parts/words.dart';
 
-/// The way back off a pushed page, or the close of a cover or a sheet, as
-/// the route's bar draws it. On a phone it is the round glass button with
-/// the chevron (the cross to close), saying "Back to [label]"; at desktop
-/// width the crumb over the title: the small chevron and [label] in the
-/// caption type; on a sheet's card the small round cross. [label] names
-/// where back goes (Home, Activity); unset, the bar's `backLabel` names it.
+/// The back button of a page, or the close button of a sheet or a full-screen
+/// dialog.
+///
+/// On a phone it is a round button. On a desktop it is an arrow with the
+/// [label] above the title. A [FrostedAppBar] has it by itself.
 ///
 /// ```dart
 /// FrostedBack(label: 'Activity', onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class FrostedBack extends StatelessWidget {
-  /// Creates a [FrostedBack].
+  /// A back or close button.
   const FrostedBack({
     required this.onPressed,
     this.label,
@@ -41,7 +40,7 @@ class FrostedBack extends StatelessWidget {
     super.key,
   });
 
-  /// What a press does: pop the route.
+  /// Called when it is pressed, usually to go back.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -50,14 +49,15 @@ class FrostedBack extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Where back goes.
+  /// The page to which it goes back, as "Home"; null uses the `backLabel` of
+  /// the bar.
   final String? label;
 
-  /// Draws the close (a cover's, a sheet's) rather than the way back.
+  /// Whether it closes something, instead of going back.
   final bool close;
 
-  /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.appBar], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -154,7 +154,7 @@ class FrostedBack extends StatelessWidget {
   }
 }
 
-/// Publishes the bar's `backLabel` to a [FrostedBack] inside it.
+/// Gives the `backLabel` of a bar to its [FrostedBack].
 class _BackLabel extends InheritedWidget {
   const _BackLabel({required this.label, required super.child});
 
@@ -167,29 +167,15 @@ class _BackLabel extends InheritedWidget {
   bool updateShouldNotify(_BackLabel oldWidget) => label != oldWidget.label;
 }
 
-/// The head of a page, in the register its route earns (`RawRoutePresentation.of`)
-/// its three:
+/// The bar at the top of a page, as the route needs it:
 ///
-/// - a tab's root: the [caption] in the quiet caption type ("October
-///   2026") 2 over the page's [title] in the h1 type, the page's own
-///   [actions], the bell and the avatar at its end; Home's greeting is the
-///   same bar with the day for its caption ([FrostedAppBar.greeting]); on the
-///   desktop the title is set large, 6 under its caption, and the bar
-///   stands 32 under the window's top;
-/// - a pushed page: the round back button, the [title]
-///   (what the page is: Account, Transaction) centred in the h2 type, and a
-///   balancing space; on the desktop the crumb naming where back goes
-///   ([backLabel]) 6 over the title set large, the bell and avatar at the
-///   end;
-/// - a sheet's card: its head, the [title] in the sheet's type and the
-///   small round close at its end (a full-screen cover is drawn as a pushed
-///   page with the close).
+/// - on a first page the [caption] and the [title] in large text, with the bell
+///   and the avatar at the end,
+/// - on a page that was opened, the back button and the [title],
+/// - on a sheet, the title and a close button.
 ///
-/// On a phone the bar is pinned over the page on its frost, 10 over and
-/// under its parts, and the page scrolls under it; on the desktop it stands
-/// in the page and scrolls away with it. Leave [leading] unset: the route's
-/// own exit appears ([autoLeading]). A page never authors its own back or
-/// close. The bell and avatar come from the app's [FrostedAccountScope].
+/// Leave [leading] null, because the back or close button is there by itself.
+/// The bell and the avatar come from the [FrostedAccountScope] of the app.
 ///
 /// ```dart
 /// FrostedAppBar(title: Text('Spending'), caption: Text('October 2026'))
@@ -199,7 +185,7 @@ class _BackLabel extends InheritedWidget {
 /// FrostedAppBar(title: Text('Account'), backLabel: 'Home')
 /// ```
 class FrostedAppBar extends StatelessWidget {
-  /// Creates a [FrostedAppBar].
+  /// A bar with a [title].
   const FrostedAppBar({
     this.style,
     super.key,
@@ -212,8 +198,8 @@ class FrostedAppBar extends StatelessWidget {
     this.avatarKey,
   }) : _greeting = false;
 
-  /// Home's greeting: [title] is the greeting ("Good evening, Maren"),
-  /// [subtitle] the day over it ("Wednesday, October 28").
+  /// A greeting for the start page, with a [subtitle] above it, such as the
+  /// day.
   ///
   /// ```dart
   /// FrostedAppBar.greeting(title: Text('Good evening, Maren'), subtitle: Text('Wednesday, October 28'))
@@ -231,45 +217,41 @@ class FrostedAppBar extends StatelessWidget {
        backLabel = null,
        _greeting = true;
 
-  /// The page's name (a tab's), or what the page is (a pushed page's).
+  /// The title of the page.
   final Widget? title;
 
-  /// The quiet line over a root's title: the month, the day.
+  /// The text above the title on a first page, such as the month.
   final Widget? caption;
 
-  /// Replaces the route's own exit; leave null.
+  /// Replaces the back or close button of the route.
   final Widget? leading;
 
-  /// Where back goes, as the crumb and the back button name it (Home,
-  /// Spending).
+  /// The page to which the back button goes, as "Home".
   final String? backLabel;
 
-  /// The page's own controls, at the bar's end before the account's (at
-  /// most two).
+  /// The buttons of the page, before the bell and the avatar: two at most.
   final List<Widget> actions;
 
-  /// The walkthrough keys set on the account's bell and avatar where the
-  /// bar draws them.
+  /// The key of the bell.
   final Key? bellKey;
 
-  /// A key for the avatar.
+  /// The key of the avatar.
   final Key? avatarKey;
 
   final bool _greeting;
 
-  /// Home's greeting's quiet line, as [FrostedAppBar.greeting] names it.
+  /// The text above the title of [FrostedAppBar.greeting].
   Widget? get subtitle => _greeting ? caption : null;
 
-  /// The explicit "no bar" for a page whose route would otherwise derive one
-  /// (`FrostedScaffold(topBar: FrostedAppBar.none)`).
+  /// No bar, for a page whose route would have one: `FrostedScaffold(topBar:
+  /// FrostedAppBar.none)`.
   static const Widget none = SizedBox.shrink(
     key: ValueKey<String>('frosted:top-bar:none'),
   );
 
-  /// The route's exit when it can pop: the way back on a pushed page, the
-  /// close on a sheet or a cover (the way back on a sheet that closes back,
-  /// [FrostedSheetPage.back]), each popping the route; nothing on a root.
-  /// This is the only back or close a Frosted page has.
+  /// The back or close button for the page at [context]: a back button on a
+  /// page that was opened, a close button on a sheet or a full-screen dialog,
+  /// and null on a first page.
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
     // The page's own route, not its navigator: a root stays exitless while a
     // sheet or a page stands over it.
@@ -286,8 +268,8 @@ class FrostedAppBar extends StatelessWidget {
     );
   }
 
-  /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.appBar], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override

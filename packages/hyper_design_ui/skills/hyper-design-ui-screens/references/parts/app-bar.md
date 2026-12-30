@@ -23,15 +23,15 @@ An app bar names the current page and holds its main actions.
 - `bool automaticallyImplyLeading = true`: Whether to show a Back button when there is a page to go back to.
 - `bool centerTitle = true`: As `HyperAppBar.centerTitle`.
 - `bool? isLarge`: Whether the title is large at first. When null, it is on a phone and not in a wide window.
-- `double maxWidth = hyperPageWidth`: As `HyperAppBar.maxWidth`; a `HyperSliverPage` under it is as wide.
+- `double maxWidth = hyperPageWidth`: The largest width of the page's content, as in `HyperAppBar.maxWidth`.
 
 ## Its pieces
 
 `HyperSliverListGroup(…)`
 
 - `required int itemCount`: How many rows there are.
-- `required IndexedWidgetBuilder itemBuilder`: Builds one row.
-- `ChildIndexGetter? findChildIndexCallback`: Where the row with a key is now, so that it keeps its state when the rows change places: the key of what `itemBuilder` builds.
+- `required IndexedWidgetBuilder itemBuilder`: Builds the row at an index.
+- `ChildIndexGetter? findChildIndexCallback`: The index of the row with a key, so that it keeps its state when the rows change places: the key of what `itemBuilder` builds.
 
 Used with it: [`HyperButton`](button.md), [`HyperListTile`](list-row.md), [`HyperSearchField`](search-field.md), [`HyperSliverPage`](page.md).
 

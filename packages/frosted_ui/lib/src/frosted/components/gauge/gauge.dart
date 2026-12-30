@@ -1,4 +1,4 @@
-/// Frosted's gauge: [FrostedGauge], a reading on a glass tube bent to an arc.
+/// A gauge: [FrostedGauge].
 library;
 
 import 'dart:math' as math;
@@ -14,28 +14,22 @@ import '../../theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc, drawn as Frosted draws a bar: a glass tube bent
-/// round, its track the glass's well in a hairline ring, round at its ends,
-/// filled to the reading with a luminous hue under the tube's sheen; the
-/// reading in the stat figures inside the arc, [label] under it, the
-/// scale's ends under the arc's.
+/// A gauge: a value on a round scale from [min] to [max], with the number in
+/// the middle and the [label] below it.
 ///
-/// The fill is iris; with [low] or [high] (an HTML meter's marks) it takes
-/// the zone's hue: mint where the reading is in the [optimum]'s zone,
-/// apricot a step from it, coral two steps from it.
+/// With [low] or [high] it has a colour for each zone: green in the zone of the
+/// [optimum], orange beside it, and red further away.
 ///
-/// {@category Charts}
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// It only shows a value. A screen reader reads the name with the value as
+/// [valueFormat] writes it, or else as a percentage.
 ///
 /// ```dart
 /// FrostedGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
+///
+/// {@category Charts}
 class FrostedGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge with a [value].
   const FrostedGauge({
     super.key,
     required this.value,
@@ -51,37 +45,37 @@ class FrostedGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value, between [min] and [max].
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Where the low zone ends; null for none.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Where the high zone begins; null for none.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value, whose zone is the good one; null for the middle.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// The text below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// How the value and the ends of the scale are written.
   final RawChartValueFormat? valueFormat;
 
-  /// The name for a screen reader; null uses [label].
+  /// Its name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// What a screen reader reads instead of the value.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// Its width. It is a little lower than wide.
   final double size;
 
   @override

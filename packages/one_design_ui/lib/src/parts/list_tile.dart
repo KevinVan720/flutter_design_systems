@@ -12,13 +12,11 @@ import 'common.dart';
 import 'kit.dart' show OneDivider;
 import 'row_layout.dart';
 
-/// A row of a list: something before it, a line or two of words and something
-/// after them.
+/// A row of a list, with a title, a second line, and something at its start and
+/// its end. For a setting, [value] shows what is chosen.
 ///
-/// It stands on a card ([OneListGroup]) and gets darker from side to side
-/// under a finger. A row that is a setting shows its value in the accent under
-/// its name ([value]), and one with a [OneSwitch] at its end has a short line
-/// before it when a press on the row itself opens something ([split]).
+/// For on and off, put a [OneSwitch] at its end; if a press on the row opens
+/// something else, set [split] too.
 ///
 /// ```dart
 /// OneListTile(
@@ -30,7 +28,7 @@ import 'row_layout.dart';
 ///
 /// {@category Containers}
 class OneListTile extends StatelessWidget {
-  /// A row that says [title].
+  /// A row with [title].
   const OneListTile({
     super.key,
     required this.title,
@@ -49,38 +47,39 @@ class OneListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its first line.
+  /// The title.
   final Widget title;
 
-  /// Its second line.
+  /// The second line.
   final Widget? subtitle;
 
-  /// What is chosen for it now, in the accent, in place of [subtitle].
+  /// What is chosen for this setting, in the accent colour, in place of
+  /// [subtitle].
   final Widget? value;
 
-  /// What stands before the words.
+  /// What is before the title, such as an icon or a picture.
   final Widget? leading;
 
-  /// What stands after them.
+  /// What is at the end, such as a switch or a value.
   final Widget? trailing;
 
-  /// Whether a short line stands before [trailing]: the row opens something and
-  /// what stands at its end is pressed by itself.
+  /// Whether there is a short line before [trailing], for a row that opens
+  /// something while the control at its end is pressed by itself.
   final bool split;
 
-  /// Called on a press; null for a row that is not pressed.
+  /// Called when pressed; null: it can't be pressed.
   final VoidCallback? onTap;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one.
   final bool selected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -89,8 +88,9 @@ class OneListTile extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.listTileStyle]: the feel, the face, the
-  /// words, the icons, the corner, the padding, the least size and the cursor.
+  /// Its style, over [OneThemeData.listTileStyle]: the background, the text,
+  /// the icons, the corners, the space inside, the smallest size and the mouse
+  /// cursor.
   final OneStyle? style;
 
   @override
@@ -282,10 +282,9 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// Where a row stands in its group: the first and the last one have the
-/// card's corners. Not exported.
+/// Tells a row which corners it has in its group.
 class OneRowPlace extends InheritedWidget {
-  /// [child] with these [corners].
+  /// [child] in a row with [corners].
   const OneRowPlace({
     super.key,
     required this.corners,
@@ -294,13 +293,13 @@ class OneRowPlace extends InheritedWidget {
     required super.child,
   });
 
-  /// The row's round corners.
+  /// The round corners of the row.
   final OneRoundedCorners corners;
 
-  /// Whether a line stands over it.
+  /// Whether there is a line above it.
   final bool ruled;
 
-  /// Whether it stands on no card: it has a small face of its own then.
+  /// Whether it is on no card, so that it has a small background of its own.
   final bool apart;
 
   static const OneRowPlace _alone = OneRowPlace(
@@ -309,7 +308,7 @@ class OneRowPlace extends InheritedWidget {
     child: SizedBox.shrink(),
   );
 
-  /// The place of the row at [context].
+  /// The position of the row at [context].
   static OneRowPlace of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneRowPlace>() ?? _alone;
 

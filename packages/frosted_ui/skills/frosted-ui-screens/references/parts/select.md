@@ -18,13 +18,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `T? value`: Currently committed paper size.
 - `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `String? hintText`: What the well says before anything is chosen (Select, by default).
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `String? helperText`: The help text under it.
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `String? hintText`: The hint while nothing is selected; null uses "Select".
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
+- `String? helperText`: The help text below the field.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `String? errorText`: The error message below the field, instead of `helperText`.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -32,10 +32,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `FrostedSelectOption<T>(value, label, …)`
 
-- `T value`: What choosing it hands to `FrostedSelect.onChanged`.
-- `Widget label`: Its text, in the well once chosen and in the menu.
-- `Widget? note`: A quiet note at the end of its menu row.
-- `bool enabled = true`: Whether it can be chosen; a disabled one stands faded in the menu.
+- `T value`: The value that it stands for.
+- `Widget label`: Its label.
+- `Widget? note`: The text at the end of its row.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a paper size
 

@@ -15,12 +15,12 @@ A menu is a list of commands or choices that opens from a button.
 `FrostedMenu<T>(…)`
 
 - `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
-- `required ValueChanged<T> onSelected`: Called with the chosen item's value.
+- `required ValueChanged<T> onSelected`: Called with the value of the selected item.
 - `Widget? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
-- `double? width`: The menu's width; null keeps Frosted's 288.
+- `double? width`: The width; null uses 288.
 
-`FrostedMenu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the control `context` belongs to, over the whole app: the context of a `Builder` round that control, never the page's (whose box is the whole screen, so the menu would drop from nowhere).
+`FrostedMenu.show<T>(context, …)` gives `Future<T?>`: Opens a menu below the control at `context`, which has to be the context of a `Builder` round that control, not that of the page.
 
 - `BuildContext context`
 - `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
@@ -33,15 +33,15 @@ A menu is a list of commands or choices that opens from a button.
 
 `FrostedMenuItem<T>(value, label, …)`
 
-- `T value`: What choosing it hands back.
-- `Widget label`: The item's words: a `Text`, or your own widget.
-- `Widget? leading`: A sign before the words: an icon, a small picture, a face.
-- `Color? hue`: A dot of this colour before the text.
-- `String? semanticLabel`: What a screen reader says and typing finds; null: the text of `label`.
-- `Widget? trailing`: What stands at the item's end.
-- `bool checked = false`: Whether it carries the check.
-- `bool enabled = true`: Whether it can be chosen.
-- `bool isDestructiveAction = false`: Whether choosing it loses something (Delete): its text stands in the over text colour.
+- `T value`: The value that it stands for.
+- `Widget label`: The label, usually a `Text`.
+- `Widget? leading`: What is before the label, such as an icon.
+- `Color? hue`: The colour of a dot before the label.
+- `String? semanticLabel`: Its name for a screen reader and for typing; null uses the text of `label`.
+- `Widget? trailing`: What is at the end.
+- `bool checked = false`: Whether it has the check mark.
+- `bool enabled = true`: Whether it can be selected.
+- `bool isDestructiveAction = false`: Whether it loses something, as "Delete", which makes it red.
 
 Used with it: [`FrostedButton`](button.md).
 

@@ -79,7 +79,7 @@ class _FormatNoteState extends State<FormatNote> {
             selected: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
-          SketchButton(
+          SketchButton.text(
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),

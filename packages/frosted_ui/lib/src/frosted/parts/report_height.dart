@@ -4,18 +4,17 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// Reports its child's laid-out height to [onHeight] after the frame that
-/// changed it (the shell's measured allowance). Plumbing of the shell and
-/// the preview.
+/// Calls [onHeight] when the height of its child changes. For Frosted's own
+/// components.
 class FrostedReportHeight extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedReportHeight].
+  /// Calls [onHeight] with the height of its child.
   const FrostedReportHeight({
     required this.onHeight,
     required super.child,
     super.key,
   });
 
-  /// Called with the child's height as it lays out.
+  /// Called with the height.
   final ValueChanged<double> onHeight;
 
   @override

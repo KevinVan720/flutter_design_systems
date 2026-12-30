@@ -16,7 +16,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required RawChatSide side`: Whose message: incoming on the tile's frosted glass at the start, outgoing (yours) in the act's ink at the end; mirrored right to left.
 - `required String text`: The words.
-- `Widget? child`: What the message holds, in `text`'s place (a photo); `text` still names it for a screen reader.
+- `Widget? child`: What it shows instead of `text`, such as a picture.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
 - `String? sender`: Who sent an incoming message, over the first of a run.
 - `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.

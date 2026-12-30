@@ -10,23 +10,20 @@ import '../../parts/chart_parts.dart';
 import '../../theme.dart';
 import '../../parts/styled.dart';
 
-/// One named run of values for a [FrostedLineChart], [FrostedAreaChart] or
-/// [FrostedBarChart]: its [label] (the legend and what a screen reader
-/// names), its [values] in point order (a null is a gap, breaking a line),
-/// and its [color] (null takes the chart's own: the look's spectrum for a
-/// lone line, the category hues round the wheel for several).
+/// A series for a [FrostedLineChart], a [FrostedAreaChart] or a
+/// [FrostedBarChart].
 @immutable
 class FrostedChartSeries {
-  /// A series named [label].
+  /// A series with a [label] and its [values].
   const FrostedChartSeries(this.label, this.values, {this.color});
 
   /// Its name.
   final String label;
 
-  /// Its values, first to last; null is a gap.
+  /// Its values. A null is a gap.
   final List<double?> values;
 
-  /// Its text colour; null for the chart's own.
+  /// Its colour; null uses one of the chart's.
   final Color? color;
 
   @override
@@ -40,8 +37,7 @@ class FrostedChartSeries {
   int get hashCode => Object.hash(label, color, Object.hashAll(values));
 }
 
-/// A value as a chart's axis prints it, in the reader's digits: 950, 1.2k,
-/// 3.4M.
+/// A value as on the axis: 950, 1.2k or 3.4M.
 String _short(RawWidgetsLocalizations digits, double v) {
   // A tenth where it has one, under a hundred.
   String trim(double x) => digits.formatDecimal(
@@ -82,15 +78,13 @@ String _describe(
 
 enum _Kind { line, area, bar }
 
-/// A run of values over time or order as a line (Material's place has no
-/// chart; this is the shape every charting library draws): gridlines in
-/// the grid text colour on a nice step, their values in the quiet note at the end,
-/// the [labels] along the foot (as many as fit), each series a smooth line
-/// 2.5 wide that never overshoots its points. A lone series runs in the
-/// look's spectrum with the light under it fading to nothing and the end
-/// dot's halo; several take the category hues, with a legend under the
-/// plot. [current] marks a point with a dashed rule and a dot on each line.
-/// Read aloud as [label] with each series' first, last, high and low.
+/// A line chart with a grid, the values at the end and the [labels] at the
+/// bottom. A single series has several colours and a soft area below it;
+/// several have a colour each, and a legend. [current] marks a point.
+///
+/// The pointer, a finger or the arrow keys show the values of a point. A screen
+/// reader reads the [label] with the first, last, highest and lowest value of
+/// each series, and can open a table.
 ///
 /// ```dart
 /// FrostedLineChart(label: 'Visitors', labels: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], series: const [FrostedChartSeries('This week', [120, 180, 150, 210, 240])])
@@ -112,39 +106,37 @@ class FrostedLineChart extends StatelessWidget {
   });
 
   /// {@template frosted.chartLabel}
-  /// What a screen reader calls the chart.
+  /// The name of the chart for a screen reader.
   /// {@endtemplate}
   final String label;
 
-  /// The lines, in legend order.
+  /// The series.
   final List<FrostedChartSeries> series;
 
-  /// The text along the foot, one per point.
+  /// The labels at the bottom, one for each point.
   final List<String> labels;
 
-  /// How a value is printed on the axis and read aloud; null prints 1.2k.
+  /// How a value is written on the axis and read; null writes 1.2k.
   final String Function(double value)? format;
 
-  /// The index of the point that is now; null marks none.
+  /// The index of the current point; null for none.
   final int? current;
 
-  /// Whether the lines bend smoothly through their points (else straight).
+  /// Whether the lines are curved; false makes them straight.
   final bool curved;
 
-  /// The plot's height, the legend aside.
+  /// The height of the chart without its legend.
   final double height;
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that shows its values as a
+  /// table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the [labels] are: "Month");
-  /// none when null.
+  /// The header of the table's first column, as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -199,10 +191,7 @@ class FrostedLineChart extends StatelessWidget {
   }
 }
 
-/// A [FrostedLineChart] with the light under each line filled to the base:
-/// a share of a whole that grows or shrinks. The base is zero; a lone
-/// series' area is the look's spectrum fading to nothing, several series'
-/// each their hue at a fifth fading out, drawn in legend order.
+/// A [FrostedLineChart] with a filled area below each line, down to zero.
 ///
 /// ```dart
 /// FrostedAreaChart(label: 'Storage used', labels: months, series: const [FrostedChartSeries('Photos', [2, 3, 3.5, 5, 6.2])], format: (v) => '${v.toStringAsFixed(1)} GB')
@@ -226,35 +215,33 @@ class FrostedAreaChart extends StatelessWidget {
   /// {@macro frosted.chartLabel}
   final String label;
 
-  /// The areas, in legend order.
+  /// The series.
   final List<FrostedChartSeries> series;
 
-  /// The text along the foot, one per point.
+  /// The labels at the bottom, one for each point.
   final List<String> labels;
 
-  /// How a value is printed on the axis and read aloud; null prints 1.2k.
+  /// How a value is written on the axis and read; null writes 1.2k.
   final String Function(double value)? format;
 
-  /// The index of the point that is now; null marks none.
+  /// The index of the current point; null for none.
   final int? current;
 
-  /// Whether the edges bend smoothly through their points.
+  /// Whether the lines are curved; false makes them straight.
   final bool curved;
 
-  /// The plot's height, the legend aside.
+  /// The height of the chart without its legend.
   final double height;
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that shows its values as a
+  /// table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the [labels] are: "Month");
-  /// none when null.
+  /// The header of the table's first column, as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -309,12 +296,11 @@ class FrostedAreaChart extends StatelessWidget {
   }
 }
 
-/// Values side by side as bars from zero: one slot per point, each
-/// series' bar in its hue's light (the top's stop falling to the foot's),
-/// its top corners round, the bars of a slot touching with a hairline's
-/// gap. A [current] slot stands in full light and the others dim to under
-/// half, as the look's own spend bars do. Gridlines, the foot's [labels]
-/// and the legend as [FrostedLineChart] sets them.
+/// A bar chart from zero: for each label a bar of every series, side by side.
+/// With [current] the other bars are pale.
+///
+/// The grid, the labels, the legend and the behaviour are those of a
+/// [FrostedLineChart].
 ///
 /// ```dart
 /// FrostedBarChart(label: 'Steps', labels: const ['M', 'T', 'W', 'T', 'F'], current: 4, series: const [FrostedChartSeries('Steps', [6200, 8400, 7100, 9900, 4300])])
@@ -337,32 +323,31 @@ class FrostedBarChart extends StatelessWidget {
   /// {@macro frosted.chartLabel}
   final String label;
 
-  /// The bars of each slot, in legend order.
+  /// The series.
   final List<FrostedChartSeries> series;
 
-  /// The text along the foot, one per slot.
+  /// The labels at the bottom, one for each group of bars.
   final List<String> labels;
 
-  /// How a value is printed on the axis and read aloud; null prints 1.2k.
+  /// How a value is written on the axis and read; null writes 1.2k.
   final String Function(double value)? format;
 
-  /// The slot that is now, standing in full light; null lights them all.
+  /// The index of the current group, whose bars keep their full colour; null
+  /// for all.
   final int? current;
 
-  /// The plot's height, the legend aside.
+  /// The height of the chart without its legend.
   final double height;
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that shows its values as a
+  /// table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the [labels] are: "Month");
-  /// none when null.
+  /// The header of the table's first column, as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -648,8 +633,7 @@ class _XYChart extends StatelessWidget {
   }
 }
 
-/// The chart's key: a dot of each series' text colour before its name; a name
-/// wider than the key wraps.
+/// The legend of a chart: a dot in the colour of each series before its name.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries});
 
@@ -722,19 +706,19 @@ class _XYPainter extends CustomPainter {
     this.keys = false,
   });
 
-  /// Which way the chart reads: on a right-to-left page the first point
-  /// stands at the right and the values at the left.
+  /// The reading direction. From right to left the first point is at the right
+  /// and the values are at the left.
   final TextDirection direction;
 
-  /// Whether the keys hold [current]: its glass clears in full and its rim
-  /// lights, where a pointer's pick clears it a little.
+  /// Whether the keyboard selected [current], which marks the bar more than the
+  /// pointer does.
   final bool keys;
 
-  /// The light a cleared tube's rim catches.
+  /// The colour of a selected bar's border.
   final Color rim;
 
-  /// A bar's glass tube: its frosted well, the well's own rim, and the sheen
-  /// down the middle of its fill.
+  /// The background of a bar, its border, and the light in the middle of the
+  /// bar.
   final Color well;
   final Color wellRing;
   final Color sheen;
@@ -751,15 +735,15 @@ class _XYPainter extends CustomPainter {
   final TextStyle note;
   final Color now;
 
-  /// The values' column beside the plot.
+  /// The width of the column with the values.
   final double gutter;
 
-  /// The room over the plot, for the top value's upper half, and under it,
-  /// for the points' names.
+  /// The space above the chart, for the upper half of the highest value, and
+  /// below it, for the labels.
   final double head;
   final double foot;
 
-  /// The space between the plot's end and its values.
+  /// The space between the chart and its values.
   static const double _valueGap = 6;
 
   // Room past the plot's end for the end dot's ring (4.5 round, stroked
@@ -774,8 +758,8 @@ class _XYPainter extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  /// The plot's rectangle in a box of [size]: the values' gutter at the end,
-  /// [head] over it and [foot] under it.
+  /// The area of the chart in a box of [size], without the space for its values
+  /// and labels.
   static Rect plotIn(
     Size size,
     TextDirection direction,
@@ -793,8 +777,7 @@ class _XYPainter extends CustomPainter {
     );
   }
 
-  /// How far from the plot's left the [i]th of [n] points stands, in a plot
-  /// [width] wide.
+  /// The distance of the point [i] of [n] from the left, in a chart of [width].
   static double along(
     _Kind kind,
     int i,
@@ -1100,22 +1083,20 @@ class _XYPainter extends CustomPainter {
 // Pie
 // ---------------------------------------------------------------------------
 
-/// One share of a [FrostedPieChart]: its [label], its [value] (any unit;
-/// the slices make the whole) and its [color] (null for the category hue
-/// of its place).
+/// A slice of a [FrostedPieChart].
 @immutable
 class FrostedPieSlice {
-  /// A slice named [label] worth [value].
+  /// A slice with a [label] and a [value].
   const FrostedPieSlice(this.label, this.value, {this.color})
     : assert(value >= 0);
 
   /// Its name.
   final String label;
 
-  /// Its worth.
+  /// Its value, in any unit. All slices together are the whole.
   final double value;
 
-  /// Its text colour; null for its place's hue.
+  /// Its colour; null uses one of the chart's.
   final Color? color;
 
   @override
@@ -1129,17 +1110,18 @@ class FrostedPieSlice {
   int get hashCode => Object.hash(label, value, color);
 }
 
-/// Shares of a whole round a ring (a donut, or a full pie when [donut] is
-/// false): each slice in its category hue, a hairline of the page between
-/// each two, starting at the top and running clockwise; [center] stands in
-/// the ring's hole (the total, a word). A legend under it names each slice
-/// with its share. Read aloud as [label] with each slice's share.
+/// A pie chart: a ring, or with [donut] false a full circle, with a legend
+/// below it. [center] is in the middle of the ring, as a total.
+///
+/// The slices begin at the top and go clockwise. The pointer, a finger or the
+/// arrow keys show the share of a slice. A screen reader reads the [label] with
+/// the share of each slice, and can open a table.
 ///
 /// ```dart
 /// FrostedPieChart(label: 'Time spent', center: Text('38 h'), slices: const [FrostedPieSlice('Focus', 18), FrostedPieSlice('Meetings', 12), FrostedPieSlice('Email', 8)])
 /// ```
 class FrostedPieChart extends StatelessWidget {
-  /// A ring of [slices].
+  /// A pie chart of [slices].
   const FrostedPieChart({
     required this.label,
     required this.slices,
@@ -1156,32 +1138,30 @@ class FrostedPieChart extends StatelessWidget {
   /// {@macro frosted.chartLabel}
   final String label;
 
-  /// The shares, clockwise from the top.
+  /// The slices, clockwise from the top.
   final List<FrostedPieSlice> slices;
 
-  /// What stands in the hole.
+  /// What is in the middle of the ring.
   final Widget? center;
 
-  /// Whether the middle is open (a donut) or full (a pie).
+  /// Whether it is a ring; false makes it a full circle.
   final bool donut;
 
-  /// The ring's width and height.
+  /// Its width and height.
   final double size;
 
-  /// Whether the names and shares stand under the ring.
+  /// Whether it has a legend.
   final bool showLegend;
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
-  /// Whether a "Show data table" disclosure under the ring opens its slices
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that shows its values as a
+  /// table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the slices are: "Category");
-  /// none when null.
+  /// The header of the table's first column, as "Category"; null for none.
   final String? labelHeader;
 
   @override
@@ -1357,8 +1337,8 @@ class FrostedPieChart extends StatelessWidget {
   }
 }
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// The text in the middle of a ring, which becomes smaller where it would be
+/// too wide.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -1394,7 +1374,7 @@ class _PiePainter extends CustomPainter {
     this.keys = false,
   });
 
-  /// A donut's ring, as a share of the radius.
+  /// The width of the ring, as a share of the radius.
   static const double band = .28;
 
   final List<double> values;
@@ -1402,19 +1382,18 @@ class _PiePainter extends CustomPainter {
   final bool donut;
   final Color empty;
 
-  /// Each slice's start and sweep as the chart under it lays them out
-  /// (counter-clockwise on a right-to-left page); null: clockwise from
-  /// twelve.
+  /// The start and the size of each slice as angles, from right to left
+  /// counterclockwise; null for clockwise from the top.
   final List<(double, double)>? angles;
 
-  /// The slice picked, or the keys' place: it stands wider.
+  /// The index of the selected slice, which is wider.
   final int? at;
 
-  /// Whether the keys hold [at]: its glass clears and its rim catches
-  /// [rim]'s light, a hairline inside its edge; nothing is drawn round it.
+  /// Whether the keyboard selected [at], which adds a light border inside its
+  /// edge.
   final bool keys;
 
-  /// The light a cleared slice's rim catches.
+  /// The colour of a selected slice's border.
   final Color rim;
 
   @override
@@ -1526,16 +1505,17 @@ class _PiePainter extends CustomPainter {
 // Sparkline
 // ---------------------------------------------------------------------------
 
-/// A word-sized line of [values] with no axis (a trend in a row or a tile):
-/// the look's spectrum (or [color]) 2 wide, the light under it fading out
-/// when [area], and a small dot at its end. Read aloud as [label] with its
-/// first, last, high and low.
+/// A small line chart without axes for a row or a card, with a dot at its end
+/// and with [area] a soft area below the line.
+///
+/// A screen reader reads the [label] with the first, last, highest and lowest
+/// value.
 ///
 /// ```dart
 /// FrostedSparkline(const [3, 5, 4, 7, 6, 9], label: 'Sign-ups this week')
 /// ```
 class FrostedSparkline extends StatelessWidget {
-  /// A sparkline of [values].
+  /// A small line chart of [values].
   const FrostedSparkline(
     this.values, {
     required this.label,
@@ -1548,30 +1528,29 @@ class FrostedSparkline extends StatelessWidget {
     super.key,
   });
 
-  /// The values, first to last; null is a gap.
+  /// The values. A null is a gap.
   final List<double?> values;
 
-  /// What a screen reader calls it.
+  /// Its name for a screen reader.
   final String label;
 
-  /// Its text colour; null for the look's spectrum.
+  /// Its colour; null uses several.
   final Color? color;
 
-  /// Whether the light under it shows.
+  /// Whether there is a soft area below the line.
   final bool area;
 
   /// Its height.
   final double height;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// Its width; null uses the whole width, or 160 in a [Row].
   final double? width;
 
-  /// How a value is read aloud; null reads 1.2k.
+  /// How a value is read; null reads 1.2k.
   final String Function(double value)? format;
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1720,8 +1699,8 @@ class _SparkPainter extends CustomPainter {
       old.chart != chart;
 }
 
-/// A pick's reading: its name over each value by a dot of its colour, on
-/// the inverse slab a tooltip stands on.
+/// What the selected point shows: its label, and each value beside a dot in its
+/// colour, on a dark background.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows});
 
@@ -1773,8 +1752,8 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// Lays a reading at the top beside x [at]: [gap] after it in the reading
-/// [direction], or before it where there is no room after.
+/// Puts it at the top, after the point [at] with a [gap], or before the point
+/// when there is no space after it.
 class _Beside extends SingleChildLayoutDelegate {
   const _Beside(this.at, this.gap, this.direction);
 
@@ -1804,7 +1783,7 @@ class _Beside extends SingleChildLayoutDelegate {
       old.at != at || old.gap != gap || old.direction != direction;
 }
 
-/// Lays a reading centred on [at], kept inside the box.
+/// Puts it in the middle of [at], but inside the chart.
 class _CentredAt extends SingleChildLayoutDelegate {
   const _CentredAt(this.at);
 
@@ -1829,9 +1808,8 @@ class _CentredAt extends SingleChildLayoutDelegate {
   bool shouldRelayout(_CentredAt old) => old.at != at;
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the chart opens and closes it for anyone.
+/// A chart with its values as a table below it. A screen reader can open the
+/// table, and with [toggle] a button shows and hides it.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1885,9 +1863,7 @@ class _WithTableState extends State<_WithTable> {
   }
 }
 
-/// A cell of a chart's table as [FrostedTable] sets its cells: headings in
-/// the quiet label face, the rest in the title face (figures in even
-/// widths, at the end), a hairline under each row.
+/// A cell of a chart's table, in the style of a [FrostedTable].
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final t = FrostedTheme.pageOf(context);
   final numeric = cell.column > 0;

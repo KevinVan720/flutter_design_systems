@@ -8,17 +8,15 @@ import 'package:ui_core/ui_core.dart' show RawGradient;
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// The gutter a chart keeps at its end for its grid's values: 40 (48 from
-/// 1024) on the trails and the goal, 36 (40) on the
-/// spend chart, the bars and the steps. Plumbing of the charts.
+/// The space at the end of a chart for the numbers of its grid. For Frosted's own charts.
 enum FrostedChartGutter {
-  /// The trails' and the goal's gutter.
+  /// For the trail charts and the goal chart.
   trail,
 
-  /// The spend chart's, the bars' and the steps' gutter.
+  /// For the spending, bar and step charts.
   bars;
 
-  /// The gutter's width on a phone or ([wide]) the desktop.
+  /// The width on a phone, or on a desktop when [wide].
   double of(bool wide) => switch (this) {
     trail =>
       wide
@@ -31,8 +29,7 @@ enum FrostedChartGutter {
   };
 }
 
-/// A Fritsch-Carlson monotone cubic through [pts]: a C segment between each pair, the tangents damped so the
-/// curve never overshoots a point. Plumbing of the charts.
+/// A smooth curve through [pts] that never goes above or below them between two points. For Frosted's own charts.
 Path frostedMonotonePath(List<Offset> pts) {
   final n = pts.length;
   final path = Path();
@@ -78,7 +75,7 @@ Path frostedMonotonePath(List<Offset> pts) {
   return path;
 }
 
-/// A polyline through [pts]. Plumbing of the charts.
+/// A straight line from each of [pts] to the next. For Frosted's own charts.
 Path frostedPolyline(List<Offset> pts) {
   final path = Path();
   if (pts.isEmpty) return path;
@@ -89,9 +86,8 @@ Path frostedPolyline(List<Offset> pts) {
   return path;
 }
 
-/// [path] cut into dashes (SVG's `stroke-dasharray`): [pattern] is the
-/// lengths on and off in turn; each dash is its own subpath, so a round
-/// cap ends every dash. Plumbing of the charts.
+/// A [path] as a dashed line, with the lengths of the dashes and the gaps in turn in [pattern]. For Frosted's own
+/// charts.
 Path frostedDashes(Path path, List<double> pattern) {
   assert(pattern.isNotEmpty && pattern.every((p) => p > 0), 'dashes');
   final out = Path();
@@ -113,7 +109,7 @@ Path frostedDashes(Path path, List<double> pattern) {
   return out;
 }
 
-/// Paints a hairline across [width] at each of [ys], 1 wide in the grid text colour. Plumbing of the charts.
+/// Draws the lines of a grid at [ys]. For Frosted's own charts.
 void frostedPaintGrid(Canvas canvas, List<double> ys, double width, Color ink) {
   final paint = Paint()
     ..color = ink
@@ -124,10 +120,7 @@ void frostedPaintGrid(Canvas canvas, List<double> ys, double width, Color ink) {
   }
 }
 
-/// The dot that ends a line: a halo 20 across in the
-/// end text colour at 14%, then a ring 9 across in the page background stroked 2.5 in
-/// the end text colour. [halo] false draws the ring alone (a projection's end, in
-/// its goal's [color]). Plumbing of the charts.
+/// Draws the dot at the end of a line, with a pale circle round it when [halo]. For Frosted's own charts.
 void frostedPaintEndDot(
   Canvas canvas,
   Offset at,
@@ -150,8 +143,7 @@ void frostedPaintEndDot(
   );
 }
 
-/// The line's spectrum from [from] to [to], its three stops at 0, .55 and 1
-/// along the way. Plumbing of the charts.
+/// The colours of a line from [from] to [to]. For Frosted's own charts.
 ui.Shader frostedSpectrum(Offset from, Offset to, List<Color> line) =>
     RawGradient.linear(
       from,
@@ -160,8 +152,7 @@ ui.Shader frostedSpectrum(Offset from, Offset to, List<Color> line) =>
       line.length == 3 ? const <double>[0, 0.55, 1] : null,
     );
 
-/// The line's stroke: 2.5 wide, round capped and joined. Plumbing of the
-/// charts.
+/// The paint of a line. For Frosted's own charts.
 Paint frostedLinePaint(ui.Shader shader) => Paint()
   ..shader = shader
   ..style = PaintingStyle.stroke
@@ -169,17 +160,14 @@ Paint frostedLinePaint(ui.Shader shader) => Paint()
   ..strokeCap = StrokeCap.round
   ..strokeJoin = StrokeJoin.round;
 
-/// A dashed rule's stroke [width] wide in [color], round capped. Plumbing of
-/// the charts.
+/// The paint of a dashed line. For Frosted's own charts.
 Paint frostedRulePaint(Color color, double width) => Paint()
   ..color = color
   ..style = PaintingStyle.stroke
   ..strokeWidth = width
   ..strokeCap = StrokeCap.round;
 
-/// The light under a line: the area text colour from
-/// [top] fading to [to] (nothing, by default) at [foot]. Plumbing of the
-/// charts.
+/// The paint of the area below a line, from [top] to [foot]. For Frosted's own charts.
 Paint frostedAreaPaint(
   double top,
   double foot,
@@ -191,9 +179,7 @@ Paint frostedAreaPaint(
     to ?? inks.areaTo,
   ]);
 
-/// A bar's light, top to foot: [top] in the hue's
-/// second stop down to [foot] in its first, at [opacity]. Plumbing of the
-/// charts.
+/// The paint of a bar in [hue], from [top] to [foot]. For Frosted's own charts.
 Paint frostedBarPaint(
   FrostedHue hue,
   double top,
@@ -205,12 +191,8 @@ Paint frostedBarPaint(
     hue.a.withValues(alpha: hue.a.a * opacity),
   ]);
 
-/// The grid for [vals]: lines on the nice
-/// step (1, 2, 2.5 or 5 times a power of ten) that wastes the least of the
-/// plot, two to [lines] + 1 of them; the base a fifth of the span under
-/// the lowest line, or zero when [zero] (then the zero line is left out of
-/// `grid`); a top within 8% of a step of the highest value gets half a step
-/// of headroom for its end dot. Plumbing of the charts.
+/// The grid for [vals], at round steps, with about [lines] lines. With [zero] it begins at zero, whose line isn't
+/// drawn. For Frosted's own charts.
 ({double lo, double hi, List<double> grid, double step}) frostedValueRange(
   List<num> vals, {
   int lines = 4,
@@ -272,8 +254,7 @@ Paint frostedBarPaint(
   return (lo: g0 - (grid.last - g0) * 0.2, hi: hi, grid: grid, step: step);
 }
 
-/// A grid value in short dollars: "$7.5k",
-/// "$50k", "$75", "$0". Plumbing of the charts.
+/// A number of the grid in short, as "$7.5k" or "$50k". For Frosted's own charts.
 String frostedDollarsShort(double g) {
   String plain(double v) {
     final r = v.roundToDouble();
@@ -288,66 +269,54 @@ String frostedDollarsShort(double g) {
   return g >= 1000 ? '\$${plain(g / 1000)}k' : '\$${plain(g)}';
 }
 
-/// The centre of slot [i] of [n] across [width] (a day's bar, a month's
-/// column). Plumbing of the charts.
+/// The middle of column [i] of [n]. For Frosted's own charts.
 double frostedSlot(int i, int n, double width) => (i + 0.5) / n * width;
 
-/// Where a chart's word stands against its point. Plumbing of the charts.
+/// Where a label of a chart is, from its point. For Frosted's own charts.
 enum FrostedLabelAnchor {
-  /// A gridline's value: its right edge at the point, centred
-  /// on the line.
+  /// Before the point, level with it, for a number of the grid.
   gridEnd,
 
-  /// A rule's name: its left edge at the point, its foot 4 over
-  /// the rule.
+  /// Above the line from the point, for its name.
   ruleStart,
 
-  /// A note at its point: its top left corner there.
+  /// With its top left corner at the point.
   at,
 
-  /// A note over a cliff (`.mk.mk-up`): 6 in from the point, its foot 5
-  /// over it.
+  /// To the right of the point and above it.
   noteUp,
 
-  /// A note under a cliff (`.mk.mk-dn`): 6 in from the point, its head 5
-  /// under it.
+  /// To the right of the point and below it.
   noteDown,
 
-  /// A step's name: 8 in from the point, centred on it.
+  /// To the right of the point and level with it, for the name of a step.
   noteStep,
 
-  /// The end of a projection, over it: its right edge at
-  /// the point, its foot 10 over.
+  /// Before the point and above it, for the end of a forecast.
   endUp,
 
-  /// The end of a projection, under it: its right edge at
-  /// the point, its head 10 under, dropped by the dashes' rise over its own
-  /// width so it clears them.
+  /// Before the point and below it, clear of the dashed line.
   endDown,
 
-  /// A bar's value: centred on the point, its foot 6 over.
+  /// Above the point and in the middle, for the value of a bar.
   barValue,
 
-  /// The latest bar's value: its right edge at the point,
-  /// its foot 6 over.
+  /// Above the point and before it, for the value of the last bar.
   barValueEnd,
 
-  /// An axis word centred under its point.
+  /// In the middle, for an axis.
   centre,
 
-  /// An axis word starting at its point (the first).
+  /// From the point on, for the first label of an axis.
   start,
 
-  /// An axis word ending at its point.
+  /// Up to the point, for the last label of an axis.
   end,
 }
 
-/// A word on a chart at a point of its plot: a gridline's value, a note,
-/// an axis word. Goes in the plot's [Stack]. [slope] is the rise per unit
-/// of width of the dashes under an [FrostedLabelAnchor.endDown] label.
-/// Plumbing of the charts.
+/// A label at a point of a chart, in the [Stack] of the chart. For Frosted's own charts.
 class FrostedChartLabel extends StatelessWidget {
-  /// Creates a [FrostedChartLabel].
+  /// A label with a [span].
   const FrostedChartLabel({
     required this.span,
     required this.at,
@@ -361,19 +330,19 @@ class FrostedChartLabel extends StatelessWidget {
   /// The text.
   final InlineSpan span;
 
-  /// Where they stand.
+  /// The point.
   final Offset at;
 
-  /// Which point of the text stands at [at].
+  /// Where the label is from the point.
   final FrostedLabelAnchor anchor;
 
-  /// The text's style.
+  /// The text style.
   final TextStyle style;
 
-  /// The line's slope where the text stands, so they lift clear of it.
+  /// How steep the line is there, so that the label stays clear of it.
   final double slope;
 
-  /// In a box of a fixed height (an axis row): the word keeps its size.
+  /// Whether the label keeps its size with large text, as in an axis with a fixed height.
   final bool fixed;
 
   @override
@@ -453,12 +422,10 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       old.at != at || old.anchor != anchor || old.slope != slope;
 }
 
-/// One word of a chart's day axis: where it stands as a fraction of the
-/// plot's width, what it says, whether it is now (in the page text colour), and how
-/// it hangs on its point. Plumbing of the charts.
+/// A label of the axis with the days. For Frosted's own charts.
 @immutable
 class FrostedAxisLabel {
-  /// Creates a [FrostedAxisLabel].
+  /// A label at [x].
   const FrostedAxisLabel(
     this.x,
     this.label, {
@@ -466,36 +433,32 @@ class FrostedAxisLabel {
     this.anchor = FrostedLabelAnchor.centre,
   });
 
-  /// Where across the chart it stands.
+  /// Its place, from 0 to 1.
   final double x;
 
-  /// The word.
+  /// The text.
   final String label;
 
-  /// Whether it names now (the page text colour).
+  /// Whether it is the current one, which is darker.
   final bool current;
 
-  /// Which point of the word stands at [x].
+  /// How it is aligned to its place.
   final FrostedLabelAnchor anchor;
 }
 
-/// The space a chart's axis words take under its plot past their own 8
-/// ([FrostedChromeMetrics.chartLabelsGap]): [extra] more where the axis is
-/// one item of a column with a gap, as in a record's chart (the gap of 10
-/// over the axis's own margin), none where the
-/// chart stands alone. Plumbing of the charts.
+/// Adds space between a chart and its axis, as on a page with a gap between them. For Frosted's own charts.
 class FrostedChartAxisSpace extends InheritedWidget {
-  /// Creates a [FrostedChartAxisSpace].
+  /// Adds [extra] to the axis in its child.
   const FrostedChartAxisSpace({
     required this.extra,
     required super.child,
     super.key,
   });
 
-  /// Space past the axis's own.
+  /// The space.
   final double extra;
 
-  /// The [extra] the nearest space gives, 0 outside one.
+  /// The space from the nearest one; 0 without one.
   static double of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<FrostedChartAxisSpace>()
@@ -513,23 +476,19 @@ class FrostedChartAxisSpace extends InheritedWidget {
   }
 }
 
-/// A chart's row of day words: 16 tall, 8 under the plot (and
-/// a [FrostedChartAxisSpace]'s extra), its
-/// end inset by [endInset] (the plot's gutter), each word in 12/1 in the
-/// third text colour at its fraction of the row, centred, flush at the start (the
-/// first) or the end (the last); the current one in the page text colour, semibold. Plumbing of the charts.
+/// The days below a chart. For Frosted's own charts.
 class FrostedDaysAxis extends StatelessWidget {
-  /// Creates a [FrostedDaysAxis].
+  /// An axis with [labels].
   const FrostedDaysAxis({
     required this.labels,
     required this.endInset,
     super.key,
   });
 
-  /// The days named, in order.
+  /// The labels, in order.
   final List<FrostedAxisLabel> labels;
 
-  /// The space kept at the axis's end (the gutter).
+  /// The space at the end, below the numbers of the grid.
   final double endInset;
 
   @override
@@ -579,21 +538,14 @@ class FrostedDaysAxis extends StatelessWidget {
   }
 }
 
-/// [axis] laid out left to right whatever the page's direction: a chart's
-/// plot is painted left to right, so its axes are too, and each word stays
-/// under its own figure. Plumbing of the charts.
+/// An [axis] from left to right in every language, as the chart above it. For Frosted's own charts.
 Widget frostedChartAxisDirection(Widget axis) =>
     Directionality(textDirection: TextDirection.ltr, child: axis);
 
-/// A chart's row of month words (`.x12`): a grid of one column per month,
-/// 8 under the plot (and a [FrostedChartAxisSpace]'s extra), its end inset by
-/// [endInset] (the plot's gutter), each word centred in 12/1 in the third text
-/// colour; on a phone each month's initial (its number, where the name is one:
-/// Chinese's 11月), from 1024 its short name (`<b class="desk">`); the
-/// [current] month in the page text colour, semibold (`.now`). Plumbing of
-/// the charts.
+/// The months below a chart: their first letters on a phone, or their numbers in a language that has numbers, and their
+/// short names on a desktop. For Frosted's own charts.
 class FrostedMonthsAxis extends StatelessWidget {
-  /// Creates a [FrostedMonthsAxis].
+  /// An axis with [months].
   const FrostedMonthsAxis({
     required this.months,
     required this.endInset,
@@ -601,13 +553,13 @@ class FrostedMonthsAxis extends StatelessWidget {
     super.key,
   });
 
-  /// The months' names, in order.
+  /// The names of the months, in order.
   final List<String> months;
 
-  /// The space kept at the axis's end (the gutter).
+  /// The space at the end, below the numbers of the grid.
   final double endInset;
 
-  /// The month that is now, from 0.
+  /// The index of the current month; null is the last.
   final int? current;
 
   static final _number = RegExp(r'^\p{Nd}+', unicode: true);

@@ -6,8 +6,8 @@ Settings of one subject in a pane, a line between each two.
 
 `FrostedSettingsGroup(…)`
 
-- `required List<Widget> children`: The rows, in order.
-- `Widget? title`: The group's name in the tile's head (Security, Notifications).
+- `required List<Widget> children`: The rows.
+- `Widget? title`: The title.
 
 ## `FrostedSwitchRow`
 
@@ -15,11 +15,11 @@ A setting with its switch; the whole row turns it.
 
 `FrostedSwitchRow(…)`
 
-- `required Widget label`: The row's words.
+- `required Widget label`: The label.
 - `required bool value`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Called with the new state; null leaves it inert.
-- `Widget? note`: The quiet line under the label (To open the app and approve payments).
-- `bool readOnly = false`: Reports the setting without taking input; see `FrostedSwitch.readOnly`.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? note`: The text below the label.
+- `bool readOnly = false`: Whether it only shows its value (`FrostedSwitch.readOnly`).
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -29,11 +29,11 @@ A setting that opens a page or a sheet; its answer in value, what the setting do
 
 `FrostedValueRow(…)`
 
-- `required Widget title`: The row's words.
-- `required VoidCallback? onPressed`: What a press does; null leaves it still.
-- `Widget? subtitle`: The quiet line under the title.
-- `Widget? value`: The setting's current value: at the end, or under the title where it has no room beside it.
-- `bool enabled = true`: Whether the row takes taps; false dims it to .45.
+- `required Widget title`: The title.
+- `required VoidCallback? onPressed`: Called when it is pressed; null for no action.
+- `Widget? subtitle`: The text below the title.
+- `Widget? value`: The current value, at the end or below the title.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -43,12 +43,12 @@ A checkbox with its words as one row.
 
 `FrostedCheckRow(…)`
 
-- `required Widget label`: The row's words.
-- `required bool? value`: Whether it is checked; null is mixed.
-- `Widget? note`: A quiet line under them.
-- `ValueChanged<bool?>? onChanged`: Hands over the next state; null leaves the row inert.
-- `bool enabled = true`: Whether a row that can change may change now: false paints it disabled.
-- `bool tristate = false`: Whether a press goes round through mixed.
+- `required Widget label`: The label.
+- `required bool? value`: Whether it is checked; null for partly.
+- `Widget? note`: The text below the label.
+- `ValueChanged<bool?>? onChanged`: Called with the next value; null disables the row.
+- `bool enabled = true`: Whether it can be used.
+- `bool tristate = false`: Whether a press also goes to partly checked.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -58,9 +58,9 @@ The fields of a form in a pane, evenly spaced; bare on a sheet.
 
 `FrostedFormSection(…)`
 
-- `required List<Widget> children`: The fields, in order.
-- `Widget? title`: The form's name in the tile's head.
-- `bool bare = false`: No tile: the form stands on the page or a sheet's body.
+- `required List<Widget> children`: The fields.
+- `Widget? title`: The title.
+- `bool bare = false`: Whether there is no card.
 
 ## `FrostedTextFormField`
 
@@ -70,7 +70,7 @@ A text field that is checked in Flutter's Form.
 
 - `String? labelText`
 - `Widget? label`
-- `TextEditingController? controller`: The text's controller, when the page keeps one; without it the field keeps its own, started at the initial value.
+- `TextEditingController? controller`: The controller of the text; null uses its own, which starts with the initial value.
 - `String? initialValue`
 - `FocusNode? focusNode`
 - `String? hintText`
@@ -88,7 +88,7 @@ A text field that is checked in Flutter's Form.
 - `int? maxLength`
 - `int? minLines`
 - `int? maxLines = 1`
-- `ValueChanged<String>? onChanged`: Called as the text changes, and with the initial text when the form resets.
+- `ValueChanged<String>? onChanged`: Called when the text changes, and with the initial text at a reset.
 - `ValueChanged<String>? onFieldSubmitted`
 - `VoidCallback? onEditingComplete`
 - `TextDirection? textDirection`
@@ -104,18 +104,18 @@ A day in a form, chosen from a calendar.
 
 `FrostedDateField(…)`
 
-- `String? labelText`: The text over the well, the field's spoken name and the calendar's title.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `required DateTime? value`: The day shown; null shows the `hintText`.
-- `required ValueChanged<DateTime>? onChanged`: Hands over the day chosen in the calendar.
-- `DateTime? firstDate`: The first day that can be chosen; null sets no limit.
-- `DateTime? lastDate`: The last day that can be chosen; null sets no limit.
-- `String? hintText`: What the well says before a day is chosen ("Select a date", by default).
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
+- `String? labelText`: The label above the field, which is also the title of the calendar.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `required DateTime? value`: The day; null shows the hint.
+- `required ValueChanged<DateTime>? onChanged`: Called with the selected day; null disables it.
+- `DateTime? firstDate`: The first day that can be selected; null for no limit.
+- `DateTime? lastDate`: The last day that can be selected; null for no limit.
+- `String? hintText`: The hint while no day is selected; null uses "Select a date".
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -125,20 +125,20 @@ A first and a last day in a form.
 
 `FrostedDateRangeField(…)`
 
-- `String? labelText`: The text over the well, the field's spoken name and the calendar's title.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `required RawDateRange? value`: The span shown; null, or a span with no end, shows the `hintText`.
-- `required ValueChanged<RawDateRange>? onChanged`: Hands over the span chosen in the calendar, both its ends set.
-- `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names in the calendar, "Last 7 days", the one with the days chosen now marked; none by default.
-- `String? hintText`: What the well says before a span is chosen (ui_core's `dateRangePickerHelpText`, "Select range" in English, by default).
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
+- `String? labelText`: The label above the field, which is also the title of the calendar.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `required RawDateRange? value`: The range; null, or a range without an end, shows the hint.
+- `required ValueChanged<RawDateRange>? onChanged`: Called with the selected range, with both ends; null disables it.
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `DateTime? currentDate`: Today; null uses the clock.
+- `List<RawNamedDateRange> namedRanges = const []`: The ranges by name in the calendar, as "Last 7 days".
+- `String? hintText`: The hint while no range is selected; null uses ui_core's `dateRangePickerHelpText`, "Select range".
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -148,25 +148,25 @@ Money typed into a form.
 
 `FrostedAmountField(…)`
 
-- `String? labelText`: The label above it.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `String? value`: The figure's text, when the page owns it (500.00).
-- `ValueChanged<String>? onChanged`: Called as the figure changes.
-- `ValueChanged<String>? onSubmitted`: Called with the figure when the keyboard's done key is pressed.
-- `VoidCallback? onEditingComplete`: Called as Enter takes what is typed, the focus staying in the field (a number field's commit); null: none.
-- `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `List<TextInputFormatter>? inputFormatters`: What may be typed; null: figures and the decimal point.
-- `TextInputType? keyboardType`: The keyboard it asks for; null: figures with a decimal point.
-- `String hintText = '0'`: What the empty well shows after the sign.
+- `String? labelText`: The label above the field.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `String? value`: The amount as text, when your app keeps it, as "500.00".
+- `ValueChanged<String>? onChanged`: Called when the amount changes.
+- `ValueChanged<String>? onSubmitted`: Called with the amount at Enter.
+- `VoidCallback? onEditingComplete`: Called at Enter when the field keeps the focus; null for no action.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `List<TextInputFormatter>? inputFormatters`: Change or refuse what is typed; null allows digits and a decimal sign.
+- `TextInputType? keyboardType`: The type of the on-screen keyboard; null is for decimal numbers.
+- `String hintText = '0'`: The hint in the empty field, after the sign.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? sign = r'$'`: The currency sign before the figure, in the quiet text colour; null, none (a plain number).
-- `String? suffix`: Words after the figure, in the quiet text colour (a unit: "people"); null, none.
-- `FrostedAmountFieldSize size = FrostedAmountFieldSize.regular`: How large the field stands: the 64 well, or the form's 48.
-- `bool centered = false`: The sign and figure on the well's centre.
-- `bool showLabel = true`: Whether the `labelText` stands over the well; without it the label stays the spoken name.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `String? sign = r'$'`: The currency sign before the amount; null for none.
+- `String? suffix`: The text after the amount, as "people"; null for none.
+- `FrostedAmountFieldSize size = FrostedAmountFieldSize.regular`: Its size.
+- `bool centered = false`: Whether the amount is in the middle of the field.
+- `bool showLabel = true`: Whether `labelText` is shown above the field.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedFieldPair`
 
@@ -183,10 +183,10 @@ One filter out of a row of chips over a list.
 
 `FrostedFilterChipGroup<T>(…)`
 
-- `required List<FrostedFilterOption<T>> options`: The chips, in order.
-- `required T value`: The chosen chip's value.
-- `required ValueChanged<T>? onChanged`: Called with the chip chosen; null leaves the chips inert.
-- `String? semanticLabel`: The name for a screen reader.
+- `required List<FrostedFilterOption<T>> options`: The chips.
+- `required T value`: The value of the selected chip.
+- `required ValueChanged<T>? onChanged`: Called with the value of the pressed chip; null disables them.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## `FrostedChoices`
 
@@ -194,10 +194,10 @@ One of a few short options as chips in a form.
 
 `FrostedChoices<T>(…)`
 
-- `required List<FrostedSelectOption<T>> options`: The choices, in reading order.
-- `T? value`: The chosen value; null lights none.
-- `ValueChanged<T>? onChanged`: Hands over the value pressed.
-- `String? semanticLabel`: The name for a screen reader.
+- `required List<FrostedSelectOption<T>> options`: The options.
+- `T? value`: The selected value; null for none.
+- `ValueChanged<T>? onChanged`: Called with the value of the pressed chip; null disables them.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## `FrostedIconPicker`
 
@@ -205,11 +205,11 @@ One icon out of a grid.
 
 `FrostedIconPicker(…)`
 
-- `required List<FrostedIconChoice> icons`: The choices, in order.
-- `required String? value`: The chosen choice's word; null chooses none.
-- `required ValueChanged<String>? onChanged`: Called with the chosen label; null leaves them inert.
-- `String? label`: What a screen reader calls the group.
-- `bool labelled = false`: Whether `label` is written over the wells as a field's label.
+- `required List<FrostedIconChoice> icons`: The icons.
+- `required String? value`: The label of the selected icon; null for none.
+- `required ValueChanged<String>? onChanged`: Called with the label of the pressed icon; null disables it.
+- `String? label`: Its name for a screen reader, shown above it with `labelled`.
+- `bool labelled = false`: Whether `label` is shown above it.
 
 ## `FrostedPickerRow`
 
@@ -217,12 +217,12 @@ A choice with a mark and two lines that opens a list.
 
 `FrostedPickerRow(…)`
 
-- `required Widget label`: The label over the well (From, To).
-- `required Widget title`: The choice's name (Everyday).
-- `required VoidCallback? onPressed`: What a press does (opens the picker); null leaves it inert.
-- `Widget? leading`: The choice's mark, before the text.
-- `Widget? subtitle`: The quiet line under the title (Checking ·· 4821).
-- `Widget? trailing`: What stands at the end before the chevron: the account's balance.
+- `required Widget label`: The label above it, as "From".
+- `required Widget title`: The name of the choice.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `Widget? leading`: The mark before the name.
+- `Widget? subtitle`: The text below the name.
+- `Widget? trailing`: What is before the arrow, such as a balance.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -232,9 +232,9 @@ Rows without a pane, for a page that is one list.
 
 `FrostedRowGroup(…)`
 
-- `required List<Widget> children`: The rows, in order.
-- `bool timeline = false`: Whether a line runs down the rows' marks.
-- `bool hairlines = false`: Whether a hairline stands between two rows.
+- `required List<Widget> children`: The rows.
+- `bool timeline = false`: Whether a line connects the dates of the rows.
+- `bool hairlines = false`: Whether there are thin lines between the rows.
 
 ## `FrostedRowEnd`
 
@@ -242,10 +242,10 @@ An amount over a small note at a row's end.
 
 `FrostedRowEnd(…)`
 
-- `required Widget amount`: The figure.
-- `Widget? note`: A quiet line under the figure.
-- `Widget? noteIcon`: A glyph before the note.
-- `FrostedTone? noteTone`: The note's tone; null for the quiet text colour.
+- `required Widget amount`: The amount.
+- `Widget? note`: The text below the amount.
+- `Widget? noteIcon`: The icon before the note.
+- `FrostedTone? noteTone`: What the note means, which gives its colour; null is grey.
 
 ## Its pieces
 
@@ -253,19 +253,19 @@ An amount over a small note at a row's end.
 
 `FrostedFilterOption<T>(value, label)`
 
-- `T value`: What choosing it sets.
-- `Widget label`: The chip's words.
+- `T value`: The value that it stands for.
+- `Widget label`: Its label.
 
 `FrostedIconChoice(icon, label)`
 
-- `Widget icon`: The choice's glyph.
-- `String label`: What a screen reader calls it, and its value.
+- `Widget icon`: The icon.
+- `String label`: Its name for a screen reader, which is also its value.
 
 `FrostedSelectOption<T>(value, label, …)`
 
-- `T value`: What choosing it hands to `FrostedSelect.onChanged`.
-- `Widget label`: Its text, in the well once chosen and in the menu.
-- `Widget? note`: A quiet note at the end of its menu row.
-- `bool enabled = true`: Whether it can be chosen; a disabled one stands faded in the menu.
+- `T value`: The value that it stands for.
+- `Widget label`: Its label.
+- `Widget? note`: The text at the end of its row.
+- `bool enabled = true`: Whether it can be selected.
 
 `FrostedTone`: `quiet`, `info`, `success`, `warning`, `danger`

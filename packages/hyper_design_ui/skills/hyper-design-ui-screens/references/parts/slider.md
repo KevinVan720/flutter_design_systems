@@ -21,9 +21,9 @@ A slider sets a value by moving a handle along a track.
 - `int? divisions`: The number of steps. Null allows any value.
 - `String? label`: The value as text. It shows above the knob while you drag, and a screen reader reads it.
 - `String? semanticLabel`: The name of the slider, for a screen reader.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value; its share of the whole when null.
-- `ValueChanged<double>? onChangeStart`: Called with the value as a drag begins.
-- `ValueChanged<double>? onChangeEnd`: Called with the value as it ends.
+- `String Function(double)? semanticFormatterCallback`: What a screen reader reads for a value; null reads it in percent.
+- `ValueChanged<double>? onChangeStart`: Called with the value when a drag starts.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a drag ends.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

@@ -6,24 +6,22 @@ import 'package:ui_core/ui_core.dart' show RawGradient, paintSoftShadow;
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// The light behind the glass over the top of every page: three glows of
-/// colour, each a disc blurred to a soft glow, lilac at the left, rose over the
-/// middle and peach lower at the right, in a field 560 tall on a phone and 640
-/// on the desktop, running on under the sidebar's glass. It is decoration: it
-/// takes no taps and says nothing. `FrostedScaffold` places one on every page.
+/// Three soft patches of colour at the top of a page: lilac at the left, rose
+/// in the middle and peach further down at the right. [FrostedScaffold] has
+/// them on every page. They take no presses, and a screen reader doesn't read
+/// them.
 ///
 /// ```dart
 /// FrostedLightField()
 /// ```
 class FrostedLightField extends StatelessWidget {
-  /// Creates a [FrostedLightField].
+  /// The patches of colour for a page.
   const FrostedLightField({this.top = 0, super.key});
 
-  /// Space above the field's own top that its glows run on into: the status bar
-  /// over a page, which Frosted's browser page has none of.
+  /// How much further up than the page they reach, as for the status bar.
   final double top;
 
-  /// The field's height on a phone or the desktop, over [top].
+  /// The height of the area with the patches, with [top].
   static double heightIn(BuildContext context, {double top = 0}) =>
       top +
       (FrostedBreakpoints.isWide(context)
@@ -59,12 +57,10 @@ class FrostedLightField extends StatelessWidget {
   }
 }
 
-/// One glow of the light: its disc's diameter, where it stands (from the
-/// field's start, or from its end when [fromEnd]) and its share of the
-/// colour.
+/// The place, the size and the strength of one patch of colour.
 @immutable
 class FrostedLightGlow {
-  /// Creates a [FrostedLightGlow].
+  /// A patch of colour with its values.
   const FrostedLightGlow({
     required this.diameter,
     required this.x,
@@ -73,31 +69,27 @@ class FrostedLightGlow {
     this.fromEnd = false,
   });
 
-  /// How wide the disc of light is.
+  /// Its width.
   final double diameter;
 
-  /// Its centre across the field, from the start (from the end with
-  /// [fromEnd]); right to left, the start is the right.
+  /// Its centre from the start of the page, or from the end with [fromEnd].
   final double x;
 
-  /// Its centre down the field, from its top.
+  /// Its centre from the top.
   final double y;
 
-  /// How strong it is.
+  /// Its opacity.
   final double opacity;
 
-  /// Whether [x] counts from the end.
+  /// Whether [x] is counted from the end.
   final bool fromEnd;
 }
 
-/// Paints the three glows: the phone's (260 at -90, 60; 240
-/// at 170, -40; 200 at 250 down, 20 past the right edge; blurred 56)
-/// or the desktop's (480 at 250, 140; 400 at 700, 40; 360 at 120 down, 40
-/// in from the right; blurred 72), each kept to the field. The field's
-/// last quarter fades out, so a glow that runs past its foot (the
-/// desktop's lilac does) ends softly rather than at a line.
+/// Draws the three patches of colour, of [phone] or of [desktop], each blurred.
+/// The last quarter of the area fades out, so that no edge can be seen at the
+/// bottom.
 class FrostedLightPainter extends CustomPainter {
-  /// Creates a [FrostedLightPainter].
+  /// Draws the patches of [lights].
   const FrostedLightPainter({
     required this.lights,
     required this.wide,
@@ -105,19 +97,19 @@ class FrostedLightPainter extends CustomPainter {
     this.textDirection = TextDirection.ltr,
   });
 
-  /// The glows' colours.
+  /// The colours.
   final FrostedLights lights;
 
-  /// Whether the field is the desktop's.
+  /// Whether to draw those of a desktop.
   final bool wide;
 
-  /// How far down the field starts.
+  /// Where the area begins, from the top.
   final double top;
 
-  /// The reading direction: right to left, the glows mirror.
+  /// The reading direction; from right to left the patches are mirrored.
   final TextDirection textDirection;
 
-  /// The phone's glows.
+  /// Those of a phone.
   static const List<FrostedLightGlow> phone = [
     FrostedLightGlow(diameter: 260, x: -90, y: 60, opacity: 0.85),
     FrostedLightGlow(diameter: 240, x: 170, y: -40, opacity: 0.78),
@@ -130,7 +122,7 @@ class FrostedLightPainter extends CustomPainter {
     ),
   ];
 
-  /// The desktop's.
+  /// Those of a desktop.
   static const List<FrostedLightGlow> desktop = [
     FrostedLightGlow(diameter: 480, x: 250, y: 140, opacity: 0.85),
     FrostedLightGlow(diameter: 400, x: 700, y: 40, opacity: 0.78),

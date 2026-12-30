@@ -9,6 +9,11 @@
 - The skill `clay-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
+
 ### Fixed
 
 - The arrows of a `ClayBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -31,7 +36,7 @@
   over and under it. It was 2 px from it, or on it.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
 - A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
-- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It was an error in Flutter.
+- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It threw an error.
 - In a browser the page stands still for less time when a visit begins: the engine compiled a program for each kind of
   soft shadow. The shadow of a part of clay, the light on its upper edge and the shade along its lower one are drawn
   without a blur now (`paintBoxShadow` and `paintInnerShadow` of ui_core 3.22.0), and so are those of a slider's ball and

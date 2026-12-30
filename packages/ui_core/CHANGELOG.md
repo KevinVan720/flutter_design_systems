@@ -5,8 +5,8 @@
 - `RawPalette.lerpForeground`: `Color.lerp` for text whose background changes with it, such as a chip's when it is
   chosen. If both fade together, dark text on a light component that turns dark has its background's colour half way.
   With this the text changes at the moment the background is as far from the one colour as from the other.
-- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever
-  and no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+- `RawTapTargets.inLine`: tap targets for controls in a line of text, such as the steps of a breadcrumb: as high as ever
+  and no wider than the text, so that what stands between two of them is as far from a short word as from a long one.
   A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
   (`RawTapTargets.reachOn`), and half way to the next target at most.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and

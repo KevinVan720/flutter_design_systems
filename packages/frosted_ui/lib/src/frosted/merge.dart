@@ -7,16 +7,12 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// How a part relates to the glass it stands on ([FrostedOnGlass]): a card, a sheet, a dialog, a bar or an app's own
-/// host that says it is glass.
+/// How a component on glass relates to that glass.
 ///
-/// Set it on a glass face ([FrostedGlass.merge]), for everything below with a [FrostedMergeScope] (around one part,
-/// for that part), or for every part of a kind in the theme ([FrostedThemeData.merges]). The nearest wins: the
-/// face's own, then the scope's, then the theme's. Every part merges by default.
+/// Set it for one [FrostedGlass] ([FrostedGlass.merge]), for all widgets below a [FrostedMergeScope], or for a kind of
+/// component in the theme ([FrostedThemeData.merges]). The nearest one counts.
 ///
-/// Two kinds adapt: a [FrostedGlass] face on glass is raised a step (the recipe's raised tint, no blur of its own, no
-/// shadow of the recipe's), and a [FrostedButton]'s capsule on glass is shaded into it with no shadow of its own.
-/// A button's kind governs its capsule's glass too.
+/// It matters for a [FrostedGlass] and for a [FrostedButton].
 ///
 /// ```dart
 /// FrostedCard(
@@ -29,18 +25,14 @@ import 'theme.dart';
 ///
 /// {@category Theme}
 enum FrostedMerge {
-  /// Raised a step on the glass it stands on, as the look draws it: glass takes the raised tint over the glass
-  /// below rather than blurring a second time; a button's capsule is shaded into it, casting no shadow.
+  /// One surface with the glass below it: a little lighter, without a blur or a shadow of its own. The default.
   merge,
 
-  /// Stands as it does on the page, whatever glass holds it: its glass blurs what is behind it itself, with the
-  /// recipe's tint and shadows; a button's capsule is the page's raised glass with its shadow.
+  /// A surface of its own, as directly on the page, with its own blur and shadow.
   separate;
 
-  /// How a part of [kind] relates to the glass it stands on: [own], when given; else that of the nearest
-  /// [FrostedMergeScope] above [context]; else the theme's for [kind] ([FrostedThemeData.merges]).
-  ///
-  /// [context] depends on the scope and the theme, so the part builds again when either changes.
+  /// How a component of this [kind] relates to the glass below it: [own] when given, or else that of the nearest
+  /// [FrostedMergeScope], or else that of the theme.
   static FrostedMerge resolve(
     BuildContext context, {
     FrostedMerge? own,
@@ -53,8 +45,8 @@ enum FrostedMerge {
   }
 }
 
-/// The theme's defaults for how parts relate to the glass they stand on: [fallback] for every part, and [byKind]
-/// for the kinds of part that differ ([FrostedGlass], [FrostedButton]).
+/// How components relate to the glass below them, for the whole app: [byKind] for some kinds, and [fallback] for all
+/// others.
 ///
 /// ```dart
 /// FrostedThemeData.opal().copyWith(
@@ -65,22 +57,22 @@ enum FrostedMerge {
 /// {@category Theme}
 @immutable
 class FrostedMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// A value for all components, and others for those [byKind].
   const FrostedMerges({
     this.fallback = FrostedMerge.merge,
     this.byKind = const {},
   });
 
-  /// How a part of a kind not in [byKind] relates to the glass it stands on.
+  /// The value for the kinds that aren't in [byKind].
   final FrostedMerge fallback;
 
-  /// How a part of each of these kinds (its widget type) relates to the glass it stands on.
+  /// The value for each kind, by its widget type: [FrostedGlass] or [FrostedButton].
   final Map<Type, FrostedMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else [fallback].
+  /// The value for this [kind].
   FrostedMerge of(Type? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values.
   FrostedMerges copyWith({
     FrostedMerge? fallback,
     Map<Type, FrostedMerge>? byKind,
@@ -125,8 +117,7 @@ class FrostedMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to the glass it stands on: around one part, for that part; around a section, for
-/// all of it. The theme's default ([FrostedThemeData.merges]) gives way to it.
+/// Sets how the components below it relate to the glass they are on, instead of [FrostedThemeData.merges].
 ///
 /// ```dart
 /// FrostedCard(
@@ -146,7 +137,7 @@ class FrostedMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the parts below relate to the glass they stand on.
+  /// How the components below relate to the glass they are on.
   final FrostedMerge merge;
 
   @override

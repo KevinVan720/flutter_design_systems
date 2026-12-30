@@ -11,29 +11,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far an [OneTimelineEntry] has come.
+/// The state of a [OneTimelineEntry].
 ///
 /// {@category Containers}
 enum OneTimelineStatus {
-  /// It is over: a tick.
+  /// It is done.
   done,
 
-  /// It goes on now.
+  /// It is going on now.
   current,
 
-  /// It is still to come: a grey disc.
+  /// It hasn't started yet.
   upcoming,
 
-  /// It went wrong: a red disc with a cross.
+  /// It has failed.
   error,
 }
 
-/// One thing that happens on an [OneTimeline].
+/// An event of a [OneTimeline].
 ///
 /// {@category Containers}
 @immutable
 class OneTimelineEntry {
-  /// An entry that says [title].
+  /// An event with [title].
   const OneTimelineEntry({
     required this.title,
     this.time,
@@ -43,29 +43,27 @@ class OneTimelineEntry {
     this.semanticStatus,
   });
 
-  /// What happens.
+  /// What happened.
   final Widget title;
 
-  /// When.
+  /// When it happened.
   final Widget? time;
 
-  /// More about it.
+  /// More text below the title.
   final Widget? details;
 
-  /// How far it has come.
+  /// Its state.
   final OneTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as an `OneWorkMark`: the
-  /// line makes room for it.
+  /// A mark in place of that of the [status], such as a `OneWorkMark`.
   final Widget? mark;
 
-  /// How far it has come, in words for a screen reader; null: what goes on, is
-  /// still to come or went wrong is said in the app's language, and [mark]
-  /// speaks for itself; empty: nothing.
+  /// The state for a screen reader. Null reads the [status], except when it is
+  /// done or there is a [mark]; an empty text reads nothing.
   final String? semanticStatus;
 }
 
-/// What happened and what is to come, from the top down along one line.
+/// Events below each other along a line, such as the history of an order.
 ///
 /// ```dart
 /// const OneTimeline(
@@ -86,14 +84,13 @@ class OneTimelineEntry {
 ///
 /// {@category Containers}
 class OneTimeline extends StatelessWidget {
-  /// A line of [entries].
+  /// A timeline with [entries].
   const OneTimeline({super.key, required this.entries, this.style});
 
-  /// What happens, from the top.
+  /// The events, from the top.
   final List<OneTimelineEntry> entries;
 
-  /// Its look over [OneThemeData.timelineStyle]: the feel and the
-  /// titles' words.
+  /// Its style, over [OneThemeData.timelineStyle]: the text of the titles.
   final OneStyle? style;
 
   @override

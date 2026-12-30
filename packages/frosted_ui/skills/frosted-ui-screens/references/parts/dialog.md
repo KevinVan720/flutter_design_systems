@@ -17,14 +17,14 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `required Widget title`: Heading that identifies the dialog.
 - `Widget? message`: Text below the heading.
 - `Widget? content`: Places a widget in the body.
-- `List<Widget>? actions`: The page's own acts, in place of `cancelLabel` and `confirmLabel`; empty for none, when `content` carries its own keys.
+- `List<Widget>? actions`: The buttons, instead of `cancelLabel` and `confirmLabel`, with the confirming one last.
 - `Widget? confirmLabel`: Label for the confirming action.
 - `Widget? cancelLabel`: Adds a separate cancel action.
-- `VoidCallback? onConfirm`: What the confirming act does.
-- `VoidCallback? onCancel`: What the declining act does.
+- `VoidCallback? onConfirm`: Called by the confirming button.
+- `VoidCallback? onCancel`: Called by the button that cancels.
 - `bool isDestructiveAction = false`: Applies the destructive treatment to confirmation.
 
-`FrostedDialog.show(context, …)` gives `Future<bool?>`: Raises a dialog over the whole app (the app's root navigator, `FrostedHost.navigatorOf`).
+`FrostedDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the whole app.
 
 - `BuildContext context`
 - `required String title`: Heading that identifies the dialog.

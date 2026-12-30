@@ -18,17 +18,17 @@ A wheel picker turns through a list of values, one step at a time.
 - `required T value`: Currently selected day.
 - `required String semanticLabel`: Names the wheel.
 - `ValueChanged<T>? onChanged`: Receives the day at the selected stop.
-- `bool looping = false`: Whether the last row runs on into the first.
-- `double? width`: The wheel's width; null fills what it is given.
+- `bool looping = false`: Whether the first option follows the last.
+- `double? width`: Its width; null uses the whole width.
 
 ## Its pieces
 
 `FrostedSelectOption<T>(value, label, …)`
 
-- `T value`: What choosing it hands to `FrostedSelect.onChanged`.
-- `Widget label`: Its text, in the well once chosen and in the menu.
-- `Widget? note`: A quiet note at the end of its menu row.
-- `bool enabled = true`: Whether it can be chosen; a disabled one stands faded in the menu.
+- `T value`: The value that it stands for.
+- `Widget label`: Its label.
+- `Widget? note`: The text at the end of its row.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a day with a wheel
 

@@ -360,6 +360,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.dialogFrom,
     required ({double dampingRatio, double stiffness}) spring,
   }) : super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          motion: RawMotion.spring(
            dampingRatio: spring.dampingRatio,
            stiffness: spring.stiffness,
@@ -1059,14 +1061,15 @@ class _ActionSheet<T> extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
-          // Room at the window's foot; round a dialog the route leaves it.
+          // Room at the window's bottom, or the home bar's where that is more;
+          // round a dialog the route leaves it.
           padding: RawBottomSheetRoute.isDialogOf(context)
               ? EdgeInsets.zero
               : EdgeInsets.fromLTRB(
                   ClaySpacing.small,
                   0,
                   ClaySpacing.small,
-                  ClaySpacing.small + pad.bottom,
+                  math.max(ClaySpacing.small, pad.bottom),
                 ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

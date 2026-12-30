@@ -1,5 +1,4 @@
-/// Frosted's ruler picker: [FrostedRulerPicker], a scale slid along a field's
-/// recessed glass under an accent mark.
+/// A control to set a number on a scale that moves: [FrostedRulerPicker].
 library;
 
 import 'dart:math' as math;
@@ -16,29 +15,20 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A number set by sliding a scale under a fixed mark: a weight, a length,
-/// a long range where each step counts. The scale runs in a field's
-/// recessed glass, marked as a rule is along both its edges with hairline
-/// ticks, a figure between each two long ones, under a notch of the
-/// slider's accent at each edge; the value stands over the glass in the
-/// stat figures.
+/// A control to set a number, as a weight, by dragging a scale below a fixed
+/// mark. The value is above the scale.
 ///
-/// Drag the scale, or fling it and let it settle on a step. With the
-/// picker focused the arrow keys move a step, Page Up and Page Down
-/// [majorEvery] steps, Home and End to the ends; held by the keys, the
-/// glass's frost clears, as a field's does, and a little under a resting
-/// pointer. A screen reader hears a slider named [semanticLabel] with the
-/// value as [format] writes it ("68 kg"). Right to left the values grow to
-/// the left. Inside a field in error the glass takes the danger's tint and
-/// the notches and the value the over text colour.
+/// The arrow keys change it by one [step], Page Up and Page Down by
+/// [majorEvery] steps, and Home and End go to the ends. A screen reader reads a
+/// slider with the value as [format] writes it.
 ///
-/// It fills its width; its height follows the text size.
+/// It is as wide as the space. In a field with an error it is red.
 ///
 /// ```dart
 /// FrostedRulerPicker(value: weight, min: 30, max: 200, step: 0.5, semanticLabel: 'Weight', onChanged: setWeight)
 /// ```
 class FrostedRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A control with a [value].
   const FrostedRulerPicker({
     super.key,
     required this.value,
@@ -58,38 +48,38 @@ class FrostedRulerPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// The step between two values, each with a mark.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// How many steps there are between two numbers.
   final int majorEvery;
 
-  /// The value in words, written over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// Writes the value, above the scale, on it and for a screen reader; null
+  /// writes only the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the value is set.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
   @override

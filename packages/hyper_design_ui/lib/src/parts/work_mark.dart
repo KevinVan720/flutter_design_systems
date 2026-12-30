@@ -9,22 +9,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what a [HyperWorkMark] shows.
+/// The state of some work, shown by a [HyperWorkMark].
 ///
 /// {@category Feedback}
 typedef HyperWorkState = RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. A grey ring waits; at work a
-/// piece of the accent goes round it; two bars on a grey disc are a pause, a
-/// tick on the accent is done, a cross on red is failed, and a question mark on
-/// an amber disc needs its reader.
-///
-/// When [state] changes one sign is drawn as the other goes. Under Reduce
-/// Motion nothing turns and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// An icon for the state of some work, such as an upload or a step of a plan.
+/// If the state is written beside it, give it an empty [semanticLabel].
 ///
 /// ```dart
 /// const HyperWorkMark(state: HyperWorkState.working)
@@ -32,7 +23,7 @@ typedef HyperWorkState = RawWorkState;
 ///
 /// {@category Feedback}
 class HyperWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// The icon for [state].
   const HyperWorkMark({
     super.key,
     required this.state,
@@ -41,19 +32,19 @@ class HyperWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final HyperWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its size with the normal text size. It grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null reads the state, and an empty text
+  /// reads nothing.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.workMarkStyle]:
-  /// [RawStyle.backgroundColor] the ring and the disc,
-  /// [RawStyle.foregroundColor] the sign on it, and the accent
-  /// ([RawStyle.slots]).
+  /// Its style, over [HyperThemeData.workMarkStyle]: the circle
+  /// ([RawStyle.backgroundColor]) and the sign in it
+  /// ([RawStyle.foregroundColor]).
   final HyperStyle? style;
 
   @override

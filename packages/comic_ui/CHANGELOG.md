@@ -7,6 +7,11 @@
 - The skill `comic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
+
 ### Fixed
 
 - The arrows of a `ComicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -34,7 +39,7 @@
   `ComicLines` and `ComicCrosshatch`, the dots of `ComicDots` and the grains of `ComicStipple` were drawn one by one
   in every frame, most of the time a frame has. An outline and a tone are one draw each now and look the same.
   Only the grains of a stipple lie elsewhere, as many of them.
-- An `IntrinsicHeight` round a row of `ComicStat`s makes them equally high. It was an error in Flutter.
+- An `IntrinsicHeight` round a row of `ComicStat`s makes them equally high. It threw an error.
 
 ## 5.11.1
 

@@ -19,7 +19,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required ValueChanged<T>? onChanged`: Called with `value` when chosen; null turns it off.
 - `String? semanticLabel`: Its name, for a screen reader.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool isError = false`: Whether the choice is wrong, as `LacquerCheckbox.isError`: its bezel turns to the danger lacquer and a screen reader hears it as invalid.
+- `bool isError = false`: Whether the choice is wrong; it then has the colour of errors.
 
 ## Choose a delivery method
 

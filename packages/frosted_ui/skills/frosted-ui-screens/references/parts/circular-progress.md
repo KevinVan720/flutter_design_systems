@@ -16,7 +16,7 @@ Circular progress shows in a small space that a task is running.
 
 - `double? value`: Sets determinate progress when a fraction is known.
 - `String? label`: Names the operation while it is running.
-- `String? valueLabel`: What a screen reader says of its value; null says the share done.
+- `String? valueLabel`: What a screen reader reads as the value; null reads the percentage.
 - `double size = FrostedChromeMetrics.loadingRing`: Sets the spinner size.
 - `double strokeWidth = FrostedChromeMetrics.loadingStroke`: Width of the progress ring.
 

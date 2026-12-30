@@ -10,25 +10,23 @@ import '../first_use.dart';
 import '../theme/theme.dart';
 import 'bend.dart';
 
-/// The ground of a page in place of the look's grey: a picture, or a colour.
-///
-/// With a [shade] everything on it is glass of that colour, as on a weather
-/// page. Without one the page keeps its light or dark look over the [picture],
-/// as a gallery does.
+/// What is behind a page in place of grey: a picture or a colour. With a
+/// [shade] all components on it are of glass in that colour. Without one the
+/// page stays in light or dark mode above the [picture], as in a gallery.
 ///
 /// {@category Surfaces}
 @immutable
 class HyperBackdrop with Diagnosticable {
-  /// A ground of [picture], or of [shade] alone.
+  /// With a [picture], or with a [shade] alone.
   const HyperBackdrop({this.shade, this.picture})
     : assert(shade != null || picture != null, 'A ground needs one of them.');
 
-  /// A deep colour out of the picture, on which white words are read. Cards,
-  /// bars and menus are glass tinted with it; null for the look's own glass.
+  /// A deep colour from the picture, on which white text can be read. Cards,
+  /// bars and menus are glass in this colour; null keeps their own.
   final Color? shade;
 
-  /// What fills the page: an image, a gradient, a painter of the app's own. A
-  /// screen reader passes over it.
+  /// What fills the page: an image, a gradient or a drawing of your own. A
+  /// screen reader skips it.
   final Widget? picture;
 
   @override
@@ -47,12 +45,12 @@ class HyperBackdrop with Diagnosticable {
   }
 }
 
-/// A page on a ground of its own, as a weather page or a player is.
+/// A page with a picture or a colour behind it, such as a weather page or a
+/// player. With a [HyperBackdrop.shade] the components in [child] are of glass
+/// with white text.
 ///
-/// Everything in [child] is glass by itself: cards, buttons, fields, chips,
-/// segments, switches, sliders and charts, with white words, and white where a
-/// plain page has the accent. A new [backdrop] comes in slowly over the old
-/// one; without one, [child] stands on a plain page, in another scene too.
+/// A new [backdrop] fades in. Without one [child] is on a plain page, also
+/// inside another scene.
 ///
 /// ```dart
 /// HyperScene(
@@ -66,10 +64,10 @@ class HyperBackdrop with Diagnosticable {
 ///
 /// {@category Surfaces}
 class HyperScene extends StatelessWidget {
-  /// [child] on [backdrop].
+  /// [child] in front of [backdrop].
   const HyperScene({super.key, required this.backdrop, required this.child});
 
-  /// The ground; null for the look's plain page.
+  /// What is behind the page; null for a plain one.
   final HyperBackdrop? backdrop;
 
   /// The page.
@@ -88,19 +86,19 @@ class HyperScene extends StatelessWidget {
   }
 }
 
-/// The look of what stands on [backdrop]. Not exported.
+/// Sets the theme for what is in front of [backdrop].
 class HyperSceneTheme extends StatefulWidget {
-  /// Gives [child] the look for [backdrop].
+  /// Gives [child] the theme for [backdrop].
   const HyperSceneTheme({
     super.key,
     required this.backdrop,
     required this.child,
   });
 
-  /// The ground; null for the look as it is.
+  /// What is behind it; null keeps the theme.
   final HyperBackdrop? backdrop;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -139,9 +137,8 @@ class _HyperSceneThemeState extends State<HyperSceneTheme> {
   }
 }
 
-/// Where a route opened from [context] takes its themes: outside the scene
-/// [context] stands in, which makes a theme of its own of the one round it, and
-/// what that scene stands on. Not exported.
+/// Where a route opened from [context] takes its themes: outside of the scene
+/// around [context], and with that scene's backdrop.
 ({BuildContext from, HyperBackdrop? backdrop}) hyperThemesFrom(
   BuildContext context,
 ) {
@@ -180,10 +177,9 @@ class _Plain extends InheritedWidget {
       plain != old.plain || scene != old.scene;
 }
 
-/// [child] on its ground: [backdrop], which comes in slowly over the one
-/// before. Not exported.
+/// [child] in front of [backdrop], which fades in over the one before.
 class HyperGrounded extends StatefulWidget {
-  /// Paints [backdrop] behind [child].
+  /// Draws [backdrop] behind [child].
   const HyperGrounded({
     super.key,
     required this.backdrop,
@@ -193,21 +189,20 @@ class HyperGrounded extends StatefulWidget {
     required this.child,
   });
 
-  /// The ground; null for the look's plain page.
+  /// What is behind it; null for a plain page.
   final HyperBackdrop? backdrop;
 
-  /// Whether it is painted here; false where only the pieces in [child] have
-  /// to know of it, and each page brings its own.
+  /// Whether the backdrop is drawn here. It isn't where each page draws its
+  /// own.
   final bool paints;
 
-  /// Which page [child] is. Another page has its ground at once: the two go
-  /// past each other whole.
+  /// Which page [child] is. The backdrop of another page doesn't fade in.
   final Object? place;
 
-  /// Where the ground is kept, when another keeps it.
+  /// Where the image of the backdrop is kept, if something else keeps it.
   final HyperPicture? picture;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -334,9 +329,8 @@ class _Ground extends InheritedWidget {
       backdrop != old.backdrop || size != old.size;
 }
 
-/// The picture right behind [context] and the box it fills; null on a plain
-/// page, on one colour, and where the piece [under] it lies between the two.
-/// Not exported.
+/// The image behind [context] and the box it fills; null on a plain page, on
+/// one colour, and where [under] is between the two.
 (HyperPicture, RenderBox? Function())? hyperPictureOf(
   BuildContext context, {
   BuildContext? under,
@@ -349,14 +343,14 @@ class _Ground extends InheritedWidget {
   return (ground.picture, ground.scene);
 }
 
-/// Whether the page at [context] has a ground of its own. Not exported.
+/// Whether the page at [context] has a backdrop.
 bool hyperHasGround(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Ground>()?.backdrop != null;
 
-/// A piece that floats over a scene, in the look for [backdrop]; in the plain one
-/// while [isOff], where a plain page lies between the two. Not exported.
+/// Something above a scene, in the theme for [backdrop], or in the plain one
+/// while [isOff].
 class HyperOffScene extends StatelessWidget {
-  /// Gives [child] the look for what is behind it.
+  /// Gives [child] the theme for what is behind it.
   const HyperOffScene({
     super.key,
     required this.isOff,
@@ -364,13 +358,13 @@ class HyperOffScene extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether a plain page lies over the scene.
+  /// Whether a plain page is above the scene.
   final bool isOff;
 
-  /// The scene's ground.
+  /// The backdrop of the scene.
   final HyperBackdrop? backdrop;
 
-  /// The piece.
+  /// The component.
   final Widget child;
 
   static final HyperPicture _none = HyperPicture();
@@ -392,14 +386,14 @@ class HyperOffScene extends StatelessWidget {
   }
 }
 
-/// The piece of the scene's ground that lies behind it, painted again and as
-/// strong as [fades] says: what a page goes under at its bar. Not exported.
+/// Draws the backdrop behind it once more, so that a page fades out below its
+/// bar.
 class HyperGroundSlice extends StatelessWidget {
-  /// The piece behind it.
+  /// The backdrop behind it.
   const HyperGroundSlice({super.key, required this.fades});
 
-  /// How much of it is there, by the alpha of its colours, from the top to the
-  /// foot.
+  /// How much of it there is from the top to the bottom, as the opacity of
+  /// these colours.
   final LinearGradient fades;
 
   @override

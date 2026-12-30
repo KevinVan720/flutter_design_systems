@@ -1,9 +1,5 @@
-/// Lacquer's navigation: the top bar (its title in Marcellus over the
-/// theme's frame band), the places at a phone's foot, down a rail on a
-/// tablet and in a side column on a desk, the current one on a plaque of
-/// lacquer (behind its glyph in the bar and the rail, along its row in the
-/// column), the scaffold that chooses between them by
-/// width, and the screen a page stands in.
+/// The app bar, the navigation bar, the rail and the drawer, and the scaffold
+/// that chooses between them.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -32,15 +28,14 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// A page's top bar: a back button when [onBack] is given, then [leading]
-/// when given, its [title] in Marcellus, its [actions] at its end, and under it the theme's frame
-/// band ([LacquerFrameBand]).
+/// The bar at the top of a page, with its [title] and [actions]. The theme's
+/// frame is below it, as a [LacquerFrameBand].
 ///
 /// ```dart
 /// LacquerAppBar(title: const Text('Shelf'), actions: [LacquerIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)])
 /// ```
 class LacquerAppBar extends StatelessWidget {
-  /// A top bar.
+  /// A bar with [title].
   const LacquerAppBar({
     super.key,
     required this.title,
@@ -52,39 +47,34 @@ class LacquerAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final Widget title;
 
-  /// What the back button does; null, none.
+  /// Called by the back button; null shows no back button.
   final VoidCallback? onBack;
 
-  /// The back button's name to a screen reader; when null, the locale's
-  /// (`RawWidgetsLocalizations.backButtonTooltip`). A button that [closes]
-  /// is named by the locale's close label.
+  /// The name of the back button for a screen reader; "Back" in the app's
+  /// language when null. A button that [closes] doesn't use it.
   final String? backLabel;
 
-  /// Whether the back button closes (a cross) rather than goes back.
+  /// Whether the back button shows a cross, for a page that is closed.
   final bool closes;
 
-  /// Before the title, after the back button when there is one: an app's
-  /// mark or an avatar.
+  /// Something before the title, such as a logo. It comes after the back
+  /// button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Overrides, over [LacquerThemeData.appBarStyle]: fill, foreground,
-  /// padding, text style.
+  /// Its style, over [LacquerThemeData.appBarStyle].
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and the band's frame slots
-  /// ([LacquerFrameSlots]: its band, pitch and structure).
+  /// Uses only `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`. Also uses [LacquerFrameSlots],
+  /// for the band below it.
   final LacquerStyle? style;
 
-  /// Its height before its text grows, the band under it apart.
+  /// Its height at the normal text size, without the band below it.
   static const double height = 64;
 
   @override
@@ -226,20 +216,20 @@ class _ScreenColumn extends InheritedWidget {
       old.maxWidth != maxWidth || old.alignment != alignment;
 }
 
-/// One of an app's places.
+/// A destination of the app's navigation.
 @immutable
 class LacquerDestination {
-  /// A place.
+  /// A destination with [icon] and [label].
   const LacquerDestination({required this.icon, required this.label, this.key});
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its name: a [Text] is what a screen reader says for it; any other
-  /// widget speaks for itself.
+  /// The label. A screen reader reads it when it is a [Text]; another widget
+  /// needs a name of its own.
   final Widget label;
 
-  /// A key for its surface, for a test to find it by.
+  /// The key of its button, to find it in a test.
   final Key? key;
 }
 
@@ -338,7 +328,8 @@ class _PlacePainter extends CustomPainter {
   final LacquerStateValues v;
   final double t;
 
-  /// The style's outline for the plaque; null, Lacquer's.
+  /// The outline from the style for the selected destination; null uses the
+  /// theme's.
   final ShapeBorder? outline;
   final TextDirection direction;
 
@@ -469,9 +460,8 @@ Widget _row(
   );
 }
 
-/// Where a one-line app bar title's baseline stands below the bar's top
-/// inset on a desk, at the text size in effect: the side column's header
-/// stands its own there.
+/// The distance from the top of an app bar to the baseline of its title. The
+/// header of the drawer has the same.
 double _barTitleBaseline(BuildContext context) {
   final theme = LacquerTheme.of(context);
   final media = MediaQuery.of(context);
@@ -499,8 +489,7 @@ double _barTitleBaseline(BuildContext context) {
   return (row - words) / 2 + LacquerSpacing.small + baseline;
 }
 
-/// The places' frame for [mode]: a bar at the foot, a rail or a side column
-/// holding [keys]; the side column's [header] and [footer].
+/// The navigation for [mode], with [keys] as its destinations.
 Widget _placesFrame(
   BuildContext context,
   RawNavigationMode mode,
@@ -647,10 +636,9 @@ List<Widget> _placeKeys(
     ),
 ];
 
-/// The phone's bar of places on its own, as [LacquerScaffold] sets it at a
-/// phone's foot: each place's glyph and name, the current one's glyph on a
-/// lacquer plaque. For a frame of your own; [LacquerScaffold] switches it
-/// for a rail and a side column as the window widens.
+/// The navigation bar at the bottom of a phone.
+///
+/// [LacquerScaffold] has one by itself; use this in a layout of your own.
 ///
 /// ```dart
 /// LacquerNavigationBar(
@@ -663,7 +651,7 @@ List<Widget> _placeKeys(
 /// )
 /// ```
 class LacquerNavigationBar extends StatelessWidget {
-  /// A bar of [destinations].
+  /// A bar with [destinations].
   const LacquerNavigationBar({
     super.key,
     required this.destinations,
@@ -672,25 +660,18 @@ class LacquerNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations, in order.
   final List<LacquerDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the background,
-  /// `edge` the rule beside it, `foreground` a place's text and glyph at rest
-  /// (the current one stays on its lacquer plaque) and `textStyle` over its
-  /// text.
+  /// Its style, over [LacquerThemeData.navigationStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
-  /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// The selected destination keeps its own colours. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -722,10 +703,9 @@ class LacquerNavigationBar extends StatelessWidget {
   }
 }
 
-/// The tablet's rail of places on its own, as [LacquerScaffold] sets it
-/// down a window's start from 600 wide: each place's glyph over its name,
-/// the current one's glyph on a lacquer plaque. It takes the height it is
-/// given and scrolls when the places do not fit.
+/// A narrow column with the app's destinations, for the side of a tablet.
+///
+/// [LacquerScaffold] has one by itself; use this in a layout of your own.
 ///
 /// ```dart
 /// LacquerNavigationRail(
@@ -738,7 +718,7 @@ class LacquerNavigationBar extends StatelessWidget {
 /// )
 /// ```
 class LacquerNavigationRail extends StatelessWidget {
-  /// A rail of [destinations].
+  /// A rail with [destinations].
   const LacquerNavigationRail({
     super.key,
     required this.destinations,
@@ -747,25 +727,18 @@ class LacquerNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations, in order.
   final List<LacquerDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the background,
-  /// `edge` the rule beside it, `foreground` a place's text and glyph at rest
-  /// (the current one stays on its lacquer plaque) and `textStyle` over its
-  /// text.
+  /// Its style, over [LacquerThemeData.navigationStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
-  /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// The selected destination keeps its own colours. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -797,10 +770,10 @@ class LacquerNavigationRail extends StatelessWidget {
   }
 }
 
-/// The desk's side column of places on its own, as [LacquerScaffold] sets
-/// it from 1024 wide: a [header], each place's glyph and name in a row (the
-/// current one on a lacquer plaque) and a [footer] at its foot. It needs a
-/// bounded height, as a column down a window has.
+/// A wide column with the app's destinations, for the side of a desktop window.
+/// It needs a limited height.
+///
+/// [LacquerScaffold] has one by itself; use this in a layout of your own.
 ///
 /// ```dart
 /// LacquerNavigationDrawer(
@@ -814,7 +787,7 @@ class LacquerNavigationRail extends StatelessWidget {
 /// )
 /// ```
 class LacquerNavigationDrawer extends StatelessWidget {
-  /// A side column of [destinations].
+  /// A drawer with [destinations].
   const LacquerNavigationDrawer({
     super.key,
     required this.destinations,
@@ -825,33 +798,24 @@ class LacquerNavigationDrawer extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations, in order.
   final List<LacquerDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the places: the app's name. Its text stands in
-  /// [LacquerTextTheme.title] in the text colour unless they say otherwise, the first
-  /// baseline on an app bar title's, so `Text('Shelf')` is enough.
+  /// Something above the destinations, such as the name of the app.
   final Widget? header;
 
-  /// What stands at the column's foot.
+  /// Something at the bottom, such as the user's account.
   final Widget? footer;
 
-  /// Overrides, over [LacquerThemeData.navigationStyle]: `fill` the background,
-  /// `edge` the rule beside it, `foreground` a place's text and glyph at rest
-  /// (the current one stays on its lacquer plaque) and `textStyle` over its
-  /// text.
+  /// Its style, over [LacquerThemeData.navigationStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
-  /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// The selected destination keeps its own colours. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -885,18 +849,16 @@ class LacquerNavigationDrawer extends StatelessWidget {
   }
 }
 
-/// An app's frame: its places in a bar at a phone's foot below 600 wide,
-/// down a rail to 1024, in a side column wider, and its pages beside them,
-/// on ui_core's `RawAdaptiveShell`. A screen reader hears the places as
-/// tabs; the arrows move along them and F6 moves between them and the page.
+/// An app's navigation around its pages: a bar at the bottom below a width of
+/// 600, a rail at the side below 1024, and a drawer from there on.
 ///
-/// [LacquerScaffold.branches] keeps a stack of pages for each place.
+/// [LacquerScaffold.branches] keeps the open pages of each destination.
 ///
 /// ```dart
 /// LacquerScaffold.branches(destinations: const [LacquerDestination(icon: const Icon(LucideIcons.bookOpen), label: Text('Books')), LacquerDestination(icon: const Icon(LucideIcons.settings), label: Text('Settings'))], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
 /// ```
 class LacquerScaffold extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// The navigation around [body].
   const LacquerScaffold({
     super.key,
     required this.destinations,
@@ -912,7 +874,7 @@ class LacquerScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own.
+  /// Navigation that keeps a stack of pages for each destination.
   const LacquerScaffold.branches({
     super.key,
     required this.destinations,
@@ -928,52 +890,50 @@ class LacquerScaffold extends StatelessWidget {
     this.modeForWidth = LacquerScaffold.modeFor,
   }) : body = null;
 
-  /// Lacquer's places for a shell [width] wide: the bar under 600, the
-  /// rail to 1024, the side column past it.
+  /// The navigation for a window [width] wide: a bar below 600, a rail below
+  /// 1024, and a drawer from there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places.
+  /// The destinations, in order.
   final List<LacquerDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages; null for [LacquerScaffold.branches].
+  /// The current page; null with [LacquerScaffold.branches].
   final Widget? body;
 
-  /// Each place's first page; null round a [body].
+  /// Builds the first page of each destination; null with a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators.
+  /// A key for the navigator of each destination, to open pages from outside
+  /// it.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's bar steps away while a page is pushed.
+  /// Whether the bar at the bottom is hidden while another page is open over
+  /// the first one of a destination.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name. Its text stands
-  /// in [LacquerTextTheme.title] in the text colour unless they say otherwise, the
-  /// first baseline on the app bar title's beside it, so `Text('Shelf')`
-  /// is enough. The app bar's band keeps to the page: the column is its own
-  /// lacquer, closed by its brass string.
+  /// Something at the top of the drawer, such as the name of the app.
   final Widget? header;
 
-  /// The side column's foot.
+  /// Something at the bottom of the sidebar, such as the user's account.
   final Widget? sideFooter;
 
-  /// Whether a phone's bar stands.
+  /// Whether the bar at the bottom of a phone shows.
   final bool showNavigation;
 
-  /// How the places show for the shell's width.
+  /// Which navigation shows at which width.
   final RawNavigationModeForWidth modeForWidth;
 
   Widget _destination(
@@ -1062,20 +1022,16 @@ class LacquerScaffold extends StatelessWidget {
   }
 }
 
-/// A page on the lacquer: its [topBar], its [body] inside the page margin
-/// (16 on a phone, 24 on a tablet, 32 on a desk) and 24 below the top bar's
-/// band, at most [maxWidth] wide in the middle of a wider window
-/// ([alignment]), scrolling, and a [footer] of buttons at its foot.
+/// A page: a [topBar], a [body] that scrolls, and a [footer] for its buttons.
 ///
-/// [maxWidth] is [pageWidth] (1040) unless given: a list's or a set of
-/// panes' measure. A form on a desk reads better narrower, its fields about
-/// a line of text long: give it `maxWidth: 640`.
+/// The content is at most [maxWidth] wide, with margins beside it. For a form,
+/// use about 640.
 ///
 /// ```dart
 /// LacquerScreen(topBar: const LacquerAppBar(title: Text('Settings')), body: settings)
 /// ```
 class LacquerScreen extends StatelessWidget {
-  /// A page.
+  /// A page with [body].
   const LacquerScreen({
     super.key,
     required this.body,
@@ -1088,38 +1044,32 @@ class LacquerScreen extends StatelessWidget {
     this.scrollController,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget body;
 
-  /// Its top bar.
+  /// The bar at the top, such as a [LacquerAppBar].
   final Widget? topBar;
 
-  /// Buttons at its foot: on a phone as wide as the page, from 600 wide as wide
-  /// as they are, at the end of the page's column.
+  /// What stays at the bottom, such as the main button of the page.
   final Widget? footer;
 
-  /// Whether the page scrolls the body. A body that holds its own scroll
-  /// view (`scroll: false`) stands down to the page's foot, so its rows run
-  /// under the pane's edge rather than stop short of it; the room at its end
-  /// is its own to keep.
+  /// Whether the page scrolls. Set it to false when [body] scrolls by itself,
+  /// as a `ListView` does.
   final bool scroll;
 
-  /// Whether the body runs edge to edge.
+  /// Whether [body] fills the width, without the margins.
   final bool fullBleed;
 
-  /// The widest the body stands: [pageWidth] for a list or panes, 640 for
-  /// a form on a desk.
+  /// The largest width of the content; [pageWidth] unless you set it.
   final double maxWidth;
 
-  /// Where the page's column stands in a window wider than it, its top bar's
-  /// title and keys and its [footer] with it: in the middle by default,
-  /// [AlignmentDirectional.topStart] at the start.
+  /// Where the content is in a window that is wider than it.
   final AlignmentGeometry alignment;
 
-  /// The body's scroll controller.
+  /// The controller for scrolling the content.
   final ScrollController? scrollController;
 
-  /// The widest a page's content stands by default.
+  /// The greatest width of a page's content, unless [maxWidth] is set.
   static const double pageWidth = 1040;
 
   @override

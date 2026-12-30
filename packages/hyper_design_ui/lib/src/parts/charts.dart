@@ -13,17 +13,18 @@ import '../theme/theme.dart';
 import 'chart_parts.dart';
 import 'common.dart';
 
-/// One series of a chart: a name and its points.
+/// A series of a chart: a name and its points.
 ///
 /// {@category Charts}
 typedef HyperChartSeries = RawChartSeries;
 
-/// One point of a series: an `x` and a `y`, null where a value is missing.
+/// A point of a series, with an `x` and a `y`; a `y` of null is a missing
+/// value.
 ///
 /// {@category Charts}
 typedef HyperChartPoint = RawChartPoint;
 
-/// What the x values of a chart are: numbers, times or categories.
+/// What is along the x axis: numbers, times or categories.
 ///
 /// {@category Charts}
 typedef HyperChartXAxis = RawChartXAxis;
@@ -33,12 +34,13 @@ typedef HyperChartXAxis = RawChartXAxis;
 /// {@category Charts}
 typedef HyperChartPointRef = RawChartPointRef;
 
-/// How a chart writes its values: a prefix, a suffix, the decimals.
+/// How the values of a chart are written: what is before and after them, and
+/// the decimals.
 ///
 /// {@category Charts}
 typedef HyperChartValueFormat = RawChartValueFormat;
 
-/// Which touches and clicks pick a point of a chart.
+/// Which touches and clicks choose a point of a chart.
 ///
 /// {@category Charts}
 typedef HyperChartInteraction = RawChartInteraction;
@@ -64,44 +66,43 @@ abstract class _SeriesChart extends StatelessWidget {
     this.style,
   });
 
-  /// The data, each series in order along x.
+  /// The series, each with its points in the order of x.
   final List<HyperChartSeries> series;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// The names of the x values, where these are categories: a point's x is
-  /// then its category's place, from 0.
+  /// The names of the categories. The x of a point is then the number of its
+  /// category, from 0.
   final List<String>? categories;
 
-  /// How high it is, without its legend.
+  /// The height, without the names of the series below; null is 200, or what
+  /// the rows of a [HyperBarChart] need.
   final double? height;
 
-  /// How values are written, on the axis, over a picked point and for a
-  /// screen reader.
+  /// How the values are written.
   final HyperChartValueFormat? valueFormat;
 
-  /// The point that stands out while none is picked: the one of today, the one
-  /// that is still running.
+  /// The point that has the accent colour while no other is chosen, such as
+  /// today.
   final HyperChartPointRef? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// The summary for a screen reader; null takes one made from the values.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a point. A pointer over it and the arrow
+  /// Which touches and clicks choose a point. The mouse over it and the arrow
   /// keys always do.
   final HyperChartInteraction interaction;
 
-  /// What stands in the plot while there are no values; null, the reader's
-  /// words for "no results".
+  /// What is shown while there are no values; null is "no results" in the app's
+  /// language.
   final String? emptyLabel;
 
-  /// Called with the picked point, or null when it is let go.
+  /// Called with the chosen point, or null when none is chosen any more.
   final ValueChanged<HyperChartPointRef?>? onActivePointChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Shows the values as a table. A screen reader offers it; null: it doesn't.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -110,8 +111,8 @@ abstract class _SeriesChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.chartStyle]: the feel, the colour
-  /// of the first series and the words round the plot.
+  /// Its style, over [HyperThemeData.chartStyle]: the colour of the first
+  /// series and the text around the chart.
   final HyperStyle? style;
 
   _Mark get _mark;
@@ -148,10 +149,7 @@ abstract class _SeriesChart extends StatelessWidget {
   }
 }
 
-/// Values over a run of time or categories, as lines.
-///
-/// The first is in the accent; each has a colour and a stroke of its own. A
-/// knob stands on the point that is picked, or on [highlighted].
+/// Values over time or over categories, as lines.
 ///
 /// ```dart
 /// HyperLineChart(
@@ -196,13 +194,13 @@ class HyperLineChart extends _SeriesChart {
     super.style,
   });
 
-  /// What the x values are where there are no [categories].
+  /// What is along the x axis if there are no [categories].
   final HyperChartXAxis xAxis;
 
-  /// Writes an x value; null, the reader's numbers or dates.
+  /// Writes an x value; null writes numbers or dates in the app's language.
   final String Function(double value)? formatX;
 
-  /// Whether the scale of the values begins at 0.
+  /// Whether the scale starts at 0.
   final bool yIncludesZero;
 
   @override
@@ -218,8 +216,8 @@ class HyperLineChart extends _SeriesChart {
   bool get _fromZero => yIncludesZero;
 }
 
-/// Values over a run of time or categories, as lines with a pale piece of
-/// their colour under them down to 0: how much there was, not only how it moved.
+/// Values over time or over categories, as lines with a filled area below them.
+/// Use it for how much there was, and a [HyperLineChart] for how it changed.
 ///
 /// ```dart
 /// HyperAreaChart(
@@ -263,10 +261,10 @@ class HyperAreaChart extends _SeriesChart {
     super.style,
   });
 
-  /// What the x values are where there are no [categories].
+  /// What is along the x axis if there are no [categories].
   final HyperChartXAxis xAxis;
 
-  /// Writes an x value; null, the reader's numbers or dates.
+  /// Writes an x value; null writes numbers or dates in the app's language.
   final String Function(double value)? formatX;
 
   @override
@@ -279,10 +277,7 @@ class HyperAreaChart extends _SeriesChart {
   String Function(double value)? get _formatX => formatX;
 }
 
-/// Amounts of a few categories, as columns, or as rows when [horizontal].
-///
-/// The columns are in the accent. While one is picked, or [highlighted], the
-/// others are grey.
+/// Values of a few categories, as columns or, with [horizontal], as rows.
 ///
 /// ```dart
 /// HyperBarChart(
@@ -306,7 +301,7 @@ class HyperAreaChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class HyperBarChart extends _SeriesChart {
-  /// Columns of [series] over [categories].
+  /// A chart of [series] over [categories].
   const HyperBarChart({
     super.key,
     required super.series,
@@ -326,8 +321,7 @@ class HyperBarChart extends _SeriesChart {
     super.style,
   });
 
-  /// Whether the categories run down and their amounts across: for long
-  /// names, or many of them.
+  /// Whether the bars are rows, for long names or many categories.
   final bool horizontal;
 
   @override
@@ -337,10 +331,7 @@ class HyperBarChart extends _SeriesChart {
   Axis get _direction => horizontal ? Axis.vertical : Axis.horizontal;
 }
 
-/// Points by two numbers: how one goes with the other.
-///
-/// Each series has its own mark; the point that is picked, or [highlighted],
-/// is larger.
+/// Points with two numbers each, for how one goes with the other.
 ///
 /// ```dart
 /// HyperScatterChart(
@@ -380,10 +371,10 @@ class HyperScatterChart extends _SeriesChart {
     super.style,
   });
 
-  /// Writes an x value; null, the reader's numbers.
+  /// Writes an x value; null writes numbers in the app's language.
   final String Function(double value)? formatX;
 
-  /// Whether the scale of the values begins at 0.
+  /// Whether the scale of the values starts at 0.
   final bool yIncludesZero;
 
   @override

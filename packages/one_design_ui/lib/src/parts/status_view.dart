@@ -8,8 +8,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// What a page or a panel says when it has nothing to show: quiet words under
-/// a thin icon, and what to do about it.
+/// What a page or a panel shows when there is nothing in it or something went
+/// wrong, with buttons for what to do.
 ///
 /// ```dart
 /// OneStatusView(
@@ -24,7 +24,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class OneStatusView extends StatelessWidget {
-  /// A view that says [title].
+  /// A view with [title].
   const OneStatusView({
     super.key,
     required this.title,
@@ -36,26 +36,27 @@ class OneStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, in a few words. A screen reader hears it as a heading.
+  /// What happened, in a short sentence. For a screen reader it is a heading.
   final Widget title;
 
-  /// More about it.
+  /// More text below the title.
   final Widget? message;
 
-  /// The icon over it; the [tone]'s own when null, none for a neutral one.
+  /// The icon above the title; null takes that of the [tone], which is none for
+  /// a neutral one.
   final Widget? icon;
 
-  /// What it says has happened.
+  /// What kind of message it is.
   final OneTone tone;
 
-  /// What can be done, the main one first.
+  /// The buttons, the main one first.
   final List<Widget> actions;
 
-  /// Whether it stands in a small place: a card, a list.
+  /// Whether it is smaller, for a card or a list.
   final bool compact;
 
-  /// Its look over [OneThemeData.statusViewStyle]: the icon's colour and size,
-  /// the title's words and the padding.
+  /// Its style, over [OneThemeData.statusViewStyle]: the colour and the size of
+  /// the icon, the text of the title and the space inside.
   final OneStyle? style;
 
   @override

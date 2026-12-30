@@ -11,16 +11,15 @@ import 'package:flutter/widgets.dart';
 
 /// Gradients for a painter that a browser draws much sooner than [ui.Gradient]. They look the same.
 ///
-/// The first time a browser draws a gradient, it compiles a shader for that combination of colors, shape and clip, and
-/// the page stands still meanwhile: up to 0.2 s for each on a phone. These share one shader for each shape and clip, and
-/// it compiles much faster. In a decoration, use [RawLinearGradient], [RawRadialGradient] and [RawSweepGradient].
+/// Flutter's needs a shader for each combination of colors, shape and clip, and a phone's browser stands still for up
+/// to 0.2 s while it compiles one. These share one for each shape and clip, which compiles faster. In a decoration, use
+/// [RawLinearGradient], [RawRadialGradient] and [RawSweepGradient].
 ///
-/// Put a [RawGradientHost] around the app. Without one, and everywhere except in a browser, these are Flutter's own
-/// gradients. So is a gradient with more than twelve colors, with [TileMode.decal], with a focal point outside its
-/// circle, or without a length.
+/// Put a [RawGradientHost] around the app. Without one, and outside a browser, these are Flutter's own gradients. So is
+/// one with more than twelve colors, [TileMode.decal], a focal point outside its circle, or no length.
 ///
-/// **Don't change a gradient on every frame.** A browser keeps each different gradient, about 300 bytes, until the page
-/// is closed. Move or rotate the canvas instead, or round the animation to a few hundred steps.
+/// **Don't change a gradient on every frame**: a browser keeps each different one, about 300 bytes, until the page is
+/// closed. Move or rotate the canvas, or round the animation to a few hundred steps. Scrolling needs nothing.
 ///
 /// ```dart
 /// final box = Offset.zero & size;
@@ -45,10 +44,13 @@ abstract final class RawGradient {
     TileMode tileMode = TileMode.clamp,
     Float64List? matrix4,
   ]) {
-    final way = to - from, long = way.distanceSquared;
+    final way = to - from, long = way.distanceSquared, length = way.distance;
     // Where a line at right angles through the origin meets it: a gradient that moves
     // sideways stays the same one.
-    final start = way * ((from.dx * way.dx + from.dy * way.dy) / long);
+    final along = long == 0
+        ? 0.0
+        : _rounded((from.dx * way.dx + from.dy * way.dy) / length, length);
+    final start = long == 0 ? from : way * (along / length);
     return (long == 0
             ? null
             : _GradientProgram.shader(
@@ -84,7 +86,14 @@ abstract final class RawGradient {
                 tileMode,
                 matrix4,
                 1,
-                [center.dx, center.dy, 1 / radius, 0, off.dx, off.dy],
+                [
+                  _rounded(center.dx, radius),
+                  _rounded(center.dy, radius),
+                  1 / radius,
+                  0,
+                  off.dx,
+                  off.dy,
+                ],
               )
             : null) ??
         ui.Gradient.radial(
@@ -110,8 +119,8 @@ abstract final class RawGradient {
     Float64List? matrix4,
   ]) =>
       _GradientProgram.shader(colors, colorStops, tileMode, matrix4, 2, [
-        center.dx,
-        center.dy,
+        _rounded(center.dx, 16),
+        _rounded(center.dy, 16),
         startAngle,
         1 / math.max(endAngle - startAngle, 1e-9),
       ]) ??
@@ -124,6 +133,17 @@ abstract final class RawGradient {
         endAngle,
         matrix4,
       );
+
+  // Rounds a position to a quarter of a pixel, or less for a gradient under 64
+  // pixels [long]: with two colours that is less than half a level of 255. A page
+  // that is painted again as it scrolls has a limited number of gradients then.
+  static double _rounded(double position, double long) {
+    var step = 0.25;
+    while (step * 255 > long && step > 1e-6) {
+      step /= 2;
+    }
+    return (position / step).roundToDouble() * step;
+  }
 
   /// Uses [program] from now on, or Flutter's own gradients when null.
   @visibleForTesting

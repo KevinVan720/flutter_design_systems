@@ -16,7 +16,7 @@ A menu is a list of commands or choices that opens from a button.
 
 - `required List<RawMenuEntry> entries`: The items. Each `OneMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
-- `RawPopoverAlign align = RawPopoverAlign.end`: The edge of what opens it that it lines up with: its end, where a page's menu button stands, or its start, under a row's words.
+- `RawPopoverAlign align = RawPopoverAlign.end`: Whether it lines up with the start, the middle or the end of what opened it.
 - `String? semanticLabel`: The name of the menu, for a screen reader.
 
 Used with it: [`OneButton`](button.md).

@@ -1,8 +1,7 @@
-// A bottom sheet raised over the app shell stands on its tab bar: the slab's foot meets the bar's top at 390, by day,
-// left to right and right to left, with and without a home-indicator inset, and at a tablet's width where the bar
-// still shows. The bar stays put and keeps the inset, its places stay whole under the veil, a press on it closes the
-// sheet and keeps the place, and a drag down closes it too. With no bar the sheet stands on the screen's foot as
-// before; from a desktop's width it floats in the middle of the window as before.
+// A bottom sheet raised over the app shell covers its tab bar: the slab ends with the screen at 390, by day, left to
+// right and right to left, with and without a home-indicator inset, what it holds above the inset, and at a tablet's
+// width where the bar still shows. The bar stays put, a press over it stays on the sheet, and a drag down closes it.
+// With no bar it stands on the screen's bottom too; from a desktop's width it floats in the middle of the window.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -110,7 +109,7 @@ void main() {
   for (final direction in TextDirection.values) {
     for (final inset in [0.0, 34.0]) {
       testWidgets(
-        'at 390 the sheet stands on the bar (${direction.name}, inset ${inset.toInt()})',
+        'at 390 the sheet covers the bar (${direction.name}, inset ${inset.toInt()})',
         (tester) async {
           await _pump(tester, inset: inset, direction: direction);
           final bar = _bar(tester);
@@ -119,47 +118,40 @@ void main() {
           expect(_route(tester), isA<RawBottomSheetRoute<void>>());
           expect(_bar(tester), bar, reason: 'the bar stays put');
           final slab = tester.getRect(_sheet);
-          expect(slab.bottom, moreOrLessEquals(bar.top, epsilon: .01));
+          expect(slab.bottom, 844);
+          expect(slab.top, lessThan(bar.top));
           expect(slab.left, 0);
           expect(slab.right, 390);
-          for (final place in _places) {
-            final words = tester.getRect(
-              find.text((place.label as Text).data!).last,
-            );
-            expect(
-              words.top,
-              greaterThanOrEqualTo(slab.bottom),
-              reason: (place.label as Text).data,
-            );
-          }
+          expect(
+            tester.getRect(find.text('By title')).bottom,
+            lessThanOrEqualTo(844 - inset),
+          );
         },
       );
     }
   }
 
   testWidgets(
-    'at a tablet\'s width, where the bar shows, the sheet stands on it',
+    'at a tablet\'s width, where the bar shows, the sheet covers it',
     (tester) async {
       await _pump(tester, width: 900);
       final bar = _bar(tester);
       await _open(tester);
       final slab = tester.getRect(_sheet);
-      expect(slab.bottom, moreOrLessEquals(bar.top, epsilon: .01));
+      expect(slab.bottom, 844);
+      expect(slab.top, lessThan(bar.top));
       expect(slab.width, 560);
       expect(slab.center.dx, 450);
     },
   );
 
-  testWidgets('a press on the bar closes the sheet and keeps the place', (
-    tester,
-  ) async {
+  testWidgets('a press over the bar stays on the sheet', (tester) async {
     await _pump(tester, inset: 34);
     await _open(tester);
     await tester.tapAt(tester.getCenter(find.text('Settings').last));
     await tester.pumpAndSettle();
-    expect(_sheet, findsNothing);
+    expect(_sheet, findsOneWidget);
     expect(find.text('Sort'), findsOneWidget);
-    expect(tester.getRect(find.text('Sort')).center.dx, 195);
   });
 
   testWidgets('a drag down closes the sheet', (tester) async {

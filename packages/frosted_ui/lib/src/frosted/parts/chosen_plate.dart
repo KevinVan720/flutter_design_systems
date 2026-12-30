@@ -5,14 +5,11 @@ import '../theme.dart';
 import 'css_shadow.dart';
 import 'face.dart';
 
-/// How Frosted says "chosen" in a bar (the chosen segment, tab, toggle,
-/// navigation and sidebar item, a menu's checked row): the bar's own glass
-/// lit under the choice, level with it. In light mode a near-white wash, in
-/// dark mode the dark glass lit a few steps. Not a second pane laid on the
-/// bar: no rim, no light along its top edge, no shadow under it.
-/// Plumbing of the components.
+/// The background of the selected item, as in tabs, the sidebar or a menu. It
+/// is a lighter colour on the glass, without a border or a shadow. For
+/// Frosted's own components.
 class FrostedChosenPlate extends StatelessWidget {
-  /// Creates a [FrostedChosenPlate].
+  /// A background for a [child].
   const FrostedChosenPlate({
     required this.radius,
     this.shape,
@@ -25,36 +22,33 @@ class FrostedChosenPlate extends StatelessWidget {
     super.key,
   });
 
-  /// Whether the plate was paint rather than glass. It is always paint over
-  /// the bar's glass now, so this has no effect.
+  /// Has no effect.
   @Deprecated(
     'The plate is always paint over the bar glass. This has no effect.',
   )
   final bool painted;
 
-  /// The plate's corners.
+  /// The corners.
   final BorderRadius radius;
 
-  /// The plate's outline when a style cuts it to one.
+  /// The shape from a style, instead of [radius].
   final OutlinedBorder? shape;
 
-  /// The space inside the plate round its child.
+  /// The padding.
   final EdgeInsets padding;
 
-  /// What stands on the plate (the chosen link's glyph and word); null for
-  /// a plate that slides under its cells.
+  /// The selected item; null when the background slides below the items.
   final Widget? child;
 
-  /// The plate's fill: in light mode white at nearly its whole strength, in dark mode
-  /// white at a sixth, over the strip's own glass.
+  /// The colour of the background: nearly white in light mode, and a pale white
+  /// in dark mode.
   static Color fillOf(FrostedThemeData t) =>
       t.isDark ? const Color(0x29FFFFFF) : t.glass.plane.withValues(alpha: .94);
 
-  /// The text on the plate: the theme's [FrostedThemeData.onChosen].
+  /// The colour of the text on it ([FrostedThemeData.onChosen]).
   static Color foregroundOf(FrostedThemeData t) => t.onChosen;
 
-  /// The light along the plate's top edge: whiter than the plate in light mode,
-  /// a third of white in dark mode.
+  /// The colour of its top edge, lighter than the rest.
   static Color lightOf(FrostedThemeData t) =>
       t.isDark ? const Color(0x52FFFFFF) : const Color(0xFFFFFFFF);
 
@@ -72,11 +66,8 @@ class FrostedChosenPlate extends StatelessWidget {
     );
   }
 
-  /// What holds a chosen chip, a part of its own, off the glass under it:
-  /// its own faint glass edge, the raised step's shadow and a soft lift,
-  /// thicker glass standing a little further off. A bar's choice takes none.
-  /// In light mode the lift is broad and faint, so the plate's foot never reads as
-  /// a dark line on the glass it stands in.
+  /// The shadow of a selected chip, which has a surface of its own. The
+  /// selected item of a bar has none.
   static List<BoxShadow> shadowsOf(FrostedThemeData t) => [
     frostedShadow(color: t.glass.edge, spread: FrostedStrokes.regular),
     if (t.isDark) ...t.shadows.raised,

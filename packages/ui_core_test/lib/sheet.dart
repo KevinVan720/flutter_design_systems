@@ -268,6 +268,122 @@ void testActionSheetPlace({
       : (context) => openAtFoot(context, _rows),
 );
 
+/// Tests that on a phone the design system's sheet and its action sheet cover
+/// the navigation bar at the bottom of the screen.
+///
+/// [app], [open] and [openActions] are as in [testSheetPlace] and
+/// [testActionSheetPlace]. [overBar] makes a page of the design system's own
+/// shell, with its navigation bar under the body it is given.
+///
+/// Over the bar each stands where it does in an app with no bar: what it holds
+/// is in the same place, clear of a phone's home bar. Its panel goes on past the
+/// screen, so no line is drawn along the bottom of the screen.
+///
+/// ```dart
+/// testSheetOverBar(
+///   app: (home) => PlannerApp(home: home),
+///   overBar: (body) => PlannerShell(body: body),
+///   open: (context, builder) => showPlannerSheet<void>(
+///     context: context,
+///     title: const Text('New task'),
+///     builder: builder,
+///   ),
+///   openActions: (context, rows) => showPlannerActionSheet(
+///     context: context,
+///     title: const Text('Move to'),
+///     actions: [
+///       for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+///     ],
+///   ),
+/// );
+/// ```
+void testSheetOverBar({
+  required Widget Function(Widget home) app,
+  required Widget Function(Widget body) overBar,
+  required void Function(BuildContext context, WidgetBuilder builder) open,
+  required void Function(BuildContext context, List<String> rows) openActions,
+}) {
+  const homeBar = 34.0;
+  for (final (name, show, last) in [
+    (
+      'a sheet',
+      (BuildContext context) => open(context, (_) => const Text(_note)),
+      _note,
+    ),
+    (
+      'an action sheet',
+      (BuildContext context) => openActions(context, _rows),
+      _rows.last,
+    ),
+  ]) {
+    testWidgets("$name covers a phone's navigation bar", (tester) async {
+      // As an app draws them: a test's own are blocks with an edge.
+      debugDisableShadows = false;
+      try {
+        tester.view
+          ..padding = const FakeViewPadding(top: 47, bottom: homeBar)
+          ..viewPadding = const FakeViewPadding(top: 47, bottom: homeBar);
+        await _show(tester, app: app, open: show, window: _phone);
+        // In capitals where the design system writes them so.
+        final words = find.textContaining(
+          RegExp(RegExp.escape(last), caseSensitive: false),
+        );
+        final alone = tester.getRect(words);
+        await _show(
+          tester,
+          app: (home) => app(overBar(home)),
+          open: show,
+          window: _phone,
+        );
+        expect(
+          tester.getRect(words),
+          rectMoreOrLessEquals(alone, epsilon: 0.5),
+          reason: 'It stands where it does with no bar.',
+        );
+        expect(alone.bottom, lessThanOrEqualTo(_phone.height - homeBar));
+        final line = await _lineAtBottom(tester);
+        // What the page has there itself shows round a sheet that floats.
+        await _show(
+          tester,
+          app: (home) => app(overBar(home)),
+          open: (_) {},
+          window: _phone,
+        );
+        expect(
+          line,
+          lessThan(await _lineAtBottom(tester) + 4),
+          reason: 'The sheet draws a line along the bottom of the screen.',
+        );
+      } finally {
+        debugDisableShadows = true;
+      }
+    });
+  }
+}
+
+// How far the last row of pixels is from what stands a little above it, 0 to
+// 255: a line drawn along the bottom of the screen stands out. Under a card that
+// floats its shadow fades out there: what it changes by a little higher is no line.
+Future<double> _lineAtBottom(WidgetTester tester) async {
+  final (picture, width, height) = await _picture(tester);
+  double mean(int y, int channel) {
+    var sum = 0;
+    for (var x = _least; x < width - _least; x++) {
+      sum += picture.getUint8((y * width + x) * 4 + channel);
+    }
+    return sum / (width - 2 * _least);
+  }
+
+  double between(int one, int other) => [
+    for (var i = 0; i < 3; i++)
+      (mean(height - one, i) - mean(height - other, i)).abs(),
+  ].reduce(math.max);
+
+  // The nearer of two: at one of them something else may stand.
+  final line = math.min(between(1, 6), between(1, 12));
+  return math.max(0, line - between(6, 12));
+}
+
 void _testPlace(
   String name, {
   required Widget Function(Widget home) app,

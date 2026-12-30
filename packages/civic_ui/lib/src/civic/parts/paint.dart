@@ -62,22 +62,55 @@ ShapeDecoration civicFloating({
   required OutlinedBorder shape,
   List<BoxShadow>? shadows,
   BorderSide? side,
+  bool atBottom = false,
 }) {
-  return RawShapeDecoration(
-    color: color,
-    shape: shape.copyWith(
-      side: side ?? BorderSide(color: hairline, width: CivicMetrics.hairline),
-    ),
-    shadows:
-        shadows ??
-        [
-          BoxShadow(
-            color: Color(dark ? 0x99000000 : 0x2E0C1116),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+  final outline = shape.copyWith(
+    side: side ?? BorderSide(color: hairline, width: CivicMetrics.hairline),
   );
+  final cast =
+      shadows ??
+      [
+        BoxShadow(
+          color: Color(dark ? 0x99000000 : 0x2E0C1116),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ];
+  return atBottom
+      ? _AtBottom(color: color, shape: outline, shadows: cast)
+      : RawShapeDecoration(color: color, shape: outline, shadows: cast);
+}
+
+// A panel on the screen's bottom, painted on past it: its line and its corners
+// there are out of sight.
+class _AtBottom extends RawShapeDecoration {
+  const _AtBottom({super.color, super.shadows, required super.shape});
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _AtBottomPainter(super.createBoxPainter(onChanged));
+}
+
+class _AtBottomPainter extends BoxPainter {
+  _AtBottomPainter(this._panel);
+
+  final BoxPainter _panel;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final box = configuration.size!;
+    _panel.paint(
+      canvas,
+      offset,
+      configuration.copyWith(size: Size(box.width, box.height + 48)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _panel.dispose();
+    super.dispose();
+  }
 }
 
 /// [child] with [shadows] in [shape].

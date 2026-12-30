@@ -6,11 +6,11 @@ import '../components/toast.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
-/// What a Frosted toast carries past the toaster's words: its [tone], its
-/// [icon], and the widgets the slab shows for its text.
+/// What a toast of Frosted has besides its texts: its [tone], its [icon], and
+/// widgets instead of the texts.
 @immutable
 class FrostedToastLook {
-  /// A toast's look.
+  /// The options of a toast.
   const FrostedToastLook({
     required this.tone,
     this.icon,
@@ -19,37 +19,33 @@ class FrostedToastLook {
     this.actionLabel,
   });
 
-  /// The mark's text colour and glyph.
+  /// What it means, which gives its icon and its colour.
   final FrostedTone tone;
 
-  /// The mark's glyph; null is the tone's.
+  /// The icon; null uses that of the [tone].
   final Widget? icon;
 
-  /// The confirmation as shown; null shows the toast's message.
+  /// The message as a widget; null uses the text.
   final Widget? message;
 
-  /// The line over it as shown; null shows the toast's title.
+  /// The title as a widget; null uses the text.
   final Widget? title;
 
-  /// The action's word as shown; null shows the toast's action label.
+  /// The label of the action as a widget; null uses the text.
   final Widget? actionLabel;
 }
 
-/// The toasts' layer over the app, which [FrostedHost] mounts above the
-/// navigator: ui_core's [RawToaster] (the queue, the timer that pauses
-/// under a pointer or focus, the swipe and Escape that dismiss, F6 to reach
-/// it, the live region), one toast at a time, each painted as a
-/// [FrostedSnackBar] rising from below. It is as wide as its words need, up to
-/// 440, in the middle of the page (beside a side bar that keeps clear of it,
-/// in the middle of the rest). On a phone it stands 12 over what is at the
-/// foot (the tab bar, a route's footer, kept clear by ui_core's
-/// [RawToasterKeepClear]) or over the screen's safe inset; at desktop width
-/// 32 over the window's foot.
+/// The toasts over the app, which [FrostedHost] adds. They show one after the
+/// other as a [FrostedSnackBar] at the bottom ([RawToaster]), in the middle of
+/// the page and above a navigation bar or a footer.
+///
+/// The time stops while the pointer is over a toast or it has the focus. A
+/// swipe or Escape dismisses it, and F6 moves the focus to it.
 class FrostedToaster extends StatelessWidget {
-  /// A layer of toasts over [child].
+  /// Shows toasts over [child].
   const FrostedToaster({required this.child, super.key});
 
-  /// The app the toasts float over.
+  /// The app.
   final Widget child;
 
   @override

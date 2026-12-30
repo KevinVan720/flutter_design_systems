@@ -1,21 +1,10 @@
 part of 'data_views.dart';
 
-/// A value picked on a ruler: gilt ticks where a number stands and inlaid
-/// hairlines between, a numbered one every [majorEvery] steps, the value
-/// written over the scale and a slim lacquer bar edged in gilt over the
-/// middle.
+/// A ruler to drag, for choosing a number such as a weight. It is as wide as it
+/// is allowed to be.
 ///
-/// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
-/// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
-/// and each step crossed is felt where the platform gives feedback. It is one
-/// Tab stop: the arrows move a step (Right and Up raise it; Left in right to
-/// left), Page Up and Page Down [majorEvery] steps, Home and End the ends. A
-/// screen reader hears a slider: [semanticLabel] (else [label]) and the value
-/// as [valueFormat] writes it. Inside a field in error it reads as invalid and
-/// takes the error ink. Right to left, the values grow to the left.
-///
-/// It fills the width it is given and stands as tall as its words need, the
-/// ticks' numbers written without the unit the value carries.
+/// The arrow keys move it by [step], Page Up and Page Down by [majorEvery]
+/// steps.
 ///
 /// ```dart
 /// LacquerRulerPicker(
@@ -28,7 +17,7 @@ part of 'data_views.dart';
 /// )
 /// ```
 class LacquerRulerPicker extends StatelessWidget {
-  /// A ruler picking [value] from [min] to [max] in steps of [step].
+  /// A ruler from [min] to [max] in steps of [step], at [value].
   const LacquerRulerPicker({
     super.key,
     required this.value,
@@ -48,39 +37,38 @@ class LacquerRulerPicker extends StatelessWidget {
        assert(step > 0, 'a step moves'),
        assert(majorEvery > 0, 'a major tick comes round');
 
-  /// The value under the indicator, from [min] to [max].
+  /// The value.
   final double value;
 
-  /// Called with each step the scale settles on; null turns the picker off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// The step the scale settles on.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are from one number on the ruler to the next.
   final int majorEvery;
 
-  /// What it sets, over the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What the number is, above the value.
   final String? label;
 
-  /// How the value and the ticks are written, with their unit; null, the
-  /// reader's numbers.
+  /// How the value is written, such as with a unit; null writes only the
+  /// number.
   final RawChartValueFormat? valueFormat;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value the scale settles on when a move ends.
+  /// Called with the value when the ruler has stopped.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -421,17 +409,9 @@ class _LacquerRulerFade extends StatelessWidget {
   );
 }
 
-/// A value picked round the gauge's gilt-edged band, as [LacquerGauge] reads
-/// one: the band in the tone up to the value, a gilt lozenge at the value
-/// and the value in the middle.
+/// A dial to turn, for choosing a number such as a temperature.
 ///
-/// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
-/// points the value at the pointer's angle (past the arc's ends, the nearer
-/// end), snapped to [step]. It is one Tab stop: the arrows move a step,
-/// Page Up and Page Down [pageStep] (a tenth of the scale when null), Home
-/// and End the ends. A screen reader hears a slider: [semanticLabel] (else
-/// [label]) and the value as [valueFormat] writes it. The arc runs from the
-/// reading start, the other way round right to left.
+/// The arrow keys move it by [step], Page Up and Page Down by [pageStep].
 ///
 /// ```dart
 /// LacquerDialPicker(
@@ -445,7 +425,7 @@ class _LacquerRulerFade extends StatelessWidget {
 /// )
 /// ```
 class LacquerDialPicker extends StatelessWidget {
-  /// A dial picking [value] from [min] to [max] in steps of [step].
+  /// A dial from [min] to [max], at [value].
   const LacquerDialPicker({
     super.key,
     required this.value,
@@ -466,45 +446,44 @@ class LacquerDialPicker extends StatelessWidget {
   }) : assert(min < max, 'min reaches max'),
        assert(step > 0, 'a step moves');
 
-  /// The value the dial points at, from [min] to [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each step the dial is pointed at; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// The step the dial snaps to.
+  /// How much one step changes the value.
   final double step;
 
-  /// How far Page Up and Page Down move it; null, a tenth of the scale.
+  /// How much Page Up and Page Down change it; null is a tenth of the scale.
   final double? pageStep;
 
-  /// What it sets, under the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What the number is, below the value.
   final String? label;
 
-  /// How the value and the scale's ends are written, with their unit; null,
-  /// the reader's numbers.
+  /// How the value and the two ends are written, such as with a unit; null
+  /// writes only the number.
   final RawChartValueFormat? valueFormat;
 
-  /// How many labelled ticks stand round the scale, its ends included.
+  /// How many marks the scale has, with both ends.
   final int tickCount;
 
-  /// The dial's width and height.
+  /// Its width and height.
   final double size;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value when a move ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -649,7 +628,7 @@ class _LacquerDialPainter extends CustomPainter {
   final _LacquerDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The text of the lowest and the highest value.
   final (String, String) ends;
 
   @override

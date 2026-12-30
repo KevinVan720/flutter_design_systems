@@ -20,17 +20,15 @@ import 'menu/menu.dart';
 
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
-/// A sheet's head: its [title] in the sheet's type (the h1 set on a line of 24)
-/// and, at its end, the small round close ([close]; none for a dialog that
-/// closes by its own Cancel), or at its start the way back ([leading], a sheet
-/// that closes back), 12 between, at least 40 tall. The page sheet's top bar
-/// draws it, and [FrostedSheetShell] heads its card with it.
+/// The header of a sheet: the [title], a back button before it ([leading]), and
+/// at the end the [actions] and the [close] button. [FrostedSheetShell] and the
+/// bar of a page in a sheet use it.
 ///
 /// ```dart
 /// FrostedSheetHead(title: Text('Category'), close: FrostedIconButton(Icon(FrostedGlyphs.close), semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel, size: FrostedIconButtonSize.small, onPressed: close))
 /// ```
 class FrostedSheetHead extends StatelessWidget {
-  /// Creates a [FrostedSheetHead].
+  /// A header with a [title].
   const FrostedSheetHead({
     required this.title,
     this.close,
@@ -40,19 +38,19 @@ class FrostedSheetHead extends StatelessWidget {
     super.key,
   });
 
-  /// The sheet's name.
+  /// The title.
   final Widget title;
 
-  /// The way back before the title; null draws none.
+  /// The back button before the title.
   final Widget? leading;
 
-  /// The close at the head's end; null draws none.
+  /// The close button at the end.
   final Widget? close;
 
-  /// Controls before the close.
+  /// The buttons before the close button.
   final List<Widget> actions;
 
-  /// This head's own style: a plate under the head, its edge or side, shape, padding and least size, and the title's and glyphs' colour and style ([FrostedStyled]), each per state.
+  /// Its style, for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -95,25 +93,20 @@ class FrostedSheetHead extends StatelessWidget {
   }
 }
 
-/// A modal sheet's card, drawn in place: on a phone it rises off the bottom
-/// edge, its top corners at 22 and no edge along its foot, the grabber over the
-/// head; on a tablet or the desktop (from [FrostedBreakpoints.medium]) it
-/// stands centred, 440 wide, every corner at 20 and no grabber. Its surface is
-/// Frosted's: white shading to the palest lilac at its foot, a rim of light
-/// along its top, its hairline edge and a soft shadow rising over the scrim.
-/// The head ([FrostedSheetHead]: the [title] and the close), then the body's
-/// [children] 12 under it (a run of [FrostedOption]s with a hairline between
-/// each two, as Frosted's group of choices), then the [foot] 16 under that: one
-/// button takes the whole width, two share it. The card scrolls once its parts
-/// outgrow 88% of the screen (the window less 64 on a tablet or the desktop).
-/// For a sheet composed in place; [FrostedSheet.show] presents this same
-/// widget, so the two never drift apart.
+/// A sheet as a widget, which [FrostedSheet.show] shows over the page: a header
+/// with the [title] and a close button, the [children] in a column, and the
+/// buttons of [foot] at the bottom.
+///
+/// On a phone it is at the bottom of the window with a handle, and from
+/// [FrostedBreakpoints.medium] on it is a dialog in the middle. Several
+/// [FrostedOption]s below each other have a thin line between them. A sheet
+/// higher than most of the window scrolls.
 ///
 /// ```dart
 /// FrostedSheetShell(title: Text('Add money'), foot: [FrostedButton(onPressed: add, child: Text('Add \$250'))], children: [amount, chips, from])
 /// ```
 class FrostedSheetShell extends StatelessWidget {
-  /// Creates a [FrostedSheetShell].
+  /// A sheet with a [title] and [children].
   const FrostedSheetShell({
     required this.title,
     required this.children,
@@ -126,35 +119,34 @@ class FrostedSheetShell extends StatelessWidget {
     super.key,
   });
 
-  /// The head's title.
+  /// The title.
   final Widget title;
 
-  /// The body's parts, in order.
+  /// The content, in a column.
   final List<Widget> children;
 
-  /// The acts at the card's foot: one takes the whole width, two share it.
+  /// The buttons at the bottom: one is as wide as the sheet, and two share the
+  /// width.
   final List<Widget> foot;
 
-  /// Whether the head carries the close (a dialog that closes by its own
-  /// Cancel leaves it out).
+  /// Whether it has a close button. Leave it out when a button at the bottom is
+  /// Cancel.
   final bool close;
 
-  /// What the close does; null dismisses the sheet's route.
+  /// Called by the close button; null closes the sheet.
   final VoidCallback? onClose;
 
-  /// A key for the close button, where a tap lands.
+  /// The key of the close button.
   final Key? closeKey;
 
-  /// Apply the bottom safe-area inset inside the card (a phone's sheet).
+  /// Whether it adds the safe area at the bottom, as on a phone.
   final bool safe;
 
-  /// Whether [context] stands on a sheet's card.
+  /// Whether [context] is in a sheet.
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_OnCard>() != null;
 
-  /// The space inside a card: 8 above, 16 at the sides and 24 under on a
-  /// phone; 20 above, 24 at the sides and under on a tablet or the
-  /// desktop.
+  /// The padding of a sheet at [context].
   static EdgeInsets padding(BuildContext context) =>
       !FrostedBreakpoints.isCompact(context)
       ? const EdgeInsets.fromLTRB(
@@ -170,14 +162,12 @@ class FrostedSheetShell extends StatelessWidget {
           FrostedChromeMetrics.sheetBottom,
         );
 
-  /// The foot's acts in a row: each takes an even share
-  /// of the width, the gap of the width apart; when one doesn't fit its share
-  /// they stack, the confirming one (the last) on top.
+  /// The [acts] in a row, all of the same width. When one doesn't fit they are
+  /// below each other, with the last one at the top.
   static Widget footOf(List<Widget> acts) => FrostedActBar(acts);
 
-  /// The body's parts in order, a hairline between two consecutive
-  /// [FrostedOption]s: drawn on the later one's top inside its own 52, so
-  /// options stand 52 apart.
+  /// The [parts], with a thin line between two [FrostedOption]s. The line takes
+  /// no space.
   static Iterable<Widget> _grouped(List<Widget> parts) sync* {
     for (final (i, part) in parts.indexed) {
       yield i > 0 && part is FrostedOption && parts[i - 1] is FrostedOption
@@ -186,9 +176,9 @@ class FrostedSheetShell extends StatelessWidget {
     }
   }
 
-  /// This sheet's own style, over `FrostedThemeData.components.sheet`: the card's fill, its edge and its shape, each per state.
+  /// Its style, over [FrostedComponentThemes.sheet].
   ///
-  /// Doesn't use `foreground` and `iconColor`.
+  /// Doesn't use `foregroundColor` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -262,24 +252,21 @@ class FrostedSheetShell extends StatelessWidget {
   }
 }
 
-/// The card a sheet stands on: the sheet's surface (on a phone open at its foot,
-/// on a tablet or the desktop a whole dialog with its own shadow), its content
-/// clipped to its corners and marked as on a card ([FrostedSheetShell.around]).
-/// Plumbing of the sheets; a page never places one.
+/// The surface of a sheet, on a phone or as a dialog. For Frosted's own sheets.
 ///
 /// ```dart
 /// FrostedSheetCard(child: FrostedSheetShell(title: Text('Category'), children: options))
 /// ```
 class FrostedSheetCard extends StatelessWidget {
-  /// Creates a [FrostedSheetCard].
+  /// The surface of a sheet, with [child].
   const FrostedSheetCard({required this.child, this.style, super.key});
 
   /// The sheet.
   final Widget child;
 
-  /// This card's own style, over `FrostedThemeData.components.sheet`: its fill, its edge and its shape, each per state.
+  /// Its style, over [FrostedComponentThemes.sheet].
   ///
-  /// Doesn't use `foreground`, `iconColor`, `padding`, `textStyle` and
+  /// Doesn't use `foregroundColor`, `iconColor`, `padding`, `textStyle` and
   /// `iconSize`.
   final FrostedStyle? style;
 
@@ -327,6 +314,10 @@ class FrostedSheetCard extends StatelessWidget {
         edge: edge,
         edges: edges,
         sheen: t.glass.rim,
+        // Raised on a phone it runs off the screen's bottom.
+        extendBelow: !wide && ModalRoute.of(context) is RawBottomSheetRoute
+            ? 48
+            : 0,
         shadows: [
           ...(s.lift((wide ? t.shadows.dialog : t.shadows.sheet))),
           // A style's side is drawn in place of the ring.
@@ -377,7 +368,7 @@ class FrostedSheetCard extends StatelessWidget {
   }
 }
 
-/// Marks a sheet's card ([FrostedSheetShell.around]).
+/// Marks what is in a sheet, for [FrostedSheetShell.around].
 class _OnCard extends InheritedWidget {
   const _OnCard({required super.child});
 
@@ -385,21 +376,14 @@ class _OnCard extends InheritedWidget {
   bool updateShouldNotify(_OnCard oldWidget) => false;
 }
 
-/// A sheet, and the ways to present one. As a widget, the panel of a side
-/// sheet (shadcn's Sheet): the full height at the screen's [edge], the
-/// sheet's surface with its rim and drop, its inner corners on the sheet's
-/// radius, the head ([FrostedSheetHead]: [title] and the close) over the
-/// scrolling [children] and the [foot]'s acts. [showSide] raises one
-/// (ui_core's [RawSideSheetRoute]: a scrim, a drag towards its edge, the
-/// system back or Escape close it, focus returning to the control).
+/// A side sheet: a panel as high as the window at its [edge], with a header,
+/// [children] that scroll, and buttons at the bottom ([foot]). [showSide] shows
+/// one over the page.
 ///
-/// [show] raises a transient sheet from a control (a category, an amount, a
-/// confirm) off the bottom edge on a phone and centred as a dialog on a
-/// tablet or the desktop; [pageRoute] is the route a declared sheet PAGE rides,
-/// created on the root navigator by the route code ([FrostedSheetPage]):
-/// that page is a plain `FrostedScaffold`, whose bar becomes the sheet's
-/// head with its close. A tap on the scrim, the system back or the close
-/// dismisses them.
+/// [show] shows a sheet instead: at the bottom on a phone, and as a dialog in
+/// the middle on a larger window. A press beside it, a drag, Escape or the back
+/// button closes both. For a sheet that is a page of your router use
+/// [FrostedSheetPage].
 ///
 /// ```dart
 /// final picked = await FrostedSheet.show<String>(context, title: 'Category', builder: (context) => [options]);
@@ -409,7 +393,7 @@ class _OnCard extends InheritedWidget {
 /// FrostedSheet.showSide<void>(context, title: 'Filters', builder: (context) => [FrostedSwitchRow(label: Text('Only unread'), value: unread, onChanged: setUnread)])
 /// ```
 class FrostedSheet extends StatelessWidget {
-  /// A side sheet's panel at [edge], headed by [title].
+  /// A side sheet with a [title] and [children].
   const FrostedSheet({
     required this.title,
     required this.children,
@@ -420,27 +404,25 @@ class FrostedSheet extends StatelessWidget {
     super.key,
   });
 
-  /// The head's title.
+  /// The title.
   final Widget title;
 
-  /// The body's parts, in order, 12 apart.
+  /// The content, in a column.
   final List<Widget> children;
 
-  /// The acts at the panel's foot: one takes the whole width, two share it.
+  /// The buttons at the bottom: one is as wide as the sheet, and two share the
+  /// width.
   final List<Widget> foot;
 
-  /// The screen edge the panel stands at, in reading terms: the end is the
-  /// right in English and the left in Arabic. Its corners are rounded on
-  /// the other side.
+  /// The edge of the window: at the end, or at the start. From right to left
+  /// the end is the left.
   final RawSheetEdge edge;
 
-  /// What the close does; null pops the sheet's route.
+  /// Called by the close button; null closes the sheet.
   final VoidCallback? onClose;
 
-  /// Raises a side sheet at [edge] over the whole app (the root navigator,
-  /// [FrostedHost.navigatorOf]): a [FrostedSheet] headed by [title],
-  /// holding [builder]'s parts and [foot]'s acts, [width] wide. Completes
-  /// with the value the sheet pops with: null when it is dismissed.
+  /// Shows a side sheet at [edge] over the whole app and completes with its
+  /// result, or null when it is dismissed.
   static Future<T?> showSide<T>(
     BuildContext context, {
     required String title,
@@ -476,9 +458,9 @@ class FrostedSheet extends StatelessWidget {
     );
   }
 
-  /// This sheet's own style, over `FrostedThemeData.components.sheet`: the panel's fill and its edge, each per state.
+  /// Its style, over [FrostedComponentThemes.sheet].
   ///
-  /// Doesn't use `foreground` and `iconColor`.
+  /// Doesn't use `foregroundColor` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -598,17 +580,15 @@ class FrostedSheet extends StatelessWidget {
     );
   }
 
-  /// What a sheet does to the page below it at [context]: the materials'
-  /// scrim, and the blur the page softens by (none without transparency).
+  /// The colour that covers the page behind a sheet, and how much the page is
+  /// blurred: not at all while glass is opaque.
   static (Color, double) _below(BuildContext context) {
     final m = context.frostedTheme.materials;
     return (m.scrim, frostedOpaqueAt(context) ? 0.0 : m.soften);
   }
 
-  /// The rise and the fall at [context] of the routes Frosted times itself
-  /// (the action sheet's): none at all under Reduce Motion
-  /// ([FrostedMotion.of]). The dialog and the sheets ride ui_core's springs
-  /// ([frostedRouteStiffness]).
+  /// The timing of the sheets that Frosted animates itself, such as the action
+  /// sheet. Under Reduce Motion they open at once.
   static AnimationStyle motionOf(BuildContext context) =>
       FrostedMotion.of(context).moves
       ? const AnimationStyle(
@@ -619,8 +599,7 @@ class FrostedSheet extends StatelessWidget {
         )
       : AnimationStyle.noAnimation;
 
-  /// The tallest a sheet stands on the screen: 88% of it on a phone, the
-  /// window less 64 on a tablet or the desktop.
+  /// The greatest height of a sheet at [context].
   static double maxHeight(BuildContext context) {
     final screen = MediaQuery.sizeOf(context).height;
     return !FrostedBreakpoints.isCompact(context)
@@ -628,11 +607,8 @@ class FrostedSheet extends StatelessWidget {
         : screen * FrostedChromeMetrics.sheetMaxFraction;
   }
 
-  /// Raises a transient sheet over the whole app (the app's root navigator,
-  /// [FrostedHost.navigatorOf]): an [FrostedSheetShell] headed by [title],
-  /// holding [builder]'s parts and [foot]'s acts. Completes with the value
-  /// the sheet pops with: null when it is dismissed (the close, a drag
-  /// down, the scrim).
+  /// Shows a sheet over the whole app and completes with its result, or null
+  /// when it is dismissed. [builder] makes its content and [foot] its buttons.
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
@@ -653,14 +629,10 @@ class FrostedSheet extends StatelessWidget {
     );
   }
 
-  /// Raises [builder]'s card over the whole app (the app's root navigator,
-  /// [FrostedHost.navigatorOf]) as a sheet raises one: off the bottom edge
-  /// over the scrim on a phone, centred as a dialog on a tablet or the desktop, the
-  /// keyboard riding outside the card. Completes with the value the route
-  /// pops with: null when dismissed. A screen reader calls it
-  /// [semanticLabel] (null: a sheet, or a dialog on a tablet or the
-  /// desktop). [FrostedSheet.show] and [showFrostedBottomSheet] raise
-  /// through it.
+  /// Shows the widget of [builder] over the whole app as a sheet: at the bottom
+  /// on a phone, and in the middle on a larger window, clear of an on-screen
+  /// keyboard. It completes with the result, or null when it is dismissed.
+  /// [semanticLabel] is its name for a screen reader.
   static Future<T?> raise<T>(
     BuildContext context,
     WidgetBuilder builder, {
@@ -719,10 +691,8 @@ class FrostedSheet extends StatelessWidget {
     );
   }
 
-  /// The modal route a declared sheet page rides: the page stands on the
-  /// sheet's card at the tallest a sheet stands, or with [drawer] as tall
-  /// as its content (a short task that leaves the page it came from in
-  /// view). On a tablet or the desktop it is the centred dialog.
+  /// The route of a page in a sheet. The sheet is as high as it can be, or with
+  /// [drawer] as high as its content. For a router use [FrostedSheetPage].
   static Route<T> pageRoute<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -790,8 +760,7 @@ class FrostedSheet extends StatelessWidget {
   }
 }
 
-/// The card a sheet page stands on: the sheet's surface, and the page told it
-/// has no status bar above it.
+/// The sheet round a page, which tells the page that no status bar is above it.
 class _PageSheetCard extends StatelessWidget {
   const _PageSheetCard({required this.child});
 
@@ -813,8 +782,8 @@ class _PageSheetCard extends StatelessWidget {
   }
 }
 
-/// The hairline over an option after another (`.opt + .opt`): painted
-/// over its top pixel, taking no space of its own.
+/// Draws a thin line above an option that follows another, without taking
+/// space.
 class _Ruled extends StatelessWidget {
   const _Ruled({required this.child});
 
@@ -835,18 +804,17 @@ class _Ruled extends StatelessWidget {
   );
 }
 
-/// A sheet over the page for a short task: the sheet's card (its head with
-/// [title] and the close, then [child], then the [actions] at its foot: one
-/// takes the whole width, two share it), rising off the bottom edge on a
-/// phone and centred as a dialog on a tablet or the desktop. This is the card;
-/// [showFrostedBottomSheet] raises it. [onClose] runs on the close; null
-/// dismisses the sheet's route.
+/// A sheet for a short task: a [title], a [child], and the [actions] at the
+/// bottom. Show it with [showFrostedBottomSheet].
+///
+/// On a phone it is at the bottom, and on a larger window a dialog in the
+/// middle.
 ///
 /// ```dart
 /// showFrostedBottomSheet<void>(context, builder: (context) => FrostedBottomSheet(title: Text('Share'), actions: [FrostedButton(onPressed: copy, child: Text('Copy link'))], child: shareTargets))
 /// ```
 class FrostedBottomSheet extends StatelessWidget {
-  /// A sheet holding [child].
+  /// A sheet with [child].
   const FrostedBottomSheet({
     required this.child,
     this.title,
@@ -856,21 +824,22 @@ class FrostedBottomSheet extends StatelessWidget {
     super.key,
   });
 
-  /// The head's title; null leaves the head the close alone.
+  /// The title; null shows only the close button.
   final Widget? title;
 
-  /// What the sheet holds.
+  /// The content.
   final Widget child;
 
-  /// The acts at its foot.
+  /// The buttons at the bottom: one is as wide as the sheet, and two share the
+  /// width.
   final List<Widget> actions;
 
-  /// What the close does; null dismisses the sheet's route.
+  /// Called by the close button; null closes the sheet.
   final VoidCallback? onClose;
 
-  /// This sheet's own style, over `FrostedThemeData.components.sheet`: the card's fill, its edge and its shape, each per state.
+  /// Its style, over [FrostedComponentThemes.sheet].
   ///
-  /// Doesn't use `foreground` and `iconColor`.
+  /// Doesn't use `foregroundColor` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -895,13 +864,12 @@ class FrostedBottomSheet extends StatelessWidget {
   }
 }
 
-/// Raises [builder]'s [FrostedBottomSheet] over the whole app, as
-/// `showModalBottomSheet` does: off the bottom edge over the scrim on a
-/// phone, centred as a dialog on a tablet or the desktop; a tap on the scrim, the
-/// system back, Escape or a drag down dismisses it, and focus returns to
-/// what opened it. Completes with the value the sheet pops with: null when
-/// dismissed. Rises on ui_core's sheet spring, carrying a drag's speed as
-/// it lets go (the card cuts in under Reduce Motion).
+/// Shows the [FrostedBottomSheet] of [builder] over the whole app, as
+/// `showModalBottomSheet` does, and completes with its result, or null when it
+/// is dismissed.
+///
+/// A press beside it, a drag down, Escape or the back button closes it. Under
+/// Reduce Motion it opens at once.
 ///
 /// ```dart
 /// final choice = await showFrostedBottomSheet<String>(context, builder: (context) => FrostedBottomSheet(title: Text('Sort by'), child: options));
@@ -911,10 +879,8 @@ Future<T?> showFrostedBottomSheet<T>(
   required WidgetBuilder builder,
 }) => FrostedSheet.raise<T>(context, builder);
 
-/// A phone sheet's panel in the space ui_core's route gives it (the screen
-/// less the keyboard): at most that space less [gap] (so the card stands at
-/// most [FrostedSheet.maxHeight] with the keyboard below it), and all of it
-/// when [fill]; in Frosted's body text style.
+/// The panel of a sheet on a phone, at most as high as the space without [gap],
+/// or exactly that with [fill].
 class _SheetPanel extends StatelessWidget {
   const _SheetPanel({
     required this.gap,
@@ -922,13 +888,13 @@ class _SheetPanel extends StatelessWidget {
     this.fill = false,
   });
 
-  /// The screen's height above the tallest card.
+  /// How much of the window's height stays free above the highest sheet.
   final double gap;
 
-  /// Whether the card takes the whole height it may.
+  /// Whether the sheet is as high as it can be.
   final bool fill;
 
-  /// The card.
+  /// The sheet.
   final Widget child;
 
   @override

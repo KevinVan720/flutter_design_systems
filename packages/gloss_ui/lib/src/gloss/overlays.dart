@@ -684,6 +684,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required GlossMotion motion,
     int ms = 380,
   }) : super(
+         // As on every phone: the navigation bar can't be used under it.
+         coversNavigationBar: true,
          motion: RawMotion.spring(
            dampingRatio: motion.panelSpring.dampingRatio,
            stiffness: motion.panel == GlossMotion.standard.panel
@@ -699,6 +701,10 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
   @override
   bool get semanticsDismissible => false;
 }
+
+// How far a panel on the screen's bottom is painted on under it, its rim and its
+// shadow there out of sight.
+const double _extendBelow = 16;
 
 /// Closes a sheet narrower than the window when the page beside it is pressed.
 class _TapBeside extends StatelessWidget {
@@ -726,6 +732,31 @@ class _TapBeside extends StatelessWidget {
   );
 }
 
+// The grip: a short slot pressed into a panel's top. The whole panel drags (the
+// route's); its close bead closes it for keys and screen readers.
+class _Grip extends StatelessWidget {
+  const _Grip();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(
+      top: GlossSpacing.small,
+      bottom: GlossSpacing.tight,
+    ),
+    child: Center(
+      child: SizedBox(
+        width: 40,
+        height: 6,
+        child: GlossSurface(
+          decoration: GlossSurfaceDecoration.well(
+            GlossTheme.of(context).colors,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _Sheet extends StatelessWidget {
   const _Sheet({
     required this.title,
@@ -744,7 +775,6 @@ class _Sheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
-    final c = theme.colors;
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final dialog = RawBottomSheetRoute.isDialogOf(context);
@@ -765,24 +795,7 @@ class _Sheet extends StatelessWidget {
           if (dialog)
             const SizedBox(height: GlossSpacing.small)
           else
-            // The grip: a short slot pressed into the panel's top. The whole
-            // panel drags (the route's); its close bead closes it for keys and
-            // screen readers.
-            Padding(
-              padding: const EdgeInsets.only(
-                top: GlossSpacing.small,
-                bottom: GlossSpacing.tight,
-              ),
-              child: Center(
-                child: SizedBox(
-                  width: 40,
-                  height: 6,
-                  child: GlossSurface(
-                    decoration: GlossSurfaceDecoration.well(c),
-                  ),
-                ),
-              ),
-            ),
+            const _Grip(),
           SizedBox(
             height: 52,
             child: Row(
@@ -848,7 +861,7 @@ class _Sheet extends StatelessWidget {
         ),
       ),
     );
-    // A phone's panel stands on the screen's foot, round at its top corners
+    // A phone's panel runs off the screen's bottom, round at its top corners
     // only.
     final sheet = GlossSurface(
       decoration: framed
@@ -858,6 +871,7 @@ class _Sheet extends StatelessWidget {
                 top: Radius.circular(glossCorner(theme, RawCorner.extraLarge)),
               ),
             ),
+      extendBelow: framed ? 0 : _extendBelow,
       child: GlossGroundScope(ground: GlossGround.glaze, child: panel),
     );
     // The route names it for a screen reader (its title).
@@ -1008,7 +1022,6 @@ class _PageSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
-    final c = theme.colors;
     final size = MediaQuery.sizeOf(context);
     final dialog = RawBottomSheetRoute.isDialogOf(context);
     final framed = dialog || size.width >= GlossMetrics.railBreakpoint;
@@ -1016,27 +1029,11 @@ class _PageSheet extends StatelessWidget {
       mainAxisSize: drawer ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The grip: a short slot pressed into the panel's top. The whole
-        // panel drags (the route's); its close bead closes it for keys and
-        // screen readers.
-        if (!dialog)
-          Padding(
-            padding: const EdgeInsets.only(
-              top: GlossSpacing.small,
-              bottom: GlossSpacing.tight,
-            ),
-            child: Center(
-              child: SizedBox(
-                width: 40,
-                height: 6,
-                child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
-              ),
-            ),
-          ),
+        if (!dialog) const _Grip(),
         if (drawer) Flexible(child: child) else Expanded(child: child),
       ],
     );
-    // A phone's panel stands on the screen's foot, round at its top corners
+    // A phone's panel runs off the screen's bottom, round at its top corners
     // only.
     final sheet = GlossSurface(
       decoration: framed
@@ -1046,6 +1043,7 @@ class _PageSheet extends StatelessWidget {
                 top: Radius.circular(glossCorner(theme, RawCorner.extraLarge)),
               ),
             ),
+      extendBelow: framed ? 0 : _extendBelow,
       child: GlossGroundScope(ground: GlossGround.glaze, child: panel),
     );
     final body = ConstrainedBox(
@@ -1336,133 +1334,161 @@ class _ActionSheet<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
+    final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final navigator = Navigator.of(context);
-    final panel = _panel(theme);
-    // The route names it for a screen reader (its title).
-    return Semantics(
-      explicitChildNodes: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: Padding(
-          // Room at the window's foot; round a dialog the route leaves it.
-          padding: RawBottomSheetRoute.isDialogOf(context)
-              ? EdgeInsets.zero
-              : EdgeInsets.fromLTRB(
-                  GlossSpacing.small,
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final framed = dialog || size.width >= 600;
+    final named = title != null || message != null;
+    final panel = framed
+        ? _panel(theme)
+        : _panel(theme).copyWith(
+            corners: BorderRadius.vertical(
+              top: Radius.circular(glossCorner(theme, RawCorner.extraLarge)),
+            ),
+          );
+    final cancel = GlossButton.text(
+      child: cancelLabel,
+      onPressed: () => navigator.pop(),
+    );
+    // More keys than fit scroll under the title, to the panel's edge.
+    final keys = ClipRRect(
+      borderRadius: panel.corners ?? BorderRadius.circular(panel.radius ?? 0),
+      child: RawScrollingBody(
+        controller: scrollController,
+        minChildHeight: glossFieldRoom(context),
+        top: framed && !named
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!framed) const _Grip(),
+                  if (named)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        GlossSpacing.regular,
+                        framed ? GlossSpacing.regular : GlossSpacing.small,
+                        GlossSpacing.regular,
+                        GlossSpacing.small,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (title != null)
+                            Semantics(
+                              header: true,
+                              child: glossContent(
+                                title!,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.label.copyWith(
+                                  color: c.textSecondary,
+                                ),
+                              ),
+                            ),
+                          if (message != null) ...[
+                            const SizedBox(height: GlossSpacing.tight),
+                            glossContent(
+                              message!,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.secondary,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+        bottom: framed
+            ? null
+            : Padding(
+                padding: EdgeInsets.fromLTRB(
+                  GlossSpacing.regular,
                   0,
-                  GlossSpacing.small,
+                  GlossSpacing.regular,
                   GlossSpacing.small + pad.bottom,
                 ),
+                child: cancel,
+              ),
+        child: Padding(
+          // The rest of the gap to the title scrolls: there the first key's
+          // shadow falls.
+          padding: EdgeInsets.fromLTRB(
+            GlossSpacing.regular,
+            GlossSpacing.regular - (named ? GlossSpacing.small : 0),
+            GlossSpacing.regular,
+            framed ? GlossSpacing.regular : GlossSpacing.small,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // More keys than fit scroll under the title, to the panel's edge.
-              Flexible(
-                child: GlossSurface(
-                  decoration: panel,
-                  child: GlossGroundScope(
-                    ground: GlossGround.glaze,
-                    child: ClipRRect(
-                      borderRadius:
-                          panel.corners ??
-                          BorderRadius.circular(panel.radius ?? 0),
-                      child: RawScrollingBody(
-                        controller: scrollController,
-                        minChildHeight: glossFieldRoom(context),
-                        top: title == null && message == null
-                            ? null
-                            : Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  GlossSpacing.regular,
-                                  GlossSpacing.regular,
-                                  GlossSpacing.regular,
-                                  GlossSpacing.small,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (title != null)
-                                      Semantics(
-                                        header: true,
-                                        child: glossContent(
-                                          title!,
-                                          textAlign: TextAlign.center,
-                                          style: theme.textTheme.label.copyWith(
-                                            color: c.textSecondary,
-                                          ),
-                                        ),
-                                      ),
-                                    if (message != null) ...[
-                                      const SizedBox(
-                                        height: GlossSpacing.tight,
-                                      ),
-                                      glossContent(
-                                        message!,
-                                        textAlign: TextAlign.center,
-                                        style: theme.textTheme.secondary,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                        child: Padding(
-                          // The rest of the gap to the title scrolls: there the first
-                          // key's shadow falls.
-                          padding: EdgeInsets.fromLTRB(
-                            GlossSpacing.regular,
-                            GlossSpacing.regular -
-                                (title == null && message == null
-                                    ? 0
-                                    : GlossSpacing.small),
-                            GlossSpacing.regular,
-                            GlossSpacing.regular,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (final (i, a) in actions.indexed) ...[
-                                if (i > 0)
-                                  const SizedBox(height: GlossSpacing.small),
-                                GlossButton(
-                                  icon: a.icon,
-                                  isDestructiveAction: a.isDestructiveAction,
-                                  onPressed: a.enabled
-                                      ? () => navigator.pop<T>(a.value)
-                                      : null,
-                                  child: a.label,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              for (final (i, a) in actions.indexed) ...[
+                if (i > 0) const SizedBox(height: GlossSpacing.small),
+                GlossButton(
+                  icon: a.icon,
+                  isDestructiveAction: a.isDestructiveAction,
+                  onPressed: a.enabled ? () => navigator.pop<T>(a.value) : null,
+                  child: a.label,
                 ),
-              ),
-              const SizedBox(height: GlossSpacing.small),
-              GlossSurface(
-                decoration: panel,
-                child: GlossGroundScope(
-                  ground: GlossGround.glaze,
-                  child: Padding(
-                    padding: const EdgeInsets.all(GlossSpacing.small),
-                    child: GlossButton.text(
-                      child: cancelLabel,
-                      onPressed: () => navigator.pop(),
-                    ),
-                  ),
-                ),
-              ),
+              ],
             ],
           ),
         ),
       ),
+    );
+    // The route names it for a screen reader (its title).
+    return Semantics(
+      explicitChildNodes: true,
+      child: framed
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Padding(
+                // Room at the window's bottom; round a dialog the route leaves
+                // it.
+                padding: dialog
+                    ? EdgeInsets.zero
+                    : EdgeInsets.fromLTRB(
+                        GlossSpacing.small,
+                        0,
+                        GlossSpacing.small,
+                        GlossSpacing.small + pad.bottom,
+                      ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                      child: GlossSurface(
+                        decoration: panel,
+                        child: GlossGroundScope(
+                          ground: GlossGround.glaze,
+                          child: keys,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: GlossSpacing.small),
+                    GlossSurface(
+                      decoration: panel,
+                      child: GlossGroundScope(
+                        ground: GlossGround.glaze,
+                        child: Padding(
+                          padding: const EdgeInsets.all(GlossSpacing.small),
+                          child: cancel,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          // A phone's: one panel that runs off the screen's bottom.
+          : GlossSurface(
+              decoration: panel,
+              extendBelow: _extendBelow,
+              child: GlossGroundScope(ground: GlossGround.glaze, child: keys),
+            ),
     );
   }
 }

@@ -4,7 +4,8 @@ import 'dart:ui' show Brightness, Color;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ColorProperty, HSLColor;
 
-/// One UI's greys, its one accent and the colours that say something.
+/// The colours of One UI: greys, with one [accent] and a few colours that have
+/// a meaning, such as [danger].
 ///
 /// ```dart
 /// OneThemeData.light(
@@ -15,7 +16,7 @@ import 'package:flutter/painting.dart' show ColorProperty, HSLColor;
 /// {@category Theme}
 @immutable
 class OneColors with Diagnosticable {
-  /// Every colour given.
+  /// All colours.
   const OneColors({
     required this.brightness,
     required this.page,
@@ -63,9 +64,8 @@ class OneColors with Diagnosticable {
     required this.scrim,
   });
 
-  /// Colours made from one, as a phone makes them from its wallpaper: what is
-  /// on and what acts take its hue, and with [page] the page, the groups and
-  /// the greys take a breath of it too.
+  /// Colours made from one [accent], as a phone makes them from its wallpaper.
+  /// With [page] the page, the groups and the greys get a little of it too.
   ///
   /// ```dart
   /// OneThemeData.light(colors: OneColors.from(const Color(0xFF8A6D3B)))
@@ -109,8 +109,8 @@ class OneColors with Diagnosticable {
     );
   }
 
-  /// [accent] for words on a card: darker in the light look, lighter in the
-  /// dark one, until it can be read.
+  /// [accent] for text on a card: darker in light mode and lighter in dark
+  /// mode, until it can be read.
   static Color inkOf(Color accent, {Brightness brightness = Brightness.light}) {
     final dark = brightness == Brightness.dark;
     if (accent == light.accent) {
@@ -145,7 +145,7 @@ class OneColors with Diagnosticable {
     return strong.withLightness((low + high) / 2).toColor();
   }
 
-  /// The light look: white groups on a pale grey page.
+  /// The colours of light mode.
   static const OneColors light = OneColors(
     brightness: Brightness.light,
     page: Color(0xFFF3F3F5),
@@ -193,7 +193,7 @@ class OneColors with Diagnosticable {
     scrim: Color(0x30000000),
   );
 
-  /// The dark look: dark grey groups on a black page.
+  /// The colours of dark mode.
   static const OneColors dark = OneColors(
     brightness: Brightness.dark,
     page: Color(0xFF000000),
@@ -241,68 +241,69 @@ class OneColors with Diagnosticable {
     scrim: Color(0xA6000000),
   );
 
-  /// Light or dark.
+  /// Whether they are for light or dark mode.
   final Brightness brightness;
 
-  /// The page under the groups.
+  /// The background of a page.
   final Color page;
 
-  /// A group of rows or a card on the page.
+  /// A card or a group of rows on the page.
   final Color card;
 
-  /// A sheet; the cards on it are [cardOnSheet].
+  /// A sheet; the cards on it have the colour [cardOnSheet].
   final Color sheet;
 
   /// A card or a group of rows on a sheet.
   final Color cardOnSheet;
 
-  /// The list that comes in from the side.
+  /// A side sheet.
   final Color side;
 
   /// A dialog.
   final Color float;
 
-  /// A menu, a popover, a tip.
+  /// A menu, a popover and a tooltip.
   final Color menu;
 
-  /// What floats over a page: the bar with an app's places, the round button
-  /// beside it, the buttons at the top of a page that has scrolled.
+  /// What is above a page: the navigation bar of a phone, the round button
+  /// beside it, and the buttons at the top once the page has scrolled.
   final Color bar;
 
-  /// A field that floats over the foot of a page.
+  /// A text field above the bottom of a page.
   final Color field;
 
-  /// The open place in a list at the side, a chosen row.
+  /// The open destination in a sidebar, and a chosen row.
   final Color chosen;
 
-  /// A grey button, the pill under a tab, the ground of segments.
+  /// A grey button, a chosen tab, and the background of segments.
   final Color fill;
 
   /// The same on a sheet or in a dialog.
   final Color fillOnSheet;
 
-  /// The bar under a few segments on a card.
+  /// The bar behind a few segments on a card.
   final Color segments;
 
-  /// The chosen one of them.
+  /// The chosen one of these segments.
   final Color segment;
 
-  /// Words on [segment].
+  /// Text on [segment].
   final Color onSegment;
 
-  /// A card that leads on to other pages.
+  /// A card that leads to other pages, for your own. No component uses it.
   final Color tint;
 
-  /// The note at the foot of a page.
+  /// A toast.
   final Color toast;
 
-  /// Words on [toast].
+  /// Text on [toast].
   final Color onToast;
 
-  /// A day in a month.
+  /// A day in a calendar.
   final Color cell;
 
-  /// A switch that is off, the edge of a box or a ring, the line of a field.
+  /// A switch that is off, the ring of a checkbox or a radio button, and the
+  /// line of a field.
   final Color off;
 
   /// The empty part of a slider or a progress bar.
@@ -311,77 +312,78 @@ class OneColors with Diagnosticable {
   /// The knob of a switch.
   final Color knob;
 
-  /// The middle of a slider's knob, which has a ring in the accent.
+  /// The middle of a slider's knob, which has a ring in the accent colour.
   final Color thumb;
 
-  /// Words.
+  /// Text.
   final Color ink;
 
-  /// The line under a large title.
+  /// The line below a large title, and text that is a little less important.
   final Color inkSoft;
 
-  /// Second lines, the names over groups, a value at the end of a row.
+  /// Text that is less important, such as a second line, the title of a group
+  /// or a value at the end of a row.
   final Color inkMuted;
 
-  /// The words in an empty field.
+  /// The hint in an empty field.
   final Color hint;
 
-  /// The words of a part that is off.
+  /// Text of something that is disabled.
   final Color inkOff;
 
-  /// What is on, what is chosen and the main action.
+  /// The accent colour: what is on, what is chosen, and the main button.
   final Color accent;
 
-  /// Words and icons on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// Words in the accent: what is chosen now, under a row's name.
+  /// Text in the accent colour, such as what is chosen for a setting.
   final Color accentInk;
 
-  /// What is wrong, and an action that destroys something.
+  /// An error, and an action that deletes something.
   final Color danger;
 
-  /// What went well.
+  /// Something that went well.
   final Color success;
 
-  /// What needs a look before it goes wrong.
+  /// Something to be careful about.
   final Color warning;
 
-  /// Sundays in a month.
+  /// Sundays in a calendar.
   final Color sunday;
 
-  /// A count of what is new.
+  /// The number on the icon of a destination.
   final Color badge;
 
   /// The line between two rows.
   final Color rule;
 
-  /// The short line before a switch, and between the buttons of a dialog.
+  /// The short line before a switch and between the buttons of a dialog.
   final Color split;
 
-  /// The dotted line after a name, in a menu and in a list at the side.
+  /// The dotted line after a title and in a menu.
   final Color dots;
 
-  /// The edge of a grey button that floats.
+  /// The outline of a grey button above a page.
   final Color outline;
 
-  /// The grip at the top of a sheet.
+  /// The handle at the top of a sheet.
   final Color grip;
 
-  /// What is laid over a part that is pressed; half as much under a pointer.
+  /// The colour that is laid over a component when it is pressed, and half as
+  /// strongly when it is hovered.
   final Color wash;
 
-  /// What dims the page under a dialog or a sheet.
+  /// What dims the page behind a dialog or a sheet.
   final Color scrim;
 
-  /// Whether this is the dark look.
+  /// Whether it is a dark theme.
   bool get isDark => brightness == Brightness.dark;
 
-  /// [color] for a part that can't be used: most of it gone into the card.
+  /// [color] for something that is disabled.
   Color fade(Color color) => Color.lerp(color, card, 0.6)!;
 
-  /// These colours for someone who asks their system for more contrast: quiet
-  /// words, lines and empty parts come close to the [ink].
+  /// These colours for the system setting for more contrast.
   OneColors get strong {
     Color toInk(double share) => Color.lerp(card, ink, share)!;
     Color vivid(Color color) => Color.lerp(color, ink, isDark ? 0.62 : 0.48)!;
@@ -409,7 +411,7 @@ class OneColors with Diagnosticable {
     );
   }
 
-  /// A copy with the colours given changed.
+  /// A copy with the given values replaced.
   OneColors copyWith({
     Brightness? brightness,
     Color? page,
@@ -548,7 +550,7 @@ class OneColors with Diagnosticable {
     scrim,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static OneColors lerp(OneColors a, OneColors b, double t) {
     if (identical(a, b) || a == b) return a;
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -660,26 +662,26 @@ class OneColors with Diagnosticable {
   }
 }
 
-/// What a part says with its colour.
+/// What a banner, a badge or a tag means. It decides the colour.
 ///
 /// {@category Theme}
 enum OneTone {
-  /// Nothing more: the greys and the ink.
+  /// No special meaning.
   neutral,
 
-  /// It is what the page is about.
+  /// What matters most on the page.
   accent,
 
-  /// It went well.
+  /// Something went well.
   success,
 
-  /// It needs a look.
+  /// Something to be careful about.
   warning,
 
-  /// It is wrong, or destroys something.
+  /// Something is wrong, or deletes something.
   danger;
 
-  /// Its colour among [colors]; the ink for [neutral].
+  /// Its colour in [colors], which for [neutral] is that of text.
   Color of(OneColors colors) => switch (this) {
     neutral => colors.ink,
     accent => colors.accent,

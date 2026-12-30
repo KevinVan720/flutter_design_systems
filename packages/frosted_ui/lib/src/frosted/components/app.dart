@@ -7,24 +7,13 @@ import '../theme.dart';
 import 'host.dart';
 import 'routes.dart';
 
-/// A Frosted app: a [WidgetsApp] with Frosted installed, as `CupertinoApp`
-/// is Cupertino's. One import draws an app, with no Material app around it.
+/// An app in Frosted: a [WidgetsApp] with a [FrostedHost], as `CupertinoApp` is
+/// for Cupertino.
 ///
-/// It mounts a [FrostedHost] over its navigator (the theme in light and
-/// dark mode, the background, the toasts, the tap targets, the text scale's cap),
-/// pushes its [routes] and named routes on a [FrostedPageRoute] (Frosted's
-/// page motion), draws Frosted's thin scroll bar on a desktop (the theme's
-/// [FrostedScrollBehavior]), and gives every part its text: ui_core's words
-/// and Flutter's widget words ([RawWidgetsLocalizations.delegates]) and
-/// Frosted's own [FrostedLocalizations]. Material or Cupertino widgets of the
-/// app's own under it read their own words: the app adds their delegates to
-/// [localizationsDelegates]. An app adds its languages
-/// through [localizationsDelegates] and [supportedLocales]
-/// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
-///
-/// [theme] and [darkTheme] are the themes in light and dark mode (Frosted's
-/// own, Opal, when null; an app's own from [FrostedThemeData.from]); the
-/// platform's appearance picks one unless [brightness] pins it.
+/// It has the theme for light and dark mode ([theme], [darkTheme],
+/// [brightness]), Frosted's page transition and scrollbar, and the texts of
+/// Frosted and ui_core. Add your languages with [localizationsDelegates] and
+/// [supportedLocales].
 ///
 /// ```dart
 /// void main() => runApp(
@@ -37,11 +26,11 @@ import 'routes.dart';
 /// );
 /// ```
 ///
-/// A `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` takes Frosted as
-/// well: put a [FrostedHost] in its `builder:`.
+/// A `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` can use Frosted too: put
+/// a [FrostedHost] in its `builder`.
 class FrostedApp extends StatefulWidget {
-  /// A Frosted app on a [Navigator]: [home], [routes] and the route
-  /// callbacks are [WidgetsApp]'s.
+  /// An app with a [Navigator]: [home], [routes] and the others are those of
+  /// [WidgetsApp].
   const FrostedApp({
     super.key,
     this.navigatorKey,
@@ -81,8 +70,7 @@ class FrostedApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// A Frosted app on a [Router] ([routerConfig], or [routerDelegate] with
-  /// its parser and provider), as `WidgetsApp.router` is.
+  /// An app with a [Router], as `WidgetsApp.router`.
   const FrostedApp.router({
     super.key,
     this.routeInformationProvider,
@@ -122,39 +110,38 @@ class FrostedApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = null;
 
-  /// The navigator's key, as [WidgetsApp.navigatorKey].
+  /// The key of the navigator, as [WidgetsApp.navigatorKey].
   final GlobalKey<NavigatorState>? navigatorKey;
 
   /// The first page, as [WidgetsApp.home].
   final Widget? home;
 
-  /// The named pages, as [WidgetsApp.routes]: each pushed on a
+  /// The pages by name, as [WidgetsApp.routes]. Each opens with a
   /// [FrostedPageRoute].
   final Map<String, WidgetBuilder>? routes;
 
-  /// The first route's name, as [WidgetsApp.initialRoute].
+  /// The name of the first page, as [WidgetsApp.initialRoute].
   final String? initialRoute;
 
-  /// Builds a route [routes] does not name, as [WidgetsApp.onGenerateRoute].
+  /// Builds the pages that [routes] doesn't name, as
+  /// [WidgetsApp.onGenerateRoute].
   final RouteFactory? onGenerateRoute;
 
-  /// The first routes, as [WidgetsApp.onGenerateInitialRoutes].
+  /// Builds the first pages, as [WidgetsApp.onGenerateInitialRoutes].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// The route for a name nothing else builds, as
-  /// [WidgetsApp.onUnknownRoute].
+  /// Builds a page for an unknown name, as [WidgetsApp.onUnknownRoute].
   final RouteFactory? onUnknownRoute;
 
-  /// Hears the navigator's notifications, as
+  /// Called with the notifications of the navigator, as
   /// [WidgetsApp.onNavigationNotification].
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The navigator's observers, as [WidgetsApp.navigatorObservers].
+  /// The observers of the navigator, as [WidgetsApp.navigatorObservers].
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Where the router learns the route, as
-  /// [WidgetsApp.routeInformationProvider].
+  /// Tells the router the route, as [WidgetsApp.routeInformationProvider].
   final RouteInformationProvider? routeInformationProvider;
 
   /// Reads the route, as [WidgetsApp.routeInformationParser].
@@ -163,61 +150,61 @@ class FrostedApp extends StatefulWidget {
   /// Builds the pages, as [WidgetsApp.routerDelegate].
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the system's back to the router, as
+  /// Gives the system's back button to the router, as
   /// [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's parts in one (a go_router's config), as
+  /// The configuration of a router, such as go_router's, as
   /// [WidgetsApp.routerConfig].
   final RouterConfig<Object>? routerConfig;
 
-  /// What stands between Frosted and the app's navigator or router (a
-  /// provider, a banner), as [WidgetsApp.builder]: built under the
-  /// [FrostedHost], so it reads the theme.
+  /// Wraps the navigator or the router, as [WidgetsApp.builder]. It is below
+  /// the [FrostedHost], so it can read the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name to the platform, as [WidgetsApp.title].
+  /// The name of the app for the platform, as [WidgetsApp.title].
   final String title;
 
-  /// Builds [title] in the app's language, as [WidgetsApp.onGenerateTitle].
+  /// The name of the app in the reader's language, as
+  /// [WidgetsApp.onGenerateTitle].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour to the platform (its task switcher); null is the
-  /// theme's brand colour.
+  /// The colour of the app for the platform, as in its list of open apps; null
+  /// uses the accent colour of the theme.
   final Color? color;
 
-  /// The theme in light mode; null is Frosted's own, Opal ([FrostedThemeData.opal]).
+  /// The theme for light mode; null uses [FrostedThemeData.opal].
   final FrostedThemeData? theme;
 
-  /// The theme in dark mode; null is [theme]'s dark twin
-  /// ([FrostedThemeData.darkTwin]), else Opal's.
+  /// The theme for dark mode; null uses the dark mode of [theme]
+  /// ([FrostedThemeData.darkTwin]).
   final FrostedThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; null uses that of the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows, as [FrostedHost.platform];
-  /// null follows the ambient one.
+  /// The platform whose behaviour the app has, as [FrostedHost.platform]; null
+  /// uses the real one.
   final TargetPlatform? platform;
 
-  /// How compact the controls stand, as [FrostedHost.density].
+  /// How close the controls are, as [FrostedHost.density].
   final FrostedDensity? density;
 
-  /// The app's language, as [WidgetsApp.locale]; null follows the device.
+  /// The language, as [WidgetsApp.locale]; null uses that of the device.
   final Locale? locale;
 
-  /// The app's own words, before the ones the app adds itself (ui_core's,
-  /// Frosted's), as [WidgetsApp.localizationsDelegates].
+  /// The texts of your app, which come before those of ui_core and Frosted, as
+  /// [WidgetsApp.localizationsDelegates].
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Picks the language from the device's list, as
+  /// Chooses the language from the list of the device, as
   /// [WidgetsApp.localeListResolutionCallback].
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the language, as [WidgetsApp.localeResolutionCallback].
+  /// Chooses the language, as [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app speaks, as [WidgetsApp.supportedLocales].
+  /// The languages of the app, as [WidgetsApp.supportedLocales].
   final Iterable<Locale> supportedLocales;
 
   /// Shows the performance overlay, as [WidgetsApp.showPerformanceOverlay].
@@ -226,21 +213,21 @@ class FrostedApp extends StatefulWidget {
   /// Shows the semantics tree, as [WidgetsApp.showSemanticsDebugger].
   final bool showSemanticsDebugger;
 
-  /// Shows the debug banner in a debug build, as
+  /// Shows the banner of a debug build, as
   /// [WidgetsApp.debugShowCheckedModeBanner].
   final bool debugShowCheckedModeBanner;
 
-  /// The app's key bindings, as [WidgetsApp.shortcuts].
+  /// The keyboard shortcuts, as [WidgetsApp.shortcuts].
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions, as [WidgetsApp.actions].
+  /// The actions, as [WidgetsApp.actions].
   final Map<Type, Action<Intent>>? actions;
 
-  /// The restoration scope's id, as [WidgetsApp.restorationScopeId].
+  /// The id of the restoration scope, as [WidgetsApp.restorationScopeId].
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them); the bar stays Frosted's ([FrostedScrollBehavior]).
+  /// How lists scroll and with which devices they can be dragged. The scrollbar
+  /// is always Frosted's ([FrostedScrollBehavior]).
   final ScrollBehavior? scrollBehavior;
 
   @override

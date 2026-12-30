@@ -11,10 +11,9 @@ import 'shadow.dart';
 // The outline of a piece: straight sides and corners that are quarter circles
 // or run into the sides more smoothly. Not exported.
 
-/// An outline round a box, ready to be drawn.
+/// The outline of a box, for drawing it.
 class OneOutline {
-  /// Round [rect] with corners as deep as a circle of [radius]; [smooth] is
-  /// how much further along the sides each one reaches (0: a circle).
+  /// The outline of [rect] with corners of [radius]. [smooth] is how much longer than a quarter circle they are.
   factory OneOutline(
     Rect rect,
     double radius, {
@@ -39,16 +38,16 @@ class OneOutline {
   /// The box.
   final Rect rect;
 
-  /// How deep the corners are.
+  /// The radius of the corners.
   final double radius;
 
-  /// How much further along the sides they reach.
+  /// How much longer than a quarter circle they are.
   final double smooth;
 
   /// Which corners are round.
   final OneRoundedCorners corners;
 
-  /// The outline [by] further in; further out when negative.
+  /// A copy that is smaller by [by] on each side, or larger if that is negative.
   OneOutline deflate(double by) => OneOutline(
     rect.deflate(by),
     RawCornerBorder.outsetRadius(radius, -by),
@@ -56,7 +55,7 @@ class OneOutline {
     corners: corners,
   );
 
-  /// It with quarter circles for corners.
+  /// The same box with corners that are quarter circles.
   RRect get circles {
     final r = Radius.circular(radius);
     return RRect.fromRectAndCorners(
@@ -83,9 +82,8 @@ class OneOutline {
     }
   }
 
-  /// Points along it, from the upper right corner on as the clock goes, seen from
-  /// the corner of [rect], each with the way that leads out of the piece there.
-  /// Next to each corner a side has one more, [along] it.
+  /// Points on the outline, clockwise from the upper right corner and seen from the corner of [rect], each with the
+  /// direction away from the box. A side has one more at the distance [along] from each corner.
   List<(Offset, Offset)> points(double along) {
     final w = rect.width, h = rect.height;
     final reach = radius * (1 + smooth);
@@ -129,7 +127,7 @@ class OneOutline {
     return all;
   }
 
-  /// It as a path in the place of [rect].
+  /// The same as a path.
   Path toPath() =>
       smooth < 0.01 ? (Path()..addRRect(circles)) : _path().shift(rect.topLeft);
 
@@ -197,15 +195,15 @@ class OneOutline {
   }
 }
 
-/// Which corners of a piece are round.
+/// Which corners of a surface are round.
 enum OneRoundedCorners {
   /// All four.
   all(true, true),
 
-  /// The upper two: a sheet's, the first row's of a group.
+  /// The upper two, as of a sheet or the first row of a group.
   top(true, false),
 
-  /// The lower two: the last row's of a group.
+  /// The lower two, as of the last row of a group.
   bottom(false, true),
 
   /// None.
@@ -217,15 +215,14 @@ enum OneRoundedCorners {
       bottomLeft = bottom,
       bottomRight = bottom;
 
-  /// Whether each one is.
+  /// Whether this corner is round.
   final bool topLeft, topRight, bottomLeft, bottomRight;
 }
 
-/// Draws a piece in one colour under a long group, whose rows are built as they
-/// come. Not exported.
+/// Draws one background behind a long group whose rows are built while it scrolls.
 @immutable
 class OnePieceDecoration extends Decoration {
-  /// A piece in [color] with corners as [OneOutline] draws them.
+  /// A background in [color], with corners as [OneOutline] draws them.
   const OnePieceDecoration({
     required this.color,
     required this.radius,
@@ -239,23 +236,22 @@ class OnePieceDecoration extends Decoration {
   /// Its colour.
   final Color color;
 
-  /// How deep the corners are.
+  /// The radius of the corners.
   final double radius;
 
-  /// How much further along the sides they reach.
+  /// How much longer than a quarter circle they are.
   final double smooth;
 
-  /// How strong its shadow is, that of a card on a page with a soft colour; 0
-  /// for none.
+  /// The opacity of its shadow, which a card on a page with a `OneGlow` has; 0 for none.
   final double shadow;
 
-  /// Whether it is in the dark look.
+  /// Whether it is for dark mode.
   final bool isDark;
 
-  /// The line a style puts round it.
+  /// The border of a style.
   final BorderSide? rim;
 
-  /// The shadows a style gives it, in place of its own.
+  /// The shadows of a style, in place of its own.
   final List<BoxShadow>? shadows;
 
   @override
@@ -306,14 +302,13 @@ class _PiecePainter extends BoxPainter {
   }
 }
 
-/// How far the [shadows] a style gives reach. Not exported.
+/// How far the [shadows] of a style reach.
 double oneShadowReach(List<BoxShadow>? shadows) => [
   for (final shadow in shadows ?? const <BoxShadow>[])
     shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
 ].fold(0, math.max);
 
-/// Paints the [shadows] a style gives a piece; round one that lets its ground
-/// through, [isClear], they show round it alone. Not exported.
+/// Draws the [shadows] of a style; for a surface that lets something through, [isClear], only around it.
 void onePaintStyleShadows(
   Canvas canvas,
   OneOutline outline,
@@ -337,14 +332,13 @@ void onePaintStyleShadows(
   if (isClear) canvas.restore();
 }
 
-/// [outline] as a border, for the shadows that ui_core draws without a blur. Not
-/// exported.
+/// [outline] as a border, for the shadows that ui_core draws without a blur.
 @immutable
 class OneOutlineShape extends ShapeBorder {
-  /// The outline round any box, as [outline] is round its own.
+  /// A border with the corners of [outline], for any box.
   const OneOutlineShape(this.outline);
 
-  /// Its corners are the ones meant.
+  /// Where the corners come from.
   final OneOutline outline;
 
   @override
@@ -380,7 +374,7 @@ class OneOutlineShape extends ShapeBorder {
       Object.hash(outline.radius, outline.smooth, outline.corners);
 }
 
-/// Paints [shadow], one a style gives [outline], [shown] as far. Not exported.
+/// Draws [shadow], which a style gave to [outline], with the opacity [shown].
 void onePaintOwnShadow(
   Canvas canvas,
   OneOutline outline,

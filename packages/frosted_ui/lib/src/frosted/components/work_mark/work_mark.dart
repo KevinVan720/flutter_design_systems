@@ -9,23 +9,19 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. An empty ring waits, an arc of light turning in it is at
-/// work, two bars in it are a pause; a full disc is done with a check,
-/// failed with a cross, and needs its reader with a question mark.
+/// The status of a piece of work, such as an upload: a ring while it waits, one
+/// that turns while it runs, and one with two bars while it is paused. A check
+/// mark means done, a cross failed, and a question mark that somebody has to
+/// answer.
 ///
-/// When [state] changes the arc runs round into the full ring, the disc
-/// clears and its sign is drawn on. Under Reduce Motion nothing turns and the
-/// states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// Under Reduce Motion nothing turns. A screen reader reads the status, or
+/// [semanticLabel]. Beside a text that already says it, give an empty one.
 ///
 /// ```dart
 /// const FrostedWorkMark(state: RawWorkState.working)
 /// ```
 class FrostedWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const FrostedWorkMark({
     super.key,
     required this.state,
@@ -34,19 +30,20 @@ class FrostedWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The status.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The size at the normal text size; it grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// What a screen reader reads; null reads the status, and an empty text
+  /// nothing.
   final String? semanticLabel;
 
-  /// This mark's style, over the theme's `components.workMark`: `foreground`
-  /// the ring of a wait and a pause.
+  /// Its style, over [FrostedComponentThemes.workMark].
   ///
-  /// Reads only `foreground` and `motion`.
+  /// Uses only `foregroundColor`, for the ring while it waits or is paused, and
+  /// `motion`.
   final FrostedStyle? style;
 
   @override
@@ -111,11 +108,10 @@ class _WorkMarkPainter extends CustomPainter {
   final Color ring;
   final List<Color> arc;
 
-  /// The question mark's type.
+  /// The text style of the question mark.
   final TextStyle sign;
 
-  /// The states drawn as a full disc, each with its fill and its sign's
-  /// colour.
+  /// The states with a full circle, each with its colour and that of its sign.
   final List<(RawWorkState, Color, Color)> discs;
 
   double _share(RawWorkState state) => details.shareOf(state).clamp(0.0, 1.0);

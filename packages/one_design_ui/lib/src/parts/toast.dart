@@ -11,18 +11,18 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// The place toasts show in: round an app's pages. [OneApp] brings one.
+/// Shows toasts above the pages of an app. A [OneApp] has one already.
 ///
 /// {@category Feedback}
 class OneToaster extends StatelessWidget {
-  /// Shows toasts over [child].
+  /// Shows toasts above [child].
   const OneToaster({super.key, required this.child, this.style});
 
   /// The app's pages.
   final Widget child;
 
-  /// Each toast's look over [OneThemeData.toastStyle]: the feel, the
-  /// piece, the words, the button, the corner and the padding.
+  /// The style of each toast, over [OneThemeData.toastStyle]: the panel, the
+  /// text, the icon, the corners and the space inside.
   final OneStyle? style;
 
   @override
@@ -152,11 +152,9 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows [message] for a moment at the foot of the page, and says it to a
-/// screen reader.
-///
-/// It goes after four seconds, or ten with an action; with [persist] it stays
-/// until it is closed.
+/// Shows [message] at the bottom of the page for four seconds, or for ten with
+/// an action. With [persist] it stays until it is closed. A screen reader reads
+/// it.
 ///
 /// ```dart
 /// showOneToast(

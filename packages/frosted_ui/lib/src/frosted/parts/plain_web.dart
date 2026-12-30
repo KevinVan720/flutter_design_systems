@@ -1,13 +1,11 @@
-/// Which engine draws the page.
+/// How the page is drawn on the web.
 library;
 
 import 'package:flutter/foundation.dart';
 
-/// Whether this is a web build without WebAssembly: its engine draws a picture
-/// of every outline it clips to or fills that is no plain round box, again in
-/// each frame of a scroll. A test may say so.
+/// Whether this is a web build without WebAssembly, where shapes with special
+/// corners are slow. A test can change it.
 bool frostedWithoutWasm = kIsWeb && !kIsWasm;
 
-/// Whether this is a web build: the page is drawn anew in every frame there. A
-/// test may say so.
+/// Whether this is a web build. A test can change it.
 bool frostedOnWeb = kIsWeb;

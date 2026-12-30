@@ -13,19 +13,17 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 
-/// A range on a track with two knobs (Material's RangeSlider): the
-/// [FrostedSlider]'s track and white knobs, the stretch between the knobs
-/// in the signature band. Each knob is a Tab stop of its own (named
-/// [startLabel] and [endLabel]); the arrows step it, Page Up and Down take
-/// big steps, Home and End go to the ends; a press on the track moves the
-/// nearer knob, and the knobs never cross. ui_core's [RawRangeSlider]
-/// is the behaviour.
+/// A slider with two knobs for a range.
+///
+/// Each knob is a Tab stop. The arrow keys move it by a step, Page Up and Page
+/// Down by a larger one, and Home and End go to the ends. A press on the track
+/// moves the nearer knob. A screen reader reads [startLabel] and [endLabel].
 ///
 /// ```dart
 /// FrostedRangeSlider(values: const RawRangeValues(20, 80), max: 100, onChanged: (v) => setState(() => price = v), startLabel: 'Lowest price', endLabel: 'Highest price')
 /// ```
 class FrostedRangeSlider extends StatelessWidget {
-  /// A range slider at [values].
+  /// A slider with the range [values].
   const FrostedRangeSlider({
     required this.values,
     required this.onChanged,
@@ -50,40 +48,40 @@ class FrostedRangeSlider extends StatelessWidget {
   /// The range.
   final RawRangeValues values;
 
-  /// Called as a knob moves; null leaves it inert.
+  /// Called when a knob moves; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The track's low end.
+  /// The lowest value.
   final double min;
 
-  /// The track's high end.
+  /// The highest value.
   final double max;
 
-  /// How many steps the track has; null moves freely.
+  /// How many steps there are; null moves freely.
   final int? divisions;
 
-  /// The least the range may span.
+  /// The smallest distance between the knobs.
   final double minGap;
 
-  /// A value as a screen reader says it. Flutter's `RangeSlider` takes it
-  /// under this name.
+  /// Writes a value for a screen reader, as in Flutter's `RangeSlider`.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag starts.
+  /// Called when a drag begins.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// What a screen reader calls the low knob; null says
-  /// `RawWidgetsLocalizations.rangeSliderStartLabel` ("Minimum" in English).
+  /// The name of the lower knob for a screen reader; null uses
+  /// `RawWidgetsLocalizations.rangeSliderStartLabel`, "Minimum".
   final String? startLabel;
 
-  /// What a screen reader calls the high knob; null says
-  /// `RawWidgetsLocalizations.rangeSliderEndLabel` ("Maximum" in English).
+  /// The name of the upper knob for a screen reader; null uses
+  /// `RawWidgetsLocalizations.rangeSliderEndLabel`, "Maximum".
   final String? endLabel;
 
-  /// This slider's own style, over `FrostedThemeData.components.slider`: the stretch between the knobs (`fill`), the knobs' colour (`foreground`), outline and edge or side, each per state.
+  /// Its style, over [FrostedComponentThemes.slider]: `backgroundColor` is the
+  /// range between the knobs, and `foregroundColor` the knobs.
   ///
   /// Doesn't use `iconColor`, `padding`, `textStyle` and `iconSize`.
   final FrostedStyle? style;

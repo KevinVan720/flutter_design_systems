@@ -12,7 +12,7 @@ import 'common.dart';
 import 'well.dart';
 import 'named_ranges.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// The days from [start] to [end], with both of them.
 ///
 /// {@category Inputs}
 @immutable
@@ -39,12 +39,9 @@ class OneDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them.
-///
-/// The chosen day has a line round it, today's figure stands on a dark piece,
-/// and Sundays are red.
-///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// A calendar for choosing a day or, with [OneCalendar.range], a range of days.
+/// With a keyboard, the arrow keys move by a day, and Page Up and Page Down by
+/// a month.
 ///
 /// ```dart
 /// OneCalendar(
@@ -57,7 +54,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class OneCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar for one day.
   const OneCalendar({
     super.key,
     required this.firstDate,
@@ -75,8 +72,7 @@ class OneCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar for a range of days: press the first one and the last one.
   const OneCalendar.range({
     super.key,
     required this.firstDate,
@@ -100,43 +96,40 @@ class OneCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the new day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The chosen range.
   final OneDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the new range when both ends are chosen; null disables it.
   final ValueChanged<OneDateRange>? onRangeChanged;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are shown beside each other.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
+  /// Ranges that can be chosen by a name, such as "Last 7 days". None by
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether each day has a cell, as in a calendar on a page. Without them it
-  /// is the month of a dialog: its name in the middle, and the accent under
-  /// the day that is chosen.
+  /// Whether each day has a cell, for a calendar on a page. Without cells it
+  /// looks as in a dialog.
   final bool cells;
 
-  /// Its look over [OneThemeData.calendarStyle]: the feel, the chosen
-  /// day's face and the figures.
+  /// Its style, over [OneThemeData.calendarStyle]: the background of the chosen
+  /// day and the numbers.
   final OneStyle? style;
 
   final bool _range;
@@ -253,7 +246,7 @@ class _OneCalendarState extends State<OneCalendar> {
   }
 }
 
-/// The months of [controller], drawn. Not exported.
+/// The months of a calendar.
 class OneMonths extends StatelessWidget {
   /// The months of [controller].
   const OneMonths({
@@ -269,10 +262,10 @@ class OneMonths extends StatelessWidget {
   /// What is shown and chosen.
   final RawCalendarController controller;
 
-  /// How many stand side by side.
+  /// How many are beside each other.
   final int months;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether each day has a cell.
@@ -281,7 +274,7 @@ class OneMonths extends StatelessWidget {
   /// Called with the day that is pressed.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Its look over [OneThemeData.calendarStyle].
+  /// Its style, over [OneThemeData.calendarStyle].
   final OneStyle? style;
 
   static const double _gap = 24;
@@ -289,15 +282,14 @@ class OneMonths extends StatelessWidget {
   // The room between two days.
   static const double _between = 3;
 
-  /// How wide [months] of them are at their widest: on a phone as wide as the
-  /// page.
+  /// The greatest width of [months] months; on a phone that of the page.
   static double widthOf(BuildContext context, {int months = 1}) {
     final window = MediaQuery.sizeOf(context).width;
     if (window < 480) return window;
     return months * dayOf(context) * 7 + (months - 1) * _gap;
   }
 
-  /// How wide a day is here.
+  /// The width of a day.
   static double dayOf(BuildContext context) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
     // are.

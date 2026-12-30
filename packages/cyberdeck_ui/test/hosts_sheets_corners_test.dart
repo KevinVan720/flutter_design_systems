@@ -135,13 +135,12 @@ void main() {
 
   group('0.8.8 modal bottom sheet on RawBottomSheetRoute', () {
     testWidgets(
-      'phone (390) bottom sheet stands flush on the shell bottom bar with zero inner bottom inset',
+      'phone (390) bottom sheet covers the shell bottom bar down to the bottom of the screen',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
 
-        double? innerBottomPadding;
         var tab = 0;
         await tester.pumpWidget(
           MaterialApp(
@@ -169,14 +168,10 @@ void main() {
                       onPressed: () => showCyberdeckBottomSheet<void>(
                         context: branchContext,
                         title: const Text('Sort books'),
-                        builder: (sheetCtx) {
-                          innerBottomPadding = MediaQuery.paddingOf(sheetCtx)
-                              .bottom;
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Text('Sort choices'),
-                          );
-                        },
+                        builder: (_) => const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Text('Sort choices'),
+                        ),
                       ),
                       child: const Text('Sort'),
                     ),
@@ -197,7 +192,6 @@ void main() {
 
         expect(find.byType(CyberdeckSheet), findsOneWidget);
         expect(find.byType(CyberdeckDialog), findsNothing);
-        expect(innerBottomPadding, 0.0);
 
         final sheetRect = tester.getRect(find.byType(CyberdeckSheet));
         final barRect = tester.getRect(
@@ -208,10 +202,8 @@ void main() {
               )
               .first,
         );
-        // Sheet bottom stands flush on the bottom bar (not covering the bar
-        // and not floating above it).
-        expect(sheetRect.bottom, lessThanOrEqualTo(barRect.top + 8.0));
-        expect(sheetRect.bottom, greaterThan(650.0));
+        expect(sheetRect.bottom, 844);
+        expect(sheetRect.top, lessThan(barRect.top));
 
         // Close via the sheet's close button.
         await tester.tap(
@@ -251,7 +243,7 @@ void main() {
     );
 
     testWidgets(
-      'phone (390) bottom sheet stands on the shell navigation bar only and covers a page footer',
+      'phone (390) bottom sheet covers a page footer and the shell navigation bar',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
@@ -320,17 +312,9 @@ void main() {
         await tester.pumpAndSettle();
 
         final sheetRect = tester.getRect(find.byType(CyberdeckSheet));
-        // 0.8.8 rule: stands on the shell's navigation bar, covering the page's footer.
-        expect(
-          sheetRect.bottom,
-          greaterThan(footerRect.top + 20.0),
-          reason: '0.8.8 modal sheet must cover the page footer instead of stopping above it',
-        );
-        expect(
-          (sheetRect.bottom - barRect.top).abs(),
-          lessThanOrEqualTo(12.0),
-          reason: '0.8.8 modal sheet must stand flush on the shell bottom bar',
-        );
+        expect(sheetRect.bottom, 844);
+        expect(sheetRect.top, lessThan(footerRect.top));
+        expect(sheetRect.top, lessThan(barRect.top));
       },
     );
 

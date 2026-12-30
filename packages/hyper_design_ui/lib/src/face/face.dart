@@ -1,46 +1,46 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How deep the shadow of a piece that floats is.
+/// How strong the shadow of a surface is.
 ///
 /// {@category Surfaces}
 enum HyperLift {
-  /// It lies on the page.
+  /// No shadow, for what is on the page.
   none,
 
-  /// A bar, a round button.
+  /// For a bar and a round button.
   low,
 
-  /// A menu, a note at the foot of the page.
+  /// For a menu and a toast.
   high,
 
-  /// A dialog, a sheet. The page behind it goes dark, so it has no shadow.
+  /// For a dialog and a sheet. They have no shadow, because the page behind
+  /// them is dimmed.
   modal,
 }
 
-/// What a piece is made of.
+/// What a surface is made of.
 ///
 /// {@category Surfaces}
 enum HyperMaterial {
-  /// Its colour alone.
+  /// One colour.
   solid,
 
-  /// A card: its colour alone on a plain page, and glass on a page with a
-  /// ground of its own.
+  /// One colour on a plain page, and glass on a page with a `HyperBackdrop`.
   card,
 
-  /// Glass: what lies behind shows through, blurred. The opacity of the
-  /// colour says how much of it is covered.
+  /// Glass: what is behind it shows through, blurred. The opacity of the colour
+  /// says how much of that is covered.
   glass,
 }
 
-/// How one piece looks at one moment: a box of one colour with round corners,
-/// and the lines round it that say something.
+/// How a [HyperSurface] looks: its background, its outline, its corners and its
+/// focus ring.
 ///
 /// {@category Surfaces}
 @immutable
 class HyperFace with Diagnosticable {
-  /// A face filled with [fill].
+  /// A surface with the background [fill].
   const HyperFace({
     required this.fill,
     this.material = HyperMaterial.solid,
@@ -57,55 +57,54 @@ class HyperFace with Diagnosticable {
     this.shadows,
   });
 
-  /// How far the corners of a button or a field reach along their sides.
+  /// The [smooth] of a button and a field.
   static const double soft = 0.16;
 
-  /// How far a dialog's do.
+  /// The [smooth] of a dialog.
   static const double softer = 0.28;
 
-  /// Its colour. Its opacity is drawn too.
+  /// The background colour.
   final Color fill;
 
   /// What it is made of.
   final HyperMaterial material;
 
-  /// How deep its corners are; half the shorter side at most.
+  /// The radius of the corners, at most half of the shorter side.
   final double radius;
 
-  /// How much further than a quarter circle the corners reach along the
-  /// sides, as a share of [radius]; 0 for a circle.
+  /// How much longer than a quarter circle the corners are, as a share of
+  /// [radius]; 0 is a quarter circle.
   final double smooth;
 
-  /// The whole piece's opacity; not that of what stands on it.
+  /// The opacity of the whole surface.
   final double opacity;
 
-  /// The colour of the line on its edge; null for none.
+  /// The colour of the outline; null for none.
   final Color? edge;
 
-  /// How wide that line is, inside the edge.
+  /// The width of the outline, which is inside the box.
   final double edgeWidth;
 
-  /// The outline of keyboard focus, 0 to 1.
+  /// How much of the focus ring is shown, from 0 to 1.
   final double line;
 
-  /// How far that outline stands from the edge; inside it when negative.
+  /// The distance from the box to the focus ring; a negative one is inside.
   final double lineGap;
 
   /// Its shadow.
   final HyperLift lift;
 
-  /// The colour of the shadow, in place of black: the round button's.
+  /// The colour of the shadow, in place of black.
   final Color? glow;
 
-  /// The line a style puts round the box, in place of [edge]. It lies over what
-  /// stands on it.
+  /// The border of a style, in place of the [edge]. It is drawn above what is
+  /// on the surface.
   final BorderSide? rim;
 
-  /// The shadows a style gives, in place of the look's own. Round a box that lets
-  /// its ground through they show round it alone.
+  /// The shadows, in place of the one from [lift].
   final List<BoxShadow>? shadows;
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   HyperFace copyWith({
     Color? fill,
     HyperMaterial? material,

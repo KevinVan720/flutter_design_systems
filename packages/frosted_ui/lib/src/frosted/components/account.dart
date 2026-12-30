@@ -12,23 +12,16 @@ import 'icon-button/round_button.dart';
 import '../parts/styled.dart';
 import '../theme.dart';
 
-/// Who the app belongs to, as its chrome shows them: the [initials] in the
-/// avatar, the [name] and the quiet [meta] line ("Profile and settings") at the
-/// sidebar's foot, the [unread] count the bell wears, and where the avatar
-/// ([onProfile]) and the bell ([onNotifications]) lead. The app mounts one
-/// [FrostedAccountScope] above its router; the top bars and the sidebar read
-/// it, so no page passes the person around. [profileLocation] is the profile
-/// page's path: the sidebar's foot is current there (a `:name` segment stands
-/// for any one, so '/:root/profile' is the profile pushed on any root).
-/// [notificationsLocation] is the bell's page, where the sidebar marks nothing
-/// current, as Frosted's notifications do.
+/// The person who uses the app, for the bell and the avatar in the top bar and
+/// for the account at the bottom of the sidebar. A [FrostedAccountScope] above
+/// the router gives it to them.
 ///
 /// ```dart
 /// FrostedAccount(name: Text('Maren Holt'), initials: 'MH', meta: Text('Profile and settings'), unread: 1, onProfile: (context) => Navigator.of(context).pushNamed('/profile'))
 /// ```
 @immutable
 class FrostedAccount {
-  /// Creates a [FrostedAccount].
+  /// An account with a [name] and [initials].
   const FrostedAccount({
     required this.name,
     required this.initials,
@@ -40,43 +33,37 @@ class FrostedAccount {
     this.notificationsLocation,
   });
 
-  /// The person's name, as the sidebar's foot prints it.
+  /// The name, shown in the sidebar.
   final Widget name;
 
-  /// One or two letters, the avatar's surface.
+  /// One or two letters for the avatar.
   final String initials;
 
-  /// The quiet line under the name.
+  /// The text below the name.
   final Widget? meta;
 
-  /// How many notifications are unread: the bell wears its dot while more
-  /// than none.
+  /// How many notifications are unread. With more than none the bell has a dot.
   final int unread;
 
-  /// Opens the profile; run with the tapped control's context (under the
-  /// router).
+  /// Opens the profile. The context is that of the button.
   final void Function(BuildContext context)? onProfile;
 
   /// Opens the notifications.
   final void Function(BuildContext context)? onNotifications;
 
-  /// The profile page's path, where the sidebar's foot is current: read as
-  /// written ('/home/profile'), or with go_router's `:name` segments
-  /// standing for any one segment ('/:root/profile', the profile pushed on
-  /// any root, as a router that nests it under every branch has it).
+  /// The path of the profile, where the account in the sidebar looks selected,
+  /// as '/home/profile'. A segment such as `:root` stands for any other, as in
+  /// '/:root/profile'.
   final String? profileLocation;
 
-  /// The notifications page's path, read as [profileLocation] is
-  /// ('/:root/notifications'): while it is shown the sidebar marks no
-  /// destination current, as Frosted's notifications light none.
+  /// The path of the notifications, written as [profileLocation]. No item of
+  /// the sidebar looks selected there.
   final String? notificationsLocation;
 
-  /// Whether the page at [path] is the profile, or a page under it, by
-  /// [profileLocation].
+  /// Whether [path] is the profile, or a page below it.
   bool showsProfile(String path) => _shows(profileLocation, path);
 
-  /// Whether the page at [path] is the notifications, or a page under it,
-  /// by [notificationsLocation].
+  /// Whether [path] is the notifications, or a page below them.
   bool showsNotifications(String path) => _shows(notificationsLocation, path);
 
   static bool _shows(String? at, String path) {
@@ -98,26 +85,25 @@ class FrostedAccount {
   }
 }
 
-/// Publishes the app's [FrostedAccount] to its chrome: mount one above the
-/// router (around the host's child), rebuilt when the person or the unread
-/// count changes.
+/// Gives the [FrostedAccount] to the bars and the sidebar. Put it above the
+/// router.
 ///
 /// ```dart
 /// FrostedAccountScope(account: account, child: child)
 /// ```
 class FrostedAccountScope extends InheritedWidget {
-  /// Creates a [FrostedAccountScope].
+  /// Gives [account] to [child].
   const FrostedAccountScope({
     required this.account,
     required super.child,
     super.key,
   });
 
-  /// The account the bars show.
+  /// The account.
   final FrostedAccount account;
 
-  /// The account in force at [context]; null when the app publishes none,
-  /// and the bars then draw no bell or avatar.
+  /// The account at [context], or null. Without one the bars show no bell and
+  /// no avatar.
   static FrostedAccount? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<FrostedAccountScope>()
       ?.account;
@@ -133,14 +119,14 @@ class FrostedAccountScope extends InheritedWidget {
   }
 }
 
-/// The bell, then the avatar, of [account], 8 apart: what a top bar wears at
-/// its end on a root and on a desktop detail. Plumbing of the bars.
+/// The bell and the avatar of an [account], for the end of a top bar. For
+/// Frosted's own bars.
 ///
 /// ```dart
 /// FrostedAccountMarks(account: const FrostedAccount(name: Text('Maya Chen'), initials: 'MC'))
 /// ```
 class FrostedAccountMarks extends StatelessWidget {
-  /// Creates a [FrostedAccountMarks].
+  /// The bell and the avatar of an [account].
   const FrostedAccountMarks({
     required this.account,
     this.bell = true,
@@ -151,23 +137,23 @@ class FrostedAccountMarks extends StatelessWidget {
     super.key,
   });
 
-  /// Whose bell and avatar.
+  /// The account.
   final FrostedAccount account;
 
-  /// Whether the bell shows.
+  /// Whether it has the bell.
   final bool bell;
 
-  /// Whether the avatar shows.
+  /// Whether it has the avatar.
   final bool avatar;
 
-  /// The walkthrough keys set on the bell's and the avatar's hit targets.
+  /// The key of the bell.
   final Key? bellKey;
 
-  /// A key for the avatar.
+  /// The key of the avatar.
   final Key? avatarKey;
 
-  /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.appBar], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -202,7 +188,7 @@ class FrostedAccountMarks extends StatelessWidget {
   }
 }
 
-/// The bell that opens [account]'s notifications, carrying [key].
+/// The bell of an [account].
 Widget _bellOf(BuildContext context, FrostedAccount account, {Key? key}) {
   final open = account.onNotifications;
   return FrostedBell(
@@ -212,7 +198,7 @@ Widget _bellOf(BuildContext context, FrostedAccount account, {Key? key}) {
   );
 }
 
-/// The bar's avatar that opens [account]'s profile, carrying [key].
+/// The avatar of an [account].
 Widget _avatarOf(BuildContext context, FrostedAccount account, {Key? key}) {
   final open = account.onProfile;
   return FrostedAvatar(
@@ -223,15 +209,14 @@ Widget _avatarOf(BuildContext context, FrostedAccount account, {Key? key}) {
   );
 }
 
-/// The bell of a top bar: a round button that opens the notifications,
-/// wearing the coral dot while [unread] is more than none and saying how
-/// many to a screen reader.
+/// A bell for a top bar, which opens the notifications. With [unread] ones it
+/// has a dot, and a screen reader reads how many there are.
 ///
 /// ```dart
 /// FrostedBell(unread: 1, onPressed: () => Navigator.of(context).pushNamed('/notifications'))
 /// ```
 class FrostedBell extends StatelessWidget {
-  /// Creates a [FrostedBell].
+  /// A bell with the number of [unread] notifications.
   const FrostedBell({
     required this.unread,
     required this.onPressed,
@@ -242,11 +227,11 @@ class FrostedBell extends StatelessWidget {
   /// How many notifications are unread.
   final int unread;
 
-  /// Opens the notifications; null draws the bell inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// This part's style, over the theme's `components.appBar`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.appBar], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override

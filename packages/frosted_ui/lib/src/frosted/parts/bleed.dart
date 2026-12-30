@@ -4,24 +4,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// Gives a clipping child (a scroll view) [reach] of space past the top and
-/// bottom of the line it stands in, and [across] (else [reach]) past its
-/// start and end: the child is laid out that much larger on each side than
-/// the space this is given and drawn that far out past this box's edges,
-/// while this box stands at the child's size less that reach. The child pads
-/// its content by the same, so the content stands where it would without
-/// this; what the content throws past its line (a chosen plate's lift and
-/// rim, a focus ring) then falls inside the child's clip instead of being
-/// cut at the line, and a strip given the page's gutter as [across] runs on
-/// to the screen's edges, clipping there.
+/// Lets a scroll view be larger than its place by [reach] at the top and bottom
+/// and by [across] at the sides, so that it doesn't cut off a shadow or a focus
+/// ring. Give the scroll view the same padding, so that its content stays where
+/// it was.
 ///
-/// Hit testing stops at a box's edge, so a part scrolled out past this box
-/// takes a tap only through the nearest [FrostedBleedArea] round it (every
-/// `FrostedScaffold` page is one): what is drawn there is tappable there.
-/// Plumbing of the components (a tab strip, the chip strip).
+/// What is outside the place can be pressed only inside a [FrostedBleedArea],
+/// which every page of a `FrostedScaffold` has. For Frosted's own components.
 class FrostedBleed extends SingleChildRenderObjectWidget {
-  /// Gives [child] [reach] of space past every edge, or [across] past its
-  /// start and end.
+  /// Makes [child] larger than its place by [reach], or by [across] at the
+  /// sides.
   const FrostedBleed({
     required this.reach,
     this.across,
@@ -29,12 +21,11 @@ class FrostedBleed extends SingleChildRenderObjectWidget {
     super.key,
   });
 
-  /// How far past the top and bottom (and, without [across], the start and
-  /// end) the child is laid out and drawn.
+  /// By how much it is larger at the top and bottom, and at the sides without
+  /// [across].
   final double reach;
 
-  /// How far past the start and end the child is laid out and drawn; null
-  /// is [reach].
+  /// By how much it is larger at the sides; null uses [reach].
   final double? across;
 
   @override
@@ -94,8 +85,7 @@ class _RenderBleed extends RenderShiftedBox implements RawPaintsNothing {
     super.detach();
   }
 
-  /// What the child spans, in this box's units: this box and the reach
-  /// round it.
+  /// The size of the child, larger than this box.
   Rect get _drawn => Rect.fromLTRB(
     -_across,
     -_reach,
@@ -103,8 +93,7 @@ class _RenderBleed extends RenderShiftedBox implements RawPaintsNothing {
     size.height + _reach,
   );
 
-  /// Hit tests the child at [position], in this box's units, past this
-  /// box's own edges too (the space round it asks only there).
+  /// Finds what is at [position] in the child, also outside this box.
   bool _hitTestReach(BoxHitTestResult result, Offset position) {
     final box = child;
     if (box == null || !hasSize || !_drawn.contains(position)) return false;
@@ -173,14 +162,10 @@ class _RenderBleed extends RenderShiftedBox implements RawPaintsNothing {
   }
 }
 
-/// The box a page's strips run on past their lines in (the page with its
-/// gutters): a tap in it that reaches nothing else, over a part of a
-/// [FrostedBleed]'s child drawn past its line (a chip scrolled out under the
-/// gutter), goes to that part, so what is drawn there takes a tap there, as
-/// a strip spanning the screen edge to edge would. Plumbing of the
-/// components (`FrostedScaffold`).
+/// An area in which a [FrostedBleed] can also be pressed outside its place, as
+/// a chip at the edge of the page. For Frosted's own components.
 class FrostedBleedArea extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedBleedArea].
+  /// An area round [child].
   const FrostedBleedArea({required Widget child, super.key})
     : super(child: child);
 

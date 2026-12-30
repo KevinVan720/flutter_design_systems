@@ -7,13 +7,13 @@ import '../theme/motion.dart';
 
 // Not exported.
 
-/// The light that wells up where a finger presses glass, and falls on the
-/// glass round it.
+/// The light where a finger presses glass, which also shows on the glass around
+/// it.
 class HyperLight extends ChangeNotifier {
-  /// Where it is, in the window.
+  /// Its position in the window.
   Offset at = Offset.zero;
 
-  /// How bright it is, 0 to 1.
+  /// How bright it is, from 0 to 1.
   double strength = 0;
 
   /// How far it reaches.
@@ -36,10 +36,10 @@ class HyperLightScope extends StatefulWidget {
   /// One light for all of [child].
   const HyperLightScope({super.key, required this.child});
 
-  /// What it falls on.
+  /// The content.
   final Widget child;
 
-  /// The light over [context], or null.
+  /// The light at [context], or null.
   static HyperLightState? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_LightScope>()?.state;
 
@@ -47,10 +47,10 @@ class HyperLightScope extends StatefulWidget {
   State<HyperLightScope> createState() => HyperLightState();
 }
 
-/// Turns the light of a [HyperLightScope] up and down.
+/// Turns the light of a [HyperLightScope] on and off.
 class HyperLightState extends State<HyperLightScope>
     with SingleTickerProviderStateMixin {
-  /// The light itself.
+  /// The light.
   final HyperLight light = HyperLight();
 
   late final Ticker _ticker = createTicker(_tick);
@@ -58,15 +58,15 @@ class HyperLightState extends State<HyperLightScope>
   double _to = 0;
   bool _still = false;
 
-  /// Turns it up at [place]. [still], under Reduce Motion, it is there at once
-  /// and gone at once.
+  /// Turns it on at [place]. With [still], for the system setting for less
+  /// motion, it doesn't fade.
   void press(Offset place, {required bool still}) {
     light.at = place;
     _still = still;
     _go(1, HyperMotion.pressIn);
   }
 
-  /// Turns it down where it is.
+  /// Turns it off where it is.
   void release() {
     if (light.strength == 0 && _way == null) return;
     _go(0, HyperMotion.lightOut);

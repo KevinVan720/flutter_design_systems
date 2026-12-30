@@ -25,7 +25,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `HyperBarPlace? bar`: Whether a phone's bar floats over the page (`HyperBarPlace.floating`) or stands at its foot from side to side (`HyperBarPlace.fixed`).
 - `HyperBackdrop? backdrop`: A picture behind the page. The bar, the cards and the list at the side are glass over it.
 
-`HyperScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `HyperBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`HyperScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `HyperBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
@@ -33,19 +33,19 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `HyperDestination(…)`
 
-- `required Widget icon`: Its icon: a filled one.
-- `required String label`: Its name.
-- `String? badge`: A short count: on the icon in the bar, after the name in the list.
-- `String? badgeLabel`: What a screen reader says for `badge`: "3 unread" for a 3.
+- `required Widget icon`: The icon, a filled one.
+- `required String label`: The label.
+- `String? badge`: A short number: on the icon in the bar of a phone, and after the label in the sidebar.
+- `String? badgeLabel`: What a screen reader says for `badge`, such as "3 unread"; null reads the badge.
 
 `HyperIcon(icon, …)`
 
 - `HyperIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
 
 Used with it: [`HyperBackdrop`](page.md), [`HyperCard`](card.md), [`HyperFloatingActionButton`](floating-action-button.md).
 

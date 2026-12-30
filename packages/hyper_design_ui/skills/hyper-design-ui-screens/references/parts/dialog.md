@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showHyperDialog<T>(…)` gives `Future<T?>`: Opens the `HyperDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showHyperDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the dialog, usually a `HyperDialog` with a title, content and actions.

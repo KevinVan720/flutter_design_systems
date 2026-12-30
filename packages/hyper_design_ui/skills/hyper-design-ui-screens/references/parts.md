@@ -6,28 +6,28 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `HyperApp`: The app itself: theme, dark theme, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
-- `HyperSliverPage`: What a page holds under its bar: the margins, the width, room for what floats. Needs `sliver`. Takes `maxWidth`, `padding`.
-- `HyperPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
+- `HyperApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `HyperSliverPage`: The content below that bar: one column in the middle, with the margins of the page. Needs `sliver`. Takes `maxWidth`, `padding`.
+- `HyperPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
 - `HyperPage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
-- `HyperHost`: The look in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
-- `HyperScene`: A page on a picture; all parts on it are glass. Needs `backdrop`, `child`.
+- `HyperHost`: HyperOS in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
+- `HyperScene`: A page with a picture behind it; all components on it are of glass. Needs `backdrop`, `child`.
 - `HyperBackdrop`: The picture and the deep colour of a HyperScene. Takes `shade`, `picture`.
-- `HyperFeel`: The accent, the corners, the press, the shadows and the glass, for the app or for one part. Takes `accent`, `onAccent`, `corners`, `smooth`, `give`, `press`, `lift`, `glass`.
+- `HyperFeel`: The accent colour, the corners, the press, the shadows and the glass, for the app or for one component. Takes `accent`, `onAccent`, `corners`, `smooth`, `give`, `press`, `lift`, `glass`.
 
 ## Forms
 
 All in [forms.md](parts/forms.md).
 
-- `HyperField`: A name and a line of help round a control that has none of its own. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
-- `HyperHoldToConfirm`: A button that has to be held, for a step that should never happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `HyperField`: A label, a help text and an error for any control. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
+- `HyperHoldToConfirm`: A button that is held, for what must not happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showHyperDialog`: Shows a dialog and gives back its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
-- `HyperDialog`: The question, its words and its buttons. Needs `title`. Takes `content`, `actions`.
+- `showHyperDialog`: Opens a dialog and returns what it was closed with. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
+- `HyperDialog`: A dialog with a title, a text and buttons. Needs `title`. Takes `content`, `actions`.
 
 ## Actions
 

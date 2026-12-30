@@ -7,6 +7,12 @@
 - The skill `keycap-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. `KeycapPanel.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
+  it.
+
 ### Fixed
 
 - The arrows of a `KeycapBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -26,8 +32,8 @@
 - Scrolling keycaps with continuous or cut corners, or with the matte grain of `KeycapFinish.pbt`, is much less work for
   a phone's browser. Every outline and every speck was worked out anew in each frame. They look the same; the specks
   are as many, in other places.
-- A first visit in a phone's browser stands still for less long: the gradients of the keycaps are drawn with programs the
-  browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of the keycaps are drawn with
+  shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 5.9.1
 

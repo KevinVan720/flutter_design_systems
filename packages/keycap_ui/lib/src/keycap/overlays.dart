@@ -311,6 +311,11 @@ class KeycapSheet extends StatelessWidget {
         child: KeycapPanel(
           color: layered.backgroundColor,
           radius: keycapSheetRadius(context),
+          extendBelow:
+              _SheetScroll.of(context) != null &&
+                  !RawBottomSheetRoute.isDialogOf(context)
+              ? 48
+              : 0,
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
             child: Stack(
@@ -491,8 +496,9 @@ Future<T?> showKeycapSheet<T>({
   final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,

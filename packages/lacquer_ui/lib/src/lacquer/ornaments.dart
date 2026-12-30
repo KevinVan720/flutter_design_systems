@@ -1,8 +1,7 @@
-/// Lacquer's ornament as parts: the Deco step, the sunburst fan, the speed
-/// lines, the zigzag band, the eggshell band, the lozenge and the seal.
-/// Ornament stays on large surfaces and off the text: the frame in a
-/// card's, a dialog's and a sheet's border, its band under a bar, speed
-/// lines beside a section's title, never behind a line of text.
+/// Art Deco's decorations as widgets: the border with cut corners, a fan,
+/// lines, bands, a diamond and a seal.
+///
+/// Use them beside text, not behind it.
 library;
 
 import 'dart:math' as math;
@@ -16,19 +15,14 @@ import 'paint.dart';
 import 'steps.dart';
 import 'theme.dart';
 
-/// The Deco cut: each corner cut by [step] (stepped twice by default),
-/// [cut] the cut's whole extent on all four, or [corners] each its own
-/// (Lacquer's cards, dialogs and sheets). A corner's `x` is how far the cut
-/// reaches along the top or the bottom edge, its `y` along the side, so
-/// every corner is free; cuts that overrun a side scale down together, as a
-/// rounded rectangle's radii do. The frame and the inlay follow it.
+/// An outline whose corners are cut by [step], as Art Deco's cards, dialogs and
+/// sheets have.
 ///
 /// ```dart
 /// ShapeDecoration(color: c.surface, shape: const LacquerDecoBorder(cut: 10))
 /// ```
 class LacquerDecoBorder extends OutlinedBorder {
-  /// Corners cut across [cut] (or [corners]) by [step], the edge drawn with
-  /// [side].
+  /// An outline with corners cut by [cut] or [corners].
   const LacquerDecoBorder({
     super.side,
     this.cut = 10,
@@ -37,22 +31,21 @@ class LacquerDecoBorder extends OutlinedBorder {
     this.foot = true,
   });
 
-  /// How far along each side the corner's cut reaches, on all four; a
-  /// negative cut is none.
+  /// How far each corner is cut along its two sides.
   final double cut;
 
-  /// Each corner's cut, over [cut]; null, [cut] on all four.
+  /// How far each corner is cut, in place of [cut]: `x` along the top or the
+  /// bottom, `y` along the side. Null uses [cut] for all four.
   final BorderRadiusGeometry? corners;
 
-  /// How each corner is cut.
+  /// How the corners are cut.
   final LacquerStep step;
 
-  /// Whether the bottom corners are cut too (false: a sheet's foot stays
-  /// square at the screen's edge).
+  /// Whether the bottom corners are cut too; false keeps them square, as on a
+  /// sheet.
   final bool foot;
 
-  /// Each corner's cut in [textDirection]; [cut] on all four (no more than
-  /// half the shorter side of [rect], as 0.3 drew it) when [corners] is null.
+  /// How far each corner is cut in [rect].
   BorderRadius cutsFor(Rect rect, {TextDirection? textDirection}) =>
       corners?.resolve(textDirection) ??
       BorderRadius.circular(
@@ -62,8 +55,7 @@ class LacquerDecoBorder extends OutlinedBorder {
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.strokeInset);
 
-  /// The path of this cut round [rect]; [cut], when given, on all four in
-  /// place of the border's own.
+  /// The outline of [rect]. A [cut] of 0 or more replaces the border's own.
   Path pathFor(Rect rect, {double cut = -1, TextDirection? textDirection}) =>
       cut >= 0
       ? lacquerCutPath(
@@ -193,25 +185,22 @@ class LacquerDecoBorder extends OutlinedBorder {
       'LacquerDecoBorder($side, cut: $cut, corners: $corners, step: ${step.name}, foot: $foot)';
 }
 
-/// A Deco sunburst fan in brass, [width] wide and half as tall: thirteen
-/// rays on a half-disc of lacquer, an arc along their tips, a stepped
-/// plinth at their foot. Standing alone it marks an empty page. Decorative: a screen
-/// reader skips it.
+/// A fan of rays, such as for an empty page. A screen reader skips it.
 ///
 /// ```dart
 /// const LacquerFan(width: 64)
 /// ```
 class LacquerFan extends StatelessWidget {
-  /// A fan.
+  /// A fan [width] wide.
   const LacquerFan({super.key, this.width = 72, this.color, this.opacity = 1});
 
-  /// Its width; its height is half.
+  /// Its width. It is half as high.
   final double width;
 
-  /// Its brass; the theme's when null.
+  /// Its colour; null uses the theme's metal colour.
   final Color? color;
 
-  /// How strongly it shows.
+  /// Its opacity, from 0 to 1.
   final double opacity;
 
   @override
@@ -254,17 +243,16 @@ class _FanPainter extends CustomPainter {
   bool shouldRepaint(_FanPainter old) => old.colors != colors;
 }
 
-/// Three brass speed lines (a line and two hairlines) running out at
-/// their end: a section's rule, beside its title. Decorative.
+/// Three lines beside the title of a section. A screen reader skips them.
 ///
 /// ```dart
 /// const LacquerSpeedLines()
 /// ```
 class LacquerSpeedLines extends StatelessWidget {
-  /// Speed lines.
+  /// Lines that fill the width.
   const LacquerSpeedLines({super.key, this.color});
 
-  /// Their brass; the theme's when null.
+  /// Their colour; null uses the theme's metal colour.
   final Color? color;
 
   /// Their height.
@@ -304,20 +292,19 @@ class _SpeedPainter extends CustomPainter {
       old.color != color || old.direction != direction;
 }
 
-/// The band under an app bar: a brass zigzag on ebony between two brass
-/// lines, fading out alike at both ends. Decorative.
+/// A band with a zigzag, for below an app bar. A screen reader skips it.
 ///
 /// ```dart
 /// const LacquerZigzagBand()
 /// ```
 class LacquerZigzagBand extends StatelessWidget {
-  /// A band.
+  /// A band that fills the width.
   const LacquerZigzagBand({super.key, this.color});
 
-  /// Its brass; the theme's when null.
+  /// Its colour; null uses the theme's metal colour.
   final Color? color;
 
-  /// Its height.
+  /// The height.
   static const double height = 9;
 
   @override
@@ -348,38 +335,32 @@ class _ZigzagPainter extends CustomPainter {
   bool shouldRepaint(_ZigzagPainter old) => old.colors != colors;
 }
 
-/// The band under an app bar in the theme's [LacquerFrame]: two strings
-/// with three crosscuts at the centre (ribbed), a chevron fret between two
-/// strings (chevron), pearls and batons between them (pearl), or a diamond
-/// chain or a cloud scroll at the theme's [LacquerPitch], running clean to
-/// both ends of its pane; a split rail breaks its lower string at the
-/// middle. Decorative.
+/// The theme's frame as a band, as below an app bar. A screen reader skips it.
 ///
 /// ```dart
 /// const LacquerFrameBand()
 /// ```
 class LacquerFrameBand extends StatelessWidget {
-  /// A band.
+  /// A band that fills the width.
   const LacquerFrameBand({super.key, this.fill, this.color, this.style});
 
-  /// The lacquer it lies on, for the keystone's bezel; the background when
-  /// null.
+  /// The colour it is on; null uses the page's background.
   final Color? fill;
 
-  /// Its brass; the theme's when null.
+  /// Its colour; null uses the theme's metal colour.
   final Color? color;
 
-  /// The frame's own slots ([LacquerFrameSlots]: its band, pitch and
-  /// structure) over the theme's [LacquerOrnament]; it has no corners, so
-  /// no mount. An app bar hands it its own.
+  /// Its style.
+  ///
+  /// Uses only [LacquerFrameSlots.frame], [LacquerFrameSlots.pitch] and
+  /// [LacquerFrameSlots.structure]. What it leaves out comes from the theme's
+  /// [LacquerOrnament].
   final LacquerStyle? style;
 
-  /// Its height for the frames as drawn; the wide bands
-  /// ([LacquerFrame.diamondChain], [LacquerFrame.cloudScroll]) stand
-  /// [wideHeight].
+  /// Its height for most frames. The wide ones have [wideHeight].
   static const double height = 9;
 
-  /// The height of a wide band.
+  /// Its height for [LacquerFrame.diamondChain] and [LacquerFrame.cloudScroll].
   static const double wideHeight = 14;
 
   @override
@@ -439,21 +420,20 @@ class _FrameBandPainter extends CustomPainter {
       old.colors != colors || old.frame != frame || old.fill != fill;
 }
 
-/// A band of eggshell mosaic under a brass line, laid out from its centre
-/// so both halves match: a card's foot. A band only, never behind text.
-/// Decorative.
+/// A band of eggshell mosaic, such as at the bottom of a card. A screen reader
+/// skips it.
 ///
 /// ```dart
 /// const LacquerEggshellBand()
 /// ```
 class LacquerEggshellBand extends StatelessWidget {
-  /// A band.
+  /// A band that fills the width.
   const LacquerEggshellBand({super.key, this.color});
 
-  /// Its brass line; the theme's when null.
+  /// The colour of its line; null uses the theme's metal colour.
   final Color? color;
 
-  /// Its height.
+  /// The height.
   static const double height = 12;
 
   @override
@@ -486,19 +466,20 @@ class _EggshellPainter extends CustomPainter {
   bool shouldRepaint(_EggshellPainter old) => old.colors != colors;
 }
 
-/// A brass lozenge: a list's bullet, a tag's pip. Decorative.
+/// A small diamond, such as before the items of a list. A screen reader skips
+/// it.
 ///
 /// ```dart
 /// const LacquerLozenge(size: 8)
 /// ```
 class LacquerLozenge extends StatelessWidget {
-  /// A lozenge.
+  /// A diamond.
   const LacquerLozenge({super.key, this.size = 8, this.color});
 
   /// Its width and height.
   final double size;
 
-  /// Its colour; the theme's brass when null.
+  /// Its colour; null uses the theme's metal colour.
   final Color? color;
 
   @override
@@ -525,20 +506,21 @@ class _LozengePainter extends CustomPainter {
   bool shouldRepaint(_LozengePainter old) => old.color != color;
 }
 
-/// The vermilion seal Lacquer sets at the end of a field in error, [size]
-/// wide. Decorative: the field's message says what is wrong.
+/// A red mark with an exclamation mark, as at the end of a field with an error.
+///
+/// A screen reader skips it, so say what is wrong in a text too.
 ///
 /// ```dart
 /// const LacquerSeal()
 /// ```
 class LacquerSeal extends StatelessWidget {
-  /// A seal.
+  /// A red mark.
   const LacquerSeal({super.key, this.size = 20, this.color});
 
   /// Its width and height.
   final double size;
 
-  /// Its red; the theme's [LacquerColors.seal] when null.
+  /// Its colour; null uses [LacquerColors.seal].
   final Color? color;
 
   @override

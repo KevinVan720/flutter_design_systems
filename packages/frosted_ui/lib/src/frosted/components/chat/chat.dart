@@ -1,5 +1,4 @@
-/// Frosted's chat bubble: [FrostedMessageBubble], one message on a pane of
-/// glass.
+/// A message in a chat: [FrostedMessageBubble].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,29 +18,22 @@ import '../button/button.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message on a pane rounded 18: the tile's frosted glass, its
-/// light along the top and its hairline edge, for an incoming message at the
-/// reading start; the act's ink (the look's gradient, the words in its own
-/// ink) for the app user's own at the end; at most four fifths of the
-/// width.
+/// A message in a chat, on glass at the start for others and on a dark
+/// background at the end for the person who uses the app.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name over the first incoming one, the time and the [status] (its glyph
-/// and words) under the last, and a step of space after it. A message that
-/// could not be sent is edged in the danger red and says "Not sent" under
-/// it, with a Try again button when [onRetry] is given.
+/// Messages of one sender in a row belong together ([position], from
+/// [RawChatMessage.runPositionsOf]): the [sender] is above the first, and the
+/// time and the [status] are below the last. A failed message has a red border
+/// and says "Not sent", with a button to try again when there is [onRetry].
 ///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [FrostedContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// A screen reader reads it as one, as "Ana, On my way, 9:41 AM". Use a
+/// [FrostedContextMenu] round it for actions such as Copy and Reply.
 ///
 /// ```dart
 /// FrostedMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class FrostedMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with [text], from [side].
   const FrostedMessageBubble({
     super.key,
     required this.side,
@@ -55,34 +47,32 @@ class FrostedMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it: [RawChatSide.outgoing] is the person who uses the app.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The text.
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// What it shows instead of [text], such as a picture. A screen reader still
+  /// reads the text.
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Its place among the messages of one sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// The name of the sender, above the first message in a row.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, shown below the last message in a row.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// The status of a message that the person sent.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Called by the button "Try again" below a message that failed.
   final VoidCallback? onRetry;
 
-  /// The pane's style: a plate round the message, its text and glyphs
-  /// ([FrostedStyled]).
+  /// Its style, for its surface and its text.
   ///
   /// Doesn't use `iconColor`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `iconSize` and `depth`.

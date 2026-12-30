@@ -12,12 +12,12 @@ import 'common.dart';
 import 'pill_row.dart';
 import 'row_face.dart' show hyperRowHover;
 
-/// One choice of a [HyperSegmentedButton].
+/// A segment of a [HyperSegmentedButton] or an option of a [HyperToggleGroup].
 ///
 /// {@category Inputs}
 @immutable
 class HyperSegment<T> {
-  /// The choice [value], shown as [label].
+  /// A segment for [value], called [label].
   const HyperSegment({
     required this.value,
     required this.label,
@@ -26,24 +26,23 @@ class HyperSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A few choices side by side on one white bar, of which one holds: a grey pill
-/// lies under it, springs to the next, and can be carried there by a finger.
+/// A few options beside each other, of which one is chosen.
 ///
 /// ```dart
 /// HyperSegmentedButton<int>(
@@ -59,7 +58,7 @@ class HyperSegment<T> {
 ///
 /// {@category Inputs}
 class HyperSegmentedButton<T> extends StatelessWidget {
-  /// The choices [segments], at [value].
+  /// A control with [segments], of which that of [value] is chosen.
   const HyperSegmentedButton({
     super.key,
     required this.segments,
@@ -70,24 +69,24 @@ class HyperSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The segments in their order.
   final List<HyperSegment<T>> segments;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it is as wide as its place.
+  /// Whether it fills the width.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.segmentedStyle]: the feel, the words
-  /// and the cursor; [HyperStyle.backgroundColor] in [WidgetState.selected] is
-  /// the pill's colour.
+  /// Its style, over [HyperThemeData.segmentedStyle]: the text, the space
+  /// inside and the mouse cursor. [HyperStyle.backgroundColor] in
+  /// [WidgetState.selected] is behind the chosen segment.
   final HyperStyle? style;
 
   @override

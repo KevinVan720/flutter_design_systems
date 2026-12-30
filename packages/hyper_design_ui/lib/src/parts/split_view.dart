@@ -7,8 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Two panes with a line between them that is dragged to give one more room.
-/// The grip on it is in the accent while it is held; the arrow keys move it too.
+/// Two panes with a line between them that can be dragged, or moved with the arrow keys.
 ///
 /// ```dart
 /// HyperSplitView(
@@ -23,8 +22,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class HyperSplitView extends StatelessWidget {
-  /// [first] and [second] side by side, or one over the other with a vertical
-  /// [axis].
+  /// The panes [first] and [second], beside each other or, with a vertical [axis], below each other.
   const HyperSplitView({
     super.key,
     required this.first,
@@ -39,35 +37,34 @@ class HyperSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The pane at the reading start, or at the top.
+  /// The pane at the start, or at the top.
   final Widget first;
 
   /// The other pane.
   final Widget second;
 
-  /// Which way the panes lie.
+  /// Whether the panes are beside each other or below each other.
   final Axis axis;
 
-  /// The first pane's share, from 0 to 1; its own state when null.
+  /// The share of the first pane, from 0 to 1; null lets it keep its own state.
   final double? fraction;
 
-  /// The first pane's share at first, while it keeps its own state.
+  /// The share of the first pane at first, if you don't give [fraction].
   final double initialFraction;
 
-  /// Called with each new share.
+  /// Called with the new share.
   final ValueChanged<double>? onChanged;
 
-  /// The least room of the first pane.
+  /// The smallest size of the first pane.
   final double minFirst;
 
-  /// The least room of the second.
+  /// The smallest size of the second pane.
   final double minSecond;
 
-  /// What a screen reader calls the line between them.
+  /// The name of the line for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.splitViewStyle]: the feel and the
-  /// grip's face.
+  /// Its style, over [HyperThemeData.splitViewStyle]: the background of the handle.
   final HyperStyle? style;
 
   @override

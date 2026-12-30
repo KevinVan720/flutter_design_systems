@@ -1,5 +1,4 @@
-/// [LacquerApp], an app on Lacquer alone, and [LacquerHost], Lacquer
-/// installed in one widget under another app, in light or dark mode.
+/// The app widget, and Art Deco for an app that needs another one.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,17 +11,17 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// Lacquer for [child] in the room's light: [theme] in light mode, [darkTheme]
-/// in dark mode (the platform's, a preview frame's, or [brightness] when
-/// given), each [palette]'s when not given, moving between them on a calm
-/// spring, with a [LacquerToaster] over it. [LacquerApp] mounts it; under
-/// another app put it in the app's `builder:`.
+/// Art Deco for an app that needs another app widget: its theme, its background
+/// and its toasts.
+///
+/// Put one around all pages, in the `builder:` of that widget. [LacquerApp] has
+/// it already.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => LacquerHost(child: child!))
 /// ```
 class LacquerHost extends StatelessWidget {
-  /// Lacquer for [child].
+  /// Sets up Art Deco for [child].
   const LacquerHost({
     super.key,
     required this.child,
@@ -36,23 +35,21 @@ class LacquerHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The palette both brightnesses are built from
-  /// ([LacquerThemeData.fromPalette]); null: Lacquer's own,
-  /// [LacquerThemeData.defaultPalette].
+  /// The colours for a theme that is null; [LacquerThemeData.defaultPalette]
+  /// when null.
   final RawNamedPalette? palette;
 
-  /// The theme in light mode; [palette]'s in light mode when null.
+  /// The light theme; null makes it from [palette].
   final LacquerThemeData? theme;
 
-  /// The theme in dark mode; [palette]'s in dark mode when null.
+  /// The dark theme; null makes it from [palette].
   final LacquerThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// How much of the look's ornament the themes built from [palette] wear
-  /// ([LacquerOrnament.full] by default); a [theme] or [darkTheme] given
-  /// keeps its own.
+  /// The decoration of a theme that is made from [palette]. A [theme] or
+  /// [darkTheme] of your own has its own.
   final LacquerOrnament ornament;
 
   @override
@@ -121,41 +118,23 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A Lacquer app: Flutter's [WidgetsApp] with Lacquer over the whole of
-/// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
-/// Lacquer, with no Material in the app's code:
+/// An app in Art Deco: a [WidgetsApp] with the theme, toasts and page
+/// transitions.
 ///
-/// * [LacquerHost] over every page, dialog and menu, with the theme in light mode
-///   ([theme]) and in dark mode ([darkTheme]), or a [palette]'s, in the
-///   [brightness] asked for or the platform's;
-/// * Lacquer's page change ([LacquerPageRoute]) for [home] and every page
-///   pushed by name;
-/// * the body's type as the default text style;
-/// * a scroll that stretches at its end on Android, as Material's does, with
-///   no glow, and Lacquer's bar on a desktop;
-/// * ui_core's text ([RawWidgetsLocalizations], which words a text field's
-///   copy and paste menu in 30 languages) and Flutter's widgets words in the
-///   same languages, each read in its own direction (Arabic, Persian, Hebrew,
-///   Pashto, Sindhi and Urdu right to left). An app with Material or
-///   Cupertino widgets of its own gives their words itself.
+/// [theme] and [darkTheme] are Art Deco's own when null. The device chooses one
+/// of them unless [brightness] is set.
 ///
-/// An app's own [localizationsDelegates] come first and win. List the
-/// languages the app speaks in [supportedLocales]; Flutter resolves the
-/// device's language to one of them.
-///
-/// Load the bundled typefaces with [lacquerLoadFonts] after
-/// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
-/// nothing is measured in a fallback typeface.
+/// For more languages, set [supportedLocales] to
+/// `RawWidgetsLocalizations.supportedLocales`. An app that also uses Material
+/// or Cupertino widgets adds their delegates to [localizationsDelegates]. In a
+/// test, load the fonts first with [lacquerLoadFonts].
 ///
 /// ```dart
 /// LacquerApp(title: 'Shelf', home: const Text('Shelf'))
 /// ```
-///
-/// [LacquerApp.router] takes a [Router]'s config instead of [home] and
-/// [routes].
 class LacquerApp extends StatefulWidget {
-  /// An app whose [Navigator] shows [home], [routes] by name and what
-  /// [onGenerateRoute] makes.
+  /// An app with a [Navigator]: [home], [routes] and [onGenerateRoute] are its
+  /// pages.
   const LacquerApp({
     super.key,
     this.navigatorKey,
@@ -195,8 +174,8 @@ class LacquerApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose [Router] shows its pages, from [routerConfig] or from
-  /// [routerDelegate] and its parser and provider.
+  /// An app with a router, such as go_router: [routerConfig], or
+  /// [routerDelegate] with its parser and provider.
   const LacquerApp.router({
     super.key,
     this.routeInformationProvider,
@@ -236,118 +215,115 @@ class LacquerApp extends StatefulWidget {
        routes = null,
        initialRoute = null;
 
-  /// The key of the app's [Navigator], to push from outside the tree.
+  /// The key of the app's navigator.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The first page, at `/`.
+  /// The first page.
   final Widget? home;
 
-  /// The pages by name; each is pushed with Lacquer's page change.
+  /// The pages by their name.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The name of the first page shown.
+  /// The name of the first page to show.
   final String? initialRoute;
 
-  /// Makes the route for a name [routes] does not hold.
+  /// Builds a route that isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
-  /// Makes the first routes from [initialRoute].
+  /// Builds the first routes from [initialRoute].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Makes the route for a name nothing else knows.
+  /// Builds the route for a name that nothing else knows.
   final RouteFactory? onUnknownRoute;
 
-  /// Called when the app's navigator reports a change, before the platform
-  /// is told whether it can pop.
+  /// As `WidgetsApp.onNavigationNotification`.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// Watch the app's navigator.
+  /// What is told about every change of page.
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Builds over the app's pages, under Lacquer: read [LacquerTheme] here.
+  /// Builds something around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name for the platform's task switcher.
+  /// The name of the app for the task switcher and the browser's tab.
   final String? title;
 
-  /// The app's name in the reader's language, read under the app's
-  /// localizations.
+  /// The name of the app in its language, in place of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; null is the theme's
-  /// red lacquer.
+  /// The colour of the app in the task switcher; [LacquerColors.lacquer] when
+  /// null.
   final Color? color;
 
-  /// The theme in light mode; null is [palette]'s in light mode.
+  /// The light theme; null makes it from [palette].
   final LacquerThemeData? theme;
 
-  /// The theme in dark mode; null is [palette]'s in dark mode.
+  /// The dark theme; null makes it from [palette].
   final LacquerThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null
-  /// ([LacquerThemeData.fromPalette]); null is Lacquer's own,
-  /// [LacquerThemeData.defaultPalette].
+  /// The colours for a theme that is null; [LacquerThemeData.defaultPalette]
+  /// when null.
   final RawNamedPalette? palette;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// How much of the look's ornament a theme built from [palette] wears.
+  /// The decoration of a theme that is made from [palette].
   final LacquerOrnament ornament;
 
-  /// The app's language; null is the device's, resolved against
-  /// [supportedLocales].
+  /// The language; null follows the device.
   final Locale? locale;
 
-  /// The app's own localizations, before Lacquer's: the first delegate of
-  /// a type wins.
+  /// The app's own translations, used before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Chooses the app's language from the device's list.
+  /// As `WidgetsApp.localeListResolutionCallback`.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Chooses the app's language from the device's first.
+  /// As `WidgetsApp.localeResolutionCallback`.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app speaks.
+  /// The languages of the app; the first is used when the device's isn't among
+  /// them.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows the performance overlay.
+  /// Whether to show Flutter's performance overlay.
   final bool showPerformanceOverlay;
 
-  /// Shows the semantics tree in place of the app.
+  /// Whether to show what a screen reader reads.
   final bool showSemanticsDebugger;
 
-  /// Shows the debug banner in a debug build.
+  /// Whether to show the banner of a debug build.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's keyboard shortcuts, in place of [WidgetsApp.defaultShortcuts].
+  /// As `WidgetsApp.shortcuts`.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions, in place of [WidgetsApp.defaultActions].
+  /// As `WidgetsApp.actions`.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The id that restores the app's state.
+  /// The id under which the state of the app is restored; null restores
+  /// nothing.
   final String? restorationScopeId;
 
-  /// How the app's lists scroll; null stretches at the end on Android, with
-  /// no glow, and gives each scroll view Lacquer's bar on a desktop.
+  /// How the scroll views in the app scroll; null uses Art Deco's own
+  /// behaviour.
   final ScrollBehavior? scrollBehavior;
 
-  /// The [Router]'s source of route information.
+  /// Where the router reads the address from.
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Parses route information into the [Router]'s configuration.
+  /// Turns an address into the state of the app.
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the [Router]'s pages.
+  /// Builds the pages from the state of the app.
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the platform's back button to the [Router].
+  /// Hands the system's back button to the router.
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The [Router]'s whole configuration.
+  /// A router in one object, as go_router gives it.
   final RouterConfig<Object>? routerConfig;
 
   @override

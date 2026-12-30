@@ -1,4 +1,4 @@
-## 5.7.3
+## 5.8.0
 
 ### Added
 
@@ -6,6 +6,11 @@
   fits its own tile, so the longer number was half as high as the others.
 - The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
 
 ### Fixed
 
@@ -24,7 +29,9 @@
 - A screen reader hears what a `PixelDialog` is called as it opens: its `semanticLabel`, or its title.
 - `PixelIcons.sliders` shows sliders. It was drawn as a clock.
 - An `IntrinsicHeight` round a row of `PixelStat`s makes them equally high, and a `PixelText` with `fit` can stand in one.
-  It was an error in Flutter.
+  Both threw an error.
+- What a `PixelDisclosure` shows, in a `PixelAccordion` too, begins under its heading in every density. In a compact one it
+  began 4 px further in.
 
 ## 5.7.2
 

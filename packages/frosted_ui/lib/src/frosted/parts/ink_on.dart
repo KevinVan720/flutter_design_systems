@@ -4,12 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The ink act's word ([style], coloured: a button's label, a chosen day's
-/// figure) as it sets on its pill or disc. In dark mode, where the word is dark
-/// on a light pill, one cut heavier (700 for 600): light words on the dark
-/// glass beside it (Cancel's) spread into the dark and read a cut heavier
-/// than a dark word on light, so the act's word read lighter than its
-/// neighbour's. An optical match, not more emphasis. Otherwise [style].
+/// The text style of a dark button or a selected day. In dark mode, where it is
+/// dark text on a light surface, it is one step bolder, because it would look
+/// thinner than the text beside it.
 TextStyle frostedInkWord(FrostedThemeData t, TextStyle style) {
   final ink = style.color;
   if (!t.isDark || ink == null || ink.computeLuminance() >= .2) return style;
@@ -27,8 +24,8 @@ TextStyle frostedInkWord(FrostedThemeData t, TextStyle style) {
   );
 }
 
-/// The ink of a check, or of a radio's dot, on a [fill] of the app's own: the
-/// words', where it reads there, else the one that does.
+/// The colour of a check mark on [fill], a colour of your app: that of the text
+/// when it can be seen on it, or else one that can.
 Color frostedCheckOn(FrostedThemeData t, Color fill) {
   final under = Color.alphaBlend(fill, t.colorScheme.background);
   final words = t.colorScheme.textPrimary;
@@ -37,9 +34,8 @@ Color frostedCheckOn(FrostedThemeData t, Color fill) {
       : frostedForegroundOn(t, under, preferred: words);
 }
 
-/// The text colour on an opaque [fill] (a count's words on the unread dot, a tone's
-/// glyph on its disc): whichever of [preferred], white and the theme's dark
-/// text colour reads best on it. Plumbing of the components.
+/// The colour of text on [fill]: the one of [preferred], white and the theme's
+/// dark text colour that is easiest to read. For Frosted's own components.
 Color frostedForegroundOn(FrostedThemeData t, Color fill, {Color? preferred}) {
   const white = Color(0xFFFFFFFF);
   final dark = t.isDark ? t.colorScheme.background : t.colorScheme.textPrimary;

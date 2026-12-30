@@ -16,6 +16,8 @@
 - On the web the components take the graphics chip about a third of the time they took: a line, a shade and what another
   layer hides are drawn round their edge alone. They look as before.
 - On the web the light on the glass of a `StreamlineAvatar` and a `StreamlineStatusView` needs no shader of its own.
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
 
 ### Fixed
 

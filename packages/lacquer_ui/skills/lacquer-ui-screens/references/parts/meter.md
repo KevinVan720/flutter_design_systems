@@ -19,7 +19,7 @@ A meter shows how much of a limited amount is in use.
 - `double? high`: Past this, the reading turns to the danger red; null: never.
 - `String? valueText`: The reading as text; null: a percentage.
 
-`LacquerMeter.parts(…)`: A meter of several `parts`, laid one after the other in the track as a marquetry of lacquers, and under it a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
+`LacquerMeter.parts(…)`: A meter with several values that fill a whole, such as a disk, with their names below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 
 Used with it: [`LacquerButton`](button.md).
 

@@ -14,7 +14,7 @@ An avatar group shows several people in little room.
 `FrostedAvatarGroup(names, …)`
 
 - `List<String> names`: The people in display order.
-- `double size = FrostedChromeMetrics.avatarStack`: Each circle's outer size, its ring of background included.
+- `double size = FrostedChromeMetrics.avatarStack`: The width of an avatar, with its gap.
 - `int max = 4`: The maximum number of people shown before the overflow count.
 - `int? total`: The total number of people represented by the group.
 

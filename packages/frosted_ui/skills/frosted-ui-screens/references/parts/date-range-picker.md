@@ -17,10 +17,10 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `RawDateRange? value`: Selected arrival and departure dates.
 - `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
-- `DateTime? currentDate`: Today (the clock's, when null).
-- `int months = 2`: How many months stand side by side (one on a narrow page).
+- `DateTime? currentDate`: Today; null uses the clock.
+- `int months = 2`: How many months are side by side; one where there is less space.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String? errorText`: What is wrong with the dates chosen, said and drawn under it in the over text colour; null when nothing is.
+- `String? errorText`: The error message below it; null for none.
 
 Used with it: [`FrostedDateRangeField`](rows-and-forms.md).
 

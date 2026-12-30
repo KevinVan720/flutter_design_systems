@@ -17,9 +17,9 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// One part at its states: its style, its feel and what its states say.
+/// The style and the states of a component, for drawing it.
 class HyperPart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// A component in [states] with the styles [layers], of which the first wins.
   HyperPart(BuildContext context, List<HyperStyle?> layers, this.states)
     : _layers = layers,
       theme = HyperTheme.of(context),
@@ -35,37 +35,37 @@ class HyperPart {
   /// Its states.
   final Set<WidgetState> states;
 
-  /// The theme round it.
+  /// The theme.
   final HyperThemeData theme;
 
-  /// Its style read at [states].
+  /// Its style in the [states].
   final RawStyleOf look;
 
-  /// The reading direction.
+  /// The direction of the text.
   final TextDirection direction;
 
-  /// What it stands on.
+  /// What it is on.
   final HyperGroundKind ground;
 
-  /// Whether the system asks for more contrast.
+  /// Whether the system setting for more contrast is on.
   final bool isStrong;
 
-  /// Its feel.
+  /// Its values of [HyperFeel].
   late final HyperFeel feel;
 
-  /// The look's colours.
+  /// The colours of the theme.
   HyperColors get colors => theme.colors;
 
-  /// Its accent: the feel's, or the theme's.
+  /// Its accent colour: that of the [feel], or the theme's.
   Color get accent => feel.accent ?? colors.accent;
 
-  /// The line round what opens over a page: in the dark, where no shadow shows
-  /// and a card under it can have its colour, and in a theme without shadows.
+  /// The outline of what opens above a page, in dark mode and in a theme
+  /// without shadows.
   Color? get floatEdge => colors.isDark && !colors.isScene && !isStrong
       ? const Color(0x1FFFFFFF)
       : flatEdge;
 
-  /// The line round a bar or a round button over a page, in a theme without
+  /// The outline of a bar or a round button above a page, in a theme without
   /// shadows.
   Color? get flatEdge => feel.lift != 0
       ? null
@@ -73,41 +73,40 @@ class HyperPart {
       ? const Color(0x1FFFFFFF)
       : colors.rule;
 
-  /// The line of the keyboard, and the frame of a field with the caret: the
-  /// accent, strong enough for every ground.
+  /// The colour of the focus ring and of the outline of a field that is typed
+  /// in.
   Color get ring => hyperRing(colors, accent);
 
-  /// Words and icons on [accent].
+  /// Text and icons on [accent].
   Color get onAccent =>
       feel.onAccent ??
       (feel.accent == null ? colors.onAccent : hyperOn(feel.accent!));
 
-  /// Under a pointer.
+  /// Whether the mouse is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Under a pointer or a press.
+  /// Whether it is hovered or pressed, and not disabled.
   bool get isOver => !isDisabled && (isHovered || isPressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the keyboard focus.
   bool get isFocused => states.contains(WidgetState.focused) && !isDisabled;
 
-  /// Chosen, or on.
+  /// Whether it is chosen, or on.
   bool get isSelected => states.contains(WidgetState.selected);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// [own] at the theme's density.
+  /// The height [own] in the theme's density.
   double height(double own) => theme.density.height(own, least: 20);
 
-  /// [own] with the line and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself.
+  /// A copy of [own] with only the border and the shadows of the style.
   HyperFace rimmed(HyperFace own) {
     final color = look.sideColor;
     return own.copyWith(
@@ -123,10 +122,9 @@ class HyperPart {
     );
   }
 
-  /// [face], a field's, with the line of the style. Where the style has one line
-  /// for every state, focus and what is wrong keep their colour on it: [says].
-  /// Where it takes the line away the field has none, focused and wrong too: it
-  /// stands in a box of the app's, which has the one line.
+  /// The surface [face] of a field with the border of the style. If the style
+  /// has one border for all states, focus and an error give it the colour
+  /// [says]. If the style takes the border away, there is none in any state.
   HyperFace rimmedField(HyperFace face, {required Color? says}) {
     final own = rimmed(face);
     final rim = own.rim;
@@ -143,8 +141,8 @@ class HyperPart {
     );
   }
 
-  /// [own] with what the style and the feel give, with [rim] the style's line
-  /// and shadows too, and the outline of keyboard focus.
+  /// A copy of [own] with the style, the [feel] and the focus ring; [rim] adds
+  /// the style's border and shadows.
   HyperFace face(HyperFace own, {bool rim = true}) {
     final given = look.borderRadius?.resolve(direction).topLeft.x;
     final face = own.copyWith(
@@ -160,16 +158,16 @@ class HyperPart {
     return rim ? rimmed(face) : face;
   }
 
-  /// The words' colour: the style's, or [own].
+  /// The text colour: the style's, or [own].
   Color ink(Color own) =>
       isDisabled ? colors.inkOff : look.foregroundColor ?? own;
 
-  /// An icon's colour: the style's, or [own].
+  /// The icon colour: the style's, or [own].
   Color iconInk(Color own) => isDisabled
       ? colors.inkOff
       : look.iconColor ?? look.foregroundColor ?? own;
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the style's over it, in the colour [ink].
   TextStyle text(TextStyle own, Color ink) {
     final given = look.textStyle;
     // A colour in the style's words counts where it sets none for the part.
@@ -179,16 +177,16 @@ class HyperPart {
     return own.merge(given).copyWith(color: color);
   }
 
-  /// The room inside: the style's, or [own] at the theme's density.
+  /// The space inside: the style's, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it.
+  /// The mouse cursor of the style.
   static MouseCursor? cursor(List<HyperStyle?> layers, {bool enabled = true}) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
 
-  /// A piece with [own] as this part's face; without the [rim] of the style on
-  /// what is no box of its own.
+  /// A surface that looks like [own] in these states; [rim] adds the style's
+  /// border and shadows.
   Widget surface(
     HyperFace own, {
     bool rim = true,
@@ -217,11 +215,10 @@ class HyperPart {
   );
 }
 
-/// Choices side by side in a bar that is lower than a finger needs: the bar is
-/// drawn as high as it is, and the room above and below it is theirs too. Not
-/// exported.
+/// Options in a bar that is lower than a finger needs: they can be pressed a
+/// little above and below it too.
 class HyperReach extends SingleChildRenderObjectWidget {
-  /// [child] with that room.
+  /// [child] with that space.
   const HyperReach({super.key, required Widget super.child});
 
   @override
@@ -283,7 +280,7 @@ class _RenderReach extends RenderShiftedBox {
   }
 }
 
-/// [own] as firm as a row's first line: the words in an empty field.
+/// [own] in the font weight of a row's title, for the hint in an empty field.
 TextStyle hyperFirm(TextStyle own, HyperPart part) {
   final firm = part.theme.textTheme.bodyStrong;
   return own.copyWith(
@@ -292,8 +289,8 @@ TextStyle hyperFirm(TextStyle own, HyperPart part) {
   );
 }
 
-/// The row of an app's places at a phone's foot: the round button that stands
-/// in it is glass too. Not exported.
+/// Tells a round button that it is beside the bar of a phone, where it is of
+/// glass too.
 class HyperDockScope extends InheritedWidget {
   /// Tells [child].
   const HyperDockScope({super.key, required super.child});
@@ -306,15 +303,13 @@ class HyperDockScope extends InheritedWidget {
   bool updateShouldNotify(HyperDockScope old) => false;
 }
 
-/// Whether what floats at a phone's foot can be seen through as [part] says. Not
-/// exported.
+/// Whether the bar at the bottom of a phone, with the style and the feel of
+/// [part], can be seen through.
 bool hyperFootIsGlass(HyperPart part) =>
     part.colors.bar.a * part.feel.glass!.tint! < 0.995;
 
-/// The glass of what floats at a phone's foot: the bar and the round button
-/// beside it. The page goes under it all the time, so it covers more than other
-/// glass, in a clearer colour. An app's own [HyperColors.bar] stays, and so does
-/// a solid one. Not exported.
+/// The colour of the glass of the bar at the bottom of a phone and of the
+/// button beside it. A [HyperColors.bar] of the app stays as it is.
 Color hyperFootFill(HyperPart part) {
   final c = part.colors;
   if (!hyperFootIsGlass(part)) return c.bar;
@@ -343,15 +338,13 @@ Color _clearer(Color shade) {
   return clear.toColor();
 }
 
-/// One run of Tab's stops, in the app's own way of going to them: the bar at a
-/// page's top is one, and what goes by under it another. Sorted by their
-/// places alone, the rows that have gone up behind the bar would come before
-/// it, and its buttons between two rows. Not exported.
+/// A group of its own in the order of the Tab key, so that a page's bar and the
+/// rows behind it don't mix.
 class HyperTabRun extends StatelessWidget {
-  /// Round a box or a sliver.
+  /// For a box or a sliver.
   const HyperTabRun({super.key, required this.child});
 
-  /// What Tab goes through as one.
+  /// What the Tab key goes through as one group.
   final Widget child;
 
   @override
@@ -364,8 +357,8 @@ class HyperTabRun extends StatelessWidget {
   );
 }
 
-/// A bar of tools: a menu that opens in one stands beside it, and the line of
-/// keyboard focus on a tool stays inside it. Not exported.
+/// Tells what is in it that it is in a toolbar: a menu opens beside the bar
+/// then, and the focus ring of a button is inside the bar.
 class HyperToolbarScope extends InheritedWidget {
   /// Tells [child].
   const HyperToolbarScope({super.key, required super.child});
@@ -374,7 +367,7 @@ class HyperToolbarScope extends InheritedWidget {
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HyperToolbarScope>() != null;
 
-  /// [face], a tool's: as round as the bar, with the line on its own edge.
+  /// The surface [face] of a button in a toolbar, as round as the bar.
   static HyperFace faceOf(BuildContext context, HyperFace face) =>
       of(context) ? face.copyWith(radius: 100, smooth: 0, lineGap: -2.5) : face;
 
@@ -382,13 +375,12 @@ class HyperToolbarScope extends InheritedWidget {
   bool updateShouldNotify(HyperToolbarScope old) => false;
 }
 
-/// A field that folds away under a page's title: its words go before it does.
-/// Not exported.
+/// Tells a search field below a large title how far it has gone away.
 class HyperFolding extends InheritedWidget {
   /// Tells [child].
   const HyperFolding({super.key, required this.words, required super.child});
 
-  /// How much of the words shows.
+  /// The opacity of its text.
   final Animation<double> words;
 
   /// That of the field at [context]; null for a field that stays.
@@ -399,8 +391,8 @@ class HyperFolding extends InheritedWidget {
   bool updateShouldNotify(HyperFolding old) => words != old.words;
 }
 
-/// The pill under what is chosen in a bar at the top, or [atFoot]: a bar is as
-/// grey as the page, and there it is a little fainter than on a white card.
+/// The colour behind what is chosen in a bar at the top, or [atFoot] in one at
+/// the bottom.
 Color hyperChosenInBar(HyperColors c, {bool atFoot = false}) => c.isScene
     ? c.chosen
     : c.chosen.withValues(
@@ -413,12 +405,12 @@ Color hyperChosenInBar(HyperColors c, {bool atFoot = false}) => c.isScene
                 : 1),
       );
 
-/// White or black, whichever shows better on [color].
+/// White or black, whichever is easier to read on [color].
 Color hyperOn(Color color) => color.computeLuminance() > 0.42
     ? const Color(0xFF000000)
     : const Color(0xFFFFFFFF);
 
-/// Words and icons in one colour.
+/// Text and icons in one colour.
 Widget hyperWords(
   Widget child, {
   required TextStyle style,
@@ -437,9 +429,9 @@ Widget hyperWords(
   ),
 );
 
-/// Words that change colour with their part, never at once.
+/// Text whose colour fades to a new one.
 class HyperWords extends StatefulWidget {
-  /// [child] in [style].
+  /// The text [child] in [style].
   const HyperWords({
     super.key,
     required this.style,
@@ -450,23 +442,22 @@ class HyperWords extends StatefulWidget {
     required this.child,
   });
 
-  /// Whether a new colour fades in; not where [HyperSurface.builder] says when
-  /// it comes.
+  /// Whether a new colour fades in. It doesn't inside a [HyperSurface.builder].
   final bool fades;
 
-  /// The words' style; its colour is the icons' too.
+  /// The text style; its colour is for icons too.
   final TextStyle style;
 
-  /// The most lines they take.
+  /// The greatest number of lines.
   final int? maxLines;
 
-  /// How they stand.
+  /// How the text is aligned.
   final TextAlign? textAlign;
 
-  /// How large the icons among them are.
+  /// The size of the icons in it.
   final double? iconSize;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -509,8 +500,8 @@ class _HyperWordsState extends State<HyperWords> {
   }
 }
 
-/// A number on a spring: [builder] draws it on its way to [value], from
-/// wherever it is. Not exported.
+/// A number that moves to a new [value] like a spring. [builder] draws it on
+/// its way.
 class HyperSprung extends StatefulWidget {
   /// [value], moved by [motion].
   const HyperSprung({
@@ -522,14 +513,14 @@ class HyperSprung extends StatefulWidget {
     this.child,
   });
 
-  /// Where it goes.
+  /// The number to move to.
   final double value;
 
-  /// How it goes there.
+  /// How it moves.
   final RawMotion motion;
 
-  /// Whether it is a colour or an opacity, which Reduce Motion lets change,
-  /// and not a place or a size, which it doesn't.
+  /// Whether it is a colour or an opacity, which also change with the system
+  /// setting for less motion; a position and a size don't.
   final bool effects;
 
   /// Draws it.
@@ -579,10 +570,9 @@ class _HyperSprungState extends State<HyperSprung>
   );
 }
 
-/// A pressable part: the pointer's place for a card that tilts, its target at
-/// least what a finger or a pointer needs, and [child]'s face.
+/// Something that can be pressed, large enough for a finger.
 class HyperPressable extends StatelessWidget {
-  /// A target round [child].
+  /// Something that can be pressed, built by [builder].
   const HyperPressable({
     super.key,
     this.minSize,
@@ -590,13 +580,13 @@ class HyperPressable extends StatelessWidget {
     required this.child,
   });
 
-  /// The least target; the app's when null.
+  /// The smallest size that can be pressed; null takes the app's.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area that can be pressed.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// What is shown.
   final Widget child;
 
   @override
@@ -607,19 +597,19 @@ class HyperPressable extends StatelessWidget {
   );
 }
 
-/// The least height a dialog's or a sheet's content scrolls in by itself: a
-/// field with its name, at the reader's text size.
+/// The smallest height at which the content of a dialog or a sheet scrolls by
+/// itself.
 double hyperFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
-/// How large a round picture [size] wide is at the reader's text size: never
-/// smaller, and at most twice as large.
+/// The width of a round picture that is [size] wide, with the text size of the
+/// system: never smaller, and at most twice as large.
 double hyperGrown(BuildContext context, double size) =>
     size * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 2.0);
 
-/// The buttons at the foot of a dialog or a sheet: two of one width side by
-/// side, or each on a line of its own where their words have no room. Null
-/// when there are none.
+/// The buttons at the bottom of a dialog or a sheet: two of the same width
+/// beside each other, or below each other where their labels don't fit. Null if
+/// there are none.
 Widget? hyperFoot(List<Widget> actions, {double gap = 23}) => actions.isEmpty
     ? null
     : Padding(
@@ -633,8 +623,8 @@ Widget? hyperFoot(List<Widget> actions, {double gap = 23}) => actions.isEmpty
         ),
       );
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// A copy of [style] without its background and its corners, for the rows in a
+/// component.
 HyperStyle? hyperItemStyle(HyperStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   borderRadius: const WidgetStatePropertyAll(null),
@@ -645,15 +635,15 @@ HyperStyle? hyperItemStyle(HyperStyle? style) => style?.copyWith(
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// [style], a theme's, without its line and its shadows: for what has no box to
-/// put them round, such as a button of words alone. Not exported.
+/// A copy of [style] without its border and its shadows, for a component
+/// without a box.
 HyperStyle? hyperBoxlessStyle(HyperStyle? style) => style?.copyWith(
   sideColor: const WidgetStatePropertyAll(null),
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// How high a line of [words] is at the reader's text size.
+/// The height of a line in the style [words], with the text size of the system.
 double hyperLineHeight(BuildContext context, TextStyle words) {
   final painter = TextPainter(
     text: TextSpan(text: '0', style: words),
@@ -665,8 +655,7 @@ double hyperLineHeight(BuildContext context, TextStyle words) {
   return height;
 }
 
-/// How high a field of one line is: 54, and more where the reader's letters are
-/// larger.
+/// The height of a field with one line: 54, or more with a larger text size.
 double hyperFieldHeight(BuildContext context, HyperPart part) => math.max(
   part.height(54),
   hyperLineHeight(context, part.theme.textTheme.body) + 30,

@@ -3,22 +3,18 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The text style a field's text starts from before Frosted's own: the body
-/// size and spacing Flutter's text fields have, in Frosted's typeface and
-/// text colour.
+/// The text style below that of a text field: the size and the letter spacing
+/// of Flutter's text fields, in Frosted's typeface and colour.
 TextStyle frostedFieldBaseStyle(FrostedThemeData theme) =>
     _body(theme, fontSize: 16, letterSpacing: 0.5, height: 1.5);
 
-/// The text style Frosted's Material surfaces give what an app puts on them,
-/// and a field's own hint widget starts from: Material's smaller body style,
-/// in Frosted's typeface and text colour.
+/// The text style for what your app puts on a dialog or a sheet, and for a hint
+/// widget: Material's smaller body style, in Frosted's typeface and colour.
 TextStyle frostedMaterialBodyStyle(FrostedThemeData theme) =>
     _body(theme, fontSize: 14, letterSpacing: 0.25, height: 1.43);
 
-/// The builder that lays a field's hint under its line while it is empty,
-/// where Flutter's text field laid it: [hintText] in [hintStyle] over the
-/// field's [style], or [hint], a widget of the app's own, in [hintStyle].
-/// Null when there is neither.
+/// Puts the hint into an empty field: [hintText] in [hintStyle], or the widget
+/// [hint]. Null when there is neither.
 RawTextFieldBuilder? frostedFieldHint(
   FrostedThemeData theme, {
   String? hintText,

@@ -2,9 +2,9 @@
 
 ## `showOneDialog`
 
-Opens a dialog and waits for its answer.
+Opens a dialog and returns what it was closed with.
 
-`showOneDialog<T>(…)` gives `Future<T?>`: Opens the `OneDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showOneDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -15,43 +15,43 @@ Opens a dialog and waits for its answer.
 
 ## `OneActionSheet`
 
-A few things to do with one thing.
+A short list of actions.
 
 `OneActionSheet(…)`
 
-- `required List<OneSheetAction> actions`: The choices.
-- `required VoidCallback onCancel`: Closes it without a choice.
-- `Widget? title`: What the choices are about.
-- `Widget? message`: More about it.
-- `Widget? cancelLabel`: The words on Cancel; the reader's language's when null.
+- `required List<OneSheetAction> actions`: The actions.
+- `required VoidCallback onCancel`: Called when the cancel button is pressed.
+- `Widget? title`: What the actions are for.
+- `Widget? message`: The text below the title.
+- `Widget? cancelLabel`: The label of the cancel button; null is "Cancel" in the app's language.
 
 ## `OneSideSheet`
 
-A sheet as tall as the window at its side.
+A sheet at the side of the window.
 
 `OneSideSheet(…)`
 
-- `Widget? title`: Its heading.
-- `List<Widget> actions = const []`: The buttons at its foot, the main one last.
-- `VoidCallback? onClose`: Closes it: a button beside the title when given.
-- `RawSheetEdge edge = RawSheetEdge.end`: The side it stands at.
-- `required Widget child`: What it holds.
+- `Widget? title`: The title.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called by the close button; null shows none.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side it is at.
+- `required Widget child`: What is on it.
 
 ## `OneContextMenu`
 
-Commands on a right click or a long press.
+A menu that opens on a right click or a long press.
 
 `OneContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The menu's rows.
+- `required List<RawMenuEntry> entries`: The entries of the menu.
 - `String? semanticLabel`: The name for a screen reader.
-- `required Widget child`: What it is for.
+- `required Widget child`: What the menu is for.
 
 ## Its pieces
 
 `OneSheetAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback? onPressed`: What it does, once the sheet has closed; null turns it off.
-- `Widget? icon`: An icon before its words.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words are red.
+- `String label`: Its label.
+- `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.
+- `Widget? icon`: The icon before its label.
+- `bool isDestructiveAction = false`: Whether it deletes something: its label is red.

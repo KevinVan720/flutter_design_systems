@@ -26,22 +26,18 @@ import '../../parts/words.dart';
 // Toggle group
 // ---------------------------------------------------------------------------
 
-/// A strip of toggles (shadcn's ToggleGroup, a toolbar's Bold, Italic,
-/// Underline): [segments] on the tint, the ones that are on standing on the
-/// chosen plate (the brightest glass on the strip) with the text colour and semibold,
-/// as [FrostedSegmentedButton] draws its choice. With [multiSelectionEnabled] each toggles on its own; without, it is one
-/// choice and a press on the chosen one keeps it unless [emptySelectionAllowed]. One
-/// Tab stop for the strip, Space or Return to press. Several at once,
-/// ui_core's [RawSegmentedButton] is the behaviour: the arrows move between
-/// the toggles. One at a time it is a group of radio buttons, Flutter's
-/// [RadioGroup] with ui_core's [RawRadioGroupTraversal] inside: Tab lands on
-/// the chosen toggle and the four arrows choose as they move, wrapping.
+/// A row of buttons that can be on or off, as bold and italic. With
+/// [multiSelectionEnabled] several can be on; otherwise one is, or with
+/// [emptySelectionAllowed] none.
+///
+/// It is one Tab stop, and the arrow keys move between the buttons. When only
+/// one can be on they are radio buttons, and the arrow keys also select.
 ///
 /// ```dart
 /// FrostedToggleGroup<String>(semanticLabel: 'Text style', multiSelectionEnabled: true, segments: const [FrostedButtonSegment('b', Text('Bold')), FrostedButtonSegment('i', Text('Italic'))], selected: styles, onSelectionChanged: (v) => setState(() => styles = v))
 /// ```
 class FrostedToggleGroup<T> extends StatelessWidget {
-  /// A strip of [segments], [selected] on.
+  /// A row of [segments], with those in [selected] on.
   const FrostedToggleGroup({
     required this.segments,
     required this.selected,
@@ -53,30 +49,28 @@ class FrostedToggleGroup<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The toggles, in order.
+  /// The buttons.
   final List<FrostedButtonSegment<T>> segments;
 
   /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the values on after a press; null leaves the strip inert.
+  /// Called with the values that are on after a press; null disables the row.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number may be on (else one).
+  /// Whether several can be on.
   final bool multiSelectionEnabled;
 
-  /// Whether none may be on.
+  /// Whether none can be on.
   final bool emptySelectionAllowed;
 
-  /// What a screen reader calls the strip.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.toggleGroup`: the strip's
-  /// own surface's fill, edge or side, outline, shadows and depth
-  /// ([FrostedStyled.isSurface]), the space round its toggles, its size, and its
-  /// words and glyphs; each toggle keeps its own typeface.
+  /// Its style, over [FrostedComponentThemes.toggleGroup], for its surface, its
+  /// size, its text and its icons. Its toggles keep their own surfaces.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -428,18 +422,17 @@ class _ToggleRadioState<T> extends State<_ToggleRadio<T>> {
 // Split button
 // ---------------------------------------------------------------------------
 
-/// A button with a second half that opens more ways to do it (Save | Save
-/// as…, Save all): the ink act and, past a hairline, a narrow half with a
-/// chevron that drops [actions] on the look's panel. Each half is its own
-/// Tab stop and target (the chevron named by [menuLabel]); the menu walks
-/// with the arrows and closes on Escape, focus going back to the chevron.
-/// ui_core's [RawSplitButton] is the behaviour.
+/// A button with a second part that opens a menu of similar [actions], as
+/// "Save" with "Save as…".
+///
+/// Both are Tab stops. The arrow keys move through the menu, and Escape
+/// closes it.
 ///
 /// ```dart
 /// FrostedSplitButton(label: Text('Save'), onPressed: save, actions: [FrostedSplitAction(label: Text('Save as…'), onPressed: saveAs), FrostedSplitAction(label: Text('Save all'), onPressed: saveAll)])
 /// ```
 class FrostedSplitButton extends StatelessWidget {
-  /// A split button saying [label], its menu holding [actions].
+  /// A button with a [label] and a menu of [actions].
   const FrostedSplitButton({
     required this.label,
     required this.onPressed,
@@ -450,26 +443,25 @@ class FrostedSplitButton extends StatelessWidget {
     super.key,
   });
 
-  /// The main half's words.
+  /// The label of the button.
   final Widget label;
 
-  /// What the main half does; null disables it.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions of the menu.
   final List<FrostedSplitAction> actions;
 
-  /// What a screen reader calls the chevron and the menu it opens: what the
-  /// menu offers, as "Save options". Null says "More options" in the
-  /// reader's language (ui_core's words).
+  /// The name of the menu and of the arrow that opens it for a screen reader,
+  /// as "Save options"; null uses "More options" in the reader's language.
   final String? menuLabel;
 
-  /// Whether both halves stand on the glass (a quieter act) in place of
-  /// the text colour.
+  /// Whether it is of glass instead of dark, for an action of lesser
+  /// importance.
   final bool glass;
 
-  /// This part's style, over the theme's `components.splitButton`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.splitButton], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -660,15 +652,15 @@ class FrostedSplitButton extends StatelessWidget {
   }
 }
 
-/// One way a [FrostedSplitButton]'s menu offers to do it.
+/// An action in the menu of a [FrostedSplitButton].
 @immutable
 class FrostedSplitAction {
-  /// An action saying [label].
+  /// An action with a [label].
   const FrostedSplitAction({required this.label, required this.onPressed});
 
-  /// The row's words.
+  /// The label.
   final Widget label;
 
-  /// What it does; null disables the row, as ui_core's [RawSplitAction].
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 }

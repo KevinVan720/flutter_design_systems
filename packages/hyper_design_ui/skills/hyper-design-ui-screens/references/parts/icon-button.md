@@ -17,25 +17,25 @@ An icon button is a button with a symbol in place of words.
 - `required String semanticLabel`: What the button does, for a screen reader.
 - `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
 - `bool? isSelected`: Whether a toggle is on. A toggle that is on has the accent. Null makes it a plain button.
-- `bool loading = false`: Whether its work goes on.
+- `bool loading = false`: Whether it is working.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`HyperIconButton.primary(…)`: The main action, in the accent. Without `isSelected`.
+`HyperIconButton.primary(…)`: A main button, in the accent colour. Without `isSelected`.
 
-`HyperIconButton.plain(…)`: The icon alone, with a face under a pointer, a press or the keyboard.
+`HyperIconButton.plain(…)`: A button without a background until it is used.
 
 ## Its pieces
 
 `HyperIcon(icon, …)`
 
 - `HyperIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
 
 ## Add a day
 

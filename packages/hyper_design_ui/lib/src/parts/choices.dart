@@ -12,7 +12,7 @@ import 'button.dart' show hyperAccentFace;
 import 'common.dart';
 import 'field.dart';
 
-/// The face of a round box that is on or off. Not exported.
+/// The surface of a checkbox.
 HyperFace hyperMarkFace(HyperPart part, {required bool on}) {
   final c = part.colors;
   if (on) {
@@ -30,7 +30,7 @@ HyperFace hyperMarkFace(HyperPart part, {required bool on}) {
   );
 }
 
-/// The round box of a checkbox, with its tick drawn as it comes. Not exported.
+/// The box of a checkbox, with its check mark.
 class HyperMarkBox extends StatelessWidget {
   /// The box of [part].
   const HyperMarkBox({
@@ -46,7 +46,7 @@ class HyperMarkBox extends StatelessWidget {
   /// Whether it is on, or [mixed].
   final bool on;
 
-  /// Whether it is neither: a bar in place of the tick.
+  /// Whether it has the third value, with a line in place of the check mark.
   final bool mixed;
 
   @override
@@ -67,9 +67,9 @@ class HyperMarkBox extends StatelessWidget {
   );
 }
 
-/// A tick that is drawn as it comes, from its short end. Not exported.
+/// A check mark that is drawn when it appears.
 class HyperTick extends StatefulWidget {
-  /// A tick in [color], [size] wide.
+  /// A check mark in [color], [size] wide.
   const HyperTick({
     super.key,
     required this.shown,
@@ -79,19 +79,19 @@ class HyperTick extends StatefulWidget {
     this.weight = 2,
   });
 
-  /// Whether it is there.
+  /// Whether it is shown.
   final bool shown;
 
-  /// Whether it is a bar.
+  /// Whether it is a line.
   final bool mixed;
 
   /// Its colour.
   final Color color;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// How thick its line is.
+  /// The width of its line.
   final double weight;
 
   @override
@@ -255,11 +255,7 @@ Widget _labelled(
   );
 }
 
-/// A checkbox: a grey disc that takes the accent, and has its tick drawn, when
-/// it is on.
-///
-/// With [tristate], null is a third value, drawn as a bar. In a [HyperField]
-/// with an error it is red.
+/// A checkbox. With [tristate] it has a third value, null, for "some of them".
 ///
 /// ```dart
 /// HyperCheckbox(
@@ -271,7 +267,7 @@ Widget _labelled(
 ///
 /// {@category Inputs}
 class HyperCheckbox extends StatelessWidget {
-  /// A checkbox at [value].
+  /// A checkbox with the value [value].
   const HyperCheckbox({
     super.key,
     required this.value,
@@ -286,22 +282,22 @@ class HyperCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null, 'null needs tristate');
 
-  /// Whether it is on; null for neither, with [tristate].
+  /// Whether it is on; null is the third value of [tristate].
   final bool? value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null is a value.
+  /// Whether it can be null.
   final bool tristate;
 
-  /// Whether what it says is wrong.
+  /// Whether it is marked as an error.
   final bool isError;
 
-  /// Words beside it, part of what is pressed.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -313,8 +309,8 @@ class HyperCheckbox extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.checkboxStyle]: the feel, the box,
-  /// the tick ([HyperStyle.iconColor]), the words and the cursor.
+  /// Its style, over [HyperThemeData.checkboxStyle]: the box, the check mark
+  /// ([HyperStyle.iconColor]), the text, the corners and the mouse cursor.
   final HyperStyle? style;
 
   bool? get _next => switch (value) {
@@ -364,14 +360,12 @@ class HyperCheckbox extends StatelessWidget {
   }
 }
 
-/// One of a group of choices: the one chosen has a tick before it and its words
-/// in the accent; the others have neither a ring nor a box.
-///
-/// [HyperRadioGroup] gives a whole group its arrows and its name.
+/// A radio button, for one option of several. For a whole group with a label
+/// and the arrow keys, use a [HyperRadioGroup].
 ///
 /// {@category Inputs}
 class HyperRadio<T> extends StatelessWidget {
-  /// The choice [value] of a group at [groupValue].
+  /// A radio button for [value], in a group whose value is [groupValue].
   const HyperRadio({
     super.key,
     required this.value,
@@ -385,19 +379,19 @@ class HyperRadio<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What it stands for.
+  /// The option it stands for.
   final T value;
 
-  /// The group's choice.
+  /// The chosen option of the group.
   final T? groupValue;
 
-  /// Called with [value] on a press; null turns it off.
+  /// Called with [value] when pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -409,8 +403,8 @@ class HyperRadio<T> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.radioStyle]: the feel, the tick
-  /// ([HyperStyle.iconColor]), the words and the cursor.
+  /// Its style, over [HyperThemeData.radioStyle]: the check mark
+  /// ([HyperStyle.iconColor]), the text and the mouse cursor.
   final HyperStyle? style;
 
   @override
@@ -454,12 +448,12 @@ class HyperRadio<T> extends StatelessWidget {
   }
 }
 
-/// A group of choices of which one holds: [HyperRadio]s with their words,
-/// one stop for the keyboard, with the arrows moving in it.
+/// Several radio buttons with their labels, of which one is chosen. With a
+/// keyboard, the arrow keys change it.
 ///
 /// {@category Inputs}
 class HyperRadioGroup<T> extends StatelessWidget {
-  /// The choices [options], at [groupValue].
+  /// Radio buttons for [options], with [groupValue] chosen.
   const HyperRadioGroup({
     super.key,
     required this.options,
@@ -476,25 +470,25 @@ class HyperRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options in their order.
   final List<T> options;
 
-  /// The one chosen.
+  /// The chosen option.
   final T? groupValue;
 
-  /// Each choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the choice made; null turns the group off.
+  /// Called with the new option; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Draws a choice's words in place of [labelOf]'s.
+  /// Builds an option in place of the text of [labelOf].
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Down the page, or along it.
+  /// Whether they are below each other or beside each other.
   final Axis direction;
 
   /// The label above it.
@@ -503,13 +497,13 @@ class HyperRadioGroup<T> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader; null reads the [labelText].
   final String? semanticLabel;
 
-  /// Each choice's look over [HyperThemeData.radioStyle].
+  /// The style of the radio buttons, over [HyperThemeData.radioStyle].
   final HyperStyle? style;
 
   @override
@@ -641,12 +635,11 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   }
 }
 
-/// A switch: a grey track that takes the accent when it is on. A press turns
-/// it, and so does a drag of its knob.
+/// A switch. It can be pressed or dragged.
 ///
 /// {@category Inputs}
 class HyperSwitch extends StatefulWidget {
-  /// A switch at [value].
+  /// A switch with the value [value].
   const HyperSwitch({
     super.key,
     required this.value,
@@ -662,13 +655,13 @@ class HyperSwitch extends StatefulWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -680,8 +673,8 @@ class HyperSwitch extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.switchStyle]: the feel, the track, the
-  /// knob ([HyperStyle.iconColor]), the words and the cursor.
+  /// Its style, over [HyperThemeData.switchStyle]: the track, the knob
+  /// ([HyperStyle.iconColor]), the text and the mouse cursor.
   final HyperStyle? style;
 
   @override
@@ -799,15 +792,14 @@ class _HyperSwitchState extends State<HyperSwitch> {
   }
 }
 
-/// The knob on what is filled with the accent: white, or on a white accent, and
-/// with more contrast, the colour of its words. Not exported.
+/// The colour of a knob on the accent colour: white, or the colour of text on
+/// it where white can't be seen.
 Color hyperKnobOn(HyperPart part) =>
     part.isStrong || part.accent == part.colors.knob
     ? part.onAccent
     : part.colors.knob;
 
-/// The white knob of a switch and a slider: it grows a little under a finger
-/// or a pointer. Not exported.
+/// The knob of a switch and of a slider.
 class HyperKnob extends StatelessWidget {
   /// A knob.
   const HyperKnob({
@@ -817,13 +809,13 @@ class HyperKnob extends StatelessWidget {
     this.size = 20,
   });
 
-  /// Whether it is held.
+  /// Whether it is pressed or hovered.
   final bool grown;
 
   /// Its colour.
   final Color color;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
   @override

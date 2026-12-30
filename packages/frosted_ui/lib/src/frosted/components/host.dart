@@ -8,22 +8,16 @@ import '../parts/first_use.dart';
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
 import '../theme.dart';
-import 'toast.dart';
 
-/// The one mount of Frosted in an app: picks the theme for the brightness
-/// in force and publishes it as a [FrostedTheme] (which installs what the
-/// platform's widgets under it read; a change of brightness or theme eases
-/// through [AnimatedFrostedTheme]), paints the background behind the app,
-/// carries status-bar polarity, holds the toasts ([FrostedToast.show]) over
-/// the app, and clamps the text scale at [maxTextScale] so a large
-/// accessibility size grows rows rather than breaking them. Every render host
-/// mounts it once above its Navigator: the app in its router builder, a page
-/// preview in its own.
+/// Sets Frosted up in an app that isn't a [FrostedApp]. Put it in the
+/// `builder`, above the navigator, once.
 ///
-/// Frosted's parts follow the device's platform for behaviour (scroll physics,
-/// text selection, back gestures) unless the host is given a [platform]: a
-/// preview drawing one platform's screen on another device passes the one it
-/// draws.
+/// It chooses the light or the dark theme, draws the background, sets the
+/// colours of the status bar, shows the toasts and limits the text scale to
+/// [maxTextScale].
+///
+/// The components behave as on the real platform, or as on the [platform] you
+/// give, as for a preview.
 ///
 /// ```dart
 /// MaterialApp.router(routerConfig: router, builder: (context, child) => FrostedHost(child: child!))
@@ -33,7 +27,7 @@ import 'toast.dart';
 /// FrostedHost(theme: FrostedThemeData.from(accent: const Color(0xFF0A7CFF)), child: child!)
 /// ```
 class FrostedHost extends StatelessWidget {
-  /// Creates a [FrostedHost].
+  /// Sets Frosted up for [child].
   const FrostedHost({
     required this.child,
     this.theme,
@@ -44,52 +38,44 @@ class FrostedHost extends StatelessWidget {
     super.key,
   });
 
-  /// The light theme; null is Frosted's own, Opal ([FrostedThemeData.opal]).
-  /// A change of theme eases from the old colours to the new.
+  /// The theme for light mode; null uses [FrostedThemeData.opal]. A change of
+  /// the theme is animated.
   final FrostedThemeData? theme;
 
-  /// The dark theme; null is [theme]'s dark twin, else Opal's.
+  /// The theme for dark mode; null uses the dark mode of [theme].
   final FrostedThemeData? darkTheme;
 
-  /// How compact both appearances stand (the app's stored choice, say), over [theme]'s and [darkTheme]'s own; null keeps
-  /// theirs, which follow the platform unless set
-  /// ([FrostedDensity.adaptivePlatformDensity]: compact on a desktop).
-  /// Controls and rows take it: a key, a chip, a segment and a toggle 4 a
-  /// step off their height, a list's, a setting's, a form's and a menu's
-  /// rows 4 a step off theirs, never under the touch target (40). As
-  /// Flutter's `VisualDensity`, [FrostedDensity.comfortable] is one step
-  /// tighter than [FrostedDensity.standard], [FrostedDensity.compact] two.
+  /// How close the controls are, instead of the density of the themes. Null
+  /// keeps theirs, which is compact on a desktop and standard elsewhere
+  /// ([FrostedDensity.adaptivePlatformDensity]).
+  ///
+  /// [FrostedDensity.comfortable] is one step closer than
+  /// [FrostedDensity.standard], and [FrostedDensity.compact] two. Tap targets
+  /// for a finger keep their size.
   ///
   /// ```dart
   /// MaterialApp(builder: (context, child) => FrostedHost(density: FrostedDensity.compact, child: child!), home: const Text('Home'))
   /// ```
   final FrostedDensity? density;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; null uses that of the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour Frosted's parts follow (scroll physics, text
-  /// selection, back gestures), put in ui_core's [RawPlatformScope] round the
-  /// app; null follows the one in force (the device's unless a scope round
-  /// the host names one). What the device does itself (the system back
-  /// gesture, the soft keyboard, text-editing shortcuts) stays the device's.
+  /// The platform whose behaviour the components have, such as how lists scroll
+  /// and text is selected ([RawPlatformScope]); null uses the real one. What
+  /// the device does itself, such as its keyboard, doesn't change.
   final TargetPlatform? platform;
 
   /// The app.
   final Widget child;
 
-  /// The largest text scale a Frosted page lays out at: 200%, as WCAG's
-  /// resize-text criterion asks; a larger accessibility size lays out at
-  /// this.
+  /// The largest text scale: 200%, as WCAG asks for. A larger one of the system
+  /// is limited to it.
   static const double maxTextScale = 2;
 
-  /// The app's own root navigator, where Frosted raises what covers the
-  /// whole app (a sheet, a dialog, a menu, a toast): the outermost Navigator
-  /// between [context] and the host above it. A render host that nests the
-  /// app under a navigator of its own (a preview frame) stays outside, so
-  /// what the app mounts above its navigator (its provider scope, its router)
-  /// reaches the route. With no navigator below the host (a page preview),
-  /// the nearest one.
+  /// The navigator on which Frosted shows what covers the whole app, as a
+  /// sheet, a dialog or a toast: the outermost one between [context] and the
+  /// host. Without one below the host it is the nearest.
   ///
   /// ```dart
   /// FrostedHost.navigatorOf(context).push(route)
@@ -109,7 +95,7 @@ class FrostedHost extends StatelessWidget {
     return outermost ?? Navigator.of(context);
   }
 
-  /// The status bar's polarity over [theme]'s background.
+  /// The colours of the status bar for a [theme].
   static SystemUiOverlayStyle systemBarsOf(FrostedThemeData theme) =>
       theme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
@@ -210,8 +196,8 @@ class FrostedHost extends StatelessWidget {
   }
 }
 
-/// Where the app below a [FrostedHost] begins: [FrostedHost.navigatorOf]
-/// looks for navigators up to here and no further.
+/// Marks where the app begins, so that [FrostedHost.navigatorOf] looks no
+/// further up.
 class _HostMark extends StatelessWidget {
   const _HostMark({required this.child});
 
@@ -221,18 +207,17 @@ class _HostMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Stands [child] on the media background: the host's dark tokens under a light
-/// status bar, for chrome drawn over a full-bleed photograph or video (the
-/// shell's bar on a media tab). Nothing in it blurs.
+/// Gives [child] the dark theme and a light status bar, for controls on a
+/// full-screen picture or video. Nothing in it is blurred.
 ///
 /// ```dart
 /// FrostedMediaBackground(child: FrostedAppBar(title: Text('Clips')))
 /// ```
 class FrostedMediaBackground extends StatelessWidget {
-  /// Creates a [FrostedMediaBackground].
+  /// Gives [child] the dark theme.
   const FrostedMediaBackground({required this.child, super.key});
 
-  /// What stands on the media background.
+  /// The controls on the picture or video.
   final Widget child;
 
   @override

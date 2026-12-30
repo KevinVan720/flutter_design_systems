@@ -20,10 +20,10 @@ A text field takes an answer of a few words on one line.
 - `String? hintText`: Text shown while it is empty.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it; the seal sits at its end.
-- `Widget? label`: The label, any widget, in place of `labelText`; a screen reader hears its `Text`'s text.
-- `Widget? hint`: Shown while it is empty, any widget, in place of `hintText`.
-- `Widget? helper`: Help under it, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong under it, any widget, in place of `errorText`; the seal stands at its end.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? semanticLabel`: Its name to a screen reader, when there is no `labelText`.
 - `bool enabled = true`: Whether it takes input.
 - `bool readOnly = false`: Whether its text can be read and copied but not changed.

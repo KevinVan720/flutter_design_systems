@@ -13,10 +13,8 @@ import 'field.dart';
 import 'select.dart';
 import 'well.dart';
 
-/// A field that holds several choices as tags, found by typing.
-///
-/// Backspace in the empty field takes the last tag away; the arrow keys go
-/// back into the tags.
+/// A field for several values, which are shown as tags in it. Typing finds the
+/// [options]. Backspace in the empty field removes the last tag.
 ///
 /// ```dart
 /// OneTagInput<String>(
@@ -30,7 +28,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class OneTagInput<T extends Object> extends StatefulWidget {
-  /// A field that holds [values].
+  /// A field with [values].
   const OneTagInput({
     super.key,
     required this.values,
@@ -53,29 +51,29 @@ class OneTagInput<T extends Object> extends StatefulWidget {
     this.menuStyle,
   });
 
-  /// What it holds.
+  /// The values.
   final List<T> values;
 
-  /// Called with what it holds as a tag comes or goes.
+  /// Called with the new values when a tag is added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What typing suggests.
+  /// The options that typing finds.
   final Iterable<T> options;
 
-  /// The words of a choice; typing is matched with them.
+  /// The text of a value. What is typed is compared with it.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a choice of what was typed, or null to refuse it; without it only
-  /// [options] can be taken.
+  /// Makes a value from what was typed, or returns null if it can't be one.
+  /// Without it only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// The most tags it takes; null: any number.
+  /// The greatest number of tags; null for no limit.
   final int? maxTags;
 
-  /// The letters that end a tag, besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -90,7 +88,7 @@ class OneTagInput<T extends Object> extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -99,14 +97,15 @@ class OneTagInput<T extends Object> extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [OneThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final OneStyle? style;
 
-  /// The tags' look over [OneThemeData.chipStyle]: the faces and the words.
+  /// The style of the tags, over [OneThemeData.chipStyle]: the background and
+  /// the text.
   final OneStyle? tagStyle;
 
-  /// The list's look over [OneThemeData.menuStyle].
+  /// The style of the list, over [OneThemeData.menuStyle].
   final OneStyle? menuStyle;
 
   static String _words(Object value) => value.toString();

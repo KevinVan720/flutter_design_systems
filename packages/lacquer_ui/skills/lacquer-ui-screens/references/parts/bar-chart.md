@@ -21,8 +21,8 @@ A bar chart compares amounts by the length of their bars.
 - `double height = 220`: The chart's height.
 - `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
 - `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: The picked bar changed (null: none).
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 Used with it: [`LacquerButton`](button.md).
 

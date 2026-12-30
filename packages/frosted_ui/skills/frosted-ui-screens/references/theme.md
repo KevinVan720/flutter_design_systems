@@ -4,105 +4,105 @@
 
 ## `FrostedTextTheme`: `theme.textTheme.bodyMedium`
 
-- `displayLarge`: The hero money at desktop width (500 96 on an 83 line): a page's one figure.
-- `displayMedium`: The hero money on a phone (500 64/55): a net worth, a month's spend.
-- `displaySmall`: A figure in a tile (500 40/34): a category's spend, the amount being typed.
-- `headlineLarge`: A smaller figure (500 28/24): a rent band's, a transaction's, a goal's saved.
-- `headlineMedium`: The desktop page title and a lead's words (500 28/31).
-- `headlineSmall`: A phone page's title and a sheet's (600 20/22).
-- `titleLarge`: A tile's title (600 16/20).
-- `titleMedium`: The working line (500 16/20): a row's title, an option, a setting, a fact's value.
-- `titleSmall`: A small title in the display style (600 14/14): a band's figure, the month switch, a frozen card's word.
-- `bodyLarge`: Running copy (400 16/22).
-- `bodyMedium`: A quiet line in the secondary text colour (400 14/19): a row's second line, a fact's label, "of $2,700".
-- `bodySmall`: A note in the caption text colour (400 12/17): a field's help, a setting's second line.
-- `labelLarge`: A button's word (600 14/14).
-- `labelMedium`: A cap in the caption text colour (500 12/16): a tile's eyebrow, a field's label.
-- `labelSmall`: A chip's, a tab's and a legend's word (500 12/12).
-- `overline`: A tracked cap (500 12/16, tracked 0.04em) in the caption text colour: a frozen card's word, a card's kind.
-- `stat`: A stat (500 20/22, tabular): a pane's amount, a percent, a tile's summary figure.
-- `amount`: An amount in a row (500 16/20, display style, tabular).
-- `amountSmall`: A smaller amount (500 14/16, display style, tabular): a part's, a menu's.
-- `link`: A link and a nav item's word (500 14/14) in the secondary text colour.
-- `tab`: A tab's word under its glyph (500 12/12) in the caption text colour.
-- `mono`: Figures of one width, tracked (500 14, tabular): a card number.
-- `monoSmall`: Small tracked figures (500 12, tabular): a card's last four.
-- `monogram`: A monogram's or an avatar's letters (600 14/14, display style).
-- `wordmark`: The app's wordmark in the sidebar (600 24/24).
+- `displayLarge`: The one large number of a page on a desktop: 96.
+- `displayMedium`: The one large number of a page on a phone: 64.
+- `displaySmall`: A number in a card: 40.
+- `headlineLarge`: A smaller number: 28.
+- `headlineMedium`: The title of a page on a desktop: 28.
+- `headlineSmall`: The title of a page on a phone, and of a sheet: 20, semibold.
+- `titleLarge`: The title of a card: 16, semibold.
+- `titleMedium`: The title of a row, an option or a setting: 16.
+- `titleSmall`: A small title: 14, semibold.
+- `bodyLarge`: Text to read: 16.
+- `bodyMedium`: The second line of a row, or a label beside a value: 14.
+- `bodySmall`: A note, as the help text of a field: 12.
+- `labelLarge`: The label of a button: 14, semibold.
+- `labelMedium`: A caption, as above a number or a field: 12.
+- `labelSmall`: The label of a chip or a legend: 12.
+- `overline`: A small heading with more space between its letters: 12.
+- `stat`: A number in a panel, with all digits of equal width: 20.
+- `amount`: An amount in a row, with all digits of equal width: 16.
+- `amountSmall`: A smaller amount, with all digits of equal width: 14.
+- `link`: A link, or an item of the sidebar: 14.
+- `tab`: The label of a tab, below its icon: 12.
+- `mono`: Numbers to compare or copy, such as that of a card: 14, with all digits of equal width.
+- `monoSmall`: The same, smaller: 12.
+- `monogram`: The letters of an avatar: 14, semibold.
+- `wordmark`: The name of the app in the sidebar: 24, semibold.
 
 ## `FrostedColorScheme`: `theme.colorScheme.textSecondary`
 
-- `background`: The canvas the page stands on, under the glows of light.
-- `surface`: A glass tile's surface as it reads over the canvas, made opaque: the stand-in for a card, a list or a field where glass cannot be drawn.
-- `surfaceAlt`: The quieter surface inside a tile: the tint over the surface.
-- `surfaceInverse`: The text colour as a surface: the act's pill, the toast's slab.
-- `border`: The rule between rows, settings and facts, and down the sidebar's edge.
-- `borderStrong`: A firmer edge: the sheet's grabber, a statement's due mark.
-- `textPrimary`: The page's words: a row's title, a figure.
-- `textSecondary`: Quieter words: a row's second line, a label, a link.
-- `textTertiary`: The caption text colour: a cap, a tab at rest, a note, an axis label.
-- `textInverse`: Words on `surfaceInverse`: a button's, a toast's.
-- `accent`: The one accent: the text colour.
-- `onAccent`: The text colour on an `accent` surface.
-- `accentSubtle`: The accent's tint: the tint itself.
-- `accentText`: An accent-coloured WORD: the text colour.
-- `success`: The good tone: money in, a goal on track, a kept budget.
-- `onSuccess`: The text colour on a `success` surface.
-- `successSubtle`: The good tint.
-- `warning`: The warning tone: a budget nearly spent, a nudge.
-- `warningSubtle`: The warning tint.
-- `danger`: The bad tone: over budget, a destructive act.
-- `onDanger`: The text colour on a `danger` surface.
-- `dangerSubtle`: The bad tint.
-- `overlay`: The scrim under a sheet, a dialog or a menu.
-- `buttonTop`: The act's pill at its top; it falls to `buttonBottom`.
-- `buttonBottom`: The act's pill at its foot.
-- `buttonSheen`: The light along the act's top inside edge.
-- `onButton`: The text colour on the act.
-- `ringInner`: The inner white of the focus ring round a highlighted act.
-- `ringOuter`: The outer text colour of the focus ring round a highlighted act.
-- `moneyIn`: Money in: an amount that came in, a positive change.
-- `moneyInTint`: Money in's tint.
-- `over`: Over budget: the spill of a meter, an amount past its budget.
-- `overTint`: Over budget's tint.
-- `cold`: The text colour of a frozen card's cold.
-- `coldTint`: The tint of a frozen card's cold.
-- `coldEdge`: The edge of a frozen card's cold.
-- `unreadDot`: The unread dot on the bell and the ring round it.
-- `meterTrack`: The track of a meter on a pane's minimum.
-- `paceTick`: The pace tick across a bar.
-- `paceTickRing`: The ring round the pace tick across a bar.
-- `toggleTrack`: A toggle's track when it is off.
-- `toggleKnob`: A toggle's knob.
-- `controlEdge`: The ring a control wears at rest where nothing else says it is there or what state it is in: an empty check, a radio, a menu's check, an empty star, an off switch, a field's edge in dark mode.
-- `onChosen`: The text on the plate under a chosen tab or link.
-- `onUnreadDot`: A count's words on the unread dot (a badge); null takes whichever of `onDanger`, white and the page's dark text colour reads best on `unreadDot`.
-- `buttonFill`: The act's fill: `buttonTop` falling to `buttonBottom`.
+- `background`: The page, below the patches of colour.
+- `surface`: The colour of a glass card as you see it, but opaque, for places where glass can't be drawn.
+- `surfaceAlt`: A second surface, for what is inside a card.
+- `surfaceInverse`: A dark surface in light mode and a light one in dark mode, as for a toast.
+- `border`: The line between rows and along the sidebar.
+- `borderStrong`: A stronger line, as the handle of a sheet.
+- `textPrimary`: The most important text, as the title of a row or a number.
+- `textSecondary`: Secondary text, as the second line of a row, a label or a link.
+- `textTertiary`: The faintest text, as a caption, a note, a tab that isn't selected or the label of an axis.
+- `textInverse`: Text on `surfaceInverse`.
+- `accent`: The accent colour, for buttons and for controls that are on.
+- `onAccent`: Text and icons on `accent`.
+- `accentSubtle`: A pale background in the accent colour.
+- `accentText`: Text in the accent colour.
+- `success`: The colour for success, as a goal that is reached.
+- `onSuccess`: Text and icons on `success`.
+- `successSubtle`: A pale background for success.
+- `warning`: The colour for a warning.
+- `warningSubtle`: A pale background for a warning.
+- `danger`: The colour for an error and for actions that destroy something.
+- `onDanger`: Text and icons on `danger`.
+- `dangerSubtle`: A pale background for an error.
+- `overlay`: What covers the page behind a sheet, a dialog or a menu.
+- `buttonTop`: The colour of a button at the top.
+- `buttonBottom`: The colour of a button at the bottom.
+- `buttonSheen`: The light line at the top of a button.
+- `onButton`: Text and icons on a button.
+- `ringInner`: The inner ring of the keyboard focus, in the colour of a surface.
+- `ringOuter`: The outer ring of the keyboard focus.
+- `moneyIn`: Money received, or a change for the better.
+- `moneyInTint`: A pale background for money received.
+- `over`: Text for what is wrong or over a budget.
+- `overTint`: A pale background for what is wrong or over a budget.
+- `cold`: Text for information, and for a frozen card.
+- `coldTint`: A pale background for information, and for a frozen card.
+- `coldEdge`: The line round information, and round a frozen card.
+- `unreadDot`: The dot for something unread.
+- `meterTrack`: The track of a meter.
+- `paceTick`: The mark for the expected value on a bar.
+- `paceTickRing`: The ring round that mark.
+- `toggleTrack`: The track of a switch that is off.
+- `toggleKnob`: The knob of a switch.
+- `controlEdge`: The border of a control where only that shows it, as an empty checkbox or a switch that is off.
+- `onChosen`: The text on the background of a selected tab or link; null uses `textPrimary`.
+- `onUnreadDot`: The number on the dot for something unread; null uses whichever of `onDanger`, white and the dark text colour is easiest to read.
+- `buttonFill`: The gradient of a button, from `buttonTop` to `buttonBottom`.
 
 ## `FrostedHues`: `theme.hues.mint`
 
-- `periwinkle`: Periwinkle, the spectrum's first hue.
-- `orchid`: Orchid, the spectrum's second hue.
-- `coral`: Coral, the spectrum's third hue.
-- `apricot`: Apricot, the spectrum's fourth hue.
-- `lemon`: Lemon, the spectrum's fifth hue.
-- `mint`: Mint, the spectrum's sixth hue.
-- `teal`: Teal, the spectrum's seventh hue.
-- `sky`: Sky, the spectrum's eighth hue.
-- `cyan`: Cyan into cornflower, the first iridescent hue.
-- `seafoam`: Seafoam into aqua, the second iridescent hue.
-- `sunset`: Amber into rose, the third iridescent hue.
-- `lagoon`: Teal into lavender, the fourth iridescent hue.
-- `azure`: Azure, the fifth iridescent hue: cyan into cornflower as `cyan` is in the look's own presets; a theme made from an accent turns it further round the wheel.
-- `lime`: Lime into mint, the sixth iridescent hue.
-- `emerald`: Emerald, green into jade: something coming in or gained.
-- `slate`: Slate, a quiet grey-violet: something that is neither in nor out.
-- `turquoise`: Turquoise into sky.
-- `lavender`: Lavender into lilac.
-- `iris`: Iris, lavender into rose: the look's own hue, the credit card's surface unless a brand is given.
-- `silver`: Silver, a pale grey.
-- `categories`: The spectrum's eight hues, violet round to blue, for categories: periwinkle, orchid, coral, apricot, lemon, mint, teal and sky.
-- `objects`: The six iridescent hues, for things kept apart (accounts, goals, projects): cyan, seafoam, sunset, lagoon, azure and lime.
+- `periwinkle`: Periwinkle, the first of the `categories`.
+- `orchid`: Orchid, the second of the `categories`.
+- `coral`: Coral, the third of the `categories`.
+- `apricot`: Apricot, the fourth of the `categories`.
+- `lemon`: Lemon, the fifth of the `categories`.
+- `mint`: Mint, the sixth of the `categories`.
+- `teal`: Teal, the seventh of the `categories`.
+- `sky`: Sky, the eighth of the `categories`.
+- `cyan`: Cyan to cornflower, the first of the `objects`.
+- `seafoam`: Seafoam to aqua, the second of the `objects`.
+- `sunset`: Amber to rose, the third of the `objects`.
+- `lagoon`: Teal to lavender, the fourth of the `objects`.
+- `azure`: Azure, the fifth of the `objects`.
+- `lime`: Lime to mint, the sixth of the `objects`.
+- `emerald`: Emerald: green to jade, for money received.
+- `slate`: Slate: a grey violet, for money that is neither received nor spent.
+- `turquoise`: Turquoise to sky.
+- `lavender`: Lavender to lilac.
+- `iris`: Iris: lavender to rose, for a credit card without a brand of its own.
+- `silver`: Silver: a pale grey.
+- `categories`: Eight hues for categories, in the order of the colour wheel: periwinkle, orchid, coral, apricot, lemon, mint, teal and sky.
+- `objects`: Six hues for things to tell apart, such as accounts or projects: cyan, seafoam, sunset, lagoon, azure and lime.
 
 ## `FrostedSpacing`: `FrostedSpacing.s16`
 
@@ -125,27 +125,27 @@
 
 ## `FrostedBreakpoints`: `FrostedBreakpoints.gap(context)`
 
-- `wide`: The width from which the app is the desktop one at 1024: the sidebar replaces the tab bar, the gutter grows to 32, the tiles to 20 corners and 20 padding on a 16 gap, the main a 12-column grid, the hero money to 96, a sheet becomes a centred dialog and a detail's bar a crumb over a large title.
-- `medium`: The width from which the window is no longer a phone's: a tablet's, where Material's medium window class starts.
-- `sidebar`: The sidebar's width on the desktop.
-- `columns`: The desktop main grid's columns.
-- `hitTargetOf(context)`: The base a target answers on `context`'s platform, from the minimums in force there (an app's own `RawTapTargetScope`, else the theme's `FrostedThemeData.tapTargets`): the finger's on Android, iOS and Fuchsia, the pointer's on the desktop.
-- `touchTargetOf(context)`: The finger's minimum in force at `context` on every platform: what an entry (a composer, a search pill) keeps under a pointer too, so it has one size wherever it is used.
-- `isWide(context)`: Whether the window is the desktop one.
+- `wide`: The width from which the layout is that of a desktop: a sidebar instead of the bar at the bottom, wider margins, larger cards and numbers, and dialogs instead of sheets.
+- `medium`: The width from which a window is no longer a phone's.
+- `sidebar`: The width of the sidebar on a desktop.
+- `columns`: The number of columns of a page on a desktop.
+- `hitTargetOf(context)`: The smallest tap target on this platform: that for a finger on Android, iOS and Fuchsia, and that for a mouse on a desktop.
+- `touchTargetOf(context)`: The smallest tap target for a finger, on every platform.
+- `isWide(context)`: Whether the window has the layout of a desktop.
 - `isCompact(context)`: Whether the window is a phone's: narrower than `medium`.
-- `gutter(context)`: The page gutter at `context`: 16 on a phone, 32 on the desktop.
-- `gap(context)`: The gap between tiles: 10 on a phone, 16 on the desktop.
-- `pad(context)`: A tile's padding: 16 on a phone, 20 on the desktop.
-- `tileRadius(context)`: A tile's corner: 18 on a phone, 20 on the desktop, as the theme's large step moves them (`FrostedThemeData.corner`).
-- `innerRadius(context)`: An inner pane's corner: 10 on a phone, 12 on the desktop, as the theme's small step moves them (`FrostedThemeData.corner`).
+- `gutter(context)`: The margin at the sides of a page: 16, or 32 on a desktop.
+- `gap(context)`: The distance between cards: 10, or 16 on a desktop.
+- `pad(context)`: The padding of a card: 16, or 20 on a desktop.
+- `tileRadius(context)`: The corner radius of a card: 18, or 20 on a desktop, changed by the theme's shapes (`FrostedThemeData.corner`).
+- `innerRadius(context)`: The corner radius of a panel inside a card: 10, or 12 on a desktop, changed by the theme's shapes (`FrostedThemeData.corner`).
 
 ## `FrostedTone`: `FrostedTone.success`
 
-- `quiet`: Nothing to say beyond the text: the tint and the secondary text colour.
-- `info`: Information: the cool blue.
-- `success`: Something done or gained: the green.
-- `warning`: Something to watch: the amber.
-- `danger`: Something wrong or lost: the red.
+- `quiet`: Nothing special: grey.
+- `info`: Information: blue.
+- `success`: Success: green.
+- `warning`: A warning: amber.
+- `danger`: An error or a loss: red.
 
 ## `FrostedGlyphs`: `Icon(FrostedGlyphs.add)`
 

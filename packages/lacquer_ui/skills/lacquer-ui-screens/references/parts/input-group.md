@@ -21,8 +21,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? errorText`: What is wrong, under it.
 - `String? prefixText`: Text at the field's start, behind a hairline (https://).
 - `String? suffixText`: Text at the field's end, behind a hairline (pages, min).
-- `Widget? prefix`: A widget at the well's start, behind a hairline, in the add-on's text; wins over `prefixText`.
-- `Widget? suffix`: A widget at the well's end, behind a hairline, in the add-on's text; wins over `suffixText`.
+- `Widget? prefix`: A widget at the start, in place of `prefixText`.
+- `Widget? suffix`: A widget at the end, in place of `suffixText`.
 - `Widget? leading`: An icon at the start, inside the field.
 - `Widget? trailing`: An icon or a key at the end, inside the field.
 - `TextInputType? keyboardType`: The keyboard it asks for.

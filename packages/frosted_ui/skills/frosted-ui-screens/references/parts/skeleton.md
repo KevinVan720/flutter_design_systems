@@ -14,13 +14,13 @@ A skeleton shows the shape of content that is still loading.
 
 `FrostedSkeleton(…)`
 
-- `double? width`: The block's width; null fills the width it is given (160 in a `Row`, which gives none).
-- `double height = 16`: The block's height.
-- `OutlinedBorder? shape`: The block's outline; null is the theme's small corner (a line of text a capsule).
+- `double? width`: The width; null uses the whole width, or 160 in a `Row`.
+- `double height = 16`: The height.
+- `OutlinedBorder? shape`: The shape; null uses the small corners of the theme, and round ends for text.
 
-`FrostedSkeleton.text(…)`: `lines` lines of text, 8 apart, the last at 60%. Also takes `int lines = 3`. Without `width`, `height`, `shape`.
+`FrostedSkeleton.text(…)`: Several `lines` of text, of which the last is shorter. Also takes `int lines = 3`. Without `width`, `height`, `shape`.
 
-`FrostedSkeleton.circle(…)`: An avatar's round, `size` across. Also takes `double size = 40`. Without `width`, `height`, `shape`.
+`FrostedSkeleton.circle(…)`: A circle for an avatar. Also takes `double size = 40`. Without `width`, `height`, `shape`.
 
 Used with it: [`FrostedButton`](button.md).
 

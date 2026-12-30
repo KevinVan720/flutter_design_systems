@@ -11,6 +11,9 @@
 
 - On the web the first page comes sooner: the shapes that only a touch needs are drawn once soon after it, a few a
   frame, and not all of them before it.
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. Cancel in an action sheet stands on the sheet's own panel, where the page doesn't show through its
+  label.
 
 ### Fixed
 
