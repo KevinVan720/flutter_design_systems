@@ -44,6 +44,7 @@ import 'styled.dart';
 import 'helpers/icon_slot.dart';
 
 import 'helpers/slot.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 /// A field's label above it: the text a text field draws, silent because the input speaks them itself.
 class _Label extends StatelessWidget {
@@ -1708,7 +1709,7 @@ class _RangeTrack extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shape = border.getOuterPath(
+    final shape = border.neumorphicPath(
       (Offset.zero & size).deflate(.75),
       textDirection: direction,
     );

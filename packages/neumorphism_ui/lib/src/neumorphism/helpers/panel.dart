@@ -21,6 +21,7 @@ import 'cell_bank.dart' show NeumorphicChosenBand;
 import 'moulded.dart';
 import 'relief.dart';
 import 'slot.dart';
+import 'inner_shade.dart' show NeumorphicOutline;
 
 /// The panel's outline: the menu's (the theme's medium shape).
 OutlinedBorder _panelShape(NeumorphicThemeData t) =>
@@ -115,7 +116,7 @@ class _Lift extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) => neumorphicPaintFocusLift(
     canvas,
-    border.getOuterPath(Offset.zero & size),
+    border.neumorphicPath(Offset.zero & size),
     c,
     reach: reach,
     elevation: elevation,
@@ -604,7 +605,7 @@ class NeumorphicPanelRowRaise extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final shape = border.getOuterPath(box);
+    final shape = border.neumorphicPath(box);
     // The keys' place sinks the same, a little deeper and darker.
     final deep = focus || shadingOnly;
     const clear = Color(0x00000000);
@@ -667,7 +668,7 @@ class NeumorphicPanelRowRelief extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final shape = border.getOuterPath(box);
+    final shape = border.neumorphicPath(box);
     final tint =
         fill ??
         Color.alphaBlend(

@@ -34,28 +34,23 @@ void neumorphicPaintHoverSwell(
   final lit = c.dark
       ? Color.lerp(c.background, c.text, .7)!
       : const Color(0xFFFFFFFF);
-  Paint blurred(Color color, double blur) => Paint()
-    ..color = color
-    ..isAntiAlias = true
-    ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
   // In dark mode the shade is lost on the wall and a wide light reads as a glow, so the lit side comes in close under
   // the edge and carries the swell: a soft lip, wider and fainter than the lift's crisp one.
   final (reachLit, blurLit, alphaLit) = c.dark
       ? (4.0, 9.0, .85)
       : (7.0, 16.0, 1.0);
-  neumorphicPaintAround(canvas, shape, 40 * d + 16, () {
-    canvas.drawPath(
-      shape.shift(c.lit(const Offset(9, 9)) * d),
-      blurred(
-        shade.withValues(alpha: math.min(1, shade.a * 1.5) * share),
-        18 * d,
-      ),
-    );
-    canvas.drawPath(
-      shape.shift(c.lit(Offset(-reachLit, -reachLit)) * d),
-      blurred(lit.withValues(alpha: alphaLit * share), blurLit * d),
-    );
-  });
+  neumorphicPaintAround(canvas, shape, [
+    (
+      c.lit(const Offset(9, 9)) * d,
+      shade.withValues(alpha: math.min(1, shade.a * 1.5) * share),
+      9 * d,
+    ),
+    (
+      c.lit(Offset(-reachLit, -reachLit)) * d,
+      lit.withValues(alpha: alphaLit * share),
+      blurLit * d / 2,
+    ),
+  ]);
 }
 
 /// The pointer on a part shaped [border] that draws its own surface ([neumorphicPaintHoverSwell]), [reach] scaling it
@@ -84,7 +79,7 @@ class _Swell extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) => neumorphicPaintHoverSwell(
     canvas,
-    border.getOuterPath(Offset.zero & size),
+    border.neumorphicPath(Offset.zero & size),
     c,
     reach: reach,
     elevation: elevation,

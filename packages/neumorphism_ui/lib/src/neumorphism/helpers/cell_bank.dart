@@ -324,7 +324,7 @@ class NeumorphicCellBank extends StatelessWidget {
               outline: NeumorphicShapes.inset(
                 bankShape,
                 rim,
-              ).getOuterPath(bank.deflate(rim)),
+              ).neumorphicPath(bank.deflate(rim)),
               flat: NeumorphicFlatScope.of(context),
             ),
             // What its cells' words take, the least cell on each column: the width a reader of the bank's content
@@ -418,7 +418,7 @@ class _BankFace extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final outline = shape.getOuterPath(Offset.zero & size);
+    final outline = shape.neumorphicPath(Offset.zero & size);
     neumorphicPaintCast(
       canvas,
       outline,
@@ -666,7 +666,7 @@ class _ChosenCell extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shape = border.getOuterPath(outset.inflateRect(Offset.zero & size));
+    final shape = border.neumorphicPath(outset.inflateRect(Offset.zero & size));
     if (!flat && elevation.depth > 0) {
       void inside(Offset by, Color color) => neumorphicPaintInside(
         canvas,

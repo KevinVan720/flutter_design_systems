@@ -30,6 +30,7 @@ import 'helpers/moulded.dart';
 import 'helpers/corners.dart';
 
 import 'helpers/slot.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 OutlinedBorder _rowShape(NeumorphicThemeData t) =>
     t.shapes.corner(t.shapes.control);
@@ -1320,7 +1321,7 @@ class _ActionFace extends CustomPainter {
     final box = Offset.zero & size;
     neumorphicPaintRaised(
       canvas,
-      shape.getOuterPath(box),
+      shape.neumorphicPath(box),
       c,
       light: (const Offset(-2, -2), 4),
       dark: (const Offset(2, 2), 5),

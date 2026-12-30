@@ -1,94 +1,93 @@
-// The shade inside a sunken edge is drawn with boxes. Drawn as one blurred
-// outline with a hole, the web's engine made a picture of it for every place a
-// scroll took it to: some 250 MB of them after a short scroll on a phone.
-import 'package:flutter/rendering.dart';
+// No part casts a shadow the web's engine blurs in passes of its own. It did so for
+// every key, pill and recess, again in every frame of a scroll: up to 48 passes on a
+// phone, where a page has time for a dozen.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:neumorphism_ui/neumorphism_parts.dart'
-    show neumorphicPaintPressed;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core_test/ui_core_test.dart';
 
-/// Everything the parts on the page draw, each on a canvas of its own.
-List<Invocation> _drawn(WidgetTester tester) {
-  final canvas = TestRecordingCanvas();
-  for (final part in tester.renderObjectList<RenderCustomPaint>(
-    find.byType(CustomPaint),
-  )) {
-    part.painter?.paint(canvas, part.size);
-    part.foregroundPainter?.paint(canvas, part.size);
-  }
-  return [for (final call in canvas.invocations) call.invocation];
-}
-
-/// Whether [call] is a blurred outline with a hole in it.
-bool _blurredHole(Invocation call) =>
-    switch ((call.memberName, call.positionalArguments)) {
-      (#drawPath, [final Path path, final Paint paint]) =>
-        path.fillType == PathFillType.evenOdd && paint.maskFilter != null,
-      _ => false,
-    };
-
-/// Whether [call] takes a soft box out of a shade laid before it.
-bool _softBox(Invocation call) =>
-    switch ((call.memberName, call.positionalArguments)) {
-      (#drawRRect, [RRect(), final Paint paint]) =>
-        paint.blendMode == BlendMode.dstOut && paint.maskFilter != null,
-      _ => false,
-    };
+const _check = DesignBlurCheck(label: 'Neumorphism', mostOnWeb: 0);
 
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets('a sunken edge is shaded with boxes, ${brightness.name}', (
-      tester,
-    ) async {
+    testWidgets('the everyday parts, ${brightness.name}', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1206, 3600)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      // Each part shows the keys' focus, too.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final field = FocusNode();
+      addTearDown(field.dispose);
       await tester.pumpWidget(
         NeumorphicApp(
           theme: NeumorphicThemeData.light(),
           darkTheme: NeumorphicThemeData.dark(),
           brightness: brightness,
-          home: Center(
-            child: SizedBox(
-              width: 280,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const NeumorphicTextField(labelText: 'Name'),
+          home: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              spacing: 16,
+              children: [
+                NeumorphicTextField(focusNode: field, labelText: 'Name'),
+                NeumorphicButton(onPressed: () {}, child: const Text('Save')),
+                NeumorphicButton(
+                  onPressed: () {},
+                  autofocus: true,
+                  child: const Text('Send'),
+                ),
+                const NeumorphicButton(onPressed: null, child: Text('Later')),
+                for (final on in [true, false]) ...[
                   NeumorphicSwitch(
-                    value: false,
+                    value: on,
                     semanticLabel: 'Alerts',
                     onChanged: (_) {},
                   ),
+                  NeumorphicCheckbox(
+                    value: on,
+                    semanticLabel: 'Done',
+                    onChanged: (_) {},
+                  ),
+                  NeumorphicChip(
+                    label: const Text('Mine'),
+                    selected: on,
+                    onPressed: () {},
+                  ),
                 ],
-              ),
+                NeumorphicSlider(
+                  value: 0.4,
+                  semanticLabel: 'Volume',
+                  onChanged: (_) {},
+                ),
+                const NeumorphicLinearProgressIndicator(
+                  value: 0.6,
+                  label: Text('Copied'),
+                ),
+                const NeumorphicCard(children: [Text('Today')]),
+                const NeumorphicBadge(3),
+              ],
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      final calls = _drawn(tester);
-      expect(calls.where(_softBox), isNotEmpty);
-      expect(calls.where(_blurredHole), isEmpty);
+      expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+
+      field.requestFocus();
+      await tester.pumpAndSettle();
+      expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+
+      final held = await tester.startGesture(
+        tester.getCenter(find.text('Save')),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+      await held.up();
+      await tester.pumpAndSettle();
     });
   }
-
-  // A segment at a bank's end is round on one side only: no soft box has such
-  // corners, so its shade stays one outline.
-  test('a shape with corners of two kinds keeps its own outline', () {
-    const box = Rect.fromLTWH(0, 0, 80, 40);
-    for (final (corners, boxes) in [
-      (BorderRadius.circular(12), true),
-      (const BorderRadius.horizontal(left: Radius.circular(12)), false),
-    ]) {
-      final canvas = TestRecordingCanvas();
-      neumorphicPaintPressed(
-        canvas,
-        NeumorphicRoundedBorder(borderRadius: corners).getOuterPath(box),
-        NeumorphicThemeData.light().colors,
-        light: (const Offset(-3, -3), 7),
-        dark: (const Offset(3, 3), 7),
-      );
-      final calls = [for (final call in canvas.invocations) call.invocation];
-      expect(calls.where(_softBox).length, boxes ? 2 : 0, reason: '$corners');
-      expect(calls.where(_blurredHole).length, boxes ? 0 : 2);
-    }
-  });
 }

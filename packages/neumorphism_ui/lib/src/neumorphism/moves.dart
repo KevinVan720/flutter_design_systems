@@ -30,6 +30,7 @@ import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
 import 'helpers/corners.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 /// View tabs with one Tab stop, logical arrow navigation and a pressed selection.
 ///
@@ -1365,7 +1366,7 @@ class _SlideFrame extends CustomClipper<Path> {
   // which cut the slide's shadow square at its lower corner.
   @override
   Path getClip(Size size) =>
-      NeumorphicShapes.outset(shape, reach).getOuterPath(Offset.zero & size);
+      NeumorphicShapes.outset(shape, reach).neumorphicPath(Offset.zero & size);
 
   @override
   bool shouldReclip(_SlideFrame old) =>

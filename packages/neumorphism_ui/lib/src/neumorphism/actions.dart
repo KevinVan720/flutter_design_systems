@@ -29,6 +29,7 @@ import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
 import 'helpers/text_entry.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 /// One button of a [NeumorphicButtonGroup].
 @immutable
@@ -677,7 +678,7 @@ class _SplitBody extends CustomPainter {
     final box = Offset.zero & size;
     neumorphicPaintRaised(
       canvas,
-      whole.getOuterPath(box),
+      whole.neumorphicPath(box),
       c,
       light: (const Offset(-4, -4), 10),
       dark: (const Offset(5, 5), 12),
@@ -723,7 +724,7 @@ class _SplitHalf extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final path = shape.getOuterPath(box);
+    final path = shape.neumorphicPath(box);
     final colour = fill ?? c.pigment;
     neumorphicPaintPressed(
       canvas,

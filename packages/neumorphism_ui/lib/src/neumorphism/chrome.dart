@@ -29,6 +29,7 @@ import 'helpers/relief.dart';
 import 'helpers/corners.dart';
 import 'helpers/slot.dart';
 import 'rows.dart' show NeumorphicListPosition;
+import 'helpers/inner_shade.dart';
 
 export 'package:ui_core/ui_core.dart' show RawBranchBackBehavior;
 
@@ -1357,24 +1358,23 @@ class _TabBarPainter extends CustomPainter {
     final box = Offset.zero & s;
     final edge = border;
     final shape = edge is NeumorphicRoundedBorder
-        ? (Path()..addRRect(
+        ? neumorphicRound(
             RRect.fromRectAndCorners(
               box,
               topLeft: Radius.circular(edge.radius),
               topRight: Radius.circular(edge.radius),
             ),
-          ))
-        : edge.getOuterPath(box);
+          )
+        : edge.neumorphicPath(box);
     final cast = elevation.shadows;
     if (cast != null) {
       for (final shadow in cast) {
-        canvas.drawPath(
-          shape.shift(shadow.offset),
-          Paint()
-            ..color = shadow.color
-            ..maskFilter = shadow.blurSigma > 0
-                ? MaskFilter.blur(BlurStyle.normal, shadow.blurSigma)
-                : null,
+        neumorphicPaintSoft(
+          canvas,
+          shape,
+          shadow.offset,
+          shadow.color,
+          blur: shadow.blurSigma,
         );
       }
     } else if (!flat && elevation.depth > 0 && elevation.strength > 0) {
@@ -1382,16 +1382,14 @@ class _TabBarPainter extends CustomPainter {
       // The bar's top edge faces the light: it casts the light up the page, as a raised part's lit side does, and
       // parts from the page by it. A dark shade cast upward would be against the light, and float the bar over the page
       // at rest (laws 2 and 6).
-      canvas.drawPath(
-        shape.shift(Offset(0, -10 * up)),
-        Paint()
-          ..color = c.highlight.withValues(
-            alpha: math.min(1, c.highlight.a * elevation.strength),
-          )
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            13 * up * elevation.blur,
-          ),
+      neumorphicPaintSoft(
+        canvas,
+        shape,
+        Offset(0, -10 * up),
+        c.highlight.withValues(
+          alpha: math.min(1, c.highlight.a * elevation.strength),
+        ),
+        blur: 13 * up * elevation.blur,
       );
     }
     canvas.drawPath(

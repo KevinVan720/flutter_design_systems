@@ -11,6 +11,7 @@ import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
 import 'theme.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
@@ -314,7 +315,7 @@ class _CarriedPainter extends CustomPainter {
     if (lift <= 0) return;
     neumorphicPaintCast(
       canvas,
-      shape.getOuterPath(Offset.zero & size, textDirection: direction),
+      shape.neumorphicPath(Offset.zero & size, textDirection: direction),
       NeumorphicDraw.casting,
       colors,
       flat: flat,
