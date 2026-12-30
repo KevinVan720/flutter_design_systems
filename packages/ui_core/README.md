@@ -88,7 +88,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Password reveal | `RawPasswordReveal` | |
 | Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
 | Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
-| Stat (a figure, its move in words, good or bad news; its units and footnote, a row lined up on the figures) | `RawStat`, `RawStatValue` | (none) |
+| Stat (a figure, its move in words, good or bad news; its units and footnote, a row lined up on the figures, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |

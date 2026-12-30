@@ -6,6 +6,9 @@
   no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the window's foot the send button under the words stayed out of sight.
+- `RawStatGroup` draws the figures of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
+  the one that needs it most. In a row of two the longer figure was the smaller one. A figure that runs, a timer's say,
+  doesn't move the others back and forth.
 
 ### Fixed
 

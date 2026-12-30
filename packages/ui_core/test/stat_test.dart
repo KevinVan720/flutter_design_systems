@@ -603,6 +603,173 @@ void main() {
       );
     });
 
+    // Two tiles, 160 wide each; in a tile the figure's size is the tile's.
+    Widget pair(
+      List<String> figures, {
+      bool grouped = true,
+      double width = 320,
+      bool tight = false,
+    }) {
+      Widget tile(String figure) => RawStatValue(
+        fit: true,
+        child: Text(figure, style: const TextStyle(fontSize: 40)),
+      );
+      final row = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final figure in figures)
+            Expanded(
+              child: tight
+                  ? SizedBox(
+                      height: 50,
+                      child: Column(children: [tile(figure)]),
+                    )
+                  : tile(figure),
+            ),
+        ],
+      );
+      return harness(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: grouped ? RawStatGroup(child: row) : row,
+          ),
+        ),
+      );
+    }
+
+    double high(WidgetTester tester, String figure) =>
+        tester.getRect(find.text(figure)).height;
+
+    testWidgets('figures in a group are drawn in one size', (tester) async {
+      await tester.pumpWidget(pair(['12345678', '123456'], grouped: false));
+      expect(high(tester, '12345678'), closeTo(20, .01));
+      expect(high(tester, '123456'), closeTo(80 / 3, .01));
+
+      await tester.pumpWidget(pair(['12345678', '123456']));
+      expect(high(tester, '12345678'), closeTo(20, .01));
+      expect(high(tester, '123456'), closeTo(20, .01));
+      expect(tester.getRect(find.text('123456')).left, 160);
+      expect(
+        tester.getSize(find.byType(RawStatGroup)).height,
+        closeTo(20, .01),
+      );
+    });
+
+    for (final tight in [false, true]) {
+      testWidgets('they grow and shrink together as one of them changes'
+          '${tight ? ', in tiles of a set size' : ''}', (tester) async {
+        await tester.pumpWidget(pair(['12345678', '1'], tight: tight));
+        expect(high(tester, '1'), closeTo(20, .01));
+        await tester.pumpWidget(pair(['12345', '1'], tight: tight));
+        expect(high(tester, '12345'), closeTo(32, .01));
+        expect(high(tester, '1'), closeTo(32, .01));
+        await tester.pumpWidget(pair(['12', '1'], tight: tight));
+        expect(high(tester, '1'), 40);
+        await tester.pumpWidget(pair(['12', '12345678'], tight: tight));
+        expect(high(tester, '12'), closeTo(20, .01));
+        // In another room, and with one of them gone.
+        await tester.pumpWidget(
+          pair(['12', '12345678'], tight: tight, width: 640),
+        );
+        expect(high(tester, '12'), 40);
+        await tester.pumpWidget(pair(['12', '12345678'], tight: tight));
+        await tester.pumpWidget(pair(['12'], tight: tight));
+        expect(high(tester, '12'), 40);
+      });
+    }
+
+    testWidgets(
+      'a figure that runs moves none of them back and forth, and each '
+      'is measured once',
+      (tester) async {
+        var measured = 0;
+        Widget row(double running) => harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 320,
+              child: RawStatGroup(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: RawStatValue(
+                        fit: true,
+                        child: _Counted(
+                          size: Size(running, 40),
+                          onLayout: () => measured++,
+                        ),
+                      ),
+                    ),
+                    const Expanded(
+                      child: RawStatValue(
+                        fit: true,
+                        child: Text('1', style: TextStyle(fontSize: 40)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpWidget(row(200));
+        expect(high(tester, '1'), closeTo(32, .01));
+        // A timer whose figures are not all of one width: 1:11 and 2:22.
+        for (final width in <double>[190, 200, 184, 196, 200, 181]) {
+          measured = 0;
+          await tester.pumpWidget(row(width));
+          expect(measured, 1);
+          expect(high(tester, '1'), closeTo(32, .01), reason: '$width');
+        }
+        // One figure more, and one fewer.
+        await tester.pumpWidget(row(250));
+        expect(high(tester, '1'), closeTo(25.6, .01));
+        await tester.pumpWidget(row(200));
+        expect(high(tester, '1'), closeTo(32, .01));
+        await tester.pumpWidget(row(100));
+        expect(high(tester, '1'), 40);
+      },
+    );
+
+    testWidgets('a group measured before it is laid out', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 320,
+              child: IntrinsicHeight(
+                child: RawStatGroup(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final figure in ['12345678', '1'])
+                        Expanded(
+                          child: Column(
+                            children: [
+                              RawStatValue(
+                                fit: true,
+                                child: Text(
+                                  figure,
+                                  style: const TextStyle(fontSize: 40),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(high(tester, '1'), closeTo(20, .01));
+    });
+
     test('debugFillProperties says when it shrinks to fit', () {
       final builder = DiagnosticPropertiesBuilder();
       const RawStatValue(
@@ -615,4 +782,37 @@ void main() {
       );
     });
   });
+}
+
+/// A box of [size] that says each time it is laid out.
+class _Counted extends LeafRenderObjectWidget {
+  const _Counted({required this.size, required this.onLayout});
+
+  final Size size;
+  final VoidCallback onLayout;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderCounted(size, onLayout);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderCounted renderObject) {
+    if (renderObject.wanted == size) return;
+    renderObject
+      ..wanted = size
+      ..markNeedsLayout();
+  }
+}
+
+class _RenderCounted extends RenderBox {
+  _RenderCounted(this.wanted, this.onLayout);
+
+  Size wanted;
+  final VoidCallback onLayout;
+
+  @override
+  void performLayout() {
+    onLayout();
+    size = constraints.constrain(wanted);
+  }
 }

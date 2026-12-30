@@ -385,6 +385,79 @@ class RawStat extends StatelessWidget {
   }
 }
 
+/// Stats beside each other whose figures are drawn in one size.
+///
+/// A figure that shrinks to fit ([RawStatValue.fit]) shrinks alone: in a row of
+/// two the longer one is the smaller one. Under a group each [RawStatValue] that
+/// fits is shrunk as far as the one that needs it most.
+///
+/// They shrink at once. In the same room they grow again when that one is
+/// shorter by more than a letter's width or so, and not with every change of a
+/// figure that runs, such as a timer's: none of them jumps back and forth.
+///
+/// ```dart
+/// const RawStatGroup(
+///   child: Row(
+///     children: [
+///       Expanded(child: RawStatValue(fit: true, child: Text('15h 45m'))),
+///       Expanded(child: RawStatValue(fit: true, child: Text(r'$12,400'))),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// {@category Data display}
+class RawStatGroup extends SingleChildRenderObjectWidget {
+  /// Draws the figures in [child] in one size.
+  const RawStatGroup({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderStatGroup();
+}
+
+class _RenderStatGroup extends RenderProxyBox {
+  final Set<_RenderStatValue> _values = {};
+
+  // How far every figure is shrunk: as far as the one that needs it most.
+  double _scale = 1;
+  bool _again = false;
+
+  // The room and the number of figures it was found for.
+  double? _room;
+  int _count = 0;
+
+  // How much larger the figures have to come out before they grow.
+  static const double _clearly = 1.125;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final needed = _values.fold(1.0, (least, v) => math.min(least, v._needed));
+    final same = constraints.maxWidth == _room && _values.length == _count;
+    _room = constraints.maxWidth;
+    _count = _values.length;
+    if (needed == _scale) return;
+    if (same && needed > _scale && needed < _scale * _clearly) return;
+    // How far a figure has to shrink is known once all are laid out. Those that
+    // shrank by another measure are laid out again.
+    _scale = needed;
+    _again = true;
+    invokeLayoutCallback<BoxConstraints>((_) {
+      for (final value in _values) {
+        if (value._scale != needed) value.markNeedsLayout();
+      }
+    });
+    _again = false;
+    super.performLayout();
+  }
+
+  // What is marked in the middle of this layout is laid out by the end of it.
+  @override
+  void markNeedsLayout() {
+    if (!_again) super.markNeedsLayout();
+  }
+}
+
 /// The drawn figure of a [RawStat]: the stat's baseline is this child's,
 /// so a [Row] of stats aligned by [CrossAxisAlignment.baseline] lines up
 /// their figures, whatever stands above them.
@@ -392,7 +465,7 @@ class RawStat extends StatelessWidget {
 /// A figure too long for its tile (a narrow screen, large text) shrinks to
 /// fit when [fit] is true, its baseline with it. Shrink it here rather than
 /// in a [FittedBox]: a [FittedBox] shrinks the drawing but not the baseline
-/// the row lines up by.
+/// the row lines up by. In a [RawStatGroup] the figures beside it shrink with it.
 ///
 /// ```dart
 /// const RawStatValue(child: Text(r'$12,400'))
@@ -490,9 +563,11 @@ class _RenderStatValue extends RenderProxyBox {
   double? _alphabetic;
   double? _ideographic;
 
-  // How a figure that fits is drawn: shrunk by _scale, from _shift.
-  double _scale = 1;
+  // How a figure that fits is drawn: shrunk by _scale, from _shift. Alone it
+  // would be shrunk by _needed.
+  double _scale = 1, _needed = 1;
   Offset _shift = Offset.zero;
+  _RenderStatGroup? _group;
   final LayerHandle<TransformLayer> _layer = LayerHandle<TransformLayer>();
 
   bool get _fitting => _fit && child != null;
@@ -501,9 +576,7 @@ class _RenderStatValue extends RenderProxyBox {
       Matrix4.translationValues(_shift.dx, _shift.dy, 0)
         ..scaleByDouble(_scale, _scale, 1, 1);
 
-  // The size, the shrink and the shift of a child of [natural] size in
-  // [constraints], as BoxFit.scaleDown places it.
-  (Size, double, Offset) _place(Size natural, BoxConstraints constraints) {
+  double _neededBy(Size natural, BoxConstraints constraints) {
     var scale = 1.0;
     if (natural.width > constraints.maxWidth) {
       scale = math.min(scale, constraints.maxWidth / natural.width);
@@ -511,6 +584,17 @@ class _RenderStatValue extends RenderProxyBox {
     if (natural.height > constraints.maxHeight) {
       scale = math.min(scale, constraints.maxHeight / natural.height);
     }
+    return scale;
+  }
+
+  // The size, the shrink and the shift of a child of [natural] size in
+  // [constraints], as BoxFit.scaleDown places it, no larger than its group has
+  // it.
+  (Size, double, Offset) _place(Size natural, BoxConstraints constraints) {
+    final scale = math.min(
+      _neededBy(natural, constraints),
+      _group?._scale ?? 1,
+    );
     final drawn = natural * scale;
     final size = constraints.constrain(drawn);
     final shift = _alignment
@@ -541,11 +625,44 @@ class _RenderStatValue extends RenderProxyBox {
     return shift.dy + own * scale;
   }
 
+  _RenderStatGroup? _groupAbove() {
+    for (RenderObject? up = parent; up != null; up = up.parent) {
+      if (up is _RenderStatGroup) return up;
+    }
+    return null;
+  }
+
+  void _join(_RenderStatGroup? group) {
+    if (group != _group) _group?._values.remove(this);
+    _group = group?.._values.add(this);
+  }
+
+  // The figures beside it may change with it, though what lies between has a size
+  // of its own.
+  @override
+  void markNeedsLayout() {
+    super.markNeedsLayout();
+    if (_group == null) return;
+    for (var up = parent; up != null; up = up.parent) {
+      up.markNeedsLayout();
+      if (up == _group) break;
+    }
+  }
+
+  @override
+  void detach() {
+    _group?.markNeedsLayout();
+    _join(null);
+    super.detach();
+  }
+
   @override
   void performLayout() {
     final child = this.child;
+    _join(_fitting ? _groupAbove() : null);
     if (_fitting) {
       child!.layout(const BoxConstraints(), parentUsesSize: true);
+      _needed = _neededBy(child.size, constraints);
       final (size, scale, shift) = _place(child.size, constraints);
       this.size = size;
       _scale = scale;

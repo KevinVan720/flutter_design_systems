@@ -1325,6 +1325,14 @@ final Map<String, DocExample> _examples = {
     builder: (context, details) => const Text('See you at six'),
   ),
   'RawStatValue': (context) => const RawStatValue(child: Text(r'$12,400')),
+  'RawStatGroup': (context) => const RawStatGroup(
+    child: Row(
+      children: [
+        Expanded(child: RawStatValue(fit: true, child: Text('15h 45m'))),
+        Expanded(child: RawStatValue(fit: true, child: Text(r'$12,400'))),
+      ],
+    ),
+  ),
   'RawRulerPicker': (context) => RawRulerPicker(
     value: 72,
     min: 30,

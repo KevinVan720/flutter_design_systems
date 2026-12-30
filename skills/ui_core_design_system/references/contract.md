@@ -771,7 +771,7 @@ what it already announces, and which keys it takes.
 | Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusTrigger` |
 | Guided tour | `RawTour` |
 | Charts | `RawChart` (`picking: RawChartPicking.nearest` for a scatter, `direction: Axis.vertical` for rows, `interaction` for a chart in a card or a list), `RawPieChart`, `RawHeatmap`, `RawGauge` |
-| Stat tile | `RawStat`, `RawStatValue` |
+| Stat tile | `RawStat`, `RawStatValue(fit: true)` for the figure, so that an app can set a row of them in one size with `RawStatGroup` |
 | Chat message | `RawChatMessage` |
 
 A carousel paints its arrows, dots and play button in `layoutBuilder` from
