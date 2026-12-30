@@ -11,6 +11,7 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The figures of a time and a date stand together under a finger too, and a day of one figure is as close to its strokes
   as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
+- The example of `AuroraSurface` compiles.
 
 ## 1.0.2
 
