@@ -240,6 +240,28 @@ void main() {
     expect(taken, 'Banana');
   });
 
+  testWidgets('typing that opens the list anew marks what Return takes, the '
+      'value too', (tester) async {
+    String? took;
+    await tester.pumpWidget(
+      _combobox(value: 'Cherry', onSelected: (o) => took = o),
+    );
+    await tester.tap(find.byKey(_fieldKey));
+    await tester.pumpAndSettle();
+    await tester.tap(_row('Cherry'));
+    await tester.pumpAndSettle();
+    expect(_row('Cherry'), findsNothing);
+    took = null;
+    await tester.enterText(find.byKey(_fieldKey), 'Cherr');
+    await tester.pumpAndSettle();
+    expect(_marks(), {
+      'Cherry': {..._chosen, ..._quiet},
+    });
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(took, 'Cherry');
+  });
+
   testWidgets('with two places the pointer\'s option is hovered beside it', (
     tester,
   ) async {

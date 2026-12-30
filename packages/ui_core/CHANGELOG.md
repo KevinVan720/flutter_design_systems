@@ -49,6 +49,8 @@
 - Right to left the words of a `RawTextField` begin at its edge, in line with its hint and its label, and the caret of an
   empty field stands beside the hint. The words began the caret's width and a pixel further in, and that caret stood in
   the hint's first letter. Centred words stand in the very middle there.
+- With `RawCombobox.focusedByKeysOnly` a list that opens as one types marks its value too, where that is what Enter
+  takes. Nothing was marked there.
 
 ## 3.21.0
 
