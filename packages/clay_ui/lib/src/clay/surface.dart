@@ -647,6 +647,33 @@ class ClayCornerClip extends StatelessWidget {
   }
 }
 
+/// How far up a slab of clay the band along its lower edge reaches where the
+/// theme keeps it crisp ([ClayRelief.edgeSoftness], a cushion's seam): it reads
+/// as the slab's foot, so what stands in the slab keeps its room above it. None
+/// where the shade falls softly, as Clay's own does, or where the slab's own
+/// style has a [depth] of 0.
+double claySeamUnder(BuildContext context, {double? depth}) {
+  final theme = ClayTheme.of(context);
+  final softness = theme.relief.edgeSoftness;
+  if (softness == null ||
+      softness >= 1 ||
+      theme.relief.shade <= 0 ||
+      depth == 0) {
+    return 0;
+  }
+  final lean = _litFrom(theme.light, Directionality.of(context)).lean;
+  return math.max(0, lean.dy) *
+      _shadeReach *
+      _mostInner *
+      (theme.shapeScheme.depth ?? 1) *
+      (1 - softness);
+}
+
+// The most a slab's light and shade reach in from its edge, and how much
+// further a raised one's shade goes.
+const double _mostInner = 8;
+const double _shadeReach = 1.1;
+
 /// Light from [light], seen from the start side in [direction]: whether the
 /// masks mirror (light from the end side) and which way the inner bands and
 /// the glaze are cast (`lean`, a share of their offset on each axis).
@@ -854,7 +881,7 @@ class _ClayPainter extends CustomPainter {
     // A well pressed deeper than -1 (a field in error) takes a broader
     // shade and light.
     final inner =
-        (math.min(size.width, size.height) * 0.09).clamp(2.0, 8.0) *
+        (math.min(size.width, size.height) * 0.09).clamp(2.0, _mostInner) *
         depth *
         (raised ? 1.0 : (-f.elevation).clamp(1.0, 2.0));
     // A raised part's light and shade go as it sinks; the dent's come up
@@ -893,7 +920,7 @@ class _ClayPainter extends CustomPainter {
       rect: rect,
       radius: radius,
       blur: inner * (raised ? 1.25 : 0.9) * seam,
-      offset: inner * (raised ? 1.1 : 0.8),
+      offset: inner * (raised ? _shadeReach : 0.8),
       color: f.shade.withValues(alpha: shadeAlpha),
       pixelRatio: pixelRatio,
       mirrored: mirrored,

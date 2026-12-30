@@ -6,6 +6,8 @@
   search fields, days, a stepper's keys, page keys and a step to confirm. It did nothing in Clay. What is between the
   steps, the dock of a `ClayNavigationBar` and the chosen row of a drum, goes along. A switch, a slider, a progress
   bar, a radio button and a person's picture stay round.
+- What stands in a `ClayCard` and a `ClayGroup` keeps its room above the seam along their foot, in a theme that has a
+  crisp one (`ClayRelief.edgeSoftness`). The seam took its height from the room below. In Clay's own theme nothing changes.
 - The glow round what has the focus has the corners of a style's own shape as far out as it reaches, and square ones
   round a square part. It had the shape's own radius out there, and was rounded round a square corner.
 

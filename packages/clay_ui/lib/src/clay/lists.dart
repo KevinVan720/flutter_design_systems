@@ -167,7 +167,11 @@ class ClayGroup extends StatelessWidget {
           // The rows stand to the slab's edge and are clipped at its round
           // outline: an open swipe row's words and actions stay on it.
           child: Padding(
-            padding: pad ?? EdgeInsets.zero,
+            padding:
+                (pad ?? EdgeInsets.zero) +
+                EdgeInsets.only(
+                  bottom: claySeamUnder(context, depth: layered.depth),
+                ),
             child: ClaySlabCorner(
               radius: inner.radius,
               shape: inner.shape,
@@ -949,6 +953,9 @@ class ClayCard extends StatelessWidget {
       final layered = RawStyleOf([style, theme.cardStyle], states);
       final fill = color ?? layered.backgroundColor ?? c.clay;
       final radius = clayCornerRadius(theme, layered, RawCorner.large);
+      final room =
+          layered.padding(Directionality.of(context)) ??
+          padding.resolve(Directionality.of(context));
       return AnimatedClaySurface(
         decoration:
             clayStyledDecoration(
@@ -962,7 +969,13 @@ class ClayCard extends StatelessWidget {
               focus: states.contains(WidgetState.focused) ? 1 : 0,
             ),
         child: Padding(
-          padding: layered.padding(Directionality.of(context)) ?? padding,
+          // A picture that fills the card to its edge covers its foot too.
+          padding: room.bottom > 0
+              ? room +
+                    EdgeInsets.only(
+                      bottom: claySeamUnder(context, depth: layered.depth),
+                    )
+              : room,
           child: DefaultTextStyle.merge(
             style: TextStyle(color: c.onColor(fill)).merge(layered.textStyle),
             child: child,
