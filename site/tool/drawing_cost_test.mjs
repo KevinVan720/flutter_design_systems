@@ -63,7 +63,7 @@ const TYPED_IN = {passes: 5};
 const COSTLY = {
   // The two blurs in its head and those of its round buttons are of different widths, and share no picture.
   hyper: {scrolled: {passes: 20}},
-  // Flutter's own bar over a conversation, which blurs what is behind it.
+  // A strip of its chat as wide as the window is blurred for each frame; which part does it isn't known yet.
   cupertino: {'typed in': {passes: 12}},
   // Its glass bends what is behind it. An iPhone Air draws 60 frames a second at 12 passes.
   liquid_glass: {'typed in': {passes: 9}},
@@ -92,41 +92,41 @@ const MOST = {
 // The most programs that read a texture, by look: [to open Today, to open and scroll it]. One more than each took when
 // this was written: a run ends with the lines that can come down. Five to open and one more for the scroll are the aim.
 const PROGRAMS = {
-  ant: [4, 4],
-  appliance: [9, 13],
+  ant: [3, 3],
+  appliance: [4, 5],
   brutal: [3, 3],
   carbon: [3, 5],
   civic: [2, 3],
-  clay: [21, 23],
+  clay: [5, 5],
   comic: [7, 11],
   cupertino: [4, 4],
   cyberdeck: [4, 5],
   fluent2: [3, 3],
-  frosted: [27, 36],
+  frosted: [14, 16],
   gloss: [3, 3],
   hologram: [4, 4],
-  hyper: [24, 42],
+  hyper: [11, 27],
   keycap: [2, 2],
-  lacquer: [5, 6],
-  ledger: [6, 6],
+  lacquer: [3, 3],
+  ledger: [5, 5],
   // It draws ahead by a clock of its own, which no finger stops: 11 to 19 and 23 to 30 are counted, four at a time.
   liquid_glass: [24, 35],
   material: [3, 3],
-  material_expressive: [12, 12],
+  material_expressive: [5, 5],
   minimal: [3, 4],
-  neumorphism: [9, 10],
-  northern_lights: [12, 12],
-  nothing: [9, 14],
-  one_ui: [5, 6],
+  neumorphism: [5, 6],
+  northern_lights: [4, 4],
+  nothing: [5, 9],
+  one_ui: [4, 5],
   pixel_art: [3, 3],
   polariscope: [7, 7],
   retro_desktop: [4, 4],
   sketch: [5, 5],
   spectrum: [4, 4],
   streamline: [5, 6],
-  studio: [13, 14],
+  studio: [4, 4],
   terminal: [3, 4],
-  weui: [4, 5],
+  weui: [3, 4],
 };
 const LOAD_MS = 90000;
 // How long a step of the wheel or a letter may take to be drawn. None is, at the page's end.
