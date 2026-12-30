@@ -11,7 +11,8 @@ import 'material.dart';
 import 'theme.dart';
 
 /// A small picture of a palette, to choose one in the settings: a piece of
-/// plastic in its last colour, with a light in its first.
+/// plastic in its second colour, with a light in its first. A palette of one
+/// colour shows it on Appliance's own plastic, as a theme made from it.
 ///
 /// It is as large as an icon, so it can stand after the label in an
 /// `ApplianceRadioGroup` (`secondaryOf`), before that of an `ApplianceMenuRow`
@@ -45,8 +46,8 @@ class AppliancePaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette: its first colour is the accent colour, and its last one the
-  /// plastic.
+  /// The palette: its first colour is the accent colour, and its second one the
+  /// plastic, as in [ApplianceThemeData.fromPalette].
   final RawNamedPalette palette;
 
   /// The width and height; null uses the size of icons there, or 24.
@@ -64,12 +65,16 @@ class AppliancePaletteSwatch extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final side = size ?? IconTheme.of(context).size ?? 24;
-    final swatches = palette.swatchesFor(brightness ?? theme.brightness);
+    final shown = brightness ?? theme.brightness;
+    final swatches = palette.swatchesFor(shown);
+    final own = shown == Brightness.dark
+        ? ApplianceColors.dark
+        : ApplianceColors.light;
     final face = SizedBox.square(
       dimension: side,
       child: CustomPaint(
         painter: _ChipPainter(
-          plastic: swatches.last,
+          plastic: swatches.length > 1 ? swatches[1] : own.housingTop,
           seam: c.seamShade,
           highlight: c.highlight,
           // A raised part's shade, a little stronger in dark mode, where the

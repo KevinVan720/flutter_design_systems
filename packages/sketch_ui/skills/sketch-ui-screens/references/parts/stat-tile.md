@@ -22,10 +22,10 @@ A stat tile shows one figure with its name, and often its change.
 - `bool increaseIsPositive = true`: Whether a rise is good; false where lower is better (refunds, errors).
 - `String? footnote`: A line under it ("Updated 5 min ago").
 - `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
-- `String? historySummary`: What a screen reader hears for `history` ("rising all week"); null leaves the line unsaid.
-- `String? semanticLabel`: The figure's name for a screen reader, when `label` is not a `Text`.
-- `String? semanticValue`: The figure as a screen reader says it, when `value` is not a `Text`.
-- `List<RawStatValuePart>? valueParts`: The figure in runs of numbers and units, drawn in place of `value`: `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`.
+- `String? historySummary`: What the line chart shows, for a screen reader, such as "rising all week"; null says nothing.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The number for a screen reader.
+- `List<RawStatValuePart>? valueParts`: The number in pieces, so that its units can be smaller, such as `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`; null shows `value`.
 
 ## Read the week's figures
 

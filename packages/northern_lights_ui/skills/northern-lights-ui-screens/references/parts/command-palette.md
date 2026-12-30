@@ -11,7 +11,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showAuroraCommandPalette(context, …)` gives `Future<void>`: Opens an `AuroraCommandPalette` over the page, above the on-screen keyboard.
+`showAuroraCommandPalette(context, …)` gives `Future<void>`: Opens an `AuroraCommandPalette` above the page.
 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required List<AuroraCommand> commands`: The commands. Each `AuroraCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
@@ -21,12 +21,12 @@ A command palette finds a command by its name and runs it.
 
 `AuroraCommand(…)`
 
-- `required String label`: Its words.
-- `required VoidCallback? onPressed`: What it does; null turns it off.
-- `Widget? icon`: An icon before its words.
-- `String? group`: The heading it stands under.
+- `required String label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: The icon before its label.
+- `String? group`: The title of the group it is in.
 - `List<String> keywords = const []`: Other words that find it.
-- `String? shortcut`: The keys that do the same, shown at the row's end.
+- `String? shortcut`: Its keyboard shortcut, shown at the end of the row.
 
 Used with it: [`AuroraButton`](button.md).
 

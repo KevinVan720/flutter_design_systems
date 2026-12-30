@@ -7,14 +7,14 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A hairline between two rows.
+/// A thin line between two rows.
 ///
 /// {@category Containers}
 class AuroraDivider extends StatelessWidget {
-  /// A line across its place, [indent] in from both ends.
+  /// A line, [indent] shorter at both ends.
   const AuroraDivider({super.key, this.indent = 0});
 
-  /// How far it stands in from both ends.
+  /// How much shorter it is at both ends.
   final double indent;
 
   @override
@@ -34,12 +34,11 @@ class AuroraDivider extends StatelessWidget {
   }
 }
 
-/// A person, as a round piece with their initials or their picture; lit from
-/// below while [active].
+/// The picture or the initials of a person.
 ///
 /// {@category Display}
 class AuroraAvatar extends StatelessWidget {
-  /// [initials], or [image] over them.
+  /// An avatar with [image], or with [initials] without one.
   const AuroraAvatar({
     super.key,
     required this.initials,
@@ -53,20 +52,21 @@ class AuroraAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// Their picture, over the letters once it is there.
+  /// The picture. The initials are shown until it has loaded.
   final ImageProvider? image;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// Whether they are at something now. Say what in words beside it.
+  /// Whether the person is active now, which lights it. Say it in a text beside
+  /// it too.
   final bool active;
 
-  /// Their name for a screen reader, where it does not stand beside it.
+  /// The name for a screen reader, if it isn't written beside it.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.avatarStyle]: the light, the face and the
-  /// letters.
+  /// Its style, over [AuroraThemeData.avatarStyle]: the light, the background
+  /// and the letters.
   final AuroraStyle? style;
 
   @override

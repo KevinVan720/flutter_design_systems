@@ -15,12 +15,12 @@ import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// One thing an [AuroraCommandPalette] can do.
+/// An action of an [AuroraCommandPalette].
 ///
 /// {@category Navigation}
 @immutable
 class AuroraCommand {
-  /// A command that reads [label] and does [onPressed].
+  /// A command called [label].
   const AuroraCommand({
     required this.label,
     required this.onPressed,
@@ -30,22 +30,22 @@ class AuroraCommand {
     this.shortcut,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// What it does; null turns it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// The heading it stands under.
+  /// The title of the group it is in.
   final String? group;
 
   /// Other words that find it.
   final List<String> keywords;
 
-  /// The keys that do the same, shown at the row's end.
+  /// Its keyboard shortcut, shown at the end of the row.
   final String? shortcut;
 
   RawCommand get _raw => RawCommand(
@@ -59,15 +59,12 @@ class AuroraCommand {
   );
 }
 
-/// Everything an app can do in one list that is searched by typing.
-///
-/// [showAuroraCommandPalette] opens one over the page; put it behind a
-/// shortcut and a button. The arrow keys go through the list and Enter does
-/// what is marked.
+/// A list of an app's actions with a search field. [showAuroraCommandPalette]
+/// opens one; call it from a shortcut and from a button.
 ///
 /// {@category Navigation}
 class AuroraCommandPalette extends StatelessWidget {
-  /// A list of [commands] with a field over it.
+  /// A list of [commands] with a search field.
   const AuroraCommandPalette({
     super.key,
     required this.commands,
@@ -76,19 +73,18 @@ class AuroraCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// What can be done.
+  /// The commands.
   final List<AuroraCommand> commands;
 
-  /// The words in the empty field; "Search" in the reader's language when
-  /// null.
+  /// Shown while the field is empty; null is "Search" in the app's language.
   final String? hintText;
 
-  /// Called with the command chosen, in place of its
-  /// [AuroraCommand.onPressed].
+  /// Called with the chosen command, in place of its [AuroraCommand.onPressed].
   final ValueChanged<AuroraCommand>? onSelected;
 
-  /// Its look over [AuroraThemeData.commandPaletteStyle]: the light of its
-  /// field, the face, the rows' words, the corner and the padding.
+  /// Its style, over [AuroraThemeData.commandPaletteStyle]: the light of the
+  /// field, the background, the text of the rows, the corners and the space
+  /// inside.
   final AuroraStyle? style;
 
   @override
@@ -178,8 +174,8 @@ class AuroraCommandPalette extends StatelessWidget {
   }
 }
 
-/// Opens an [AuroraCommandPalette] over the page, above the on-screen
-/// keyboard. The command chosen is done once it has closed.
+/// Opens an [AuroraCommandPalette] above the page. The chosen command is called
+/// after it has closed.
 ///
 /// ```dart
 /// showAuroraCommandPalette(
@@ -229,8 +225,7 @@ Future<void> showAuroraCommandPalette(
   chosen?.onPressed?.call();
 }
 
-/// Where an open command list stands: in the middle across, a fifth of the
-/// room left over it, and there it stays as typing makes it shorter.
+/// Places an open command palette.
 class _PalettePlace extends SingleChildRenderObjectWidget {
   const _PalettePlace({required Widget super.child});
 

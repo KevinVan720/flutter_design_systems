@@ -13,9 +13,8 @@ import 'theme/colors.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
-/// An app in Northern Lights: a [WidgetsApp] with the look's light and dark
-/// themes, its pages, its toasts and ui_core's words in the reader's
-/// language.
+/// An app in Northern Lights, with light and dark mode, its pages and its
+/// toasts.
 ///
 /// ```dart
 /// void main() => runApp(
@@ -149,34 +148,34 @@ class AuroraApp extends StatefulWidget {
   /// As [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// Builds what stands round every page, inside the theme.
+  /// Builds what is around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name, for the system.
+  /// The app's name for the system, such as in the list of open apps.
   final String title;
 
-  /// The app's name in the reader's language, in place of [title].
+  /// The app's name in the app's language, in place of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour for the system; the dark look's ground when null.
+  /// The app's colour for the system; null takes the page's in dark mode.
   final Color? color;
 
-  /// The light theme; [AuroraThemeData.light] when null.
+  /// The light theme; null takes [AuroraThemeData.light].
   final AuroraThemeData? theme;
 
-  /// The dark theme; [AuroraThemeData.dark] when null.
+  /// The dark theme; null takes [AuroraThemeData.dark].
   final AuroraThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// What the light does in both themes, in place of their own settings.
+  /// The settings of the light in both themes, in place of their own.
   final AuroraEffects? effects;
 
-  /// The language; the system's when null.
+  /// The language; null takes the device's.
   final Locale? locale;
 
-  /// The app's own words, before ui_core's.
+  /// The texts of the app, before ui_core's.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// As [WidgetsApp.localeListResolutionCallback].
@@ -327,11 +326,12 @@ class _AuroraAppState extends State<AuroraApp> {
   }
 }
 
-/// Gives an app that stands on another app widget all that an [AuroraApp]
-/// gives its pages: the theme, the grey ground, the toasts, the thin scroll
-/// bar, and the keyboard's focus kept in view.
+/// Northern Lights for an app that needs another app widget: its theme, its
+/// background, its toasts and its scroll bar.
 ///
-/// One goes round every page, in the app's builder:
+/// Put one around all pages, in the `builder` of that widget. The components
+/// are in the app's language if it has [RawWidgetsLocalizations.delegates], and
+/// in English otherwise.
 ///
 /// ```dart
 /// WidgetsApp(
@@ -344,12 +344,9 @@ class _AuroraAppState extends State<AuroraApp> {
 /// )
 /// ```
 ///
-/// The parts speak the reader's language when the app has
-/// [RawWidgetsLocalizations.delegates] among its own, and English otherwise.
-///
 /// {@category App}
 class AuroraHost extends StatefulWidget {
-  /// Northern Lights round [child].
+  /// Northern Lights around [child].
   const AuroraHost({
     super.key,
     required this.child,
@@ -363,16 +360,16 @@ class AuroraHost extends StatefulWidget {
   /// The app's pages.
   final Widget child;
 
-  /// The light theme; [AuroraThemeData.light] when null.
+  /// The light theme; null takes [AuroraThemeData.light].
   final AuroraThemeData? theme;
 
-  /// The dark theme; [AuroraThemeData.dark] when null.
+  /// The dark theme; null takes [AuroraThemeData.dark].
   final AuroraThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// What the light does in both themes, in place of their own settings.
+  /// The settings of the light in both themes, in place of their own.
   final AuroraEffects? effects;
 
   /// How the scroll views in it scroll.
@@ -452,12 +449,11 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// How a page of an [AuroraApp] comes and goes: from the end of the line over
-/// the one before it, and a full-screen dialog from below.
+/// The page transition of an [AuroraApp], for a [PageRoute] of your own.
 ///
 /// {@category App}
 class AuroraPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// The look's own way.
+  /// The page transition of Northern Lights.
   const AuroraPageTransitionsBuilder();
 
   static final Animatable<double> _ease = CurveTween(
@@ -499,9 +495,8 @@ class AuroraPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// A page of an [AuroraApp], opened with [Navigator.push]: it slides in from
-/// the end of the line over the one before it, and on iOS a swipe from the
-/// screen's edge goes back.
+/// A page that opens with [Navigator.push]. On iOS a swipe from the edge of the
+/// screen goes back.
 ///
 /// ```dart
 /// Navigator.push(
@@ -514,7 +509,7 @@ class AuroraPageTransitionsBuilder extends PageTransitionsBuilder {
 class AuroraPageRoute<T> extends RawPageRoute<T> {
   /// A page built by [builder].
   ///
-  /// With [fullscreenDialog] it comes from below, and no swipe closes it.
+  /// With [fullscreenDialog] it comes from the bottom, and no swipe closes it.
   AuroraPageRoute({
     required WidgetBuilder builder,
     super.settings,
@@ -528,8 +523,8 @@ class AuroraPageRoute<T> extends RawPageRoute<T> {
        );
 }
 
-/// A page of an [AuroraApp] in a router's list of pages, which comes and goes
-/// as an [AuroraPageRoute] does.
+/// A page for a [Navigator] with a list of pages, or for a router. It opens and
+/// closes as an [AuroraPageRoute] does.
 ///
 /// ```dart
 /// Navigator(

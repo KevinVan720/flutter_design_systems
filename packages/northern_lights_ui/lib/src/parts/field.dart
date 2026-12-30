@@ -6,16 +6,12 @@ import '../icons/icons.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A control with its name over it, and a line of help or what is wrong under
-/// it.
-///
-/// [AuroraTextField] and [AuroraSelect] bring their own; use this round
-/// anything else, such as a group of checkboxes. A control inside one with an
-/// [errorText] shows itself as wrong.
+/// A label, a help text and an error text for a control of your own.
+/// [AuroraTextField] and [AuroraSelect] have theirs.
 ///
 /// {@category Inputs}
 class AuroraField extends StatelessWidget {
-  /// [child] with its words.
+  /// A field around [child].
   const AuroraField({
     super.key,
     this.labelText,
@@ -28,14 +24,14 @@ class AuroraField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text under it, in place of [helperText]. An empty text only
+  /// marks the control as an error.
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -44,11 +40,11 @@ class AuroraField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label focuses it.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; null lets the control decide.
   final bool? mergeSemantics;
 
   /// The control.
@@ -77,8 +73,8 @@ class AuroraField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words. With [showsLabel] off the name is only heard.
-/// Not exported.
+/// The label and the texts of a field around [child]. Without [showsLabel] only
+/// a screen reader reads the label.
 Widget auroraField({
   String? labelText,
   String? helperText,

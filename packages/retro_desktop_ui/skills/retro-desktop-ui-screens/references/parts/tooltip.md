@@ -14,7 +14,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 `RetroDesktopTooltip(…)`
 
 - `required String message`: Hint for the button in its current state.
-- `Widget? content`: The tip as a widget, drawn on the tip's surface in `message`'s place; `message` stays what a screen reader reads.
+- `Widget? content`: A widget in place of `message`.
 - `required Widget child`: The control that owns the hint.
 - `Duration waitDuration = const Duration(milliseconds: 400)`: Delay before the hint appears on hover.
 

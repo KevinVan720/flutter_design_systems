@@ -1762,7 +1762,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
 /// palettes to choose from. It fits a menu row, a segment or
 /// [StudioRadioGroup.secondaryOf]. A screen reader doesn't read it.
 ///
-/// The first of the palette's colours is the light and the last the metal; a
+/// The first of the palette's colours is the light and the second the metal; a
 /// single one is the light on the theme's own panel.
 ///
 /// ```dart
@@ -1802,7 +1802,7 @@ class StudioPaletteSwatch extends StatelessWidget {
     final c = theme.colors;
     final swatches = palette.swatchesFor(brightness ?? c.brightness);
     final lamp = swatches.isEmpty ? c.indicator : swatches.first;
-    final metal = swatches.length > 1 ? swatches.last : c.panel;
+    final metal = swatches.length > 1 ? swatches[1] : c.panel;
     final corner = BorderRadius.circular(theme.radiusCap);
     return ExcludeSemantics(
       child: SizedBox.fromSize(

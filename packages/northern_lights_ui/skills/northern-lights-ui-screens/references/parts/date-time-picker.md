@@ -27,7 +27,7 @@ A date-time picker takes a day and a time as one answer.
 - `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
 - `bool clearable = false`: Whether the calendar has a button to clear the date and time.
 - `FocusNode? focusNode`: The focus node of the field.
-- `AuroraStyle? calendarStyle`: The calendar's look over `AuroraThemeData.calendarStyle`.
+- `AuroraStyle? calendarStyle`: The style of the calendar, over `AuroraThemeData.calendarStyle`.
 
 ## Schedule a call
 

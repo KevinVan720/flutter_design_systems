@@ -15,7 +15,7 @@ A divider is a line between two parts of a page.
 
 - `double indent = 0`: Its start's inset.
 - `double endIndent = 0`: Its end's inset.
-- `int? seed`: The seed its line is drawn from: dividers in one list pass their index, so no two lines match.
+- `int? seed`: The number that decides how the line wobbles.
 
 Used with it: [`SketchButton`](button.md).
 

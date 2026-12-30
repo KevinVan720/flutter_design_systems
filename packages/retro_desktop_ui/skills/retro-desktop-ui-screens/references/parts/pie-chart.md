@@ -17,18 +17,18 @@ A pie or donut chart shows how a whole is divided.
 - `required List<RetroDesktopChartSeries> series`: The budget amounts used to size the slices.
 - `List<String> labels = const []`: Category names in the same order as the amounts.
 - `double height = 180`: Sets the plot height.
-- `String Function(double)? format`: A value's text; null uses the number.
-- `String? summary`: What the chart says, for a screen reader.
-- `bool loading = false`: Whether the values are still coming.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? format`: Writes a value with its unit; null writes only the number.
+- `String? summary`: What a screen reader says about the chart; null makes a text from the values.
+- `bool loading = false`: Whether the values are still loading.
+- `bool showTableToggle = false`: Whether everyone gets a button that shows the values as a table; a screen reader always has it.
+- `String? labelHeader`: The heading of the first column in that table, such as "Month"; null leaves it empty.
 
 ## Its pieces
 
 `RetroDesktopChartSeries(label, values)`
 
-- `String label`: The visible or accessible name of this part.
-- `List<double?> values`: The values plotted in their supplied order.
+- `String label`: Its name.
+- `List<double?> values`: Its values, in their order.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

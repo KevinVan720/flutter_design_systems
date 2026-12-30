@@ -1,6 +1,5 @@
-/// Sketch's theme: its paper and colours, its two hands, its measures, its
-/// motion, its pencil (the shape scheme and how rough the line runs), and
-/// the [SketchTheme] every app installs once in its `builder:`.
+/// Sketch's theme: the colours, fonts, sizes, motion and shapes, and the
+/// [SketchTheme] that an app puts in its `builder`.
 library;
 
 import 'dart:math' as math;
@@ -16,17 +15,15 @@ import 'paper.dart';
 import 'pen.dart';
 import 'shadow.dart';
 
-/// How one part of Sketch looks, as Material's `ButtonStyle` is: every slot a
-/// `WidgetStateProperty`, read from a part's `style:` first, then from its
-/// component theme on [SketchThemeData], then from the look's own default.
-/// [RawStyle.backgroundColor] is the paper inside the line, [RawStyle.sideColor] the
-/// line's colour, [RawStyle.foregroundColor] the text.
+/// The style of a component, as `ButtonStyle` is in Material. For each
+/// property, a component's own `style` comes first, then its style in
+/// [SketchThemeData], then Sketch's default.
 ///
-/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`. Where it
-/// uses others, its `style` says so.
+/// A component uses `backgroundColor`, `foregroundColor`, `iconColor`,
+/// `sideColor`, `overlayColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, the sizes, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+/// `motion`, `backgroundBuilder` and `foregroundBuilder`, unless its `style`
+/// says otherwise.
 ///
 /// ```dart
 /// final wide = SketchStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
@@ -35,24 +32,18 @@ import 'shadow.dart';
 /// {@category Theme}
 typedef SketchStyle = RawStyle;
 
-/// How tight Sketch's controls stand: ui_core's [RawDensity] under Sketch's
-/// name. [RawDensity.standard] (a 44 px key), [RawDensity.comfortable] (40)
-/// or [RawDensity.compact] (36). A control's tap target stays at the minimum
-/// whatever the density.
+/// How much space the controls take: [RawDensity.standard] (buttons 44 high),
+/// [RawDensity.comfortable] (40) or [RawDensity.compact] (36). The tap targets
+/// stay as large.
 ///
 /// {@category Theme}
 typedef SketchDensity = RawDensity;
 
-/// Sketch's paper and colours for one appearance.
+/// Sketch's colours. [accent] is for the main button, the focus and what is
+/// chosen, and [pencil] for outlines.
 ///
-/// In light mode: warm paper, a graphite pencil for every line, one accent colour (the
-/// accent) for the main action, the focus scribble and what is chosen. In
-/// dark mode: soft dark paper under a lamp, pale pencil lines, a light accent.
-/// Dark mode is designed, not inverted: its paper is warm grey, never black,
-/// and its accents are re-mixed to read on it.
-///
-/// [SketchColors.light] and [SketchColors.dark] are Sketch's own colours (a
-/// blue one); an app's own palette starts from either with [copyWith].
+/// [SketchColors.light] and [SketchColors.dark] are Sketch's own. For your own
+/// palette, change one of them with [copyWith].
 ///
 /// ```dart
 /// final dark = SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E));
@@ -61,7 +52,7 @@ typedef SketchDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class SketchColors with Diagnosticable {
-  /// Every colour given.
+  /// A palette with every colour given.
   const SketchColors({
     required this.brightness,
     required this.paper,
@@ -88,112 +79,110 @@ class SketchColors with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The page's paper.
+  /// The background of a page.
   final Color paper;
 
-  /// A sheet laid on the paper: a card, a side column, a bar.
+  /// The background of a card, a sidebar or a bar.
   final Color surface;
 
-  /// The brightest sheet: a switch's thumb, a menu.
+  /// The background of a menu and of a switch's thumb.
   final Color raised;
 
-  /// Paper pressed in: a field's minimum, a segmented row's track.
+  /// The background of a field and of a segmented button.
   final Color sunk;
 
-  /// The light hairline between rows and under tabs, drawn by hand: data
-  /// stays neat.
+  /// The line between rows and below tabs.
   final Color hairline;
 
-  /// The pencil: every drawn outline at rest.
+  /// The colour of outlines.
   final Color pencil;
 
-  /// The text.
+  /// The colour of text.
   final Color text;
 
-  /// Words that step back: a row's second line, a section's name.
+  /// The colour of secondary text, such as the second line of a row.
   final Color textMuted;
 
-  /// The line of a part that is off: under its text, as faint as a
-  /// pencil line held back.
+  /// The outline of a disabled control.
   final Color disabledLine;
 
-  /// Words and marks of a part that is off, on [disabledFill] and on every
-  /// paper: the state told by the muted fill and the single faint line.
+  /// The text and icons of a disabled control.
   final Color disabledText;
 
-  /// The paper inside a part that is off.
+  /// The background of a disabled control.
   final Color disabledFill;
 
-  /// What dims the page under a dialog or a sheet.
+  /// The colour over a page behind a dialog or a sheet.
   final Color scrim;
 
-  /// The one accent colour: the main action, the focus scribble, what is chosen.
+  /// The accent colour: the main button, the focus and what is chosen.
   final Color accent;
 
-  /// Text on the accent.
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// Done, saved, read.
+  /// The colour of success.
   final Color success;
 
-  /// Needs a look.
+  /// The colour of a warning.
   final Color warning;
 
-  /// A loss, an error.
+  /// The colour of an error, and of an action that destroys something.
   final Color danger;
 
   /// Text on [danger].
   final Color onDanger;
 
-  /// A note, for information.
+  /// The colour of information.
   final Color info;
 
-  /// The accent under a finger: darker in light mode, toward [onAccent] in dark mode.
+  /// [accent] while it is pressed.
   Color get accentPressed => brightness == Brightness.light
       ? Color.lerp(accent, const Color(0xFF000000), 0.38)!
       : Color.lerp(accent, onAccent, 0.28)!;
 
-  /// [danger] under a finger.
+  /// [danger] while it is pressed.
   Color get dangerPressed => brightness == Brightness.light
       ? Color.lerp(danger, const Color(0xFF000000), 0.3)!
       : Color.lerp(danger, onDanger, 0.28)!;
 
-  /// The accent under a pointer: halfway to [accentPressed].
+  /// [accent] while it is hovered.
   Color get accentHovered => mix(accentPressed, 0.5, accent);
 
-  /// [danger] under a pointer: halfway to [dangerPressed].
+  /// [danger] while it is hovered.
   Color get dangerHovered => mix(dangerPressed, 0.5, danger);
 
-  /// The faint graphite overlay under a pointer: under 3:1 on purpose, as a
-  /// state layer is; the part's own line still marks it.
+  /// The colour over a control while it is hovered. Its contrast is low on
+  /// purpose, as its outline stays.
   Color get hoverOverlay => pencil.withValues(alpha: 0.07);
 
-  /// The deeper overlay under a finger.
+  /// The colour over a control while it is pressed.
   Color get pressOverlay => pencil.withValues(alpha: 0.14);
 
-  /// [tone] mixed [share] over [under], as CSS's `color-mix`.
+  /// The colour of [tone] over [under], with [share] of it from 0 to 1, as
+  /// `color-mix` in CSS.
   static Color mix(Color tone, double share, Color under) =>
       Color.lerp(under, tone, share)!;
 
-  /// Sketch's own colours in light mode: warm paper, a graphite pencil, a blue accent.
-  /// An app's own palette starts here: [copyWith] the colours it changes.
+  /// The colours for light mode: warm paper, grey outlines and a blue accent.
   ///
   /// ```dart
   /// SketchThemeData(colors: SketchColors.light.copyWith(accent: const Color(0xFF0F766E)))
   /// ```
   static const SketchColors light = _day;
 
-  /// Sketch's own colours in dark mode: soft dark paper, a pale pencil, a light
-  /// blue accent.
+  /// The colours for dark mode: dark paper, light outlines and a light blue
+  /// accent.
   ///
   /// ```dart
   /// SketchThemeData(colors: SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E)))
   /// ```
   static const SketchColors dark = _night;
 
-  /// A brand's Sketch: the paper and pencil of the look, the accent colour in
-  /// [accent] (text on it in [onAccent], else white or near-black, which
-  /// reads better).
+  /// Sketch's colours for [brightness] with your own [accent].
+  ///
+  /// [onAccent] is the text on it; null uses white or almost black, whichever
+  /// has the higher contrast.
   ///
   /// ```dart
   /// SketchColors.from(brightness: Brightness.light, accent: const Color(0xFF0F766E))
@@ -260,7 +249,7 @@ class SketchColors with Diagnosticable {
     info: Color(0xFF6FD2E6),
   );
 
-  /// This with the colours given.
+  /// A copy with the given colours replaced.
   SketchColors copyWith({
     Brightness? brightness,
     Color? paper,
@@ -305,7 +294,7 @@ class SketchColors with Diagnosticable {
     info: info ?? this.info,
   );
 
-  /// Between [a] and [b] at [t].
+  /// The colours at [t] between [a] and [b].
   static SketchColors lerp(SketchColors a, SketchColors b, double t) {
     if (identical(a, b)) return a;
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -374,11 +363,9 @@ class SketchColors with Diagnosticable {
   }
 }
 
-/// Sketch's type: two hands. [label], [title], [headline], [display],
-/// [section] and [labelSmall] are the hand you scan ([handTypeface], Caveat
-/// Bold); [body], [bodySmall], [strong] and [figure] the calm hand you read
-/// ([typeface], Shantell Sans), [figure] with tabular numbers so columns
-/// align.
+/// Sketch's text styles, in two fonts. [display], [headline], [title],
+/// [section], [label] and [labelSmall] use the handwritten [handTypeface];
+/// [body], [bodySmall], [strong] and [figure] use [typeface].
 ///
 /// ```dart
 /// Text('Shelf', style: SketchTheme.of(context).textTheme.headline)
@@ -387,7 +374,7 @@ class SketchColors with Diagnosticable {
 /// {@category Theme}
 @immutable
 class SketchTextTheme with Diagnosticable {
-  /// Every style given, set in [handTypeface] and [typeface].
+  /// Text styles with each one given; [SketchTextTheme.from] makes them all.
   const SketchTextTheme({
     required this.display,
     required this.headline,
@@ -403,9 +390,9 @@ class SketchTextTheme with Diagnosticable {
     this.typeface = shantellSans,
   });
 
-  /// Sketch's hand for the text you scan: Caveat Bold, bundled, falling
-  /// back to [shantellSans] and then Noto Sans Arabic for the letters it
-  /// lacks.
+  /// The handwritten font for titles and labels: Caveat Bold, which comes with
+  /// the package. Letters it doesn't have use [shantellSans], then Noto Sans
+  /// Arabic.
   static const RawTypeface caveat = RawTypeface(
     family: sketchHandFamily,
     package: sketchFontPackage,
@@ -413,8 +400,8 @@ class SketchTextTheme with Diagnosticable {
     capHeight: sketchHandCapHeightFactor,
   );
 
-  /// Sketch's hand for the text you read: Shantell Sans at its calm
-  /// instance, bundled, falling back to Noto Sans Arabic.
+  /// The font for longer text and numbers: Shantell Sans, which comes with the
+  /// package. Arabic uses Noto Sans Arabic.
   static const RawTypeface shantellSans = RawTypeface(
     family: sketchTextFamily,
     package: sketchFontPackage,
@@ -429,16 +416,16 @@ class SketchTextTheme with Diagnosticable {
       ? sketchArabicFamily
       : 'packages/$sketchFontPackage/$sketchArabicFamily';
 
-  /// The look's two hands in [colors]: [caveat] and [shantellSans], or an
-  /// app's own [typeface] for reading and [handTypeface] for scanning. Each
-  /// is set apart: [typeface] alone changes the text to read and keeps
-  /// Caveat on the labels, which are the look's hand (Caveat then falls back
-  /// to the app's typeface). [fontFamilyFallback] (as a `TextStyle` names the
-  /// surfaces) follows both hands after their own fallbacks, for the scripts
-  /// neither draws (Chinese, Japanese, Thai...). A label is set
-  /// [handSizeAdjust] times its nominal size: 1.325 for Caveat, whose
-  /// x-height is small, 1 for another surface. A surface's capitals centre by its
-  /// [RawTypeface.capHeight].
+  /// Sketch's text styles in the colours of [colors], in [caveat] and
+  /// [shantellSans] or in your own fonts.
+  ///
+  /// [typeface] replaces only the font for longer text, and [handTypeface] the
+  /// one for titles and labels. [fontFamilyFallback] is for languages that
+  /// neither font has, such as Chinese or Thai.
+  ///
+  /// [handSizeAdjust] multiplies the size of titles and labels. Null means
+  /// 1.325 for Caveat, whose letters are small, and 1 for your own
+  /// [handTypeface].
   ///
   /// ```dart
   /// SketchTextTheme.from(SketchColors.light, typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
@@ -523,59 +510,56 @@ class SketchTextTheme with Diagnosticable {
     );
   }
 
-  /// An overview's one big line.
+  /// The largest text, as one line on an overview page.
   final TextStyle display;
 
-  /// A page's name.
+  /// The title of a page.
   final TextStyle headline;
 
-  /// A card's, a dialog's or a top bar's name.
+  /// The title of a card, a dialog or an app bar.
   final TextStyle title;
 
-  /// A section's name over a group of rows, in the muted text colour.
+  /// The title of a section, in [SketchColors.textMuted].
   final TextStyle section;
 
-  /// A key's, a tab's, a place's or a field's text.
+  /// The label of a button, a tab or a field.
   final TextStyle label;
 
-  /// A tag's or a phone bar's place's text.
+  /// Small labels, such as in a tag or a navigation bar.
   final TextStyle labelSmall;
 
-  /// Words to read.
+  /// Text to read.
   final TextStyle body;
 
-  /// A second line, help under a field, in the muted text colour.
+  /// Smaller text, such as a help text, in [SketchColors.textMuted].
   final TextStyle bodySmall;
 
-  /// Words to read, bold.
+  /// Bold text.
   final TextStyle strong;
 
-  /// Numbers, tabular, so columns align.
+  /// Numbers, all of the same width, so that they line up in a column.
   final TextStyle figure;
 
-  /// The hand the text you scan are set in ([caveat] by default): its
-  /// family, fallbacks and cap height.
+  /// The font of titles and labels.
   final RawTypeface handTypeface;
 
-  /// The hand the text you read are set in ([shantellSans] by default).
+  /// The font of longer text and numbers.
   final RawTypeface typeface;
 
-  /// The scanning hand's capitals over its size, for `RawCapCenter`: its
-  /// typeface's cap height, else 0.7.
+  /// The height of a capital letter in [handTypeface] as a share of the font
+  /// size, for `RawCapCenter`; 0.7 if the font doesn't say.
   double get handCapHeightFactor =>
       handTypeface.capHeight ?? sketchTextCapHeightFactor;
 
-  /// The reading hand's capitals over its size: its typeface's cap height,
-  /// else 0.7.
+  /// The height of a capital letter in [typeface] as a share of the font size,
+  /// for `RawCapCenter`; 0.7 if the font doesn't say.
   double get textCapHeightFactor =>
       typeface.capHeight ?? sketchTextCapHeightFactor;
 
-  /// The two hands, each with the capitals it centres by: the surfaces
-  /// [SketchTheme] lists in its `RawTypefaceScope`, so a label in either
-  /// centres as Sketch measured it.
+  /// Both fonts, for a `RawTypefaceScope`.
   List<RawTypeface> get typefaces => [handTypeface, typeface];
 
-  /// Between [a] and [b] at [t]; a surface does not blend.
+  /// The text styles at [t] between [a] and [b].
   static SketchTextTheme lerp(SketchTextTheme a, SketchTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle l(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -610,9 +594,8 @@ class SketchTextTheme with Diagnosticable {
     typeface,
   ];
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
-  /// other colour stay.
+  /// These styles with the text colours of [to] in place of those of [from].
+  /// Other colours, the sizes and the fonts stay.
   SketchTextTheme _recoloured(SketchColors from, SketchColors to) {
     TextStyle on(TextStyle style, {bool quiet = false}) =>
         switch (style.color) {
@@ -655,44 +638,33 @@ class SketchTextTheme with Diagnosticable {
   }
 }
 
-/// Sketch's spacing, on a 4 px grid: [tight] 4, [small] 8, [medium] 12,
-/// [regular] 16, [large] 24, [huge] 32 and [section] 48.
-///
-/// Where Sketch's own pages use each: [tight] between a glyph and its text
-/// and between the swatches of a palette; [small] between a field's label
-/// and its box, and between the lines of a footer's keys when they wrap;
-/// [medium] between keys side by side, such as a [SketchScreen.footer]'s;
-/// [regular] round a group's rows and a phone's page margin; [large]
-/// between a form's fields and over a page's body; [huge] under a scrolling
-/// page's body and between columns side by side on a desk; [section]
-/// between a page's sections. [pageMargin] gives a page's margin for its
-/// window.
+/// Sketch's spacing, in steps of 4. [pageMargin] is the margin of a page.
 ///
 /// {@category Theme}
 abstract final class SketchSpacing {
-  /// 4.
+  /// 4: between an icon and its text.
   static const double tight = 4;
 
-  /// 8.
+  /// 8: between a label and its field.
   static const double small = 8;
 
-  /// 12.
+  /// 12: between buttons side by side.
   static const double medium = 12;
 
-  /// 16.
+  /// 16: round the rows of a group, and the margin of a page on a phone.
   static const double regular = 16;
 
-  /// 24.
+  /// 24: between the fields of a form, and the margin of a page on a tablet.
   static const double large = 24;
 
-  /// 32.
+  /// 32: between columns, and the margin of a page on a desktop.
   static const double huge = 32;
 
-  /// 48.
+  /// 48: between the sections of a page.
   static const double section = 48;
 
-  /// A page's margin for a window [width] wide: 16 on a phone, 24 on a
-  /// tablet, 32 on a desk.
+  /// The margin of a page in a window of [width]: 16 below 600, 24 below 1024,
+  /// otherwise 32.
   static double pageMargin(double width) => width < 600
       ? regular
       : width < 1024
@@ -700,9 +672,7 @@ abstract final class SketchSpacing {
       : huge;
 }
 
-/// Sketch's measures: its parts' heights and sizes, each replaceable on
-/// [SketchThemeData.metrics] ([standard] by default), and the pencil's scale
-/// (static: [SketchEffects.wobble] and [SketchEffects.overshoot] multiply it).
+/// The sizes of Sketch's components, for [SketchThemeData.metrics].
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(metrics: SketchMetrics.standard.copyWith(buttonHeight: 52))
@@ -711,7 +681,7 @@ abstract final class SketchSpacing {
 /// {@category Theme}
 @immutable
 class SketchMetrics with Diagnosticable {
-  /// Sketch's measures, each replaceable.
+  /// Sketch's sizes, unless you give others.
   const SketchMetrics({
     this.buttonHeight = 44,
     this.smallButtonHeight = 36,
@@ -728,57 +698,55 @@ class SketchMetrics with Diagnosticable {
     this.stateLayerSize = 40,
   });
 
-  /// Sketch's own measures.
+  /// Sketch's own sizes.
   static const SketchMetrics standard = SketchMetrics();
 
-  /// The measures of the theme above [context].
+  /// The sizes of the theme at [context].
   static SketchMetrics of(BuildContext context) =>
       SketchTheme.of(context).metrics;
 
-  /// A key's height at the standard density (44).
+  /// The height of a button at the standard density.
   final double buttonHeight;
 
-  /// A small key's (36).
+  /// The height of a small button at the standard density.
   final double smallButtonHeight;
 
-  /// A field's (48).
+  /// The height of a field at the standard density.
   final double fieldHeight;
 
-  /// A tag's (24).
+  /// The height of a tag.
   final double tagHeight;
 
-  /// A checkbox's and a radio's side (20).
+  /// The width and height of a checkbox and a radio button.
   final double checkSide;
 
-  /// A switch's track (50 × 28).
+  /// The size of a switch.
   final Size switchSize;
 
-  /// A switch's thumb (20).
+  /// The width and height of a switch's thumb.
   final double switchThumb;
 
-  /// A slider's thumb (18).
+  /// The width and height of a slider's thumb.
   final double sliderThumb;
 
-  /// A segmented row's height (40).
+  /// The height of a segmented button.
   final double segmentedHeight;
 
-  /// The least space above and below a key's text inside its surface (a key,
-  /// a segment, a chip, a tab, a picker's box), 6: at twice the text the surface
-  /// grows round the text instead of touching them.
+  /// The smallest space above and below the label of a control. With large
+  /// text, the control grows.
   final double labelInset;
 
-  /// A chip's height at the standard density (36; its touch target is 48).
+  /// The height of a chip at the standard density.
   final double chipHeight;
 
-  /// A tab's height (48), as Material's: space for the text, the focus
-  /// scribble under them and the chosen tab's double rule, apart.
+  /// The height of a tab.
   final double tabHeight;
 
-  /// The overlay round a small control under a pointer or a finger (40
-  /// across), as Material's state layer.
+  /// The width and height of the background that a small control, such as a
+  /// checkbox, gets when it is hovered or pressed.
   final double stateLayerSize;
 
-  /// A copy with the given measures replaced.
+  /// A copy with the given sizes replaced.
   SketchMetrics copyWith({
     double? buttonHeight,
     double? smallButtonHeight,
@@ -809,7 +777,7 @@ class SketchMetrics with Diagnosticable {
     stateLayerSize: stateLayerSize ?? this.stateLayerSize,
   );
 
-  /// Between [a] and [b] at [t].
+  /// The sizes at [t] between [a] and [b].
   static SketchMetrics lerp(SketchMetrics a, SketchMetrics b, double t) {
     if (identical(a, b)) return a;
     double l(double x, double y) => x + (y - x) * t;
@@ -913,40 +881,35 @@ class SketchMetrics with Diagnosticable {
       );
   }
 
-  /// The most a line wobbles at [SketchEffects.wobble] 1, in pixels.
+  /// The most a line can wobble at [SketchEffects.wobble] 1, in pixels.
   static const double maxWobble = 2.4;
 
-  /// How much a line wobbles at [SketchEffects.wobble] 1, as a share of its
-  /// part's short side: 4%, so a circle stays a circle and a small key a key
-  /// ([wobble] lets the smallest parts a little more, so their lines still
-  /// read as drawn).
+  /// How much a line wobbles at [SketchEffects.wobble] 1, as a share of the
+  /// shorter side.
   static const double wobbleShare = 0.04;
 
-  /// How far a line runs past a square corner at [SketchEffects.overshoot]
-  /// 1, at most.
+  /// The most a line can run past a square corner at [SketchEffects.overshoot]
+  /// 1, in pixels.
   static const double overshoot = 3.4;
 
-  /// The wobble for a part [size] at [share] of the look's
-  /// ([SketchEffects.line]): [wobbleShare] of its short side, at most
-  /// [maxWobble], times [share]; a small part (a checkbox, a key's cap, a
-  /// dot) takes up to 0.9 px, never past 8% of its side, so its lines still
-  /// read as drawn.
+  /// How much the outline of something of [size] wobbles, in pixels. [share]
+  /// multiplies it, as [SketchEffects.line] does.
   static double wobble(Size size, [double share = 1]) {
     final short = size.shortestSide;
     final least = math.min(0.9, 0.08 * short);
     return math.min(maxWobble, math.max(wobbleShare * short, least)) * share;
   }
 
-  /// The overshoot for a part [size] at [share] of the look's
-  /// ([SketchEffects.past]): 12% of its short side at most, times [share].
+  /// How far the outline of something of [size] runs past its corners, in
+  /// pixels. [share] multiplies it, as [SketchEffects.past] does.
   static double overshootFor(Size size, [double share = 1]) =>
       math.min(overshoot, 0.12 * size.shortestSide) * share;
 }
 
-/// Sketch's motion: critically damped springs, calm; nothing bounces. Each
-/// is a `RawMotion` on [SketchThemeData.motion] ([standard] by default):
-/// a spring, a timed curve, or [RawMotion.none]; [off] stills them all.
-/// Reduce Motion stills them whatever is given.
+/// How things move in Sketch, for [SketchThemeData.motion]. Each is a
+/// `RawMotion`, such as a spring, and [off] stops them all.
+///
+/// If the user asks for less motion, nothing moves, whatever is set here.
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(motion: SketchMotion.off)
@@ -955,7 +918,7 @@ class SketchMetrics with Diagnosticable {
 /// {@category Theme}
 @immutable
 class SketchMotion with Diagnosticable {
-  /// Sketch's springs, each replaceable by any `RawMotion`.
+  /// Sketch's motion, unless you give another.
   const SketchMotion({
     this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 1800),
     this.release = const RawMotion.spring(dampingRatio: 1, stiffness: 1600),
@@ -969,7 +932,7 @@ class SketchMotion with Diagnosticable {
   /// Sketch's own motion.
   static const SketchMotion standard = SketchMotion();
 
-  /// No motion: every part lands where it goes at once.
+  /// No motion: every change is immediate.
   static const SketchMotion off = SketchMotion(
     press: RawMotion.none,
     release: RawMotion.none,
@@ -980,36 +943,33 @@ class SketchMotion with Diagnosticable {
     theme: RawMotion.none,
   );
 
-  /// The motion of the theme above [context].
+  /// The motion of the theme at [context].
   static SketchMotion of(BuildContext context) =>
       SketchTheme.of(context).motion;
 
-  /// A key going down under a finger: settled (within 2%) in about 140 ms.
+  /// A button that is pressed.
   final RawMotion press;
 
-  /// A key coming back: settled in about 150 ms.
+  /// A button that is released.
   final RawMotion release;
 
-  /// A state changing: an overlay, a fill, a line's colour, a thumb sliding;
-  /// settled in about 150 ms, so a control answers as quickly as a key.
+  /// A change of state, such as hover, or a switch.
   final RawMotion state;
 
-  /// The focus scribble drawn on from the text's start: about 150 ms.
+  /// The line that appears below a label with keyboard focus.
   final RawMotion scribble;
 
-  /// A dialog, a menu, a toast.
+  /// A dialog, a menu or a toast that opens or closes.
   final RawMotion panel;
 
-  /// A sheet sliding up.
+  /// A sheet that opens or closes.
   final RawMotion sheet;
 
-  /// The theme changing (another palette), as [AnimatedSketchTheme] runs it;
-  /// light to dark turns on one frame.
+  /// A change of the theme in an [AnimatedSketchTheme]. Between light and dark
+  /// it is immediate.
   final RawMotion theme;
 
-  /// [motion] as a spring: a spring as it is, a timed token as a critically
-  /// damped spring that settles (to 1%) in its time, [RawMotion.none] as one
-  /// stiff enough to land within a frame.
+  /// [motion] as a spring that takes about as long.
   static ({double dampingRatio, double stiffness}) springOf(RawMotion motion) =>
       switch (motion) {
         RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -1025,30 +985,30 @@ class SketchMotion with Diagnosticable {
         _ => (dampingRatio: 1, stiffness: 1e6),
       };
 
-  /// [press] as a spring ([springOf]).
+  /// [press] as a spring.
   ({double dampingRatio, double stiffness}) get pressSpring => springOf(press);
 
-  /// [release] as a spring ([springOf]).
+  /// [release] as a spring.
   ({double dampingRatio, double stiffness}) get releaseSpring =>
       springOf(release);
 
-  /// [state] as a spring ([springOf]).
+  /// [state] as a spring.
   ({double dampingRatio, double stiffness}) get stateSpring => springOf(state);
 
-  /// [scribble] as a spring ([springOf]).
+  /// [scribble] as a spring.
   ({double dampingRatio, double stiffness}) get scribbleSpring =>
       springOf(scribble);
 
-  /// [panel] as a spring ([springOf]).
+  /// [panel] as a spring.
   ({double dampingRatio, double stiffness}) get panelSpring => springOf(panel);
 
-  /// [sheet] as a spring ([springOf]).
+  /// [sheet] as a spring.
   ({double dampingRatio, double stiffness}) get sheetSpring => springOf(sheet);
 
-  /// [theme] as a spring ([springOf]).
+  /// [theme] as a spring.
   ({double dampingRatio, double stiffness}) get themeSpring => springOf(theme);
 
-  /// A copy with the given motion replaced.
+  /// A copy with the given values replaced.
   SketchMotion copyWith({
     RawMotion? press,
     RawMotion? release,
@@ -1121,31 +1081,26 @@ class SketchMotion with Diagnosticable {
   }
 }
 
-/// Sketch's shapes on ui_core's scheme. The pencil draws round regular
-/// shapes; the corner steps are square by default, and Sketch's own presets
-/// keep to the ranges below (a radius above 0 draws the line as a loop
-/// round a rounded box). Any scheme an app gives is drawn as given.
+/// Sketch's shapes: square corners and an outline 1.5 wide. An app can use any
+/// other [RawShapeScheme]; the table shows what Sketch's own themes use.
 ///
-/// | Constant | Default | Range | Why |
-/// |---|---|---|---|
-/// | corner style | round | round | a pencil rounds; a bevel or notch reads as a cut, not a hand |
-/// | extraSmall (tags, checkboxes) | 0 | 0 to 6 | a small part stays a box under its wobble |
-/// | small (keys, fields, chips) | 0 | 0 to 8 | square corners carry the overshoot, the look's mark |
-/// | medium (cards, segmented rows) | 0 | 0 to 12 | |
-/// | large (dialogs, menus) | 0 | 0 to 16 | |
-/// | extraLarge (sheets) | 0 | 0 to 16 | |
-/// | full | half the short side | fixed | radios, switches and thumbs stay circles and pills |
-/// | stroke | 1.5 | 1.2 to 2 | thinner reads as a hairline, thicker as a marker |
-/// | depth | 0 | 0 | paper has no relief: no shadows, no lift |
-/// | corners | per corner | per corner | a line goes round any corner; Sketch's own parts keep theirs symmetric |
+/// | Value | Default | Range |
+/// |---|---|---|
+/// | extraSmall (tags, checkboxes) | 0 | 0 to 6 |
+/// | small (buttons, fields, chips) | 0 | 0 to 8 |
+/// | medium (cards, segmented buttons) | 0 | 0 to 12 |
+/// | large (dialogs, menus) | 0 | 0 to 16 |
+/// | extraLarge (sheets) | 0 | 0 to 16 |
+/// | full (radio buttons, switches) | half the shorter side | fixed |
+/// | stroke | 1.5 | 1.2 to 2 |
+/// | depth | 0 | 0 |
 ///
-/// [SketchThemeData.effects] scales the wobble and the overshoot from the
-/// look's: at 1 the wobble is 4% of a part's short side, at most 2.4 px;
-/// at 2 twice that.
+/// [SketchThemeData.effects] sets how much the lines wobble and run past the
+/// corners.
 ///
 /// {@category Theme}
 abstract final class SketchShapes {
-  /// Sketch's scheme: square corners, a 1.5 px line, no depth.
+  /// Sketch's own shapes: square corners, an outline 1.5 wide and no depth.
   static const RawShapeScheme scheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 0,
@@ -1158,11 +1113,8 @@ abstract final class SketchShapes {
     depth: 0,
   );
 
-  /// The ranges Sketch's design keeps its own scheme in ([scheme]'s
-  /// table), for docs, an editor's sliders and the presets' tests. Nothing
-  /// applies them: any scheme is drawn as given, and `shapeRanges.describe`
-  /// lists what lies outside them. A drawn line goes round any regular
-  /// shape, square corners or round, so each corner may take its own step.
+  /// The smallest and largest values that Sketch's own themes use, for example
+  /// for a slider. They limit nothing.
   static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(0, 6),
     small: RawBand(0, 8),
@@ -1174,16 +1126,11 @@ abstract final class SketchShapes {
   );
 }
 
-/// Sketch's whole theme: the colours, the hands, the density, the pencil (the
-/// shape scheme), the [effects] an app may turn down, the [paper] a page is
-/// drawn on, the [pen] its lines are drawn with, a raised part's drawn
-/// [shadow], and a style for each part.
+/// Sketch's theme: the colours, the text styles, the density, the shapes, and a
+/// style for each component.
 ///
-/// [SketchThemeData.light] and [SketchThemeData.dark] are Sketch's own colours
-/// (a blue one). An app's own palette is a [SketchThemeData] on its own
-/// [SketchColors] (from [SketchColors.light] or [SketchColors.dark] with
-/// `copyWith`); [SketchThemeData.from] recolours the accent alone and sets
-/// an app's own surfaces.
+/// [SketchThemeData.light] and [SketchThemeData.dark] are Sketch's own.
+/// [SketchThemeData.from] changes the accent colour and the fonts.
 ///
 /// ```dart
 /// SketchTheme(data: SketchThemeData.light(), child: child)
@@ -1192,7 +1139,7 @@ abstract final class SketchShapes {
 /// {@category Theme}
 @immutable
 class SketchThemeData with Diagnosticable {
-  /// Every setting given, each drawn as given.
+  /// A theme with the given values; what isn't given is Sketch's own.
   SketchThemeData({
     required this.colors,
     SketchTextTheme? textTheme,
@@ -1298,26 +1245,26 @@ class SketchThemeData with Diagnosticable {
   }) : textTheme = textTheme ?? SketchTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
-  /// Sketch's own colours in light mode ([SketchColors.light]).
+  /// Sketch's theme for light mode.
   factory SketchThemeData.light({RawDensity? density}) =>
       SketchThemeData(colors: SketchColors.light, density: density);
 
-  /// Sketch's own colours in dark mode ([SketchColors.dark]).
+  /// Sketch's theme for dark mode.
   factory SketchThemeData.dark({RawDensity? density}) =>
       SketchThemeData(colors: SketchColors.dark, density: density);
 
-  /// [brightness]'s theme in Sketch's own colours.
+  /// Sketch's own theme for [brightness].
   factory SketchThemeData.of(Brightness brightness, {RawDensity? density}) =>
       brightness == Brightness.light
       ? SketchThemeData.light(density: density)
       : SketchThemeData.dark(density: density);
 
-  /// A brand's Sketch: its accent colour in [accent], set in the app's own
-  /// [typeface] (for reading) and [handTypeface] (for scanning) when given,
-  /// each apart: [typeface] alone keeps the handwritten labels.
-  /// [fontFamilyFallback] follows both hands, for the scripts they do not
-  /// draw. The drawn lines, the second pass and the hatching stay the look's
-  /// whatever the surfaces.
+  /// Sketch with your own [accent] and fonts.
+  ///
+  /// [onAccent] is the text on the accent; null uses white or almost black,
+  /// whichever has the higher contrast. [typeface] is the font for longer text
+  /// and [handTypeface] the one for titles and labels; each replaces only its
+  /// own. [fontFamilyFallback] is for languages that neither has.
   ///
   /// ```dart
   /// SketchThemeData.from(brightness: Brightness.light, accent: const Color(0xFF0F766E), typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
@@ -1354,339 +1301,343 @@ class SketchThemeData with Diagnosticable {
   /// The colours.
   final SketchColors colors;
 
-  /// The hands.
+  /// The text styles.
   final SketchTextTheme textTheme;
 
-  /// How tight the controls stand.
+  /// How much space the controls take. By default [RawDensity.compact] on a
+  /// desktop and [RawDensity.standard] on a phone.
   final RawDensity density;
 
-  /// The corner steps, the line's width and depth, as given
-  /// ([SketchShapes.shapeRanges] holds Sketch's own ranges).
+  /// The corners and the width of the outlines.
   final RawShapeScheme shapes;
 
-  /// The decorative layers, [SketchEffects.full] (the look as drawn) by
-  /// default: [SketchEffects.quiet] and [SketchEffects.plain] turn them
-  /// down, and each knob moves alone. No setting breaks a law.
+  /// How strong the hand-drawn effects are; [SketchEffects.full] by default.
   final SketchEffects effects;
 
-  /// The sheet a page ([SketchScreen]) is drawn on: [SketchPaper.plain] (the
-  /// look's) by default, or ruled, squared, dotted or an image.
+  /// The background of a [SketchScreen], such as lined or squared paper; plain
+  /// by default.
   final SketchPaper paper;
 
-  /// The tool every frame's line, second pass and rule is drawn with:
-  /// [SketchPen.pencil] (the look's) by default.
+  /// The pen that draws the outlines; a pencil by default.
   final SketchPen pen;
 
-  /// The shadow a raised part (a card, a dialog, a sheet, a menu's panel, a
-  /// toast) casts: its outline again, offset, filled or hatched. Null (the
-  /// look's): paper lies flat.
+  /// The shadow of cards, dialogs, menus and toasts; null draws none.
   final SketchShadow? shadow;
 
-  /// The parts' heights and sizes ([SketchMetrics.standard], Sketch's own,
-  /// by default), each taken as given.
+  /// The sizes of the components.
   final SketchMetrics metrics;
 
-  /// The springs the parts move on ([SketchMotion.standard] by default;
-  /// [SketchMotion.off] stills them all).
+  /// How the components move.
   final SketchMotion motion;
 
-  /// The glyphs the parts draw by role (a close, the chevrons, a check, a
-  /// field's search mark): Lucide's redrawn in pencil by default
-  /// ([SketchGlyph.pencil]). `glyphs.merge` swaps a role.
+  /// The icons in the components, such as the close button or a check;
+  /// [SketchGlyph.pencil] by default. Use `glyphs.merge` to replace some of
+  /// them.
   ///
   /// ```dart
   /// SketchThemeData.light().copyWith(glyphs: SketchGlyph.pencil.merge(RawGlyphs.icons({RawGlyph.close: myClose})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// An app's own values riding on the theme, read with [extension].
+  /// Values of your own in the theme; read them with [extension].
   final RawThemeExtensions extensions;
 
-  /// The extension of type [T] given in [extensions], or null:
-  /// `SketchTheme.of(context).extension<Brand>()` finds an app's `Brand`.
+  /// The extension of type [T], or null.
+  /// `SketchTheme.of(context).extension<Brand>()` finds a `Brand`.
   T? extension<T>() => extensions.get<T>();
 
-  /// [SketchButton]: a drawn key on the paper.
+  /// The style of every [SketchButton]. [SketchButtonGroup] and
+  /// [SketchSplitButton] use it too.
   final SketchStyle? buttonStyle;
 
-  /// [SketchButton.primary]: the main action, filled with the colour.
+  /// The style of every [SketchButton.primary] and [SketchSplitButton.primary].
   final SketchStyle? primaryButtonStyle;
 
-  /// [SketchButton.text]: text alone.
+  /// The style of every [SketchButton.text]. [SketchLink] uses it too.
   final SketchStyle? textButtonStyle;
 
-  /// [SketchIconButton].
+  /// The style of every [SketchIconButton].
   final SketchStyle? iconButtonStyle;
 
-  /// [SketchTextField] and [SketchSelect]'s box.
+  /// The style of every [SketchTextField], and of all other components with a
+  /// field, such as [SketchSelect] or [SketchDatePicker].
   final SketchStyle? textFieldStyle;
 
-  /// [SketchCheckbox], [SketchRadioGroup] and [SketchSwitch].
+  /// The style of every [SketchCheckbox] and [SketchSwitch].
   final SketchStyle? toggleStyle;
 
-  /// [SketchSegmentedButton].
+  /// The style of every [SketchSegmentedButton].
   final SketchStyle? segmentedStyle;
 
-  /// [SketchChip].
+  /// The style of every [SketchChip].
   final SketchStyle? chipStyle;
 
-  /// [SketchTabBar].
+  /// The style of every [SketchTabBar].
   final SketchStyle? tabStyle;
 
-  /// [SketchListTile].
+  /// The style of every [SketchListTile] and [SketchSwitchListTile].
   final SketchStyle? listTileStyle;
 
-  /// [SketchCard].
+  /// The style of every [SketchCard].
   final SketchStyle? cardStyle;
 
-  /// [SketchAppBar].
+  /// The style of every [SketchAppBar].
   final SketchStyle? appBarStyle;
 
-  /// The bar, rail and side column of places.
+  /// The style of every [SketchNavigationBar], [SketchNavigationRail] and
+  /// [SketchSideNavigation]. [SketchScaffold] uses it too.
   final SketchStyle? navigationStyle;
 
-  /// [SketchDialog] and [SketchSheet].
+  /// The style of every [SketchDialog] and [SketchSheet].
   final SketchStyle? dialogStyle;
 
-  /// A toast.
+  /// The style of every toast.
   final SketchStyle? toastStyle;
 
-  /// [SketchTag].
+  /// The style of every [SketchTag]. The tags in a [SketchTagInput] use it too.
   final SketchStyle? tagStyle;
 
-  /// [SketchSlider].
+  /// The style of every [SketchSlider] and [SketchRangeSlider].
   final SketchStyle? sliderStyle;
 
-  /// [SketchProgressBar].
+  /// The style of every [SketchProgressBar].
   final SketchStyle? progressStyle;
 
-  /// [SketchButtonGroup], over [buttonStyle].
+  /// The style of every [SketchButtonGroup]; it overrides [buttonStyle].
   final SketchStyle? buttonGroupStyle;
 
-  /// [SketchSplitButton], over [primaryButtonStyle] (or [buttonStyle] for a plain one).
+  /// The style of every [SketchSplitButton]; it overrides [buttonStyle] or
+  /// [primaryButtonStyle].
   final SketchStyle? splitButtonStyle;
 
-  /// [SketchLink], over [textButtonStyle].
+  /// The style of every [SketchLink]; it overrides [textButtonStyle].
   final SketchStyle? linkStyle;
 
-  /// [SketchKbd].
+  /// The style of every [SketchKbd].
   final SketchStyle? kbdStyle;
 
-  /// [SketchCheckbox], over [toggleStyle].
+  /// The style of every [SketchCheckbox]; it overrides [toggleStyle].
   final SketchStyle? checkboxStyle;
 
-  /// [SketchSwitch], over [toggleStyle].
+  /// The style of every [SketchSwitch]; it overrides [toggleStyle].
   final SketchStyle? switchStyle;
 
-  /// [SketchRadioGroup]'s radios, over [toggleStyle].
+  /// The style of the radio buttons in every [SketchRadioGroup].
   final SketchStyle? radioStyle;
 
-  /// [SketchPaletteSwatch].
+  /// The style of every [SketchPaletteSwatch].
   final SketchStyle? swatchStyle;
 
-  /// [SketchSelect]: its field and its list.
+  /// The style of the field of every [SketchSelect]; it overrides
+  /// [textFieldStyle]. The list has [menuStyle].
   final SketchStyle? selectStyle;
 
-  /// [SketchCombobox]: its field and its list.
+  /// The style of the field of every [SketchCombobox]; it overrides
+  /// [textFieldStyle]. The list has [menuStyle].
   final SketchStyle? comboboxStyle;
 
-  /// [SketchTagInput]: its field, its tags and its list.
+  /// The style of the field of every [SketchTagInput]; it overrides
+  /// [textFieldStyle]. The tags have [tagStyle] and the list [menuStyle].
   final SketchStyle? tagInputStyle;
 
-  /// [SketchNumberField].
+  /// The style of every [SketchNumberField]; it overrides [textFieldStyle].
   final SketchStyle? numberFieldStyle;
 
-  /// [SketchOtpField]'s boxes.
+  /// The style of every [SketchOtpField]; it overrides [textFieldStyle].
   final SketchStyle? otpFieldStyle;
 
-  /// [SketchInputGroup].
+  /// The style of every [SketchInputGroup]; it overrides [textFieldStyle].
   final SketchStyle? inputGroupStyle;
 
-  /// [SketchFileUpload].
+  /// The style of every [SketchFileUpload].
   final SketchStyle? fileUploadStyle;
 
-  /// [SketchDatePicker] and [SketchDateRangePicker]: the field and the sheet of days it opens.
+  /// The style of the field of every [SketchDatePicker] and
+  /// [SketchDateRangePicker]; it overrides [textFieldStyle].
   final SketchStyle? datePickerStyle;
 
-  /// [SketchTimeField].
+  /// The style of every [SketchTimeField] and [SketchDateTimePicker]; it
+  /// overrides [textFieldStyle].
   final SketchStyle? timeFieldStyle;
 
-  /// [SketchCalendar] (and a date picker's days).
+  /// The style of every [SketchCalendar], also in the date pickers.
   final SketchStyle? calendarStyle;
 
-  /// [SketchWheelPicker].
+  /// The style of every [SketchWheelPicker].
   final SketchStyle? wheelPickerStyle;
 
-  /// [SketchColorPicker].
+  /// The style of every [SketchColorPicker].
   final SketchStyle? colorPickerStyle;
 
-  /// [SketchRating].
+  /// The style of every [SketchRating].
   final SketchStyle? ratingStyle;
 
-  /// [SketchMenu], [SketchContextMenu] and [SketchMenuBar]'s menus.
+  /// The style of every menu and list that opens, such as [SketchMenu],
+  /// [SketchContextMenu] or the list of a [SketchSelect].
   final SketchStyle? menuStyle;
 
-  /// [SketchPopover] and [SketchHoverCard].
+  /// The style of every [SketchPopover] and [SketchHoverCard]. The other panels
+  /// that open, such as in [SketchTour], use it too.
   final SketchStyle? popoverStyle;
 
-  /// [SketchTooltip].
+  /// The style of every [SketchTooltip].
   final SketchStyle? tooltipStyle;
 
-  /// [SketchSectionHeader].
+  /// The style of every [SketchSectionHeader].
   final SketchStyle? sectionHeaderStyle;
 
-  /// [SketchDivider].
+  /// The style of every [SketchDivider].
   final SketchStyle? dividerStyle;
 
-  /// [SketchListGroup].
+  /// The style of every [SketchListGroup].
   final SketchStyle? listGroupStyle;
 
-  /// [SketchStat].
+  /// The style of every [SketchStat].
   final SketchStyle? statStyle;
 
-  /// [SketchSpinner].
+  /// The style of every [SketchSpinner].
   final SketchStyle? spinnerStyle;
 
-  /// [SketchTimeline].
+  /// The style of every [SketchTimeline].
   final SketchStyle? timelineStyle;
 
-  /// [SketchSwap].
+  /// The style of every [SketchSwap].
   final SketchStyle? swapStyle;
 
-  /// [SketchAnimatedRows].
+  /// The style of every [SketchAnimatedRows].
   final SketchStyle? animatedRowsStyle;
 
-  /// [SketchCounter].
+  /// The style of every [SketchCounter].
   final SketchStyle? counterStyle;
 
-  /// [SketchArrivingText].
+  /// The style of every [SketchArrivingText].
   final SketchStyle? arrivingTextStyle;
 
-  /// [SketchFollowEnd].
+  /// The style of every [SketchFollowEnd].
   final SketchStyle? followEndStyle;
 
-  /// [SketchWorkMark].
+  /// The style of every [SketchWorkMark].
   final SketchStyle? workMarkStyle;
 
-  /// [SketchCodeBlock].
+  /// The style of every [SketchCodeBlock].
   final SketchStyle? codeBlockStyle;
 
-  /// [SketchSoundBars].
+  /// The style of every [SketchSoundBars].
   final SketchStyle? soundBarsStyle;
 
-  /// [SketchSlideToConfirm] and [SketchHoldToConfirm].
+  /// The style of every [SketchSlideToConfirm] and [SketchHoldToConfirm].
   final SketchStyle? confirmStyle;
 
-  /// [SketchMentions]' list.
+  /// The style of the list in every [SketchMentions].
   final SketchStyle? mentionsStyle;
 
-  /// [showSketchImageViewer]'s bar and strip.
+  /// The style of the image viewer that [showSketchImageViewer] opens.
   final SketchStyle? imageViewerStyle;
 
-  /// [SketchBoard]'s cards.
+  /// The style of the cards in every [SketchBoard].
   final SketchStyle? boardStyle;
 
-  /// [SketchAvatar] and [SketchAvatarGroup].
+  /// The style of every [SketchAvatar] and [SketchAvatarGroup].
   final SketchStyle? avatarStyle;
 
-  /// [SketchBadge].
+  /// The style of every [SketchBadge].
   final SketchStyle? badgeStyle;
 
-  /// [SketchMedia].
+  /// The style of every [SketchMedia] and [SketchThumbnail].
   final SketchStyle? mediaStyle;
 
-  /// [SketchStatusView].
+  /// The style of every [SketchStatusView].
   final SketchStyle? statusViewStyle;
 
-  /// [SketchDescriptionList].
+  /// The style of every [SketchDescriptionList].
   final SketchStyle? descriptionListStyle;
 
-  /// [SketchSkeleton].
+  /// The style of every [SketchSkeleton].
   final SketchStyle? skeletonStyle;
 
-  /// [SketchMeter].
+  /// The style of every [SketchMeter].
   final SketchStyle? meterStyle;
 
-  /// [SketchBanner].
+  /// The style of every [SketchBanner].
   final SketchStyle? bannerStyle;
 
-  /// [SketchDisclosure].
+  /// The style of every [SketchDisclosure].
   final SketchStyle? disclosureStyle;
 
-  /// [SketchTable].
+  /// The style of every [SketchTable].
   final SketchStyle? tableStyle;
 
-  /// [SketchDataTable].
+  /// The style of every [SketchDataTable].
   final SketchStyle? dataTableStyle;
 
-  /// [SketchTree].
+  /// The style of every [SketchTree].
   final SketchStyle? treeStyle;
 
-  /// [SketchReorderableList].
+  /// The style of every [SketchReorderableList].
   final SketchStyle? reorderableListStyle;
 
-  /// [SketchSwipeRow]'s actions.
+  /// The style of the actions in every [SketchSwipeRow].
   final SketchStyle? swipeActionsStyle;
 
-  /// [SketchCarousel].
+  /// The style of every [SketchCarousel].
   final SketchStyle? carouselStyle;
 
-  /// [SketchScrollArea]'s bar.
+  /// The style of every [SketchScrollArea].
   final SketchStyle? scrollAreaStyle;
 
-  /// [SketchSplitView].
+  /// The style of every [SketchSplitView].
   final SketchStyle? splitViewStyle;
 
-  /// [SketchPullToRefresh]'s mark.
+  /// The style of every [SketchPullToRefresh].
   final SketchStyle? refreshIndicatorStyle;
 
-  /// [SketchScaffold].
+  /// The style of every [SketchScaffold]; it overrides [navigationStyle].
   final SketchStyle? scaffoldStyle;
 
-  /// [SketchScreen].
+  /// The style of every [SketchScreen].
   final SketchStyle? screenStyle;
 
-  /// [SketchBreadcrumb].
+  /// The style of every [SketchBreadcrumb].
   final SketchStyle? breadcrumbStyle;
 
-  /// [SketchPagination].
+  /// The style of every [SketchPagination].
   final SketchStyle? paginationStyle;
 
-  /// [SketchStepProgress].
+  /// The style of every [SketchStepProgress].
   final SketchStyle? stepProgressStyle;
 
-  /// [SketchPageDots].
+  /// The style of every [SketchPageDots].
   final SketchStyle? pageDotsStyle;
 
-  /// [SketchMenuBar].
+  /// The style of every [SketchMenuBar].
   final SketchStyle? menuBarStyle;
 
-  /// [SketchCommandPalette].
+  /// The style of every [SketchCommandPalette].
   final SketchStyle? commandPaletteStyle;
 
-  /// [SketchSheet] and the sheets [showSketchBottomSheet] and [showSketchSideSheet] open, over [dialogStyle].
+  /// The style of every [SketchSheet], and of the sheets that
+  /// [showSketchBottomSheet] and [showSketchSideSheet] open; it overrides
+  /// [dialogStyle].
   final SketchStyle? sheetStyle;
 
-  /// [showSketchActionSheet].
+  /// The style of every sheet that [showSketchActionSheet] opens.
   final SketchStyle? actionSheetStyle;
 
-  /// The charts' frames and text.
+  /// The style of every chart.
   final SketchStyle? chartStyle;
 
-  /// The line's width.
+  /// The width of the outlines.
   double get stroke => shapes.stroke ?? 1.5;
 
-  /// A key's height at [density].
+  /// The height of a button at this [density].
   double get controlHeight => density.height(metrics.buttonHeight, least: 36);
 
-  /// A field's height at [density].
+  /// The height of a field at this [density].
   double get fieldHeight => density.height(metrics.fieldHeight, least: 40);
 
-  /// The radii a part [size] draws round: a style's corners ([override],
-  /// [RawStyle.corners]) over the part's own ([base]), each corner as given,
-  /// each step drawn through [shapes]' scale ([RawCornerScale.borderOf]); a
-  /// `full` corner is half the shorter side. Start and end mirror in RTL, in
-  /// the painter.
+  /// The corners of a component of [size]: [base], replaced by those in
+  /// [override], in the sizes of [shapes]. A full corner is half the shorter
+  /// side.
   BorderRadiusDirectional radiiFor(
     RawCorners base,
     Size size, {
@@ -1709,8 +1660,8 @@ class SketchThemeData with Diagnosticable {
     );
   }
 
-  /// This with the settings given. New [colors] with no [textTheme] recolour
-  /// the text and keep its sizes, weights and hands.
+  /// A copy with the given values replaced. New [colors] without a [textTheme]
+  /// change only the colours of the text styles.
   SketchThemeData copyWith({
     SketchColors? colors,
     SketchTextTheme? textTheme,
@@ -1921,9 +1872,8 @@ class SketchThemeData with Diagnosticable {
     chartStyle: chartStyle ?? this.chartStyle,
   );
 
-  /// Between [a] and [b] at [t]: the colours, the hands, the density, the
-  /// pencil, the effects, the paper, the pen, the shadow, the measures; the
-  /// motion and each part's style are [a]'s to the middle, then [b]'s.
+  /// The theme at [t] between [a] and [b]. The styles and the motion change in
+  /// the middle.
   static SketchThemeData lerp(SketchThemeData a, SketchThemeData b, double t) {
     if (identical(a, b)) return a;
     final near = t < 0.5 ? a : b;
@@ -2100,9 +2050,8 @@ class SketchThemeData with Diagnosticable {
   }
 }
 
-/// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and minimum tap targets, the default text, icons and selection
-/// colours.
+/// Gives Sketch's theme to [child], with its text, icons and selection colours.
+/// Put it once in the `builder` of the app.
 ///
 /// ```dart
 /// SketchTheme(data: SketchThemeData.dark(), child: page)
@@ -2110,22 +2059,21 @@ class SketchThemeData with Diagnosticable {
 ///
 /// {@category Theme}
 class SketchTheme extends StatelessWidget {
-  /// Sketch in [data] for [child].
+  /// Gives [data] to [child].
   const SketchTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final SketchThemeData data;
 
-  /// What wears it.
+  /// The widgets that use the theme.
   final Widget child;
 
-  /// Sketch's minimum tap targets: 40 by 40 for a finger, 24 by 24 for a pointer, as
-  /// ui_core's defaults.
+  /// The smallest tap targets: 40 by 40 for a finger and 24 by 24 for a mouse.
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final SketchThemeData _fallback = SketchThemeData.light();
 
-  /// The theme above [context], or the look in light mode when there is none.
+  /// The theme above [context]; Sketch's light theme when there is none.
   static SketchThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2185,11 +2133,8 @@ class _InheritedSketchTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [SketchTheme] that moves to a new [data] (one palette to another, a new
-/// density or effects) on a calm spring, the page and every part on it on
-/// the one timing; at once under Reduce Motion. Light to dark, and dark to
-/// light, change on one frame: paper and colour cross on the way, and no frame
-/// shows text on a paper of their own grey.
+/// A [SketchTheme] that changes to new [data] gradually. Between light and
+/// dark, or if the user asks for less motion, the change is immediate.
 ///
 /// ```dart
 /// AnimatedSketchTheme(data: dark ? SketchThemeData.dark() : SketchThemeData.light(), child: page)
@@ -2197,17 +2142,17 @@ class _InheritedSketchTheme extends InheritedTheme
 ///
 /// {@category Theme}
 class AnimatedSketchTheme extends StatefulWidget {
-  /// Moves to [data] whenever it changes.
+  /// Changes to [data] when it is replaced.
   const AnimatedSketchTheme({
     super.key,
     required this.data,
     required this.child,
   });
 
-  /// The theme to arrive at.
+  /// The theme to change to.
   final SketchThemeData data;
 
-  /// What wears it.
+  /// The widgets that use the theme.
   final Widget child;
 
   @override
@@ -2269,10 +2214,10 @@ class _AnimatedSketchThemeState extends State<AnimatedSketchTheme>
   );
 }
 
-/// Reads Sketch's theme from a [BuildContext].
+/// Sketch's theme from a [BuildContext].
 ///
 /// {@category Theme}
 extension SketchThemeContext on BuildContext {
-  /// [SketchTheme.of] this context.
+  /// The theme for this context, as [SketchTheme.of].
   SketchThemeData get sketchTheme => SketchTheme.of(this);
 }

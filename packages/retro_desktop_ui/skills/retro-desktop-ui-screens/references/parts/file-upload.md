@@ -9,12 +9,12 @@ A file upload takes a file from someone’s device.
 `RetroDesktopFileUpload(…)`
 
 - `required String semanticLabel`: Identifies the attachment field.
-- `String? hint`: A line under the invitation (kinds and sizes taken).
+- `String? hint`: The text below the title, such as which files can be used.
 - `VoidCallback? onChoose`: Opens the browser’s file chooser.
-- `bool active = false`: Whether something is held over the well.
+- `bool active = false`: Whether a file is held over it.
 - `List<String> files = const []`: Files already selected.
 - `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
-- `String? errorText`: What is wrong, said under the drop area as a field says it, the warning sign leading the words; the drop area's box takes the heavier edge, and a screen reader hears it as invalid, the words as its hint.
+- `String? errorText`: The error text under it.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

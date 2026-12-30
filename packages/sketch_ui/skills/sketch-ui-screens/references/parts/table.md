@@ -17,7 +17,7 @@ A table sets the same facts of several items side by side.
 - `required List<SketchTableColumn> columns`: Its columns.
 - `required List<List<String>> rows`: Its rows, a cell's text per column.
 - `double minWidth = 320`: The least width it keeps before it scrolls sideways.
-- `Widget Function(BuildContext, int, int)? cellBuilder`: What the cell at a row and a column (their indexes) shows, in place of its text.
+- `Widget Function(BuildContext, int, int)? cellBuilder`: Builds the content of a cell in place of its text; null shows the text.
 
 ## Its pieces
 
@@ -25,7 +25,7 @@ A table sets the same facts of several items side by side.
 
 - `String label`: Its heading.
 - `int flex = 1`: Its share of the width.
-- `bool numeric = false`: Whether it holds figures.
+- `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.
 
 Used with it: [`SketchButton`](button.md).
 

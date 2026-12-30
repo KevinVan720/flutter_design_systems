@@ -12,49 +12,42 @@ import 'common.dart';
 import 'lamp_row.dart';
 import 'tabs.dart';
 
-/// Where an app's places stand: a bar, a rail or a sidebar.
+/// What the navigation is: a bar, a rail or a sidebar.
 ///
 /// {@category Navigation}
 typedef AuroraNavigationMode = RawNavigationMode;
 
-/// What going back does at a place's first page.
+/// What going back does on the first page of a destination.
 ///
 /// {@category Navigation}
 typedef AuroraBackBehavior = RawBranchBackBehavior;
 
-/// One place of an [AuroraScaffold].
+/// A destination of an [AuroraScaffold], such as "Today".
 ///
 /// {@category Navigation}
 @immutable
 class AuroraDestination {
-  /// A place shown as [icon] and [label].
+  /// A destination with [icon] and [label].
   const AuroraDestination({
     required this.icon,
     required this.label,
     this.badge,
   });
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// A short count after the name, where the names stand beside the icons.
+  /// A short number after the label. It is shown only in the sidebar.
   final String? badge;
 }
 
-/// An app's places round its pages: a floating bar on a phone, a narrow rail
-/// on a tablet, a column with names on a desktop.
+/// The navigation of an app around its pages: a bar at the bottom of a phone, a
+/// rail on a tablet and a sidebar on a desktop.
 ///
-/// The place that is open lies on a grey piece lit from below, which glides
-/// to the next.
-///
-/// [AuroraScaffold.branches] keeps a navigator for each place, so that a page
-/// opened in one is still there after a visit to another.
-///
-/// While a phone's keyboard is up the page ends at its top. The bar stays
-/// where it is, under the keyboard.
+/// With [AuroraScaffold.branches] each destination keeps its own pages.
 ///
 /// ```dart
 /// AuroraScaffold(
@@ -70,7 +63,7 @@ class AuroraDestination {
 ///
 /// {@category Navigation}
 class AuroraScaffold extends StatelessWidget {
-  /// The [destinations] round [body].
+  /// The [destinations] around [body].
   const AuroraScaffold({
     super.key,
     required this.destinations,
@@ -87,8 +80,8 @@ class AuroraScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = true;
 
-  /// The [destinations] round a navigator for each of them, which begins on
-  /// its page of [branches].
+  /// The [destinations], each with a [Navigator] that starts with its page of
+  /// [branches].
   ///
   /// ```dart
   /// AuroraScaffold.branches(
@@ -117,51 +110,51 @@ class AuroraScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<AuroraDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the number of the chosen one.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding].
+  /// The open page. It goes on below the bar of a phone, whose height is in its
+  /// [MediaQueryData.padding].
   final Widget? body;
 
-  /// The first page of each place, each in a navigator of its own.
+  /// The first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// The keys of the places' navigators, to open a page in one from outside.
+  /// The keys of the navigators, for opening a page from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What going back does at a place's first page.
+  /// What going back does on the first page of a destination.
   final AuroraBackBehavior backBehavior;
 
-  /// Whether a phone's bar goes away while a place has a page open over its
-  /// first.
+  /// Whether the bar of a phone is hidden while a destination has another page
+  /// open over its first one.
   final bool hideBarOnPush;
 
-  /// What stands over the places in the wide column, such as the app's name.
+  /// What is above the destinations in the sidebar, such as the app's name.
   final Widget? header;
 
-  /// What stands at the foot of the wide column, such as who is signed in.
+  /// What is at the bottom of the sidebar, such as the account.
   final Widget? footer;
 
-  /// Whether the bar shows on a phone; it slides away where a page is open
-  /// over the place.
+  /// Whether the bar of a phone is shown.
   final bool showNavigation;
 
-  /// Which navigation a width gets.
+  /// Decides which navigation is shown at a width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// The places' look over [AuroraThemeData.navigationStyle]: the light, the
-  /// words, the icons and the cursor; [AuroraStyle.backgroundColor] in
-  /// [WidgetState.selected] is the open place's face.
+  /// The style of the navigation, over [AuroraThemeData.navigationStyle]: the
+  /// light, the text, the icons and the mouse cursor.
+  /// [AuroraStyle.backgroundColor] in [WidgetState.selected] is behind the open
+  /// destination.
   final AuroraStyle? style;
 
-  /// A bar under 600, a rail under 1024, the wide column from there.
+  /// A bar below 600, a rail below 1024, and a sidebar from there.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
@@ -419,11 +412,8 @@ List<Widget> _places(
     ),
 ];
 
-/// An app's places in a row, for a phone's foot; the open one is lit from
-/// below.
-///
-/// [AuroraScaffold] brings one by itself on a narrow window. Use this where an
-/// app lays out its own frame.
+/// The navigation bar at the bottom of a phone. An [AuroraScaffold] has one;
+/// use this for a layout of your own.
 ///
 /// ```dart
 /// AuroraNavigationBar(
@@ -438,7 +428,8 @@ List<Widget> _places(
 ///
 /// {@category Navigation}
 class AuroraNavigationBar extends StatelessWidget {
-  /// A bar of [destinations] with the one at [selectedIndex] open.
+  /// A bar with [destinations], of which the one numbered [selectedIndex] is
+  /// open.
   const AuroraNavigationBar({
     super.key,
     required this.destinations,
@@ -447,16 +438,16 @@ class AuroraNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, three to five of them.
+  /// The destinations, three to five of them.
   final List<AuroraDestination> destinations;
 
-  /// The open one.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place that is pressed; null turns the bar off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Its look over [AuroraThemeData.navigationStyle].
+  /// Its style, over [AuroraThemeData.navigationStyle].
   final AuroraStyle? style;
 
   @override
@@ -492,15 +483,13 @@ class AuroraNavigationBar extends StatelessWidget {
   }
 }
 
-/// An app's places under each other, for the side of a tablet or a desktop
-/// window; the open one is lit from below.
-///
-/// [AuroraScaffold] brings one by itself on a wider window. Use this where an
-/// app lays out its own frame, or in an [AuroraSideSheet].
+/// The navigation at the side of a tablet or a desktop. An [AuroraScaffold] has
+/// one; use this for a layout of your own, or in an [AuroraSideSheet].
 ///
 /// {@category Navigation}
 class AuroraNavigationRail extends StatelessWidget {
-  /// A rail of [destinations] with the one at [selectedIndex] open.
+  /// A rail with [destinations], of which the one numbered [selectedIndex] is
+  /// open.
   const AuroraNavigationRail({
     super.key,
     required this.destinations,
@@ -512,26 +501,26 @@ class AuroraNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations.
   final List<AuroraDestination> destinations;
 
-  /// The open one.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place that is pressed; null turns the rail off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether the names stand beside the icons, as in a sidebar, rather than
-  /// under them.
+  /// Whether the labels are beside the icons, as in a sidebar, and not below
+  /// them.
   final bool extended;
 
-  /// What stands over the places.
+  /// What is above the destinations.
   final Widget? header;
 
-  /// What stands at the rail's foot.
+  /// What is at the bottom.
   final Widget? footer;
 
-  /// Its look over [AuroraThemeData.navigationStyle].
+  /// Its style, over [AuroraThemeData.navigationStyle].
   final AuroraStyle? style;
 
   @override
@@ -595,7 +584,7 @@ class _Place extends StatelessWidget {
 
   final AuroraDestination destination;
 
-  /// Every place's name, which under the icons are all in one size.
+  /// The labels of all destinations. Below the icons they have the same size.
   final Iterable<String> names;
 
   final bool open, wide;

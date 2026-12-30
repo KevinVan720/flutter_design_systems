@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `AuroraSectionHeader(…)`
 
-- `required Widget title`: The section's name.
-- `Widget? trailing`: What stands at its end.
+- `required Widget title`: The title.
+- `Widget? trailing`: What is at the end.
 
 Used with it: [`AuroraButton`](button.md).
 

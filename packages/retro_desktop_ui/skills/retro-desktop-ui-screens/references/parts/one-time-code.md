@@ -14,24 +14,24 @@ A one-time code field takes a code of a known length, with a place for each char
 `RetroDesktopInputOtp(…)`
 
 - `required String labelText`: Names the single code entry.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
+- `Widget? label`: A widget in place of `labelText`.
 - `int length = 6`: Number of digits expected.
-- `TextEditingController? controller`: An optional externally owned controller, which holds the code; the caller disposes it.
+- `TextEditingController? controller`: The text controller, which holds the code; null creates one.
 - `FocusNode? focusNode`
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
-- `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action key is pressed.
+- `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action button is pressed.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: The validation error, when the value needs attention.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `bool obscureText = false`: Whether the characters show as dots (a PIN).
-- `TextInputAction textInputAction = TextInputAction.done`: The action offered by the platform keyboard.
-- `ValueChanged<String>? onCompleted`: Called with the code each time it becomes whole.
-- `VoidCallback? onEditingComplete`: Called when the keyboard's action key is pressed, in place of letting go of the focus.
-- `List<TextInputFormatter> inputFormatters = const []`: Run before the code's own filter and length (upper-casing letters, say).
-- `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What autofill may offer; a one-time code by default.
+- `bool obscureText = false`: Whether the characters are hidden, as for a PIN.
+- `TextInputAction textInputAction = TextInputAction.done`: The keyboard's action button.
+- `ValueChanged<String>? onCompleted`: Called with the code when its last character is typed.
+- `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed.
+- `List<TextInputFormatter> inputFormatters = const []`: Rules for what can be typed, such as only capital letters.
+- `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What autofill can offer; a code from a text message unless you set it.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

@@ -8,13 +8,13 @@ import '../theme.dart';
 import '../tokens.dart';
 import 'face.dart';
 
-/// What takes the words a field suggests, behind them: a key cap
-/// with the Tab key's name, or on a phone a small button with an arrow.
+/// The button behind a suggested text that takes it: the name of the Tab key,
+/// or an arrow on a phone.
 class RetroDesktopTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const RetroDesktopTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Takes the suggested text.
   final VoidCallback take;
 
   @override

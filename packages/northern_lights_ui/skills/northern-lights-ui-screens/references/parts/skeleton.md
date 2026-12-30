@@ -18,9 +18,9 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 96`: The height of the bar. `AuroraSkeleton.circle` makes a round one.
 - `String? semanticLabel`: What is loading, for a screen reader.
 
-`AuroraSkeleton.text(…)`: The place of a line of words, as high as they are at the reader's text size. Without `height`.
+`AuroraSkeleton.text(…)`: A line of text, as high as the text would be. Without `height`.
 
-`AuroraSkeleton.circle(…)`: The place of an avatar or a round button. Also takes `double size = 36`. Without `width`, `height`.
+`AuroraSkeleton.circle(…)`: A circle, for an avatar or a round button. Also takes `double size = 36`. Without `width`, `height`.
 
 Used with it: [`AuroraButton`](button.md).
 

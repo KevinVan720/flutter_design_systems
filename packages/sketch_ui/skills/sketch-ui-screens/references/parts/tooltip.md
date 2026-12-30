@@ -15,7 +15,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 - `required String message`: What it says.
 - `required Widget child`: What it is the tooltip of.
-- `Widget? content`: What the note shows instead of `message` (a `Text` takes the small reading hand): rich text, a key's shortcut beside them.
+- `Widget? content`: A widget to show in place of `message`, such as a text with a keyboard shortcut.
 
 Used with it: [`SketchButton`](button.md).
 

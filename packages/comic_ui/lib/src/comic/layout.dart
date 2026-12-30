@@ -13,7 +13,7 @@ import 'theme.dart';
 /// SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come apart. Here the
 /// part stands at [alignment] in the space (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
 /// if the space is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
-/// content.
+/// content. A part of infinite [width] fills the space.
 Widget comicOwnSize({
   double? width,
   double? height,
@@ -21,6 +21,7 @@ Widget comicOwnSize({
   required Widget child,
 }) {
   final box = SizedBox(width: width, height: height, child: child);
+  if (width == double.infinity) return box;
   return width != null && height != null
       ? FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: box)
       : Align(

@@ -17,7 +17,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `required List<double?> values`: Daily counts in chronological order.
 - `double width = 96`: Sets the width of the small plot.
 - `double height = 24`: Sets the height of the small plot.
-- `String Function(double)? format`: Formats a value for the accessible reading.
+- `String Function(double)? format`: Writes a value for a screen reader; null writes only the number.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

@@ -28,6 +28,9 @@
   the field's own keys, 34, and clear of its rim. It was 3 px from the edge.
 - At 200 % text size a `StreamlineTextField` that grows with its lines is as high with one of them as the other fields,
   67. It stayed 50.
+- Figures that you draw smaller to fit a `StreamlineReadout`, in a `FittedBox` say, stand in the middle of its window.
+  They stood up to 7 px too high.
+- A page without a navigation bar has no shade along the foot of the window any more.
 
 ## 5.8.0
 

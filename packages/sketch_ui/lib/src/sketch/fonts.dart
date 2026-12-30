@@ -1,6 +1,6 @@
-/// Sketch's typefaces: Caveat for the text you scan, Shantell Sans for the
-/// text you read, Noto Sans Arabic for Arabic, Fantasque Sans Mono for code,
-/// all bundled (OFL).
+/// Sketch's fonts: Caveat for titles and labels, Shantell Sans for longer text,
+/// Noto Sans Arabic for Arabic and Fantasque Sans Mono for code. They come with
+/// the package (OFL).
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
@@ -20,18 +20,16 @@ const Map<String, Map<int, String>> _faces = {
   sketchCodeFamily: {400: 'FantasqueSansMono-Regular.ttf'},
 };
 
-/// Loads the typefaces Sketch bundles into a widget test.
+/// Loads Sketch's fonts in a widget test.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it, as Flutter loads a package's fonts itself. In a
+/// widget test, text has a test font until this is called:
 ///
 /// ```dart
 /// setUpAll(sketchLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// A font file that can't be loaded is reported, and the others still load.
 ///
 /// {@category Theme}
 Future<void> sketchLoadFonts() => rawLoadFonts({

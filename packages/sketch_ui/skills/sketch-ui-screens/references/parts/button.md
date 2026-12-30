@@ -24,9 +24,9 @@ A button runs an action on the current screen.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: Its name for a screen reader, when its text is not.
 
-`SketchButton.primary(…)`: The screen's main action: filled with the colour, drawn twice.
+`SketchButton.primary(…)`: A button filled with the accent colour, for the main action of a screen.
 
-`SketchButton.text(…)`: Words alone, in the accent: a quiet action in a row or a toast.
+`SketchButton.text(…)`: A button without an outline, for less important actions, such as in a row or a toast.
 
 ## Save a draft
 

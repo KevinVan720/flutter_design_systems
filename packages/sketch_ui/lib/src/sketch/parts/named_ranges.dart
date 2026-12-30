@@ -4,11 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import '../choices.dart';
 import 'menu.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by name, in a list beside it or, with too
+/// little space, in a row above it. Not exported.
 class SketchNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] beside [calendar], whose [months] months are [width] wide.
   const SketchNamedRanges({
     super.key,
     required this.controller,
@@ -28,7 +27,8 @@ class SketchNamedRanges extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The smallest width of the months beside the list. With less space the
+  /// ranges are above them.
   final double width;
 
   /// Called with the range that is pressed.
@@ -37,7 +37,7 @@ class SketchNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list.
   static const double room = 208;
 
   static const double _gap = 16;

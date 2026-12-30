@@ -1,16 +1,16 @@
 ---
 name: retro-desktop-ui-screens
 description: >-
-  Builds, changes and checks Flutter screens with the retro_desktop_ui package, the Retro Desktop design system: which part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on retro_desktop_ui or imports package:retro_desktop_ui/retro_desktop_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
+  Builds, changes and checks Flutter screens with the retro_desktop_ui package, the Retro Desktop design system: which component to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on retro_desktop_ui or imports package:retro_desktop_ui/retro_desktop_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
 metadata:
   install-from: package
 ---
 
 # Screens with retro_desktop_ui
 
-Retro Desktop is an app as a desktop of the late 1990s: grey windows with striped title bars on a patterned desk, bevels
-one pixel wide lit from the top left, white sunken boxes for what is read and written, a pixel face for the machine's own
-words and a clear one for yours.
+Retro Desktop makes an app look like a desktop of the late 1990s: grey windows with striped title bars on a patterned
+background, raised buttons with light and dark edges, white panels for what is read and written, a font made of pixels for
+titles and buttons, and an easy one for text.
 
 ## The order of work
 
@@ -43,8 +43,8 @@ void main() => runApp(
 );
 ```
 
-`RetroDesktopApp` is the whole app: light and dark after the device, the desk, the notices, the scroll bars, the words of
-every part. Put no other app widget around it. For a brand colour give it two themes:
+`RetroDesktopApp` is the whole app: light and dark mode, the desktop, toasts, scroll bars and the texts of all
+components. Put no other app widget around it. For a brand colour give it two themes:
 `RetroDesktopThemeData.from(primary: …, brightness: Brightness.light)` as `theme:` and the dark one as `darkTheme:`.
 
 Icons are `Icon(RetroDesktopGlyphs.folder)`. For one it lacks, run `flutter pub add lucide_icons_flutter` and use
@@ -191,21 +191,21 @@ class _TapesPageState extends State<TapesPage> {
 }
 ```
 
-- `RetroDesktopDesktop` tiles its windows on 12 columns from 1024 wide: give each `RetroDesktopWindowColumn` its share as
-  `span:`, together 12. On a phone the windows stand under each other, the active one first. It scrolls by itself: put
-  no `ListView` or `SingleChildScrollView` round it.
+- `RetroDesktopDesktop` puts its windows into 12 columns from 1024 wide: give each `RetroDesktopWindowColumn` its share
+  as `span:`, together 12. On a phone the windows are below each other, the active one first. It scrolls by itself: put
+  no `ListView` or `SingleChildScrollView` around it.
 - Name the window the page is about in `active:` of `RetroDesktopDesktop`, by its title. Only that one has the striped bar.
-- `RetroDesktopScaffold` needs its `appBar:` also where no bar is seen: it names the page's window when `body:` is no
-  `RetroDesktopDesktop`, and holds the way back on a page that was pushed.
-- A window's commands stand in its `toolbar:`, its counts in its `status:`, both on `RetroDesktopWindow`. There is no
-  floating button.
-- `RetroDesktopAppShell` holds the app's places: a strip at a phone's foot, the menu bar across the top from 1024. With
-  `RetroDesktopAppShell.branches` each place keeps its own pages.
+- Give `RetroDesktopScaffold` its `appBar:` even where you see no bar: it has the title of the page's window when `body:`
+  is no `RetroDesktopDesktop`, and the back button of a page that was pushed.
+- The buttons of a window go into its `toolbar:` and its counts into its `status:`, both on `RetroDesktopWindow`. There
+  is no floating button.
+- `RetroDesktopAppShell` has the app's navigation: a bar at the bottom of a phone, and the menu bar at the top from 1024
+  wide. With `RetroDesktopAppShell.branches` each destination keeps its own pages.
 - Another page: `Navigator.of(context).push(RetroDesktopPageRoute<void>(builder: (context) => const TapesPage()))`. The
-  bar shows its way back by itself.
-- A form is checked when it is sent: `RawForm` stands round the page, `RetroDesktopTextField` takes a `validator:`, and
-  the button, in a `Builder` of its own, calls `RawForm.of(context).submit()`. What is wrong then stands at its field,
-  and the first one takes the focus.
+  back button comes by itself.
+- A form is checked when it is sent: put a `RawForm` around the page, give `RetroDesktopTextField` a `validator:`, and
+  let the button, in a `Builder` of its own, call `RawForm.of(context).submit()`. Each error is then shown at its field,
+  and the first of them gets the focus.
 
 ## Which part
 
@@ -249,13 +249,13 @@ class _TapesPageState extends State<TapesPage> {
 | Amounts side by side | `RetroDesktopBarChart` | `RetroDesktopPieChart` |
 | Shares of a whole, up to 6 | `RetroDesktopPieChart` | `RetroDesktopPieChart` with more: use `RetroDesktopBarChart` |
 | A trend inside a row or a tile | `RetroDesktopSparkline` | `RetroDesktopLineChart` |
-| A part of a page | a `RetroDesktopWindow` in a `RetroDesktopWindowColumn` | a `RetroDesktopCard` on the bare desk |
+| A section of a page | a `RetroDesktopWindow` in a `RetroDesktopWindowColumn` | a `RetroDesktopCard` directly on the desktop |
 | Rows people read or press | `RetroDesktopListTile` in a `RetroDesktopList` in a `RetroDesktopWell`, or a `RetroDesktopListTable` where they have columns | rows on the window's grey |
 | A page of settings | a `RetroDesktopGroupBox` for each subject, with `RetroDesktopSwitchRow`, `RetroDesktopCheckRow` or a `RetroDesktopSelect` in it | a window for each setting |
-| Fields of a form | `RetroDesktopTextField` in a `RawForm`, its buttons at the end of the window's foot | a dialog for each field |
-| Items with a place of their own (folders, files) | `RetroDesktopFolderGrid`, `RetroDesktopFileGrid` | a `RetroDesktopCard` for each |
+| Fields of a form | `RetroDesktopTextField` in a `RawForm`, its buttons at the bottom of the window | a dialog for each field |
+| Folders and files | `RetroDesktopFolderGrid`, `RetroDesktopFileGrid` | a `RetroDesktopCard` for each |
 | All commands of a large app | `RetroDesktopMenuBar` | `RetroDesktopToolbar` with twenty tools |
-| What stands still at the foot of the desk (synced, the hour) | `RetroDesktopDeskStrip` | a `RetroDesktopBanner` |
+| Facts at the bottom of the desktop (synced, the time) | `RetroDesktopDeskStrip` | a `RetroDesktopBanner` |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
@@ -265,7 +265,7 @@ for all other code.
 
 ## On every screen
 
-- **Width.** A window is as wide as what is in it needs, and stands on the desk where someone puts it; a form in one is at most 760 wide.
+- **Width.** A window is as wide as its columns on the desktop; a form in one is at most 760 wide.
   Nothing is stretched to fill the room that is left.
 - **One line, one height.** A field, a select and a button beside each other have the same size.
 - **A dialog** stands in the middle of a computer's window. What rises from the foot is for a phone.
@@ -281,33 +281,33 @@ for all other code.
 
 Each rule has a way to check it.
 
-1. **Every part of a page is a window.** It has a title, an icon and, where there is something to count, a line in
-   `status:` of `RetroDesktopWindow`. Nothing else lies on the desk but `RetroDesktopDeskIcon`. Words outside a window
-   take the desk's ink, white in light mode: over a ground of your own, set their colour with it.
-   *Check: no words and no control stand straight on the desk's pattern, and no `ColoredBox` stands in for a window.*
+1. **Every section of a page is a window.** It has a title, an icon and, where there is something to count, a line in
+   `status:` of `RetroDesktopWindow`. Only a `RetroDesktopDeskIcon` is directly on the desktop. Text outside a window has
+   the colour for the desktop, white in light mode: on a background of your own, set its colour too.
+   *Check: no text and no control is directly on the desktop's pattern, and no `ColoredBox` replaces a window.*
 2. **One active window.** `active:` of `RetroDesktopDesktop` names it. *Check: one striped title bar on the page.*
-3. **Grey is the machine, white is yours.** Text to read, rows and fields stand in a white sunken box: put
-   text and a `RetroDesktopList` in a `RetroDesktopWell`; tables and fields bring their own. Buttons, labels and figures stand on the grey.
-   *Check: no paragraph and no list on the window's grey, no button in a white box.*
-4. **One default button.** `isDefaultAction: true` on `RetroDesktopButton` marks the act Enter runs, once in a window with
-   buttons and in the active one only; in a dialog it is on a `RetroDesktopDialogAction`, at the end of the row. Buttons
-   side by side have one height and their words on one line. *Check: at most one can be seen; an open dialog counts as a
+3. **White for content, grey for controls.** Text to read, rows and fields are on a white panel: put text and a
+   `RetroDesktopList` into a `RetroDesktopWell`; tables and fields have one already. Buttons, labels and numbers are on the
+   window's grey. *Check: no paragraph and no list on the grey, no button on a white panel.*
+4. **One main button.** `isDefaultAction: true` on `RetroDesktopButton` marks the button that Enter presses, one in a
+   window with buttons and only in the active one; in a dialog it is on a `RetroDesktopDialogAction`, at the end of the
+   row. Buttons beside each other have the same height and their labels on one line. *Check: at most one can be seen; an open dialog counts as a
    page of its own.*
-5. **Bevels, not shadows.** Raised can be pressed, sunken holds something. The parts draw both; a surface of your own is a
-   `RetroDesktopSurface` or a `RetroDesktopWell`. *Check: no `BoxShadow`, `BorderRadius`, `Gradient` or `Opacity` in the
+5. **Edges, not shadows.** What is raised can be pressed, and what is set in has something in it. The components draw
+   both; for a panel of your own, use a `RetroDesktopSurface` or a `RetroDesktopWell`. *Check: no `BoxShadow`, `BorderRadius`, `Gradient` or `Opacity` in the
    app, and nothing raised that can't be pressed.*
-6. **Named groups.** Controls that belong together stand in a `RetroDesktopGroupBox`, one deep.
-   *Check: no group box in a group box, and no group of controls without a name.*
-7. **Nothing slides.** Windows, menus and pages stand there at once. *Check: no `AnimatedContainer`, `SlideTransition` or
-   `AnimatedOpacity`; a wait shows a `RetroDesktopCircularProgressIndicator`, the watch.*
-8. **Two faces.** The machine's words (titles, buttons, menus, heads) come in the pixel face by themselves; what people
-   wrote takes `theme.textTheme.body`, `theme.textTheme.read` for a long text, `theme.textTheme.note` for a small one,
-   `theme.textTheme.figure` for figures in a column. *Check: no `TextStyle(`, and no text of a sentence in the pixel face.*
-9. **The highlight means the act or the choice.** A state is a word in a `RetroDesktopTag` or a `RetroDesktopFlag`, with a
-   glyph where it matters. *Check: no row, title or window is coloured for its looks.*
-10. **Its own distances.** `RetroDesktopSections` sets what one window holds; between things in a row
+6. **Groups with a title.** Controls that belong together are in a `RetroDesktopGroupBox`.
+   *Check: no group box in a group box, and no group of controls without a title.*
+7. **Nothing slides.** Windows, menus and pages open at once. *Check: no `AnimatedContainer`, `SlideTransition` or
+   `AnimatedOpacity`; while something loads, there is a `RetroDesktopCircularProgressIndicator`.*
+8. **Two fonts.** Titles, buttons and menus have the pixel font by themselves; for text use `theme.textTheme.body`,
+   `theme.textTheme.read` for a long one, `theme.textTheme.note` for a small one, and `theme.textTheme.figure` for numbers
+   in a column. *Check: no `TextStyle(`, and no sentence in the pixel font.*
+9. **The accent colour is for the main button and for what is chosen.** A state is a word in a `RetroDesktopTag` or a
+   `RetroDesktopFlag`, with an icon where it matters. *Check: no row, title or window has a colour only as decoration.*
+10. **The same spaces everywhere.** `RetroDesktopSections` spaces what is in a window; between things in a row use
     `RetroDesktopSpacing.s8`. A form is one window of `span: 7` on `RetroDesktopWindowColumn` or less, never the whole
-    desk. *Check at 1440: no field is wider than 760, and no other number in a `SizedBox` or the `spacing:` of a `Row`.*
+    desktop. *Check at 1440: no field is wider than 760, and no other number in a `SizedBox` or the `spacing:` of a `Row`.*
 
 ## Never
 
@@ -320,9 +320,9 @@ Each rule has a way to check it.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
-- No card grids, no large pictures behind words, no round avatars in rows.
-- No swiping a row aside, no pulling to refresh, no button floating over the page: this desktop had none of them.
-- No jokes about old computers in the words: no fake errors, no "loading…" that isn't true.
+- No card grids, no large pictures behind text, no round avatars in rows.
+- No swiping a row aside, no pulling to refresh, no floating button: desktops of that time had none of them.
+- No jokes about old computers in the texts: no fake errors, no "loading…" that isn't true.
 
 ## Check until every line passes
 
@@ -353,6 +353,6 @@ listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to
 - [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of retro_desktop_ui it looks like one of them.
-- [ ] The ten rules above, each by its own check.
+- [ ] The ten rules above, each with its check.
 
 Tell the user what you built, which data is made up, and any line of this list that does not pass.

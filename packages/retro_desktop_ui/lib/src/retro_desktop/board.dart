@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// A board with columns of cards.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,26 +17,19 @@ import 'tokens.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Every column is a list box with its name over it. Picked
-/// up, a card is a dotted outline with its words, as an icon under the pointer of
-/// an old desktop.
+/// Columns of cards that can be moved from one to another, like the steps of a
+/// job.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
-///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// You keep the lists: [onMove] tells you where a card was put, and the board
+/// shows what [columns] then says. It needs a limited height, such as from an
+/// [Expanded] or a [SizedBox]. With the keyboard, Space picks a card up and
+/// puts it down.
 ///
 /// ```dart
 /// SizedBox(height: 400, child: RetroDesktopBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
 /// ```
 class RetroDesktopBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const RetroDesktopBoard({
     super.key,
     required this.columns,
@@ -53,43 +46,41 @@ class RetroDesktopBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
   /// Builds what is on a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with where a card was put; null: cards can't be moved.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What identifies a card, such as its id; null takes the card itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column where they don't all fit; otherwise they share the
+  /// board's width.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them.
+  /// The space around the columns.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// Scrolls the board sideways; dispose it yourself.
   final ScrollController? controller;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The cards' style, over [RetroDesktopThemeData.boardTheme] and
+  /// Its style, over [RetroDesktopThemeData.boardTheme] and
   /// [RetroDesktopThemeData.cardTheme].
   final RetroDesktopStyle? style;
 

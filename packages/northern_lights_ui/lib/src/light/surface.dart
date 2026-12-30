@@ -19,16 +19,11 @@ import 'program.dart';
 import 'sight.dart';
 import 'touch.dart';
 
-/// One piece of Northern Lights: a rounded box in a neutral grey whose edge
-/// holds colours, drawn behind [child].
+/// A rounded box whose edge can be lit: what all components are drawn on, for
+/// one of your own.
 ///
-/// Every part stands on one or more. It moves from wherever it is to each new
-/// [face], and shows its colours where something happens: under a pointer
-/// ([states] hovered or pressed, the place from the nearest [AuroraTouch]),
-/// along the ring a press sends out, round the whole edge while [busy], and
-/// from its lower edge where its face has a flare. While it is grey it is a
-/// box and a hairline in plain paint, and nothing is drawn while nothing
-/// moves.
+/// It is lit under the mouse, where it is pressed, around its edge while
+/// [busy], and at one edge if its [face] has a flare.
 ///
 /// ```dart
 /// AuroraSurface(
@@ -39,7 +34,7 @@ import 'touch.dart';
 ///
 /// {@category Light}
 class AuroraSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A surface that looks like [face].
   const AuroraSurface({
     super.key,
     required this.face,
@@ -54,40 +49,38 @@ class AuroraSurface extends StatefulWidget {
     this.child,
   });
 
-  /// How it looks in its [states].
+  /// How it looks.
   final AuroraFace face;
 
-  /// Its states: hovered and pressed open its edge, and focused draws the line of
-  /// keyboard focus, as [AuroraFace.line] does.
+  /// Its states: hovered and pressed light its edge, and focused shows the line
+  /// of the keyboard focus.
   final Set<WidgetState> states;
 
-  /// How much of its light shows; the theme's when null.
+  /// The settings of the light; null takes the theme's.
   final AuroraEffects? effects;
 
-  /// Whether work goes on in it: its light runs round its edge.
+  /// Whether it is working: light then runs around its edge.
   final bool busy;
 
-  /// Whether it stands for something that goes on (a running timer): its
-  /// colours drift, slowly.
+  /// Whether it stands for something that is running, such as a timer: its
+  /// colours then move slowly.
   final bool running;
 
-  /// Where a text caret stands, in the view's coordinates ([AuroraCaret] says
-  /// it): the piece's flare stands under it.
+  /// Where a text caret is, from an [AuroraCaret]: the light is then below it.
   final ValueListenable<Offset?>? caret;
 
-  /// Where along the edge its colours stand; by its place on the page when
-  /// null.
+  /// A number that decides where the colours are along the edge; null takes it
+  /// from the place on the page.
   final double? seed;
 
-  /// The opacity of the box and its light, as a route opens; the child's is
-  /// its own.
+  /// The opacity of the box and its light, but not of [child].
   final Animation<double>? opacity;
 
-  /// How far the box is drawn past [child], off the screen: a sheet's edge
-  /// without its hairline and its corners.
+  /// How far the box is drawn beyond [child], such as past the edge of the
+  /// screen.
   final EdgeInsets overhang;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget? child;
 
   @override
@@ -335,9 +328,7 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Paints an [AuroraSurface]: its box and hairline in plain paint, and its
-/// light, when it has any, in a picture of its own, so that light that moves
-/// draws nothing else again.
+/// The render object of an [AuroraSurface].
 ///
 /// {@category Light}
 class RenderAuroraSurface extends RenderProxyBox {
@@ -416,10 +407,10 @@ class RenderAuroraSurface extends RenderProxyBox {
   // Where along the edge its colours stand, set when it is first lit.
   double? _own;
 
-  /// Whether the piece is on the screen as last drawn.
+  /// Whether it is on the screen.
   bool get isShown => attached && (_picture?.attached ?? false);
 
-  /// Whether some of it is in sight: drawn, and not scrolled or clipped away.
+  /// Whether some of it can be seen.
   bool get isInView => isShown && auroraInView(this);
 
   // It keeps a picture of its own while its light can move.
@@ -434,7 +425,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   // runs round a busy piece without light.
   bool get _moves => _lit || _motion.busy > 0.003;
 
-  /// Draws the light again as its numbers now stand, and nothing else.
+  /// Draws only the light again.
   void lightMoved() {
     if (!attached || !hasSize) return;
     final moves = _moves;
@@ -934,7 +925,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   }
 }
 
-/// How wide the line of keyboard focus is, in logical pixels.
+/// How wide the line of the keyboard focus is.
 const double auroraFocusLine = 1;
 
 // The line that runs round a piece at work without light.

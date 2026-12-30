@@ -1,5 +1,4 @@
-/// The lines a list under a field says for itself: nothing found, still
-/// looking, the search failed.
+/// What a field's list says without options: none fit, it is searching, or the search failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,12 +8,11 @@ import '../theme.dart';
 import 'caps.dart';
 import 'common.dart';
 
-/// An option's space in a field's list, a select's and a combobox's: its text on
-/// the field's, 8 px in at its density.
+/// The space around an option in a field's list.
 EdgeInsetsGeometry retroDesktopOptionPadding(RetroDesktopThemeData t) =>
     EdgeInsetsDirectional.fromSTEB(8 * t.density.horizontal, 10, 12, 10);
 
-/// Says in the list that no option fits, on the line an option's text takes.
+/// Says that no option fits.
 Widget retroDesktopNoMatches(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   return _listWide(
@@ -36,8 +34,7 @@ Widget _listWide(Widget line) => Align(
   child: line,
 );
 
-/// Says in the list that the search is still finding options, as the text
-/// that none match are said.
+/// Says that it is still searching.
 Widget retroDesktopSearching(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   return _listWide(
@@ -51,8 +48,7 @@ Widget retroDesktopSearching(BuildContext context) {
   );
 }
 
-/// Says in the list that the search failed, then a "Try again" row drawn as an
-/// option is: lit while the keys are on it, run by Enter or a press.
+/// Says that the search failed, with a row to try again.
 Widget retroDesktopSearchFailed(BuildContext context, RawSearchError failed) {
   final t = RetroDesktopTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

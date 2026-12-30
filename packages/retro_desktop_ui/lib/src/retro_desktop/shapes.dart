@@ -8,40 +8,36 @@ import 'package:ui_core/ui_core.dart'
 
 import 'behavior.dart' show RetroDesktopFocusRing;
 
-/// Retro Desktop's outline: square, or each corner cut straight across by its own amount, as the period's pixel art
-/// drew a corner. The highlight and shade of a bevel are painted by the component inside it.
+/// An outline that is square, or has its corners cut off.
 ///
-/// [cuts] gives each corner's cut as its radius's x (start and end follow the text direction with a
-/// [BorderRadiusDirectional]); [RetroDesktopBorder.bevelled] cuts every corner by one amount.
+/// A [BorderRadiusDirectional] for [cuts] is mirrored where the text runs from right to left.
 ///
 /// ```dart
 /// const RetroDesktopBorder(cuts: BorderRadius.only(topLeft: Radius.circular(4), bottomRight: Radius.circular(4)))
 /// ```
 @immutable
 class RetroDesktopBorder extends OutlinedBorder {
-  /// A border whose corners are each cut by their own amount, [cuts].
+  /// An outline whose corners are cut by [cuts].
   const RetroDesktopBorder({super.side, this.cuts = BorderRadius.zero})
     : _cut = null;
 
-  /// Creates a border with square corners.
+  /// A square outline.
   const RetroDesktopBorder.square({super.side})
     : cuts = BorderRadius.zero,
       _cut = null;
 
-  /// Creates a border with every corner cut by [cut]: one is the offered bevelled form.
+  /// An outline whose corners are all cut by [cut].
   const RetroDesktopBorder.bevelled({super.side, double cut = 1})
     : cuts = BorderRadius.zero,
       // ignore: prefer_initializing_formals — the named parameter keeps its public name.
       _cut = cut;
 
-  /// Each corner's cut, as its radius's x: zero is square. Ignored when the border was made
-  /// [RetroDesktopBorder.bevelled], whose one cut stands on every corner ([cut]).
+  /// How much of each corner is cut off: the x of its radius. With [RetroDesktopBorder.bevelled] use [cut].
   final BorderRadiusGeometry cuts;
 
   final double? _cut;
 
-  /// The cut every corner takes when it is one amount ([RetroDesktopBorder.bevelled]); otherwise the top-left
-  /// corner's (left to right).
+  /// How much is cut off every corner, or the top left one if they differ.
   double get cut => _cut ?? cuts.resolve(TextDirection.ltr).topLeft.x;
 
   // Each corner's cut in [direction]: top left, top right, bottom right, bottom left.
@@ -258,41 +254,38 @@ class RetroDesktopBorder extends OutlinedBorder {
       : '${objectRuntimeType(this, 'RetroDesktopBorder')}($side, cuts: $cuts)';
 }
 
-/// How a bevel is drawn: the light along the top and the start, the shade along the bottom and the end.
+/// The light and dark edges that make a button look raised.
 ///
-/// Platinum's is [soft]: one step [depth] wide inside a dark outline, its surface darkening when pressed. Chisel's is
-/// [chiselled]: [hard], two steps each [depth] wide with no outline round them, the whole bevel turned inside out and
-/// the label moved a pixel while pressed ([insetOnPress]). A [hard] bevel is the mid-90s PC's hand throughout: flat
-/// surfaces, sunken fields and chosen segments, a frame of two steps round a window.
+/// [soft] is that of the Platinum appearance and [chiselled] that of Chisel.
 ///
 /// ```dart
 /// const RetroDesktopBevel(depth: 2, hard: true, insetOnPress: true)
 /// ```
 @immutable
 class RetroDesktopBevel with Diagnosticable {
-  /// A bevel of [depth] logical pixels a step.
+  /// Edges that are [depth] wide.
   const RetroDesktopBevel({
     this.depth = 1,
     this.hard = false,
     this.insetOnPress = false,
   });
 
-  /// Platinum's soft one-step bevel, the default.
+  /// One light and one dark edge.
   static const RetroDesktopBevel soft = RetroDesktopBevel();
 
-  /// Chisel's hard two-step bevel, pressed in.
+  /// Two light and two dark edges; a pressed button looks pushed in.
   static const RetroDesktopBevel chiselled = RetroDesktopBevel(
     hard: true,
     insetOnPress: true,
   );
 
-  /// Each step's width in logical pixels (the period drew 1).
+  /// How wide each edge is.
   final double depth;
 
-  /// Whether the bevel is the hard two-step kind (the mid-90s PC's), not Platinum's soft one.
+  /// Whether there are two edges on each side, without an outline.
   final bool hard;
 
-  /// Whether a pressed surface turns its bevel inside out and moves its label a pixel down and toward the end.
+  /// Whether a pressed button looks pushed in and its label moves.
   final bool insetOnPress;
 
   /// A copy with the given values replaced.
@@ -303,7 +296,7 @@ class RetroDesktopBevel with Diagnosticable {
         insetOnPress: insetOnPress ?? this.insetOnPress,
       );
 
-  /// Between [a] and [b]: the depth blends, the kind switches halfway.
+  /// Between [a] and [b] at [t].
   static RetroDesktopBevel lerp(
     RetroDesktopBevel a,
     RetroDesktopBevel b,
@@ -339,36 +332,34 @@ class RetroDesktopBevel with Diagnosticable {
   }
 }
 
-/// What fills an active window's title bar beside its title.
+/// The background of an active window's title bar.
 enum RetroDesktopTitleFinish {
-  /// Platinum's horizontal pinstripes, the bevel's light and shade a line apart.
+  /// Thin lines, as in the Platinum appearance.
   pinstripes,
 
-  /// One solid band in the highlight, the title in the colour on the highlight: Chisel's.
+  /// The accent colour, as in the Chisel appearance.
   band,
 
-  /// The highlight running into its lighter mid tone across the bar, the title in the colour on the highlight.
+  /// A gradient from the accent colour to a lighter one.
   gradient,
 
-  /// A 50% dither of the highlight on the window's grey, one pixel a cell.
+  /// A pattern of dots in the accent colour.
   dither,
 
-  /// Nothing: the window's grey, the title alone.
+  /// Grey, with nothing on it.
   plain,
 }
 
-/// Where a title bar's window controls stand, and how they are drawn.
+/// The buttons of a window's title bar.
 enum RetroDesktopTitleControls {
-  /// Platinum's small square boxes: close at the start, zoom and fold at the end.
+  /// Small boxes: close at the start, the others at the end, as in the Platinum appearance.
   boxes,
 
-  /// Chisel's bevelled buttons, all at the end: fold, zoom, then close a step apart.
+  /// Raised buttons at the end, with close as the last, as in the Chisel appearance.
   buttons,
 }
 
-/// A window's title bar: its [finish], whether its title stands centred ([centerTitle], as Flutter's `AppBar` says it)
-/// or at the start, its [controls], and the colours of a filled one: [color] on the window in use, [inactiveColor] on
-/// one behind it.
+/// How the title bars of windows look.
 ///
 /// ```dart
 /// const RetroDesktopTitleBar(finish: RetroDesktopTitleFinish.gradient, centerTitle: false, controls: RetroDesktopTitleControls.buttons)
@@ -376,7 +367,7 @@ enum RetroDesktopTitleControls {
 /// ```
 @immutable
 class RetroDesktopTitleBar with Diagnosticable {
-  /// A title bar; by default Platinum's.
+  /// A title bar like that of the Platinum appearance, except for what you set.
   const RetroDesktopTitleBar({
     this.finish = RetroDesktopTitleFinish.pinstripes,
     this.centerTitle = true,
@@ -387,40 +378,40 @@ class RetroDesktopTitleBar with Diagnosticable {
     this.inactiveTextColor,
   });
 
-  /// Platinum's: pinstripes, the title centred, the close box at the start.
+  /// That of the Platinum appearance: thin lines, the title in the middle and small boxes.
   static const RetroDesktopTitleBar platinum = RetroDesktopTitleBar();
 
-  /// Chisel's: a solid band, the title at the start, three buttons at the end.
+  /// That of the Chisel appearance: a colour, the title at the start and three buttons.
   static const RetroDesktopTitleBar chisel = RetroDesktopTitleBar(
     finish: RetroDesktopTitleFinish.band,
     centerTitle: false,
     controls: RetroDesktopTitleControls.buttons,
   );
 
-  /// What fills the active bar beside the title.
+  /// The background while the window is active.
   final RetroDesktopTitleFinish finish;
 
-  /// Whether the title stands on the bar's middle; at the start when false.
+  /// Whether the title is in the middle, and not at the start.
   final bool centerTitle;
 
-  /// The window's controls.
+  /// The buttons.
   final RetroDesktopTitleControls controls;
 
-  /// The bar of the window in use, where its [finish] is a band or a gradient; null is the theme's highlight, which its
-  /// buttons and chosen rows have too. The other finishes are drawn on the window's own grey.
+  /// The colour while the window is active; null takes the accent colour. Only for a [finish] that is a colour or a
+  /// gradient.
   final Color? color;
 
-  /// The bar of a window behind the one in use, where its [finish] is a band or a gradient; null is the theme's dark
-  /// grey.
+  /// The colour while the window isn't active; null takes a dark grey. Only for a [finish] that is a colour or a
+  /// gradient.
   final Color? inactiveColor;
 
-  /// The title on [color]; null is the theme's light or dark ink, whichever reads there.
+  /// The colour of the title on [color]; null takes black or white, whichever can be read.
   final Color? textColor;
 
-  /// The title on [inactiveColor]; null is the theme's quiet ink where it reads there, else its light or dark one.
+  /// The colour of the title on [inactiveColor]; null takes one that can be read.
   final Color? inactiveTextColor;
 
-  /// Whether the active bar is filled, with [color] or the highlight, so its title takes the colour on that.
+  /// Whether the title bar of an active window has a colour or a gradient.
   bool get highlighted =>
       finish == RetroDesktopTitleFinish.band ||
       finish == RetroDesktopTitleFinish.gradient;
@@ -492,37 +483,38 @@ class RetroDesktopTitleBar with Diagnosticable {
   }
 }
 
-/// The busy pointer a spinning progress draws (`RetroDesktopCircularProgressIndicator` with no value).
+/// What a `RetroDesktopCircularProgressIndicator` without a value shows.
 enum RetroDesktopBusyMark {
-  /// Platinum's wristwatch, its long hand ticking round in twelve steps.
+  /// A wristwatch, as in the Platinum appearance.
   watch,
 
-  /// Chisel's hourglass, its sand running through and turning again.
+  /// An hourglass, as in the Chisel appearance.
   hourglass,
 }
 
-/// Where a scroll bar's arrows stand.
+/// Where a scroll bar has arrows.
 enum RetroDesktopScrollArrows {
-  /// One at each end of the track, as the period's two desktops drew them.
+  /// One at each end.
   split,
 
-  /// Both together at the track's far end (the bottom, or the end), as the workstations drew them.
+  /// Both at the bottom, or at the end.
   together,
 
-  /// None: the track and its thumb alone, the default (the keys, the wheel and the track's page press scroll).
+  /// Nowhere.
   none,
 }
 
-/// Which late-90s desktop the parts draw: a bundle of the period's choices, which every part reads through the theme.
-/// [platinum] (the late-90s desktop) is the default, [chisel] (the mid-90s PC) the other the period offered; an app
-/// builds its own, or overrides one choice on the theme (`RetroDesktopThemeData(bevel: ...)`).
+/// How the components are drawn: corners, edges, title bars and the focus ring.
+///
+/// [platinum], the default, is like a Mac of the late nineties and [chisel] like a PC of that time. Make one of your
+/// own, or change a single thing in the theme, such as `RetroDesktopThemeData(bevel: ...)`.
 ///
 /// ```dart
 /// RetroDesktopAppearance.platinum.copyWith(titleBar: RetroDesktopTitleBar.chisel)
 /// ```
 @immutable
 class RetroDesktopAppearance with Diagnosticable {
-  /// An appearance of the given choices.
+  /// An appearance like [platinum], except for what you set.
   const RetroDesktopAppearance({
     required this.name,
     this.shapes = RetroDesktopShapes.platinum,
@@ -533,10 +525,7 @@ class RetroDesktopAppearance with Diagnosticable {
     this.scrollArrows = RetroDesktopScrollArrows.none,
   });
 
-  /// The mid-90s PC: square corners everywhere, a hard two-step bevel (light above and toward the start, dark below
-  /// and toward the end; fields sunk the other way), a pressed surface that inverts its bevel and moves its label one
-  /// pixel, a dotted focus rectangle inside the surface, an hourglass, and a solid title bar with the title at its start
-  /// and square buttons at its end.
+  /// Square corners, hard edges, a dotted focus ring, an hourglass, and title bars in the accent colour.
   static const RetroDesktopAppearance chisel = RetroDesktopAppearance(
     name: 'chisel',
     shapes: RetroDesktopShapes.chisel,
@@ -546,39 +535,37 @@ class RetroDesktopAppearance with Diagnosticable {
     busy: RetroDesktopBusyMark.hourglass,
   );
 
-  /// The late-90s platinum desktop, the default: grey plates in a one-pixel dark outline round a soft one-step bevel,
-  /// push buttons and popups in a small rounded rectangle, windows and fields square, a pressed surface that darkens
-  /// without moving, a two-pixel focus ring outside the part in the accent, a wristwatch, and a pinstriped title bar
-  /// with the title centred and a close box at its start.
+  /// Rounded buttons, soft edges, a focus ring around the control, a wristwatch, and title bars with thin lines. It is
+  /// the default.
   static const RetroDesktopAppearance platinum = RetroDesktopAppearance(
     name: 'platinum',
   );
 
-  /// The period's two, Chisel first.
+  /// Both appearances.
   static const List<RetroDesktopAppearance> values = [chisel, platinum];
 
-  /// The appearance's name, for a picker and for diagnostics.
+  /// Its name, for a list to choose from.
   final String name;
 
-  /// The outlines by role.
+  /// The outlines of the components.
   final RetroDesktopShapes shapes;
 
-  /// The bevel every raised and sunken surface draws.
+  /// The edges of buttons, panels and fields.
   final RetroDesktopBevel bevel;
 
-  /// The keyboard focus ring; its colour, when it gives none, the theme's.
+  /// The focus ring.
   final RetroDesktopFocusRing focus;
 
-  /// A window's title bar.
+  /// The title bars of windows.
   final RetroDesktopTitleBar titleBar;
 
-  /// The busy pointer.
+  /// What an indicator without a value shows.
   final RetroDesktopBusyMark busy;
 
-  /// Where a scroll bar's arrows stand.
+  /// Where a scroll bar has arrows.
   final RetroDesktopScrollArrows scrollArrows;
 
-  /// A copy with the given choices replaced.
+  /// A copy with the given values replaced.
   RetroDesktopAppearance copyWith({
     String? name,
     RetroDesktopShapes? shapes,
@@ -630,20 +617,17 @@ class RetroDesktopAppearance with Diagnosticable {
   }
 }
 
-/// The outlines a part takes by role, read by every part drawn in the look's hand
-/// (`RetroDesktopTheme.of(context).shapes`). Each appearance brings its own ([RetroDesktopShapes.platinum],
-/// [RetroDesktopShapes.chisel]); an app gives the theme its own (`RetroDesktopThemeData(shapes: ...)`), and a component
-/// theme or a part's `style:` sets one part's.
+/// The outlines of a theme's components.
 ///
-/// Any [OutlinedBorder] draws as given: a [RetroDesktopBorder]'s stairs and cuts stay on the pixel grid, a round or a
-/// stadium is drawn smooth (off the period's grid, the app's call).
+/// Each appearance has its own. Set others with `RetroDesktopThemeData(shapes: ...)`, or for one component with its
+/// style. Any [OutlinedBorder] can be used.
 ///
 /// ```dart
 /// RetroDesktopShapes.platinum.copyWith(button: const StadiumBorder())
 /// ```
 @immutable
 class RetroDesktopShapes with Diagnosticable {
-  /// Outlines by role; each left out is square ([RetroDesktopBorder.square]), [button] is [small] and [radio] a circle.
+  /// Outlines; those you don't give are square, except for [radio].
   const RetroDesktopShapes({
     this.small = const RetroDesktopBorder.square(),
     this.medium = const RetroDesktopBorder.square(),
@@ -653,44 +637,41 @@ class RetroDesktopShapes with Diagnosticable {
     this.radio = const CircleBorder(),
   }) : _buttonShape = button;
 
-  /// The Platinum appearance (the late-90s desktop): push buttons, popups and the ends of a segmented row in a 4 px
-  /// rounded rectangle; fields, checkboxes, cards, windows and marks square.
+  /// Those of the Platinum appearance: rounded buttons, and all else square.
   static const RetroDesktopShapes platinum = RetroDesktopShapes(
     button: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(4)),
     ),
   );
 
-  /// The Chisel appearance (the mid-90s PC): square everywhere.
+  /// Those of the Chisel appearance: all square, except for [radio].
   static const RetroDesktopShapes chisel = RetroDesktopShapes();
 
-  /// The outlines [appearance] draws: its [RetroDesktopAppearance.shapes].
+  /// Those of [appearance].
   static RetroDesktopShapes forAppearance(RetroDesktopAppearance appearance) =>
       appearance.shapes;
 
-  /// A control's corners.
+  /// That of fields, checkboxes and other small controls.
   final OutlinedBorder small;
 
-  /// A frame's corners.
+  /// That of cards and frames.
   final OutlinedBorder medium;
 
-  /// A window's corners.
+  /// That of windows and dialogs.
   final OutlinedBorder large;
 
-  /// A capsule's or a compact mark's corners.
+  /// That of small marks, such as badges and dots.
   final OutlinedBorder full;
 
   final OutlinedBorder? _buttonShape;
 
-  /// Push buttons, popups, icon buttons, chips and a segmented row's ends:
-  /// the parts a desktop drew as buttons. [small] unless given.
+  /// That of buttons, chips and segments; it is [small] unless you give one.
   OutlinedBorder get button => _buttonShape ?? small;
 
-  /// Exclusive-choice controls: a circle in both appearances.
+  /// That of radio buttons.
   final OutlinedBorder radio;
 
-  /// The radius a corner step ([RawCorner]) of a style's `corners` draws in this look: none 0, extraSmall 2,
-  /// small 4 (Platinum's button), medium 6, large 8, extraLarge 12; full is half the shorter side.
+  /// The radius of a [RawCorner]: 0, 2, 4, 6, 8 or 12, and for `full` half of the shorter side.
   static double cornerRadius(RawCorner step) => switch (step) {
     RawCorner.none => 0,
     RawCorner.extraSmall => 2,
@@ -701,10 +682,8 @@ class RetroDesktopShapes with Diagnosticable {
     RawCorner.full => double.infinity,
   };
 
-  /// The outline a part draws: [shape] (its `style:`'s or its component theme's) as given, else [fallback] (the part's
-  /// own); then each corner [corners] gives takes that step ([cornerRadius]), a [RetroDesktopBorder] cut on that
-  /// corner, any other outline rounded there. Nothing is held to the period's grid: the app's outline is drawn as it
-  /// is.
+  /// The outline for a control of your own that has a style: [shape], or [fallback] without one, with the [radius] or
+  /// the [corners] of the style.
   ///
   /// ```dart
   /// RetroDesktopTheme.of(context).shapes.styled(null, RetroDesktopTheme.of(context).shapes.button, corners: const RawCorners(topStart: RawCorner.large))
@@ -723,8 +702,7 @@ class RetroDesktopShapes with Diagnosticable {
     return withCorners(drawn, corners, textDirection: textDirection);
   }
 
-  /// [outline] with each corner's radius from [radius], in its own corner style: a [RetroDesktopBorder] cut by it, a
-  /// [RoundedRectangleBorder] or a [RawCornerBorder] keeping its corner styles, any other outline a rounded rectangle.
+  /// [outline] with other corners of the same kind: cut, or rounded by [radius].
   static OutlinedBorder withRadius(
     OutlinedBorder outline,
     BorderRadiusGeometry radius,
@@ -738,9 +716,7 @@ class RetroDesktopShapes with Diagnosticable {
     _ => RoundedRectangleBorder(side: outline.side, borderRadius: radius),
   };
 
-  /// [outline] with each corner [corners] gives at that step ([cornerRadius]); the others keep [outline]'s own. A
-  /// [RetroDesktopBorder] is cut on those corners; a [RoundedRectangleBorder] rounded; any other outline becomes a
-  /// rounded rectangle with those corners (its own taken as square).
+  /// [outline] with the corners that [corners] names changed, and the others as they are.
   static OutlinedBorder withCorners(
     OutlinedBorder outline,
     RawCorners corners, {
@@ -811,12 +787,10 @@ class RetroDesktopShapes with Diagnosticable {
     }
   }
 
-  /// [shape] held to the period's outlines on the pixel grid, [fallback] when there is none: a helper for an app that
-  /// wants its own outline kept to the look's grid (the parts no longer call it). A [RetroDesktopBorder] keeps its
-  /// cuts, rounded to whole pixels and at most 2; a circle stays a circle; a rounded rectangle keeps its own corners,
-  /// on whole pixels, where this set rounds its buttons (Platinum: up to 8) and goes square where it doesn't (Chisel);
-  /// a radius past 8 keeps [fallback]. Any other outline (a stadium, a superellipse) keeps [fallback] too. The side is
-  /// kept, at most 2 wide.
+  /// [shape] on whole pixels, or [fallback] for an outline that can't be drawn that way, such as a `StadiumBorder`.
+  ///
+  /// No component uses it: they draw your outline as it is. A cut is at most 2, a radius at most 8, and in the Chisel
+  /// appearance round corners are square.
   ///
   /// ```dart
   /// RetroDesktopTheme.of(context).shapes.onGrid(const StadiumBorder(), RetroDesktopTheme.of(context).shapes.small)
@@ -876,7 +850,7 @@ class RetroDesktopShapes with Diagnosticable {
     }
   }
 
-  /// The radius supported by Flutter's narrow scrollbar track.
+  /// The radius for the track of a Flutter `Scrollbar`.
   Radius get scrollbarTrackRadius => switch (full) {
     StadiumBorder() || CircleBorder() => const Radius.circular(3),
     RoundedRectangleBorder(:final borderRadius) =>
@@ -885,27 +859,21 @@ class RetroDesktopShapes with Diagnosticable {
     _ => Radius.zero,
   };
 
-  /// The concentric outline inside [outline], without a second border.
-  /// Rounded radii lose exactly the inset; a 45° pixel cut moves by the inset
-  /// times (√2 − 1), as its diagonal does, to whole pixels; capsules and circles stay.
+  /// The outline that is [amount] inside [outline], with corners that fit it.
   static OutlinedBorder inset(
     OutlinedBorder outline,
     double amount, {
     TextDirection textDirection = TextDirection.ltr,
   }) => _offset(outline, -amount, textDirection);
 
-  /// The concentric outline [amount] outside [outline], without a border:
-  /// a focus ring's shape (radius plus the gap) around a part.
+  /// The outline that is [amount] outside [outline], with corners that fit it, such as for a focus ring.
   static OutlinedBorder outset(
     OutlinedBorder outline,
     double amount, {
     TextDirection textDirection = TextDirection.ltr,
   }) => _offset(outline, amount, textDirection);
 
-  /// [inner] unless its rounded corners have shrunk below [minimum]'s, then
-  /// [minimum]: a highlight set well inside a rounded surface (a menu item)
-  /// keeps the family's control corners rather than going square. Square and
-  /// cut families are left as they are: their menus select in square bars.
+  /// [inner], or [minimum] if the corners of [inner] are less round.
   static OutlinedBorder atLeast(
     OutlinedBorder inner,
     OutlinedBorder minimum, {
@@ -930,8 +898,7 @@ class RetroDesktopShapes with Diagnosticable {
     );
   }
 
-  /// [outline] with square bottom corners: a part set on the screen's foot
-  /// (a sheet) keeps its family at the top and meets the edge flush.
+  /// [outline] with square corners at the bottom, for something at the bottom of the screen.
   static OutlinedBorder topOnly(
     OutlinedBorder outline, {
     TextDirection textDirection = TextDirection.ltr,
@@ -996,7 +963,7 @@ class RetroDesktopShapes with Diagnosticable {
     return outline.copyWith(side: BorderSide.none);
   }
 
-  /// A copy with the given outlines replaced.
+  /// A copy with the given values replaced.
   RetroDesktopShapes copyWith({
     OutlinedBorder? small,
     OutlinedBorder? medium,
@@ -1013,7 +980,7 @@ class RetroDesktopShapes with Diagnosticable {
     radio: radio ?? this.radio,
   );
 
-  /// Between [a] and [b], outline by outline ([OutlinedBorder.lerp]).
+  /// Between [a] and [b] at [t].
   static RetroDesktopShapes lerp(
     RetroDesktopShapes a,
     RetroDesktopShapes b,

@@ -1,13 +1,12 @@
-/// The column a [SketchScreen] holds its page to, for the top bar over it.
+/// Tells the bar at the top of a page how wide the content is.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// The widest a page's content stands ([maxWidth], inside the page's
-/// margins) and where it stands in a wider window ([alignment]), told to the
-/// top bar over it so its title and its keys keep to the same column.
+/// Tells the bar at the top how wide the page's content is, so that its title
+/// and buttons align with it.
 class SketchPageColumn extends InheritedWidget {
-  /// A page held to [maxWidth].
+  /// A page whose content is at most [maxWidth] wide.
   const SketchPageColumn({
     super.key,
     required this.maxWidth,
@@ -15,13 +14,13 @@ class SketchPageColumn extends InheritedWidget {
     required super.child,
   });
 
-  /// The widest the page's content stands.
+  /// The largest width of the content.
   final double maxWidth;
 
-  /// Where the column stands in a wider window.
+  /// Where the content is in a wider window.
   final AlignmentGeometry alignment;
 
-  /// The column of the page at [context], or null outside a page.
+  /// The values of the page round [context]; null outside a page.
   static SketchPageColumn? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SketchPageColumn>();
 

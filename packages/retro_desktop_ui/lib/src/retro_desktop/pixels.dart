@@ -11,28 +11,28 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// A CSS `blur` as Flutter's `blurRadius`: CSS blur B is sigma B/2, Flutter's radius r is sigma .57735 r + .5.
+/// Turns the blur of a CSS shadow into the `blurRadius` of a Flutter one.
 double retroDesktopBlur(double css) => (css / 2 - .5) / .57735;
 
-/// What a `RetroDesktopPixelPaint` draws: through [RetroDesktopPixelGrid], so it lands on the grid.
+/// Paints on whole pixels of the screen, for a [RetroDesktopPixelPaint]. Extend it for a drawing of your own.
 abstract class RetroDesktopPixelPainter {
-  /// Creates a [RetroDesktopPixelPainter].
+  /// For a class that extends it.
   const RetroDesktopPixelPainter();
 
-  /// Draws this part using its current data and pixel grid.
+  /// Paints on [px].
   void paint(RetroDesktopPixelGrid px, Size size);
 
-  /// Whether the new painter changes any visible drawing input.
+  /// Whether it must be painted again after `old`.
   bool shouldRepaint(covariant RetroDesktopPixelPainter old);
 }
 
-/// Paints its [painter] on the device's pixel grid, behind [child], or over it when [foreground].
+/// Shows a [painter] behind or in front of [child], on whole pixels of the screen, so that thin lines are sharp.
 ///
 /// ```dart
 /// RetroDesktopPixelPaint(painter: painter, child: const SizedBox(width: 80, height: 40))
 /// ```
 class RetroDesktopPixelPaint extends SingleChildRenderObjectWidget {
-  /// Creates a [RetroDesktopPixelPaint].
+  /// Shows [painter].
   const RetroDesktopPixelPaint({
     super.key,
     required this.painter,
@@ -40,10 +40,10 @@ class RetroDesktopPixelPaint extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// The painter drawn behind the child.
+  /// What is painted.
   final RetroDesktopPixelPainter painter;
 
-  /// Whether the painter is drawn over the child instead of behind it.
+  /// Whether it is painted in front of [child].
   final bool foreground;
   @override
   RenderRetroDesktopPixelPaint createRenderObject(BuildContext context) =>
@@ -74,10 +74,9 @@ class RetroDesktopPixelPaint extends SingleChildRenderObjectWidget {
   }
 }
 
-/// Render object used by the corresponding desktop layout widget.
+/// The render object of a [RetroDesktopPixelPaint].
 class RenderRetroDesktopPixelPaint extends RenderProxyBox {
-  /// Creates a [RenderRetroDesktopPixelPaint]. [direction] places the light at the top start (see
-  /// [RetroDesktopPixelGrid.direction]).
+  /// Paints on whole pixels, in [direction].
   RenderRetroDesktopPixelPaint(
     this._painter,
     this._foreground, [
@@ -85,7 +84,7 @@ class RenderRetroDesktopPixelPaint extends RenderProxyBox {
   ]);
   RetroDesktopPixelPainter _painter;
 
-  /// The reading direction the painter draws in: its light stands at the top start.
+  /// Whether it is painted from left to right or from right to left.
   TextDirection get direction => _direction;
   TextDirection _direction;
   set direction(TextDirection value) {
@@ -94,7 +93,7 @@ class RenderRetroDesktopPixelPaint extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// Whether this painter draws over its child.
+  /// Whether it is painted in front of its child.
   bool get foreground => _foreground;
   bool _foreground;
   set foreground(bool value) {
@@ -103,7 +102,7 @@ class RenderRetroDesktopPixelPaint extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// For a subclass that works its painter out as it paints: no repaint is asked for.
+  /// Sets the painter while painting, without painting again.
   void paintWith(RetroDesktopPixelPainter p) => _painter = p;
 
   set painter(RetroDesktopPixelPainter next) {
@@ -148,9 +147,7 @@ class RenderRetroDesktopPixelPaint extends RenderProxyBox {
   bool hitTestSelf(Offset position) => child == null;
 }
 
-/// Internal, not exported (apps draw on the grid through RetroDesktopPixelPaint): the device's grid under [box], drawn
-/// in [direction]. The focus ring's custom paint hands it to its painter, and stays a custom paint so a checker reading
-/// surfaces still finds the surface under it.
+/// The pixels of the screen under [box].
 RetroDesktopPixelGrid retroDesktopGridUnder(
   RenderBox box,
   Canvas canvas, [
@@ -169,12 +166,10 @@ RetroDesktopPixelGrid retroDesktopGridUnder(
   );
 }
 
-/// The grid under a box. A `RetroDesktopPixelPainter` is handed one, and draws through it, in the box's own
-/// coordinates.
+/// The pixels of the screen, for painting sharp lines and areas. A [RetroDesktopPixelPainter] gets one.
 ///
-/// The light stands at the top start of the reading [direction]: the top left, or the top right right to left. [bevel],
-/// [grooveDown], [fall] and [lit] take their light and shade from it, so a part drawn through them right to left is the
-/// mirror of itself left to right.
+/// The light comes from the top left, or from the top right where the text runs from right to left. Paint edges with
+/// [bevel], [grooveDown], [fall] and [lit], which follow it.
 class RetroDesktopPixelGrid {
   RetroDesktopPixelGrid._(
     this.canvas,
@@ -196,25 +191,21 @@ class RetroDesktopPixelGrid {
     _halfDown = direction == TextDirection.rtl;
   }
 
-  /// Draws off the grid's own transform: for a painter given a plain canvas and nothing else, like a picture's slow
-  /// path.
+  /// For a `Canvas` alone, without a widget.
   factory RetroDesktopPixelGrid.plain(
     Canvas canvas, {
     TextDirection direction = TextDirection.ltr,
   }) => RetroDesktopPixelGrid._(canvas, Matrix4.identity(), 1, direction);
 
-  /// The canvas receiving the snapped drawing operations.
+  /// The canvas.
   final Canvas canvas;
   final double _dpr;
   late final double _sx, _sy, _tx, _ty;
 
-  /// The reading direction the box is drawn in. Its light stands at the top start: the top left left to right, the top
-  /// right right to left.
+  /// Whether it is painted from left to right or from right to left.
   final TextDirection direction;
 
-  /// Whether the light stands at the top right on screen: right to left, unless the box is drawn flipped across, which
-  /// turns a light drawn at the top left round already. A painter drawing its own sides reads it; [bevel],
-  /// [grooveDown], [fall] and [lit] read it themselves.
+  /// Whether the light comes from the right on the screen.
   bool get litFromRight => _fromRight;
   late bool _fromRight;
 
@@ -222,15 +213,12 @@ class RetroDesktopPixelGrid {
   // it snaps to the right one: so a part drawn right to left lands on the grid as the mirror of itself left to right.
   late bool _halfDown;
 
-  /// A step [across] and [down] away from the light: down and to the end. A pressed surface's text sinks by `fall(1, 1)`;
-  /// a shadow falls by `fall(2, 2)`.
+  /// An offset away from the light, such as for a shadow: [down], and [across] to the end.
   Offset fall(double across, double down) =>
       Offset(_fromRight ? -across : across, down);
 
-  /// Runs [draw], a drawing lit from the top left, mirrored across [box] when the light stands at the top right, so it
-  /// is lit from the top start. For a part whose only sides are its light's (a box, a head, a frame): what it draws
-  /// stands the same either way round. Inside it [bevel], [grooveDown] and [fall] draw as left to right, the mirror
-  /// turning them. On the grid when [box] is.
+  /// Paints [draw] mirrored in [box] where the light comes from the right. In it, paint as if the light came from the
+  /// left.
   void lit(Rect box, void Function() draw) {
     if (!_fromRight) return draw();
     canvas.save();
@@ -248,42 +236,41 @@ class RetroDesktopPixelGrid {
     }
   }
 
-  /// One logical pixel, down and across, as a whole number of device pixels.
+  /// The height and the width of a thin line: about 1, in whole pixels of the screen.
   late final double hair, hairX;
 
-  /// The local x nearest [v] that falls on a device pixel's edge; halfway between two, the one toward the end of the
-  /// reading direction.
+  /// The place nearest to [v] across that is between two pixels.
   double x(double v) {
     final d = (_tx + v * _sx) * _dpr;
     final edge = _halfDown ? (d - .5).ceilToDouble() : d.roundToDouble();
     return (edge / _dpr - _tx) / _sx;
   }
 
-  /// The local y nearest [v] that falls on a device pixel's edge.
+  /// The place nearest to [v] down that is between two pixels.
   double y(double v) =>
       (((_ty + v * _sy) * _dpr).roundToDouble() / _dpr - _ty) / _sy;
 
-  /// Rounds a vertical extent to a whole number of device pixels.
+  /// A height in whole pixels.
   double extent(double logical) =>
       (logical * (_sy * _dpr).abs()).roundToDouble() / (_sy * _dpr).abs();
 
-  /// Aligns a logical rectangle or coordinate to the device-pixel grid.
+  /// A rectangle in whole pixels.
   Rect snap(Rect r) =>
       Rect.fromLTRB(x(r.left), y(r.top), x(r.right), y(r.bottom));
 
-  /// A filled rectangle with its edges on the grid.
+  /// Fills a rectangle.
   void fill(Rect r, Color color) {
     if (color.a == 0) return;
     canvas.drawRect(snap(r), Paint()..color = color);
   }
 
-  /// A rectangle given by edges already snapped.
+  /// Fills a rectangle whose edges are already on whole pixels.
   void fillExact(double l, double t, double r, double b, Color color) {
     if (color.a == 0) return;
     canvas.drawRect(Rect.fromLTRB(l, t, r, b), Paint()..color = color);
   }
 
-  /// A rectangle filled from [top] to [bottom].
+  /// Fills a rectangle from [top] to [bottom], with the colour [at] at [mid].
   void fillDown(Rect r, Color top, Color bottom, {double mid = .5, Color? at}) {
     final s = snap(r);
     canvas.drawRect(
@@ -298,7 +285,7 @@ class RetroDesktopPixelGrid {
     );
   }
 
-  /// A 1 lp frame just inside [r].
+  /// Paints a frame 1 wide inside [r].
   void frame(Rect r, Color color) {
     final s = snap(r);
     fillExact(s.left, s.top, s.right, s.top + hair, color);
@@ -307,8 +294,7 @@ class RetroDesktopPixelGrid {
     fillExact(s.right - hairX, s.top + hair, s.right, s.bottom - hair, color);
   }
 
-  /// Light top and start, shade bottom and end: CSS `inset 1px 1px 0 light, inset -1px -1px 0 shade` left to right (its
-  /// mirror right to left), light on top.
+  /// Paints the light and the dark edges of a raised rectangle. For one that is pressed in, swap the colours.
   void bevel(Rect r, Color light, Color shade) {
     final s = snap(r);
     final (lit, dark) = _fromRight
@@ -320,28 +306,25 @@ class RetroDesktopPixelGrid {
     fillExact(lit, s.top, lit + hairX, s.bottom, light);
   }
 
-  /// A horizontal rule [at] the given y, one hair tall.
+  /// Paints a line across.
   void ruleAcross(double l, double r, double at, Color color) {
     final top = y(at);
     fillExact(x(l), top, x(r), top + hair, color);
   }
 
-  /// A vertical rule [at] the given x, one hair wide.
+  /// Paints a line down.
   void ruleDown(double t, double b, double at, Color color) {
     final left = x(at);
     fillExact(left, y(t), left + hairX, y(b), color);
   }
 
-  /// A groove cut down from [t] to [b], two hairs wide from [at]: [shade] on its side toward the light (its start), and
-  /// [light] on its far side, as an etched rule takes a light from the top start.
+  /// Paints an engraved line down, two pixels wide.
   void grooveDown(double t, double b, double at, Color shade, Color light) {
     ruleDown(t, b, at, _fromRight ? light : shade);
     ruleDown(t, b, at + hairX, _fromRight ? shade : light);
   }
 
-  /// Bands up to the right inside [r], CSS `repeating-linear-gradient(-45deg, color 0 width, between width period)`,
-  /// read a device pixel at a time as a browser reads a hard stop: full colour, no blur, at any scale. For a mark's
-  /// small area.
+  /// Paints diagonal stripes in a small area.
   void diagonal(
     Rect r,
     double period,
@@ -386,7 +369,7 @@ class RetroDesktopPixelGrid {
   }
 }
 
-/// The inset of a well: 1 lp of light and shade outside, 1 lp of dark and body inside.
+/// Paints a panel that is set in.
 void retroDesktopInset(
   RetroDesktopPixelGrid px,
   Size size, {
@@ -409,7 +392,7 @@ void retroDesktopInset(
   px.bevel(inner, innerDark, innerBody);
 }
 
-/// Pinstripes down a rectangle: shade over light, one hair each. A title bar's.
+/// Paints the lines of a title bar.
 void retroDesktopPinstripes(
   RetroDesktopPixelGrid px,
   Rect r,
@@ -428,7 +411,7 @@ void retroDesktopPinstripes(
   }
 }
 
-/// Diagonal bands up to the right, CSS `repeating-linear-gradient(-45deg, a 0 w, b w period)`, inside [r].
+/// Paints diagonal stripes in [r].
 void retroDesktopDiagonal(
   Canvas canvas,
   Rect r,
@@ -469,12 +452,12 @@ void retroDesktopDiagonal(
   canvas.restore();
 }
 
-/// The desktop: the background and its weave.
+/// Paints the desktop with its pattern.
 class RetroDesktopDeskPainter extends CustomPainter {
-  /// Creates a [RetroDesktopDeskPainter].
+  /// A desktop in [colors].
   RetroDesktopDeskPainter(this.colors);
 
-  /// The colors used by this painter.
+  /// Its colours.
   final RetroDesktopColors colors;
   @override
   void paint(Canvas canvas, Size s) {
@@ -506,7 +489,7 @@ class RetroDesktopDeskPainter extends CustomPainter {
   bool shouldRepaint(RetroDesktopDeskPainter o) => o.colors != colors;
 }
 
-/// Draws a pixel-aligned directional triangle.
+/// Paints a triangle.
 void retroDesktopPaintTriangle(
   Canvas canvas,
   Size s,
@@ -538,24 +521,24 @@ void retroDesktopPaintTriangle(
   );
 }
 
-/// Whole cells of art, drawn as horizontal runs on the grid so no seam shows between them.
+/// Paints a drawing made of large pixels, without gaps between them.
 class RetroDesktopCells {
-  /// Creates a [RetroDesktopCells].
+  /// A drawing whose pixels are [cell] wide.
   RetroDesktopCells(this.px, this.cell, this.width, this.height);
 
-  /// The device-pixel grid used for this drawing.
+  /// The pixels of the screen.
   final RetroDesktopPixelGrid px;
 
-  /// The side of one cell, whole lp.
+  /// The width and height of a pixel of the drawing.
   final double cell;
 
-  /// How wide a part of the canvas may be drawn on.
+  /// The width that can be painted on.
   final double width;
 
-  /// How tall a part of the canvas may be drawn on.
+  /// The height that can be painted on.
   final double height;
 
-  /// Fills [cells], a set of (x, y) in cells.
+  /// Fills [cells], each given by its column and its row.
   void fill(Iterable<(int, int)> cells, Color color) {
     final rows = <int, List<int>>{};
     for (final (x, y) in cells) {

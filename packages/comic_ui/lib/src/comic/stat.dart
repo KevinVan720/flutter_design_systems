@@ -10,16 +10,12 @@ import 'chart.dart' show ComicSparkline;
 import 'component_themes.dart';
 import 'frames.dart' show ComicCaption, ComicPanel, ComicSpeaker;
 import 'knobs.dart' show ComicSpace;
-import 'layout.dart' show comicWidestWord;
 import 'parts/lettering.dart' show comicDisplayFor;
+import 'parts/whole_words.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
-
-// A free caption's frame round its words: its padding, its rule and the step
-// its shape stands in, both sides.
-const double _captionChrome = 48;
 
 /// One figure in a panel: its [label] in a narrator's caption box, the
 /// [value] lettered large under it, and, with a [change] and its [trend],
@@ -132,40 +128,11 @@ class ComicStat extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: ComicSpace.close,
           children: [
-            // The narrator's caption box, boxed on its four sides. A column
-            // too narrow for its widest word at large text sets the box
+            // The narrator's caption box, boxed on its four sides. In a column
+            // too narrow for its widest word at large text the box is set
             // smaller rather than break the word.
-            LayoutBuilder(
-              builder: (context, room) {
-                final caption = ComicCaption(
-                  Text(d.label),
-                  tone: captionTone,
-                  free: true,
-                );
-                final needs =
-                    comicWidestWord(
-                      upperCaseFor(
-                        d.label,
-                        Localizations.maybeLocaleOf(context),
-                      ),
-                      type.text(
-                        12,
-                        1.3,
-                        weight: FontWeight.w800,
-                        tracking: .05,
-                      ),
-                      textScaler: MediaQuery.textScalerOf(context),
-                    ) +
-                    _captionChrome;
-                if (!room.maxWidth.isFinite || needs <= room.maxWidth) {
-                  return caption;
-                }
-                return FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.topStart,
-                  child: SizedBox(width: needs, child: caption),
-                );
-              },
+            ComicWholeWords(
+              child: ComicCaption(Text(d.label), tone: captionTone, free: true),
             ),
             RawStatValue(
               fit: true,
@@ -206,11 +173,12 @@ class ComicStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => ComicSparkline(
+              LimitedBox(
+                maxWidth: 120,
+                child: ComicSparkline(
                   semanticLabel: historySummary ?? label,
                   values: d.history,
-                  width: room.maxWidth.isFinite ? room.maxWidth : 120,
+                  width: double.infinity,
                   height: 32,
                 ),
               ),

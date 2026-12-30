@@ -21,10 +21,10 @@ A description list sets labels and their values in pairs.
 
 `RetroDesktopFact(label, value, …)`
 
-- `String label`: The visible or accessible name of this part.
-- `String value`: The current value to display or edit.
-- `Widget? icon`: The glyph shown with the content.
-- `bool figures = false`: Whether `value` is set in the fixed-width surface, as a figure is.
+- `String label`: Its label.
+- `String value`: Its value.
+- `Widget? icon`: The icon before its label.
+- `bool figures = false`: Whether the value is in the font for numbers.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

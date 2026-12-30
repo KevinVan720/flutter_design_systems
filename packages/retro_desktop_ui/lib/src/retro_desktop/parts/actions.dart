@@ -9,10 +9,9 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A window's buttons, [spacing] apart across a row and down a column.
-/// Internal: hidden from the public barrel.
+/// The buttons of a dialog, beside each other or, where they don't fit, below each other.
 class RetroDesktopActionBar extends StatelessWidget {
-  /// Creates a [RetroDesktopActionBar].
+  /// A row of [children].
   const RetroDesktopActionBar({
     super.key,
     required this.spacing,
@@ -20,13 +19,13 @@ class RetroDesktopActionBar extends StatelessWidget {
     this.apart,
   });
 
-  /// The space between two buttons, across a row and down a column.
+  /// The space between the buttons.
   final double spacing;
 
-  /// The index of the button that stands apart at the row's start (the destructive one), or null.
+  /// Which button is alone at the start, or null.
   final int? apart;
 
-  /// The buttons, in reading order, the default one last.
+  /// The buttons, the main one last.
   final List<Widget> children;
 
   @override
@@ -48,8 +47,7 @@ class RetroDesktopActionBar extends StatelessWidget {
   }
 }
 
-/// Whether [context] stands in a [RetroDesktopActionBar]: a button there keeps to its text in the row, and takes the
-/// column's width when the bar stacks the buttons.
+/// Whether [context] is in a [RetroDesktopActionBar].
 bool retroDesktopInActionBar(BuildContext context) =>
     context.getInheritedWidgetOfExactType<_InActionBar>() != null;
 

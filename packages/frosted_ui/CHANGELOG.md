@@ -37,6 +37,8 @@
   and 44 with a tag.
 - A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` leaves the field's edge free, 4 px over and
   under it. It was 1 px from it.
+- An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` makes them equally high. It was an error in
+  Flutter.
 - In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
   stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, and the glow of the
   lights behind a page, of a heatmap's chosen day and of a meter's bar are drawn without a blur now (`paintBoxShadow` of

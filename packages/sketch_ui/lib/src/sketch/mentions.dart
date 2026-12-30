@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a sheet at the caret's line.
+/// Sketch's mentions and commands in a text field.
 library;
 
 import 'dart:math' as math;
@@ -19,17 +18,12 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Mentions in the text field in [child]: people after `@`, or something to insert after `/`.
 ///
-/// Typing one of the [triggers]' signs opens a sheet at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, in a pencil of its own
-/// colour and underlined with it: one Backspace takes it, and it is copied as its
-/// words.
+/// Typing one of the signs of [triggers] opens a list, which gets shorter as the user types on. The arrow keys move
+/// through it, Enter, Tab or a press chooses, and Escape closes it. One Backspace removes a whole mention.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController]; its `mentions` are the chosen ones, with their places in the text.
 ///
 /// ```dart
 /// SketchMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: SketchTextField(labelText: 'Comment', controller: comment))
@@ -46,20 +40,19 @@ class SketchMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, with what each one offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The pencil a piece is written in; null: the accent.
+  /// The colour of a mention; null uses the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Overrides, over [SketchThemeData.mentionsStyle]: the sheet's paper, its line
-  /// and its text.
+  /// The style; it overrides [SketchThemeData.mentionsStyle]. It is for the list that opens.
   ///
   /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final SketchStyle? style;
 
-  /// Holds the field.
+  /// The widget that contains the text field.
   final Widget child;
 
   // The sheet's width at the reader's normal text size.

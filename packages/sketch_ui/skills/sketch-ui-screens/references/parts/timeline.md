@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `SketchTimelineEntry(…)`
 
 - `required String title`: What happened.
-- `String? time`: When, as the app writes it.
-- `String? body`: More text under it.
-- `bool done = true`: Whether it has happened: an inked dot; to come, a pencil ring.
-- `Widget? mark`: A small mark in the dot's place, 20 across at the reader's normal text size: a `SketchWorkMark`.
+- `String? time`: The time, as text.
+- `String? body`: A second text below the title.
+- `bool done = true`: Whether it has happened.
+- `Widget? mark`: A small widget in place of the dot, such as a `SketchWorkMark`, 20 wide at the normal text size.
 
 Used with it: [`SketchButton`](button.md).
 

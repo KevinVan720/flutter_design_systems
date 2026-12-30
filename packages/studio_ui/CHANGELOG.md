@@ -28,6 +28,8 @@
 - A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` leaves the window's edge free,
   4 px over and under it. It filled the window from edge to edge.
 - The third line of a chart can be told from the glass of every display, an LCD's too.
+- A `StudioPaletteSwatch` shows a palette's second colour as the metal. It showed the last one, which is another in a
+  palette of three or four colours.
 
 ## 5.8.1
 

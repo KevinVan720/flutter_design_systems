@@ -24,12 +24,12 @@ A tour leads people through a screen, one part at a time.
 
 `AuroraTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the part it is about; null puts the card in the middle.
-- `required Widget title`: The card's heading.
-- `Widget? body`: More words.
-- `String? semanticLabel`: What a screen reader says for it.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the part the card stands on, where there is room.
-- `bool targetInteractive = false`: Whether the part can be used during the stop.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it explains; null shows the card in the middle.
+- `required Widget title`: The title of the card.
+- `Widget? body`: The text of the card.
+- `String? semanticLabel`: The name for a screen reader.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the widget the card is at, if it fits there.
+- `bool targetInteractive = false`: Whether the widget can be used during this step.
 
 Used with it: [`AuroraButton`](button.md).
 

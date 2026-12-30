@@ -6,10 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'rise.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Only the digits that change move, up when the number grew and down
-/// when it fell. A screen reader hears the value it lands on alone. Under
-/// Reduce Motion it changes in place.
+/// A number whose digits move when it changes, such as a balance or a score.
 ///
 /// ```dart
 /// const AuroraCounter(value: 1204)
@@ -17,7 +14,7 @@ import 'rise.dart';
 ///
 /// {@category Display}
 class AuroraCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// A counter with the number [value].
   const AuroraCounter({
     super.key,
     required this.value,
@@ -29,14 +26,14 @@ class AuroraCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, for example with a currency; null writes it as Dart
+  /// does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How the digits move, over [AuroraThemeData.counterStyle]: only
+  /// Its style, over [AuroraThemeData.counterStyle]. Uses only
   /// [RawStyle.motion].
   final AuroraStyle? style;
 

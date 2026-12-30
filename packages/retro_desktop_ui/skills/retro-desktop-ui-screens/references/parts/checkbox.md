@@ -16,7 +16,7 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
 - `required String semanticLabel`: Names the choice.
-- `bool isError = false`: Whether the box shows the error state, for a value that needs attention.
+- `bool isError = false`: Whether it is shown as wrong.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

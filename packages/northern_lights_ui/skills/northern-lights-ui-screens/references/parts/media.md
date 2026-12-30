@@ -24,9 +24,9 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `AuroraIconData(path, …)`
 
-- `String path`: The SVG path data.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-- `bool filled = false`: Whether what the lines enclose is filled.
+- `String path`: The path, as in the `d` of an SVG path.
+- `bool directional = false`: Whether it is mirrored where the text runs from right to left.
+- `bool filled = false`: Whether it is filled, and not only an outline.
 
 Used with it: [`AuroraButton`](button.md), [`AuroraSlider`](slider.md).
 

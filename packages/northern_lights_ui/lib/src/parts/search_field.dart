@@ -8,8 +8,7 @@ import '../theme/theme.dart';
 import 'text_field.dart';
 import 'well.dart';
 
-/// A field to search in: a magnifier before the words, and a button that
-/// empties it once there are any.
+/// A search field, with a button that clears it.
 ///
 /// ```dart
 /// AuroraSearchField(
@@ -20,7 +19,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class AuroraSearchField extends StatefulWidget {
-  /// A field to search in.
+  /// A search field.
   const AuroraSearchField({
     super.key,
     this.controller,
@@ -35,7 +34,7 @@ class AuroraSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -47,14 +46,14 @@ class AuroraSearchField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader, if there is no [labelText]; null is "Search"
+  /// in the app's language.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -63,8 +62,9 @@ class AuroraSearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.textFieldStyle]: the light under the
-  /// caret, the face, the words, the corner and the padding.
+  /// Its style, over [AuroraThemeData.textFieldStyle]: the light below the
+  /// caret, the background, the text, the corners, the space inside and the
+  /// smallest size.
   final AuroraStyle? style;
 
   @override

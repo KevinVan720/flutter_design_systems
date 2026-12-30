@@ -21,9 +21,9 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `bool Function(T)? isEnabled`: Whether one option can be chosen; all can when null.
 - `Axis direction = Axis.vertical`: Down the page or along a row.
 - `String? semanticLabel`: What a screen reader calls the group.
-- `Widget? Function(T)? secondaryOf`: What shows after an option's text, as `RadioListTile.secondary` does (a palette's `SketchPaletteSwatch`); null, or a null return, shows nothing.
-- `String? errorText`: What is wrong, under the group as under a text field; every circle is drawn in the danger colour, twice, and each radio is heard as invalid.
-- `Widget? error`: What is wrong, under the group, in place of `errorText`; given, the group is wrong.
+- `Widget? Function(T)? secondaryOf`: Returns a widget to show after the label of an option, such as a `SketchPaletteSwatch`, or null for none.
+- `String? errorText`: The error text under the group.
+- `Widget? error`: A widget in place of `errorText`.
 
 ## Choose a delivery method
 

@@ -179,11 +179,12 @@ class GlossStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => GlossSparkline(
+              LimitedBox(
+                maxWidth: 160,
+                child: GlossSparkline(
                   values: d.history,
                   semanticLabel: historySummary ?? label,
-                  width: room.maxWidth.isFinite ? room.maxWidth : 160,
+                  width: double.infinity,
                   height: 32,
                 ),
               ),

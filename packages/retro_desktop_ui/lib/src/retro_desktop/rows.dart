@@ -25,7 +25,7 @@ import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'row_ground.dart';
 
-/// Tells the first row of a list that nothing stands above it.
+/// Tells a list's first row that it needs no line above it.
 class _FirstRow extends InheritedWidget {
   const _FirstRow({required super.child});
   @override
@@ -34,7 +34,7 @@ class _FirstRow extends InheritedWidget {
       context.getInheritedWidgetOfExactType<_FirstRow>() != null;
 }
 
-/// One row's background and the rule above it, unless it's the first.
+/// A row's background and the line above it.
 class _RowFrame extends StatelessWidget {
   const _RowFrame({
     required this.kind,
@@ -145,8 +145,7 @@ class _RowFrame extends StatelessWidget {
   }
 }
 
-/// Chisel's held row: the sunken two-step bevel of a field, drawn over the
-/// row's own box so nothing in it moves.
+/// Paints a row that is held, in the Chisel appearance.
 class _SunkenRow extends CustomPainter {
   const _SunkenRow(this.c, this.rtl);
   final RetroDesktopColors c;
@@ -163,25 +162,25 @@ class _SunkenRow extends CustomPainter {
   bool shouldRepaint(_SunkenRow old) => old.c != c || old.rtl != rtl;
 }
 
-/// Rows in a well, one under another, a rule between them. With [share] the rows split the height a stretched window
-/// gives it, so a list that's short of a column's end stands open rather than stopping in a hole. A row knows it is the
-/// first.
+/// Rows below each other, with lines between them.
+///
+/// For a very long list, build the rows in a `ListView.builder` instead.
 ///
 /// ```dart
 /// RetroDesktopWell(child: RetroDesktopList(children: rows))
 /// ```
 class RetroDesktopList extends StatelessWidget {
-  /// Creates a [RetroDesktopList].
+  /// A list of [children].
   const RetroDesktopList({
     super.key,
     required this.children,
     this.share = false,
   });
 
-  /// The child widgets in reading order.
+  /// The rows.
   final List<Widget> children;
 
-  /// Whether the rows split the height a stretched window gives the list, so a short list stands open.
+  /// Whether the rows share the height of a window that is higher than they need.
   final bool share;
   @override
   Widget build(BuildContext context) {
@@ -210,15 +209,15 @@ class RetroDesktopList extends StatelessWidget {
   }
 }
 
-/// A list row with its action: text at the start, a `RetroDesktopButton` at the end, or under the text on a phone.
-/// [leading] keeps its width; [trailing] is held to a share of the row; [figure] is one big number in the system typeface.
-/// The row is for a well, and takes the highlight when [selected].
+/// A row of a list, with a title, texts and a button or a number.
+///
+/// Pressing it calls [onPressed]; [action] is a button of its own, below the texts on a phone.
 ///
 /// ```dart
 /// RetroDesktopListTile(title: Text('Port Linden'), subtitle: Text('Cloudy'), figure: Text('10°'), leading: const Icon(RetroDesktopGlyphs.cloud), onPressed: () {})
 /// ```
 class RetroDesktopListTile extends StatelessWidget {
-  /// Creates a [RetroDesktopListTile].
+  /// A row called [title].
   const RetroDesktopListTile({
     super.key,
     required this.title,
@@ -243,42 +242,40 @@ class RetroDesktopListTile extends StatelessWidget {
   /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether a row that opens something ([onPressed] set) can be opened now;
-  /// when false it is dimmed and takes no input. A row with no [onPressed] is
-  /// a still row of text and is never dimmed.
+  /// Whether it can be pressed. Without [onPressed] it is a row to read, and never dimmed.
   final bool enabled;
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// Secondary information displayed with the main content.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// Supporting text shown with the main content.
+  /// A smaller text below that.
   final Widget? note;
 
-  /// The main figure displayed by this part.
+  /// A large number at the end.
   final Widget? figure;
 
-  /// The screen reader label. Defaults to [title] followed by [subtitle], if set.
+  /// The name for a screen reader; null reads [title] and [subtitle].
   final String? semanticLabel;
 
-  /// An icon, a monogram, a `RetroDesktopMedia(width: 56)`: its own width stays.
+  /// What is before the title, such as an icon or a small picture.
   final Widget? leading;
 
-  /// A figure or a `RetroDesktopFlag` beside the title, held to a share of the row.
+  /// What is at the end, such as a number or a `RetroDesktopFlag`.
   final Widget? trailing;
 
-  /// An optional action widget, usually a button with a short label.
+  /// A button at the end.
   final Widget? action;
 
-  /// The whole row opens something.
+  /// Called when the row is pressed; null makes it a row to read.
   final VoidCallback? onPressed;
 
-  /// No rule above: `RetroDesktopList` tells its first row by itself.
+  /// Whether it has no line above it. In a `RetroDesktopList` the first row has none by itself.
   final bool isFirst;
 
-  /// Whether the part represents the current selection.
+  /// Whether it is selected.
   final bool selected;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -578,15 +575,13 @@ class RetroDesktopListTile extends StatelessWidget {
   }
 }
 
-/// A task: a checkbox, its name, when it's due, and its priority in bars. [overdue] is the inverted chip, [time] a
-/// clock time with an optional [bell], [flexibleTime] a quiet "any time". Done, it goes grey and struck through;
-/// [selected] is the highlight.
+/// A row for a task, with a checkbox, when it is due and how important it is.
 ///
 /// ```dart
 /// RetroDesktopTaskRow(title: Text('Renew the card'), subtitle: Text('Home · due Tue'), overdue: '1 day late', priority: 3, onChanged: (v) {})
 /// ```
 class RetroDesktopTaskRow extends StatelessWidget {
-  /// Creates a [RetroDesktopTaskRow].
+  /// A task called [title], done if [value].
   const RetroDesktopTaskRow({
     super.key,
     this.style,
@@ -606,37 +601,37 @@ class RetroDesktopTaskRow extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The heading displayed above the content.
+  /// The task.
   final Widget title;
 
-  /// Secondary information displayed with the main content.
+  /// The text below it.
   final Widget? subtitle;
 
-  /// How late the task is, such as '1 day late', shown in the inverted chip; null when it is on time.
+  /// How late it is, such as "1 day late", on a black label; null if it isn't.
   final String? overdue;
 
-  /// The time label displayed with the item.
+  /// When it is due.
   final Widget? time;
 
-  /// The flexible-time label shown when no exact time is required.
+  /// A text for a task without a fixed time, such as "Any time".
   final String? flexibleTime;
 
-  /// Whether a reminder bell accompanies the due time.
+  /// Whether a bell is before [time], for a reminder.
   final bool bell;
 
-  /// Whether the task is complete; completed titles are struck through.
+  /// Whether it is done.
   final bool value;
 
-  /// Whether this row uses the selection highlight.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Omits the top separator when this row starts a list.
+  /// Whether it has no line above it.
   final bool isFirst;
 
-  /// The priority represented by the item.
+  /// How important it is, from 1 to 3, with 1 the most; null shows nothing.
   final int? priority;
 
-  /// Reports a request to change the completion state.
+  /// Called when it is checked or unchecked; null disables the checkbox.
   final ValueChanged<bool>? onChanged;
 
   /// {@macro retro_desktop.onPressed}
@@ -650,9 +645,8 @@ class RetroDesktopTaskRow extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// `depth` and `shadows` don't apply: a row lies flat on its list, and its box draws as a checkbox's.
-  ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -887,9 +881,9 @@ class RetroDesktopTaskRow extends StatelessWidget {
   }
 }
 
-/// A fact of a list: a label, a value, and a small [icon]. [figures] sets the value in mono, for a date or a number.
+/// A label and a value in a [RetroDesktopDescriptionList].
 class RetroDesktopFact {
-  /// Creates a [RetroDesktopFact].
+  /// A row that says [label] and [value].
   const RetroDesktopFact(
     this.label,
     this.value, {
@@ -897,16 +891,16 @@ class RetroDesktopFact {
     this.figures = false,
   });
 
-  /// The visible or accessible name of this part.
+  /// Its label.
   final String label;
 
-  /// The current value to display or edit.
+  /// Its value.
   final String value;
 
-  /// The glyph shown with the content.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether [value] is set in the fixed-width surface, as a figure is.
+  /// Whether the value is in the font for numbers.
   final bool figures;
 }
 
@@ -938,14 +932,13 @@ class _Dotted extends RetroDesktopPixelPainter {
   bool shouldRepaint(_Dotted o) => o.color != color;
 }
 
-/// Facts in one quiet block: an info window's. By default the labels stand right and the values read from them;
-/// [leaders] runs a dotted line to a value set in mono at the end, for numbers to compare down a column.
+/// Labels with their values, such as the details of a file.
 ///
 /// ```dart
 /// RetroDesktopDescriptionList(const [RetroDesktopFact('Wind', 'SW 24 km/h', icon: Icon(RetroDesktopGlyphs.wind))], leaders: true)
 /// ```
 class RetroDesktopDescriptionList extends StatelessWidget {
-  /// Creates a [RetroDesktopDescriptionList].
+  /// A list of [facts].
   const RetroDesktopDescriptionList(
     this.facts, {
     super.key,
@@ -953,16 +946,16 @@ class RetroDesktopDescriptionList extends StatelessWidget {
     this.leaders = false,
   });
 
-  /// The labelled facts displayed in order.
+  /// The labels and their values.
   final List<RetroDesktopFact> facts;
 
-  /// Whether dotted leaders connect labels and values.
+  /// Whether a dotted line leads from each label to its value at the end, for numbers to compare.
   final bool leaders;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1192,8 +1185,7 @@ class _StatRule extends RetroDesktopPixelPainter {
   final RetroDesktopColors c;
   final bool across;
 
-  /// A rule down a cell stands at its reading start, between it and the one before (in right-to-left at its right:
-  /// at its left it dangled beside the first cell and left none between the last two).
+  /// Whether it is laid out from right to left.
   final bool rtl;
   @override
   void paint(RetroDesktopPixelGrid px, Size s) {
@@ -1212,14 +1204,15 @@ class _StatRule extends RetroDesktopPixelPainter {
       o.c != c || o.across != across || o.rtl != rtl;
 }
 
-/// Three or four figures in a row, the system typeface over a small label, under an etched line. A figure never breaks: if
-/// the row can't hold them they take two rows. `(label, value)`, or `(label, value, unit)`.
+/// Three or four large numbers beside each other, each with a label below it.
+///
+/// Each is `(label, value, unit)`; the unit can be null.
 ///
 /// ```dart
 /// RetroDesktopStats(const [('Open tasks', '18', null), ('Rain today', '6.4', 'mm')])
 /// ```
 class RetroDesktopStats extends StatelessWidget {
-  /// Creates a [RetroDesktopStats].
+  /// A row of [stats].
   const RetroDesktopStats(
     this.stats, {
     super.key,
@@ -1227,16 +1220,16 @@ class RetroDesktopStats extends StatelessWidget {
     this.etched = true,
   });
 
-  /// The statistics displayed in order.
+  /// The numbers, each with its label and its unit.
   final List<(String, String, String?)> stats;
 
-  /// An etched line above them.
+  /// Whether there is a line above them.
   final bool etched;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1359,22 +1352,24 @@ double _widestLine(
   return widest;
 }
 
-/// The readings of the moment, cut apart by etched lines, set beside a page's big figure. `(label, value, unit)`.
+/// A few numbers beside each other with lines between them, such as wind and rain below a large temperature.
+///
+/// Each is `(label, value, unit)`; the unit can be null.
 ///
 /// ```dart
 /// RetroDesktopReadings(const [('High', '11°', null), ('Rain today', '6.4', 'mm')])
 /// ```
 class RetroDesktopReadings extends StatelessWidget {
-  /// Creates a [RetroDesktopReadings].
+  /// A row of [reads].
   const RetroDesktopReadings(this.reads, {super.key, this.style});
 
-  /// The readings displayed in order.
+  /// The numbers, each with its label and its unit.
   final List<(String, String, String?)> reads;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1492,7 +1487,7 @@ class _Blank extends RetroDesktopPixelPainter {
   bool shouldRepaint(_Blank o) => false;
 }
 
-/// The reading typefaces have no subscript digits: 'O₃' sets its 3 small and low.
+/// Makes the digits of a formula, such as O₃, small and low.
 TextSpan _subscripted(String text, TextStyle style, TextStyle small) {
   final out = <InlineSpan>[];
   final run = StringBuffer();
@@ -1523,16 +1518,18 @@ TextSpan _subscripted(String text, TextStyle style, TextStyle small) {
   return TextSpan(style: style, children: out);
 }
 
-/// Pairs in small sunk cells: a reading and its measure. Two to a row. `(label, value, unit)`.
+/// Labels with their numbers in small boxes, two in a row.
+///
+/// Each is `(label, value, unit)`; the unit can be null.
 ///
 /// ```dart
 /// RetroDesktopMeasures(const [('PM2.5', '6', 'µg/m³'), ('NO₂', '17', 'µg/m³')])
 /// ```
 class RetroDesktopMeasures extends StatelessWidget {
-  /// Creates a [RetroDesktopMeasures].
+  /// The boxes for [items].
   const RetroDesktopMeasures(this.items, {super.key, this.style});
 
-  /// The items displayed in their supplied order.
+  /// The numbers, each with its label and its unit.
   final List<(String, String, String?)> items;
 
   /// {@macro retro_desktop.style}
@@ -1666,24 +1663,25 @@ class RetroDesktopMeasures extends StatelessWidget {
   }
 }
 
-/// What a window holds, one under another on the window's gap. A window stretched to its column's end has them spread
-/// over the height, so nothing leaves a hole at the foot.
+/// Widgets below each other in a window, with the same space between them.
+///
+/// In a window that is higher than they need, they are spread over its height.
 ///
 /// ```dart
 /// RetroDesktopSections(children: [const RetroDesktopSectionHeader(Text('Storage')), gauge, const RetroDesktopDivider.etched(), tree])
 /// ```
 class RetroDesktopSections extends StatelessWidget {
-  /// Creates a [RetroDesktopSections].
+  /// A column of [children].
   const RetroDesktopSections({
     super.key,
     required this.children,
     this.gap = 12,
   });
 
-  /// The child widgets in reading order.
+  /// The widgets.
   final List<Widget> children;
 
-  /// Space between adjacent items in logical pixels.
+  /// The space between them.
   final double gap;
   @override
   Widget build(BuildContext context) => RetroDesktopColumn(

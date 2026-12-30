@@ -19,7 +19,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `List<Widget> content = const []`: Additional widgets below the message.
 - `List<Widget> actions = const []`: Controls at the foot of the window.
 - `RetroDesktopTone? tone`: Selects the alert illustration.
-- `BoxConstraints constraints = const BoxConstraints(maxWidth: 520)`: Constrains the window's size, as `Dialog.constraints` does Material's: by default it is at most 520 wide, an alert's width.
+- `BoxConstraints constraints = const BoxConstraints(maxWidth: 520)`: Its least and greatest size; it is at most 520 wide unless you set it.
 
 ## Its pieces
 

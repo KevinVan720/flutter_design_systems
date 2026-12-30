@@ -13,13 +13,13 @@ A file upload takes a file from someone’s device.
 - `List<String> files = const []`: The files chosen, by name.
 - `ValueChanged<int>? onRemoved`: Called with the index of a file to take away; null shows no keys.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `Widget? message`: The text in the box; "Attach a file to this entry" when null.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `bool dragging = false`: Whether a dragged file is over the box: its dashed line goes over in the accent pencil, half again as heavy, until the file leaves or is let go.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool dragging = false`: Whether a dragged file is over it, which makes its outline stronger.
 
 ## Attach a file
 

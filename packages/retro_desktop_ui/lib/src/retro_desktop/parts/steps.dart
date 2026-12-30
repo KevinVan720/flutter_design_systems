@@ -1,5 +1,4 @@
-/// How a thing comes and goes on the old desktop: at once, or in a few whole
-/// steps. Nothing slides, nothing fades.
+/// How things appear and go: at once, or in a few steps.
 library;
 
 import 'dart:math' as math;
@@ -10,11 +9,10 @@ import 'package:ui_core/ui_core.dart' show RawMotion;
 
 import '../pixels.dart';
 
-/// The side of the blocks a piece dissolves in, and the step a size moves by.
+/// The size of a block, and of a step by which a size changes.
 const double retroDesktopBlock = 4;
 
-/// The pace of a part that shows a change: [themed], where the theme gives its
-/// parts one, else [own]. It runs evenly, and what is drawn moves in steps.
+/// The pace of a change: [themed] if the theme sets one, and else [own].
 RawMotion retroDesktopPace(
   RawMotion themed, {
   Duration own = const Duration(milliseconds: 200),
@@ -22,20 +20,19 @@ RawMotion retroDesktopPace(
     ? RawMotion.timed(duration: own, curve: Curves.linear)
     : themed;
 
-/// [value], 0 to 1, in whole steps, [steps] of them.
+/// [value], from 0 to 1, in [steps] steps.
 double retroDesktopStepped(double value, int steps) =>
     (value.clamp(0.0, 1.0) * steps + 1e-6).floorToDouble() / steps;
 
 // The order the sixteen blocks of a square go in.
 const _order = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-/// When the block at [x], [y] comes in a dissolve, 0 to 1.
+/// When the block at [x] and [y] appears, from 0 to 1.
 double retroDesktopDissolveAt(int x, int y) => _order[y % 4 * 4 + x % 4] / 16;
 
-/// [child] block by block: out in the first half of a change, in in the second,
-/// so that one of two pieces is there at a time.
+/// Shows or hides [child] block by block.
 class RetroDesktopDissolve extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child] as far as [presence].
   const RetroDesktopDissolve({
     super.key,
     required this.presence,
@@ -43,13 +40,13 @@ class RetroDesktopDissolve extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it is there, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How much a newer one covers it, from 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// What comes or goes.
+  /// What appears or goes.
   final Widget child;
 
   @override
@@ -102,10 +99,9 @@ class _InBlocks extends CustomClipper<Path> {
   bool shouldReclip(_InBlocks old) => true;
 }
 
-/// [child] after an outline has zoomed up to its size, as an opening window's
-/// does.
+/// Shows [child] after an outline has grown to its size.
 class RetroDesktopZoom extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child] as far as [presence].
   const RetroDesktopZoom({
     super.key,
     required this.presence,
@@ -114,16 +110,16 @@ class RetroDesktopZoom extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it is there, from 0 to 1.
   final Animation<double> presence;
 
   /// The [presence] at which the outline starts.
   final double from;
 
-  /// The outline's colour.
+  /// The colour of the outline.
   final Color color;
 
-  /// What comes or goes.
+  /// What appears or goes.
   final Widget child;
 
   @override
@@ -188,9 +184,9 @@ class _OutlinePainter extends RetroDesktopPixelPainter {
       old.open != open || old.color != color;
 }
 
-/// [child] turning over in its cell in whole steps, as a counter's digit does.
+/// Moves [child] up or down in steps, as the digit of a counter.
 class RetroDesktopTurn extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child] as far as [presence].
   const RetroDesktopTurn({
     super.key,
     required this.presence,
@@ -200,19 +196,19 @@ class RetroDesktopTurn extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it is there, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it is the one that comes.
+  /// Whether it is the new one.
   final bool isAhead;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How much a newer one covers it, from 0 to 1.
   final ValueGetter<double> covered;
 
-  /// Whether the cell turns up.
+  /// Whether it moves up.
   final bool isUp;
 
-  /// What comes or goes.
+  /// What appears or goes.
   final Widget child;
 
   @override

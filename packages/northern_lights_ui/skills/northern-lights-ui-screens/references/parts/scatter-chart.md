@@ -16,15 +16,15 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `required List<RawChartSeries> series`: The groups. Each `AuroraChartSeries` has a label and points with an x and a y.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `String Function(double)? formatX`: How values are written on the horizontal axis.
-- `bool yIncludesZero = false`: Whether the scale of the values begins at 0.
+- `bool yIncludesZero = false`: Whether the scale of the values starts at 0.
 - `double? height`: The height of the chart.
 - `AuroraChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
-- `AuroraChartPointRef? highlighted`: The point that has the light while none is picked: the one of today, the one that is still running.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `AuroraChartInteraction interaction = AuroraChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
-- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `AuroraChartPointRef? highlighted`: The point that is lit while no other is chosen, such as today.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `AuroraChartInteraction interaction = AuroraChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
+- `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
 - `ValueChanged<AuroraChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// An icon of Northern Lights: thin round lines in a 24 by 24 box.
+/// An icon of Northern Lights, made of lines in a box of 24 by 24. Make your
+/// own from the path of an SVG file.
 ///
 /// ```dart
 /// const compass = AuroraIconData(
@@ -12,21 +13,20 @@ import 'package:ui_core/ui_core.dart';
 /// {@category Icons}
 @immutable
 class AuroraIconData {
-  /// The SVG path data [path], drawn as lines.
+  /// An icon from the SVG path [path].
   const AuroraIconData(
     this.path, {
     this.directional = false,
     this.filled = false,
   });
 
-  /// The SVG path data.
+  /// The path, as in the `d` of an SVG path.
   final String path;
 
-  /// Whether it points along the reading direction, and is mirrored from
-  /// right to left.
+  /// Whether it is mirrored where the text runs from right to left.
   final bool directional;
 
-  /// Whether what the lines enclose is filled.
+  /// Whether it is filled, and not only an outline.
   final bool filled;
 
   @override
@@ -40,8 +40,8 @@ class AuroraIconData {
   int get hashCode => Object.hash(path, directional, filled);
 }
 
-/// The icons Northern Lights draws its parts with, and those of an app's most
-/// common actions.
+/// The icons of Northern Lights' components, and those for the usual actions of
+/// an app.
 ///
 /// {@category Icons}
 abstract final class AuroraIcons {
@@ -76,7 +76,7 @@ abstract final class AuroraIcons {
   /// A cross.
   static const close = AuroraIconData('m6.5 6.5 11 11M17.5 6.5l-11 11');
 
-  /// A tick.
+  /// A check mark.
   static const check = AuroraIconData('M19 7 10 16.5 5 11.8');
 
   /// A filled square with round corners.
@@ -85,10 +85,10 @@ abstract final class AuroraIcons {
     filled: true,
   );
 
-  /// A triangle that points on.
+  /// A triangle that points to the end.
   static const play = AuroraIconData('M8 5.5v13l10.5-6.5z');
 
-  /// Two bars side by side.
+  /// Two bars beside each other.
   static const pause = AuroraIconData('M8.5 5.5v13M15.5 5.5v13');
 
   /// Two arrows that pass each other.
@@ -111,12 +111,12 @@ abstract final class AuroraIcons {
     directional: true,
   );
 
-  /// Two lines with a tick before each: choosing several of a list.
+  /// Two lines with a check mark before each, for choosing several from a list.
   static const checklist = AuroraIconData(
     'm4 6.8 1.5 1.5 2.8-3M12 7h8M4 16.8l1.5 1.5 2.8-3M12 17h8',
   );
 
-  /// Two chevrons apart: a column that can be sorted.
+  /// Two chevrons, for a column that can be sorted.
   static const sortable = AuroraIconData('m8 9.5 4-4 4 4M8 14.5l4 4 4-4');
 
   /// An arrow back.
@@ -125,7 +125,7 @@ abstract final class AuroraIcons {
     directional: true,
   );
 
-  /// An arrow on.
+  /// An arrow forward.
   static const forward = AuroraIconData(
     'M5 12h13.5m-5.8-6 6 6-6 6',
     directional: true,
@@ -170,10 +170,10 @@ abstract final class AuroraIcons {
   /// Three lines.
   static const menu = AuroraIconData('M4.5 7h15M4.5 12h15M4.5 17h15');
 
-  /// An i in a ring.
+  /// An "i" in a circle.
   static const info = AuroraIconData('${_ring}M12 11.3v4.7M12 8h.01');
 
-  /// A tick in a ring.
+  /// A check mark in a circle.
   static const success = AuroraIconData('${_ring}M8.3 12.2l2.6 2.6 4.8-5.4');
 
   /// An exclamation mark in a triangle.
@@ -181,10 +181,10 @@ abstract final class AuroraIcons {
     'M10.5 4.8a1.75 1.75 0 0 1 3 0l7 12.4a1.75 1.75 0 0 1-1.5 2.6H5a1.75 1.75 0 0 1-1.5-2.6zM12 9.3v4.2M12 16.5h.01',
   );
 
-  /// An exclamation mark in a ring.
+  /// An exclamation mark in a circle.
   static const error = AuroraIconData('${_ring}M12 8v4.7M12 16h.01');
 
-  /// A cross in a ring.
+  /// A cross in a circle.
   static const clear = AuroraIconData(
     '${_ring}M9.3 9.3l5.4 5.4M14.7 9.3l-5.4 5.4',
   );
@@ -194,7 +194,7 @@ abstract final class AuroraIcons {
     'M2.5 12Q6 5.8 12 5.8T21.5 12Q18 18.2 12 18.2T2.5 12zM14.9 12a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 1 1 5.8 0',
   );
 
-  /// A struck-out eye.
+  /// An eye with a line through it.
   static const conceal = AuroraIconData(
     'M4 4l16 16M10.3 6Q11.2 5.8 12 5.8q6 0 9.5 6.2-1.1 1.9-2.5 3.3M6.5 7.6Q4.2 9 2.5 12 6 18.2 12 18.2q2.4 0 4.4-1M9.9 9.9a2.9 2.9 0 0 0 4.2 4.2',
   );
@@ -222,7 +222,7 @@ abstract final class AuroraIcons {
     'M15.2 5.3l3.5 3.5M5 19l.9-4.2L16.3 4.4a1.7 1.7 0 0 1 2.4 0l.9.9a1.7 1.7 0 0 1 0 2.4L9.2 18.1z',
   );
 
-  /// A bin.
+  /// A waste bin.
   static const trash = AuroraIconData(
     'M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l.8 12a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5l.8-12M10.3 10.5v5.5M13.7 10.5v5.5',
   );
@@ -232,12 +232,12 @@ abstract final class AuroraIcons {
     'M10 8.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 8.5 18v-8A1.5 1.5 0 0 1 10 8.5zM15.5 5.5a1 1 0 0 0-1-1H6A1.5 1.5 0 0 0 4.5 6v8.5a1 1 0 0 0 1 1',
   );
 
-  /// An arrow out of a tray.
+  /// An arrow up out of a tray.
   static const upload = AuroraIconData(
     'M12 15V4.5M7.5 9 12 4.5 16.5 9M4.5 15v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15',
   );
 
-  /// Six dots: a row that can be moved.
+  /// Six dots, for a row that can be moved.
   static const dragHandle = AuroraIconData(
     'M8.4 6.5a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0M14.4 6.5a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0'
     'M8.4 12a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0M14.4 12a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0'
@@ -258,7 +258,7 @@ abstract final class AuroraIcons {
     'm12 4 2.45 5 5.5.8-4 3.85.95 5.45L12 16.5l-4.9 2.6.95-5.45-4-3.85 5.5-.8z',
   );
 
-  /// A pipette, to take a colour from the screen.
+  /// A pipette, for taking a colour from the screen.
   static const pipette = AuroraIconData(
     'm13.5 6.5 4 4M15.5 4.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3l-3 3-4-4z'
     'M12.8 8.7 5 16.5V19h2.5l7.8-7.8',
@@ -271,7 +271,7 @@ abstract final class AuroraIcons {
   );
 }
 
-/// The glyphs ui_core's parts draw in Northern Lights.
+/// The icons that ui_core's widgets show in Northern Lights.
 final RawGlyphs auroraGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: AuroraIcons.back,
@@ -310,11 +310,11 @@ final RawGlyphs auroraGlyphs = RawGlyphs({
         AuroraIcon(AuroraIconData(value.path, filled: value.filled)),
 });
 
-/// Draws an [AuroraIconData] in the [IconTheme]'s size and colour.
+/// Shows an [AuroraIconData] in the size and colour of the [IconTheme].
 ///
 /// {@category Icons}
 class AuroraIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// Shows [icon]. Without a [semanticLabel] a screen reader leaves it out.
   const AuroraIcon(
     this.icon, {
     super.key,
@@ -328,20 +328,20 @@ class AuroraIcon extends StatelessWidget {
   /// The icon.
   final AuroraIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// Its size; null takes that of the [IconTheme].
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// Its colour; null takes that of the [IconTheme].
   final Color? color;
 
-  /// How thick its lines are, in the 24 of its box.
+  /// How thick its lines are, for an icon 24 wide.
   final double weight;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in Northern Lights' own theme, it does).
+  /// Whether it grows with the text size; null takes the setting of the
+  /// [IconTheme], which is yes in Northern Lights.
   final bool? applyTextScaling;
 
   @override
@@ -374,7 +374,7 @@ class AuroraIcon extends StatelessWidget {
 
 final Map<String, Path> _paths = <String, Path>{};
 
-/// The lines of [icon], in a box 24 by 24. Not exported.
+/// The lines of [icon], in a box of 24 by 24.
 Path auroraIconPath(AuroraIconData icon) =>
     _paths[icon.path] ??= auroraSvgPath(icon.path);
 
@@ -410,7 +410,7 @@ class _IconPainter extends CustomPainter {
       old.filled != filled;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// Reads an SVG path.
 @visibleForTesting
 Path auroraSvgPath(String d) {
   final path = Path();

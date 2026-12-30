@@ -30,7 +30,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `bool Function(T)? isOptionEnabled`: Decides which options can be chosen.
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.
 - `FocusNode? focusNode`: The focus node of the field.
-- `AuroraStyle? menuStyle`: The list's look over `AuroraThemeData.menuStyle`.
+- `AuroraStyle? menuStyle`: The style of the list, over `AuroraThemeData.menuStyle`.
 
 ## Find a city
 

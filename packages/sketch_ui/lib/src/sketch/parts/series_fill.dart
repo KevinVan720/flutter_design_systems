@@ -1,5 +1,4 @@
-/// How a chart's series are filled: in the theme's pattern, each told apart
-/// without its colour.
+/// How the series of a chart are filled, each in its own way.
 library;
 
 import 'dart:math' as math;
@@ -10,11 +9,11 @@ import '../hatch.dart';
 import '../pencil.dart';
 import 'chart_inks.dart';
 
-/// Fills [rect] (clip it to the patch first) as series [series] is filled in
-/// [pattern], its strokes in [pen], about [gap] apart. Strokes, dashes and
-/// zigzags run at the series' own angle; what looks the same a quarter turn on,
-/// crossed strokes and dots, stands at its own distance; a flat tint is as deep
-/// as the series'. [over] is a second fill across the first, for the one picked.
+/// Fills [rect] as series [series] in [pattern], with lines in [pen] about
+/// [gap] apart. Clip the canvas to the shape first.
+///
+/// The series differ without colour, by the angle, the distance or the opacity
+/// of what fills them. [over] adds a second pattern, for the selected one.
 void sketchSeriesFill(
   Canvas canvas,
   Rect rect,
@@ -108,7 +107,7 @@ void sketchSeriesFill(
   }
 }
 
-/// The angle and the distance of each series' crossed strokes.
+/// The angle and the distance of the crossed lines of each series.
 const _crossed = [
   (math.pi / 4, 1.3),
   (0.0, 1.3),
@@ -118,7 +117,7 @@ const _crossed = [
   (-math.pi / 8, 2.3),
 ];
 
-/// The distance and the size of each series' dots.
+/// The distance and the size of the dots of each series.
 const _dotted = [
   (1.0, 1.0),
   (1.8, 1.7),
@@ -128,11 +127,11 @@ const _dotted = [
   (2.4, 2.2),
 ];
 
-/// How deep each series' flat tint is, a share of its colour.
+/// The opacity of the plain colour of each series.
 const _depths = [0.62, 0.29, 0.95, 0.12, 0.45, 0.78];
 
-/// Draws in [rect] turned by [angle] about its middle, clipped to it: [draw]
-/// hears how far it has to reach to every side.
+/// Calls [draw] with the canvas turned by [angle] round the middle of [rect]
+/// and clipped to it. [draw] gets the distance to cover on each side.
 void _turned(
   Canvas canvas,
   Rect rect,
@@ -148,21 +147,21 @@ void _turned(
   canvas.restore();
 }
 
-/// A series in a legend: a small box filled as the series is.
+/// A small box for a legend, filled as its series.
 class SketchSeriesMark extends CustomPainter {
-  /// The box of series [series] in [color].
+  /// A box for series [series] in [color].
   const SketchSeriesMark(this.color, this.series, this.pattern, this.roughness);
 
-  /// The series' colour.
+  /// The colour of the series.
   final Color color;
 
-  /// Its place among the series.
+  /// The index of the series.
   final int series;
 
-  /// The theme's pattern.
+  /// The pattern, from the theme's [SketchEffects.hatch].
   final SketchHatchPattern pattern;
 
-  /// How much the hand wanders.
+  /// How much the outline wobbles.
   final double roughness;
 
   @override

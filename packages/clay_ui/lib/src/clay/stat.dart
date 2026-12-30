@@ -196,11 +196,11 @@ class ClayStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => ClaySparkline(
+              LimitedBox(
+                maxWidth: 160,
+                child: ClaySparkline(
                   values: d.history,
                   semanticLabel: historySummary ?? label,
-                  width: room.maxWidth.isFinite ? room.maxWidth : 160,
                   height: 32,
                   // On a card that is a button, a tap is the card's.
                   interaction: onPressed == null

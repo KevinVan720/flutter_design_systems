@@ -1,6 +1,4 @@
-/// A tour, [RetroDesktopTour]: one step at a time, a raised panel beside a part
-/// of the desktop, the rest dimmed, saying what the part does. On ui_core's
-/// [RawTour].
+/// A tour that explains a screen step by step.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,16 +12,15 @@ import 'tokens.dart' show RetroDesktopSpacing;
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
 
-/// One step of a [RetroDesktopTour]: the part it points at and the words on its
-/// card.
+/// A step of a [RetroDesktopTour].
 ///
 /// ```dart
 /// RetroDesktopTourStep(target: searchKey, title: 'Search', description: const Text('Find any note by its words.'))
 /// ```
 @immutable
 class RetroDesktopTourStep {
-  /// A step pointing at [target]'s widget; with no [target], a card in the
-  /// middle of the screen (a welcome, a last word).
+  /// A step about the widget that has the key [target]. Without a [target] the
+  /// panel is in the middle of the screen.
   const RetroDesktopTourStep({
     this.target,
     required this.title,
@@ -33,44 +30,37 @@ class RetroDesktopTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget the step points at.
+  /// The key of the widget it is about.
   final GlobalKey? target;
 
-  /// What the step is about, in a few words; a screen reader hears it with
-  /// the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What to know about it.
+  /// The text below the title.
   final Widget? description;
 
-  /// A picture over the words.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card takes where there is room; it takes
-  /// the other where there is not.
+  /// The side of the widget where the panel is, if there is space.
   final RawPopoverSide side;
 
-  /// Whether the target takes presses through the dim, to be tried while
-  /// the step shows.
+  /// Whether one can use the widget during the step.
   final bool targetInteractive;
 }
 
-/// A tour of a screen: the desktop dims round one part at a time and a
-/// raised panel says what it does beside it, with buttons to go on (the
-/// default button, ringed, as an alert's), back and to skip the tour.
+/// Explains a screen: one widget after the other stays bright while the rest is
+/// dimmed, with a panel beside it.
 ///
-/// [step] says which step shows (null: no tour); the card's buttons and
-/// Escape move it through [onStepChanged], which gets null as the tour ends,
-/// after [onFinish] (Done on the last step) or [onSkip] (Skip or Escape).
-/// Focus goes to the card's Next and stays in the card until the tour ends,
-/// then returns to where it was; each step is announced by its title and
-/// place. The part a step points at is scrolled into view and followed.
+/// Keep the current [step] yourself and change it in [onStepChanged], which is
+/// called with null when the tour ends. The page scrolls to the widget by
+/// itself.
 ///
 /// ```dart
 /// RetroDesktopTour(steps: [RetroDesktopTourStep(target: searchKey, title: 'Search', description: const Text('Find any note.'))], step: step, onStepChanged: (s) => setState(() => step = s), child: screen)
 /// ```
 class RetroDesktopTour extends StatelessWidget {
-  /// A tour of [steps] over [child].
+  /// A tour of [child] with [steps].
   const RetroDesktopTour({
     super.key,
     required this.steps,
@@ -82,25 +72,25 @@ class RetroDesktopTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The steps, in order.
+  /// The steps.
   final List<RetroDesktopTourStep> steps;
 
-  /// The step showing; null when no tour shows.
+  /// The current step; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next, or null as the tour ends.
+  /// Called with the next step, or with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done on the last step ends the tour.
+  /// Called when "Done" is pressed at the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour.
+  /// Called when the tour is skipped, or closed with Escape.
   final VoidCallback? onSkip;
 
-  /// The card's widest; it narrows on a narrow screen.
+  /// The greatest width of the panel.
   final double width;
 
-  /// The screen the tour is of.
+  /// The screen.
   final Widget child;
 
   @override

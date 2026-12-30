@@ -19,16 +19,16 @@ A data table is a table whose rows people can sort.
 - `ValueChanged<R>? onActivate`: Called when a row is opened (Enter, a double press).
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
 - `String? emptyText`: What it says with no rows; null: the app's "No results".
-- `Widget Function(BuildContext, R, String)? cellBuilder`: What a cell shows, in place of `cell`'s text, for a row and a column's id.
+- `Widget Function(BuildContext, R, String)? cellBuilder`: Builds the content of a cell in place of the text from `cell`.
 
 ## Its pieces
 
 `SketchDataColumn<R>(…)`
 
-- `required String id`: The key that names it to the controller's sorting (`RawDataTableController.sortBy`, `RawDataTableController.sortColumn`).
-- `required String label`: Its heading.
-- `Comparable<Object?> Function(R)? sortKey`: What a row sorts by in this column; null: it does not sort.
-- `bool numeric = false`: Whether it holds numbers (the design system aligns them to the end).
+- `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
+- `required String label`: The heading.
+- `Comparable<Object?> Function(R)? sortKey`: The value of a row to sort by; null for a column that can't be sorted.
+- `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
 - `int flex = 1`: Its share of the width.
 
 `SketchTableController<R>(…)`
@@ -37,7 +37,7 @@ A data table is a table whose rows people can sort.
 - `required List<SketchDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
 - `int? pageSize`
-- `bool Function(R, String)? filter`: Whether `query` keeps a row; null: every row is kept.
+- `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list
 

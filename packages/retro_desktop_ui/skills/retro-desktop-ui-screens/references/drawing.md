@@ -11,27 +11,27 @@ Paint a widget only when nothing else shows what the screen needs. Take the firs
 
 ## What it stands on
 
-A `RetroDesktopWell`, the white sunken box, with `RetroDesktopSpacing.s10` inside it and all the words in it. It stands
-in a `RetroDesktopWindow`, as everything on a page does.
+A `RetroDesktopWell`, the white panel, with `RetroDesktopSpacing.s10` inside it and all the texts in it. It is in a
+`RetroDesktopWindow`, as everything on a page is.
 
 ## Colours
 
-- Main shape: `theme.colors.chartTones[0]`, solid. A second kind: `theme.colors.chartTones[1]` with the hatch of kind 1,
-  and so on to 4. No tone comes without its hatch.
-- One of many of a kind: hatched in `theme.colors.hatch`. The chosen one, or today, alone is striped in
+- Main shape: `theme.colors.chartTones[0]`, solid. A second kind: `theme.colors.chartTones[1]` with the pattern of kind
+  1, and so on to 4. No colour comes without its pattern.
+- One of many of a kind: with the pattern in `theme.colors.hatch`. Only the chosen one, or today, is striped in
   `theme.colors.highlight` and `theme.colors.highlightDark`.
-- How far something has come: `theme.colors.highlight`, solid. Empty part: `theme.colors.paper`.
+- How far something is: `theme.colors.highlight`, solid. What is empty: `theme.colors.paper`.
 - More or less of one thing: four steps of `Color.lerp(theme.colors.paper, theme.colors.chartTones[0], …)`.
-- Now: `theme.colors.highlight` in a line of `theme.colors.outline`, on a fill in one of `theme.colors.paper`.
-- Good, late, low: no colour, a word in a `RetroDesktopTag` says it. Bad, or below nought:
+- Now: `theme.colors.highlight` with an outline in `theme.colors.outline`, or in `theme.colors.paper` on a filled shape.
+- Good, late, low: no colour, a word in a `RetroDesktopTag` says it. Bad, or below zero:
   `theme.colors.illustration.stop`.
 - Grid: `theme.colors.divider`. Axis: `theme.colors.text`. A limit: `theme.colors.textTertiary`.
-- Words: `theme.colors.text` for figures, `theme.colors.textTertiary` for a scale.
+- Text: `theme.colors.text` for numbers, `theme.colors.textTertiary` for a scale.
 
 ## Line, ends, corners, fill
 
-Everything stands on whole pixels: the painter is a `RetroDesktopPixelPainter` in a `RetroDesktopPixelPaint` and draws
-with the grid it is handed, `px`: `px.fill`, `px.frame`, `px.ruleAcross` and `px.ruleDown` make sharp boxes and lines.
+Everything is on whole pixels: the painter is a `RetroDesktopPixelPainter` in a `RetroDesktopPixelPaint` and paints
+with the `px` it is given: `px.fill`, `px.frame`, `px.ruleAcross` and `px.ruleDown` make sharp boxes and lines.
 
 ```dart
 /// A part of a whole or one of several kinds: a box, or any closed [shape], in
@@ -71,7 +71,7 @@ void filled(
   }
 }
 
-/// One of many of a kind, hatched in ink. The [chosen] one is striped.
+/// One of many of a kind, with a pattern. The [chosen] one is striped.
 void hatched(
   RetroDesktopPixelGrid px,
   RetroDesktopColors c,
@@ -122,29 +122,29 @@ Paint _line(Color color, double width) => Paint()
   ..color = color;
 ```
 
-- Corners are square, ends cut straight. A curve is `theme.strokes.heavy` wide, every other line 1. Each reading on it
+- Corners are square, ends cut straight. A curve is `theme.strokes.heavy` wide, every other line 1. Each value on it
   is a square of 4 in its colour.
-- Bars are `hatched`, 6 apart, and the axis is drawn after them, across their feet. Bars of several kinds are `filled`.
+- Bars are `hatched`, 6 apart, and the axis is drawn after them, across their lower ends. Bars of several kinds are `filled`.
 - A grid line is dotted, 1 on and 1 off, a limit dashed, 2 on and 2 off.
-- A ring is .42 of its radius thick. Each part is a `filled` `shape` of two arcs, the empty one drawn first. Now is a
+- A ring is .42 of its radius thick. Each share is a `filled` `shape` of two arcs, the empty one drawn first. Now is a
   pin across it, 4 longer at both ends.
 - On a curve, now is the square, a line of `theme.colors.textTertiary` down the plot behind it.
 
 ## Words
 
-- Large figure: `theme.textTheme.big`, in the pixel face. Label, above it: `theme.textTheme.caption`.
-- In a ring the label is below the figure, both in a `FittedBox` inside the hole.
+- Large number: `theme.textTheme.big`, in the pixel font. Label, above it: `theme.textTheme.caption`.
+- In a ring the label is below the number, both in a `FittedBox` inside the hole.
 - A scale, and a bar's value above it: `theme.textTheme.mono(12, 16, color: theme.colors.textTertiary)`, 4 off the
   drawing, 8 where a pin reaches out. The chosen one's is `theme.colors.text`.
 
 ## Foreign here
 
 - A round end, a rounded corner, a shadow, a gradient.
-- A line bent between two readings.
+- A line that curves between two values.
 - An area one sees through: its tint covers the grid.
 - A green for good, a yellow for late.
-- The highlight on what is neither chosen, nor reached, nor now.
-- A drawing straight on the desk.
+- The accent colour on what is neither chosen, nor reached, nor now.
+- A drawing directly on the desktop.
 
 ## In every drawing
 

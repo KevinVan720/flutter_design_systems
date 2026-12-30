@@ -2,63 +2,38 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How one part looks: ui_core's [RawStyle] under the look's name, so every look's parts take one style, read the same
-/// way. Every slot resolves for the part's states ([WidgetState.disabled], [WidgetState.hovered],
-/// [WidgetState.focused], [WidgetState.pressed], [WidgetState.selected], [WidgetState.error]).
+/// The style of a component: Retro Desktop's name for ui_core's [RawStyle]. A property can have a value for each state,
+/// such as [WidgetState.hovered] or [WidgetState.disabled].
 ///
-/// A part reads each slot from its own `style:` first, then from its component theme on `RetroDesktopThemeData`, then
-/// from the theme-wide settings (`appearance`'s outlines, `density`, `typeface`), then from the look's own default. A
-/// slot that is null, or resolves to null for the states at hand, falls through to the next.
-///
-/// | slot | what it sets |
-/// |---|---|
-/// | `fill` | the surface or plate |
-/// | `foreground` | the text and icons on it |
-/// | `edge` | the edge's colour, at the look's width |
-/// | `overlay` | an overlay over the surface in the states it resolves for (the period drew none on hover) |
-/// | `side` | the whole edge, colour and width; it wins over `edge` (the look's widths are 1 and 2) |
-/// | `shape` | the outline: by default the appearance's at the part's step (`RetroDesktopShapes`) |
-/// | `padding` | the space between the edge and what stands inside |
-/// | `minimumSize` | the least the surface stands; the tap target stays the minimum touch target (`RawTapTargets`, 40) on touch, the desk's 40 high elsewhere |
-/// | `textStyle` | the text's style, merged over the look's (its colour comes from `foreground`) |
-/// | `iconSize` | an icon's size |
-///
-/// `merge` keeps a slot whole, as `ButtonStyle.merge` does; [RawStyle.layered] falls through within a slot, state by
-/// state.
-///
-/// The look's bounds: a `shape` is held to the period's outlines on the pixel grid (`RetroDesktopShapes.onGrid`): a
-/// `RetroDesktopBorder`, a circle, or a round of up to 8 on whole pixels where the appearance rounds (square in
-/// Chisel); a stadium, a superellipse or a larger radius keeps the part's own outline, and a shape's edge is at most 2
-/// wide. A soft shadow or a hover overlay leaves the look too. Colours are free where the look has one: a surface, its text,
-/// the highlight.
-///
-/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`, `shape`, `borderRadius`, `corners`,
-/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `alignment`, `iconSize`, `mouseCursor`, `depth`,
-/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`. Where it uses others, its `style` says so.
+/// A component takes a property from its own `style`, then from the theme's style for it, then from the theme. It uses
+/// `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `overlayColor`, `side`, `shape`, `borderRadius`,
+/// `corners`, `padding`, the sizes, `textStyle`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion` and the two
+/// builders. Where that isn't so, its `style` says it. A shape with a radius above 8 is ignored, and a border is at
+/// most 2 wide.
 ///
 /// ```dart
 /// RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(Color(0xFFE0E0E0)))
 /// ```
 typedef RetroDesktopStyle = RawStyle;
 
-/// A part's style layers (its `style:`, then its component theme) read at its states: ui_core's [RawStyleOf].
+/// The styles of a component, put together for its states; the first one that has a property gives it. Retro Desktop's
+/// name for ui_core's [RawStyleOf].
 ///
 /// ```dart
 /// RetroDesktopStyleOf([style, theme.buttonTheme], states).fill
 /// ```
 typedef RetroDesktopStyleOf = RawStyleOf;
 
-/// The look's own layering of a component theme over its default for a part.
+/// Puts one style over another.
 extension RetroDesktopStyleLayers on RawStyle {
-  /// This over [below], slot by slot and state by state: a slot of this that is absent, or resolves to null for the
-  /// states at hand, takes [below]'s ([RawStyle.layered]).
+  /// This style over [below]: what this one leaves out comes from [below].
   RawStyle over(RawStyle? below) => RawStyle.layered([this, below]);
 }
 
-/// Every component theme in one, as `ThemeData` holds Material's: what `RetroDesktopThemeData` carries and lerps.
+/// The styles of all components in a theme, for [RetroDesktopThemeData.components]. An empty one changes nothing.
 @immutable
 class RetroDesktopComponentThemes with Diagnosticable {
-  /// All empty: the look's own throughout.
+  /// The given styles; the others are empty.
   const RetroDesktopComponentThemes({
     this.defaultButton = const RetroDesktopStyle(),
     this.button = const RetroDesktopStyle(),
@@ -127,200 +102,199 @@ class RetroDesktopComponentThemes with Diagnosticable {
     this.window = const RetroDesktopStyle(),
   });
 
-  /// The act button's.
+  /// The style of every main button ([RetroDesktopButton.isDefaultAction]).
   final RetroDesktopStyle defaultButton;
 
-  /// The line button's.
+  /// The style of every grey [RetroDesktopButton].
   final RetroDesktopStyle button;
 
-  /// The quiet button's.
+  /// The style of every [RetroDesktopButton.text].
   final RetroDesktopStyle textButton;
 
-  /// The icon button's.
+  /// The style of every [RetroDesktopIconButton].
   final RetroDesktopStyle iconButton;
 
-  /// A tick box's.
+  /// The style of every [RetroDesktopCheckbox].
   final RetroDesktopStyle checkbox;
 
-  /// The radio's.
+  /// The style of every [RetroDesktopRadio].
   final RetroDesktopStyle radio;
 
-  /// The switch's.
+  /// The style of every [RetroDesktopSwitch].
   final RetroDesktopStyle switchTheme;
 
-  /// A field's.
+  /// The style of every text field, and of what is built on one.
   final RetroDesktopStyle textField;
 
-  /// A chip's.
+  /// The style of every [RetroDesktopChip].
   final RetroDesktopStyle chip;
 
-  /// The slider's.
+  /// The style of every [RetroDesktopSlider].
   final RetroDesktopStyle slider;
 
-  /// The segmented strip's.
+  /// The style of every [RetroDesktopSegmentedButton] and [RetroDesktopChoice].
   final RetroDesktopStyle segmentedButton;
 
-  /// A card's.
+  /// The style of every [RetroDesktopSurface] and [RetroDesktopCard].
   final RetroDesktopStyle card;
 
-  /// A dialog's.
+  /// The style of every dialog.
   final RetroDesktopStyle dialog;
 
-  /// A bottom sheet's.
+  /// The style of every bottom sheet.
   final RetroDesktopStyle sheet;
 
-  /// A menu's.
+  /// The style of every menu.
   final RetroDesktopStyle menu;
 
-  /// The snack bar's.
+  /// The style of every toast.
   final RetroDesktopStyle snackBar;
 
-  /// The tooltip's.
+  /// The style of every tooltip.
   final RetroDesktopStyle tooltip;
 
-  /// The badge's.
+  /// The style of every [RetroDesktopBadge].
   final RetroDesktopStyle badge;
 
-  /// The avatar's.
+  /// The style of every [RetroDesktopAvatar] and [RetroDesktopMonogram].
   final RetroDesktopStyle avatar;
 
-  /// An option's, and a time slot's.
+  /// The style of every [RetroDesktopChoiceBox], and of the options of a [RetroDesktopSelect].
   final RetroDesktopStyle option;
 
-  /// The number stepper's.
+  /// The style of every [RetroDesktopNumberField].
   final RetroDesktopStyle stepper;
 
-  /// The date picker's.
+  /// The style of every [RetroDesktopDatePicker].
   final RetroDesktopStyle datePicker;
 
-  /// The time picker's.
+  /// The style of every [RetroDesktopTimePicker].
   final RetroDesktopStyle timePicker;
 
-  /// The appBar appearance.
+  /// The style of every [RetroDesktopAppBar].
   final RetroDesktopStyle appBar;
 
-  /// The navigationBar appearance.
+  /// The style of every navigation bar.
   final RetroDesktopStyle navigationBar;
 
-  /// The tabBar appearance.
+  /// The style of every [RetroDesktopTabBar].
   final RetroDesktopStyle tabBar;
 
-  /// The listTile appearance.
+  /// The style of every row, such as [RetroDesktopListTile].
   final RetroDesktopStyle listTile;
 
-  /// The disclosure appearance.
+  /// The style of every [RetroDesktopDisclosure].
   final RetroDesktopStyle disclosure;
 
-  /// The progress appearance.
+  /// The style of every progress bar, [RetroDesktopMeter], [RetroDesktopStepProgress] and [RetroDesktopSkeleton].
   final RetroDesktopStyle progress;
 
-  /// The notice appearance.
+  /// The style of every [RetroDesktopAlert].
   final RetroDesktopStyle notice;
 
-  /// The divider appearance.
+  /// The style of every [RetroDesktopDivider].
   final RetroDesktopStyle divider;
 
-  /// The chart appearance.
+  /// The style of every chart.
   final RetroDesktopStyle chart;
 
-  /// The window appearance.
+  /// The style of every [RetroDesktopWindow].
   final RetroDesktopStyle window;
 
-  /// The well appearance.
+  /// The style of every [RetroDesktopWell].
   final RetroDesktopStyle well;
 
-  /// The toolbar appearance.
+  /// The style of every [RetroDesktopToolbar] and [RetroDesktopDeskStrip].
   final RetroDesktopStyle toolbar;
 
-  /// A tag's and a flag's appearance.
+  /// The style of every [RetroDesktopTag] and [RetroDesktopFlag].
   final RetroDesktopStyle tag;
 
-  /// A breadcrumb's appearance.
+  /// The style of every [RetroDesktopBreadcrumb].
   final RetroDesktopStyle breadcrumb;
 
-  /// A table's, a data table's and a static one's appearance.
+  /// The style of every [RetroDesktopTable] and [RetroDesktopDataTable].
   final RetroDesktopStyle table;
 
-  /// A tree view's appearance.
+  /// The style of every [RetroDesktopTreeView].
   final RetroDesktopStyle tree;
 
-  /// A timeline's appearance.
+  /// The style of every [RetroDesktopTimeline].
   final RetroDesktopStyle timeline;
 
-  /// A calendar's and a date range picker's appearance.
+  /// The style of every [RetroDesktopCalendar] and [RetroDesktopDateRangePicker].
   final RetroDesktopStyle calendar;
 
-  /// A popover's appearance.
+  /// The style of every [RetroDesktopPopover].
   final RetroDesktopStyle popover;
 
-  /// A menu bar's appearance.
+  /// The style of every [RetroDesktopMenuBar].
   final RetroDesktopStyle menuBar;
 
-  /// A scroll area's track appearance.
+  /// The style of the track in every [RetroDesktopScrollArea].
   final RetroDesktopStyle scrollTrack;
 
-  /// A scroll area's thumb appearance.
+  /// The style of the thumb in every [RetroDesktopScrollArea].
   final RetroDesktopStyle scrollThumb;
 
-  /// A scroll area's arrow buttons appearance.
+  /// The style of the arrow buttons in every [RetroDesktopScrollArea].
   final RetroDesktopStyle scrollArrow;
 
-  /// The states' (empty, loading, success, error, status view) appearance.
+  /// The style of every empty, loading, success and error state.
   final RetroDesktopStyle status;
 
-  /// A group box's appearance.
+  /// The style of every [RetroDesktopGroupBox].
   final RetroDesktopStyle groupBox;
 
-  /// A window shade's appearance.
+  /// The style of every [RetroDesktopWindowShade].
   final RetroDesktopStyle windowShade;
 
-  /// A rating's appearance.
+  /// The style of every [RetroDesktopRating].
   final RetroDesktopStyle rating;
 
-  /// A pagination's appearance.
+  /// The style of every [RetroDesktopPagination].
   final RetroDesktopStyle pagination;
 
-  /// A colour picker's appearance.
+  /// The style of every [RetroDesktopColorPicker].
   final RetroDesktopStyle colorPicker;
 
-  /// The desktop's background appearance.
+  /// The style of the desktop behind the windows.
   final RetroDesktopStyle desktop;
 
-  /// A `RetroDesktopAnimatedRows`'s appearance.
+  /// The style of every [RetroDesktopAnimatedRows].
   final RetroDesktopStyle animatedRows;
 
-  /// A `RetroDesktopArrivingText`'s appearance.
+  /// The style of every [RetroDesktopArrivingText].
   final RetroDesktopStyle arrivingText;
 
-  /// A `RetroDesktopCodeBlock`'s appearance.
+  /// The style of every [RetroDesktopCodeBlock].
   final RetroDesktopStyle codeBlock;
 
-  /// A `RetroDesktopCounter`'s appearance.
+  /// The style of every [RetroDesktopCounter].
   final RetroDesktopStyle counter;
 
-  /// A `RetroDesktopFollowEnd`'s appearance.
+  /// The style of every [RetroDesktopFollowEnd].
   final RetroDesktopStyle followEnd;
 
-  /// A `RetroDesktopSoundBars`'s appearance.
+  /// The style of every [RetroDesktopSoundBars].
   final RetroDesktopStyle soundBars;
 
-  /// A `RetroDesktopSwap`'s appearance.
+  /// The style of every [RetroDesktopSwap].
   final RetroDesktopStyle swap;
 
-  /// A `RetroDesktopWorkMark`'s appearance.
+  /// The style of every [RetroDesktopWorkMark].
   final RetroDesktopStyle workMark;
 
-  /// A `RetroDesktopSlideToConfirm`'s and a `RetroDesktopHoldToConfirm`'s
-  /// appearance.
+  /// The style of every [RetroDesktopSlideToConfirm] and [RetroDesktopHoldToConfirm].
   final RetroDesktopStyle confirm;
 
-  /// The appearance of a `RetroDesktopMentions`' list, over [menu]'s.
+  /// The style of the list of every [RetroDesktopMentions], over [menu].
   final RetroDesktopStyle mentions;
 
-  /// The image viewer's appearance.
+  /// The style of every image viewer.
   final RetroDesktopStyle imageViewer;
 
-  /// The cards' appearance on a `RetroDesktopBoard`, over [card]'s.
+  /// The style of the cards on every [RetroDesktopBoard], over [card].
   final RetroDesktopStyle board;
 
   static const List<String> _names = [
@@ -528,7 +502,7 @@ class RetroDesktopComponentThemes with Diagnosticable {
         board: s[64],
       );
 
-  /// This with the named themes changed.
+  /// A copy with the given styles replaced.
   RetroDesktopComponentThemes copyWith({
     RetroDesktopStyle? defaultButton,
     RetroDesktopStyle? button,
@@ -663,7 +637,7 @@ class RetroDesktopComponentThemes with Diagnosticable {
     board: board ?? this.board,
   );
 
-  /// Between [a] and [b], theme by theme.
+  /// Between [a] and [b] at [t].
   static RetroDesktopComponentThemes lerp(
     RetroDesktopComponentThemes a,
     RetroDesktopComponentThemes b,
@@ -700,7 +674,7 @@ class RetroDesktopComponentThemes with Diagnosticable {
   }
 }
 
-/// The states a painted control is in, for its style.
+/// The states of a control, for its style.
 Set<WidgetState> retroDesktopStates({
   bool enabled = true,
   bool hovered = false,

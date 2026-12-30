@@ -1,7 +1,4 @@
-/// Sketch's pen: the tool every drawn line is made with, a pencil by
-/// default. A pen sets the line's weight, how its ends taper as pressure
-/// eases, the paper's grain breaking it, its colour's strength, a ragged
-/// second edge and its dashes.
+/// Sketch's pens: how its lines are drawn.
 library;
 
 import 'dart:math' as math;
@@ -12,16 +9,11 @@ import 'package:flutter/rendering.dart';
 
 import 'pencil.dart';
 
-/// The tool a part's line is drawn with: a frame's line, its second pass, a
-/// rule. Its [weight] scales every width the parts give (the shape
-/// scheme's stroke, a style's side), [taper] thins a stroke's ends as a
-/// hand eases off, [grain] breaks the line where the paper's tooth shows
-/// through, [opacity] is the colour's strength, [jitter] draws a ragged
-/// second edge beside the line, [cap] ends each stroke, and [dash] breaks
-/// it into dashes. [pencil] (the default) is Sketch's own.
+/// The pen that Sketch's lines are drawn with, such as a pencil or chalk. Set
+/// it in [SketchThemeData.pen]; [pencil] is the default.
 ///
-/// A soft pen at width 3 and more fills a dense hatch's gaps: give such a
-/// pen a sparser [SketchHatch] beside it.
+/// With a wide pen, use a [SketchHatch] with more space between its lines, such
+/// as [SketchHatch.sparse].
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(pen: SketchPen.marker)
@@ -30,7 +22,7 @@ import 'pencil.dart';
 /// {@category Theme}
 @immutable
 class SketchPen with Diagnosticable {
-  /// A pen; Sketch's pencil by default.
+  /// A pen with the given values; the defaults are those of [pencil].
   const SketchPen({
     this.weight = 1,
     this.taper = 0,
@@ -41,27 +33,26 @@ class SketchPen with Diagnosticable {
     this.dash,
   });
 
-  /// The look's pencil: every line as given.
+  /// A pencil. The default.
   static const SketchPen pencil = SketchPen();
 
-  /// A fine technical pen: a lighter, even line, square ends.
+  /// A fine pen: a thinner line with square ends.
   static const SketchPen fineliner = SketchPen(
     weight: 0.75,
     cap: StrokeCap.butt,
   );
 
-  /// A ballpoint: a little lighter, its ends easing off.
+  /// A ballpoint pen: a slightly thinner line that gets thin at its ends.
   static const SketchPen ballpoint = SketchPen(
     weight: 0.85,
     taper: 0.45,
     opacity: 0.92,
   );
 
-  /// A felt marker: a broad line, the colour a little see-through.
+  /// A marker: a wide line that is slightly transparent.
   static const SketchPen marker = SketchPen(weight: 1.9, opacity: 0.86);
 
-  /// Charcoal: a broad, soft line broken by the paper's tooth, a ragged edge
-  /// beside it.
+  /// Charcoal: a wide, broken line with a rough edge.
   static const SketchPen charcoal = SketchPen(
     weight: 1.6,
     grain: 0.35,
@@ -69,21 +60,21 @@ class SketchPen with Diagnosticable {
     jitter: 0.8,
   );
 
-  /// A wax crayon: a broad line, a little broken, a ragged edge.
+  /// A crayon: a wide line, a little broken, with a rough edge.
   static const SketchPen crayon = SketchPen(
     weight: 1.5,
     grain: 0.22,
     jitter: 0.5,
   );
 
-  /// Chalk on a board: a broad line much broken by the board's grain.
+  /// Chalk: a wide, very broken line.
   static const SketchPen chalk = SketchPen(
     weight: 1.4,
     grain: 0.45,
     opacity: 0.92,
   );
 
-  /// The pens by name, for a picker.
+  /// The pens by name.
   static const Map<String, SketchPen> pens = {
     'pencil': pencil,
     'fineliner': fineliner,
@@ -94,32 +85,31 @@ class SketchPen with Diagnosticable {
     'chalk': chalk,
   };
 
-  /// Every line's width, a share of what the part gives: 1 as given, 2
-  /// twice as wide.
+  /// How thick the lines are: 1 is the default, and 2 is twice as thick.
   final double weight;
 
-  /// How much thinner a stroke's ends run than its middle, 0 to 1: 0 an
-  /// even line, 0.5 ends at half its width.
+  /// How much thinner a line gets at its ends, from 0 to 1: 0 is not at all,
+  /// and 0.5 is to half its width.
   final double taper;
 
-  /// How much of the line the paper's tooth breaks, 0 to 1: 0 an unbroken
-  /// line.
+  /// How broken the line is, from 0 for not at all to 1.
   final double grain;
 
-  /// The colour's strength, 0 to 1: 1 solid.
+  /// How opaque the colour is, from 0 to 1.
   final double opacity;
 
-  /// How far a ragged second edge runs beside the line, in pixels: 0 none.
+  /// How far a second, rough line is from the first one, in pixels; 0 draws
+  /// none.
   final double jitter;
 
-  /// How each stroke ends.
+  /// How a line ends.
   final StrokeCap cap;
 
-  /// Dashes and gaps in turn, in pixels: `[6, 4]` a dashed line, `[1, 3]`
-  /// a dotted one; null an unbroken line.
+  /// The lengths of the dashes and gaps of a line, such as `[6, 4]`; null for a
+  /// solid one.
   final List<double>? dash;
 
-  /// This pen with the given values replaced.
+  /// A copy with the given values replaced.
   SketchPen copyWith({
     double? weight,
     double? taper,
@@ -138,8 +128,7 @@ class SketchPen with Diagnosticable {
     dash: dash ?? this.dash,
   );
 
-  /// Between [a] and [b] at [t]: the numbers run between them; the cap and
-  /// the dashes are [a]'s to the middle, then [b]'s.
+  /// The pen at [t] between [a] and [b].
   static SketchPen lerp(SketchPen a, SketchPen b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;
@@ -155,10 +144,8 @@ class SketchPen with Diagnosticable {
     );
   }
 
-  /// Draws [path] with this pen: [paint]'s colour and width as the part
-  /// gives them, the pen's weight, taper, grain, strength, edge, cap and
-  /// dashes over them; [seed] places the grain's breaks. The [pencil] draws
-  /// [path] with [paint] as it is.
+  /// Draws [path] with this pen, in the colour and the width of [paint]. [seed]
+  /// decides where a broken line has its gaps.
   void draw(Canvas canvas, Path path, Paint paint, {int seed = 0}) {
     if (this == pencil) {
       SketchPencil.ink(canvas, path, paint);
@@ -265,8 +252,8 @@ class SketchPen with Diagnosticable {
     }
   }
 
-  /// [source] broken into [pattern]'s dashes and gaps in turn, along each
-  /// of its strokes.
+  /// The [source] in dashes; [pattern] has the lengths of the dashes and gaps
+  /// in turn.
   static Path dashPath(Path source, List<double> pattern) {
     final out = Path();
     if (pattern.isEmpty || !pattern.any((d) => d > 0)) return source;

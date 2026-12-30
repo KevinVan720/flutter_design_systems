@@ -15,18 +15,18 @@ A text area takes an answer of several lines.
 `RetroDesktopTextArea(…)`
 
 - `TextEditingController? controller`
-- `String? initialValue`: The first text when no controller supplies them (Flutter's `TextFormField.initialValue`).
+- `String? initialValue`: The first text, for a field without a `controller`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? labelText`: Name that stays with the note.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `int lines = 4`: Height of the editing area in lines.
-- `int? maxLines`: The most lines it grows to: it is as high as its words from `lines` up to here, and scrolls from there on.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
+- `int? maxLines`: The number of lines it grows to before it scrolls; null keeps it at `lines`.
+- `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

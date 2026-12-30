@@ -9,14 +9,10 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of a plan. A faint ring with three dots
-/// waits, a ring drawn round and round is at work, two strokes in it are a pause; a tick that runs out over its ring is
-/// done, a cross scribbled twice has failed, and a full disc with a question mark needs its reader.
+/// A small mark for the state of some work, such as an upload or a step of a plan: waiting, working, paused, done,
+/// failed or with a question for the user.
 ///
-/// Each mark is drawn over the one before it. Under Reduce Motion nothing goes round and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words that say it already, give an empty one and
-/// the mark is silent.
+/// A screen reader reads the state. If a text beside the mark says it already, set [semanticLabel] to an empty text.
 ///
 /// ```dart
 /// const SketchWorkMark(state: RawWorkState.working)
@@ -36,16 +32,16 @@ class SketchWorkMark extends StatelessWidget {
   /// Where the work stands.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language, and an empty text says nothing.
   final String? semanticLabel;
 
-  /// This mark's style, over [SketchThemeData.workMarkStyle]: `foregroundColor` the ring at work and the disc,
-  /// `sideColor` the ring that waits.
+  /// The style; it overrides [SketchThemeData.workMarkStyle]. `foregroundColor` is for the ring while it works and for
+  /// the question mark, and `sideColor` for the ring while it waits.
   ///
-  /// Uses only `foreground`, `edge` and `motion`.
+  /// Uses only `foregroundColor`, `sideColor` and `motion`.
   final SketchStyle? style;
 
   @override
@@ -110,7 +106,7 @@ class _WorkMarkPainter extends CustomPainter {
   final Color done;
   final Color failed;
 
-  /// The question mark's type.
+  /// The style of the question mark.
   final TextStyle sign;
   final double roughness;
 

@@ -182,9 +182,32 @@ class _RenderFiguresCentred extends RenderShiftedBox {
     final data = c.parentData! as BoxParentData;
     data.offset = Offset(
       padding.left,
-      baseline == null
-          ? (size.height - c.size.height) / 2
-          : size.height / 2 - (baseline - middle),
+      size.height / 2 -
+          (_shrunkMiddle(c) ??
+              (baseline == null ? c.size.height / 2 : baseline - middle)),
     );
+  }
+
+  // Where the middle of the figures is in [c] if it draws them smaller to fit,
+  // about its own middle; null if they are whole. Its baseline can't tell: a
+  // [FittedBox] gives that of the whole figures, a [RawStatValue] its own.
+  double? _shrunkMiddle(RenderBox c) {
+    final figures = _figuresOf(c);
+    if (figures == null) return null;
+    final whole = figures.getDryLayout(figures.constraints);
+    final baseline = figures.getDryBaseline(
+      figures.constraints,
+      TextBaseline.alphabetic,
+    );
+    if (baseline == null || c.size.width > whole.width - .01) return null;
+    final shrunk = c.size.width / whole.width;
+    return c.size.height / 2 + (baseline - middle - whole.height / 2) * shrunk;
+  }
+
+  static RenderParagraph? _figuresOf(RenderObject at) {
+    if (at is RenderParagraph) return at;
+    RenderParagraph? found;
+    at.visitChildren((child) => found ??= _figuresOf(child));
+    return found;
   }
 }

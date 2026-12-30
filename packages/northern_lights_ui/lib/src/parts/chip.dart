@@ -9,8 +9,8 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A small choice or a filter: grey while it is off, lit from below with a
-/// tick while it is on.
+/// A small choice or filter that can be on or off. With [onPressed] it is a
+/// button, and with [onDeleted] it can be removed.
 ///
 /// ```dart
 /// AuroraChip(
@@ -19,9 +19,6 @@ import 'common.dart';
 ///   onSelected: (on) => setState(() => billable = on),
 /// )
 /// ```
-///
-/// With [onPressed] it acts, and with [onDeleted] it has a cross that takes it
-/// away.
 ///
 /// {@category Inputs}
 class AuroraChip extends StatelessWidget {
@@ -44,27 +41,27 @@ class AuroraChip extends StatelessWidget {
          'a press chooses the chip or acts, not both',
        );
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the value a press asks for. Without it and [onPressed] the
-  /// chip only says something.
+  /// Called with the new value. Without it and [onPressed] the chip is only a
+  /// label.
   final ValueChanged<bool>? onSelected;
 
-  /// Called on a press, for a chip that acts.
+  /// Called when pressed, for a chip that is a button.
   final VoidCallback? onPressed;
 
-  /// Called by the cross at its end; without it there is no cross.
+  /// Called by its remove button; null shows none.
   final VoidCallback? onDeleted;
 
-  /// What a screen reader says for the cross; the localized "Delete" and the
-  /// chip's words when null.
+  /// The name of the remove button for a screen reader; null is "Delete" in the
+  /// app's language with the label.
   final String? deleteLabel;
 
-  /// An icon before the words while it is off; the tick takes its place.
+  /// The icon before the label. While the chip is on, a check mark replaces it.
   final Widget? icon;
 
   /// Whether it can be used.
@@ -76,8 +73,9 @@ class AuroraChip extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.chipStyle]: the light, the face, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [AuroraThemeData.chipStyle]: the light, the background,
+  /// the text, the icon, the corners, the space inside, the smallest size and
+  /// the mouse cursor.
   final AuroraStyle? style;
 
   @override

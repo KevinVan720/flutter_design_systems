@@ -23,13 +23,15 @@ import 'tokens.dart';
 import 'shapes.dart' show RetroDesktopBusyMark;
 import 'parts/words.dart';
 
-/// A semantic notice using the desktop alert window and a tone-specific glyph.
+/// A message in a page that something happened, with an icon for its [tone].
+///
+/// For one that goes away by itself, use [showRetroDesktopSnackBar].
 ///
 /// ```dart
 /// RetroDesktopBanner(title: Text('Saved'), message: Text('Your changes are ready.'), tone: RetroDesktopTone.success)
 /// ```
 class RetroDesktopBanner extends StatelessWidget {
-  /// Creates a [RetroDesktopBanner].
+  /// A message that says [title].
   const RetroDesktopBanner({
     super.key,
     required this.title,
@@ -48,28 +50,28 @@ class RetroDesktopBanner extends StatelessWidget {
   /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether changes are announced as a live region.
+  /// Whether a screen reader reads it when it appears.
   final bool live;
 
-  /// An identifying glyph or caller-supplied widget.
+  /// A picture in place of the icon.
   final Widget? mark;
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// The message displayed to the user.
+  /// The text below the title.
   final Widget? message;
 
-  /// Overrides the accessible name of the dismiss action.
+  /// The name of the close button for a screen reader; null takes one in the app's language.
   final String? dismissLabel;
 
-  /// The meaning conveyed by the notice and its identifying mark.
+  /// Which icon it has.
   final RetroDesktopTone tone;
 
-  /// The actions displayed after the content.
+  /// The buttons.
   final List<Widget> actions;
 
-  /// Called when the user dismisses it with its dismiss button.
+  /// Called when the close button is pressed; null shows no such button.
   final VoidCallback? onDismissed;
   @override
   Widget build(BuildContext context) => RetroDesktopAlert(
@@ -131,13 +133,13 @@ class RetroDesktopBanner extends StatelessWidget {
   }
 }
 
-/// A rectangular count mark, alone or beside another widget.
+/// A number on a small mark, alone or beside [child].
 ///
 /// ```dart
 /// RetroDesktopBadge(3, semanticLabel: 'Unread messages')
 /// ```
 class RetroDesktopBadge extends StatelessWidget {
-  /// Creates a [RetroDesktopBadge].
+  /// A mark that says [count].
   const RetroDesktopBadge(
     this.count, {
     super.key,
@@ -146,13 +148,13 @@ class RetroDesktopBadge extends StatelessWidget {
     this.style,
   }) : assert(count >= 0);
 
-  /// The count displayed by this part.
+  /// The number.
   final int count;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null reads the number.
   final String? semanticLabel;
 
-  /// The widget displayed inside this part.
+  /// What it is beside; null shows the mark alone.
   final Widget? child;
 
   /// {@macro retro_desktop.style}
@@ -208,15 +210,13 @@ class RetroDesktopBadge extends StatelessWidget {
   }
 }
 
-/// The busy pointer as a picture: Platinum's wristwatch, its hand going round, or Chisel's hourglass, its sand running.
-/// A null [value] denotes work without a known total; with a value, the hand stands that far round (the sand that far
-/// run through). Where motion is reduced, the picture stands still.
+/// A wristwatch, or an hourglass in the Chisel appearance, that shows that something is loading.
 ///
 /// ```dart
 /// RetroDesktopCircularProgressIndicator(value: .6, semanticLabel: 'Upload')
 /// ```
 class RetroDesktopCircularProgressIndicator extends StatefulWidget {
-  /// Creates a [RetroDesktopCircularProgressIndicator].
+  /// A loading mark; without a [value] it moves without an end.
   const RetroDesktopCircularProgressIndicator({
     super.key,
     this.value,
@@ -227,16 +227,16 @@ class RetroDesktopCircularProgressIndicator extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Uses only `fill`, `foreground` and `minimumSize`.
+  /// Uses only `backgroundColor`, `foregroundColor` and `minimumSize`.
   final RetroDesktopStyle? style;
 
-  /// The current value to display or edit.
+  /// How far it is, from 0 to 1; null if it isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The size of the visible surface; minimum interactive reach is retained.
+  /// Its width and height.
   final double size;
   @override
   State<RetroDesktopCircularProgressIndicator> createState() =>
@@ -350,14 +350,13 @@ class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
   }
 }
 
-/// Placeholder bars in the period's 50% grey: a checkerboard of the shadow colour (the light bevel in dark mode), one logical
-/// pixel a cell, as a screen with no grey to spare drew a dimmed thing. They stand still; nothing shimmers.
+/// Grey bars in place of a text that is loading.
 ///
 /// ```dart
 /// RetroDesktopSkeleton(lines: 3, semanticLabel: 'Loading messages')
 /// ```
 class RetroDesktopSkeleton extends StatelessWidget {
-  /// Creates a [RetroDesktopSkeleton].
+  /// A place for [lines] lines of text.
   const RetroDesktopSkeleton({
     super.key,
     this.style,
@@ -368,16 +367,16 @@ class RetroDesktopSkeleton extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final RetroDesktopStyle? style;
 
-  /// The number of visible text or placeholder lines.
+  /// The number of bars.
   final int lines;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null says "Loading" in the app's language.
   final String? semanticLabel;
 
-  /// The width in logical pixels; null fills the width it is given (160 in a [Row], which gives none).
+  /// Its width; null takes the width it is given, or 160 in a [Row].
   final double? width;
   @override
   Widget build(BuildContext context) {
@@ -444,7 +443,7 @@ class RetroDesktopSkeleton extends StatelessWidget {
   }
 }
 
-/// A 50% checkerboard of [ink], one logical pixel a cell, on the device's grid.
+/// Paints dots in a colour, one pixel on and one off.
 class _Dither extends RetroDesktopPixelPainter {
   const _Dither(this.ink);
   final Color ink;
@@ -464,13 +463,13 @@ class _Dither extends RetroDesktopPixelPainter {
   bool shouldRepaint(_Dither old) => old.ink != ink;
 }
 
-/// A completed operation, with an arbitrary art or content slot.
+/// What is shown when something is done, such as an order.
 ///
 /// ```dart
 /// RetroDesktopSuccessState(title: Text('All done'), message: Text('Your files are saved.'))
 /// ```
 class RetroDesktopSuccessState extends StatelessWidget {
-  /// Creates a [RetroDesktopSuccessState].
+  /// A view that says [title].
   const RetroDesktopSuccessState({
     super.key,
     this.style,
@@ -480,22 +479,22 @@ class RetroDesktopSuccessState extends StatelessWidget {
     this.action,
   });
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// The message displayed to the user.
+  /// The text below the title.
   final Widget? message;
 
-  /// The widget displayed inside this part.
+  /// A widget in place of the icon.
   final Widget? child;
 
-  /// An optional action shown beside the content.
+  /// A button below the text.
   final Widget? action;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -568,13 +567,13 @@ class RetroDesktopSuccessState extends StatelessWidget {
   }
 }
 
-/// An empty area with caller-owned text, optional artwork and a next action.
+/// What is shown where there is nothing yet, such as in an empty list.
 ///
 /// ```dart
 /// RetroDesktopEmptyState(title: Text('No documents'), message: Text('Create a document to get started.'))
 /// ```
 class RetroDesktopEmptyState extends StatelessWidget {
-  /// Creates a [RetroDesktopEmptyState].
+  /// A view that says [title].
   const RetroDesktopEmptyState({
     super.key,
     this.style,
@@ -584,22 +583,22 @@ class RetroDesktopEmptyState extends StatelessWidget {
     this.action,
   });
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// The message displayed to the user.
+  /// The text below the title.
   final Widget? message;
 
-  /// Optional caller-supplied illustration or decoration.
+  /// A picture above the title.
   final Widget? art;
 
-  /// An optional action shown beside the content.
+  /// A button below the text.
   final Widget? action;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

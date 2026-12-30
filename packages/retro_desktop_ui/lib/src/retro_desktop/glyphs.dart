@@ -5,9 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'theme.dart';
 
-/// The glyph vocabulary drawn by Retro Desktop components.
+/// Retro Desktop's icons, from the package lucide_icons_flutter.
 abstract final class RetroDesktopGlyphs {
-  /// The look's glyph for each role the parts share ([RawGlyph.values]), from Lucide.
+  /// The icon for each [RawGlyph].
   static const Map<RawGlyph, IconData> byRole = {
     RawGlyph.back: LucideIcons.arrowLeft,
     RawGlyph.forward: LucideIcons.arrowRight,
@@ -42,261 +42,260 @@ abstract final class RetroDesktopGlyphs {
     RawGlyph.error: LucideIcons.circleAlert,
   };
 
-  /// [byRole] as the set a theme holds ([RetroDesktopThemeData.glyphs]): the glyphs the parts draw unless an app gives
-  /// its own roles.
+  /// The icons as [RetroDesktopThemeData.glyphs] takes them.
   ///
   /// ```dart
   /// RetroDesktopThemeData.classic().copyWith(glyphs: RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX}))
   /// ```
   static const RawGlyphs roles = RawGlyphs.icons(byRole);
 
-  /// folder glyph.
+  /// A folder.
   static const IconData folder = LucideIcons.folder;
 
-  /// add glyph.
+  /// A plus.
   static const IconData add = LucideIcons.plus;
 
-  /// alarm clock glyph.
+  /// An alarm clock.
   static const IconData alarmClock = LucideIcons.alarmClock;
 
-  /// arrow left glyph.
+  /// An arrow to the left.
   static const IconData arrowLeft = LucideIcons.arrowLeft;
 
-  /// arrow right glyph.
+  /// An arrow to the right.
   static const IconData arrowRight = LucideIcons.arrowRight;
 
-  /// back glyph.
+  /// An arrow back, for a back button.
   static const IconData back = LucideIcons.arrowLeft;
 
-  /// bell glyph.
+  /// A bell.
   static const IconData bell = LucideIcons.bell;
 
-  /// book glyph.
+  /// An open book.
   static const IconData book = LucideIcons.bookOpen;
 
-  /// calendar glyph.
+  /// A calendar.
   static const IconData calendar = LucideIcons.calendar;
 
-  /// calendar days glyph.
+  /// A calendar with its days.
   static const IconData calendarDays = LucideIcons.calendarDays;
 
-  /// camera glyph.
+  /// A camera.
   static const IconData camera = LucideIcons.camera;
 
-  /// check glyph.
+  /// A check mark.
   static const IconData check = LucideIcons.check;
 
-  /// chevron down glyph.
+  /// A chevron that points down.
   static const IconData chevronDown = LucideIcons.chevronDown;
 
-  /// chevron left glyph.
+  /// A chevron that points left.
   static const IconData chevronLeft = LucideIcons.chevronLeft;
 
-  /// chevron right glyph.
+  /// A chevron that points right.
   static const IconData chevronRight = LucideIcons.chevronRight;
 
-  /// chevron up glyph.
+  /// A chevron that points up.
   static const IconData chevronUp = LucideIcons.chevronUp;
 
-  /// circle alert glyph.
+  /// An exclamation mark in a circle.
   static const IconData circleAlert = LucideIcons.circleAlert;
 
-  /// circle check glyph.
+  /// A check mark in a circle.
   static const IconData circleCheck = LucideIcons.circleCheck;
 
-  /// clear glyph.
+  /// A cross in a circle, for emptying a field.
   static const IconData clear = LucideIcons.circleX;
 
-  /// clock glyph.
+  /// A clock.
   static const IconData clock = LucideIcons.clock;
 
-  /// close glyph.
+  /// A cross, for closing.
   static const IconData close = LucideIcons.x;
 
-  /// cloud glyph.
+  /// A cloud.
   static const IconData cloud = LucideIcons.cloud;
 
-  /// cloud check glyph.
+  /// A cloud with a check mark, for what is synced.
   static const IconData cloudCheck = LucideIcons.cloudCheck;
 
-  /// cloud rain glyph.
+  /// A cloud with rain.
   static const IconData cloudRain = LucideIcons.cloudRain;
 
-  /// collapse glyph.
+  /// A chevron that points up, for closing a section.
   static const IconData collapse = LucideIcons.chevronUp;
 
-  /// contacts glyph.
+  /// A contact card.
   static const IconData contacts = LucideIcons.contact;
 
-  /// danger glyph.
+  /// An exclamation mark in an octagon, for danger.
   static const IconData danger = LucideIcons.octagonAlert;
 
-  /// delete glyph.
+  /// A waste bin, for deleting.
   static const IconData delete = LucideIcons.trash2;
 
-  /// devices glyph.
+  /// A computer and a phone.
   static const IconData devices = LucideIcons.monitorSmartphone;
 
-  /// email glyph.
+  /// An envelope.
   static const IconData email = LucideIcons.mail;
 
-  /// expand glyph.
+  /// A chevron that points down, for opening a section.
   static const IconData expand = LucideIcons.chevronDown;
 
-  /// external glyph.
+  /// An arrow out of a box, for a link out of the app.
   static const IconData external = LucideIcons.externalLink;
 
-  /// eye glyph.
+  /// An eye.
   static const IconData eye = LucideIcons.eye;
 
-  /// eye off glyph.
+  /// An eye with a line through it.
   static const IconData eyeOff = LucideIcons.eyeOff;
 
-  /// file text glyph.
+  /// A page with text.
   static const IconData fileText = LucideIcons.fileText;
 
-  /// forward glyph.
+  /// A chevron forward.
   static const IconData forward = LucideIcons.chevronRight;
 
-  /// hammer glyph.
+  /// A hammer.
   static const IconData hammer = LucideIcons.hammer;
 
-  /// hide glyph.
+  /// An eye with a line through it, for hiding a password.
   static const IconData hide = LucideIcons.eyeOff;
 
-  /// hourglass glyph.
+  /// An hourglass.
   static const IconData hourglass = LucideIcons.hourglass;
 
-  /// inbox glyph.
+  /// An inbox.
   static const IconData inbox = LucideIcons.inbox;
 
-  /// info glyph.
+  /// An "i" in a circle, for information.
   static const IconData info = LucideIcons.info;
 
-  /// key glyph.
+  /// A key.
   static const IconData key = LucideIcons.keyRound;
 
-  /// list checks glyph.
+  /// A list with check marks.
   static const IconData listChecks = LucideIcons.listChecks;
 
-  /// location glyph.
+  /// A pin on a map.
   static const IconData location = LucideIcons.mapPin;
 
-  /// lock glyph.
+  /// A lock.
   static const IconData lock = LucideIcons.lock;
 
-  /// menu glyph.
+  /// Three lines, for a menu.
   static const IconData menu = LucideIcons.menu;
 
-  /// microphone glyph.
+  /// A microphone.
   static const IconData microphone = LucideIcons.mic;
 
-  /// minus glyph.
+  /// A minus.
   static const IconData minus = LucideIcons.minus;
 
-  /// more glyph.
+  /// Three dots, for more actions.
   static const IconData more = LucideIcons.ellipsis;
 
-  /// notebook glyph.
+  /// A notebook.
   static const IconData notebook = LucideIcons.notebook;
 
-  /// notifications glyph.
+  /// A bell, for notifications.
   static const IconData notifications = LucideIcons.bell;
 
-  /// open glyph.
+  /// A double chevron to the right, for opening.
   static const IconData open = LucideIcons.chevronsRight;
 
-  /// pending glyph.
+  /// An hourglass, for what is waiting.
   static const IconData pending = LucideIcons.hourglass;
 
-  /// person glyph.
+  /// A person.
   static const IconData person = LucideIcons.user;
 
-  /// phone glyph.
+  /// A phone.
   static const IconData phone = LucideIcons.phone;
 
-  /// photos glyph.
+  /// A pile of pictures.
   static const IconData photos = LucideIcons.images;
 
-  /// plus glyph.
+  /// A plus.
   static const IconData plus = LucideIcons.plus;
 
-  /// refresh glyph.
+  /// Two arrows in a circle, for refreshing.
   static const IconData refresh = LucideIcons.refreshCw;
 
-  /// remove glyph.
+  /// A minus, for removing.
   static const IconData remove = LucideIcons.minus;
 
-  /// search glyph.
+  /// A magnifying glass, for searching.
   static const IconData search = LucideIcons.search;
 
-  /// send glyph.
+  /// A paper plane, for sending.
   static const IconData send = LucideIcons.send;
 
-  /// settings glyph.
+  /// A cogwheel, for settings.
   static const IconData settings = LucideIcons.settings;
 
-  /// share glyph.
+  /// Three points with lines between them, for sharing.
   static const IconData share = LucideIcons.share2;
 
-  /// show glyph.
+  /// An eye, for showing a password.
   static const IconData show = LucideIcons.eye;
 
-  /// sign out glyph: its arrow points out of the page's reading direction, and turns with the text right to left.
+  /// A door with an arrow, for signing out; it is mirrored from right to left.
   static const IconData signOut = LucideIcons.logOutDir;
 
-  /// success glyph.
+  /// A check mark in a circle, for success.
   static const IconData success = LucideIcons.circleCheck;
 
-  /// sunrise glyph.
+  /// A sunrise.
   static const IconData sunrise = LucideIcons.sunrise;
 
-  /// tag glyph.
+  /// A tag.
   static const IconData tag = LucideIcons.tag;
 
-  /// time glyph.
+  /// A clock, for a time.
   static const IconData time = LucideIcons.clock;
 
-  /// triangle alert glyph.
+  /// An exclamation mark in a triangle.
   static const IconData triangleAlert = LucideIcons.triangleAlert;
 
-  /// upload glyph.
+  /// An arrow up from a line, for uploading.
   static const IconData upload = LucideIcons.upload;
 
-  /// user glyph.
+  /// A person, for a user.
   static const IconData user = LucideIcons.user;
 
-  /// verified glyph.
+  /// A check mark in a badge, for what is verified.
   static const IconData verified = LucideIcons.badgeCheck;
 
-  /// warning glyph.
+  /// An exclamation mark in a triangle, for a warning.
   static const IconData warning = LucideIcons.triangleAlert;
 
-  /// wind glyph.
+  /// Wind.
   static const IconData wind = LucideIcons.wind;
 
-  /// x glyph.
+  /// A cross.
   static const IconData x = LucideIcons.x;
 }
 
-/// A glyph by its role ([RawGlyph]), drawn from the theme's set ([RetroDesktopThemeData.glyphs]) in the icon size and
-/// colour in force, or in [size] and [color] when given. A role that points along the line ([RawGlyph.chevronEnd])
-/// mirrors right to left.
+/// An icon that the theme can replace, such as the one of a back button.
+///
+/// For any other icon, use Flutter's `Icon`.
 ///
 /// ```dart
 /// RetroDesktopGlyph(RawGlyph.close)
 /// ```
 class RetroDesktopGlyph extends StatelessWidget {
-  /// The theme's glyph for [role].
+  /// The icon for [role].
   const RetroDesktopGlyph(this.role, {super.key, this.size, this.color});
 
-  /// What the glyph says.
+  /// What it stands for.
   final RawGlyph role;
 
-  /// Its size; null: the icon size in force.
+  /// Its size; null takes that of the `IconTheme`.
   final double? size;
 
-  /// Its colour; null: the icon colour in force.
+  /// Its colour; null takes that of the `IconTheme`.
   final Color? color;
 
   @override

@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `retro_desktop_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// For components of your own that are made of those of Retro Desktop: its theme helpers and small building blocks.
 ///
 /// ```dart
 /// import 'package:retro_desktop_ui/retro_desktop_parts.dart';

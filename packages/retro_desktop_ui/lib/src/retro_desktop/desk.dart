@@ -7,19 +7,16 @@ import 'theme.dart';
 import 'component_themes.dart' show RetroDesktopStyle;
 import 'parts/face.dart' show retroDesktopPartStyled;
 
-/// What the desk under the windows is drawn with: one colour, a small bitmap tiled as the period's pattern editor drew
-/// one (each set bit a pixel of [color] on [paper]), or a tiled picture. A [Decoration], so an app also paints it
-/// anywhere with a `DecoratedBox`.
+/// The background of the desktop: one colour, a pattern of pixels, or a picture that is repeated.
 ///
-/// The default desk is [RetroDesktopPattern.solid] in the theme's `colors.desktop`. A colour left null takes the
-/// theme's where the desk is drawn ([RetroDesktopDesk]): the paper its `desktop`, the set pixels its `desktopThreadDark`.
+/// A colour that is null comes from the theme. It is a [Decoration], so a `DecoratedBox` can show it anywhere.
 ///
 /// ```dart
 /// RetroDesktopThemeData(colors: colors, desktop: RetroDesktopPattern.bricks)
 /// ```
 @immutable
 class RetroDesktopPattern extends Decoration {
-  /// One colour; the theme's desktop when null.
+  /// One colour; null takes the theme's.
   const RetroDesktopPattern.solid({Color? color})
     : paper = color,
       color = null,
@@ -27,8 +24,7 @@ class RetroDesktopPattern extends Decoration {
       cell = 1,
       image = null;
 
-  /// A bitmap tiled across the desk: [rows] of '1' (a pixel of [color]) and '0' (a pixel of [paper]), all of one length,
-  /// each pixel [cell] logical pixels square (drawn on whole device pixels).
+  /// A pattern: in [rows], "1" is a pixel of [color] and "0" one of [paper]. All rows need the same length.
   const RetroDesktopPattern.bitmap(
     this.rows, {
     this.color,
@@ -37,19 +33,19 @@ class RetroDesktopPattern extends Decoration {
   }) : assert(cell > 0),
        image = null;
 
-  /// A picture tiled across the desk over [paper], at its own size, drawn without smoothing.
+  /// A picture that is repeated in its own size.
   const RetroDesktopPattern.image(ImageProvider this.image, {this.paper})
     : color = null,
       rows = const [],
       cell = 1;
 
-  /// The period's 50% grey: every other pixel.
+  /// Every other pixel, as grey was drawn on a screen without greys.
   static const RetroDesktopPattern dither = RetroDesktopPattern.bitmap([
     '10',
     '01',
   ]);
 
-  /// Four-pixel checks.
+  /// Squares of four pixels.
   static const RetroDesktopPattern checker = RetroDesktopPattern.bitmap([
     '11110000',
     '11110000',
@@ -61,7 +57,7 @@ class RetroDesktopPattern extends Decoration {
     '00001111',
   ]);
 
-  /// A brick wall: courses four pixels high, each joint a pixel line.
+  /// A brick wall.
   static const RetroDesktopPattern bricks = RetroDesktopPattern.bitmap([
     '11111111',
     '10000000',
@@ -73,7 +69,7 @@ class RetroDesktopPattern extends Decoration {
     '00001000',
   ]);
 
-  /// A basket weave: short runs crossing one another.
+  /// A woven basket.
   static const RetroDesktopPattern weave = RetroDesktopPattern.bitmap([
     '11100010',
     '01110000',
@@ -85,22 +81,22 @@ class RetroDesktopPattern extends Decoration {
     '11000001',
   ]);
 
-  /// The bitmap's rows, '1' [color] and '0' [paper]; empty for a solid desk or a picture.
+  /// The pattern, "1" for [color] and "0" for [paper]; empty for one colour or a picture.
   final List<String> rows;
 
-  /// The bitmap's colour; the theme's `desktopThreadDark` when null.
+  /// The colour of the pattern; null takes `desktopThreadDark` of the theme's colours.
   final Color? color;
 
-  /// The background; the theme's `desktop` when null.
+  /// The background colour; null takes `desktop` of the theme's colours.
   final Color? paper;
 
-  /// A bitmap pixel's side in logical pixels.
+  /// The width and height of a pixel of the pattern.
   final double cell;
 
-  /// The tiled picture, for [RetroDesktopPattern.image].
+  /// The picture of a [RetroDesktopPattern.image].
   final ImageProvider? image;
 
-  /// This pattern with each colour it leaves to the theme taken from [colors].
+  /// This pattern with the colours of [colors] where it has none.
   RetroDesktopPattern resolve(RetroDesktopColors colors) {
     if (image != null) {
       return RetroDesktopPattern.image(image!, paper: paper ?? colors.desktop);
@@ -232,14 +228,15 @@ class _PatternPainter extends BoxPainter {
   }
 }
 
-/// The desk: [child] on the theme's desktop pattern (`RetroDesktopThemeData.desktop`), its colours from the theme
-/// where the pattern leaves them. What `RetroDesktopApp`, the shell and a pushed page stand on.
+/// The background of the desktop, behind [child].
+///
+/// `RetroDesktopApp` has one by itself.
 ///
 /// ```dart
 /// RetroDesktopDesk(child: Center(child: Text('Nothing open')))
 /// ```
 class RetroDesktopDesk extends StatelessWidget {
-  /// Draws [child] on the desk.
+  /// A desktop behind [child].
   const RetroDesktopDesk({
     super.key,
     this.style,
@@ -247,16 +244,16 @@ class RetroDesktopDesk extends StatelessWidget {
     required this.child,
   });
 
-  /// The pattern; the theme's when null.
+  /// The pattern; null takes [RetroDesktopThemeData.desktop].
   final RetroDesktopPattern? pattern;
 
-  /// What stands on the desk.
+  /// What is on it.
   final Widget child;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

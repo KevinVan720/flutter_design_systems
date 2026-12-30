@@ -4,21 +4,17 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 
-/// The package that bundles Albert Sans and Geist Mono.
+/// The package that has the fonts.
 const String auroraFontPackage = 'northern_lights_ui';
 
-/// Albert Sans' family name.
+/// The name of the font Albert Sans.
 const String auroraFontFamily = 'Albert Sans';
 
-/// Geist Mono's family name.
+/// The name of the font Geist Mono.
 const String auroraCodeFontFamily = 'Geist Mono';
 
-/// Loads the typefaces Northern Lights bundles, Albert Sans and Geist Mono,
-/// into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the fonts Albert Sans and Geist Mono in a widget test. An app doesn't
+/// need it.
 ///
 /// ```dart
 /// setUpAll(auroraLoadFonts);
@@ -34,15 +30,12 @@ Future<void> auroraLoadFonts() => rawLoadFonts({
   ],
 });
 
-/// Northern Lights' type: Albert Sans, large and quiet.
-///
-/// Weights stay between 350 and 600 and nothing is set in capitals: the light
-/// is what stands out.
+/// The text styles of Northern Lights, in Albert Sans.
 ///
 /// {@category Theme}
 @immutable
 class AuroraTextTheme with Diagnosticable {
-  /// Every style given.
+  /// All text styles.
   const AuroraTextTheme({
     required this.display,
     required this.headline,
@@ -57,21 +50,22 @@ class AuroraTextTheme with Diagnosticable {
     this.typeface = albertSans,
   });
 
-  /// Albert Sans, bundled: its capitals 0.7 of its size.
+  /// Albert Sans, which comes with the package.
   static const RawTypeface albertSans = RawTypeface(
     family: auroraFontFamily,
     package: auroraFontPackage,
     capHeight: 0.7,
   );
 
-  /// Geist Mono, bundled: a fixed-width face for code, Latin only.
+  /// Geist Mono, a font for code, which comes with the package. It has only
+  /// Latin letters.
   static const RawTypeface geistMono = RawTypeface(
     family: auroraCodeFontFamily,
     package: auroraFontPackage,
     capHeight: 0.71,
   );
 
-  /// The type in [colors]' inks, set in [typeface] (Albert Sans when null).
+  /// The text styles in [colors] and [typeface]; null takes Albert Sans.
   factory AuroraTextTheme.from(AuroraColors colors, {RawTypeface? typeface}) {
     final type = typeface ?? albertSans;
     final own = type == albertSans;
@@ -119,37 +113,37 @@ class AuroraTextTheme with Diagnosticable {
     );
   }
 
-  /// The face every style is set in.
+  /// The font of all styles.
   final RawTypeface typeface;
 
-  /// A figure shown large: a running clock.
+  /// A large number, such as that of a timer.
   final TextStyle display;
 
-  /// A page's name.
+  /// The title of a page.
   final TextStyle headline;
 
-  /// A dialog's or a large panel's title.
+  /// The title of a dialog or a large panel.
   final TextStyle title;
 
-  /// A section's name.
+  /// The title of a section.
   final TextStyle heading;
 
-  /// Words in a row, a field, a list.
+  /// Text in a row, a field or a list.
   final TextStyle body;
 
-  /// A row's first line.
+  /// The first line of a row.
   final TextStyle bodyStrong;
 
   /// Longer text.
   final TextStyle reading;
 
-  /// A second line, a field's label, a hint.
+  /// A second line, the label of a field or a hint.
   final TextStyle secondary;
 
-  /// The words of a control.
+  /// The label of a control.
   final TextStyle label;
 
-  /// The smallest words: a tab bar's, a chart's.
+  /// The smallest text, as in a navigation bar or a chart.
   final TextStyle caption;
 
   List<TextStyle> get _all => [
@@ -165,7 +159,7 @@ class AuroraTextTheme with Diagnosticable {
     caption,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static AuroraTextTheme lerp(AuroraTextTheme a, AuroraTextTheme b, double t) {
     if (identical(a, b) || a == b) return a;
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;

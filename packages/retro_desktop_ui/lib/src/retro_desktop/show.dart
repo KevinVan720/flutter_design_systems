@@ -19,13 +19,13 @@ import 'rows.dart';
 import 'tokens.dart';
 import 'parts/words.dart';
 
-/// An avatar in the family's mark shape (a circle under rounded corners) with an image and initials fallback.
+/// A small picture of a person; without an image it shows the initials.
 ///
 /// ```dart
 /// RetroDesktopAvatar('AL', name: 'Alex Lee')
 /// ```
 class RetroDesktopAvatar extends StatelessWidget {
-  /// Creates a [RetroDesktopAvatar].
+  /// A picture of a person with [initials].
   const RetroDesktopAvatar(
     this.initials, {
     super.key,
@@ -36,19 +36,19 @@ class RetroDesktopAvatar extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// The letters displayed when an image is unavailable.
+  /// The initials, shown without an image or if it can't be loaded.
   final String initials;
 
-  /// The image to display, with the component's fallback when unavailable.
+  /// The image; null shows the [initials].
   final ImageProvider? image;
 
-  /// The size of the visible surface; minimum interactive reach is retained.
+  /// Its width and height.
   final double size;
 
-  /// Whether the part represents the current selection.
+  /// Whether it is selected.
   final bool selected;
 
-  /// The name identifying this item.
+  /// The name for a screen reader; null reads the [initials].
   final String? name;
 
   /// {@macro retro_desktop.style}
@@ -148,13 +148,13 @@ class RetroDesktopAvatar extends StatelessWidget {
   }
 }
 
-/// A wrapping collection of people; every name remains available to accessibility.
+/// Small pictures of several people beside each other.
 ///
 /// ```dart
 /// RetroDesktopAvatarGroup(children: const [RetroDesktopAvatar('AL', name: 'Alex Lee'), RetroDesktopAvatar('JM', name: 'Jo Morgan')])
 /// ```
 class RetroDesktopAvatarGroup extends StatelessWidget {
-  /// Creates a [RetroDesktopAvatarGroup].
+  /// A row of [children].
   const RetroDesktopAvatarGroup({
     super.key,
     this.style,
@@ -162,10 +162,10 @@ class RetroDesktopAvatarGroup extends StatelessWidget {
     this.spacing = 4,
   });
 
-  /// The child widgets in reading order.
+  /// The pictures.
   final List<RetroDesktopAvatar> children;
 
-  /// Space between adjacent items in logical pixels.
+  /// The space between them.
   final double spacing;
 
   /// {@macro retro_desktop.style}
@@ -197,13 +197,13 @@ class RetroDesktopAvatarGroup extends StatelessWidget {
   }
 }
 
-/// An image or arbitrary caller-supplied artwork in a frame of the family's surface shape.
+/// A picture, or a widget in place of one, in a frame.
 ///
 /// ```dart
 /// RetroDesktopPicture(semanticLabel: 'Document preview', child: const Text('Preview'))
 /// ```
 class RetroDesktopPicture extends StatelessWidget {
-  /// Creates a [RetroDesktopPicture].
+  /// A frame around [image] or [child].
   const RetroDesktopPicture({
     super.key,
     required this.semanticLabel,
@@ -218,16 +218,16 @@ class RetroDesktopPicture extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The image to display, with the component's fallback when unavailable.
+  /// The picture; without one, or if it can't be loaded, an icon is shown.
   final ImageProvider? image;
 
-  /// The widget displayed inside this part.
+  /// A widget in place of [image].
   final Widget? child;
 
-  /// The width-to-height ratio of the content.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// Where the content sits within its available space.
+  /// Which side of the picture stays visible where it is cut off.
   final AlignmentGeometry alignment;
 
   /// {@macro retro_desktop.style}
@@ -314,13 +314,15 @@ class RetroDesktopPicture extends StatelessWidget {
   }
 }
 
-/// A bevelled plate in the family's surface shape, optionally pressable or floating above the desktop.
+/// A raised panel, which can be pressed if [onPressed] is given.
+///
+/// For a panel with a title, use a [RetroDesktopCard].
 ///
 /// ```dart
 /// RetroDesktopSurface(child: const Text('A desktop plate'))
 /// ```
 class RetroDesktopSurface extends StatelessWidget {
-  /// Creates a [RetroDesktopSurface].
+  /// A panel around [child].
   const RetroDesktopSurface({
     super.key,
     required this.child,
@@ -335,19 +337,19 @@ class RetroDesktopSurface extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The widget displayed inside this part.
+  /// What is in it.
   final Widget child;
 
-  /// Insets around the content.
+  /// The space around [child].
   final EdgeInsetsGeometry padding;
 
-  /// Whether the part represents the current selection.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Whether the surface is drawn in its pressed state.
+  /// Whether it looks pressed.
   final bool pressed;
 
-  /// Whether this surface draws its raised shadow.
+  /// Whether it has a shadow.
   final bool floating;
 
   /// {@macro retro_desktop.onPressed}
@@ -436,13 +438,13 @@ class RetroDesktopSurface extends StatelessWidget {
   }
 }
 
-/// A content plate in the family's surface shape with a leading heading, separate from window chrome.
+/// A panel with an optional title, for what belongs together in a page.
 ///
 /// ```dart
 /// RetroDesktopCard(title: Text('Documents'), child: const Text('Three documents'))
 /// ```
 class RetroDesktopCard extends StatelessWidget {
-  /// Creates a [RetroDesktopCard].
+  /// A panel around [child] or [children].
   const RetroDesktopCard({
     super.key,
     this.style,
@@ -454,13 +456,13 @@ class RetroDesktopCard extends StatelessWidget {
   /// {@macro retro_desktop.style}
   final RetroDesktopStyle? style;
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget? title;
 
-  /// The widget displayed inside this part.
+  /// What is in it.
   final Widget? child;
 
-  /// The child widgets in reading order.
+  /// Widgets below each other, in place of [child].
   final List<Widget>? children;
   @override
   Widget build(BuildContext context) {
@@ -506,13 +508,13 @@ class RetroDesktopCard extends StatelessWidget {
   }
 }
 
-/// A titled list of rows with optional explanatory text below it.
+/// Rows in a panel, with a title above and a text below it, such as in settings.
 ///
 /// ```dart
 /// RetroDesktopListSection(title: Text('Preferences'), children: [RetroDesktopListTile(title: Text('Appearance')), RetroDesktopListTile(title: Text('Notifications'))])
 /// ```
 class RetroDesktopListSection extends StatelessWidget {
-  /// Creates a [RetroDesktopListSection].
+  /// A panel with [children].
   const RetroDesktopListSection({
     super.key,
     this.title,
@@ -524,13 +526,13 @@ class RetroDesktopListSection extends StatelessWidget {
   /// {@macro retro_desktop.style}
   final RetroDesktopStyle? style;
 
-  /// The heading displayed above the content.
+  /// The title above the panel.
   final Widget? title;
 
-  /// Optional content below the main items.
+  /// The text below the panel.
   final Widget? footer;
 
-  /// The child widgets in reading order.
+  /// The rows.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -681,14 +683,13 @@ class _RenderGroupedRows extends RenderRetroDesktopColumn {
   }
 }
 
-/// A one-pixel divider in the current frame colour; [RetroDesktopDivider.etched] is the period's etched separator, a
-/// shade line over a light one, as a group box's rule.
+/// A thin line between two things.
 ///
 /// ```dart
 /// RetroDesktopDivider(indent: 12, endIndent: 12)
 /// ```
 class RetroDesktopDivider extends StatelessWidget {
-  /// Creates a one-pixel divider.
+  /// A line.
   const RetroDesktopDivider({
     super.key,
     this.indent = 0,
@@ -698,7 +699,7 @@ class RetroDesktopDivider extends StatelessWidget {
        assert(endIndent >= 0),
        _etched = false;
 
-  /// Creates an etched separator: the divider theme's edge colour over its fill.
+  /// An engraved line: a dark one with a light one below it.
   const RetroDesktopDivider.etched({
     super.key,
     this.indent = 0,
@@ -708,15 +709,15 @@ class RetroDesktopDivider extends StatelessWidget {
 
   final bool _etched;
 
-  /// Space before the divider in reading order.
+  /// The space before the line.
   final double indent;
 
-  /// Space after the divider in reading order.
+  /// The space after the line.
   final double endIndent;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Uses only `fill`, `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -817,25 +818,25 @@ class RetroDesktopDivider extends StatelessWidget {
   }
 }
 
-/// The prominence of an amount within a page.
+/// The size of a [RetroDesktopAmount].
 enum RetroDesktopAmountScale {
-  /// The formatted amount displayed in the main type.
+  /// The largest, for the main number of a page.
   display,
 
-  /// The heading displayed above the content.
+  /// That of a title.
   title,
 
-  /// Whether the amount participates in a line of text.
+  /// That of the text around it.
   inline,
 }
 
-/// A labelled amount, supplied as formatted text so the owner controls currency and locale.
+/// A large number with its label and unit, such as a price. Give it as text, written as you want it.
 ///
 /// ```dart
 /// RetroDesktopAmount('42', label: Text('Storage used'), unit: Text('MB'))
 /// ```
 class RetroDesktopAmount extends StatelessWidget {
-  /// Creates a [RetroDesktopAmount].
+  /// The number [value].
   const RetroDesktopAmount(
     this.value, {
     super.key,
@@ -846,25 +847,25 @@ class RetroDesktopAmount extends StatelessWidget {
     this.scale = RetroDesktopAmountScale.display,
   });
 
-  /// The current value to display or edit.
+  /// The number, as text.
   final String value;
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final Widget? label;
 
-  /// The unit shown beside the value.
+  /// The unit after it.
   final Widget? unit;
 
-  /// The previous amount displayed for comparison.
+  /// The number before a change, such as an old price; it has a line through it.
   final String? was;
 
-  /// The scale applied to this visual value.
+  /// Its size.
   final RetroDesktopAmountScale scale;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -949,13 +950,15 @@ class RetroDesktopAmount extends StatelessWidget {
   }
 }
 
-/// A labelled meter on a known range.
+/// A bar that shows how much of something is used, such as the space on a disk.
+///
+/// For work that goes on, use a [RetroDesktopLinearProgressIndicator].
 ///
 /// ```dart
 /// RetroDesktopMeter(label: Text('Storage used'), value: .65)
 /// ```
 class RetroDesktopMeter extends StatelessWidget {
-  /// Creates a [RetroDesktopMeter].
+  /// A bar that shows [value] between [min] and [max].
   const RetroDesktopMeter({
     super.key,
     this.style,
@@ -973,11 +976,9 @@ class RetroDesktopMeter extends StatelessWidget {
        onActivePartChanged = null,
        valueText = null;
 
-  /// A meter of several [parts]: bars one after the other in a trough, each in
-  /// a colour and a hatch of its own, and under it each one's name and amount.
+  /// A bar of several values, each with a colour and, below the bar, its name and its value.
   ///
-  /// The pointer, a tap or the arrow keys pick a part: its row lights up, and
-  /// the others pale.
+  /// A press or the arrow keys choose one, and the others are paler.
   ///
   /// ```dart
   /// RetroDesktopMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: const Text('145 GB of 256 GB'))
@@ -997,28 +998,26 @@ class RetroDesktopMeter extends StatelessWidget {
        min = 0,
        max = 1;
 
-  /// The parts, in order ([RetroDesktopMeter.parts]); null: it measures one thing.
+  /// The values of a [RetroDesktopMeter.parts].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// What the values are a share of; null takes their sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty trough.
+  /// The name for what is left of [total], such as "Free"; null doesn't name it.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes a value, such as "84.2 GB"; null writes the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the trough.
+  /// Whether the names and the values are shown below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the place in [parts] of the one that is chosen, with the length of [parts] for what is left, or with
+  /// null.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What the [parts] come to, at the end of the [label]'s line; null: nothing.
+  /// A text at the end of the [label]'s line, such as "145 GB of 256 GB".
   final Widget? valueText;
 
   /// {@macro retro_desktop.style}
@@ -1027,16 +1026,16 @@ class RetroDesktopMeter extends StatelessWidget {
   /// and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final Widget label;
 
-  /// The current value to display or edit.
+  /// The value.
   final double value;
 
-  /// The lower bound of the supported range.
+  /// The least value.
   final double min;
 
-  /// The upper bound of the supported range.
+  /// The greatest value.
   final double max;
   @override
   Widget build(BuildContext context) => parts != null

@@ -12,11 +12,9 @@ import '../theme/theme.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// One reading on a round scale: a load, a level, a score.
+/// A value on a round scale, such as a load or a score.
 ///
-/// The light is at the end of the value, as on a progress bar. With [low],
-/// [high] and [optimum] given, a reading that needs a look has the colour of
-/// a warning and one that is wrong is red.
+/// With [low], [high] and [optimum], the colour says whether the value is good.
 ///
 /// ```dart
 /// AuroraGauge(
@@ -28,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class AuroraGauge extends StatelessWidget {
-  /// A gauge at [value] between [min] and [max].
+  /// A gauge with [value] between [min] and [max].
   const AuroraGauge({
     super.key,
     required this.value,
@@ -45,41 +43,41 @@ class AuroraGauge extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is not under max');
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The least of the scale.
+  /// The lowest value of the scale.
   final double min;
 
-  /// The most of the scale.
+  /// The highest value of the scale.
   final double max;
 
-  /// Under this the reading is low.
+  /// A value below this is low.
   final double? low;
 
-  /// Over this the reading is high.
+  /// A value above this is high.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high values are good.
   final double? optimum;
 
-  /// What stands under the reading.
+  /// What is below the value.
   final Widget? label;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// How the reading is written; null, as a share of the scale.
+  /// How the value is written; null writes it in percent of the scale.
   final AuroraChartValueFormat? valueFormat;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader, where the words on it are not enough.
+  /// The value for a screen reader; null reads the one that is shown.
   final String? semanticValue;
 
-  /// Its look over [AuroraThemeData.chartStyle]: the light at the end of the
-  /// value and the words.
+  /// Its style, over [AuroraThemeData.chartStyle]: the light at the end of the
+  /// value and the text.
   final AuroraStyle? style;
 
   @override
@@ -207,7 +205,7 @@ class AuroraGauge extends StatelessWidget {
   }
 }
 
-/// The colour of a value in [zone]: grey while all is well. Not exported.
+/// The colour of a value in [zone], which is grey while the value is good.
 Color auroraZoneInk(AuroraPart part, RawMeterZone zone) => switch (zone) {
   RawMeterZone.optimum =>
     part.look.backgroundColor ??

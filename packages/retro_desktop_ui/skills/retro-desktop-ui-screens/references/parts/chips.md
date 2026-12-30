@@ -16,17 +16,17 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Condition applied by the chip.
 - `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
 - `bool selected = false`: Whether the saved-items filter is active.
-- `Widget? leading`: Stands right before the text, on their line: a tag's `#`.
-- `Widget? icon`: The glyph shown with the content.
-- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: The size of the visible surface; minimum interactive reach is retained.
-- `bool isEnabled = true`: Whether the part accepts user interaction.
-- `bool filter = false`: Whether the chip represents a filter choice.
-- `VoidCallback? onDeleted`: Called when the chip's remove action is activated.
-- `String? deleteLabel`: Overrides the accessible name of the remove action.
+- `Widget? leading`: What is right before the label, such as the "#" of a tag.
+- `Widget? icon`: The icon before the label.
+- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: Its size.
+- `bool isEnabled = true`: Whether it can be used.
+- `bool filter = false`: Whether it is a filter, which can be turned on and off.
+- `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
+- `String? deleteLabel`: The name of the remove button for a screen reader; null takes one in the app's language.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`RetroDesktopChip.outlined(…)`: Creates the chip that adds: no surface, a plain outline.
+`RetroDesktopChip.outlined(…)`: A chip without a background, for one that adds something.
 
 ## Its pieces
 

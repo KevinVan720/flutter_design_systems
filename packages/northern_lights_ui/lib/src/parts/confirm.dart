@@ -23,21 +23,11 @@ export 'package:ui_core/ui_core.dart'
 // button that is held.
 const double _track = 52, _rim = 5, _holdWidth = 164;
 
-/// Slide to confirm: a knob lit from below on a track, for a step that
-/// should never happen by accident, like paying. The knob goes with the finger or
-/// the mouse, and colours rise from the track's lower edge where it has been. At
-/// the end it confirms; let go before, it runs back.
+/// A knob to slide to the end, for a step that must not happen by accident, such as paying. With a keyboard, the arrow
+/// keys and End move it and Enter confirms.
 ///
-/// [onConfirm] may return a Future: light runs round the knob while it works,
-/// then there is a check on it, or it runs back when it fails. Done stays done;
-/// to start again, give it a new key.
-///
-/// Without sliding: press the knob, then the place at the end. With the
-/// keyboard, the arrow keys and End move the knob and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
-///
-/// Without light ([AuroraEffects.light] 0) the knob is solid in the ink and
-/// leaves a brighter grey behind.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that it is done or has failed. Give it a new
+/// key to start again.
 ///
 /// ```dart
 /// AuroraSlideToConfirm(
@@ -49,7 +39,7 @@ const double _track = 52, _rim = 5, _holdWidth = 164;
 ///
 /// {@category Actions}
 class AuroraSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A slider called [label] that calls [onConfirm] at its end.
   const AuroraSlideToConfirm({
     super.key,
     required this.label,
@@ -64,26 +54,25 @@ class AuroraSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The label, for what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. While its Future is running, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// The icon on the knob; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it destroys something: its light is red.
+  /// Whether it deletes something: its light is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -92,9 +81,8 @@ class AuroraSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.confirmStyle]: the light, the knob
-  /// ([AuroraStyle.backgroundColor]), the icon on it, the words, the corner and
-  /// the cursor.
+  /// Its style, over [AuroraThemeData.confirmStyle]: the light, the knob ([AuroraStyle.backgroundColor]), its icon, the
+  /// text, the corners and the mouse cursor.
   final AuroraStyle? style;
 
   @override
@@ -345,16 +333,10 @@ class AuroraSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a grey button that fills with light from its start while it
-/// is held, for a step that should never happen by accident, like deleting. Once
-/// it is full it confirms. Let go before, it goes back and says to keep holding.
+/// A button to hold, for a step that must not happen by accident, such as deleting. Enter and Space can be held too.
 ///
-/// [onConfirm] may return a Future: light runs round the button while it works,
-/// then there is a check on it, or it says that it failed. Done stays done; to
-/// start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that it is done or has failed. Give it a new
+/// key to start again.
 ///
 /// ```dart
 /// AuroraHoldToConfirm(
@@ -366,7 +348,7 @@ class AuroraSlideToConfirm extends StatelessWidget {
 ///
 /// {@category Actions}
 class AuroraHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button called [label] that calls [onConfirm] when it was held long enough.
   const AuroraHoldToConfirm({
     super.key,
     required this.label,
@@ -382,29 +364,28 @@ class AuroraHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, for what holding does.
   final String label;
 
-  /// Called at the end of [duration]; null turns it off. While the Future it
-  /// returns runs, it can't be held again.
+  /// Called after [duration]; null disables it. While its Future is running, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: red words, and a red light.
+  /// Whether it deletes something: the label and the light are red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -413,8 +394,8 @@ class AuroraHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.confirmStyle]: the light, the face, the
-  /// words, the icon, the corner, the padding and the least size.
+  /// Its style, over [AuroraThemeData.confirmStyle]: the light, the background, the text, the icon, the corners, the
+  /// space inside and the smallest size.
   final AuroraStyle? style;
 
   @override

@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `RetroDesktopTimelineEntry(title, …)`
 
-- `String title`: What happened, or will.
-- `String? time`: When it happened, or will.
-- `String? note`: A line more under it.
+- `String title`: What happens.
+- `String? time`: When it happens, as text.
+- `String? note`: The text below the title.
 - `bool done = false`: Whether it has happened.
 - `bool current = false`: Whether it is happening now.
-- `Widget? mark`: A small mark on the rule in the box's place, 16 across at the reader's normal text size: a `RetroDesktopWorkMark`.
+- `Widget? mark`: What is on the line in place of the square, such as a `RetroDesktopWorkMark`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

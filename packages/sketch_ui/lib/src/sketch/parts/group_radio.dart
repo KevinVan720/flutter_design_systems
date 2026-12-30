@@ -1,4 +1,4 @@
-/// One radio of a Flutter [RadioGroup], drawn by Sketch.
+/// A radio button in Flutter's [RadioGroup], drawn by the app.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -6,21 +6,16 @@ import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds a Sketch group's surface from its radio's states.
+/// Builds a radio button for its states.
 typedef SketchRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
 );
 
-/// A group of radios as Flutter's [RadioGroup] makes one: one Tab stop, at
-/// the chosen radio (or the first that can be chosen), and the arrows choose
-/// as they move. [value] is chosen; [onChanged] hears a new choice, and null
-/// when the chosen radio lets up ([SketchGroupRadio.toggleable]). ui_core's
-/// [RawRadioGroupTraversal] stands inside, round [child], until Flutter's own
-/// fixes do; [semanticLabel] names the group. Each radio in [child] is a
-/// [SketchGroupRadio].
+/// Radio buttons of which one can be chosen, built on Flutter's [RadioGroup].
+/// Each one in [child] is a [SketchGroupRadio].
 class SketchGroupRadios<T> extends StatelessWidget {
-  /// A group whose chosen radio stands for [value].
+  /// A group in which the radio button for [value] is chosen.
   const SketchGroupRadios({
     required this.value,
     required this.onChanged,
@@ -29,13 +24,14 @@ class SketchGroupRadios<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The value of the chosen radio; null when none is.
+  /// The value of the chosen radio button; null for none.
   final T? value;
 
-  /// Hears a new choice; null when the chosen radio lets up.
+  /// Called with the new value; null when the chosen one is deselected
+  /// ([SketchGroupRadio.toggleable]).
   final ValueChanged<T?> onChanged;
 
-  /// The radios, laid out as the group likes.
+  /// The widget that contains the radio buttons.
   final Widget child;
 
   /// The name for a screen reader.
@@ -63,14 +59,10 @@ class SketchGroupRadios<T> extends StatelessWidget {
   }
 }
 
-/// One radio of the [RadioGroup] above it: a [RawRadio] that takes the
-/// focus, the press, the group's keys and the radio's semantics (checked,
-/// one of a group), named [label], its surface drawn by [builder] from the
-/// radio's states, the whole surface its target. With [toggleable], a press on
-/// the chosen radio lets it up. Turned off when [enabled] is false or no
-/// group stands above it.
+/// A radio button that [builder] draws. It needs a [SketchGroupRadios] or a
+/// [RadioGroup] above it; without one, it is disabled.
 class SketchGroupRadio<T> extends StatefulWidget {
-  /// A radio standing for [value].
+  /// A radio button for [value].
   const SketchGroupRadio({
     required this.value,
     required this.enabled,
@@ -80,19 +72,19 @@ class SketchGroupRadio<T> extends StatefulWidget {
     super.key,
   });
 
-  /// What choosing it makes the group's value.
+  /// The value it stands for.
   final T value;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String label;
 
-  /// Draws its surface.
+  /// Draws it.
   final SketchRadioBuilder builder;
 
-  /// Whether a press on it, chosen, lets it up.
+  /// Whether a press on the chosen one deselects it.
   final bool toggleable;
 
   @override

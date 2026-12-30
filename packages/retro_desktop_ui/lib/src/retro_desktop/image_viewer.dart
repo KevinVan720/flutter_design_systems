@@ -1,4 +1,4 @@
-/// Images in a window over the whole screen, one at a time.
+/// Pictures that open over the whole screen.
 library;
 
 import 'dart:math' as math;
@@ -26,17 +26,15 @@ import 'tone.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
+/// A small picture that opens a viewer with [images].
 ///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// It takes the size it is given.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: RetroDesktopThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class RetroDesktopThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The picture at [index] of [images].
   const RetroDesktopThumbnail({
     super.key,
     required this.images,
@@ -49,19 +47,19 @@ class RetroDesktopThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The pictures of the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// Which of them it shows.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget in place of the small picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null reads the title of the picture.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -72,7 +70,7 @@ class RetroDesktopThumbnail extends StatelessWidget {
 
   /// Its style, over [RetroDesktopThemeData.cardTheme].
   ///
-  /// Uses only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius` and `corners`.
   final RetroDesktopStyle? style;
 
   @override
@@ -163,16 +161,11 @@ class RetroDesktopThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] one at a time over the whole app, and returns the number of the last one shown.
 ///
-/// A window over the whole screen: the image's title in its bar, the buttons under
-/// it, the image in a well, the caption and the place in the status bar. It opens
-/// out of the image's [RetroDesktopThumbnail], where one is on the page, and closes
-/// into that of the image shown last.
-/// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
+/// They are turned by a swipe or the arrow keys, and zoomed with two fingers, a double tap or the mouse wheel. It opens
+/// out of the [RetroDesktopThumbnail] of a picture where there is one. [actionsBuilder] adds buttons, such as to share
+/// the picture.
 ///
 /// ```dart
 /// showRetroDesktopImageViewer(context, images: photos, actionsBuilder: (context, index) => [RetroDesktopIconButton(const Icon(LucideIcons.share), semanticLabel: 'Share', onPressed: () {})])

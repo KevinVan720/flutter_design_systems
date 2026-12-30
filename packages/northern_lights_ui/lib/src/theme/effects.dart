@@ -6,16 +6,14 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// What the light does: how much of it there is, how deep and how high its
-/// colours go, how they fall off, how they drift, and the curtain over what
-/// runs.
+/// The settings of the light: how bright it is, how far it reaches and how it
+/// moves.
 ///
-/// The same object goes in three places, and the nearest one wins, value by
-/// value:
-///
-/// 1. the app: `AuroraThemeData.dark(effects: AuroraEffects.quiet)`;
-/// 2. one kind of part: that part's style on the theme;
-/// 3. one part: its own `style:`.
+/// Give them to the app, such as `AuroraThemeData.dark(effects:
+/// AuroraEffects.quiet)`, to a component in the theme, or to one `style`. A
+/// value of null comes from the level above, and at last from [full]. With a
+/// [light] of 0 there is no light, as with the system setting for more
+/// contrast.
 ///
 /// ```dart
 /// AuroraButton.primary(
@@ -25,20 +23,10 @@ import 'theme.dart';
 /// )
 /// ```
 ///
-/// A value left null is the next place's, and in the end [full]'s. [quiet],
-/// [line] and [plain] are sets of values; an app writes its own the same way.
-///
-/// With [light] at 0 there is no colour, and the program that draws light is
-/// never asked: what is chosen or on has a brighter face, the main action a
-/// solid one, what is in use a white line, and what is wrong keeps its red:
-/// a colour that says something is not the light. Those forms are also
-/// what someone who asks the system for more contrast gets, whatever is set
-/// here.
-///
 /// {@category Theme}
 @immutable
 class AuroraEffects with Diagnosticable {
-  /// The values given; one left null is the next place's.
+  /// Settings of your own. Null takes the value from the level above.
   const AuroraEffects({
     this.light,
     this.reach,
@@ -53,7 +41,7 @@ class AuroraEffects with Diagnosticable {
        assert(drift == null || drift >= 0),
        assert(curtain == null || curtain >= 0);
 
-  /// The light as it was designed.
+  /// All light. This is the default.
   static const AuroraEffects full = AuroraEffects(
     light: 1,
     reach: 1,
@@ -63,8 +51,8 @@ class AuroraEffects with Diagnosticable {
     curtain: 1,
   );
 
-  /// Half of it: lower, slower and without the curtain. For a page people read
-  /// or work in for hours.
+  /// Half as much light, lower, slower and without curtains, for a page people
+  /// use for hours.
   static const AuroraEffects quiet = AuroraEffects(
     light: 0.5,
     reach: 0.7,
@@ -73,52 +61,49 @@ class AuroraEffects with Diagnosticable {
     curtain: 0,
   );
 
-  /// Only the bright line on the edge, with next to no colour behind the
-  /// words. For dense pages and small parts.
+  /// Only the bright line at the edge, for a page with many small components.
   static const AuroraEffects line = AuroraEffects(
     reach: 0,
     rise: 0,
     curtain: 0,
   );
 
-  /// No light: neutral greys, and every state in its form without it.
+  /// No light, only greys.
   static const AuroraEffects plain = AuroraEffects(light: 0);
 
-  /// The key a part's style gives its own effects under ([RawStyle.slots]).
+  /// The key for these settings in the [RawStyle.slots] of a style.
   static const RawStyleSlot<AuroraEffects> slot = RawStyleSlot<AuroraEffects>(
     'aurora.effects',
     lerp: lerp,
   );
 
-  /// How bright the light is: 1 as the look was designed, 0 none.
+  /// How bright the light is: 1 by default, 0 for none.
   final double? light;
 
-  /// How far colour reaches in from an edge that opens, under a pointer or
-  /// round a busy part: 1 is up to 28 logical pixels, 0 only the edge itself.
+  /// How far the light of a hovered or working component reaches in from the
+  /// edge: 1 is up to 28 pixels, 0 only the edge.
   final double? reach;
 
-  /// How high the colours of a lit part rise from its lower edge, as a
-  /// multiple of the look's own; 0 leaves the bright line.
+  /// How high the light rises from the edge, as a factor: 1 by default, 0 for
+  /// only the bright line.
   final double? rise;
 
-  /// How colour falls off with its depth, as a power of what is left of it: 2
-  /// as the look was designed, 1 a wide soft haze, 4 a thin glow close to the
-  /// edge.
+  /// How fast the light gets weaker away from the edge: 2 by default, 1 for a
+  /// wide soft light, 4 for a narrow one.
   final double? falloff;
 
-  /// How fast the colours of a running part move; 0 holds them still, and no
-  /// frame is drawn for them.
+  /// How fast the colours of something that is running move; 0 for not at all.
   final double? drift;
 
-  /// How high the curtain of light over a running panel hangs, as a multiple of
-  /// the look's own; 0 leaves it out, and the colours rise from the edge.
+  /// How high the curtain of light on a running [AuroraCard] is, as a
+  /// factor: 1 by default, 0 for none.
   final double? curtain;
 
-  /// This as a part's style: [slot] set to this in every state.
+  /// A style with these settings.
   RawStyle asStyle() =>
       RawStyle(slots: {slot: WidgetStatePropertyAll<AuroraEffects>(this)});
 
-  /// This with [other]'s values over it where [other] gives them.
+  /// A copy with the values that [other] has.
   AuroraEffects merge(AuroraEffects? other) => other == null
       ? this
       : AuroraEffects(
@@ -130,7 +115,7 @@ class AuroraEffects with Diagnosticable {
           curtain: other.curtain ?? curtain,
         );
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   AuroraEffects copyWith({
     double? light,
     double? reach,
@@ -147,7 +132,7 @@ class AuroraEffects with Diagnosticable {
     curtain: curtain ?? this.curtain,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static AuroraEffects lerp(AuroraEffects a, AuroraEffects b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -189,9 +174,8 @@ class AuroraEffects with Diagnosticable {
   }
 }
 
-/// The light of a part whose style is [style], every value set: its layers'
-/// own over the theme's over [AuroraEffects.full], and none under Increase
-/// Contrast. [own] is nearer than all of them. Not exported.
+/// The settings for a component with [style]: its own over the theme's over
+/// [AuroraEffects.full], and no light with more contrast. [own] comes first.
 AuroraEffects auroraEffectsOf(
   BuildContext context, {
   RawStyleOf? style,

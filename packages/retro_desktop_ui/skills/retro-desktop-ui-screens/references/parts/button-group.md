@@ -21,10 +21,10 @@ A button group joins a few buttons that act on the same thing.
 
 `RetroDesktopButtonGroupItem(…)`
 
-- `String? label`: The text on the segment.
-- `Widget? icon`: The glyph on the segment.
-- `VoidCallback? onPressed`: Called when the segment is pressed; null makes it unavailable.
-- `String? tooltip`: The accessible name of a glyph-only segment.
+- `String? label`: The label.
+- `Widget? icon`: The icon.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `String? tooltip`: The name for a screen reader, for a button with only an icon.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

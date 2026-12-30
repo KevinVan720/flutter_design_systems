@@ -3,15 +3,15 @@ import 'package:flutter/widgets.dart';
 
 // Not exported.
 
-/// What scrolls sideways in [child] fades out at an edge it goes on past.
+/// Fades out the edges of [child] where it can scroll further sideways.
 class AuroraEdgeFade extends StatefulWidget {
-  /// Fades [child]'s edges.
+  /// Fades the edges of [child].
   const AuroraEdgeFade({super.key, this.enabled = true, required this.child});
 
-  /// Whether [child] scrolls at all now.
+  /// Whether [child] can scroll.
   final bool enabled;
 
-  /// What holds the scroll view.
+  /// What has the scroll view in it.
   final Widget child;
 
   @override

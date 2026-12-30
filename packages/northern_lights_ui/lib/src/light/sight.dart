@@ -1,8 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether some of [box] is in sight: not scrolled or clipped away. Not
-/// exported.
+/// Whether some of [box] can be seen.
 bool auroraInView(RenderBox box) {
   if (!box.attached || !box.hasSize) return false;
   var rect = Offset.zero & box.size;
@@ -26,20 +25,16 @@ bool auroraInView(RenderBox box) {
   return true;
 }
 
-/// Whether the page round a piece is the one in use: false under another
-/// page, a dialog or a sheet, so that nothing there moves by itself. Not
-/// exported.
-///
-/// A route puts one round its page, and a route inside a navigator of its own
-/// hears of what covers that navigator too.
+/// Tells a surface whether its page is the one in use, and not behind another
+/// page, a dialog or a sheet.
 class AuroraSight extends StatelessWidget {
-  /// Tells [child] whether it is in use.
+  /// Tells it to [child].
   const AuroraSight({super.key, required this.child});
 
   /// The page.
   final Widget child;
 
-  /// Whether the page round [context] is in use.
+  /// Whether the page of [context] is in use.
   static bool of(BuildContext context) =>
       (context.dependOnInheritedWidgetOfExactType<_Sight>()?.current ?? true) &&
       (ModalRoute.isCurrentOf(context) ?? true);

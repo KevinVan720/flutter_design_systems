@@ -23,10 +23,8 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// The bar at the top of a page: its name, a way back and the page's actions.
-///
-/// It lies on the page without a face of its own. On a page that was opened
-/// from another it brings a button back.
+/// The bar at the top of a page, with a title and buttons. On a page that was
+/// opened from another one it has a back button.
 ///
 /// ```dart
 /// AuroraAppBar(
@@ -53,20 +51,20 @@ class AuroraAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final Widget? title;
 
-  /// What stands before it, in place of the button back.
+  /// What is before the title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button where one can go back.
   final bool automaticallyImplyLeading;
 
-  /// Its look over [AuroraThemeData.appBarStyle]: the face, none unless it is
-  /// given, the title's words and the padding.
+  /// Its style, over [AuroraThemeData.appBarStyle]: the background, which is
+  /// none by default, the title's text and the space around it.
   final AuroraStyle? style;
 
   @override
@@ -145,22 +143,22 @@ class AuroraAppBar extends StatelessWidget {
   }
 }
 
-/// One step of an [AuroraBreadcrumb].
+/// A step of an [AuroraBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class AuroraCrumb {
-  /// A step that reads [label].
+  /// A step called [label].
   const AuroraCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// The way from an app's first page to the one that is open.
+/// Where a page is in an app, as links to the pages above it.
 ///
 /// ```dart
 /// AuroraBreadcrumb(
@@ -173,7 +171,7 @@ class AuroraCrumb {
 ///
 /// {@category Navigation}
 class AuroraBreadcrumb extends StatelessWidget {
-  /// The way along [crumbs]; the last is the page that is open.
+  /// The steps of [crumbs].
   const AuroraBreadcrumb({
     super.key,
     required this.crumbs,
@@ -181,14 +179,14 @@ class AuroraBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The steps, the current page last.
   final List<AuroraCrumb> crumbs;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.linkStyle]: the light, the words and the
-  /// padding.
+  /// Its style, over [AuroraThemeData.linkStyle]: the light, the text, the
+  /// space around it and the mouse cursor.
   final AuroraStyle? style;
 
   @override

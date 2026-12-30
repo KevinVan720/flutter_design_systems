@@ -18,12 +18,10 @@ import 'slider.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// How full something is on a known scale: storage, a battery, a password's
-/// strength. For work that goes on, use a progress bar.
+/// How full something is, such as a disk or a battery. For work that is going
+/// on, use a progress bar.
 ///
-/// The light is at the end of the value. With [low], [high] and [optimum]
-/// given, a reading that needs a look has the colour of a warning and one
-/// that is wrong is red.
+/// With [low], [high] and [optimum], the colour says whether the value is good.
 ///
 /// ```dart
 /// AuroraMeter(
@@ -37,7 +35,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///
 /// {@category Feedback}
 class AuroraMeter extends StatelessWidget {
-  /// A meter at [value] between [min] and [max].
+  /// A meter with [value] between [min] and [max].
   const AuroraMeter({
     super.key,
     required this.value,
@@ -57,10 +55,8 @@ class AuroraMeter extends StatelessWidget {
        legend = true,
        onActivePartChanged = null;
 
-  /// A meter of several [parts] of one whole, like what fills a disk: each in a
-  /// grey of its own, side by side, and under them a line for each with its name
-  /// and its value. A pointer, a tap or the arrow keys pick one, and that one is
-  /// lit from below.
+  /// A meter of several [parts] of a whole, such as what fills a disk, with a
+  /// line for each below it.
   ///
   /// ```dart
   /// AuroraMeter.parts(
@@ -89,54 +85,53 @@ class AuroraMeter extends StatelessWidget {
        optimum = null,
        semanticValue = null;
 
-  /// The parts, in order ([AuroraMeter.parts]); null: it measures one thing.
+  /// The shares, in their order; null for one value ([AuroraMeter.parts]).
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; null, or less than the sum of the [parts], takes that sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The name of what is left of [total], such as "Free", which can then be
+  /// chosen too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes a value, such as "84.2 GB"; null writes only the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the bar with its name and its value.
+  /// Whether there is a line for each share, with its name and its value.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the number of the chosen share, or null for none. What is free
+  /// has the number after the last one.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value of the scale.
   final double min;
 
-  /// The most it can be.
+  /// The highest value of the scale.
   final double max;
 
-  /// Under this the reading is low.
+  /// A value below this is low.
   final double? low;
 
-  /// Over this the reading is high.
+  /// A value above this is high.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high values are good.
   final double? optimum;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader; null, its share of the scale.
+  /// The value for a screen reader; null reads it in percent.
   final String? semanticValue;
 
-  /// Its look over [AuroraThemeData.meterStyle]: the light, the value's bar
-  /// ([AuroraStyle.backgroundColor]) and the least size, whose height is the
-  /// bar's.
+  /// Its style, over [AuroraThemeData.meterStyle]: the light, the bar
+  /// ([AuroraStyle.backgroundColor]), and the height of the bar as the smallest
+  /// size.
   final AuroraStyle? style;
 
   @override

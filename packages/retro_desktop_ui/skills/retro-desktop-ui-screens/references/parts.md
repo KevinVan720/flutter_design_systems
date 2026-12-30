@@ -6,54 +6,54 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `RetroDesktopApp`: The app itself: Retro Desktop in light and dark mode, the desk, the notices. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 24 more.
-- `RetroDesktopScaffold`: Every page: its bar, and its body in a window on a desktop. Needs `body`. Takes `appBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `initials`, `utility`.
-- `RetroDesktopDesktop`: A page of several windows on the desk. Needs `tiles`. Takes `active`, `whole`, `marks`, `strip`, `phoneOrder`.
-- `RetroDesktopWindow`: One window: each part of a page is one. Needs `title`, `child`. Takes `icon`, `info`, `infoEnd`, `infoFlag`, `toolbar`, `status`, `statusAction`, `padding` and 2 more.
-- `RetroDesktopWindowColumn`: Windows under each other in one column of the desk. Needs `span`, `windows`. Takes `under`.
-- `RetroDesktopWell`: The sunken white box that holds what people read and write. Needs `child`. Takes `padding`.
-- `RetroDesktopPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
-- `RetroDesktopNavItem`: One place of the app shell. Needs `label`, `short`, `icon`. Takes `onPressed`, `badgeLabel`.
-- `RetroDesktopDeskIcon`: An icon on the desk for a place of the app. First `name`, without its name. Needs `art`. Takes `selected`, `onPressed`, `onOpen`.
-- `RetroDesktopSurface`: A bevelled plate for something of your own that is pressed. Needs `child`. Takes `padding`, `selected`, `pressed`, `floating`, `onPressed`.
-- `RetroDesktopFlag`: A dark chip for what cannot wait. First `label`, without its name. Takes `icon`.
-- `RetroDesktopDeskStrip`: A desktop's small live facts at the screen's foot. Needs `items`.
+- `RetroDesktopApp`: The whole app, with light and dark mode, the desktop and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 24 more.
+- `RetroDesktopScaffold`: A page with its bar and its windows. Needs `body`. Takes `appBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `initials`, `utility`.
+- `RetroDesktopDesktop`: A page of several windows. Needs `tiles`. Takes `active`, `whole`, `marks`, `strip`, `phoneOrder`.
+- `RetroDesktopWindow`: A window with a title bar; each section of a page is one. Needs `title`, `child`. Takes `icon`, `info`, `infoEnd`, `infoFlag`, `toolbar`, `status`, `statusAction`, `padding` and 2 more.
+- `RetroDesktopWindowColumn`: Windows below each other in a column of the desktop. Needs `span`, `windows`. Takes `under`.
+- `RetroDesktopWell`: The white panel for what is read and written. Needs `child`. Takes `padding`.
+- `RetroDesktopPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
+- `RetroDesktopNavItem`: A page of the app's navigation. Needs `label`, `short`, `icon`. Takes `onPressed`, `badgeLabel`.
+- `RetroDesktopDeskIcon`: An icon on the desktop that opens something. First `name`, without its name. Needs `art`. Takes `selected`, `onPressed`, `onOpen`.
+- `RetroDesktopSurface`: A raised panel, for something of your own that can be pressed. Needs `child`. Takes `padding`, `selected`, `pressed`, `floating`, `onPressed`.
+- `RetroDesktopFlag`: A black label for what can't wait. First `label`, without its name. Takes `icon`.
+- `RetroDesktopDeskStrip`: Small facts at the bottom of a desktop. Needs `items`.
 
 ## Rows and forms
 
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
-- `RetroDesktopGroupBox`: A named group of controls inside a window: an etched frame. Needs `title`, `child`. Takes `icon`, `count`.
-- `RetroDesktopFieldset`: Controls that answer one question together, in a group box. Needs `children`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `direction`.
-- `RetroDesktopSwitchRow`: A setting with its switch; the whole row turns it. Needs `label`, `value`. Takes `subtitle`, `onChanged`.
-- `RetroDesktopCheckRow`: A setting with a checkbox and its text. Needs `label`, `value`. Takes `subtitle`, `onChanged`, `isError`, `errorText`, `mixed`.
-- `RetroDesktopPopupButton`: Shows what is chosen, and opens the menu it was chosen from. First `value`, without its name. Takes `icon`, `onPressed`.
-- `RetroDesktopDateField`: A day in a form. Needs `value`. Takes `onChanged`, `labelText`, `label`, `hintText`, `hint`, `helperText`, `helper`, `errorText` and 6 more.
-- `RetroDesktopList`: Rows in a sunken box, one under the other. Needs `children`. Takes `share`.
-- `RetroDesktopListTable`: A list in sorted columns, each row with an icon, a name and a line. Needs `columns`, `rows`. Takes `total`, `selected`, `onSelected`, `onOpen`, `onSort`, `ascending`, `label`.
-- `RetroDesktopTaskRow`: A task: a checkbox, its name, when it is due. Needs `title`. Takes `subtitle`, `overdue`, `time`, `flexibleTime`, `bell`, `priority`, `value`, `selected` and 3 more.
-- `RetroDesktopSections`: What one window holds, one part under the other at the window's distance. Needs `children`. Takes `gap`.
-- `RetroDesktopHoldToConfirm`: A button that is held down, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `RetroDesktopGroupBox`: A frame with a title around controls in a window. Needs `title`, `child`. Takes `icon`, `count`.
+- `RetroDesktopFieldset`: Several fields with one title, one help text and one error. Needs `children`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `direction`.
+- `RetroDesktopSwitchRow`: A switch with its label. Needs `label`, `value`. Takes `subtitle`, `onChanged`.
+- `RetroDesktopCheckRow`: A checkbox with its label. Needs `label`, `value`. Takes `subtitle`, `onChanged`, `isError`, `errorText`, `mixed`.
+- `RetroDesktopPopupButton`: A button that shows what is chosen, and opens a list of your own. First `value`, without its name. Takes `icon`, `onPressed`.
+- `RetroDesktopDateField`: A field for a day. Needs `value`. Takes `onChanged`, `labelText`, `label`, `hintText`, `hint`, `helperText`, `helper`, `errorText` and 6 more.
+- `RetroDesktopList`: Rows below each other, with lines between them. Needs `children`. Takes `share`.
+- `RetroDesktopListTable`: A list with columns, such as the files of a folder. Needs `columns`, `rows`. Takes `total`, `selected`, `onSelected`, `onOpen`, `onSort`, `ascending`, `label`.
+- `RetroDesktopTaskRow`: A task with a checkbox and when it is due. Needs `title`. Takes `subtitle`, `overdue`, `time`, `flexibleTime`, `bell`, `priority`, `value`, `selected` and 3 more.
+- `RetroDesktopSections`: What is in a window, with the same space between. Needs `children`. Takes `gap`.
+- `RetroDesktopHoldToConfirm`: A button that is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
-## Figures and files
+## Numbers and files
 
-All in [figures-and-files.md](parts/figures-and-files.md).
+All in [numbers-and-files.md](parts/numbers-and-files.md).
 
-- `RetroDesktopStats`: Three or four figures in a row. First `stats`, without its name. Takes `etched`.
-- `RetroDesktopFigureHero`: The one figure a page is about, with what it means. Needs `value`, `title`. Takes `unit`, `subtitle`, `reads`, `summary`.
-- `RetroDesktopDayBars`: A few days as hatched bars, the figure on top of each. Needs `values`, `labels`. Takes `limit`, `max`, `semanticSummary`, `showTableToggle`, `labelHeader`.
-- `RetroDesktopThumbGauge`: How much of a whole, as the thumb of a scroll bar. Needs `share`.
+- `RetroDesktopStats`: Three or four large numbers beside each other. First `stats`, without its name. Takes `etched`.
+- `RetroDesktopFigureHero`: The one number a page is about, with what it means. Needs `value`, `title`. Takes `unit`, `subtitle`, `reads`, `summary`.
+- `RetroDesktopDayBars`: A bar for each of a few days, with its number above it. Needs `values`, `labels`. Takes `limit`, `max`, `semanticSummary`, `showTableToggle`, `labelHeader`.
+- `RetroDesktopThumbGauge`: A bar that shows how much of something is used. Needs `share`.
 - `RetroDesktopFolderGrid`: Folders as icons. Needs `items`.
 - `RetroDesktopFileGrid`: Files as icons. Needs `items`.
-- `RetroDesktopTreeBars`: What takes the space: a tree with a bar for each share. Needs `rows`. Takes `totalName`, `total`, `interaction`.
+- `RetroDesktopTreeBars`: Names with a bar for the share of each. Needs `rows`. Takes `totalName`, `total`, `interaction`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showRetroDesktopDialog`: Opens a dialog and waits for its answer. First `context`, without its name. Needs `builder`. Takes `barrierDismissible`, `escapeDismissible`, `useRootNavigator`, `closeLabel`.
-- `RetroDesktopDialogAction`: One button of a dialog and the answer it gives. First `label`, without its name. Takes `value`, `onPressed`, `enabled`, `isDefaultAction`, `isDestructiveAction`.
-- `RetroDesktopAlert`: A warning with an icon, a line and its buttons, in a page or a dialog. Needs `title`. Takes `body`, `icon`, `meta`, `actions`, `liveRegion`, `mark`, `floating`.
+- `showRetroDesktopDialog`: Opens a dialog and returns what it was closed with. First `context`, without its name. Needs `builder`. Takes `barrierDismissible`, `escapeDismissible`, `useRootNavigator`, `closeLabel`.
+- `RetroDesktopDialogAction`: A button of a dialog, with what it returns. First `label`, without its name. Takes `value`, `onPressed`, `enabled`, `isDefaultAction`, `isDestructiveAction`.
+- `RetroDesktopAlert`: A message in a page with an icon and buttons. Needs `title`. Takes `body`, `icon`, `meta`, `actions`, `liveRegion`, `mark`, `floating`.
 - `showRetroDesktopBottomSheet`: Opens a sheet. First `context`, without its name. Needs `builder`. Takes `barrierDismissible`, `escapeDismissible`, `useRootNavigator`, `closeLabel`.
 
 ## Actions

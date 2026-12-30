@@ -2,9 +2,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// A place in the app: a menu in the menu bar, a button in the phone's strip.
+/// A page of the app's navigation.
 class RetroDesktopNavItem {
-  /// Creates a [RetroDesktopNavItem].
+  /// A page called [label].
   const RetroDesktopNavItem({
     required this.label,
     required this.short,
@@ -14,29 +14,28 @@ class RetroDesktopNavItem {
     this.badgeLabel,
   });
 
-  /// The name in the menu bar.
+  /// Its label.
   final String label;
 
-  /// The shorter name under the icon in the strip.
+  /// A shorter label for the bar at the bottom of a phone.
   final String short;
 
-  /// An optional count or status announced with the action.
+  /// A number or a state that a screen reader adds to the label.
   final String? badgeLabel;
 
-  /// The glyph shown with the content.
+  /// Its icon.
   final Widget icon;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
-  /// A key on its hit target, for a test to find and press it.
+  /// What finds its button in a test.
   final Key? key;
 }
 
-/// The app's own act beside its places: a square in the middle of the phone's strip, a glyph at the menu bar's end on a
-/// desk.
+/// The main action of an app: a button in the middle of a phone's bar, and an icon in the menu bar of a wide window.
 class RetroDesktopAppAction with Diagnosticable {
-  /// An act wearing [icon], called [label].
+  /// An action called [label].
   const RetroDesktopAppAction({
     required this.icon,
     required this.label,
@@ -45,19 +44,19 @@ class RetroDesktopAppAction with Diagnosticable {
     this.key,
   });
 
-  /// Its glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// Its name, to a screen reader and in its tooltip.
+  /// Its name, for a tooltip and a screen reader.
   final String label;
 
-  /// Called when it is pressed.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
-  /// Whether its glyph wears the highlight (the app's standing invitation).
+  /// Whether the icon has the accent colour.
   final bool accent;
 
-  /// The key on its button.
+  /// What finds its button in a test.
   final Key? key;
 
   @override
@@ -70,22 +69,21 @@ class RetroDesktopAppAction with Diagnosticable {
   }
 }
 
-/// A small fact at the menu bar's end: synced, an hour. On a phone an item with an icon shows only the icon.
-/// [highlighted] gives the icon the highlight.
+/// A small fact at the end of the menu bar, such as whether the app is synced. A phone shows only the icon.
 ///
 /// ```dart
 /// RetroDesktopUtility('Synced 09:18', icon: Icon(RetroDesktopGlyphs.cloudCheck), highlighted: true)
 /// ```
 class RetroDesktopUtility {
-  /// Creates a [RetroDesktopUtility].
+  /// A fact that says [text].
   const RetroDesktopUtility(this.text, {this.icon, this.highlighted = false});
 
-  /// The text displayed by this part.
+  /// Its text.
   final String text;
 
-  /// Its glyph, usually an `Icon`, at 15 in the menu bar's text colour (or the highlight's).
+  /// Its icon.
   final Widget? icon;
 
-  /// Whether this item receives the active highlight.
+  /// Whether the icon has the accent colour.
   final bool highlighted;
 }

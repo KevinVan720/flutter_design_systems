@@ -9,9 +9,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A field of shades with a strip of hues under it, to pick any colour.
-///
-/// It has no light of its own, so that the colour picked is seen as it is.
+/// A colour picker: an area for the shade, a slider for the hue and, with
+/// [showAlpha], one for the opacity.
 ///
 /// ```dart
 /// AuroraColorPicker(
@@ -22,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class AuroraColorPicker extends StatefulWidget {
-  /// A picker at the colour [value].
+  /// A picker with the colour [value].
   const AuroraColorPicker({
     super.key,
     required this.value,
@@ -31,17 +30,17 @@ class AuroraColorPicker extends StatefulWidget {
     this.style,
   });
 
-  /// The colour picked.
+  /// The chosen colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether a second strip sets how clear the colour is.
+  /// Whether the opacity can be chosen.
   final bool showAlpha;
 
-  /// Its look over [AuroraThemeData.pickerStyle]: the words and the knobs'
-  /// ring as [AuroraStyle.iconColor].
+  /// Its style, over [AuroraThemeData.pickerStyle]: the text, and the ring of
+  /// the knobs ([AuroraStyle.iconColor]).
   final AuroraStyle? style;
 
   @override

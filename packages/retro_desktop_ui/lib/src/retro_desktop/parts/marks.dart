@@ -13,15 +13,15 @@ import '../pixels.dart';
 import '../theme.dart';
 import '../tone.dart';
 
-/// Draws [rows] (one character a cell, `.` empty) in [colors], centred in its box, in whole cells where the box allows.
+/// Paints a picture made of large pixels, given as text.
 class RetroDesktopArtPainter extends RetroDesktopPixelPainter {
-  /// Creates a [RetroDesktopArtPainter].
+  /// A picture of [rows] in [colors].
   const RetroDesktopArtPainter(this.rows, this.colors);
 
-  /// The picture, one string a row, one character a cell.
+  /// The rows of the picture, with a character for each pixel.
   final List<String> rows;
 
-  /// The colour each character stands for; a character without one is left empty.
+  /// The colour of each character; one without a colour stays empty.
   final Map<String, Color> colors;
 
   @override
@@ -216,8 +216,7 @@ const _asks = [
   '................',
 ];
 
-/// The picture of work in [state] but for the busy one ([retroDesktopBusyRows]): its balloons turn their tail right to
-/// left, and the question with [turnedQuestion], where the language writes it so.
+/// The picture for a piece of work in [state], except for the loading mark.
 List<String> retroDesktopWorkRows(
   RawWorkState state, {
   required bool chisel,
@@ -249,8 +248,7 @@ final _asksRtl = _tailTurned(_asks);
 final _stopOctagon = _stop(true);
 final _stopDisc = _stop(false);
 
-/// The picture an alert of [tone] opens with, [size] square: the note balloon (information), the balloon with a tick
-/// (success), the caution triangle (warning) or the stop sign (danger), in [t]'s appearance and alert text colours.
+/// The picture of a message about [tone].
 Widget retroDesktopAlertArt(
   RetroDesktopThemeData t,
   RetroDesktopTone tone, {
@@ -284,9 +282,7 @@ Widget retroDesktopAlertArt(
   );
 }
 
-/// The tone an alert's [icon] stands for, or null for any other: an alert given one of these opens with its picture.
-/// A tone's glyph is the look's own one ([RetroDesktopGlyphs.info] and the others), or its role ([RawGlyph.info] and
-/// the others) while [theme] draws that role in the look's own glyph; a role an app drew in its own glyph shows that.
+/// What the icon of a message is about, or null for an icon that isn't one of the four.
 RetroDesktopTone? retroDesktopToneOfGlyph(
   Widget? icon,
   RetroDesktopThemeData theme,
@@ -353,8 +349,7 @@ const _glass = [
   '.kkkkkkkkkkkkkk.',
 ];
 
-/// The busy pointer as a picture, at [progress] (0 to 1) of its turn: Platinum's wristwatch, its long hand swept that
-/// far round from twelve, or Chisel's hourglass, that much of its sand run through.
+/// The wristwatch or the hourglass at [progress], from 0 to 1.
 List<String> retroDesktopBusyRows({
   required bool chisel,
   required double progress,

@@ -19,7 +19,7 @@ An accordion is a stack of headings that each open their own text.
 - `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
 - `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
 - `bool collapsible = true`: Whether the open section of a one-open accordion shuts on its own press.
-- `int? headingLevel`: The sections' level as headings, 1 to 6; a disclosure's own `headingLevel` wins.
+- `int? headingLevel`: The level of the headings for a screen reader, from 1 to 6.
 
 Used with it: [`RetroDesktopDisclosure`](disclosure.md).
 
