@@ -144,6 +144,8 @@ GlossThemeData glossEdition(
     depth: depth,
     padding: EdgeInsets.symmetric(horizontal: keyPadding),
   );
+  // One line round every field of a form, typed in or opened.
+  final field = GlossTextField.styleFrom(corners: corners, side: side);
   final choice = Size.square(checkbox);
   TextStyle set(TextStyle style) => style.copyWith(
     fontWeight: weight,
@@ -169,7 +171,11 @@ GlossThemeData glossEdition(
       side: side,
     ),
     radioStyle: GlossRadio.styleFrom(fixedSize: choice, side: side),
-    textFieldStyle: GlossTextField.styleFrom(corners: corners, side: side),
+    textFieldStyle: field,
+    selectStyle: field,
+    comboboxStyle: field,
+    datePickerStyle: field,
+    dateRangePickerStyle: field,
     segmentedButtonStyle: GlossSegmentedButton.styleFrom(
       corners: corners,
       side: side,
