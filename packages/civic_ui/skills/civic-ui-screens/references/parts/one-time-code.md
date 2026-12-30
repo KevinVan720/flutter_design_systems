@@ -14,19 +14,19 @@ A one-time code field takes a code of a known length, with a place for each char
 `CivicCodeField(…)`
 
 - `int length = 6`: How many characters the code has.
-- `RawOtpController? controller`: Holds the code, when the caller does; the caller disposes it.
+- `RawOtpController? controller`: The controller of the code; null creates one.
 - `FocusNode? focusNode`
 - `String? labelText`: Asks for the code.
 - `String? helperText`: Says where the code was sent.
 - `String? errorText`: Says what is wrong with the code.
 - `ValueChanged<String>? onChanged`: Receives the code as it is typed.
 - `ValueChanged<String>? onCompleted`: Receives the code once every place is filled.
-- `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action key is pressed.
+- `ValueChanged<String>? onSubmitted`: Called with the code when the user presses the button for done on the keyboard.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
-- `bool obscureText = false`: Whether the figures are hidden (a PIN).
-- `TextInputType keyboardType = TextInputType.number`: The keyboard the platform shows: figures by default.
-- `List<TextInputFormatter> inputFormatters = const []`: The caller's formatters (upper-casing letters, say).
+- `bool obscureText = false`: Whether the characters are hidden, as for a PIN.
+- `TextInputType keyboardType = TextInputType.number`: The kind of keyboard; numbers unless you set it.
+- `List<TextInputFormatter> inputFormatters = const []`: Formats what is typed, such as to make letters large.
 
 ## Enter a code
 

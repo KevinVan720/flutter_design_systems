@@ -14,17 +14,17 @@ A file upload takes a file from someone’s device.
 - `String? labelText`: Identifies the attachment field.
 - `String? hintText`: Text on the picker button.
 - `Widget? note`: Optional size or format guidance below the button.
-- `String? errorText`: What is wrong with the files as a whole ("Attach a receipt"), under the slip in the danger ink, as a field writes its error: the slip's dashes in the danger red, and the slip heard as invalid, the error as its hint.
-- `bool dragging = false`: Whether a dragged file is over the slip: its paper takes the pointer's wash and its rule and words turn to the text colour, as under a pointer, until the file leaves or is let go.
+- `String? errorText`: The error text under it, for all files together.
+- `bool dragging = false`: Whether a file is being dragged over it.
 
 ## Its pieces
 
 `LedgerFile(name, …)`
 
-- `String name`: Its name, as shown.
-- `required int bytes`: Its size.
-- `double? progress`: How far it has gone up, 0 to 1; null once it is in.
-- `String? errorText`: Why it did not go up; null when nothing went wrong.
+- `String name`: Its name.
+- `required int bytes`: Its size in bytes.
+- `double? progress`: How much of it is uploaded, from 0 to 1; null when it is done.
+- `String? errorText`: What went wrong; null when nothing did.
 
 ## Attach a file
 

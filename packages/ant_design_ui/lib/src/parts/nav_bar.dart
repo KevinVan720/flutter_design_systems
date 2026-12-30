@@ -10,10 +10,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'way_back.dart';
 
-/// The bar over a page: its name in the middle, a way back before it and what
-/// can be done after it. On a computer the name stands at the start.
+/// A bar at the top of a page with its title, a back button and actions.
 ///
-/// It keeps clear of the window's top and is as wide as its place.
+/// It includes the space of the status bar.
 ///
 /// ```dart
 /// AntNavBar(
@@ -30,7 +29,7 @@ import 'way_back.dart';
 ///
 /// {@category Navigation}
 class AntNavBar extends StatelessWidget {
-  /// A bar that says [title].
+  /// A bar with [title].
   const AntNavBar({
     super.key,
     this.title,
@@ -43,29 +42,30 @@ class AntNavBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final Widget? title;
 
-  /// A quiet line under the name.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// What stands before the name, in place of the way back.
+  /// What is before the title, instead of the back button.
   final Widget? leading;
 
-  /// What can be done, at the bar's end.
+  /// The actions at the end, usually [AntNavBarAction]s.
   final List<Widget> actions;
 
-  /// Whether a page that can go back has an arrow that does it.
+  /// Whether it has a back button when the page can go back.
   final bool automaticallyImplyLeading;
 
-  /// Words beside that arrow.
+  /// A text beside the back button.
   final Widget? backLabel;
 
-  /// Whether a line is under it.
+  /// Whether there is a line below it.
   final bool line;
 
-  /// Its look over [AntThemeData.navBarStyle]: the ground, the line, the name,
-  /// the icons and the padding.
+  /// Its style, over [AntThemeData.navBarStyle]. The text is that of the title.
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -213,11 +213,11 @@ class _Back extends StatelessWidget {
   }
 }
 
-/// An icon to press in an [AntNavBar].
+/// An icon button in an [AntNavBar].
 ///
 /// {@category Navigation}
 class AntNavBarAction extends StatelessWidget {
-  /// The button [icon], called [semanticLabel].
+  /// A button with [icon].
   const AntNavBarAction({
     super.key,
     required this.icon,
@@ -231,19 +231,22 @@ class AntNavBarAction extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// Words beside it.
+  /// A text beside the icon.
   final Widget? label;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AntThemeData.navBarStyle]: the icon and the words.
+  /// Its style. The text, the icon and the cursor are otherwise those of
+  /// [AntThemeData.navBarStyle].
+  ///
+  /// Doesn't use `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override

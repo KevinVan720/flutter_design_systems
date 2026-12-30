@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showStreamlineActionSheet(…)` gives `Future<void>`: Shows a `StreamlineActionSheet` of `actions`, risen from the foot, or in the middle of a window `dialogFrom` wide; runs the one chosen once the sheet has shut.
+`showStreamlineActionSheet(…)` gives `Future<void>`: Shows a `StreamlineActionSheet` with `actions` at the bottom of the screen, or in the middle of a window at least `dialogFrom` wide.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required List<StreamlineSheetAction> actions`: The choices: each a `StreamlineSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
@@ -26,10 +26,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `StreamlineSheetAction(label, …)`
 
-- `String label`: Its name.
-- `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: An icon before the name.
-- `bool isDestructiveAction = false`: Whether it destroys something: it becomes the stop key, last.
+- `String label`: Its text.
+- `required VoidCallback onPressed`: Called when it is chosen.
+- `Widget? icon`: An icon before the text.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 
 Used with it: [`StreamlineButton`](button.md).
 

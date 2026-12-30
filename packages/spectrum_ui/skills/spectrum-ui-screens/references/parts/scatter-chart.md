@@ -16,15 +16,15 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `required List<RawChartSeries> series`: The groups. Each `SpectrumChartSeries` has a label and points with an x and a y.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `String Function(double)? formatX`: How values are written on the horizontal axis.
-- `bool yIncludesZero = false`: Whether the scale of the values begins at 0.
+- `bool yIncludesZero = false`: Whether the values start at 0.
 - `double? height`: The height of the chart.
 - `SpectrumChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
-- `SpectrumChartPointRef? highlighted`: The point that has the accent while none is picked: the one of today, the one that is still running.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
-- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `SpectrumChartPointRef? highlighted`: A point that stands out while none is picked, such as the one of today.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which gestures pick a point.
+- `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
 - `ValueChanged<SpectrumChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

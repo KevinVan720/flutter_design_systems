@@ -13,8 +13,7 @@ import 'common.dart';
 import 'field.dart';
 import 'input.dart';
 
-/// A field for a password: dots, and an eye that shows the letters. They are
-/// dots again when the field loses the focus.
+/// A text field for a password, with a button to show it.
 ///
 /// ```dart
 /// AntPassword(labelText: 'Password', onSubmitted: (_) => signIn())
@@ -46,13 +45,13 @@ class AntPassword extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -61,26 +60,28 @@ class AntPassword extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What stands before the text: an icon.
+  /// What is before the text, such as an icon.
   final Widget? prefix;
 
-  /// Called with the text at each change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the reader is done with it.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What a password manager can fill in; take [AutofillHints.newPassword]
-  /// where an account is made.
+  /// What a password manager can fill in. For a new account, use
+  /// [AutofillHints.newPassword].
   final Iterable<String> autofillHints;
 
   /// Whether it can be used.
@@ -89,20 +90,19 @@ class AntPassword extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Whether the letters are dots again when the field loses the focus.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// Its look over [AntThemeData.inputStyle].
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
   @override

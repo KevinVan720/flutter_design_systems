@@ -1,13 +1,4 @@
-/// The one pressable every design system's controls stand on: the behaviour
-/// Material's and Cupertino's buttons share, with no appearance of its own. A
-/// tap and a long press; Enter and Space through the app's shortcuts
-/// ([ActivateIntent], [ButtonActivateIntent]); hover, a keyboard focus that
-/// shows only when the keyboard moves it; a hit area of at least
-/// [RawButton.minimumSize]; one semantics node with the control's role and
-/// state. Under it sit a [WidgetStatesController] and a
-/// [FocusableActionDetector], and the design system's builder gets the
-/// `Set<WidgetState>` to resolve its styles against, as [WidgetStateProperty]
-/// does.
+/// The pressable that buttons and other controls are built on.
 library;
 
 import 'dart:async';
@@ -44,10 +35,8 @@ import 'upper_case.dart';
 
 // A design system's own pressable shows its focus as ui_core's parts do.
 
-/// Builds a pressable's visible box for its current [states] (hovered, focused,
-/// pressed, disabled, selected, error). [child] is the pressable's own child,
-/// passed through so a visible box that does not change with state is built
-/// once.
+/// Builds what a pressable shows in its current [states]. [child] is the
+/// pressable's own child, which is built only once.
 ///
 /// {@category Controls}
 typedef RawButtonBuilder = Widget Function(
@@ -56,70 +45,50 @@ typedef RawButtonBuilder = Widget Function(
   Widget? child,
 );
 
-/// What a screen reader says a [RawButton] is ([RawButton.role]).
+/// What a screen reader says a [RawButton] is.
 ///
 /// {@category Controls}
 enum RawButtonRole {
-  /// A button: pressing it acts.
+  /// A button, which does something.
   button,
 
-  /// A link: it goes somewhere.
+  /// A link, which goes somewhere.
   link,
 
-  /// One of a tab bar's tabs, showing its panel; heard selected or not
-  /// ([RawButton.semanticSelected], else [RawButton.selected]). A row of
-  /// tabs may span its bar where buttons keep to their content.
+  /// A tab in a tab bar, selected or not ([RawButton.semanticSelected], or
+  /// [RawButton.selected] when that is null).
   tab,
 
-  /// A checkbox: checked or not ([RawButton.checked]), or partly
+  /// A checkbox: on or off ([RawButton.checked]) or partly on
   /// ([RawButton.mixed]).
   checkbox,
 
-  /// A radio button: one of a set where only one is chosen, checked or not
+  /// A radio button: one of several of which only one is on
   /// ([RawButton.checked]).
   radio,
 
-  /// A switch: on or off ([RawButton.checked]). A toggle button (Bold, a
-  /// pin) is not one: it stays a [button] and says
-  /// [RawButton.semanticSelected].
+  /// A switch: on or off ([RawButton.checked]). A toggle button, such as Bold,
+  /// isn't one: keep it a [button] and set [RawButton.semanticSelected].
   toggleSwitch,
 
-  /// An item of a menu: inside a surface whose role is a menu or a menu bar
-  /// (`RawPopover(role: SemanticsRole.menu)`), as Flutter asks.
+  /// An item of a menu. It must stand inside a surface with the role of a menu
+  /// or a menu bar, such as `RawPopover(role: SemanticsRole.menu)`.
   menuItem,
 
-  /// No role of its own: the text inside is read as it is.
+  /// No role; the text inside is read as it is.
   none,
 }
 
-/// Makes any widget a control (press, focus, hover and what a screen reader
-/// hears), with no appearance of its own.
+/// Makes any widget a control that can be pressed, focused and hovered, with no
+/// appearance of its own.
 ///
-/// [onPressed] null and [enabled] null: disabled (no focus, no hover, a screen
-/// reader hears it dimmed, [WidgetState.disabled] in the states). [enabled]
-/// true with [onPressed] null: waiting (busy): it keeps its focus, its
-/// appearance and its tap for a screen reader, and a press does nothing, so a
-/// control that is working changes neither its node nor its actions.
+/// With [onPressed] and [enabled] both null it is disabled. With [enabled] true
+/// and [onPressed] null it is busy: it keeps its focus, and a press does
+/// nothing.
 ///
-/// [WidgetState.focused] is in the states only while the focus should show (the
-/// keyboard moved it, not a tap) and the control holds it itself, not a
-/// control inside it (a row's menu key), so a design system draws its ring
-/// from it directly and one ring shows.
-///
-/// [WidgetState.pressed] comes from the pointer itself, as soon as a finger or
-/// a button goes down (a touch or a stylus inside a scroll view waits
-/// [kPressTimeout], so a scroll that starts on it does not show it pressed; a
-/// mouse does not drag a scroll view, so its press shows at once), and stays at
-/// least [minimumPressDuration], so a quick tap, shorter than a frame's worth
-/// of the press animation, still shows its press. A drag past [kTouchSlop], in
-/// a scroll view past the touch slop of [MediaQueryData.gestureSettings], lets
-/// it go at once: a scroll took the pointer. A long press holds it until the
-/// finger lifts.
-///
-/// It is as large as its visible box, or [minimumSize]: a `RawTapTargetScope`'s
-/// minimum sizes reach it only through a `RawTapTargetPadding` round it. A
-/// small icon (16 by 16) under a touch scope stays 16 by 16 to a finger and to
-/// a screen reader until it is wrapped:
+/// [WidgetState.focused] is set only after a key, not after a tap. The tap
+/// target is only as large as what is drawn, or [minimumSize]; a
+/// `RawTapTargetPadding` makes it larger:
 ///
 /// ```dart
 /// RawTapTargetPadding(
@@ -145,10 +114,10 @@ enum RawButtonRole {
 /// {@category Recipes}
 /// {@category Controls}
 class RawButton extends StatefulWidget {
-  /// A pressable area drawn by [builder].
+  /// A pressable drawn by [builder].
   ///
-  /// [role] replaces [button], [link], [tab], [toggled] and
-  /// [inMutuallyExclusiveGroup]: give it alone.
+  /// Give [role], or the old [button], [link], [tab], [toggled] and
+  /// [inMutuallyExclusiveGroup], not both.
   const RawButton({
     super.key,
     required this.builder,
@@ -224,182 +193,154 @@ class RawButton extends StatefulWidget {
          'checked belongs to a checkbox, a radio or a switch',
        );
 
-  /// Draws the visible box for the current states.
+  /// Draws it for its current states.
   final RawButtonBuilder builder;
 
-  /// Passed to [builder] untouched.
+  /// Passed to [builder] as it is.
   final Widget? child;
 
-  /// What a press does (a tap, Enter, Space, a screen reader's tap).
+  /// Called when it is pressed: by a tap, Enter, Space or a screen reader.
   final VoidCallback? onPressed;
 
-  /// What a long press does, when anything.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether it takes focus and reports enabled. Null: whether it has
-  /// [onPressed] or [onLongPress]. True with neither: waiting.
+  /// Whether it can be used. Null: when it has an [onPressed] or an
+  /// [onLongPress]. True without either: it is busy.
   final bool? enabled;
 
-  /// [WidgetState.selected]: the chosen one of a set, or toggled on.
+  /// Whether it is selected or switched on ([WidgetState.selected]).
   final bool selected;
 
-  /// [WidgetState.error]: what it holds is wrong. The node says so
-  /// ([SemanticsValidationResult.invalid]).
+  /// Whether its value is wrong ([WidgetState.error]). A screen reader is told
+  /// so.
   final bool isError;
 
-  /// The states, when the caller watches or drives them itself. The
-  /// caller's, who disposes it; null: the pressable makes its own and
-  /// disposes it.
+  /// Its states, to watch or set from outside. You dispose the one you give;
+  /// null creates one.
   final WidgetStatesController? statesController;
 
-  /// Its focus node, when the caller moves focus itself.
+  /// Its focus node, to move the focus from outside.
   ///
   /// {@template design.focusNode}
-  /// A focus node given is the caller's, who disposes it: the part never
-  /// does. Given none, the part makes its own and disposes it.
+  /// You dispose the one you give; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template design.autofocus}
-  /// Whether it takes focus when it first appears, as [Focus.autofocus]
-  /// does: one part on a route asks for it.
+  /// Whether it takes the focus when it first appears. Set it on one control of
+  /// a page only.
   /// {@endtemplate}
   final bool autofocus;
 
-  /// The pointer over it. Null: a click where it presses, else the one
-  /// under it. A [WidgetStateMouseCursor] resolves against the states.
+  /// The mouse cursor. Null: the click cursor where it can be pressed,
+  /// otherwise the one below it. A [WidgetStateMouseCursor] can differ by
+  /// state.
   final MouseCursor? mouseCursor;
 
-  /// The least area that takes a tap, the visible box centred in it (40 by 40
-  /// for a visible box drawn smaller than a finger).
+  /// The smallest area that takes a tap, with what is drawn in its centre.
+  /// [Size.zero], the default, adds nothing.
   final Size minimumSize;
 
-  /// More keys while it has focus, beside Enter and Space (arrows on a
-  /// radio group).
+  /// More keyboard shortcuts while it has the focus, beside Enter and Space.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
   /// More actions, beside [ActivateIntent] and [ButtonActivateIntent].
   final Map<Type, Action<Intent>>? actions;
 
-  /// Keys the shortcuts do not cover, while it or what it holds has focus.
+  /// Called for keys that [shortcuts] doesn't cover, while it or something
+  /// inside it has the focus.
   final KeyEventResult Function(FocusNode node, KeyEvent event)? onKeyEvent;
 
-  /// Called whenever the states change, after the visible box is rebuilt.
+  /// Called with the new states whenever they change.
   final ValueChanged<Set<WidgetState>>? onStatesChanged;
 
-  /// What a screen reader calls it. Null: the text inside it.
+  /// The name for a screen reader. Null: the text inside.
   final String? semanticLabel;
 
-  /// What it holds, read after the name ("3 of 5").
+  /// The value a screen reader reads after the name, such as "3 of 5".
   final String? semanticValue;
 
-  /// What pressing it does, when the name does not say.
+  /// What a press does, for a screen reader, where the name doesn't say it.
   final String? semanticHint;
 
-  /// What a screen reader says it is: [RawButtonRole.button] by default.
+  /// What a screen reader says it is.
   ///
-  /// A checkbox, a radio and a switch say whether they are on with
-  /// [checked], a checkbox partly ticked with [mixed]; a tab says whether it
-  /// is the chosen one with [semanticSelected], else [selected].
+  /// A checkbox, a radio button and a switch take [checked], a checkbox that is
+  /// partly on takes [mixed], and a tab takes [semanticSelected] or [selected].
   ///
-  /// Left at [RawButtonRole.button], the old flags still decide: [link],
-  /// [tab], [toggled], [inMutuallyExclusiveGroup], [checked] or [mixed]
-  /// alone (a checkbox), or [button] false (no role).
+  /// While this is [RawButtonRole.button], the old flags still decide: [link],
+  /// [tab], [toggled], [inMutuallyExclusiveGroup], [checked] or [mixed] alone
+  /// (a checkbox), and [button] false (no role).
   final RawButtonRole role;
 
-  /// Gives an ordinary pressable the button role. A [link], [tab],
-  /// checkbox, switch or radio keeps its own role.
+  /// Whether a screen reader calls it a button. [link], [tab], [toggled] and
+  /// the other flags come before it.
   @Deprecated(
     'Use role: RawButtonRole.none for no role; true is the default role. This was deprecated in ui_core 3.1.0.',
   )
   final bool button;
 
-  /// Read as a link rather than a button: it goes somewhere.
+  /// Whether a screen reader calls it a link.
   @Deprecated(
     'Use role: RawButtonRole.link. This was deprecated in ui_core 3.1.0.',
   )
   final bool link;
 
-  /// Read as a tab rather than a button: one of a tab bar's, showing its
-  /// panel. A screen reader hears it selected or not ([semanticSelected],
-  /// else [selected]); a row of them may span its bar where a button keeps
-  /// to its content.
+  /// Whether a screen reader calls it a tab.
   @Deprecated(
     'Use role: RawButtonRole.tab. This was deprecated in ui_core 3.1.0.',
   )
   final bool tab;
 
-  /// A screen reader's selected flag, when the control is a choice; null
-  /// leaves it out. Defaults to nothing even when [selected] is true.
+  /// Whether a screen reader calls it selected. Null says nothing, except for a
+  /// tab, which then uses [selected].
   ///
-  /// A toggle button (a formatting bar's Bold, a pin, a password reveal) says
-  /// it here and stays a button, read as a button that is selected, as
-  /// `IconButton(isSelected:)` and `SegmentedButton` are. A switch
-  /// ([RawButtonRole.toggleSwitch]) and a checkbox ([RawButtonRole.checkbox])
-  /// say [checked] instead, and neither is a button.
-  ///
-  /// A switch's role is no way to say a toggle button is on: Flutter reads it as a
-  /// switch everywhere (role switch on the web, a native switch on iOS,
-  /// `android.widget.Switch` on Android), and no Flutter flag gives the web's
-  /// `aria-pressed`. On the web a selected button is read as the current one
-  /// (`aria-current`), which `ToggleButtons` avoids by saying checked; this
-  /// button keeps to selected, as `IconButton` does.
+  /// Set it for a toggle button, such as Bold or a pin, and leave [role] as it
+  /// is. A switch and a checkbox use [checked] instead.
   final bool? semanticSelected;
 
-  /// Whether a checkbox, a radio or a switch ([role]) is on; null: off.
-  /// With the default role, a checked flag alone reads as a checkbox, as
-  /// before [role].
+  /// Whether a checkbox, a radio button or a switch ([role]) is on; null is
+  /// off. With the default role, setting it makes a checkbox.
   final bool? checked;
 
-  /// A checkbox partly ticked.
+  /// Whether a checkbox is partly on.
   final bool mixed;
 
-  /// A screen reader's toggled flag, for a switch. Null leaves it out.
-  ///
-  /// A switch is not a button, so this drops the button role. A toggle button
-  /// says [semanticSelected] instead and keeps it.
+  /// Whether a switch is on; null when it isn't a switch.
   @Deprecated(
     'Use role: RawButtonRole.toggleSwitch with checked. This was deprecated in ui_core 3.1.0.',
   )
   final bool? toggled;
 
-  /// A screen reader's expanded flag, for a disclosure. Null leaves it out.
+  /// Whether what it opens is open, for a screen reader; null when it opens
+  /// nothing.
   final bool? expanded;
 
-  /// One of a set where only one is chosen: a radio.
+  /// Whether it is a radio button.
   @Deprecated(
     'Use role: RawButtonRole.radio. This was deprecated in ui_core 3.1.0.',
   )
   final bool inMutuallyExclusiveGroup;
 
-  /// Whether to drop the semantics of what [builder] draws, so only
-  /// [semanticLabel] is read. Otherwise the text it draws merges into the one
-  /// node.
+  /// Whether a screen reader hears only [semanticLabel] and none of the text
+  /// that [builder] draws.
   final bool excludeSemantics;
 
-  /// Whether every node inside comes to the press's one node: the text
-  /// [builder] draws, and a control in it (a row's trailing button), as a
-  /// button's should. False keeps the press's node a container that merges
-  /// nothing into it, as an InkWell's is: the text [builder] draws still names
-  /// it, and a control inside keeps a node of its own, which a screen reader
-  /// reaches apart (a row's share or "more" button).
+  /// Whether everything inside is read as one button. Set it to false for a row
+  /// with a button of its own inside, so that a screen reader reaches both.
   final bool mergeSemantics;
 
-  /// Whether a tap plays the platform's tap feedback.
+  /// Whether a tap makes the platform's click sound or vibration.
   final bool enableFeedback;
 
-  /// How far a press may slide off it before it is let go, and whether it is
-  /// pressed again when the pointer comes back. Null: the nearest
-  /// [RawPressReachScope]'s, else [RawPressReach.fallback] (let go
-  /// [kTouchSlop] from where it came down, as Flutter's tap is).
+  /// How far the pointer may slide away before the press is dropped. Null: the
+  /// nearest [RawPressReachScope]'s, or [RawPressReach.fallback].
   ///
-  /// In a scroll view that can take the pointer the press is let go where the
-  /// scroll view takes it, whatever the reach.
+  /// Inside a scroll view, a scroll always ends the press.
   final RawPressReach? reach;
 
-  /// The least time [WidgetState.pressed] stays in the states once a press
-  /// shows, however quick the tap: long enough for a design system's press
-  /// animation to be seen.
+  /// The shortest time a press shows, however quick the tap.
   static const Duration minimumPressDuration = kPressTimeout;
 
   @override
@@ -568,8 +509,7 @@ class RawButton extends StatefulWidget {
   }
 }
 
-/// The state of a [RawButton]: [states] is what its builder was last
-/// given.
+/// The state of a [RawButton].
 ///
 /// {@category Controls}
 class RawButtonState extends State<RawButton> {
@@ -592,7 +532,7 @@ class RawButtonState extends State<RawButton> {
   WidgetStatesController get _controller =>
       widget.statesController ?? (_own ??= WidgetStatesController());
 
-  /// The states the visible box was last built for.
+  /// The states it was last built with.
   Set<WidgetState> get states => Set.unmodifiable(_controller.value);
 
   bool get _enabled =>
@@ -714,8 +654,8 @@ class RawButtonState extends State<RawButton> {
     widget.onStatesChanged?.call(states);
   }
 
-  /// Brings the given states in line with the widget, during build-time
-  /// updates: no listener runs a setState mid-build.
+  /// Brings the states in line with the widget without calling a listener
+  /// during the build.
   void _sync() {
     final c = _controller;
     final v = c.value;
@@ -958,7 +898,7 @@ class RawButtonState extends State<RawButton> {
     );
   }
 
-  /// A waiting control's press: nothing, until it has somewhere to go.
+  /// The press of a busy control: it does nothing.
   void _wait() {}
 
   Object? _activate(Intent _) {

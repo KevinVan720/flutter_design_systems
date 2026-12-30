@@ -8,9 +8,7 @@ import 'button.dart';
 import 'common.dart';
 import 'equal_row.dart';
 
-/// The buttons at the foot of a sheet, in its middle: beside each other, or
-/// under each other with the main one on top where they have no room. Null when
-/// there are none. Not exported.
+/// The buttons at the bottom of a sheet; null when there are none.
 Widget? weFoot(List<Widget> actions, {double top = 24, double bottom = 0}) =>
     actions.isEmpty
     ? null
@@ -31,9 +29,8 @@ Widget? weFoot(List<Widget> actions, {double top = 24, double bottom = 0}) =>
         ),
       );
 
-/// Two wide buttons that share the width of what stands over them, so that
-/// their outer edges are its edges; under each other where a word would break.
-/// Not exported.
+/// Two buttons that share the width, or are below each other when a word
+/// doesn't fit.
 Widget weFootAcross(Widget first, Widget second) => WeEqualRow(
   expand: true,
   children: [
@@ -48,17 +45,16 @@ Widget weFootAcross(Widget first, Widget second) => WeEqualRow(
   ],
 );
 
-/// Tells a [WeButton] that it stands at the foot of a dialog, where it is a
-/// cell of words, or beside another at the foot of a sheet, where it is
-/// narrower. Not exported.
+/// Tells a [WeButton] that it is at the bottom of a dialog, where it is a cell,
+/// or beside another one in a sheet, where it is narrower.
 class WeFootScope extends InheritedWidget {
-  /// Tells the button in [child].
+  /// Tells the buttons in [child].
   const WeFootScope({super.key, required this.cells, required super.child});
 
-  /// Whether buttons are cells.
+  /// Whether the buttons are cells.
   final bool cells;
 
-  /// That round [context]; null at no foot.
+  /// The one around [context]; null for none.
   static WeFootScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WeFootScope>();
 
@@ -66,9 +62,7 @@ class WeFootScope extends InheritedWidget {
   bool updateShouldNotify(WeFootScope old) => cells != old.cells;
 }
 
-/// The buttons at the foot of a dialog: words in cells of one width with a thin
-/// line over them and between them, or under each other, the main one on top,
-/// where the words don't fit. Null when there are none. Not exported.
+/// The buttons at the bottom of a dialog; null when there are none.
 Widget? weCells(BuildContext context, List<Widget> actions) => actions.isEmpty
     ? null
     : _Cells(

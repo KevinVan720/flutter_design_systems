@@ -1,8 +1,4 @@
-/// Tests a design system runs on the ranges with a name of its date range
-/// picker: "Last 7 days", "This month".
-///
-/// They stand in a list beside the calendar, and where there is no room for it
-/// in a row over it. One press chooses both days, and the one chosen is marked.
+/// Tests for the named ranges of a design system's date range picker, such as "Last 7 days" and "This month".
 ///
 /// ```dart
 /// testNamedDateRanges(
@@ -32,7 +28,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// What a tested date range picker is given.
+/// What the tested date range picker gets.
 typedef NamedDateRangesCase = ({
   DateTime firstDate,
   DateTime lastDate,
@@ -43,38 +39,15 @@ typedef NamedDateRangesCase = ({
   int months,
 });
 
-/// Tests the ranges with a name of a date range picker.
+/// Tests the named ranges of a date range picker in wide windows and on phones, with the keyboard and with larger text,
+/// and partly also from right to left.
 ///
-/// [app] puts a page into the design system's app, read in a direction.
-/// [calendar] makes its calendar that chooses a range, on a page, and [field]
-/// the field or the button that opens such a calendar: one of them or both. A
-/// press on the field's middle opens it, or one on [opener], and [confirm] is
-/// the button that takes the range there, if it has one. [shown] is how the
-/// design system writes a name, where it is not as it is given (in capitals).
-/// [oneBand] is false where each day of a range is a tile of its own; its band is
-/// read off the picture, so a surface with a grain needs a plain one under it.
+/// [app] puts a page in the design system's app. Give a [calendar], a [field] that opens one, or both. A tap on the
+/// field or on [opener] opens it, and the button with the label [confirm] accepts the range.
 ///
-/// [offMiddle] is how far the days on a phone may stand off the middle of the page
-/// where the design system follows an original whose margins differ.
-///
-/// In both directions:
-///
-/// * in a wide window they stand one under the other beside the days, on a phone
-///   side by side over them, the one chosen in sight;
-/// * beside the days the first name is on the line of the months' names;
-/// * the row on a phone is cut only at an edge of what it stands on, the screen,
-///   a card or a panel, and the days take the whole width of the page or stand
-///   in the middle of it;
-/// * the band behind a range is one piece in each week, without a seam between two
-///   days, on phones of four widths and three pixel densities;
-/// * a press chooses both days at once, and the one chosen is marked for a screen
-///   reader;
-/// * Tab reaches them, the arrow keys move between them, Enter chooses;
-/// * nothing overflows on a small phone, with large text too;
-/// * the same in [field]: in a wide window, on a phone and on its side, and two
-///   months side by side share one pair of arrows;
-/// * on a phone a panel under the field ends where the field does;
-/// * three months, where [calendar] shows as many as it is given, stand level.
+/// [shown] returns how the design system writes a name, such as in capitals. Set [oneBand] to false if the days of a
+/// range aren't one band, or if the background isn't plain. [offMiddle] is how far the days can be from the middle of a
+/// phone's page.
 void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
   Widget Function(NamedDateRangesCase tested)? calendar,

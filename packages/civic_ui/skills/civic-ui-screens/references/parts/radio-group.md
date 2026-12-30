@@ -18,23 +18,23 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required ValueChanged<T?>? onChanged`: Updates the confirmation when another method is chosen.
 - `required List<Widget> children`: Pickup and Courier in reading order.
 - `String? labelText`: Names the choice the group represents.
-- `String? helperText`: The help text under it.
-- `String? errorText`: What to fix; null while the answer is fine.
-- `bool isPageHeading = false`: Whether the question is the page's heading.
-- `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (How did you hear about us?): it stands at a fieldset's legend size, as a question's does; else in the body's weight, as every field's label.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
+- `bool isPageHeading = false`: Whether the label is the heading of the page, for a page with one question.
+- `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
 
 ## Its pieces
 
 `CivicRadio<T>(…)`
 
-- `required T value`: What choosing it gives the group.
-- `required String labelText`: The text.
-- `String? helperText`: The help text under it.
-- `bool enabled = true`: Whether it can be chosen.
-- `bool toggleable = false`: Whether a press, Enter or Space on it while it is chosen clears the choice, as Flutter's `Radio.toggleable`: the group's `onChanged` hears null.
+- `required T value`: The value it stands for, different for each button of a group.
+- `required String labelText`: The label.
+- `String? helperText`: The help text under the label.
+- `bool enabled = true`: Whether it can be selected.
+- `bool toggleable = false`: Whether a press on the selected button selects nothing.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `Widget? leading`: Drawn between the circle and the text, on the middle of their first line: what the text name, seen (a palette's swatch, a country's flag).
+- `Widget? leading`: Something before the label, such as a flag or a `CivicPaletteSwatch`.
 
 ## Choose a delivery method
 

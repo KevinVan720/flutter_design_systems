@@ -28,8 +28,8 @@ enum Fluent2SwitchSize {
 /// Turns something on or off at once. For a choice that takes effect later, as
 /// in a form, use [Fluent2Checkbox].
 ///
-/// In its [style], `fill` is the track, `foreground` the thumb, `minimumSize`
-/// the size of the track and `textStyle` the label.
+/// In its [style], `backgroundColor` is the track, `foregroundColor` the thumb,
+/// `minimumSize` the size of the track and `textStyle` the label.
 ///
 /// ```dart
 /// Fluent2Switch(value: away, label: Text('Show me as away'), onChanged: (v) => setState(() => away = v))

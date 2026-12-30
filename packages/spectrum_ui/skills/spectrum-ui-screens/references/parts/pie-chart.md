@@ -17,13 +17,13 @@ A pie or donut chart shows how a whole is divided.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `double size = 180`: The diameter of the ring.
 - `Widget? center`: The content in the middle of the ring.
-- `bool legend = true`: Whether the names of the slices stand beside the ring, or under it where there is no room.
+- `bool legend = true`: Whether the names and percentages of the slices are beside the ring, or below it when there is no space.
 - `SpectrumChartValueFormat? valueFormat`: How the value of the picked part is written.
-- `int? highlighted`: The slice that stands out while none is picked.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which touches and clicks pick a slice.
+- `int? highlighted`: The index of the slice that stands out while none is picked.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which gestures pick a slice.
 - `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked part.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

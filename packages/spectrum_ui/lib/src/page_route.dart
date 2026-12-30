@@ -7,11 +7,10 @@ import 'surface/surface.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// A page of a [SpectrumApp]: it fades in at once as what is on it slides in from
-/// the end of the line, and what is on the page before slides away with it.
+/// A page of a [SpectrumApp], with its transition.
 ///
-/// On iOS a swipe from the edge takes it back, and it follows the finger. On
-/// Android it follows the system's back gesture.
+/// A swipe from the edge goes back on iOS, the system's back gesture on
+/// Android.
 ///
 /// {@category App}
 class SpectrumPageRoute<T> extends RawPageRoute<T> {
@@ -31,8 +30,8 @@ class SpectrumPageRoute<T> extends RawPageRoute<T> {
        );
 }
 
-/// A page of a [SpectrumApp] in a router's list of pages, which comes and goes
-/// as a [SpectrumPageRoute] does.
+/// A page for a router's list of pages, with the transition of a
+/// [SpectrumPageRoute].
 ///
 /// ```dart
 /// Navigator(
@@ -46,7 +45,7 @@ class SpectrumPageRoute<T> extends RawPageRoute<T> {
 ///
 /// {@category App}
 class SpectrumPage<T> extends RawPage<T> {
-  /// A page that shows [child].
+  /// A page with [child].
   const SpectrumPage({
     required super.child,
     super.maintainState,
@@ -65,12 +64,12 @@ class SpectrumPage<T> extends RawPage<T> {
       SpectrumSight(child: RawStatusBarScrollToTop(child: super.child));
 }
 
-/// The transition of a [SpectrumPageRoute], for a page a router makes
-/// ([RawPage.transitionsBuilder]).
+/// The transition of a [SpectrumPageRoute], for other pages, such as a
+/// [RawPage.transitionsBuilder].
 ///
 /// {@category App}
 class SpectrumPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// The look's transition.
+  /// The transition.
   const SpectrumPageTransitionsBuilder();
 
   @override

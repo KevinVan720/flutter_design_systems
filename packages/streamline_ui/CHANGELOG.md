@@ -13,8 +13,8 @@
 
 ### Changed
 
-- On the web the parts take about a third of the graphics chip's time they took: a line, a shade and what another layer
-  hides are drawn round their edge alone. They look as before.
+- On the web the components take the graphics chip about a third of the time they took: a line, a shade and what another
+  layer hides are drawn round their edge alone. They look as before.
 - On the web the light on the glass of a `StreamlineAvatar` and a `StreamlineStatusView` needs no shader of its own.
 
 ### Fixed

@@ -18,9 +18,9 @@ A skeleton shows the shape of content that is still loading.
 - `int height = 8`: Its height, in art pixels.
 - `String? semanticLabel`: What a screen reader says is loading.
 
-`PixelSkeleton.text(…)`: A line of text's stand-in. Without `height`.
+`PixelSkeleton.text(…)`: A placeholder for a line of text. Without `height`.
 
-`PixelSkeleton.circle(…)`: A disc `size` art pixels across (an avatar's stand-in). Also takes `int size = 20`. Without `width`, `height`.
+`PixelSkeleton.circle(…)`: A placeholder for an avatar: a circle `size` art pixels wide. Also takes `int size = 20`. Without `width`, `height`.
 
 Used with it: [`PixelButton`](button.md).
 

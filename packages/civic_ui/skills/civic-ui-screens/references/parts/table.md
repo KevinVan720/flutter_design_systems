@@ -15,7 +15,7 @@ A table sets the same facts of several items side by side.
 
 - `required RawDataTableController<R> controller`: The rows, the columns and the table's view of them.
 - `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the widget for a row and column.
-- `Widget? Function(BuildContext, R)? detailBuilder`: What is inside a row; null for a row with nothing inside.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds more about a row, shown below it when the row is opened; null for a row without more.
 - `Widget? caption`: What the table shows, over it.
 - `bool selectable = false`: Whether rows can be ticked.
 - `ValueChanged<R>? onActivate`: Handles activation of a row.

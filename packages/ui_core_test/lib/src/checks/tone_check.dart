@@ -1,41 +1,32 @@
 part of '../checks.dart';
 
-/// One palette's status tones, in light or dark mode, as a design system's
-/// theme gives them: what [DesignToneCheck] reads.
+/// The status colours of one palette in light or dark mode, for
+/// [DesignToneCheck].
 @immutable
 class DesignToneSet {
-  /// The [tones] of [palette] in [brightness].
+  /// Creates a set of status colours.
   const DesignToneSet({
     required this.palette,
     required this.brightness,
     required this.tones,
   });
 
-  /// The palette's name, for messages ("Mint").
+  /// The name of the palette, for the messages.
   final String palette;
 
-  /// Light or dark.
+  /// Whether these are the colours of light or dark mode.
   final Brightness brightness;
 
-  /// Each status tone by its name, as the design system paints it (a badge's
-  /// foreground, a lamp, a banner's mark): info, success, warning, danger and
-  /// the design system's own.
+  /// The status colours by name, such as info, success, warning and danger, as
+  /// the design system paints them.
   final Map<String, Color> tones;
 }
 
-/// Whether a design system's status tones stay apart in each of its palettes,
-/// in light and dark mode, so that a reader tells a success from a warning by
-/// its colour.
+/// Finds status colours of a design system that are too much alike, such as
+/// those for success and for a warning.
 ///
-/// Two tones are held at least [minDistance] apart in Material's HCT colour
-/// space, the distance counting tone (light to dark, 0 to 100) and the
-/// chroma along the hue as one straight line, so that two greens of one
-/// lightness are near while a red and an orange are not (Material's error
-/// red and an orange 600 stand about 25 apart): `Mint in light mode: signal
-/// (#1F8A70) and ready (#2E8540) are 23 apart (at least 24)`.
-///
-/// A test lists each palette's tones in light and dark mode, from the design
-/// system's theme, then:
+/// It compares every two in a palette, in Material's HCT colour space. Give it
+/// the colours of each palette in light and dark mode:
 ///
 /// ```dart
 /// const DesignToneCheck(label: 'Mine').check([
@@ -50,26 +41,25 @@ class DesignToneSet {
 /// ```
 @immutable
 class DesignToneCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignToneCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
     this.minDistance = 24,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
-  /// The least distance two tones keep, in HCT's units.
+  /// How far apart two colours must be, as [distance] measures it. Material's
+  /// error red and an orange are about 25 apart.
   final double minDistance;
 
-  /// The distance between [a] and [b]: their tones and their chromas along
-  /// their hues, in HCT, as one straight line.
+  /// The distance between [a] and [b] in HCT, from their tone, chroma and hue.
   static double distance(Color a, Color b) {
     final x = RawHct.fromColor(a);
     final y = RawHct.fromColor(b);
@@ -83,7 +73,7 @@ class DesignToneCheck {
     return math.sqrt(dt * dt + da * da + db * db);
   }
 
-  /// Checks each set's tones, two by two.
+  /// Compares the colours within each of [sets].
   DesignReport check(Iterable<DesignToneSet> sets) {
     final found = <String>[];
     for (final set in sets) {

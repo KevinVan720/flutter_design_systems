@@ -1,6 +1,5 @@
-/// How Appliance paints a menu's rows, its plate and its seams: one
-/// painting for a menu bar's menus and a context menu, both ui_core's
-/// (RawMenuBar, RawContextMenu), so the two read as one menu.
+/// How the menus look: the same for ui_core's `RawMenuBar` and
+/// `RawContextMenu`.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -12,13 +11,12 @@ import '../select.dart';
 import '../theme.dart';
 import 'glyphs.dart';
 
-/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
-/// is there, an empty place as wide, so that the words of a menu start at one
-/// edge.
+/// [own], or an empty space as wide as an icon when another row of the menu has
+/// one, so that all labels begin at one line.
 Widget? applianceIconColumn(Widget? own, Iterable<Widget?> icons) =>
     own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
 
-/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+/// The entries of the menu or submenu that holds [entry].
 List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   if (menu.contains(entry)) return menu;
   for (final other in menu) {
@@ -28,13 +26,8 @@ List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   return const [];
 }
 
-/// The row of [entry] of [menu] or a submenu of it for [states]: its glyph, a
-/// submenu's chevron or a command's shortcut in key caps at its end, a
-/// check's lamp.
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+/// The row of [entry] for its [states], with an arrow for a submenu, a shortcut
+/// or a light for a check.
 Widget applianceMenuEntryRow(
   BuildContext context,
   RawMenuEntry entry,
@@ -61,9 +54,8 @@ Widget applianceMenuEntryRow(
   );
 }
 
-/// A menu's plate round its [items], rising from its anchor on [info]'s
-/// animation; at least [minWidth] wide, its rows scrolling when the space
-/// ([RawPopoverInfo.maxSize]) is short.
+/// The panel of a menu with [items], at least [minWidth] wide. It scrolls when
+/// there is little room.
 Widget applianceMenuPanel(
   RawPopoverInfo info,
   List<Widget> items, {
@@ -86,7 +78,7 @@ Widget applianceMenuPanel(
   ),
 );
 
-/// The parting line between a menu's groups.
+/// The line between two groups of a menu.
 Widget applianceMenuSeam(BuildContext context) => Container(
   height: ApplianceSpacing.hair,
   margin: const EdgeInsets.symmetric(
@@ -96,12 +88,12 @@ Widget applianceMenuSeam(BuildContext context) => Container(
   color: ApplianceTheme.of(context).colors.seamShade,
 );
 
-/// A submenu's chevron, pointing to the reading end.
+/// The arrow of a submenu.
 class _MenuChevron extends StatelessWidget {
-  /// A chevron in [color].
+  /// An arrow in [color].
   const _MenuChevron({required this.color});
 
-  /// Its text colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -109,17 +101,15 @@ class _MenuChevron extends StatelessWidget {
       applianceGlyph(context, RawGlyph.chevronEnd, size: 16, color: color);
 }
 
-/// A shortcut's keys as small caps ("Ctrl+P": two caps; "⇧⌘N", Apple's
-/// way with no separator: three).
+/// A shortcut as small keys: two for "Ctrl+P", three for Apple's "⇧⌘N".
 class ApplianceMenuShortcut extends StatelessWidget {
-  /// The caps of [keys].
+  /// The keys of [keys].
   const ApplianceMenuShortcut(this.keys, {super.key});
 
-  /// The shortcut's label, as `rawShortcutLabel` writes it.
+  /// The shortcut as text, as `rawShortcutLabel` writes it.
   final String keys;
 
-  /// [keys] cut into its caps: at each `+` between two keys; with none, at
-  /// each of Apple's modifier symbols, the key after them one cap.
+  /// [keys] in its single keys.
   static List<String> capsOf(String keys) {
     if (keys.length > 1 && keys.contains('+')) {
       final parts = <String>[];

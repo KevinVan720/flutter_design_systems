@@ -20,7 +20,7 @@ A description list sets labels and their values in pairs.
 
 `CarbonDescription(term, description)`
 
-- `String term`: The term.
+- `String term`: The term, such as "Author".
 - `String description`: What it is.
 
 Used with it: [`CarbonButton`](button.md).

@@ -20,7 +20,7 @@ A description list sets labels and their values in pairs.
 
 `StudioDescription(term, detail)`
 
-- `Widget term`: What it is.
+- `Widget term`: The term.
 - `Widget detail`: Its value.
 
 Used with it: [`StudioButton`](button.md).

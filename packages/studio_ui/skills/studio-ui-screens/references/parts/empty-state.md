@@ -18,9 +18,9 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `Widget? actionLabel`: The way on's legend.
 - `VoidCallback? onAction`: The way on.
 
-`StudioStatusView.error(…)`: Something failed.
+`StudioStatusView.error(…)`: A message that something failed.
 
-`StudioStatusView.loading(…)`: Still coming. Without `icon`, `actionLabel`, `onAction`.
+`StudioStatusView.loading(…)`: A message that something is loading, with a spinner in place of the icon. Without `icon`, `actionLabel`, `onAction`.
 
 Used with it: [`StudioButton`](button.md).
 

@@ -1,32 +1,13 @@
 part of '../checks.dart';
 
-/// Whether every shadow, glow and rim on a screen shows whole: none is cut flat
-/// by a clip round it, and none is square behind a round visible box.
+/// Finds shadows and glows that are cut off by a clip, and square shadows
+/// behind round corners.
 ///
-/// A raised visible box's shadow reaches past its bounds. A clip above it (a
-/// `ClipRect`, a rounded clip, a scroll view's edge, a box round a label and
-/// its specimen) cuts the shadow at the clip's edge, a straight line where a
-/// soft falloff belongs: a raised part cut flat at the side its light comes
-/// from in light mode, and at its foot in dark mode. A shadow cast by a square
-/// box behind a visible box with round corners shows as a square corner behind
-/// the round one.
+/// A box larger than half the screen isn't checked. The shadow of a row that
+/// scrolls past the edge of its list isn't reported.
 ///
-/// Each box that casts (a decoration with shadows, a physical model with an
-/// elevation, a custom paint) is painted alone, with room round it, and
-/// read by what it paints past its box: where that reaches past a clip
-/// above it by more than [tolerance], and still shows there (its alpha at
-/// the clip's edge is at least [visibleAlpha] of 255), it is named, with
-/// the clip and how far each reaches. A box partly past the clip itself (a
-/// list's row scrolled half out) is the clip check's, [DesignClipCheck].
-/// A scroll view's edge along its scroll, with more of its content past
-/// it, cuts every row there as it scrolls by: that is scrolling, not a
-/// cast with no room. At the end of its content, and across its scroll,
-/// the cut still counts: the content has to leave its cast room there.
-/// A visible box with round corners whose shadow reaches as far past the
-/// corner's diagonal as a square's would (its shadow's outline turns square
-/// behind the curve) is named too.
-///
-/// It paints and reads pixels, so a test passes its tester's `runAsync`:
+/// To check only one control, such as while it is pressed, give [check] its
+/// area as `near`.
 ///
 /// ```dart
 /// final report = await const DesignShadowClipCheck(label: 'Mine').check(
@@ -35,17 +16,9 @@ part of '../checks.dart';
 /// );
 /// report.verify();
 /// ```
-///
-/// A press, a hover or a focus changes only its own neighbourhood: a test
-/// of one control's moments passes its rect as `near:`, and only the boxes
-/// whose cast reaches into it are painted and read, however long the page.
-///
-/// It reads layout boxes for where a shadow falls and a clip cuts, and the
-/// drawn pixels where only they show what a shadow paints, so it takes the
-/// tester's `runAsync`.
 @immutable
 class DesignShadowClipCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignShadowClipCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -53,11 +26,10 @@ class DesignShadowClipCheck implements DesignCheck {
     this.visibleAlpha = 8,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -65,17 +37,19 @@ class DesignShadowClipCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
       check(_testedContext(tester, at), runAsync: tester.runAsync);
 
-  /// How far, in logical pixels, a paint may reach past a clip unseen.
+  /// How far a shadow can reach past a clip, in logical pixels.
   final double tolerance;
 
-  /// The least alpha, of 255, a shadow's pixel at a clip's edge shows with.
+  /// How strong a shadow must be at the clip to be reported, as an alpha from 0
+  /// to 255.
   final int visibleAlpha;
 
-  /// Checks every box under [context] that casts a shadow, a glow or a
-  /// rim. A test passes its tester's `runAsync` (painting takes real time);
-  /// null paints directly, as an app does. With [near] (in global
-  /// coordinates: a control's rect), only the boxes whose cast reaches into
-  /// it are read.
+  /// Checks the boxes under [context] that have a shadow or a glow. With
+  /// [near], in global coordinates, it checks only those whose shadow reaches
+  /// into that area.
+  ///
+  /// In a widget test, give it `tester.runAsync`, or use
+  /// [DesignChecks.runDesignCheck], which does so.
   Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,

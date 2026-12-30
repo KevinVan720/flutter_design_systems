@@ -1,3 +1,2 @@
-/// The address a link's [url] carries in the semantics tree, off the web:
-/// the address as it is.
+/// The address of a link, on every platform but the web.
 Uri civicLinkAddress(Uri url) => url;

@@ -17,11 +17,11 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<T> options`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required String semanticLabel`: Names the group.
-- `required String Function(T) labelOf`: Each value's text.
+- `required String Function(T) labelOf`: The label of an option.
 - `ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `bool multiSelectionEnabled = false`: Whether any number may be chosen (each pill a toggle).
-- `bool emptySelectionAllowed = false`: Whether one choice may be left with none (a press on the chosen pill clears it).
-- `bool Function(T)? isEnabled`: Whether a value can be pressed; null: every one.
+- `bool multiSelectionEnabled = false`: Whether several can be chosen.
+- `bool emptySelectionAllowed = false`: Whether pressing the only chosen one clears it.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
 
 ## Choose a layout
 

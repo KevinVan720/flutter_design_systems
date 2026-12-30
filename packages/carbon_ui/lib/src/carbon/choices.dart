@@ -1,9 +1,4 @@
-/// Carbon's choices: a square box filled with the accent when ticked, a
-/// round radio with an accent dot, a square switch, a row of segments
-/// whose chosen one is filled with the accent, chips, and tabs whose chosen
-/// one stands on a 2 px accent rule. Focus after a key: the focus rule
-/// along a segment's or a chip's foot; a quiet square plate round a small
-/// control's surface (a checkbox's, a radio's, a switch's) and on a tab.
+/// Controls to choose with: a checkbox, radios, a switch, a segmented button, a chip, tabs and a palette.
 library;
 
 import 'dart:math' as math;
@@ -23,9 +18,7 @@ import 'layer.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-/// One option of a [CarbonSegmentedButton] or a [CarbonTabBar]: its
-/// [value], its [label] and an optional [icon] before it
-/// or [badge] after it.
+/// A segment of a [CarbonSegmentedButton] or a tab of a [CarbonTabBar].
 ///
 /// ```dart
 /// const CarbonSegment(value: 'reading', label: 'Reading')
@@ -34,7 +27,7 @@ import 'theme.dart';
 /// {@category Forms}
 @immutable
 class CarbonSegment<T> {
-  /// An option.
+  /// A segment labelled [label].
   const CarbonSegment({
     required this.value,
     required this.label,
@@ -43,32 +36,27 @@ class CarbonSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it chooses.
+  /// What it stands for.
   final T value;
 
-  /// Its text.
+  /// Its label.
   final String label;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A small count after its text, beside it: a [CarbonBadge], say. It leaves the
-  /// height as it is.
+  /// Something after the label, such as a [CarbonBadge]. A screen reader doesn't read it; put what it says in
+  /// [semanticLabel].
   final Widget? badge;
 
-  /// Its name for a screen reader, when its text is not, or not alone: a
-  /// [badge]'s figure is not heard, so say what it counts here ("Open, 4
-  /// tasks").
+  /// The name for a screen reader, such as "Open, 4 tasks"; null uses the label.
   final String? semanticLabel;
 }
 
-/// Carbon's checkbox: a 16 px box with a 1 px `icon-primary` border, filled
-/// in `icon-primary` with an `icon-inverse` tick when ticked; [value] null
-/// is mixed (with [tristate]). [isError] draws Carbon's invalid state in
-/// `support-error`. With a [label] the text stands 11 after the box and the
-/// row is the target; the box stands 3 in from the row's start, as Carbon's
-/// `margin-inline-start` sets it. Focus after a key draws Carbon's 2 px
-/// `focus` outline round the box.
+/// A checkbox, for a choice or a fact, such as agreeing or picking rows. Use a [CarbonSwitch] for a setting that
+/// changes at once.
+///
+/// Without a [label], give it a [semanticLabel].
 ///
 /// ```dart
 /// CarbonCheckbox(value: lent, onChanged: (v) => setState(() => lent = v!), label: const Text('Lent to a friend'))
@@ -76,7 +64,7 @@ class CarbonSegment<T> {
 ///
 /// {@category Forms}
 class CarbonCheckbox extends StatelessWidget {
-  /// A checkbox.
+  /// A checkbox that is checked when [value] is true.
   const CarbonCheckbox({
     super.key,
     required this.value,
@@ -89,44 +77,32 @@ class CarbonCheckbox extends StatelessWidget {
     this.style,
   });
 
-  /// Ticked, not, or (with [tristate]) null for mixed.
+  /// Whether it is checked; null for partly, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null (mixed) is one of its values.
+  /// Whether [value] can be null, for partly checked. Pressing it then goes through all three.
   final bool tristate;
 
-  /// Whether its value is wrong.
+  /// Whether its value is wrong: the border is red.
   final bool isError;
 
-  /// Its text, beside the box at its end; the row is the target and a
-  /// screen reader reads them as its name.
+  /// The label after it, usually a [Text]. Pressing it works too.
   final Widget? label;
 
-  /// What a screen reader calls it; [label]'s words when null.
+  /// The name for a screen reader; null uses the label.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [CarbonThemeData.checkboxStyle] (then
-  /// [CarbonThemeData.toggleStyle]), for its state (selected while ticked
-  /// or mixed): the box's fill ([RawStyle.backgroundColor]), line ([RawStyle.side],
-  /// else [RawStyle.sideColor]), outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows] and size ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]); the overlay round it ([RawStyle.overlayColor]); the
-  /// tick's text colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and
-  /// the spring it is drawn on with ([RawStyle.motion]); the text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the row's space
-  /// ([RawStyle.padding]) and least height ([RawStyle.minimumSize], 44 of
-  /// its own); its target ([RawStyle.tapTargetSize]), its pointer
-  /// ([RawStyle.mouseCursor]) and what stands under and over the box
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
+  /// Its style, over [CarbonThemeData.checkboxStyle] and [CarbonThemeData.toggleStyle]. `iconColor`, `iconSize` and
+  /// `motion` are the tick's; `padding` and `minimumSize` are for the row with the label, the other properties for the
+  /// box.
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`, `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -272,16 +248,7 @@ class CarbonCheckbox extends StatelessWidget {
   }
 }
 
-/// Carbon's fieldset round a group of choices (`CheckboxGroup`,
-/// `RadioButtonGroup`): its legend in `label-01` `text-secondary`,
-/// [legendGap] over the choices, the helper (or the error) 6 under them in
-/// `helper-text-01`.
-///
-/// On a [RawInputDecorator]: the legend names the group, the error (else the
-/// help) is its hint, and a group in error is invalid and marks every choice
-/// in it (Carbon's `.cds--checkbox-group--invalid`,
-/// `.cds--radio-button-group--invalid`). Off, it shows its help, not its
-/// error, as Carbon does.
+/// A label above [child], and a help or error text under it.
 Widget _carbonFieldset(
   BuildContext context, {
   required String? legendText,
@@ -350,10 +317,8 @@ Widget _carbonFieldset(
   );
 }
 
-/// Carbon's checkbox group (`CheckboxGroup`): a [legendText] over its
-/// checkboxes, 6 between the legend and the first (`.cds--fieldset`'s 8
-/// less the first box's 2) and 6 between rows (`.cds--checkbox-wrapper`'s
-/// `margin-block-end`), a [helperText] or an [errorText] 6 under the last.
+/// Checkboxes for one question that you build yourself, with a label above them. For a list of options use
+/// [CarbonCheckboxOptions].
 ///
 /// ```dart
 /// CarbonCheckboxGroup(legendText: 'Alerts', children: [CarbonCheckbox(value: mail, onChanged: setMail, label: const Text('Mail'))])
@@ -371,19 +336,19 @@ class CarbonCheckboxGroup extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// Its checkboxes.
+  /// The checkboxes.
   final List<Widget> children;
 
-  /// What the group is, over it (Carbon's `legendText`).
+  /// The label above it.
   final String? legendText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether its text reads as on; the checkboxes turn off on their own.
+  /// Whether its texts look enabled. To disable a checkbox, set its [CarbonCheckbox.onChanged] to null.
   final bool enabled;
 
   @override
@@ -412,17 +377,10 @@ class CarbonCheckboxGroup extends StatelessWidget {
   }
 }
 
-/// Carbon's checkbox group (`CheckboxGroup`) built from [options]: one
-/// [CarbonCheckbox] per option in Carbon's fieldset, the set's value one
-/// [Set], and with [selectAllLabel] a parent checkbox over them that is
-/// mixed while only some are checked (Carbon's indeterminate checkbox), its
-/// options 24 in under it.
+/// Checkboxes for one question, any number of them checked. With a [selectAllLabel], a checkbox above them checks or
+/// clears all.
 ///
-/// Each box is its own Tab stop and Space checks it; the arrows don't move
-/// between them. The legend names the group to a screen reader, the error
-/// (else the help) is its hint; in error the group is invalid and every box
-/// takes Carbon's `support-error` frame. A [CarbonCheckboxGroup] holds
-/// checkboxes you build yourself.
+/// Keep the checked options yourself in [value], or leave it null and give only an [initialValue].
 ///
 /// ```dart
 /// CarbonCheckboxOptions<String>(legendText: 'Alerts', options: const ['Mail', 'Text'], labelOf: (v) => v, value: alerts, onChanged: setAlerts)
@@ -430,7 +388,7 @@ class CarbonCheckboxGroup extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonCheckboxOptions<T> extends StatelessWidget {
-  /// A checkbox per one of [options].
+  /// A checkbox for each of the [options].
   const CarbonCheckboxOptions({
     super.key,
     required this.options,
@@ -446,40 +404,37 @@ class CarbonCheckboxOptions<T> extends StatelessWidget {
     this.direction = Axis.vertical,
   });
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// Each option's words, beside its box.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked options; null keeps them inside, starting with [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null turns the group
-  /// off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the parent's press.
+  /// Whether an option can be used; null for all of them.
   final bool Function(T value)? isEnabled;
 
-  /// What the group is, over it (Carbon's `legendText`).
+  /// The label above it.
   final String? legendText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The words of a parent checkbox over the options that checks or clears
-  /// them all; null: none.
+  /// The label of a checkbox above the options that checks or clears all; null for none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether the checkboxes stand below each other or in a row, which continues on the next line when it is full.
   final Axis direction;
 
   @override
@@ -558,12 +513,9 @@ class CarbonCheckboxOptions<T> extends StatelessWidget {
   }
 }
 
-/// A group of radios, one per option, each a circle ruled in the text colour round
-/// a text-coloured dot beside its text, the row its target; one Tab stop,
-/// the arrows choose (Flutter's `RadioGroup`). Each circle stands on the
-/// row's start edge, where a field's box and its label start in a column of
-/// fields. [secondaryOf] puts a widget after an option's words (a palette's
-/// swatches), as `RadioListTile.secondary` does.
+/// Radios with labels, for one choice of a few. For more than about six options, use a [CarbonSelect].
+///
+/// It is one Tab stop; the arrow keys choose the next or previous option.
 ///
 /// ```dart
 /// CarbonRadioGroup<String>(options: const ['Paper', 'Ebook', 'Audio'], groupValue: format, labelOf: (v) => v, onChanged: setFormat)
@@ -571,7 +523,7 @@ class CarbonCheckboxOptions<T> extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonRadioGroup<T> extends StatelessWidget {
-  /// A group of radios.
+  /// A radio for each of the [options].
   const CarbonRadioGroup({
     super.key,
     required this.options,
@@ -588,54 +540,44 @@ class CarbonRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What the group is, over it (Carbon's `legendText`), 8 over the
-  /// radios.
+  /// The label above it.
   final String? legendText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// The chosen one, or null.
+  /// The chosen option; null when there is none.
   final T? groupValue;
 
-  /// Each option's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What shows after an option's words, as `RadioListTile.secondary` does
-  /// (a palette's [CarbonPaletteSwatch]); null, or a null return, shows nothing. It only
-  /// shows: a screen reader hears the text.
+  /// Something after the label of an option, such as a [CarbonPaletteSwatch]; null for none. A screen reader doesn't
+  /// read it.
   final Widget? Function(T value)? secondaryOf;
 
-  /// Called with a new choice; null turns the group off.
+  /// Called with the option that is chosen; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Whether one option can be chosen; all can when null.
+  /// Whether an option can be used; null for all of them.
   final bool Function(T value)? isEnabled;
 
-  /// Down the page or along a row.
+  /// Whether the radios stand below each other or in a row, which continues on the next line when it is full.
   final Axis direction;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader, when there is no [legendText].
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.radioStyle], for each option's state
-  /// (selected for the chosen one, hovered, pressed, focused, disabled):
-  /// its circle's fill ([RawStyle.backgroundColor]), line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), outline ([RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners]), [RawStyle.shadows] and size
-  /// ([RawStyle.fixedSize]); the overlay under it ([RawStyle.overlayColor]); the
-  /// dot's text colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and its
-  /// spring ([RawStyle.motion]); the text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]); each row's space ([RawStyle.padding]) and least
-  /// height ([RawStyle.minimumSize], 44 of its own).
+  /// Its style, over [CarbonThemeData.radioStyle]. `iconColor`, `iconSize` and `motion` are the dot's; `padding` and
+  /// `minimumSize` are for the row with the label, the other properties for the circle.
   ///
-  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final CarbonStyle? style;
 
   @override
@@ -738,10 +680,9 @@ class CarbonRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// Carbon's toggle: a 48 × 24 pill in `toggle-off`, `support-success` when
-/// on, its 18 knob sliding over `fast-01`; [small] is Carbon's 32 × 16
-/// toggle with a check in its knob. Focus
-/// draws Carbon's 2 px focus ring round the pill.
+/// A switch, for a setting that changes at once; Carbon's toggle.
+///
+/// Without a [labelText], give it a [semanticLabel].
 ///
 /// ```dart
 /// CarbonSwitch(value: reminders, onChanged: (v) => setState(() => reminders = v), semanticLabel: 'Reminders')
@@ -749,7 +690,7 @@ class CarbonRadioGroup<T> extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonSwitch extends StatelessWidget {
-  /// A switch.
+  /// A switch that is on when [value] is true.
   const CarbonSwitch({
     super.key,
     required this.value,
@@ -763,39 +704,35 @@ class CarbonSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Carbon's small toggle (32 × 16).
+  /// Whether it is 32 by 16 in place of 48 by 24.
   final bool small;
 
-  /// Carbon's `labelText`: what it turns, over it in `label-01`, 16
-  /// above, and its name to a screen reader.
+  /// The label above it.
   final String? labelText;
 
-  /// Carbon's `labelA`: the text beside it while off (`body-01`, 8 after).
+  /// The text after it while it is off, such as "Off".
   final String? labelA;
 
-  /// Carbon's `labelB`: the text beside it while on.
+  /// The text after it while it is on, such as "On".
   final String? labelB;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [CarbonThemeData.switchStyle] (then
-  /// [CarbonThemeData.toggleStyle]), for its state (selected while on), as
-  /// [CarbonSwitchIndicator.style] reads them; and its target
-  /// ([RawStyle.tapTargetSize]) and pointer ([RawStyle.mouseCursor]).
-  /// `foreground`, `textStyle` and `padding` don't apply: a switch has no
-  /// words of its own.
+  /// Its style, over [CarbonThemeData.switchStyle] and [CarbonThemeData.toggleStyle]. `iconColor` and `iconSize` are
+  /// the thumb's.
   ///
-  /// Also uses `tapTargetSize`.
+  /// Doesn't use `foregroundColor`, `padding` and `textStyle`. Also uses `mouseCursor`, `backgroundBuilder`,
+  /// `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -1001,15 +938,11 @@ class _SegmentFillPainter extends CustomPainter {
 double _segmentHeight(CarbonThemeData theme) =>
     theme.density.height(theme.metrics.segmentedHeight, least: 32);
 
-/// Carbon's content switcher (`ContentSwitcher`): a 4-round box ruled 1 px
-/// in `border-inverse`, its segments sharing the width between 16-high
-/// `border-subtle` dividers; the chosen one filled with
-/// `layer-selected-inverse`. Carbon's `lg` (48) on a phone, `md` (40)
-/// at a desk. One choice by
-/// default (radios: one Tab stop, the arrows choose); several with
-/// [multiSelectionEnabled]. When the segments' words don't fit side by
-/// side (200% text, a narrow column) they stack, each the full width, and
-/// keep every word.
+/// Two or more views of the same content, of which one shows, such as Week, Month and Year; Carbon's content switcher.
+/// With [multiSelectionEnabled] several can be selected.
+///
+/// It is one Tab stop; the arrow keys move the choice. When the labels don't fit side by side, the segments stand below
+/// each other.
 ///
 /// ```dart
 /// CarbonSegmentedButton<String>(segments: const [CarbonSegment(value: 'day', label: 'Day'), CarbonSegment(value: 'night', label: 'Night')], selected: {mode}, onSelectionChanged: (s) => setMode(s.first))
@@ -1017,7 +950,7 @@ double _segmentHeight(CarbonThemeData theme) =>
 ///
 /// {@category Forms}
 class CarbonSegmentedButton<T> extends StatelessWidget {
-  /// A segmented row.
+  /// A control with [segments], those in [selected] selected.
   const CarbonSegmentedButton({
     super.key,
     required this.segments,
@@ -1030,41 +963,29 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
     this.style,
   }) : assert(segments.length >= 2);
 
-  /// The segments, in order.
+  /// The segments, at least two.
   final List<CarbonSegment<T>> segments;
 
-  /// The chosen values.
+  /// The values of the selected segments.
   final Set<T> selected;
 
-  /// Called with the new choice; null turns the row off.
+  /// Called with the values selected after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether several can be chosen.
+  /// Whether more than one can be selected.
   final bool multiSelectionEnabled;
 
-  /// Whether none may be.
+  /// Whether the last one can be deselected.
   final bool emptySelectionAllowed;
 
-  /// Whether the segments share the width they are given; when their words
-  /// don't fit side by side they stack whatever this says.
+  /// Whether it fills the width; otherwise it is as wide as its labels.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.segmentedStyle]. The row's box, for
-  /// no state (disabled when the row is off): its plane ([RawStyle.backgroundColor]),
-  /// its line and the dividers ([RawStyle.side], else [RawStyle.sideColor]), its
-  /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], each corner's step; the cells' corners run with it)
-  /// and [RawStyle.shadows]. Each segment, for its state: a chosen one's
-  /// tint ([RawStyle.backgroundColor], selected), the overlay ([RawStyle.overlayColor]), the
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
-  /// ([RawStyle.motion]), its space ([RawStyle.padding]) and its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
-  ///
-  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CarbonThemeData.segmentedStyle]. `backgroundColor` for [WidgetState.selected] is a selected
+  /// segment's; `side`, the shape and the shadows are for the frame, the other properties for each segment.
   final CarbonStyle? style;
 
   @override
@@ -1383,12 +1304,7 @@ class _RenderSegments extends RenderBox
   }
 }
 
-/// Carbon's selectable tag (`SelectableTag`), for a filter: words in
-/// `label-01` on a 24-high pill of `layer`, framed 1 px in
-/// `border-inverse`, `layer-hover` under a pointer; chosen, it is
-/// `layer-selected-inverse` with its text in `text-inverse`. An [icon]
-/// or an [avatar] (16) stands 4 before the text. Focus: Carbon's 2 px
-/// `focus` ring 1 px out.
+/// A chip that switches a filter on and off; Carbon's selectable tag.
 ///
 /// ```dart
 /// CarbonChip(label: const Text('Unread'), selected: unread, onSelected: (v) => setState(() => unread = v))
@@ -1396,7 +1312,7 @@ class _RenderSegments extends RenderBox
 ///
 /// {@category Forms}
 class CarbonChip extends StatelessWidget {
-  /// A filter chip.
+  /// A chip labelled [label].
   const CarbonChip({
     super.key,
     required this.label,
@@ -1409,43 +1325,30 @@ class CarbonChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its text, on one line (a [Text] takes the label style and fades at
-  /// the line's end).
+  /// The label, usually a [Text].
   final Widget label;
 
-  /// Its name to a screen reader; null: [label]'s words.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Whether it is chosen.
+  /// Whether it is on.
   final bool selected;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A 16 glyph before its text (Carbon's `renderIcon`).
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A small picture before its text (a palette's swatch), 16 across;
-  /// it stands in for [icon].
+  /// Something before the label in place of [icon], 16 wide and high, such as a picture.
   final Widget? avatar;
 
-  /// Overrides, over [CarbonThemeData.chipStyle], for its state (selected
-  /// while chosen): its plane ([RawStyle.backgroundColor]), a frame ([RawStyle.side],
-  /// else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
-  /// ([RawStyle.motion]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// its target ([RawStyle.tapTargetSize]), its pointer
-  /// ([RawStyle.mouseCursor]) and what stands under and over it
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
+  /// Its style, over [CarbonThemeData.chipStyle].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `mouseCursor`, `backgroundBuilder`, `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -1603,9 +1506,9 @@ class _TabRulePainter extends CustomPainter {
       old.color != color || old.width != width;
 }
 
-/// Tabs: words in a row over a hairline; the chosen tab in the heavier
-/// weight over a 2 px rule in the accent. A pointer tints a tab; focus
-/// after a key lays a quiet plate on it, apart from the chosen tab's rule.
+/// Tabs for the sections of a page, such as Notes and Quotes. When they don't fit, they scroll sideways.
+///
+/// It is one Tab stop; the arrow keys change the tab. Keep the selected one yourself in [value].
 ///
 /// ```dart
 /// CarbonTabBar<String>(tabs: const [CarbonSegment(value: 'notes', label: 'Notes'), CarbonSegment(value: 'quotes', label: 'Quotes')], value: tab, onChanged: setTab)
@@ -1613,7 +1516,7 @@ class _TabRulePainter extends CustomPainter {
 ///
 /// {@category Shell and navigation}
 class CarbonTabBar<T> extends StatefulWidget {
-  /// A row of tabs.
+  /// A bar with [tabs].
   const CarbonTabBar({
     super.key,
     required this.tabs,
@@ -1623,30 +1526,21 @@ class CarbonTabBar<T> extends StatefulWidget {
     this.style,
   }) : assert(tabs.length >= 2);
 
-  /// The tabs, in order.
+  /// The tabs, at least two.
   final List<CarbonSegment<T>> tabs;
 
-  /// The chosen tab's value.
+  /// The value of the selected tab.
   final T value;
 
-  /// Called with a newly chosen tab's value; null turns the row off.
+  /// Called with the value of the tab that is chosen; null disables the tabs.
   final ValueChanged<T>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.tabStyle], for each tab's state
-  /// (selected for the chosen one): its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the rule under the chosen one
-  /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width its weight),
-  /// its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
-  /// and the spring the rule comes on with ([RawStyle.motion]). `fill`,
-  /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
-  /// tab is words over the row's hairline, with no box of its own.
+  /// Its style, over [CarbonThemeData.tabStyle]. `side` and `sideColor` are the line under the selected tab.
   ///
-  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and `shadows`. Also uses `mouseCursor`.
   final CarbonStyle? style;
 
   @override
@@ -1859,12 +1753,8 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
   }
 }
 
-/// A palette as a settings choice shows it: three small squares, its
-/// accent, its plane and its background in light or dark mode, each edged in the
-/// theme's [CarbonColors.borderStrong01] so the background's square shows on the
-/// background too. Sized for a radio group's [CarbonRadioGroup.secondaryOf],
-/// a menu row or a segment ([size], 56 by 16). Silent to a screen reader:
-/// the row names the palette.
+/// A palette as three small squares with its colours. Put it beside the name of the palette, in a list to choose from;
+/// a screen reader doesn't read it.
 ///
 /// ```dart
 /// CarbonRadioGroup<RawNamedPalette>(options: palettes, groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => CarbonPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
@@ -1872,7 +1762,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
 ///
 /// {@category Forms}
 class CarbonPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s text colours.
+  /// The squares of [palette].
   const CarbonPaletteSwatch({
     super.key,
     required this.palette,
@@ -1880,31 +1770,24 @@ class CarbonPaletteSwatch extends StatelessWidget {
     this.style,
   });
 
-  /// The palette shown.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Which surface of [palette] to show; null for the theme's (the one the app
-  /// shows now).
+  /// Whether it shows the colours of light or of dark mode; null follows the theme.
   final Brightness? brightness;
 
-  /// A square's side: 16.
+  /// The width and height of a square.
   static const double circle = 16;
 
-  /// The swatch's size: three squares [CarbonSpacing.spacing02] apart, 56 by 16.
+  /// The size of the three squares with their gaps.
   static const Size size = Size(
     3 * circle + 2 * CarbonSpacing.spacing02,
     circle,
   );
 
-  /// Overrides, over [CarbonThemeData.swatchStyle]: each square's line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
-  /// its side ([RawStyle.iconSize], [circle] of its own). `fill`
-  /// doesn't apply: the squares are the palette's text colours. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply: the swatch is three squares
-  /// of [RawStyle.iconSize] across.
+  /// Its style, over [CarbonThemeData.swatchStyle]. `iconSize` is the size of a square.
   ///
-  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `iconSize` and `shadows`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `iconSize` and `shadows`.
   final CarbonStyle? style;
 
   @override

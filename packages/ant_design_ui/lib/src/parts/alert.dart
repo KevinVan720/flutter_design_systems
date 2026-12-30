@@ -9,8 +9,9 @@ import 'common.dart';
 import 'cross.dart';
 import 'status.dart';
 
-/// Something the reader should know, in the page and there for as long as it is
-/// so. For something that just happened show a message.
+/// A message in the page that stays, such as a warning.
+///
+/// For something that just happened, use [showAntMessage].
 ///
 /// ```dart
 /// AntAlert(
@@ -27,7 +28,7 @@ import 'status.dart';
 ///
 /// {@category Feedback}
 class AntAlert extends StatelessWidget {
-  /// A box that says [title].
+  /// An alert with [title].
   const AntAlert({
     super.key,
     required this.title,
@@ -41,34 +42,35 @@ class AntAlert extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The text.
   final Widget title;
 
-  /// More about it, under the [title].
+  /// More text below the [title].
   final Widget? description;
 
-  /// What its colour and its sign say; [AntStatus.processing] is only
-  /// something to know, blue.
+  /// The status, which sets the colour and the icon. [AntStatus.processing], in
+  /// blue, is for information.
   final AntStatus status;
 
-  /// Whether a sign stands before it.
+  /// Whether an icon is shown before the text.
   final bool showIcon;
 
-  /// A sign of its own, in place of the status's.
+  /// The icon, instead of that of the [status].
   final Widget? icon;
 
-  /// Whether it goes from edge to edge at the top of a page, without a line and
-  /// without corners.
+  /// Whether it is a banner at the top of a page: on a desktop it then has no
+  /// border and no round corners.
   final bool banner;
 
-  /// What stands at its end: a small button.
+  /// A widget at the end, such as a small button.
   final Widget? action;
 
-  /// Called by a cross at its end; no cross when null.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// Its look over [AntThemeData.alertStyle]: the box, its line, the words, the
-  /// sign, the corner and the padding.
+  /// Its style, over [AntThemeData.alertStyle].
+  ///
+  /// Doesn't use `minimumSize`, and on a phone no `shadows`.
   final AntStyle? style;
 
   @override

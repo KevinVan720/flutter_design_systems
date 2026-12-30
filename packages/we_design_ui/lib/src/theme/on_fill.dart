@@ -6,8 +6,8 @@ import 'theme.dart';
 
 // Not exported.
 
-/// [text] with the inks of [was] turned into those of [now]; a colour the app
-/// set stays.
+/// [text] with the colours of [now] instead of those of [was]. Other colours
+/// stay.
 WeTextTheme weRecolored(WeTextTheme text, WeColors was, WeColors now) {
   TextStyle inked(TextStyle style) => switch (style.color) {
     final own when own == was.inkMuted => style.copyWith(color: now.inkMuted),
@@ -17,9 +17,8 @@ WeTextTheme weRecolored(WeTextTheme text, WeColors was, WeColors now) {
   return text.map(inked);
 }
 
-/// [data] for what stands on a piece filled with [fill] whose words are in
-/// [ink], such as a dark toast: words, icons, buttons and lines in tones
-/// between the two.
+/// [data] for components on a background in [fill] with text in [ink], such as
+/// in a toast.
 WeThemeData weOnFill(WeThemeData data, Color fill, Color ink) {
   final was = data.colors;
   final dark = fill.computeLuminance() < 0.3;

@@ -14,25 +14,25 @@ import 'action_button.dart';
 import 'common.dart';
 import 'menu.dart';
 
-/// One step of a [SpectrumBreadcrumbs].
+/// A page in a [SpectrumBreadcrumbs].
 ///
 /// {@category Navigation}
 @immutable
 class SpectrumCrumb {
-  /// A step that reads [label].
+  /// A page with [label].
   const SpectrumCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page, which is no link.
   final VoidCallback? onPressed;
 }
 
-/// The way from an app's first page to the one that is open.
+/// Links to the pages above the current one.
 ///
-/// It stays on one line: where there is no room for all the steps, or there are
-/// more than four, the first ones go into a menu behind a folder.
+/// It is always one line. When there is no space for all pages, or there are
+/// more than four, the first ones are in a menu.
 ///
 /// ```dart
 /// SpectrumBreadcrumbs(
@@ -45,7 +45,7 @@ class SpectrumCrumb {
 ///
 /// {@category Navigation}
 class SpectrumBreadcrumbs extends StatelessWidget {
-  /// The way along [crumbs]; the last is the page that is open.
+  /// Links to [crumbs].
   const SpectrumBreadcrumbs({
     super.key,
     required this.crumbs,
@@ -55,20 +55,21 @@ class SpectrumBreadcrumbs extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The pages, from the first page down to the current one.
   final List<SpectrumCrumb> crumbs;
 
-  /// How large the words are.
+  /// The size of the text.
   final SpectrumSize size;
 
-  /// Whether the steps can be pressed.
+  /// Whether the links can be pressed.
   final bool enabled;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.linkStyle]: the words and the corner of
-  /// the ring.
+  /// The style of the links, over [SpectrumThemeData.linkStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

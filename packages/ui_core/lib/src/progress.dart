@@ -1,7 +1,4 @@
-/// Progress and measures: [RawProgress], how far work has gone (or that it
-/// goes on), and [RawMeter], a reading on a known scale. Behaviour only:
-/// the value, normalised; what a screen reader hears; when a progress shows.
-/// A design system paints both through a builder.
+/// [RawProgress] for work that goes on, and [RawMeter] for a value on a scale.
 library;
 
 import 'dart:async';
@@ -14,20 +11,19 @@ import 'internal/decimal.dart' show heldBetween;
 import 'internal/slider_track.dart';
 import 'localizations.dart';
 
-/// What a [RawProgress]'s builder paints from.
+/// What a [RawProgress]'s builder gets to draw it.
 ///
 /// {@category Controls}
 @immutable
 class RawProgressDetails {
-  /// A progress's details; the progress makes them.
+  /// Made by the [RawProgress].
   const RawProgressDetails({
     required this.value,
     required this.min,
     required this.max,
   });
 
-  /// How far the work has gone, held between [min] and [max]; null while
-  /// how far is unknown (indeterminate).
+  /// How far the work is, between [min] and [max]; null when that is unknown.
   final double? value;
 
   /// The value at the start.
@@ -36,18 +32,17 @@ class RawProgressDetails {
   /// The value when the work is done.
   final double max;
 
-  /// Whether how far the work has gone is unknown.
+  /// Whether it is unknown how far the work is.
   bool get indeterminate => value == null;
 
-  /// Where [value] stands, 0 at [min] to 1 at [max]; null while
-  /// [indeterminate].
+  /// How far the work is, from 0 to 1; null when that is unknown.
   double? get fraction {
     final v = value;
     return v == null ? null : rawSliderFraction(v, min, max);
   }
 }
 
-/// Paints a [RawProgress].
+/// Builds a [RawProgress].
 ///
 /// {@category Controls}
 typedef RawProgressBuilder = Widget Function(
@@ -55,40 +50,14 @@ typedef RawProgressBuilder = Widget Function(
   RawProgressDetails details,
 );
 
-/// How far some work has gone, or that it goes on.
+/// Shows how far some work is, or with a null [value] only that it goes on.
 ///
-/// ## Anatomy
+/// [builder] draws it, such as a bar or a ring, and also moves it while the
+/// value is null. Set [delay] so that it doesn't show for short work, and
+/// [minimumShow] so that it doesn't disappear at once.
 ///
-/// [builder] paints it, a bar, a ring or cells, from the
-/// [RawProgressDetails]: the [value] held between [min] and [max], its
-/// fraction, and whether it is indeterminate ([value] null). The builder
-/// owns its size and its motion (an indeterminate bar's sweep too).
-///
-/// ## States
-///
-/// Determinate with a [value]; indeterminate without one.
-/// Shown or hidden: while [active], it shows once [delay] has passed (so
-/// quick work flashes nothing); once shown, it stays at least
-/// [minimumShow], even if the work ends sooner (so it doesn't blink). A
-/// hidden progress builds nothing (keeping its room with [maintainSize])
-/// and is not read.
-///
-/// ## Pointer and keyboard
-///
-/// None: it takes no input and no focus.
-///
-/// ## Screen reader
-///
-/// As Material's progress indicators: a progress bar
-/// with [semanticLabel], its value a whole number from 0 to 100 (or
-/// [semanticValue]); indeterminate, a loading spinner labelled
-/// [semanticLabel]. A [semanticValue] that
-/// isn't a number ("40%", "4 of 10 files") is heard as the value of a plain
-/// node, since a progress bar's value is a number. Nothing the builder
-/// paints is read.
-///
-/// For a reading on a scale that isn't work done (a disk's fill, a
-/// battery), see [RawMeter].
+/// For a value that isn't work, such as the charge of a battery, use a
+/// [RawMeter].
 ///
 /// ```dart
 /// RawProgress(
@@ -107,7 +76,7 @@ typedef RawProgressBuilder = Widget Function(
 ///
 /// {@category Controls}
 class RawProgress extends StatefulWidget {
-  /// A progress of [value] (null: indeterminate) painted by [builder].
+  /// A progress at [value], drawn by [builder].
   const RawProgress({
     required this.builder,
     this.value,
@@ -122,11 +91,10 @@ class RawProgress extends StatefulWidget {
     super.key,
   }) : assert(min <= max, 'min passes max');
 
-  /// Paints the progress.
+  /// Builds the progress.
   final RawProgressBuilder builder;
 
-  /// How far the work has gone, from [min] to [max] (held between them, as
-  /// Material's progress indicators hold theirs); null: unknown.
+  /// How far the work is, from [min] to [max]; null when that is unknown.
   final double? value;
 
   /// The value at the start.
@@ -135,31 +103,25 @@ class RawProgress extends StatefulWidget {
   /// The value when the work is done.
   final double max;
 
-  /// Whether the work goes on. While it does, the progress shows after
-  /// [delay]; when it stops, the progress hides, once it has shown for
-  /// [minimumShow].
+  /// Whether the work goes on. When it becomes false, the progress hides.
   final bool active;
 
-  /// How long the work goes on before the progress shows; zero: at once.
+  /// How long the work must go on before the progress shows.
   final Duration delay;
 
-  /// The least time the progress shows once it has shown; zero: it hides as
-  /// soon as the work stops.
+  /// The shortest time the progress shows, also when the work ends sooner.
   final Duration minimumShow;
 
-  /// Whether a hidden progress keeps its room, laid out but not painted or
-  /// read, so nothing around it moves when it shows.
+  /// Whether the progress keeps its space while it is hidden.
   final bool maintainSize;
 
-  /// What a screen reader calls it, as Material's `semanticsLabel` (a
-  /// spinner's is often the localized "Loading",
-  /// [RawWidgetsLocalizations.loadingLabel]).
+  /// The name for a screen reader, such as
+  /// [RawWidgetsLocalizations.loadingLabel].
   final String? semanticLabel;
 
-  /// What a screen reader hears as its value, as Material's
-  /// `semanticsValue`; null: the fraction done as a whole number from 0 to
-  /// 100 (nothing while indeterminate). Text rather than a number makes the
-  /// node a plain value rather than a progress bar.
+  /// What a screen reader hears as the value; null says the percentage. With a
+  /// text that isn't a number, such as "4 of 10 files", it no longer calls it a
+  /// progress bar.
   final String? semanticValue;
 
   @override
@@ -317,28 +279,26 @@ class _RawProgressState extends State<RawProgress> {
   }
 }
 
-/// Which part of a [RawMeter]'s scale its value is in, as an HTML meter's
-/// gauge regions.
+/// How good the value of a [RawMeter] is.
 ///
 /// {@category Controls}
 enum RawMeterZone {
-  /// The good part: by [RawMeter.optimum], below [RawMeter.low], above
-  /// [RawMeter.high], or between the two.
+  /// In the best part of the scale, the one with [RawMeter.optimum].
   optimum,
 
-  /// Next to the good part.
+  /// Next to the best part of the scale.
   suboptimal,
 
-  /// The far side from the good part ("even less good").
+  /// At the other end of the scale.
   critical,
 }
 
-/// What a [RawMeter]'s builder paints from.
+/// What a [RawMeter]'s builder gets to draw it.
 ///
 /// {@category Controls}
 @immutable
 class RawMeterDetails {
-  /// A meter's details; the meter makes them.
+  /// Made by the [RawMeter].
   const RawMeterDetails({
     required this.value,
     required this.min,
@@ -348,41 +308,35 @@ class RawMeterDetails {
     required this.optimum,
   });
 
-  /// The reading, held between [min] and [max].
+  /// The value, between [min] and [max].
   final double value;
 
-  /// The scale's least value.
+  /// The start of the scale.
   final double min;
 
-  /// The scale's greatest value.
+  /// The end of the scale.
   final double max;
 
-  /// Where the low part of the scale ends, between [min] and [max] ([min]
-  /// when none is given).
+  /// Where the low part of the scale ends; [min] when none is given.
   final double low;
 
-  /// Where the high part of the scale starts, between [low] and [max]
-  /// ([max] when none is given).
+  /// Where the high part of the scale starts; [max] when none is given.
   final double high;
 
-  /// The best reading, between [min] and [max] (the middle when none is
-  /// given).
+  /// The best value; the middle of the scale when none is given.
   final double optimum;
 
-  /// Where [value] stands, 0 at [min] to 1 at [max].
+  /// Where [value] is on the scale, from 0 to 1.
   double get fraction => rawSliderFraction(value, min, max);
 
-  /// Where [low] stands, 0 to 1.
+  /// Where [low] is on the scale, from 0 to 1.
   double get lowFraction => rawSliderFraction(low, min, max);
 
-  /// Where [high] stands, 0 to 1.
+  /// Where [high] is on the scale, from 0 to 1.
   double get highFraction => rawSliderFraction(high, min, max);
 
-  /// Which part of the scale [value] is in, as a browser's meter decides
-  /// it: with [optimum] between [low] and [high], the part between them is
-  /// good and either end suboptimal; with [optimum] below [low], below
-  /// [low] is good, up to [high] suboptimal and above it critical (and the
-  /// same turned round with [optimum] above [high]).
+  /// How good the value is. The best part of the scale is the one with
+  /// [optimum]: up to [low], from [low] to [high], or from [high] on.
   RawMeterZone get zone {
     if (low <= optimum && optimum <= high) {
       return low <= value && value <= high
@@ -400,7 +354,7 @@ class RawMeterDetails {
   }
 }
 
-/// Paints a [RawMeter].
+/// Builds a [RawMeter].
 ///
 /// {@category Controls}
 typedef RawMeterBuilder = Widget Function(
@@ -408,28 +362,12 @@ typedef RawMeterBuilder = Widget Function(
   RawMeterDetails details,
 );
 
-/// A reading on a known scale: a disk's fill, a battery's charge, a
-/// password's strength, an HTML meter.
+/// Shows a [value] on a scale, such as how full a disk is or how strong a
+/// password is.
 ///
-/// ## Anatomy
-///
-/// [builder] paints it, a bar, a gauge or segments, from the
-/// [RawMeterDetails]: the [value] held between [min] and [max], its
-/// fraction, the [low] and [high] marks and the [RawMeterZone] the value is
-/// in, which the builder colours as it likes.
-///
-/// ## States
-///
-/// None but its zone: it takes no input and no focus.
-///
-/// ## Screen reader
-///
-/// One node with [semanticLabel] and the reading as a
-/// whole percentage of the scale, localized (or [semanticValue], which a
-/// meter whose scale isn't a share, "70 GB of 100", gives). Nothing the
-/// builder paints is read.
-///
-/// For work under way see [RawProgress].
+/// [low] and [high] divide the scale into three, and [optimum] says which of
+/// them is best; [builder] gets the result as [RawMeterDetails.zone], to choose
+/// a colour. For work that goes on, use a [RawProgress].
 ///
 /// ```dart
 /// RawMeter(
@@ -453,7 +391,7 @@ typedef RawMeterBuilder = Widget Function(
 ///
 /// {@category Controls}
 class RawMeter extends StatelessWidget {
-  /// A meter reading [value] on a scale from [min] to [max].
+  /// A meter at [value], on a scale from [min] to [max].
   const RawMeter({
     required this.value,
     required this.builder,
@@ -467,34 +405,33 @@ class RawMeter extends StatelessWidget {
     super.key,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them, as a browser's
-  /// meter holds its value).
+  /// The value, which is limited to [min] and [max].
   final double value;
 
-  /// Paints the meter.
+  /// Builds the meter.
   final RawMeterBuilder builder;
 
-  /// The scale's least value.
+  /// The start of the scale.
   final double min;
 
-  /// The scale's greatest value.
+  /// The end of the scale.
   final double max;
 
-  /// Where the low part of the scale ends; null: [min].
+  /// Where the low part of the scale ends; null is [min].
   final double? low;
 
-  /// Where the high part of the scale starts; null: [max].
+  /// Where the high part of the scale starts; null is [max].
   final double? high;
 
-  /// The best reading, which decides which part of the scale is good
-  /// ([RawMeterDetails.zone]); null: the middle of the scale.
+  /// The best value, which decides what is good ([RawMeterDetails.zone]); null
+  /// is the middle of the scale.
   final double? optimum;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears as its reading; null: the reading as a
-  /// whole percentage of the scale.
+  /// What a screen reader hears as the value; null says the percentage of the
+  /// scale.
   final String? semanticValue;
 
   @override

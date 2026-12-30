@@ -2,14 +2,14 @@
 
 ## `CarbonApp`
 
-The app itself: theme, dark theme, toasts, page motion.
+The app itself: light and dark theme, toasts, page transitions.
 
 `CarbonApp(…)`
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `CarbonThemeData? theme`: The theme in light mode; Carbon's own (`CarbonThemeData.light`) when null.
-- `CarbonThemeData? darkTheme`: The theme in dark mode; Carbon's own (`CarbonThemeData.dark`) when null.
+- `CarbonThemeData? theme`: The theme in light mode; `CarbonThemeData.light` when null.
+- `CarbonThemeData? darkTheme`: The theme in dark mode; `CarbonThemeData.dark` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
 - `String? initialRoute`
@@ -21,7 +21,7 @@ The app itself: theme, dark theme, toasts, page motion.
 - `TransitionBuilder? builder`
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
-- `Color? color`: The app's colour in the platform's task switcher; the light theme's accent when null.
+- `Color? color`: The app's colour in the list of open apps; the light theme's `CarbonColors.interactive` when null.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
 - `LocaleListResolutionCallback? localeListResolutionCallback`
@@ -33,9 +33,9 @@ The app itself: theme, dark theme, toasts, page motion.
 - `Map<ShortcutActivator, Intent>? shortcuts`
 - `Map<Type, Action<Intent>>? actions`
 - `String? restorationScopeId`
-- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; `CarbonScrollBehavior` when null.
+- `ScrollBehavior? scrollBehavior`: How scroll views behave; `CarbonScrollBehavior` when null.
 
-`CarbonApp.router(…)`: An app whose pages a `Router` gives: `routerConfig`, or `routerDelegate` with the parts that go with it. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`CarbonApp.router(…)`: An app with a `Router`, such as go_router. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `CarbonScreen`
 
@@ -43,13 +43,13 @@ Every page: its bar, its scrolling body, its footer.
 
 `CarbonScreen(…)`
 
-- `required Widget body`: The page's content.
-- `Widget? topBar`: Its top bar.
-- `Widget? footer`: Keys at its foot (a form's Save): on a phone fixed at the window's foot, one key as wide as the page; from 600 wide as wide as they are, at the column's end, right under the body (at the window's foot once the body is taller than the window).
+- `required Widget body`: The content.
+- `Widget? topBar`: The bar at the top, usually a `CarbonAppBar`.
+- `Widget? footer`: The buttons of the page, such as "Save".
 - `bool scroll = true`: Whether the body scrolls.
-- `bool fullBleed = false`: Whether the body runs edge to edge, with no margin.
-- `double? maxWidth`: The widest the body stands; null: the style's `RawStyle.maximumSize` width, else `pageWidth`.
-- `ScrollController? scrollController`: The body's scroll controller.
+- `bool fullBleed = false`: Whether the body goes to the edges of the page, without margins.
+- `double? maxWidth`: The greatest width of the body; null uses the style's, or `pageWidth`.
+- `ScrollController? scrollController`: The scroll controller of the body.
 
 ## `CarbonPageRoute`
 
@@ -57,7 +57,7 @@ Pushes a page.
 
 `CarbonPageRoute<T>(…)`
 
-- `required WidgetBuilder builder`: Builds the screen.
+- `required WidgetBuilder builder`: Builds the page.
 - `bool maintainState = true`
 - `RouteSettings? settings`
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
@@ -67,9 +67,9 @@ Pushes a page.
 
 ## `CarbonLayer`
 
-One step of grey for a region of your own; the parts on it follow.
+One step of grey for a section of your own; the components on it follow.
 
 `CarbonLayer(…)`
 
-- `required int level`: How many layers up from the background.
+- `required int level`: The number of layers above the page, which is 0.
 - `required Widget child`: The widget below this widget in the tree.

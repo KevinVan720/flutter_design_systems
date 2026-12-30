@@ -20,31 +20,13 @@ import '../../parts/named_ranges.dart';
 // A date's caller reads the range it holds; a time's caller, the time.
 export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 
-/// A day typed or chosen: the date typed in the field's well in the
-/// reader's order (day, month and year where they write it so), with a
-/// "Choose date" button beside it that opens a [CivicCalendar] under it.
-/// Typing is quickest for a date someone knows; the calendar helps with
-/// one they need to see (an appointment, a start date).
+/// A field to type a date, with a button that opens a calendar.
 ///
-/// The order and the marks between the parts are the app's locale's, as
-/// ui_core's localizations give them
-/// (`RawWidgetsLocalizations.dateFieldPattern`; `M/d/y` in American
-/// English). For day-first English, give the app `locale: Locale('en',
-/// 'GB')` (`dd/MM/y`). [exampleOf] and the calendar follow it, and so does
-/// [CivicFormat.dateOf], which writes a day in the same order with its month
-/// in words ("March 27, 2026" in American English, "27 March 2026" in
-/// British), so a page never writes a day two ways and a day never reads as
-/// another.
+/// The date is written as the app's language does it. For the day first in
+/// English, set the app's locale to `Locale('en', 'GB')`.
 ///
-/// [value] in, [onChanged] out: the day once every part is typed or a day
-/// is chosen, null when a part is cleared. Days before [firstDate] or after
-/// [lastDate] can't be chosen, and a typed one shows the well's error edge.
-/// The calendar opens on the day typed; Escape closes it and the focus goes
-/// back to the button.
-///
-/// Reads [CivicStyle] as the text field does for the well (its `style:`,
-/// then [CivicThemeData.textFieldStyle]); the calendar reads
-/// [CivicThemeData.calendarStyle].
+/// For a date that people know, such as a date of birth, a [CivicDateInput] is
+/// quicker.
 ///
 /// ```dart
 /// CivicDatePicker(
@@ -58,7 +40,7 @@ export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 /// )
 /// ```
 class CivicDatePicker extends StatefulWidget {
-  /// A date picker.
+  /// A field for a date.
   const CivicDatePicker({
     super.key,
     required this.value,
@@ -73,11 +55,11 @@ class CivicDatePicker extends StatefulWidget {
     this.style,
   });
 
-  /// The day; null, none.
+  /// The date; null for none.
   final DateTime? value;
 
-  /// Called with the day as it is typed whole or chosen, null when a part
-  /// is cleared; null disables the picker.
+  /// Called with the date when it is complete, and with null when a part of it
+  /// is deleted. Null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -86,36 +68,29 @@ class CivicDatePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// An example of the answer, written as the field writes a date
-  /// ([exampleOf]).
+  /// The help text under the label. For an example of a date, use [exampleOf].
   final String? helperText;
 
-  /// What to fix; null while the day is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The text on the button that opens the calendar.
-  ///
-  /// Null says Civic's words in English ("Choose date", "Choose dates"), the
-  /// platform's date picker title in another language.
+  /// The label of the button for the calendar; "Choose date" in the app's
+  /// language when null.
   final String? chooseLabel;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the well's look.
+  /// The style of the field, over [CivicThemeData.textFieldStyle].
   ///
-  /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
-  /// each box holds its widest.
-  ///
-  /// Doesn't use `foreground`, `iconSize` and `shadows`.
+  /// Doesn't use `foreground`, `iconSize`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
-  /// [day] written as the date fields at [context] write it: the reader's
-  /// order and separators and figures ("3/27/2026" in English, "27/3/2026"
-  /// in Arabic's digits), for the example in a field's hint.
+  /// The date [day] as the field writes it, such as "3/27/2026", for a help
+  /// text.
   static String exampleOf(BuildContext context, DateTime day) {
     final words = RawWidgetsLocalizations.of(context);
     final pattern = words.dateFieldPattern;
@@ -274,13 +249,7 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
   }
 }
 
-/// [around] with a secondary button, a calendar's glyph after its text,
-/// that opens [builder]'s calendar of
-/// [months] under [around] (the whole field: its label, the typed date and
-/// the button, its help), or above it, clear of the label, where below
-/// can't hold the months; from its start edge and as wide as the months, floating on the hairline and a soft
-/// shadow (in dark mode on the raised band); Escape or a press outside closes
-/// it and the focus goes back to the button.
+/// A field with a button that opens a calendar.
 class _CalendarButton extends StatelessWidget {
   const _CalendarButton({
     required this.label,
@@ -295,19 +264,17 @@ class _CalendarButton extends StatelessWidget {
 
   final String label;
 
-  /// The styles of the field the calendar opens from.
+  /// The styles of the field, for the corners.
   final List<CivicStyle?> field;
   final Widget Function(BuildContext context, VoidCallback close) builder;
   final Widget Function(Widget Function() button) around;
   final int months;
 
-  /// The room of what stands beside the months, where the window has it.
+  /// The width of the list beside the months.
   final double beside;
   final bool enabled;
 
-  /// Whether the button is a calendar control joined at a well's end, its
-  /// glyph alone and [label] its name, as USWDS's date picker joins its
-  /// toggle; otherwise a secondary button with [label] and the glyph.
+  /// Whether the button is inside the field and shows only an icon.
   final bool joined;
 
   // The calendar's own width at [context]: its months of seven days side by
@@ -383,22 +350,8 @@ class _CalendarButton extends StatelessWidget {
   }
 }
 
-/// A range of days typed or chosen: From over To, as USWDS stands a range's
-/// two date pickers, each typed in a well as wide as the column, with a
-/// calendar control joined at each well's end. Either control opens a
-/// calendar of two months (one on a phone) where the first press chooses the
-/// start and the second the end.
-///
-/// Its [labelText] is the group's legend, in a field label's style beside
-/// the fields of a form; [isQuestion] stands it at a question's size.
-///
-/// [value] in, [onChanged] out: the range once both ends are typed or
-/// chosen (an end before the start swaps them), null when a part is
-/// cleared.
-///
-/// Reads [CivicStyle] as the text field does for the wells (its `style:`,
-/// then [CivicThemeData.textFieldStyle]); the calendar reads
-/// [CivicThemeData.calendarStyle].
+/// Two fields to type the start and the end of a range of dates, each with a
+/// button that opens a calendar.
 ///
 /// ```dart
 /// CivicDateRangePicker(
@@ -410,7 +363,7 @@ class _CalendarButton extends StatelessWidget {
 /// )
 /// ```
 class CivicDateRangePicker extends StatefulWidget {
-  /// A date range picker.
+  /// Fields for a range of dates.
   const CivicDateRangePicker({
     super.key,
     required this.value,
@@ -429,11 +382,12 @@ class CivicDateRangePicker extends StatefulWidget {
     this.style,
   });
 
-  /// The range; null, none.
+  /// The range; null for none.
   final RawDateRange? value;
 
-  /// Called with the range once both ends are set, null when one is
-  /// cleared; null disables the picker.
+  /// Called with the range when both dates are complete, and with null when one
+  /// of them is deleted. An end before the start is swapped with it. Null
+  /// disables it.
   final ValueChanged<RawDateRange?>? onChanged;
 
   /// The first day that can be chosen.
@@ -442,51 +396,39 @@ class CivicDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// An example of the answer.
+  /// The help text under the label, such as an example.
   final String? helperText;
 
-  /// What to fix; null while the range is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The first date's label.
-  ///
-  /// Null says "From" in English, Material's `dateRangeStartLabel` in another language.
+  /// The label of the first date; "From" in the app's language when null.
   final String? startLabel;
 
-  /// The second date's label.
-  ///
-  /// Null says "To" in English, Material's `dateRangeEndLabel` in another language.
+  /// The label of the second date; "To" in the app's language when null.
   final String? endLabel;
 
-  /// The name of the controls that open the calendar, heard and shown as
-  /// their tooltip.
-  ///
-  /// Null says Civic's words in English ("Choose dates"), the platform's
-  /// date range picker title in another language.
+  /// The name of the buttons for the calendar, also their tooltip; "Choose
+  /// dates" in the app's language when null.
   final String? chooseLabel;
 
-  /// Whether the legend is a question of its own on a page that asks a few:
-  /// it stands at a fieldset's legend size, as [CivicTextField.isQuestion]
-  /// does. Beside a form's other fields it stays in their label's style.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
-  /// Overrides for the wells' look.
+  /// The style of the fields, over [CivicThemeData.textFieldStyle].
   ///
-  /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
-  /// each box holds its widest.
-  ///
-  /// Doesn't use `foreground`, `iconSize` and `shadows`.
+  /// Doesn't use `foreground`, `iconSize`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -729,12 +671,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
   }
 }
 
-/// Lays out [slots] as a [Wrap] does (side by side while they fit, then on
-/// the next line), each slot a control under an optional label (a range's
-/// From and To). The controls on one line stand one height, the tallest's,
-/// as controls in a row do, under their labels, which stand
-/// [CivicSpacing.s4] over them. With [fillFirst], the first control takes
-/// the space its line leaves.
+/// Places controls with their labels side by side, or in more rows when they
+/// don't fit.
 class _LevelWrap extends MultiChildRenderObjectWidget {
   _LevelWrap({
     required List<(Widget?, Widget)> slots,
@@ -750,7 +688,7 @@ class _LevelWrap extends MultiChildRenderObjectWidget {
          ],
        );
 
-  /// Whether each child is a label (true) or a control (false).
+  /// Whether each child is a label, not a control.
   final List<bool> labels;
 
   final double spacing;
@@ -1010,16 +948,7 @@ class _RenderLevelWrap extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A time of day typed: the hour and the minute (and, on a 12-hour clock,
-/// AM or PM) in the field's well, in the reader's order. Each part takes
-/// figures and moves on when it is whole; the arrow keys step the part
-/// that has the focus. A time is quicker typed than chosen from a list.
-///
-/// [value] in, [onChanged] out: the time once every part holds one, null
-/// when one is cleared.
-///
-/// Reads [CivicStyle] as the text field does for the well: its `style:`,
-/// then [CivicThemeData.textFieldStyle].
+/// A field to type a time.
 ///
 /// ```dart
 /// CivicTimeInput(
@@ -1030,7 +959,7 @@ class _RenderLevelWrap extends RenderBox
 /// )
 /// ```
 class CivicTimeInput extends StatelessWidget {
-  /// A time input.
+  /// A field for a time.
   const CivicTimeInput({
     super.key,
     required this.value,
@@ -1043,34 +972,31 @@ class CivicTimeInput extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null, none.
+  /// The time; null for none.
   final RawTimeOfDay? value;
 
-  /// Called with the time once every part holds one, null when one is
-  /// cleared; null disables the input.
+  /// Called with the time when it is complete, and with null when a part of it
+  /// is deleted. Null disables it.
   final ValueChanged<RawTimeOfDay?>? onChanged;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// An example of the answer.
+  /// The help text under the label, such as an example.
   final String? helperText;
 
-  /// What to fix; null while the time is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the clock runs 0 to 23; null: the platform's or the locale's.
+  /// Whether it uses 24 hours; as the device or the language does when null.
   final bool? alwaysUse24HourFormat;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the well's look.
+  /// Its style, over [CivicThemeData.textFieldStyle].
   ///
-  /// `textStyle` doesn't apply: a time's figures keep the field's figures, so
-  /// each box holds its widest.
-  ///
-  /// Doesn't use `foreground`, `iconSize` and `shadows`.
+  /// Doesn't use `foreground`, `iconSize`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override

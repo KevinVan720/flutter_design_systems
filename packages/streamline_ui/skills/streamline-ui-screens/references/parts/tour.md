@@ -24,11 +24,11 @@ A tour leads people through a screen, one part at a time.
 
 `StreamlineTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The part it shows; the card stands in the middle when null.
-- `required Widget title`: The card's title.
-- `Widget? body`: What the card says.
-- `String? semanticLabel`: What a screen reader says of the step.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the target the card takes.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null puts the card in the middle of the page.
+- `required Widget title`: The title of the card.
+- `Widget? body`: The text of the card.
+- `String? semanticLabel`: The name of the step for a screen reader.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card stands on.
 - `bool targetInteractive = false`: Whether the target can be used during the step.
 
 Used with it: [`StreamlineButton`](button.md).

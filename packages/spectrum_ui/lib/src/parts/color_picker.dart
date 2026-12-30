@@ -11,10 +11,9 @@ import 'choices.dart';
 import 'common.dart';
 import 'text_field.dart';
 
-/// All colours: a field of shades, a slider for the hue, one for how clear it
-/// is ([showAlpha]), and a field for its number.
+/// Asks for any colour, with an area, a slider and a text field for its code.
 ///
-/// Put it on a `SpectrumPopover` that a [SpectrumColorSwatch] opens.
+/// It can be in a [SpectrumPopover] that a [SpectrumColorSwatch] opens.
 ///
 /// ```dart
 /// SpectrumColorPicker(
@@ -25,7 +24,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class SpectrumColorPicker extends StatefulWidget {
-  /// A picker at [value].
+  /// A colour picker.
   const SpectrumColorPicker({
     super.key,
     required this.value,
@@ -40,23 +39,24 @@ class SpectrumColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it can be made clear.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// The name over the slider for the hue; none when null.
+  /// The label of the slider for the hue; null for none.
   final String? hueLabel;
 
-  /// The name over the slider for how clear it is; none when null.
+  /// The label of the slider for the opacity; null for none.
   final String? alphaLabel;
 
-  /// The name over the field for its number; none when null.
+  /// The label of the field for the code; null for none.
   final String? numberLabel;
 
-  /// Its look over [SpectrumThemeData.colorPickerStyle]: the corner of the
-  /// field and the sliders.
+  /// Its style, over [SpectrumThemeData.colorPickerStyle].
+  ///
+  /// Uses only `borderRadius`.
   final SpectrumStyle? style;
 
   @override
@@ -391,11 +391,11 @@ class _Strip extends CustomPainter {
       old.mirrored != mirrored;
 }
 
-/// A small square of a colour; one struck through in red where there is none.
+/// A small square that shows a colour, or a red line when there is none.
 ///
 /// {@category Inputs}
 class SpectrumColorSwatch extends StatelessWidget {
-  /// A square of [color].
+  /// A square in [color].
   const SpectrumColorSwatch({
     super.key,
     required this.color,
@@ -407,14 +407,13 @@ class SpectrumColorSwatch extends StatelessWidget {
   /// The colour; null for none.
   final Color? color;
 
-  /// How wide it is: 16, 24, 32 or 40 in Spectrum. A quarter more under a
-  /// finger.
+  /// The width and height; a quarter larger for touch.
   final double size;
 
-  /// What a screen reader says.
+  /// The name for a screen reader; null when it is decorative.
   final String? semanticLabel;
 
-  /// Its corners; those of a small box when null.
+  /// The corners; when null, [SpectrumCorners.box] of the theme.
   final BorderRadius? borderRadius;
 
   @override
@@ -494,7 +493,7 @@ class _Swatch extends CustomPainter {
       old.corners != corners;
 }
 
-/// A few colours to choose one from.
+/// A few colours, of which one can be selected.
 ///
 /// ```dart
 /// SpectrumColorSwatches(
@@ -507,7 +506,7 @@ class _Swatch extends CustomPainter {
 ///
 /// {@category Inputs}
 class SpectrumColorSwatches extends StatelessWidget {
-  /// The colours [colors], at [value].
+  /// The [colors] to choose from.
   const SpectrumColorSwatches({
     super.key,
     required this.colors,
@@ -518,19 +517,19 @@ class SpectrumColorSwatches extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The colours by their names, which a screen reader says.
+  /// The colours by name. A screen reader says the name.
   final Map<String, Color> colors;
 
-  /// The one chosen.
+  /// The selected colour; null for none.
   final Color? value;
 
-  /// Called with the colour chosen; null turns them off.
+  /// Called with the new colour; null disables them.
   final ValueChanged<Color>? onChanged;
 
-  /// How wide each is; a quarter more under a finger.
+  /// The width and height; a quarter larger for touch.
   final double size;
 
-  /// The room between two.
+  /// The space between the colours.
   final double spacing;
 
   /// The name for a screen reader.

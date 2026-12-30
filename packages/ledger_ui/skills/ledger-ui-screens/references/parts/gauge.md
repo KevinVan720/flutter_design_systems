@@ -14,11 +14,11 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 `LedgerGauge(…)`
 
 - `required double ratio`: The share of the budget used; past 1 it runs on in vermilion.
-- `double? pace`: The share of the month gone, its line on the gauge.
+- `double? pace`: How much of the month has passed, from 0 to 1, as a line on the bar; null shows none.
 - `double budgetAt = 1`: Where the budget stands along the gauge.
-- `bool tick = true`: Whether the budget's tick stands across the gauge.
-- `LedgerGaugeTone tone = LedgerGaugeTone.ink`: How the part spent or saved is coloured.
-- `Widget? paceLabel`: Text over the pace's line (Today).
+- `bool tick = true`: Whether there is a line at the budget.
+- `LedgerGaugeTone tone = LedgerGaugeTone.ink`: The colour of the bar.
+- `Widget? paceLabel`: The text above the line of `pace`.
 - `Widget? startLabel`: Under its start ("0 GB").
 - `Widget? endLabel`: Under its end ("100 GB").
 - `Widget? budgetLabel`: Under the budget's tick.

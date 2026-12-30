@@ -1,5 +1,4 @@
-/// What every Terminal control shares: a target of whole cells at the
-/// look's minimum, and the press and focus that move in springs.
+/// What all controls share: the size to press, the press and the focus.
 library;
 
 import 'dart:math' as math;
@@ -14,19 +13,17 @@ import '../theme.dart';
 import 'box.dart';
 import 'spring.dart';
 
-/// The ground a tag of a tone stands on: a wash of its text's [ink] over
-/// [ground].
+/// The background of a tag whose text is [ink].
 Color termTagGround(Color ink, Color ground) =>
     Color.alphaBlend(ink.withValues(alpha: 0.18), ground);
 
-/// The ground a neutral tag stands on: a wash of the [rule] over [ground].
+/// The background of a tag without a meaning.
 Color termNeutralTagGround(Color rule, Color ground) =>
     Color.alphaBlend(rule.withValues(alpha: 0.45), ground);
 
-/// The minimum tap target where [context] stands: Terminal's own (two lines for a
-/// finger, one for a pointer) rounded up to whole cells and lines, so a
-/// target padded to it still ends on the lattice; an app's tap areas
-/// ([TermThemeData.tapTargets]) as given.
+/// The least size that can be pressed at [context], in whole cells and lines.
+///
+/// An app's own [TermThemeData.tapTargets] are taken as they are.
 Size termMinTapTargetSize(BuildContext context) {
   final floor = RawTapTargets.of(context).sizeOn();
   return TermTheme.of(context).tapTargets == null
@@ -34,10 +31,9 @@ Size termMinTapTargetSize(BuildContext context) {
       : floor;
 }
 
-/// Lays a control's surface out at the minimum tap target ([termMinTapTargetSize]): Terminal's
-/// own rounded up to whole cells and lines, an app's as given.
+/// Gives a control the least size that can be pressed ([termMinTapTargetSize]).
 class TermTapTarget extends StatelessWidget {
-  /// [child] at the minimum tap target size, placed by [alignment].
+  /// Puts [child] into the size that can be pressed.
   const TermTapTarget({
     super.key,
     this.alignment = AlignmentDirectional.center,
@@ -45,14 +41,13 @@ class TermTapTarget extends StatelessWidget {
     required this.child,
   });
 
-  /// A larger target an app asks for (its style's `tapTargetSize`): each
-  /// side at least the minimum, never under it.
+  /// A larger size that can be pressed. It is never below the least one.
   final Size? size;
 
-  /// Where the surface stands in its target.
+  /// Where the control is in that size.
   final AlignmentGeometry alignment;
 
-  /// The surface.
+  /// The control.
   final Widget child;
 
   @override
@@ -75,11 +70,9 @@ class TermTapTarget extends StatelessWidget {
   }
 }
 
-/// Builds a surface with how far its press and its keyboard focus have come,
-/// each 0 to 1 on Terminal's springs: a press fills in quickly, the
-/// cursor comes with a short glide (cut under Reduce Motion).
+/// Builds a control with how far its press and its focus have arrived.
 class TermStateSprings extends StatelessWidget {
-  /// Springs for [pressed] and [focused].
+  /// Animates [pressed] and [focused].
   const TermStateSprings({
     super.key,
     required this.pressed,
@@ -87,13 +80,13 @@ class TermStateSprings extends StatelessWidget {
     required this.builder,
   });
 
-  /// Whether the control is held down.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// Whether the keyboard's focus is on it.
+  /// Whether it has the focus.
   final bool focused;
 
-  /// Builds the surface with the press (`press`) and the focus (`focus`).
+  /// Builds the control with `press` and `focus`, each from 0 to 1.
   final Widget Function(BuildContext context, double press, double focus)
   builder;
 
@@ -111,20 +104,17 @@ class TermStateSprings extends StatelessWidget {
   );
 }
 
-/// How wide a cursor that is not a block draws: a bar's width, an
-/// underline's height, an outline's line. Two lines' widths, never under two
-/// pixels.
+/// The width of a focus that is a line and not a block.
 double termCursorMarkWidth(TermThemeData theme, TermGrid grid) =>
     math.max(2, termStrokeWidth(theme, grid) * 2);
 
-/// One line's stroke at [grid]: the theme's width grown with the text.
+/// The width of a line on [grid]. It grows with the device's text size.
 double termStrokeWidth(TermThemeData theme, TermGrid grid) =>
     theme.strokeWidth * grid.fontSize / theme.grid.fontSize;
 
-/// The text's colour as the keyboard's focus comes ([focus], 0 to 1): [rest]
-/// until the block has come so far that the text's colour on its accent reads
-/// better, then that one; or, on a part the cursor hollows ([hollow]: one in
-/// inverse video already, its fill cleared), the accent on the background.
+/// The colour of a text while the focus arrives, so that it can always be read.
+///
+/// Set [hollow] for a control that has a background already.
 Color termCursorTextColor(
   TermThemeData theme,
   Color rest,
@@ -141,8 +131,7 @@ Color termCursorTextColor(
         page: theme.background,
       );
 
-/// [focus] for what turns with such text under a block of [block], or of the
-/// theme's own colour: 0 until it does ([termCursorTextColor]), then 1.
+/// 0 until the text has the colour that it has on the focus ([termCursorTextColor]), and then 1.
 double termCursorTurned(TermThemeData theme, double focus, {Color? block}) {
   final ground = block ?? theme.cursorColor;
   final ink = RawPalette.lerpForeground(
@@ -156,11 +145,7 @@ double termCursorTurned(TermThemeData theme, double focus, {Color? block}) {
   return ink == theme.foreground ? 0 : 1;
 }
 
-/// The colour of words in [rest] on cells going to inverse video ([amount], 0 to
-/// 1): the background's from the moment it reads better on the [fill] as it
-/// comes (the text's colour when null) out of [from] (the same, clear, when
-/// null). Fading with the fill, the words would be the same colour as it half
-/// way.
+/// The colour of a text on a background that arrives, so that it can always be read.
 Color termInverseTextColor(
   TermThemeData theme,
   Color rest,
@@ -179,8 +164,7 @@ Color termInverseTextColor(
   );
 }
 
-/// [amount] for what turns with such words, a tag or a tick beside them: 0 until
-/// they do ([termInverseTextColor]), then 1.
+/// 0 until the text has the colour that it has on the background ([termInverseTextColor]), and then 1.
 double termInverseTurned(TermThemeData theme, double amount, {Color? from}) =>
     termInverseTextColor(theme, theme.foreground, amount, from: from) ==
         theme.foreground
@@ -191,13 +175,7 @@ double termInverseTurned(TermThemeData theme, double amount, {Color? from}) =>
 // ([termUnderCursor]), each with the block's colour.
 final _underCursor = Expando<(Color, TermThemeData)>();
 
-/// Internal, not exported: [theme] for what stands under the keyboard's cursor
-/// as it comes ([focus], 0 to 1), where the cursor is a block of [block], or of
-/// the theme's own colour: every word, sign and line takes the one ink that text
-/// has there, a person's and a status's too, as a terminal draws its cursor over
-/// a coloured cell. Any other cursor leaves the colours as they are, but on a
-/// part that fills itself in the block's colour whatever the cursor's shape is
-/// ([fills]).
+/// [theme] for what is on the focus: all its colours are the one that can be read there.
 TermThemeData termUnderCursor(
   TermThemeData theme,
   double focus, {
@@ -254,29 +232,21 @@ TermThemeData termUnderCursor(
   return under;
 }
 
-/// The [fill] of a part in inverse video as the keyboard's focus comes ([focus],
-/// 0 to 1): a block hollows the part, so its fill clears. A bar, an underline and
-/// an outline stand on it, and its text keeps its colour ([termCursorTextColor]).
+/// The background [fill] while the focus arrives.
 Color termCursorFill(TermThemeData theme, Color fill, double focus) =>
     theme.cursor.shape != TermCursorShape.block
     ? fill
     : fill.withValues(alpha: fill.a * (1 - focus.clamp(0, 1)));
 
-/// The cursor's colour on a part in inverse video ([filled]) and on any other: a
-/// bar, an underline and an outline that stand on a fill take its text's.
+/// The colour of the focus, on a control with a background or without one.
 Color termCursorColorOn(TermThemeData theme, {required bool filled}) =>
     filled && theme.cursor.shape != TermCursorShape.block
     ? theme.background
     : theme.cursorColor;
 
-/// The keyboard's focus as Terminal marks it, on cells with no brackets of
-/// their own: the cursor ([TermCursorPainter]), a block of the accent over
-/// [child]'s cells with a pair of brackets cut out of its end cells, the
-/// text in [textColorOf]. [hollow] for cells in inverse video already: a block
-/// takes their end cells, and their fill is the part's to clear
-/// ([termCursorFill]); any other cursor stands on the fill.
+/// Shows the focus on a control without brackets.
 class TermCursorCells extends StatelessWidget {
-  /// [child]'s cells under the cursor by [focus].
+  /// Shows the focus on [child].
   const TermCursorCells({
     super.key,
     required this.focus,
@@ -284,16 +254,16 @@ class TermCursorCells extends StatelessWidget {
     required this.child,
   });
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
 
-  /// Whether the cells are in inverse video already.
+  /// Whether the control has a background already.
   final bool hollow;
 
-  /// The cells.
+  /// The control.
   final Widget child;
 
-  /// The text's colour at [rest] under the cursor, [focus] of the way in.
+  /// The colour of a text that is [rest] without the focus.
   static Color textColorOf(
     BuildContext context,
     Color rest,
@@ -324,14 +294,9 @@ class TermCursorCells extends StatelessWidget {
   }
 }
 
-/// The keyboard's focus on text with no cells of their own round them (a
-/// link, a heading, a crumb): the cursor, a block of the accent behind
-/// [child] reaching [reach] cells past it on either side (into the spaces
-/// round it), the text in [termCursorTextColor], and the parts among it
-/// ([TermAvatar], [TermWorkMark]) in that one ink too. A press fills the text
-/// alone, so the two never read as one.
+/// Shows the focus on a text, such as a link.
 class TermCursorSpan extends StatelessWidget {
-  /// [child] under the cursor by [focus].
+  /// Shows the focus on [child].
   const TermCursorSpan({
     super.key,
     required this.focus,
@@ -339,10 +304,10 @@ class TermCursorSpan extends StatelessWidget {
     required this.child,
   });
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
 
-  /// How far past the text the block reaches, in cells.
+  /// How far it goes beyond the text, in cells.
   final double reach;
 
   /// The text.

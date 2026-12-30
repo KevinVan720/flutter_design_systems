@@ -16,23 +16,22 @@ import '../seal/seal.dart';
 import '../structure/structure.dart';
 import '../../parts/content.dart';
 
-/// A slip of the light paper: 6 round, lifted off the page by
-/// its shadow. What a receipt, a cheque and a memo are printed on.
+/// A card, for one group of a page.
 ///
 /// ```dart
 /// LedgerSlip(child: memo)
 /// ```
 class LedgerSlip extends StatelessWidget {
-  /// A slip holding [child].
+  /// A card around [child].
   const LedgerSlip({required this.child, this.padding, this.style, super.key});
 
-  /// What is printed on the slip.
+  /// What is on it.
   final Widget child;
 
-  /// The space round [child]; null takes the style's, then the slip's own.
+  /// The space around [child]; null takes that of the style.
   final EdgeInsetsGeometry? padding;
 
-  /// The slip's look, over `components.slip`.
+  /// Its style, over [LedgerComponentThemes.slip].
   ///
   /// Doesn't use `textStyle` and `iconSize`.
   final LedgerStyle? style;
@@ -99,31 +98,25 @@ class _SlipCorners extends InheritedWidget {
   bool updateShouldNotify(_SlipCorners old) => old.corners != corners;
 }
 
-/// The slip's sides: 20 (36 from 1024), as a receipt and a cheque inset
-/// their text.
+/// The padding at the sides of a receipt.
 double _side(bool wide) => wide ? 36 : 20;
 
-/// A slip's band of guilloche across its head: 14 tall,
-/// the green at .5, its top corners the slip's. It stands first on a
-/// [LedgerSlip], edge to edge (outside the slip's side space), over a
-/// [LedgerSlipHead]: how a page prints its own slip (a new goal's form, a
-/// member's card) as the receipt, the cheque and the statement are
-/// printed. It says nothing.
+/// A strip of engraved waves at the top of a [LedgerSlip], as on a receipt.
+///
+/// Put it first in the card and give the card no padding.
 ///
 /// ```dart
 /// LedgerSlip(child: Column(children: [const LedgerSlipBand(), Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Column(children: [const LedgerSlipHead(Text('Wren · New goal'), Text('Savings')), ...fields]))]))
 /// ```
 class LedgerSlipBand extends StatelessWidget {
-  /// The band across a slip's head.
+  /// A strip of waves.
   const LedgerSlipBand({this.style, super.key});
 
-  /// Its look, over `components.receipt`.
+  /// Its style, over [LedgerComponentThemes.receipt]. `backgroundColor` is the
+  /// colour of the waves.
   ///
-  /// `side` doesn't apply: the band is a strip of the guilloche with no edge of
-  /// its own.
-  ///
-  /// Uses only `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
-  /// `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override
@@ -164,18 +157,16 @@ class LedgerSlipBand extends StatelessWidget {
   }
 }
 
-/// The tear line across a slip: a half-round notch cut from
-/// each edge (9 by 18, the page's paper showing) and the perforation
-/// between them, 14 in from each (22 from 1024). It says nothing.
+/// A line of holes across a [LedgerSlip], where it would be torn.
 ///
 /// ```dart
 /// LedgerStub()
 /// ```
 class LedgerStub extends StatelessWidget {
-  /// The tear line across a slip.
+  /// A line of holes.
   const LedgerStub({this.style, super.key});
 
-  /// Its look, over `components.stub`.
+  /// Its style, over [LedgerComponentThemes.stub].
   ///
   /// Uses only `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
@@ -260,27 +251,24 @@ class _NotchPainter extends CustomPainter {
   bool shouldRepaint(_NotchPainter old) => old.t != t || old.start != start;
 }
 
-/// A slip's head: what the slip is ([start]: its kind)
-/// and its number, date or class at the far side ([end]), in the mono
-/// capitals at 10; 12 under the [LedgerSlipBand] (16 from 1024), 18 over
-/// what follows (26). Inside the slip's side space.
+/// The first line of a [LedgerSlip]: what it is, and its number or date.
 ///
 /// ```dart
 /// LedgerSlipHead(Text('Wren · New goal'), Text('Savings'))
 /// ```
 class LedgerSlipHead extends StatelessWidget {
-  /// A slip's head: [start] and [end].
+  /// A line from [start] to [end].
   const LedgerSlipHead(this.start, this.end, {this.style, super.key});
 
-  /// The slip's kind (Wren · Transaction), at its start.
+  /// What it is.
   final Widget start;
 
-  /// Its number, date or class (No. T280812BLUE, Savings), at its end.
+  /// Its number, date or class.
   final Widget end;
 
-  /// Its look, over `components.receipt`.
+  /// Its style, over [LedgerComponentThemes.receipt].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -335,17 +323,14 @@ class LedgerSlipHead extends StatelessWidget {
   }
 }
 
-/// A transaction's receipt, printed on a [LedgerSlip]: the
-/// guilloche band, its [kind] and [number], the [leading] beside the [name]
-/// in the serif and its [subtitle], the engraved [figure] with the [seal]
-/// pressed at its end (both sized for a receipt), the tear line, then its
-/// [details] (key and value lines).
+/// The receipt of a payment: who it was with, the amount, a stamp and the
+/// details.
 ///
 /// ```dart
 /// LedgerReceipt(kind: Text('Wren · Transaction'), number: Text('No. T280812BLUE'), leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.record), name: Text('Blue Fern Café'), subtitle: Text('Dining out · Wren Card ··7730'), figure: const LedgerFigure(-6.75), seal: const LedgerSeal(kicker: Text('Wren Card'), value: Text('Pending'), foot: Text('Oct 28'), tone: LedgerSealTone.plain), details: const [LedgerKeyValue(Text('Status'), Text('Pending'))])
 /// ```
 class LedgerReceipt extends StatelessWidget {
-  /// A receipt for [name]: [figure], [seal] and [details].
+  /// A receipt for [name].
   const LedgerReceipt({
     required this.kind,
     required this.number,
@@ -359,38 +344,37 @@ class LedgerReceipt extends StatelessWidget {
     super.key,
   });
 
-  /// What the slip is (Wren · Transaction).
+  /// What it is, such as "Transaction".
   final Widget kind;
 
-  /// The receipt's number (No. T280812BLUE).
+  /// Its number.
   final Widget number;
 
-  /// The mark beside the name, usually a [LedgerMonogram].
+  /// What is before the name, usually a [LedgerMonogram].
   final Widget leading;
 
-  /// The merchant or the payer, in the serif.
+  /// The shop or the person.
   final Widget name;
 
-  /// A line under the name (the category and the account).
+  /// The text below the name.
   final Widget subtitle;
 
-  /// The sum; printed at the receipt's size.
+  /// The amount; its size is set by the receipt.
   final LedgerFigure figure;
 
-  /// The verdict; pressed at the receipt's size.
+  /// The stamp; its size is set by the receipt.
   final LedgerSeal seal;
 
-  /// The lines under the tear, usually [LedgerKeyValue]s.
+  /// The rows of details, usually [LedgerKeyValue]s.
   final List<Widget> details;
 
-  /// The narrowest a receipt is set in its desktop form: in a narrower
-  /// slot (a column beside a form) it takes the phone's.
+  /// The width from which the desktop layout is used.
   static const double _deskFrom = 520;
 
-  /// Between the figure and its seal (Ledger's 12).
+  /// The space between the amount and the stamp.
   static const double _figureSealGap = LedgerSpacing.s12;
 
-  /// Its look, over `components.receipt`.
+  /// Its style, over [LedgerComponentThemes.receipt].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
@@ -546,7 +530,7 @@ class LedgerReceipt extends StatelessWidget {
   }
 }
 
-/// A child stood across the slip's sides (CSS's negative side margins).
+/// Draws its child up to the edges of the card.
 class _Bleed extends StatelessWidget {
   const _Bleed({required this.side, required this.child});
 

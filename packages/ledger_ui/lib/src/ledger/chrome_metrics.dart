@@ -1,587 +1,534 @@
-/// The measures Ledger's chrome and figures are drawn at.
-///
-/// Components read these; pages never do (a page's spacing is
-/// [LedgerSpacing]'s, its type the theme's).
+/// The sizes and spaces of Ledger's components. For your own pages, use
+/// [LedgerSpacing].
 library;
 
 import 'dart:math' as math;
 
 import 'theme.dart';
 
-/// The chrome's measures, by the part that draws them.
+/// The sizes and spaces of Ledger's components. They can't be changed; set a
+/// component's `style` instead.
 abstract final class LedgerChromeMetrics {
-  /// Diameter of the selected day, with space for two digits and a gap between adjacent days.
+  /// The circle of the selected day in a calendar.
   static double calendarDayDiameter(double cellWidth, double digitSize) => math
       .max(0.0, math.min(cellWidth - 2, math.max(36.0, digitSize * 1.5 + 6)));
 
   // ---- the page ------------------------------------------------------------
 
-  /// `--pad`: the page gutter, 24 on a phone and 56 from 1024.
+  /// The margin at the sides of a page on a phone.
   static const double gutter = 24;
 
-  /// The page gutter from 1024.
+  /// The margin at the sides of a page from 1024 wide.
   static const double gutterWide = 56;
 
-  /// `.main`: the space under the last section, 40 under a tab's page, 48
-  /// under a pushed page, 72 on the desktop; 40 over the
-  /// desktop's masthead.
+  /// The space below the last section of a page with a tab bar.
   static const double pageFoot = 40;
 
-  /// The space under a pushed page's last section.
+  /// The space below the last section of a page without a tab bar.
   static const double pageFootPushed = 48;
 
-  /// The space under the last section on the desktop.
+  /// The space below the last section from 1024 wide.
   static const double pageFootWide = 72;
 
-  /// The space over the desktop's masthead.
+  /// The space above the page header from 1024 wide.
   static const double pageTopWide = 40;
 
-  /// A section stands 48 under the one before (56 on
-  /// the desktop), the first 28 under the masthead.
+  /// The space between two sections on a phone.
   static const double sectionGap = 48;
 
-  /// A section's distance under the one before on the desktop.
+  /// The space between two sections from 1024 wide.
   static const double sectionGapWide = 56;
 
-  /// The first section's distance under the masthead.
+  /// The space between the page header and the first section.
   static const double firstSectionGap = 28;
 
-  /// A footer band's space: 16 over its actions, 24 under them. (the
-  /// source stands its actions in the page).
+  /// The space above the buttons at the bottom of a page.
   static const double footerTop = 16;
 
-  /// A footer band's space under its actions.
+  /// The space below the buttons at the bottom of a page.
   static const double footerFoot = 24;
 
   // ---- the masthead ----------------------------------------------------------
 
-  /// `.masthead`: 24 over it on a phone; on the desktop 36 under it, its
-  /// title and its tools 24 apart at their feet.
+  /// The space above the page header on a phone.
   static const double mastTop = 24;
 
-  /// The space under the masthead on the desktop.
+  /// The space below the page header from 1024 wide.
   static const double mastFootWide = 36;
 
-  /// The distance between the masthead's title and its tools, at their feet.
+  /// The space between the title and the buttons of the page header.
   static const double mastToolsGap = 24;
 
-  /// The masthead's title stands 6 under the meta (8 on the desktop,
-  /// where it sets at 40).
+  /// The space between a page's title and the line above it on a phone.
   static const double titleGap = 6;
 
-  /// The title's distance under the meta on the desktop.
+  /// The space between a page's title and the line above it from 1024 wide.
   static const double titleGapWide = 8;
 
-  /// The masthead title's size on the desktop.
+  /// The text size of a page's title from 1024 wide.
   static const double titleWide = 40;
 
-  /// The desktop's crumb stands in the eyebrow's line (one page
-  /// frame: Ledger sets it over the meta, 6 above it and 10 over the
-  /// title, so a pushed page's title stood 8 under a tab's); a meta with it
-  /// follows on that line, 6 past a faint dot.
+  /// The space between the back link and the dot after it, from 1024 wide.
   static const double crumbToMeta = 6;
 
-  /// `.crumb`: its chevron 15, 4 from its text, hung 4 into the gutter.
+  /// The chevron of the back link.
   static const double crumbGlyph = 15;
 
-  /// The crumb's chevron's distance from its text.
+  /// The space between the back link's chevron and its label.
   static const double crumbGap = 4;
 
-  /// How far the crumb hangs into the gutter.
+  /// How far the back link reaches into the page's margin.
   static const double crumbHang = 4;
 
-  /// `.masthead .tools` 12 apart; `.masthead .search` 264 by 40, its text
-  /// 14; the phone's `.tools` 4 apart.
+  /// The space between the buttons of the page header from 1024 wide.
   static const double deskToolsGap = 12;
 
-  /// The desktop masthead's search width.
+  /// The width of the search field in the page header from 1024 wide.
   static const double deskSearchWidth = 264;
 
-  /// The desktop masthead's search height.
+  /// The height of the search field in the page header from 1024 wide.
   static const double deskSearchHeight = 40;
 
-  /// The desktop masthead's search text's size.
+  /// The text size of the search field in the page header from 1024 wide.
   static const double deskSearchText = 14;
 
-  /// The phone's masthead tools' distance apart.
+  /// The space between the buttons of the page header on a phone.
   static const double toolsGap = 4;
 
-  /// `.search`: 46 tall on a page, padded 16, its glyph 18 and 10 from its
-  /// text.
+  /// The height of a search field.
   static const double searchHeight = 46;
 
-  /// A page's search field's side padding.
+  /// The padding at the sides of a search field.
   static const double searchPad = 16;
 
-  /// A page's search field's glyph size.
+  /// The icon of a search field.
   static const double searchGlyph = 18;
 
-  /// A page's search field's glyph distance from its text.
+  /// The space between a search field's icon and its text.
   static const double searchGap = 10;
 
   // ---- the top bar (phone) -----------------------------------------------------
 
-  /// The phone's top bar: 60 tall, the page's paper, a hairline under it;
-  /// its surfaces on the page's 24 gutter at both sides, a detail's too.
+  /// The height of the app bar on a phone.
   static const double topBarHeight = 60;
 
-  /// The top bar's side padding, on the page's gutter.
+  /// The padding at the sides of the app bar.
   static const double topBarSide = 24;
 
-  /// The empty 36 that balances a detail's back.
+  /// The empty space at the end of the app bar, as wide as the back button.
   static const double topBarSlot = 36;
 
-  /// The brand: the mark 24, 10 from the word; the sidebar's word at 30.
+  /// The logo.
   static const double brandMark = 24;
 
-  /// The brand mark's distance from the word.
+  /// The space between the logo and the app's name.
   static const double brandGap = 10;
 
-  /// The side bar's wordmark size.
+  /// The text size of the app's name in the sidebar.
   static const double wordmarkWide = 30;
 
-  /// An icon button: 40 round, its glyph 20; the way back and a ringed
-  /// button 36 with a rule round them, their glyph 18.
+  /// The size of an icon button.
   static const double iconButton = 40;
 
-  /// An icon button's glyph size.
+  /// The icon in an icon button.
   static const double iconGlyph = 20;
 
-  /// A ringed button's diameter (the back and the outlined icon button).
+  /// The size of an icon button with a border.
   static const double ringButton = 36;
 
-  /// A ringed button's glyph size.
+  /// The icon in an icon button with a border.
   static const double ringGlyph = 18;
 
-  /// An icon button's dot: 9 across, 8 from the top and 9 from the end, ringed
-  /// 2 in the paper.
+  /// The dot on an icon button that has something new.
   static const double dot = 9;
 
-  /// An icon button's dot's distance from its top.
+  /// From the top of an icon button to its dot.
   static const double dotTop = 8;
 
-  /// An icon button's dot's distance from its end.
+  /// From the end of an icon button to its dot.
   static const double dotEnd = 9;
 
-  /// The paper ring round an icon button's dot.
+  /// The border around an icon button's dot.
   static const double dotRing = 2;
 
-  /// `.avatar`: 36 round.
+  /// The size of an avatar.
   static const double avatar = 36;
 
   // ---- the tab bar (phone) -------------------------------------------------------
 
-  /// The phone's tab bar: 84 tall, padded 8 at its sides and 22 under its
-  /// tabs (over the home indicator), the raised paper, a rule over it.
+  /// The height of the tab bar.
   static const double tabBarHeight = 84;
 
-  /// The tab bar's side padding.
+  /// The padding at the sides of the tab bar.
   static const double tabBarSide = 8;
 
-  /// The tab bar's space under its tabs, over the home indicator.
+  /// The space below the tabs, for a phone's home indicator.
   static const double tabBarFoot = 22;
 
-  /// `.tab`: glyph 22, its parts 6 apart; the tick 4 across, drawn 2 up
-  /// into the gap above it.
+  /// The icon of a tab.
   static const double tabGlyph = 22;
 
-  /// The distance between a tab's glyph and its label.
+  /// The space between a tab's icon and its label.
   static const double tabGap = 6;
 
-  /// The current tab's tick, across.
+  /// The dot that marks the selected tab.
   static const double tick = 4;
 
-  /// How far the tick is drawn up into the gap above it.
+  /// How far the selected tab's dot is moved up.
   static const double tickLift = 2;
 
-  /// The tab bar's action: the 52 green disc, ringed 5 in the raised paper,
-  /// standing 2 into the gap under it.
+  /// The round button in the middle of the tab bar.
   static const double disc = 52;
 
-  /// The raised-paper ring round the action's disc.
+  /// The border around the tab bar's round button.
   static const double discRing = 5;
 
-  /// How far the action's disc stands into the gap under it.
+  /// How far the tab bar's round button is moved down.
   static const double discSink = 2;
 
-  /// An accessory the shell stands over the tab bar rides 8 over it.
-  ///
+  /// The space between the tab bar and what floats above it.
   static const double accessoryGap = 8;
 
   // ---- the sidebar (desktop) -----------------------------------------------------
 
-  /// `.app`: the sidebar's column 248 wide, a rule down its end.
+  /// The width of the sidebar.
   static const double sideWidth = 248;
 
-  /// `.sidebar`: padded 30 over, 20 at its sides and foot, its parts 28
-  /// apart. Its surfaces (the action, the chosen row, the rule) stand on its
-  /// column; the mark, the nav glyphs and the avatar on one inner keyline,
-  /// the nav's 12 inside it (Ledger pads the brand and the profile 8,
-  /// so the mark, the glyphs and the avatar stood on three lines).
+  /// The space at the top of the sidebar.
   static const double sideTop = 30;
 
-  /// The side bar's padding at its sides and foot.
+  /// The space at the sides and at the bottom of the sidebar.
   static const double sidePad = 20;
 
-  /// The distance between the side bar's parts.
+  /// The space between the groups of the sidebar.
   static const double sideGap = 28;
 
-  /// The inset of the side bar's brand, on the nav's inner keyline.
+  /// How far the logo of the sidebar is moved in.
   static const double sideBrandInset = navPad;
 
-  /// The sidebar's action: 44 tall, its text 14, its glyph 18 and 10 from its
-  /// text; when current, a 3 ring of the sidebar's paper and a 1 green ring
-  /// past it.
+  /// The height of the sidebar's button.
   static const double sideAction = 44;
 
-  /// The side bar action's text's size.
+  /// The text size of the sidebar's button.
   static const double sideActionText = 14;
 
-  /// The gap between the current side bar action and its green ring.
+  /// The gap between the sidebar's button and its ring, when its page is open.
   static const double sideActionRingGap = 2;
 
-  /// The green ring round the current side bar action.
+  /// The ring around the sidebar's button, when its page is open.
   static const double sideActionRing = 1;
 
-  /// `.nav`: links 2 apart, each 40 tall, padded 12, its glyph 18 and 12
-  /// from its text.
+  /// The space between two destinations of the sidebar.
   static const double navGap = 2;
 
-  /// A side bar link's height.
+  /// The height of a destination in the sidebar.
   static const double navLink = 40;
 
-  /// A side bar link's padding.
+  /// The padding at the sides of a destination in the sidebar.
   static const double navPad = 12;
 
-  /// A side bar link's glyph size.
+  /// The icon of a destination in the sidebar.
   static const double navGlyph = 18;
 
-  /// A side bar link's glyph distance from its text.
+  /// The space between a destination's icon and its label in the sidebar.
   static const double navGlyphGap = 12;
 
-  /// The sidebar's foot: padded 16 over (on the side bar's inner keyline at
-  /// its sides), a rule over it, its parts 12 apart, its chevron 16.
+  /// The space above the profile in the sidebar.
   static const double profileTop = 16;
 
-  /// The side bar profile's side padding, on the nav's inner keyline.
+  /// The padding at the sides of the profile in the sidebar.
   static const double profileSide = navPad;
 
-  /// The distance between the side bar profile's parts.
+  /// The space between the avatar, the name and the chevron of the profile.
   static const double profileGap = 12;
 
-  /// The side bar profile's chevron size.
+  /// The chevron of the profile in the sidebar.
   static const double profileChevron = 16;
 
   // ---- sheets --------------------------------------------------------------------
 
-  /// A sheet on a phone: at most 90% of the window, padded 24 at its
-  /// sides and 32 under.
+  /// The greatest height of a sheet on a phone, as a share of the window.
   static const double sheetMaxShare = 0.9;
 
-  /// A phone sheet's space under its content.
+  /// The space at the bottom of a sheet.
   static const double sheetFoot = 32;
 
-  /// A sheet on the desktop: a dialog 480 wide (440 for a dialog of
-  /// actions), at most 84% of the window, padded 32 at its sides and under.
+  /// The width of a dialog.
   static const double dialogWidth = 480;
 
-  /// The desktop dialog's width for a dialog of actions.
+  /// The width of a dialog that only asks something.
   static const double dialogNarrow = 440;
 
-  /// The largest share of the window the desktop dialog stands.
+  /// The greatest height of a dialog, as a share of the window.
   static const double dialogMaxShare = 0.84;
 
-  /// The desktop dialog's padding at its sides and under.
+  /// The padding at the sides and at the bottom of a dialog.
   static const double dialogPad = 32;
 
-  /// `.grip`: 36 by 4, 8 under the sheet's top (none on the desktop).
+  /// The width of the handle at the top of a sheet.
   static const double gripWidth = 36;
 
-  /// The sheet grip's height.
+  /// The height of a sheet's handle.
   static const double gripHeight = 4;
 
-  /// The sheet grip's distance under the sheet's top.
+  /// The space above a sheet's handle.
   static const double gripTop = 8;
 
-  /// A sheet's head: 14 over its title (26 on the desktop), 12 under, an
-  /// dark rule under it; its title and close 12 apart; its close hung 6 into
-  /// the gutter.
+  /// The space above the title of a sheet.
   static const double sheetHeadTop = 14;
 
-  /// The space over the sheet head's title on the desktop.
+  /// The space above the title of a dialog.
   static const double sheetHeadTopWide = 26;
 
-  /// The space under the sheet head's title.
+  /// The space below the title of a sheet or a dialog.
   static const double sheetHeadFoot = 12;
 
-  /// The distance between the sheet head's title and its close.
+  /// The space between the title and the close button of a sheet or a dialog.
   static const double sheetHeadGap = 12;
 
-  /// A sheet's body stands 8 under its head; its foot 20 over the actions.
+  /// The space above the content of a sheet or a dialog.
   static const double sheetBodyTop = 8;
 
-  /// The space over a sheet's actions.
+  /// The space above the buttons of a sheet or a dialog.
   static const double sheetFootTop = 20;
 
   // ---- the toast -------------------------------------------------------------------
 
-  /// `.toast`: at least 16 from the window's sides and 24 over its foot (96 over a
-  /// tab's page, clearing the tab bar); on the desktop 32 over the
-  /// foot, at most 380 wide.
+  /// The least space at the sides of a toast.
   static const double toastSide = 16;
 
-  /// The toast's distance over the window's foot.
+  /// The space below a toast.
   static const double toastFoot = 24;
 
-  /// The toast's distance over a tab's page's foot, clearing the tab bar.
+  /// The space below a toast on a page with a tab bar.
   static const double toastOverBar = 96;
 
-  /// The toast's distance from the page's sides and foot on the desktop, at least.
+  /// The space around a toast from 1024 wide.
   static const double toastEdgeWide = 32;
 
-  /// The toast's greatest width, but for a phone's.
+  /// The greatest width of a toast, except on a phone.
   static const double toastWidth = 380;
 
-  /// A toast: at least 56 tall, padded 10 (14 at its start), its parts 12
-  /// apart; its glyph's ring 28 round, the glyph 15; its action 36 tall, padded
-  /// 10, and then 4 at its end.
+  /// The least height of a toast.
   static const double toastMinHeight = 56;
 
-  /// The toast's padding.
+  /// The padding of a toast.
   static const double toastPad = 10;
 
-  /// The toast's padding at its start.
+  /// The padding at the start of a toast.
   static const double toastStart = 14;
 
-  /// The distance between the toast's parts.
+  /// The space between the icon, the text and the button of a toast.
   static const double toastGap = 12;
 
-  /// The toast's round mark's diameter.
+  /// The circle around a toast's icon.
   static const double toastMark = 28;
 
-  /// The glyph in the toast's mark.
+  /// The icon of a toast.
   static const double toastGlyph = 15;
 
-  /// The toast action's height.
+  /// The height of a toast's button.
   static const double toastAction = 36;
 
-  /// The toast action's padding.
+  /// The padding at the sides of a toast's button.
   static const double toastActionPadding = 10;
 
-  /// How long a toast stays: 4 s, long enough to read a line twice; it
-  /// rises 12 as it comes.
+  /// How long a toast is shown.
   static const Duration toastDwell = Duration(seconds: 4);
 
-  /// How long a toast with an action stays: 10 s, time to read it and reach
-  /// the action (Undo) with a finger, a pointer or the keyboard.
+  /// How long a toast with a button is shown.
   static const Duration toastDwellAction = Duration(seconds: 10);
 
-  /// How far a toast rises as it comes.
+  /// How far a toast moves as it appears.
   static const double toastRise = 12;
 
   // ---- buttons ---------------------------------------------------------------------
 
-  /// No control's surface shorter than this at any density: a button's, an
-  /// icon button's, a sign-in's, the desk search's.
+  /// The least height of a button at any density.
   static const double minimumControlHeight = 28;
 
-  /// `.btn`: 48 tall, padded 22, its glyph 18 and 10 from its text.
+  /// The height of a button.
   static const double button = 48;
 
-  /// A button's side padding.
+  /// The padding at the sides of a button.
   static const double buttonPad = 22;
 
-  /// A button's glyph size.
+  /// The icon of a button.
   static const double buttonGlyph = 18;
 
-  /// A button's glyph distance from its text.
+  /// The space between a button's icon and its label.
   static const double buttonGap = 10;
 
-  /// A quiet button: 32 tall, padded 12, its glyph 15 and 6 from its text.
+  /// The height of a small button.
   static const double quietButton = 32;
 
-  /// A small button's side padding.
+  /// The padding at the sides of a small button.
   static const double quietPad = 12;
 
-  /// A small button's glyph size.
+  /// The icon of a small button.
   static const double quietGlyph = 15;
 
-  /// A small button's glyph distance from its text.
+  /// The space between a small button's icon and its label.
   static const double quietGap = 6;
 
-  /// Two actions side by side stand 12 apart.
+  /// The space between two buttons side by side.
   static const double buttonRowGap = 12;
 
-  /// A disabled button's opacity: .38.
+  /// The opacity of a disabled button.
   static const double disabledOpacity = .38;
 
   // ---- sections --------------------------------------------------------------------
 
-  /// `.head`: 11 under its dark rule, its rubric and note 16 apart; the
-  /// first thing after it 8 under.
+  /// The space between the line above a section's heading and the heading.
   static const double headTop = 11;
 
-  /// The distance between a head's rubric and its note.
+  /// The space between a section's heading and the note at its end.
   static const double headGap = 16;
 
-  /// The first thing after a head stands this far under it.
+  /// The space below a section's heading.
   static const double headAfter = 8;
 
-  /// A head's link: its chevron 14, 2 from its text, its text colour ending on the
-  /// column's end.
+  /// The chevron of a section's link.
   static const double linkGlyph = 14;
 
-  /// A head link's chevron distance from its text.
+  /// The space between a section's link and its chevron.
   static const double linkGap = 2;
 
   // ---- figures -------------------------------------------------------------------
 
-  /// `.fig .cur, .fig .ct`: the `$` and the cents at .34 of the figure.
+  /// The size of the currency symbol and the cents, as a share of a large
+  /// amount's.
   static const double currencyShare = .34;
 
-  /// `.fig .cur`: margin .07em over and .08em after (of its own size).
+  /// How far the currency symbol is moved down, as a share of its own size.
   static const double currencyDrop = .07;
 
-  /// The space after the figure's currency sign, of its own size.
+  /// The space after the currency symbol, as a share of its own size.
   static const double currencyGap = .08;
 
-  /// `.fig .ct`: margin .07em over and .1em before, padded .07em under its
-  /// 1 px rule.
+  /// How far the cents are moved down, as a share of their own size.
   static const double centsDrop = .07;
 
-  /// The space before the figure's cents, of their own size.
+  /// The space before the cents, as a share of their own size.
   static const double centsGap = .1;
 
-  /// The padding under the figure's cents, over their rule, of their own size.
+  /// The space between the cents and the line below them, as a share of their
+  /// own size.
   static const double centsUnder = .07;
 
-  /// The rule under the figure's cents.
+  /// The line below the cents.
   static const double centsRule = 1;
 
-  /// The figure's sizes on the desktop (88 and 44 on a phone): a page's
-  /// head 152, a transaction's receipt 120, a card's balance 72, a
-  /// section's 56.
+  /// The text size of a page's main amount from 1024 wide.
   static const double heroFigureWide = 152;
 
-  /// A transaction receipt's figure on the desktop.
+  /// The text size of the amount on a receipt from 1024 wide.
   static const double receiptFigureWide = 120;
 
-  /// A card's balance figure on the desktop.
+  /// The text size of the balance on a bank card from 1024 wide.
   static const double cardFigureWide = 72;
 
-  /// A section's figure on the desktop.
+  /// The text size of a section's amount from 1024 wide.
   static const double sectionFigureWide = 56;
 
-  /// A review's amount: 56 on a phone, 72 on the
-  /// desktop.
+  /// The text size of the amount to be confirmed on a phone.
   static const double entryFigure = 56;
 
-  /// A review's amount on the desktop.
+  /// The text size of the amount to be confirmed from 1024 wide.
   static const double entryFigureWide = 72;
 
-  /// `.hero .fig`: 26 under what stands over it on a phone, 30 on the
-  /// desktop.
+  /// The space above a page's main amount on a phone.
   static const double heroFigureTop = 26;
 
-  /// The hero figure's distance under what stands over it on the desktop.
+  /// The space above a page's main amount from 1024 wide.
   static const double heroFigureTopWide = 30;
 
-  /// `.double`: two dark rules 4 apart outside to outside; `.total` 14 under
-  /// them, its amount 15 bold.
+  /// The height of the double line above a total.
   static const double doubleRule = 4;
 
-  /// A total's distance under its double rule.
+  /// The space between a total and the double line above it.
   static const double totalTop = 14;
 
-  /// A total's amount size.
+  /// The text size of a total.
   static const double totalAmount = 15;
 
-  /// `.leader`: at least 16 long, 3 tall, 8 from its ends; dots 5 apart,
-  /// each centred 1.5 in, solid to .85 and gone by 1.15.
+  /// The least length of the dots between a name and its value.
   static const double leaderMin = 16;
 
-  /// The dot leader's height.
+  /// The height of the dots' line.
   static const double leaderHeight = 3;
 
-  /// The dot leader's distance from the text at its ends.
+  /// The space between the dots and the text at each end.
   static const double leaderInset = 8;
 
-  /// The distance between the dot leader's dots.
+  /// From one dot to the next.
   static const double leaderPitch = 5;
 
-  /// Where each leader dot is centred in its pitch.
+  /// From the start of the line to its first dot.
   static const double leaderCentre = 1.5;
 
-  /// The radius to which a leader dot is solid.
+  /// The radius in which a dot has its full colour.
   static const double leaderDot = .85;
 
-  /// The radius by which a leader dot has faded out.
+  /// The radius at which a dot has faded out.
   static const double leaderFade = 1.15;
 
   // ---- states --------------------------------------------------------------------
 
-  /// `.empty`: the blank ledger page, padded 26 over, 20 at its end, 24
-  /// under and 34 at its start (clear of its double margin rule at 18 and
-  /// 22); a ruled line every 32.
+  /// The space above the content of an empty state.
   static const double emptyTop = 26;
 
-  /// The blank ledger page's padding at its end.
+  /// The space at the end of an empty state.
   static const double emptyEnd = 20;
 
-  /// The blank ledger page's padding under its content.
+  /// The space below the content of an empty state.
   static const double emptyFoot = 24;
 
-  /// The blank ledger page's padding at its start, clear of its margin rules.
+  /// The space at the start of an empty state.
   static const double emptyStart = 34;
 
-  /// The blank ledger page's first margin rule, from its start.
+  /// From the start of an empty state to the first line of its margin.
   static const double emptyMarginRule = 18;
 
-  /// The blank ledger page's second margin rule, from its start.
+  /// From the start of an empty state to the second line of its margin.
   static const double emptyMarginRule2 = 22;
 
-  /// The distance between the blank ledger page's ruled lines.
+  /// From one line of an empty state to the next.
   static const double emptyLines = 32;
 
-  /// An empty page's title: 18 under the seal, set 32 on 34. The title's last line
-  /// stands on the page's first rule, the body's lines on the rules under
-  /// it and the action's text on a rule clear of them.
+  /// The space between the seal and the title of an empty state.
   static const double emptyTitleTop = 18;
 
-  /// An empty state's title size.
+  /// The text size of an empty state's title.
   static const double emptyTitle = 32;
 
-  /// An empty state's title line height.
+  /// The line height of an empty state's title.
   static const double emptyTitleLine = 34;
 
-  /// `.seal`: 112 round, pressed 7° off square (6° the other way over, 5°
-  /// in the text colour); its text 7.5 on 10 tracked .2em, 19 on 17 italic, 8.5 on 10
-  /// mono; the over and plain seals' middle line 24 on 20 and 24 on 21.
+  /// The size of a [LedgerSeal].
   static const double seal = 112;
 
-  /// The seal's turn off square, in degrees.
+  /// The angle of a seal, in degrees.
   static const double sealTurn = -7;
 
-  /// The over seal's turn off square, in degrees.
+  /// The angle of a seal that says a limit is passed, in degrees.
   static const double sealTurnOver = 6;
 
-  /// The plain seal's turn off square, in degrees.
+  /// The angle of a plain seal, in degrees.
   static const double plainSealTurn = -5;
 
-  /// A loading ring's size.
+  /// The size of a loading ring.
   static const double loadingRing = 28;
 
-  /// A loading ring's stroke.
+  /// The line of a loading ring.
   static const double loadingStroke = 1.5;
 
-  /// Focus: the accountant's double rule in the text colour under the control, each
-  /// of its two lines this thick.
+  /// The thickness of each of the two lines below what has the focus.
   static const double focusRing = 1.5;
 
-  /// The gap between the focus double rule's two lines; the rule stands
-  /// twice this under its control.
+  /// The gap between the two lines below what has the focus.
   static const double focusGap = 2;
 
-  /// The loading leader's length: its dots draw in across it, one by one.
+  /// The length of the dots that show that something is loading.
   static const double loadingLeader = 96;
 }

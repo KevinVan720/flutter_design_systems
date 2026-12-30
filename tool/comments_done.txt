@@ -1,3 +1,14 @@
+appliance_ui
+carbon_ui
+civic_ui
 fluent2_design_ui
 gloss_ui
+ledger_ui
 minimal_ui
+spectrum_ui
+streamline_ui
+studio_ui
+terminal_ui
+ui_core
+ui_core_test
+we_design_ui

@@ -25,11 +25,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `AntSegment<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words; what a screen reader says where only the `icon` shows.
-- `Widget? icon`: An icon before them.
-- `bool showLabel = true`: Whether the words show beside the `icon`.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `bool showLabel = true`: Whether the label is shown beside the `icon`.
+- `bool enabled = true`: Whether it can be selected.
 
 `AntSize`: `small`, `middle`, `large`
 

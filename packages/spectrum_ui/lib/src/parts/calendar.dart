@@ -13,7 +13,7 @@ import 'action_button.dart';
 import 'common.dart';
 import 'named_ranges.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// A range of days, from [start] to [end], with both of them.
 ///
 /// {@category Inputs}
 @immutable
@@ -40,10 +40,10 @@ class SpectrumDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them; the chosen day is
-/// a filled disc, and today has a dot under it.
+/// A calendar to choose a day, or with [SpectrumCalendar.range] a range of
+/// days.
 ///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// For a field that opens a calendar, use a [SpectrumDatePicker].
 ///
 /// ```dart
 /// SpectrumCalendar(
@@ -56,7 +56,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class SpectrumCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar to choose one day.
   const SpectrumCalendar({
     super.key,
     required this.firstDate,
@@ -73,8 +73,8 @@ class SpectrumCalendar extends StatefulWidget {
        namedRanges = const [],
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar to choose a range, with a press on its first day and one on its
+  /// last.
   const SpectrumCalendar.range({
     super.key,
     required this.firstDate,
@@ -97,38 +97,38 @@ class SpectrumCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The selected day; null for none.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the selected day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The selected range; null for none.
   final SpectrumDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the range when both days are selected; null disables it.
   final ValueChanged<SpectrumDateRange>? onRangeChanged;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.calendarStyle]: the disc of the
-  /// chosen day and the figures.
+  /// The style of the days, over [SpectrumThemeData.calendarStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `padding`, `minimumSize` and
+  /// `mouseCursor`.
   final SpectrumStyle? style;
 
   final bool _range;
@@ -246,9 +246,9 @@ class _SpectrumCalendarState extends State<SpectrumCalendar> {
   }
 }
 
-/// The months of [controller], one or several beside one another. Not exported.
+/// The months of [controller].
 class SpectrumMonths extends StatelessWidget {
-  /// The months from the one [controller] is at.
+  /// The months of [controller], from the one it shows.
   const SpectrumMonths({
     super.key,
     required this.controller,
@@ -259,22 +259,22 @@ class SpectrumMonths extends StatelessWidget {
     this.style,
   });
 
-  /// What is chosen, and the month that shows.
+  /// The selected days and the month that is shown.
   final RawCalendarController controller;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// Whether a day takes the focus at once.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether what is chosen can't be.
+  /// Whether the selection is an error, which makes it red.
   final bool isError;
 
-  /// Called with a day that is chosen.
+  /// Called with the day that was pressed.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Its look over [SpectrumThemeData.calendarStyle].
+  /// The style of the days, over [SpectrumThemeData.calendarStyle].
   final SpectrumStyle? style;
 
   static const double _gap = 24;
@@ -282,8 +282,7 @@ class SpectrumMonths extends StatelessWidget {
   // The room between two days beside one another, and over one another.
   static const double _beside = 8, _under = 4;
 
-  /// How wide [months] of them are at their widest: on a phone as wide as the
-  /// page.
+  /// The greatest width of [months]; on a phone, the width of the window.
   static double widthOf(BuildContext context, {int months = 1}) {
     final window = MediaQuery.sizeOf(context).width;
     if (window < 480) return window;

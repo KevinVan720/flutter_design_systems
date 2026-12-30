@@ -1,5 +1,4 @@
-/// Files attached to an entry (a receipt's photo, a statement), in Ledger's
-/// hand: a ruled slip to attach them and a line for each.
+/// A box to attach files, with the files below it.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -22,11 +21,10 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One attached file: its [name], its [bytes], how far it has gone up
-/// ([progress], 0 to 1; null once it is in) and what went wrong ([errorText]).
+/// A file of a [LedgerFileUpload].
 @immutable
 class LedgerFile {
-  /// A file named [name] of [bytes].
+  /// A file called [name].
   const LedgerFile(
     this.name, {
     required this.bytes,
@@ -34,34 +32,29 @@ class LedgerFile {
     this.errorText,
   });
 
-  /// Its name, as shown.
+  /// Its name.
   final String name;
 
-  /// Its size.
+  /// Its size in bytes.
   final int bytes;
 
-  /// How far it has gone up, 0 to 1; null once it is in.
+  /// How much of it is uploaded, from 0 to 1; null when it is done.
   final double? progress;
 
-  /// Why it did not go up; null when nothing went wrong.
+  /// What went wrong; null when nothing did.
   final String? errorText;
 }
 
-/// Files attached to an entry: a slip ruled round in the dashed rule, a
-/// paperclip and [hintText] on it, that opens the app's picker ([onPick]) when
-/// pressed (its rule turns to the text colour under a pointer, the stamp's sink
-/// while held, the double rule with focus); then each of [files] on a line
-/// of its own, its name in the medium and its size in the mono, a rule
-/// filling under it in the text colour as it goes up, its error in the vermilion,
-/// and the cross that takes it off ([onRemove]). Its [labelText] in the small
-/// capitals over the slip. [onPick] null holds the slip in the tertiary text colour. An app that takes drops sets
-/// [dragging] while a file is over the slip, and it reads as under a pointer.
+/// A box to attach files, with the files below it.
+///
+/// You open the file picker yourself, in [onPick]. Files dropped onto it are
+/// handled by your app too, which then sets [dragging].
 ///
 /// ```dart
 /// LedgerFileUpload(labelText: 'Receipts', note: Text('Up to 10 MB each'), files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
 /// ```
 class LedgerFileUpload extends StatelessWidget {
-  /// A slip to attach files, and [files] under it.
+  /// A box with [files] below it.
   const LedgerFileUpload({
     required this.onPick,
     this.files = const [],
@@ -75,40 +68,33 @@ class LedgerFileUpload extends StatelessWidget {
     super.key,
   });
 
-  /// Opens the picker; null holds the slip.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPick;
 
-  /// The files attached.
+  /// The attached files.
   final List<LedgerFile> files;
 
-  /// Takes a file off; null shows no cross.
+  /// Called by a file's remove button; null shows none.
   final ValueChanged<LedgerFile>? onRemove;
 
-  /// The small capitals over the slip.
+  /// The label above it.
   final String? labelText;
 
-  /// The slip's text.
-  /// Null says `LedgerLocalizations.attachHint` ("Attach a photo or a PDF" in English).
+  /// The text in the box; null takes [LedgerLocalizations.attachHint].
   final String? hintText;
 
-  /// The note under the slip's text, in the mono: the app's own limits
-  /// ("Up to 10 MB each"); null shows none.
+  /// A short text below [hintText], such as the greatest size of a file.
   final Widget? note;
 
-  /// Its look, over `components.fileUpload`.
+  /// Its style, over [LedgerComponentThemes.fileUpload].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
-  /// What is wrong with the files as a whole ("Attach a receipt"), under the
-  /// slip in the danger ink, as a field writes its error: the slip's dashes
-  /// in the danger red, and the slip heard as invalid, the error as its
-  /// hint. A file's own trouble is its [LedgerFile.errorText].
+  /// The error text under it, for all files together.
   final String? errorText;
 
-  /// Whether a dragged file is over the slip: its paper takes the pointer's
-  /// wash and its rule and words turn to the text colour, as under a pointer,
-  /// until the file leaves or is let go. A held slip stays as it is.
+  /// Whether a file is being dragged over it.
   final bool dragging;
 
   @override
@@ -291,8 +277,7 @@ class LedgerFileUpload extends StatelessWidget {
   static const double _glyph = 20;
 }
 
-/// A file's line: its name and size, the rule filling as it goes up, its
-/// cross.
+/// A file in the list.
 class _FileLine extends StatelessWidget {
   const _FileLine({required this.file, required this.onRemove});
 
@@ -411,7 +396,7 @@ class _FileLine extends StatelessWidget {
   static const double _glyph = 18;
 }
 
-/// The slip's dashed rule: 4 on, 3 off, round its corners.
+/// Paints the dashed border.
 class _Dashed extends CustomPainter {
   _Dashed({required this.color, required this.radius});
 

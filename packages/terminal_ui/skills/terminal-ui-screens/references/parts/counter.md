@@ -15,7 +15,7 @@ A counter rolls from one number to the next, digit by digit.
 
 - `required num value`: The number it goes to.
 - `String Function(num)? format`: Writes the number, with a currency or a unit.
-- `TextStyle? textStyle`: The digits' style, over the `DefaultTextStyle`.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 Used with it: [`TermButton`](button.md).
 

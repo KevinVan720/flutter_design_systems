@@ -17,7 +17,7 @@ Circular progress shows in a small space that a task is running.
 - `required Widget label`: Names the operation while it is running.
 - `double? value`: Sets determinate progress when a fraction is known.
 - `double size = 40`: Sets the spinner size.
-- `bool showValue = false`: Whether the percent stands inside it.
+- `bool showValue = false`: Whether the percentage is inside.
 
 Used with it: [`LedgerButton`](button.md).
 

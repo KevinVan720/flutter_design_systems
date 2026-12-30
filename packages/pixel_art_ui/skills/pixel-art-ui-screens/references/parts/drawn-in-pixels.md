@@ -7,9 +7,9 @@ A pixel icon, in whole steps of its size.
 `PixelIcon(icon, …)`
 
 - `PixelIconData icon`: The icon.
-- `Color? color`: Its colour; the ambient `IconTheme`'s when null.
-- `int scale = 1`: Art pixels a bit.
-- `String? semanticLabel`: What a screen reader says; none when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
+- `int scale = 1`: How many art pixels wide each pixel of the drawing is.
+- `String? semanticLabel`: The name for a screen reader; null hides the icon from it.
 
 ## `PixelIconData`
 
@@ -17,9 +17,9 @@ A pixel icon of your own, from rows of # and dots.
 
 `PixelIconData(name, rows, …)`
 
-- `String name`: Its name.
-- `List<String> rows`: Its rows, top to bottom.
-- `bool directional = false`: Whether it points along the reading direction.
+- `String name`: The name.
+- `List<String> rows`: The rows, from top to bottom.
+- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
 
 ## `PixelText`
 
@@ -27,16 +27,16 @@ Text in the pixel typeface, kept on the grid where it moves or is scaled.
 
 `PixelText(data, …)`
 
-- `String data`: The words; null for `PixelText.rich`.
-- `TextAlign? textAlign`: How lines align.
-- `TextDirection? textDirection`: Its direction; the ambient one when null.
-- `bool? softWrap`: Whether lines wrap.
-- `TextOverflow? overflow`: What an overflow shows.
-- `int? maxLines`: The most lines it takes.
-- `String? semanticsLabel`: What a screen reader says in its place.
-- `bool fit = false`: Whether the text keeps to one line by stepping down, a whole art pixel a font pixel at a time, until it fits the width it is given: a figure such as a timer at large text sizes.
+- `String data`: The text; null with `PixelText.rich`.
+- `TextAlign? textAlign`: How the lines are aligned.
+- `TextDirection? textDirection`: The direction of the text; when null, that of the text around it.
+- `bool? softWrap`: Whether long lines wrap.
+- `TextOverflow? overflow`: What happens to text that doesn't fit.
+- `int? maxLines`: The most lines; null for no limit.
+- `String? semanticsLabel`: What a screen reader reads instead of the text.
+- `bool fit = false`: Whether the text becomes smaller until it fits on one line, such as a timer with large text.
 
-`PixelText.rich(…)`: Sets `textSpan`. Also takes `InlineSpan textSpan`. Without `data`.
+`PixelText.rich(…)`: A text in several styles, as `Text.rich` is. Also takes `InlineSpan textSpan`. Without `data`.
 
 ## `PixelGrid`
 
@@ -44,8 +44,8 @@ How large one pixel is, to size a drawing of your own.
 
 `PixelGrid(…)`
 
-- `double artPixel = PixelGrid.defaultArtPixel`: The art pixel asked for, in logical pixels.
-- `required double devicePixelRatio`: The view's device pixels per logical pixel.
+- `double artPixel = PixelGrid.defaultArtPixel`: The size of an art pixel in logical pixels, before it is rounded to whole device pixels.
+- `required double devicePixelRatio`: The device pixels in a logical pixel.
 
 ## `PixelPaint`
 
@@ -53,11 +53,11 @@ A drawing of your own in whole pixels.
 
 `PixelPaint(…)`
 
-- `PixelPainterCallback? painter`: Paints behind the child.
-- `PixelPainterCallback? foregroundPainter`: Paints over the child.
-- `(int, int)? size`: Its size in art pixels (width, height); null to take the child's.
-- `(int, int)? minSize`: The least size in art pixels when it takes its child's.
-- `Listenable? repaint`: Repaints when it notifies.
+- `PixelPainterCallback? painter`: Draws behind the child.
+- `PixelPainterCallback? foregroundPainter`: Draws over the child.
+- `(int, int)? size`: The width and height in art pixels; null takes the size of the child.
+- `(int, int)? minSize`: The smallest width and height in art pixels, when `size` is null.
+- `Listenable? repaint`: Draws again when this notifies, such as an animation.
 - `Widget? child`
 
 ## `PixelFrames`
@@ -66,10 +66,10 @@ Something of your own that moves in whole frames.
 
 `PixelFrames(…)`
 
-- `required bool value`: The end it travels to.
-- `required int frames`: The frames of a whole travel.
-- `required Widget Function(BuildContext, int) builder`: Builds the frame.
-- `PixelMotion motion = PixelMotion.standard`: The motion it steps at.
+- `required bool value`: The end it goes to: `frames` when true, 0 when false.
+- `required int frames`: The number of steps.
+- `required Widget Function(BuildContext, int) builder`: Builds the content for a step, from 0 to `frames`.
+- `PixelMotion motion = PixelMotion.standard`: The timing.
 
 ## `PixelReveal`
 
@@ -77,23 +77,23 @@ Shows and hides something row by row.
 
 `PixelReveal(…)`
 
-- `required double fraction`: How much shows, 0 to 1.
-- `Axis axis = Axis.vertical`: The direction it unrolls in.
+- `required double fraction`: How much shows, from 0 to 1.
+- `Axis axis = Axis.vertical`: The direction it opens in.
 - `Widget? child`
 
 ## Its pieces
 
 `PixelCanvas(canvas, origin, grid, …)`
 
-- `Canvas canvas`: The canvas painted on.
-- `Offset origin`: The top left of art pixel (0, 0), on the art grid.
-- `PixelGrid grid`: The art grid.
-- `required int width`: The box's width in art pixels.
-- `required int height`: The box's height in art pixels.
-- `TextDirection textDirection = TextDirection.ltr`: The box's text direction: right to left mirrors start and end.
-- `int gridX = 0`: The origin's column on the view's art grid, which keeps dither patterns in phase from box to box.
-- `int gridY = 0`: The origin's row on the view's art grid.
+- `Canvas canvas`: The canvas it draws on.
+- `Offset origin`: The position of art pixel (0, 0).
+- `PixelGrid grid`: The grid.
+- `required int width`: The width in art pixels.
+- `required int height`: The height in art pixels.
+- `TextDirection textDirection = TextDirection.ltr`: The text direction, which says where the start side is.
+- `int gridX = 0`: The column of `origin` on the grid of the whole window, so that dot patterns beside each other fit together.
+- `int gridY = 0`: The row of `origin` on the grid of the whole window.
 
 `PixelMotion(…)`
 
-- `double framesPerSecond = 12`: The frames a second.
+- `double framesPerSecond = 12`: The steps in a second.

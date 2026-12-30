@@ -7,8 +7,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A picture or a film with words under it, and what
-/// stands in its place while there is none.
+/// A picture or a video with round corners and a caption. While there is none,
+/// it shows an icon.
 ///
 /// ```dart
 /// WeMedia(
@@ -21,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class WeMedia extends StatelessWidget {
-  /// A frame round [child].
+  /// A frame for [child].
   const WeMedia({
     super.key,
     this.child,
@@ -35,20 +35,23 @@ class WeMedia extends StatelessWidget {
   /// The picture; null while there is none.
   final Widget? child;
 
-  /// Its width over its height; the picture's own when null.
+  /// The width divided by the height; when null, that of the picture.
   final double? aspectRatio;
 
-  /// Words under it.
+  /// A text under the picture.
   final Widget? caption;
 
-  /// What stands in the frame while there is no picture.
+  /// The icon while there is no picture.
   final WeIconData placeholderIcon;
 
-  /// What the picture shows, for a screen reader.
+  /// A description of the picture for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.mediaStyle]: the frame's grey,
-  /// the corner, the icon in an empty frame and the words under it.
+  /// Its style, over [WeThemeData.mediaStyle]. `foregroundColor` and
+  /// `textStyle` are for the [caption].
+  ///
+  /// Uses only these, `backgroundColor`, `borderRadius`, `iconColor` and
+  /// `iconSize`.
   final WeStyle? style;
 
   @override

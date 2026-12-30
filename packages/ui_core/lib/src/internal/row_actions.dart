@@ -6,13 +6,12 @@ import 'package:flutter/widgets.dart';
 
 import 'semantics_proxy.dart';
 
-/// Marks a swipe row's content, so a `RawButton`-like control in it adds a
-/// [RowActionsTarget] inside its node.
+/// Marks the content of a swipe row.
 class RowActionsScope extends InheritedWidget {
   /// Marks [child].
   const RowActionsScope({super.key, required super.child});
 
-  /// Whether [context] is inside a swipe row's content.
+  /// Whether [context] is in a swipe row.
   static bool isIn(BuildContext context) =>
       context.getInheritedWidgetOfExactType<RowActionsScope>() != null;
 
@@ -20,8 +19,7 @@ class RowActionsScope extends InheritedWidget {
   bool updateShouldNotify(RowActionsScope oldWidget) => false;
 }
 
-/// The render objects a row's single-child chain runs through from [from],
-/// [from] first.
+/// [from] and what is below it, as long as each has a single child.
 Iterable<RenderObject> _chainDown(RenderObject? from) sync* {
   var node = from;
   while (node != null) {
@@ -30,19 +28,13 @@ Iterable<RenderObject> _chainDown(RenderObject? from) sync* {
   }
 }
 
-/// The row a swipe row's [actions] belong to.
-///
-/// When the row's content holds a [RenderRowActionsTarget] in its
-/// single-child chain, the target's node (the row's own) offers the actions
-/// and this adds nothing. Otherwise this is the row's node: it offers the
-/// actions and takes the words of the content that has no node of its own,
-/// while a control in the row (a trailing button) keeps its node; a row that
-/// merges its whole content into one node is merged with the actions.
+/// The semantics of a swipe row. It offers the [actions] itself, unless the
+/// content has a [RenderRowActionsTarget] that does.
 class RenderRowActions extends RenderSemanticsProxy {
-  /// The row round [child], offering [actions].
+  /// A swipe row round [child], with [actions].
   RenderRowActions({required this._actions, RenderBox? child}) : super(child);
 
-  /// The row's actions, as a screen reader offers them.
+  /// The actions of the row.
   Map<CustomSemanticsAction, VoidCallback> get actions => _actions;
   Map<CustomSemanticsAction, VoidCallback> _actions;
   set actions(Map<CustomSemanticsAction, VoidCallback> value) {
@@ -79,9 +71,8 @@ class RenderRowActions extends RenderSemanticsProxy {
   }
 }
 
-/// Gives the node it stands in the actions of the swipe row it is the
-/// content of: its own walk up to the row runs through one child at a time
-/// (no row, column or stack between), with no other target nearer the row.
+/// Offers the actions of the swipe row round it, when each widget between them
+/// has a single child.
 class RenderRowActionsTarget extends RenderSemanticsProxy {
   /// A target round [child].
   RenderRowActionsTarget([super.child]);
@@ -143,10 +134,10 @@ class RowActionsTarget extends SingleChildRenderObjectWidget {
 
 /// The widget of a [RenderRowActions].
 class RowActions extends SingleChildRenderObjectWidget {
-  /// The row round [child], offering [actions].
+  /// A swipe row round [child], with [actions].
   const RowActions({super.key, required this.actions, super.child});
 
-  /// The row's actions.
+  /// The actions of the row.
   final Map<CustomSemanticsAction, VoidCallback> actions;
 
   @override

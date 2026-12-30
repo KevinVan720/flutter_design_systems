@@ -13,21 +13,14 @@ import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../../parts/underline.dart';
 
-/// A page of a service, on the theme's background: the [topBar] across the top,
-/// the places ([navigationBar] along the bottom on a phone and down the
-/// start as a rail from [CivicLayout.medium] wide, [sideNavigation] down
-/// the start from [CivicLayout.expanded] wide), the [body] in between. A service's flow (the question pages) gives neither:
-/// one thing per page, and the way out is the bar's back control (in an
-/// app) or the back link (on the site). In a wide window the side
-/// navigation's places start where a page with none starts its column,
-/// under the bar's words, so the bar stands still from page to page.
+/// The layout of a page: a [topBar], the navigation and the [body].
 ///
-/// While the keyboard is up the body stands above it and the places' bar
-/// stands aside, so a page's action ([CivicPageBody.action]) stays in reach.
+/// Give both kinds of navigation: [navigationBar] is shown below a window width
+/// of [CivicLayout.expanded], [sideNavigation] from there. Leave both out for a
+/// form with one question on a page.
 ///
-/// With [skipLinkLabel] the first thing a keyboard reaches is a skip link,
-/// hidden until it has the focus, that jumps past the bar and the places to
-/// the body.
+/// The [body] stays above the keyboard, and the navigation at the bottom hides
+/// while the keyboard is open.
 ///
 /// ```dart
 /// CivicScaffold(
@@ -37,7 +30,7 @@ import '../../parts/underline.dart';
 /// )
 /// ```
 class CivicScaffold extends StatefulWidget {
-  /// A page.
+  /// A page with [body].
   const CivicScaffold({
     super.key,
     required this.body,
@@ -48,28 +41,28 @@ class CivicScaffold extends StatefulWidget {
     this.pageWidth,
   });
 
-  /// The page's own content.
+  /// The page's content.
   final Widget body;
 
-  /// The band across the top: a [CivicTopBar].
+  /// The bar at the top, usually a [CivicTopBar].
   final Widget? topBar;
 
-  /// An app's places ([CivicLayout.isApp]): a [CivicNavigationBar], along
-  /// the bottom on a phone, down the start as a rail from
-  /// [CivicLayout.medium] wide.
+  /// The navigation below a window width of [CivicLayout.expanded]: a
+  /// [CivicNavigationBar]. It is at the bottom on a phone and at the side from
+  /// [CivicLayout.medium].
   final Widget? navigationBar;
 
-  /// The places down the start, from [CivicLayout.expanded] wide: a
+  /// The navigation from a window width of [CivicLayout.expanded]: a
   /// [CivicSideNavigation].
   final Widget? sideNavigation;
 
-  /// The skip link's words, in the reader's language; null shows none.
+  /// The label of a link that jumps over the navigation to the content, for the
+  /// keyboard and screen readers. It shows only with the focus; null leaves it
+  /// out.
   final String? skipLinkLabel;
 
-  /// How wide the frame the top bar's words and the page's column share
-  /// stands, centred in a wide window: [CivicLayout.pageWidth] (a public
-  /// service's 960) when null, inside no other frame. A service whose pages
-  /// stand side by side sets it wider, so its masthead spans them too.
+  /// The width of the content in a wide window, for the bar and the page;
+  /// [CivicLayout.pageWidth], 960, when null.
   final double? pageWidth;
 
   @override
@@ -298,8 +291,8 @@ class _SkipLinkState extends State<_SkipLink> {
   }
 }
 
-/// Lets a pointer through [child] while [passes]; its semantics stay as
-/// they are (an IgnorePointer would block a screen reader's actions too).
+/// Lets a mouse or a finger through [child] while [passes]; a screen reader
+/// still reaches it.
 class _PassPointer extends SingleChildRenderObjectWidget {
   const _PassPointer({required this.passes, super.child});
 
@@ -325,29 +318,14 @@ class _RenderPassPointer extends RenderProxyBox {
       !passes && super.hitTest(result, position: position);
 }
 
-/// A page's content in its reading column: [backLink] first, then the
-/// [errorSummary] when a send found problems, then a [caption] (Question 2
-/// of 5, the section's name) over the [title] (the page's heading), then
-/// [children], with the page's margins and at most [maxWidth] wide (the
-/// theme's measure: short lines read faster), scrolled when it is long. With
-/// no side navigation beside it, the column starts where a centred
-/// [CivicLayout.pageWidth] frame starts in a wide window, in line with the
-/// top bar's words. The heading sets at most half as large again at a
-/// large text size, so its longest word still fits the column; a screen
-/// reader hears it as the heading that names the page.
+/// The content of a page: a heading with its [children], at most [maxWidth]
+/// wide. It scrolls when it is long.
 ///
-/// A question page gives no [title]: its question is the heading
-/// (`isPageHeading` on the field).
+/// On a phone or a tablet the [action] stays at the bottom of the screen; in a
+/// wide window it comes after the [children].
 ///
-/// In an app from [CivicLayout.medium] wide (a tablet) the column stands on
-/// a centred measure.
-///
-/// The page's one [action] (Continue, Start now) stays in reach: in an
-/// app-sized window ([CivicLayout.isApp]) it stands at the page's foot, on
-/// the card's surface over a hairline, while the page scrolls under it (and
-/// over the keyboard while it is up); on the site it follows the
-/// [children]. In an app the way back is the top bar's
-/// ([CivicTopBar.leading]); give [backLink] on the site.
+/// When the question is the heading of the page, leave out [title] and set
+/// `isPageHeading` on the field.
 ///
 /// ```dart
 /// CivicPageBody(
@@ -358,7 +336,7 @@ class _RenderPassPointer extends RenderProxyBox {
 /// )
 /// ```
 class CivicPageBody extends StatelessWidget {
-  /// A page's content.
+  /// The content [children].
   const CivicPageBody({
     super.key,
     required this.children,
@@ -371,31 +349,29 @@ class CivicPageBody extends StatelessWidget {
     this.controller,
   });
 
-  /// The content, top to bottom.
+  /// The content, from top to bottom.
   final List<Widget> children;
 
-  /// The way back, above everything.
+  /// A [CivicBackLink] above everything. In an app, use the back button of the
+  /// top bar instead.
   final Widget? backLink;
 
-  /// A [CivicErrorSummary], under the way back and over the caption and the
-  /// heading, where a reader looks first.
+  /// A [CivicErrorSummary], above the heading.
   final Widget? errorSummary;
 
-  /// Words over the heading: where in the service the reader is.
+  /// A small text above the heading, such as "Question 2 of 5".
   final Widget? caption;
 
-  /// The page's heading.
+  /// The heading of the page.
   final Widget? title;
 
-  /// The page's one action: kept at the foot in an app, after [children] on
-  /// the site.
+  /// The main button of the page.
   final Widget? action;
 
-  /// The widest the column stands: the theme's [CivicThemeData.measure]
-  /// when null.
+  /// The greatest width of the content; [CivicThemeData.measure] when null.
   final double? maxWidth;
 
-  /// The scroll's controller; the body's own when null.
+  /// The scroll controller; null creates one.
   final ScrollController? controller;
 
   @override

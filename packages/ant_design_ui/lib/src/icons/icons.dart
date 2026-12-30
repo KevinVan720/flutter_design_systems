@@ -5,7 +5,7 @@ import 'icon_data.dart';
 
 export 'icon_data.dart';
 
-/// The glyphs ui_core's parts draw in Ant Design.
+/// The icons that the widgets of ui_core show in this theme.
 final RawGlyphs antGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: AntIcons.leftOutlined,
@@ -45,7 +45,7 @@ final RawGlyphs antGlyphs = RawGlyphs({
     ),
 });
 
-/// Draws a [AntIconData] in the [IconTheme]'s size and colour.
+/// Shows an [AntIconData] in the size and colour of the [IconTheme].
 ///
 /// ```dart
 /// const AntIcon(AntIcons.folderOutlined)
@@ -53,7 +53,7 @@ final RawGlyphs antGlyphs = RawGlyphs({
 ///
 /// {@category Icons}
 class AntIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// Shows [icon]. Without a [semanticLabel], a screen reader skips it.
   const AntIcon(
     this.icon, {
     super.key,
@@ -66,17 +66,17 @@ class AntIcon extends StatelessWidget {
   /// The icon.
   final AntIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// The size; that of the [IconTheme] when null.
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// The colour; that of the [IconTheme] when null.
   final Color? color;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in Ant Design's own theme, it does).
+  /// Whether it grows with the user's text size; when null, as in the
+  /// [IconTheme].
   final bool? applyTextScaling;
 
   @override
@@ -152,7 +152,7 @@ class _ShapePainter extends CustomPainter {
       old.icon != icon || old.color != color;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// The shape of the SVG path data [d].
 Path antSvgPath(String d) {
   final path = Path();
   final tokens = RegExp(

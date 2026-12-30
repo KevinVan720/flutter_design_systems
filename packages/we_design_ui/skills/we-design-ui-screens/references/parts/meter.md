@@ -22,7 +22,7 @@ A meter shows how much of a limited amount is in use.
 - `String? semanticLabel`: Its name for a screen reader.
 - `String? semanticValue`: The reading for a screen reader; null, its share of the scale.
 
-`WeMeter.parts(…)`: A meter of several `parts` of one whole, like what fills a disk: each in a colour of its own, side by side, and under them each one's name and value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
+`WeMeter.parts(…)`: A bar that shows how several `parts` fill a whole, such as a disk, with their names below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 
 Used with it: [`WeButton`](button.md).
 

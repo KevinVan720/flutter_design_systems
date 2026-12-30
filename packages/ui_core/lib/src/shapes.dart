@@ -1,20 +1,6 @@
-/// Shapes a design system can open: one corner style for every corner of a
-/// border ([RawCornerStyle], drawn by [RawCornerBorder]), the design system's
-/// corner steps ([RawCornerScale]), the stroke and depth it opens
-/// ([RawShapeScheme]), the ranges its docs and an editor's sliders show for
-/// each ([RawShapeRanges]), and how far a part's shadows reach past it
-/// ([rawShadowExtent]).
-///
-/// Nothing here holds an app's shape to a design system's ranges: every
-/// radius, style, stroke and depth given is drawn as given.
-///
-/// A design system puts a [RawShapeScheme] on its own theme data beside its
-/// colours, lerps it in its theme's lerp (so a theme change animates, corners
-/// morphing from one style to another without a snap), and draws its parts
-/// with borders from it, deriving inner and outer parts with
-/// [RawCornerBorder.inset] and [RawCornerBorder.outset] so they stay fitted
-/// as a step moves. What a design system does not open stays a constant of
-/// its own.
+/// The shapes of a design system: corner styles ([RawCornerStyle],
+/// [RawCornerBorder]), its corner sizes ([RawCornerScale]), and a theme's
+/// shapes together ([RawShapeScheme]).
 library;
 
 import 'dart:math' as math;
@@ -23,34 +9,26 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How a corner is cut. One style shapes all four corners of a
-/// [RawCornerBorder], whose radii may differ. Every style fills the corner's
-/// square, radius by radius, so a radius is the same extent in each.
+/// The shape of the corners of a [RawCornerBorder].
 ///
 /// {@category Shapes & painting}
 enum RawCornerStyle {
-  /// A quarter circle (an ellipse for an elliptical radius), as
-  /// [RoundedRectangleBorder]'s.
+  /// Round, as in [RoundedRectangleBorder].
   round,
 
-  /// A smooth corner whose curvature rises from nothing where it leaves the
-  /// straight sides, so no join shows, as iOS's continuous corners: fuller
-  /// than [round] at the same radius.
+  /// Round and smoother where it meets the sides, as in iOS.
   continuous,
 
-  /// A straight chamfer across the corner, as [BeveledRectangleBorder]'s.
+  /// Cut off in a straight line, as in [BeveledRectangleBorder].
   bevel,
 
-  /// A square cut inward: the corner's square taken out.
+  /// A square cut out of the corner.
   notch,
 
-  /// A stair of equal steps across the corner, each riser and tread on a
-  /// whole logical pixel from the corner: 2 steps under a radius of 8, 3 up
-  /// to 16, 4 above, never a step under a pixel. The count changes in whole
-  /// steps as the radius grows.
+  /// Steps, like stairs, for a pixel style. A larger radius has more steps.
   step,
 
-  /// A quarter circle scooped inward, centred on the corner.
+  /// Round, but curved inwards.
   concave,
 }
 
@@ -288,10 +266,8 @@ List<double>? _mixOrNull(List<double> weights) {
   return null;
 }
 
-/// Each corner's own [RawCornerStyle] on a [RawCornerBorder]: a chamfer at
-/// one corner and a notch at another. Start and end follow the text
-/// direction, so the corners mirror in a right-to-left app. A corner left
-/// null takes the border's [RawCornerBorder.style].
+/// A different [RawCornerStyle] for some corners of a [RawCornerBorder]. Start
+/// and end follow the reading direction.
 ///
 /// ```dart
 /// const RawCornerStyles(
@@ -303,7 +279,8 @@ List<double>? _mixOrNull(List<double> weights) {
 /// {@category Shapes & painting}
 @immutable
 class RawCornerStyles with Diagnosticable {
-  /// The corners given; each one left null takes the border's style.
+  /// Styles for some corners; a corner that is null uses
+  /// [RawCornerBorder.style].
   const RawCornerStyles({
     this.topStart,
     this.topEnd,
@@ -311,23 +288,22 @@ class RawCornerStyles with Diagnosticable {
     this.bottomEnd,
   });
 
-  /// The top corner where the text starts: the top left in a left-to-right
-  /// app.
+  /// The top corner at the start, on the left in left-to-right languages.
   final RawCornerStyle? topStart;
 
-  /// The top corner where the text ends.
+  /// The top corner at the end.
   final RawCornerStyle? topEnd;
 
-  /// The bottom corner where the text starts.
+  /// The bottom corner at the start.
   final RawCornerStyle? bottomStart;
 
-  /// The bottom corner where the text ends.
+  /// The bottom corner at the end.
   final RawCornerStyle? bottomEnd;
 
   // Top start, top end, bottom start, bottom end.
   List<RawCornerStyle?> get _all => [topStart, topEnd, bottomStart, bottomEnd];
 
-  /// Whether no corner is given.
+  /// Whether all corners are null.
   bool get isEmpty => _all.every((s) => s == null);
 
   @override
@@ -385,24 +361,12 @@ class RawCornerStyles with Diagnosticable {
   }
 }
 
-/// A rectangle's outline whose four corners are cut in one [style], each to
-/// its own radius in [borderRadius] (elliptical and directional radii
-/// allowed), or round as a stadium ([full]). A corner may take a style of
-/// its own ([styles]): a chamfer and a notch on one part. A design system's
-/// border for a part whose corners each take their own step comes from
-/// [RawCornerScale.borderOf], where a single corner may be full.
+/// A rectangle whose corners are round, cut off, stepped or of another
+/// [RawCornerStyle].
 ///
-/// Lerps from and to Flutter's [RoundedRectangleBorder] (as
-/// [RawCornerStyle.round]), [RoundedSuperellipseBorder] (as
-/// [RawCornerStyle.continuous]), [BeveledRectangleBorder] (as
-/// [RawCornerStyle.bevel]) and [StadiumBorder] (round and [full]), and
-/// between any two styles, morphing the outline: a `ShapeBorderTween` from a
-/// bevel to a round corner moves the corner continuously, where Flutter's
-/// own borders of two kinds switch halfway.
-///
-/// A round corner at rest draws and clips as an [RRect], Flutter's fast
-/// path; the other styles, and a corner between styles, draw a path made
-/// once per size.
+/// Use it like any other [OutlinedBorder]. It can animate from one style to
+/// another, and from and to Flutter's [RoundedRectangleBorder],
+/// [RoundedSuperellipseBorder], [BeveledRectangleBorder] and [StadiumBorder].
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -420,9 +384,9 @@ class RawCornerStyles with Diagnosticable {
 /// {@category Shapes & painting}
 @immutable
 class RawCornerBorder extends OutlinedBorder {
-  /// Corners cut in [style] (or each in its own of [styles]) to
-  /// [borderRadius]; with [full], to half the shorter side (a stadium), at
-  /// most [maxRadius] when given.
+  /// A border with the same [style] on every corner, except for those in
+  /// [styles]. With [full], the short sides are completely round, up to
+  /// [maxRadius].
   const RawCornerBorder({
     super.side,
     this.style = RawCornerStyle.round,
@@ -450,20 +414,16 @@ class RawCornerBorder extends OutlinedBorder {
     required this._floor,
   });
 
-  /// How every corner is cut that [styles] leaves to it: while lerping
-  /// between two styles, the style with the larger share.
+  /// The style of the corners that aren't in [styles].
   final RawCornerStyle style;
 
-  /// Each corner's own style, where one is given; null: [style] on all four.
-  /// While lerping between two borders whose corners differ, each corner's
-  /// style with the larger share.
+  /// The style of single corners; null uses [style] for all.
   final RawCornerStyles? styles;
 
-  /// Each corner's radius: how far along each side the corner reaches.
+  /// The radius of the corners.
   final BorderRadiusGeometry borderRadius;
 
-  /// The most a [full] corner's radius reaches (a capsule kept from
-  /// ballooning under enlarged text); null, half the shorter side always.
+  /// The largest radius if the border is [full]; null for no limit.
   final double? maxRadius;
 
   // Each corner's: 1, half the shorter side (all four: a stadium); 0, its
@@ -484,8 +444,7 @@ class RawCornerBorder extends OutlinedBorder {
   // The least an inset corner shrinks to.
   final double _floor;
 
-  /// Whether every corner is half the shorter side (a stadium, at most
-  /// [maxRadius]).
+  /// Whether the short sides are completely round, as in a [StadiumBorder].
   bool get full =>
       _fullness.$1 >= 1 &&
       _fullness.$2 >= 1 &&
@@ -511,14 +470,10 @@ class RawCornerBorder extends OutlinedBorder {
       (styles?._all.every((s) => s == null || s == RawCornerStyle.round) ??
           true);
 
-  /// The border of a surface [by] inside this one, its corners concentric with
-  /// these: given the rect deflated by [by], its outline runs parallel to this
-  /// one's. A round corner's radius is this one's less the inset on each side
-  /// (elliptical where the insets differ); a chamfer's keeps its distance; a
-  /// notch's and a stair's keep their size; a scoop meets the sides where its
-  /// parallel does, a little smaller. A corner of 0 stays 0; any other never
-  /// shrinks below [floor] (a design system with no sharp corner gives its
-  /// least). A [full] border stays full inside.
+  /// The border for something [by] further in, with corners that fit inside
+  /// this one.
+  ///
+  /// A corner doesn't become smaller than [floor], unless it is already.
   ///
   /// ```dart
   /// const RawCornerBorder(full: true).inset(const EdgeInsets.all(3))
@@ -539,35 +494,24 @@ class RawCornerBorder extends OutlinedBorder {
     );
   }
 
-  /// The ring [by] outside this one, its corners concentric with these:
-  /// given the rect inflated by [by] (a focus ring's gap and half its
-  /// stroke, for a ring drawn on its centre line). Round a corner smaller than
-  /// [by] it is less round than that, and round a square one square
-  /// ([outsetRadius]). See [inset].
+  /// The border for something [by] further out, such as a focus ring, with
+  /// corners that fit round this one.
   RawCornerBorder outset(EdgeInsetsGeometry by) => inset(by * -1);
 
-  /// The radius of a line that runs [by] outside a round corner of [radius]: a
-  /// focus ring, a glow, a shadow's spread.
+  /// The corner radius of a line that runs [by] outside a corner of [radius],
+  /// such as a focus ring. A square corner stays square, and a small radius
+  /// grows less than [by].
   ///
-  /// It is [radius] and [by], so that the line keeps its distance all round. Round
-  /// a corner smaller than [by] it is less, down to 0 round a square one: a square
-  /// button has a square ring. It is what browsers do with a shadow's spread, and
-  /// has no jump between. Below 0 it runs inside, as a shadow with a negative
-  /// spread does: [radius] less that, and no less than 0.
-  ///
-  /// A [RawCornerBorder] does it by itself in [outset], and [outsetRRect] for the
-  /// four corners of an [RRect]. Both know the part's size too: round the end of a
-  /// thin bar or a dot that is round all across, the line is round as well, where this
-  /// would square it.
+  /// Use [outset] for a [RawCornerBorder] and [outsetRRect] for an [RRect];
+  /// they also keep the ends of a thin bar round.
   static double outsetRadius(double radius, double by) => radius <= 0
       ? 0
       : by <= 0
       ? math.max(0, radius + by)
       : radius + by * _shareOutside(radius, by);
 
-  /// [rrect] with its sides [by] further out, each corner's radius as
-  /// [outsetRadius] has it. [RRect.inflate] adds [by] to all of them, and rounds a
-  /// square one.
+  /// Makes [rrect] larger by [by] on every side, with corners that fit round it
+  /// ([outsetRadius]). [RRect.inflate] would make square corners round.
   static RRect outsetRRect(RRect rrect, double by) {
     final corners = [
       rrect.tlRadius,
@@ -629,11 +573,8 @@ class RawCornerBorder extends OutlinedBorder {
     floor: _floor,
   );
 
-  /// [s] as a corner border, when it is one or one of Flutter's this one
-  /// stands in for ([RoundedRectangleBorder], [RoundedSuperellipseBorder],
-  /// [BeveledRectangleBorder], [StadiumBorder]); null for any other border.
-  /// How a design system insets an app's border concentrically ([inset]) for
-  /// an inner pane or a focus ring, and draws any other border as given.
+  /// [s] as a [RawCornerBorder], if it is one or can be changed to one without
+  /// looking different; null for other borders.
   ///
   /// ```dart
   /// RawCornerBorder.maybeFrom(
@@ -663,11 +604,8 @@ class RawCornerBorder extends OutlinedBorder {
     _ => null,
   };
 
-  /// [s] in [rect] as a rounded rectangle, when it is one: this border with round
-  /// corners, a [RoundedRectangleBorder], a [StadiumBorder], a full
-  /// [CircleBorder], or a border of an app's own whose outline comes out as one;
-  /// null for any other. A painter draws a rounded rectangle for less than a path,
-  /// its shadow above all (`paintSoftShadow`).
+  /// The rounded rectangle that [s] draws in [rect]; null if it draws another
+  /// shape. A rounded rectangle is faster to paint than a path.
   ///
   /// ```dart
   /// RawCornerBorder.maybeRRect(
@@ -1164,14 +1102,8 @@ class RawCornerBorder extends OutlinedBorder {
   }
 }
 
-/// [border]'s outline drawn in dashes: its side's colour and width along
-/// the line the side would draw, [dashes] long and apart (a dash, a gap, a
-/// dash...; an odd count repeats), starting [phase] into the pattern. It
-/// fills, clips and lays out as [border] does. Each closed outline starts
-/// the pattern afresh; a dash longer than the outline draws it whole.
-///
-/// Lerps from and to another dashed border, and from and to a plain
-/// [OutlinedBorder], whose gaps open from nothing.
+/// A [border] drawn with a dashed line. It can animate from and to a plain
+/// border.
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -1191,24 +1123,24 @@ class RawCornerBorder extends OutlinedBorder {
 /// {@category Shapes & painting}
 @immutable
 class RawDashedBorder extends OutlinedBorder {
-  /// [border] drawn in [dashes].
+  /// A [border] drawn with [dashes].
   const RawDashedBorder({
     required this.border,
     this.dashes = const [4, 4],
     this.phase = 0,
   });
 
-  /// The outline dashed, whose side gives the dashes' colour and width.
+  /// The border, whose side gives the colour and the width of the dashes.
   final OutlinedBorder border;
 
-  /// Each dash's and gap's length, in turn: `[6, 3]` is a dash of 6 and a gap
-  /// of 3. None negative, and not all 0.
+  /// The lengths of the dashes and gaps in turn: `[6, 3]` is a dash of 6 and a
+  /// gap of 3.
   final List<double> dashes;
 
-  /// How far into [dashes] the outline starts.
+  /// How far into [dashes] the line starts.
   final double phase;
 
-  /// [border]'s side.
+  /// The side of [border].
   @override
   BorderSide get side => border.side;
 
@@ -1368,42 +1300,37 @@ Path _dashed(Path source, List<double> dashes, double phase) {
   return out;
 }
 
-/// A step of a [RawCornerScale]: Material 3's corner tokens.
+/// A corner size of a design system; [RawCornerScale] gives its radius.
 ///
 /// {@category Shapes & painting}
 enum RawCorner {
-  /// Square: a radius of 0.
+  /// Square, with a radius of 0.
   none,
 
-  /// The least rounding (4 in Material 3).
+  /// By default 4.
   extraSmall,
 
-  /// 8 in Material 3.
+  /// By default 8.
   small,
 
-  /// 12 in Material 3.
+  /// By default 12.
   medium,
 
-  /// 16 in Material 3.
+  /// By default 16.
   large,
 
-  /// The most rounding short of full (28 in Material 3).
+  /// By default 28.
   extraLarge,
 
-  /// Half the shorter side: a stadium, or a circle when square.
+  /// Completely round: a circle if the sides are equal.
   full,
 }
 
-/// Which step ([RawCorner]) each corner of a part takes: an app's per-part
-/// override of the part's own corners, as a part's style carries it. Start
-/// and end follow the text direction, so the corners mirror in a
-/// right-to-left app. A corner left null keeps the part's own ([over]).
+/// A size for each corner, such as in the style of a component. A corner that
+/// is null keeps the component's own size.
 ///
-/// A design system draws every corner given, in its own corner scale
-/// ([RawCornerScale.borderOf]), so an overridden corner follows the theme as
-/// the part's own corners do. A design system that keeps its corners
-/// symmetric says so in its docs and presets ([RawCorners.vertical],
-/// [RawCorners.horizontal]); it never ignores a corner an app gives.
+/// Start and end follow the reading direction. [RawCornerScale.borderOf] makes
+/// a border from it.
 ///
 /// ```dart
 /// const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none)
@@ -1412,7 +1339,7 @@ enum RawCorner {
 /// {@category Shapes & painting}
 @immutable
 class RawCorners with Diagnosticable {
-  /// The corners given; each one left null keeps the part's own.
+  /// Sizes for some corners; a corner that is null keeps the component's own.
   const RawCorners({
     this.topStart,
     this.topEnd,
@@ -1420,15 +1347,14 @@ class RawCorners with Diagnosticable {
     this.bottomEnd,
   });
 
-  /// [step] on every corner.
+  /// The same size for every corner.
   const RawCorners.all(RawCorner step)
     : topStart = step,
       topEnd = step,
       bottomStart = step,
       bottomEnd = step;
 
-  /// The corners given, every other one square ([RawCorner.none]), as
-  /// [BorderRadius.only] makes the others 0.
+  /// Sizes for some corners; the others are square.
   ///
   /// ```dart
   /// const RawCorners.only(topStart: RawCorner.large)
@@ -1440,9 +1366,8 @@ class RawCorners with Diagnosticable {
     RawCorner this.bottomEnd = RawCorner.none,
   });
 
-  /// [top] on both top corners, [bottom] on both bottom ones: a sheet's
-  /// rounded top and square foot, mirrored top to bottom. A side left null
-  /// keeps the part's own.
+  /// One size for the two [top] corners and one for the two [bottom] corners. A
+  /// side that is null keeps the component's own.
   ///
   /// ```dart
   /// const RawCorners.vertical(
@@ -1456,9 +1381,8 @@ class RawCorners with Diagnosticable {
       bottomStart = bottom,
       bottomEnd = bottom;
 
-  /// [start] on both corners where the text starts, [end] on both where it
-  /// ends: the outer ends of a segmented row, mirrored in a right-to-left
-  /// app. A side left null keeps the part's own.
+  /// One size for the two corners at the [start] and one for the two at the
+  /// [end]. A side that is null keeps the component's own.
   ///
   /// ```dart
   /// const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none)
@@ -1469,32 +1393,31 @@ class RawCorners with Diagnosticable {
       topEnd = end,
       bottomEnd = end;
 
-  /// The top corner where the text starts: the top left in a left-to-right
-  /// app.
+  /// The top corner at the start, on the left in left-to-right languages.
   final RawCorner? topStart;
 
-  /// The top corner where the text ends.
+  /// The top corner at the end.
   final RawCorner? topEnd;
 
-  /// The bottom corner where the text starts.
+  /// The bottom corner at the start.
   final RawCorner? bottomStart;
 
-  /// The bottom corner where the text ends.
+  /// The bottom corner at the end.
   final RawCorner? bottomEnd;
 
   List<RawCorner?> get _all => [topStart, topEnd, bottomStart, bottomEnd];
 
-  /// Whether no corner is given.
+  /// Whether all corners are null.
   bool get isEmpty =>
       topStart == null &&
       topEnd == null &&
       bottomStart == null &&
       bottomEnd == null;
 
-  /// Whether every corner given takes the same step (none given: true).
+  /// Whether all corners that aren't null have the same size.
   bool get isUniform => _all.nonNulls.toSet().length <= 1;
 
-  /// This over [base]: each corner this gives, else [base]'s.
+  /// A copy whose null corners come from [base].
   RawCorners over(RawCorners base) => RawCorners(
     topStart: topStart ?? base.topStart,
     topEnd: topEnd ?? base.topEnd,
@@ -1547,11 +1470,8 @@ class RawCorners with Diagnosticable {
   }
 }
 
-/// A design system's corner steps, Material 3's tokens ([RawCorner]) in one
-/// corner [style], each a radius the design system sets; Material 3's
-/// numbers by default. A design system derives its other radii from these
-/// steps (an inner pane with [RawCornerBorder.inset]), so they follow when an
-/// app moves a step.
+/// The corner sizes of a design system: a radius for each [RawCorner], and one
+/// [style] for all. The defaults are those of Material 3.
 ///
 /// ```dart
 /// const RawCornerScale(small: 6, medium: 10, large: 20).border(
@@ -1563,7 +1483,7 @@ class RawCorners with Diagnosticable {
 /// {@category Shapes & painting}
 @immutable
 class RawCornerScale with Diagnosticable {
-  /// Steps in [style].
+  /// Corner sizes in [style].
   const RawCornerScale({
     this.style = RawCornerStyle.round,
     this.extraSmall = 4,
@@ -1591,33 +1511,30 @@ class RawCornerScale with Diagnosticable {
     required this._mix,
   });
 
-  /// How every corner is cut: while lerping between two styles, the style
-  /// with the larger share (the borders morph between them).
+  /// The style of the corners.
   final RawCornerStyle style;
 
-  /// [RawCorner.extraSmall]'s radius.
+  /// The radius of [RawCorner.extraSmall].
   final double extraSmall;
 
-  /// [RawCorner.small]'s radius.
+  /// The radius of [RawCorner.small].
   final double small;
 
-  /// [RawCorner.medium]'s radius.
+  /// The radius of [RawCorner.medium].
   final double medium;
 
-  /// [RawCorner.large]'s radius.
+  /// The radius of [RawCorner.large].
   final double large;
 
-  /// [RawCorner.extraLarge]'s radius.
+  /// The radius of [RawCorner.extraLarge].
   final double extraLarge;
 
-  /// The most a [RawCorner.full] corner reaches ([RawCornerBorder.maxRadius]);
-  /// null, half the shorter side always.
+  /// The largest radius of [RawCorner.full]; null for no limit.
   final double? fullMaxRadius;
 
   final List<double>? _mix;
 
-  /// [step]'s radius: 0 for [RawCorner.none], infinity for [RawCorner.full]
-  /// (half the shorter side, resolved against the size).
+  /// The radius of [step]; infinity for [RawCorner.full].
   double radius(RawCorner step) => switch (step) {
     RawCorner.none => 0,
     RawCorner.extraSmall => extraSmall,
@@ -1628,8 +1545,7 @@ class RawCornerScale with Diagnosticable {
     RawCorner.full => double.infinity,
   };
 
-  /// A border at [step], its corners in this scale's style, [side] its
-  /// stroke.
+  /// A border whose corners all have the size [step].
   RawCornerBorder border(RawCorner step, {BorderSide side = BorderSide.none}) {
     final full = step == RawCorner.full;
     return RawCornerBorder._raw(
@@ -1646,13 +1562,7 @@ class RawCornerScale with Diagnosticable {
     );
   }
 
-  /// A border whose corners each take their own step of [corners] (a corner
-  /// left null is square), in this scale's style, [side] its stroke. Start
-  /// and end follow the text direction, so the corners mirror in a
-  /// right-to-left app. A [RawCorner.full] corner reaches half the shorter
-  /// side (at most [fullMaxRadius]), and corners that would overlap shrink
-  /// together. Where every corner takes one step, the same border as
-  /// [border].
+  /// A border with a size for each corner; a corner that is null is square.
   ///
   /// ```dart
   /// const RawCornerScale(style: RawCornerStyle.bevel).borderOf(
@@ -1693,8 +1603,8 @@ class RawCornerScale with Diagnosticable {
     );
   }
 
-  /// Every step times [factor], [fullMaxRadius] too: an app's "rounder" or
-  /// "squarer" in one value, drawn as given.
+  /// A copy with every radius multiplied by [factor], for a rounder or squarer
+  /// design.
   RawCornerScale scaled(double factor) {
     assert(factor >= 0 && factor < double.infinity);
     return RawCornerScale._raw(
@@ -1709,7 +1619,7 @@ class RawCornerScale with Diagnosticable {
     );
   }
 
-  /// A copy with the given values.
+  /// A copy with the given fields replaced.
   RawCornerScale copyWith({
     RawCornerStyle? style,
     double? extraSmall,
@@ -1729,8 +1639,7 @@ class RawCornerScale with Diagnosticable {
     mix: style == null ? _mix : null,
   );
 
-  /// Between [a] and [b]: every step lerped, and the corners between their
-  /// styles, so a border from the result morphs from one style to the other.
+  /// Blends [a] and [b], from one corner style to the other too.
   static RawCornerScale lerp(RawCornerScale a, RawCornerScale b, double t) {
     if (identical(a, b)) return a;
     final weights = _lerpWeights(
@@ -1791,11 +1700,8 @@ class RawCornerScale with Diagnosticable {
   }
 }
 
-/// The shape constants a design system opens, the shape counterpart of a
-/// colour scheme: its [corners], the [stroke] its lines derive from, and the
-/// [depth] of its relief, offset or shadow. A design system puts one on its
-/// theme data and lerps it in its theme's lerp. Null is "not opened": the
-/// design system draws its own constant, never a 0.
+/// The shapes of a design system's theme: its [corners], the width of its lines
+/// and the strength of its shadows.
 ///
 /// ```dart
 /// RawShapeScheme.lerp(
@@ -1821,19 +1727,18 @@ class RawShapeScheme with Diagnosticable {
 
   const RawShapeScheme._raw(this.corners, this.stroke, this.depth);
 
-  /// The design system's corner steps, one radius for each [RawCorner].
+  /// The corner sizes.
   final RawCornerScale corners;
 
-  /// The weight, in logical pixels, the design system's lines derive from (a
-  /// hairline stays a hairline); null when the design system opens none.
+  /// The width of lines and borders; null if the design system has no setting
+  /// for it.
   final double? stroke;
 
-  /// The design system's relief, offset or shadow as a multiple of its
-  /// design (1); null when the design system opens none. Colour and opacity
-  /// stay the design system's.
+  /// The strength of shadows and raised edges, where 1 is the design system's
+  /// own; null if it has no setting for it.
   final double? depth;
 
-  /// A copy with the given values.
+  /// A copy with the given fields replaced.
   RawShapeScheme copyWith({
     RawCornerScale? corners,
     double? stroke,
@@ -1844,7 +1749,7 @@ class RawShapeScheme with Diagnosticable {
     depth: depth ?? this.depth,
   );
 
-  /// Between [a] and [b]. A value opened on one side only switches halfway.
+  /// Blends [a] and [b]. A value that is null on one side changes half way.
   static RawShapeScheme lerp(RawShapeScheme a, RawShapeScheme b, double t) {
     if (identical(a, b)) return a;
     double? open(double? x, double? y) =>
@@ -1877,9 +1782,8 @@ class RawShapeScheme with Diagnosticable {
   }
 }
 
-/// A range of one of a design system's shape constants: [min] to [max], one
-/// value when [isFixed]. A design system's docs and an editor's slider read it
-/// ([RawShapeRanges]); nothing holds an app's value to it.
+/// A range for one of a design system's shape values, such as for a slider in
+/// an editor. It limits nothing by itself.
 ///
 /// ```dart
 /// const RawBand(10, 20).clamp(40)
@@ -1888,28 +1792,28 @@ class RawShapeScheme with Diagnosticable {
 /// {@category Shapes & painting}
 @immutable
 class RawBand {
-  /// From [min] to [max].
+  /// A range from [min] to [max].
   const RawBand(this.min, this.max) : assert(min >= 0), assert(min <= max);
 
-  /// [value] alone: a constant the design system keeps.
+  /// A single value that can't change.
   const RawBand.fixed(double value) : this(value, value);
 
-  /// Any length.
+  /// Any value from 0.
   static const RawBand any = RawBand(0, double.infinity);
 
-  /// The range's lower end.
+  /// The smallest value.
   final double min;
 
-  /// The range's upper end (`double.infinity` in [any]).
+  /// The largest value.
   final double max;
 
-  /// Whether the band holds one value.
+  /// Whether [min] and [max] are the same.
   bool get isFixed => min == max;
 
-  /// Whether [value] is in the band.
+  /// Whether [value] is in the range.
   bool contains(double value) => value >= min && value <= max;
 
-  /// [value] moved to the nearer end when outside: a slider's own bounds.
+  /// The value in the range that is nearest to [value].
   double clamp(double value) => value.clamp(min, max).toDouble();
 
   @override
@@ -1935,18 +1839,11 @@ const List<List<RawCornerStyle>> _kin = [
   [RawCornerStyle.concave],
 ];
 
-/// The ranges a design system keeps its [RawShapeScheme] in: the corner
-/// [styles] its own presets use (the first its default), a band per corner
-/// step, and bands for the stroke and depth it opens. One const per design
-/// system, the code twin of the table in its theme's docs, for those docs, an
-/// editor's sliders ([RawBand.min], [RawBand.max]) and a design system's
-/// tests of its own presets ([describe]).
+/// The corner styles and ranges that fit a design system, for sliders in an
+/// editor and for tests of its presets.
 ///
-/// Nothing applies them: a design system draws every scheme it is given as
-/// given, a radius past a band's end, a style outside [styles] and a stroke
-/// or depth the design system has no band for included. [fit] moves a scheme
-/// into the ranges for an editor's "reset to the design system's ranges"; a
-/// design system never calls it on an app's value.
+/// They limit nothing by themselves: a design system draws any [RawShapeScheme]
+/// as given.
 ///
 /// ```dart
 /// const RawShapeRanges(
@@ -1960,8 +1857,7 @@ const List<List<RawCornerStyle>> _kin = [
 /// {@category Shapes & painting}
 @immutable
 class RawShapeRanges with Diagnosticable {
-  /// Ranges for a design system's [RawShapeScheme]; a band left out allows
-  /// any value.
+  /// The ranges for a design system; one left out allows any value.
   const RawShapeRanges({
     this.styles = const {RawCornerStyle.round},
     this.extraSmall = RawBand.any,
@@ -1974,51 +1870,45 @@ class RawShapeRanges with Diagnosticable {
     this.depth,
   });
 
-  /// The corner styles the design system uses, its default first.
+  /// The corner styles that fit, the default first.
   final Set<RawCornerStyle> styles;
 
-  /// [RawCornerScale.extraSmall]'s range.
+  /// The range of [RawCornerScale.extraSmall].
   final RawBand extraSmall;
 
-  /// [RawCornerScale.small]'s range.
+  /// The range of [RawCornerScale.small].
   final RawBand small;
 
-  /// [RawCornerScale.medium]'s range.
+  /// The range of [RawCornerScale.medium].
   final RawBand medium;
 
-  /// [RawCornerScale.large]'s range.
+  /// The range of [RawCornerScale.large].
   final RawBand large;
 
-  /// [RawCornerScale.extraLarge]'s range.
+  /// The range of [RawCornerScale.extraLarge].
   final RawBand extraLarge;
 
-  /// [RawCornerScale.fullMaxRadius]'s range, when the scheme gives one; null:
-  /// no range.
+  /// The range of [RawCornerScale.fullMaxRadius]; null allows any value.
   final RawBand? fullMaxRadius;
 
-  /// [RawShapeScheme.stroke]'s range; null: the design system has no stroke
-  /// of its own to open (one given is still drawn).
+  /// The range of [RawShapeScheme.stroke]; null if the design system has no
+  /// setting for it.
   final RawBand? stroke;
 
-  /// [RawShapeScheme.depth]'s range; null: the design system has no depth of
-  /// its own to open (one given is still drawn).
+  /// The range of [RawShapeScheme.depth]; null if the design system has no
+  /// setting for it.
   final RawBand? depth;
 
-  /// Whether every value of [scheme] lies in these ranges: [describe] finds
-  /// nothing.
+  /// Whether every value of [scheme] is in its range.
   bool contains(RawShapeScheme scheme) => _outside(scheme).isEmpty;
 
-  /// What of [scheme] lies outside these ranges, one line each ("medium 40,
-  /// past the range's most, 20"), for a design system's tests of its presets
-  /// and an editor's hint. Empty when [contains]. The text is not API: a
-  /// minor version may reword it; test [contains] or the count instead.
+  /// What in [scheme] is out of range, one text for each value, such as "medium
+  /// 40, past the range's most, 20". Don't test for the exact text, which can
+  /// change.
   List<String> describe(RawShapeScheme scheme) => _outside(scheme);
 
-  /// [scheme] moved into these ranges: each value to its range's nearer end,
-  /// the style to the nearest of [styles] (its kin first: round and
-  /// continuous; bevel, notch and step), a stroke or depth with no range kept
-  /// as given. For an editor's reset; a design system draws an app's scheme
-  /// as given and never fits it.
+  /// A copy of [scheme] with every value moved into its range, and with the
+  /// nearest style that fits. Use it for a reset in an editor.
   RawShapeScheme fit(RawShapeScheme scheme) {
     final c = scheme.corners;
     return RawShapeScheme(
@@ -2145,13 +2035,8 @@ class RawShapeRanges with Diagnosticable {
   }
 }
 
-/// How far [shadows] reach past the box they are drawn round, side by side:
-/// each shadow's spread and twice its blur radius, moved by its offset (the
-/// reach `DesignShadowClipCheck` reads), the most of every shadow on each
-/// side, never under 0. An inner shadow ([BlurStyle.inner]) reaches nothing
-/// outside. A design system sizes the room it keeps round a part, and its
-/// clips, from the shadows it draws (an app's own included), never from
-/// constants.
+/// How far [shadows] reach outside a box on each side, such as to leave space
+/// for them in a scroll view. A [BlurStyle.inner] shadow doesn't count.
 ///
 /// ```dart
 /// rawShadowExtent(const [

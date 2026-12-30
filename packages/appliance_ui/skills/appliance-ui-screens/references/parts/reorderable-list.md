@@ -19,7 +19,7 @@ A reorderable list lets people put its rows in their own order.
 - `required String Function(T) labelOf`: An item's name for a screen reader.
 - `String Function(T)? title`: A row's label.
 - `String? Function(T)? subtitle`: A row's second line.
-- `Widget Function(BuildContext, T)? itemBuilder`: What a row holds before its grip, laid out as given; null: `title` and `subtitle`.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; null shows `title` and `subtitle`.
 - `bool shrinkWrap = true`: Whether it is as tall as its rows (inside another scroll view).
 
 Used with it: [`ApplianceButton`](button.md).

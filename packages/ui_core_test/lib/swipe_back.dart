@@ -1,5 +1,5 @@
-/// Tests a design system runs on its page route: on an iPhone a finger from the
-/// screen's start edge takes the page back.
+/// A test for a design system's page route: on an iPhone, a swipe from the
+/// start edge must go back.
 ///
 /// ```dart
 /// testSwipeBack(
@@ -13,21 +13,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
-/// Tests that a page of the design system goes back under a finger as an
-/// iPhone's own pages do.
+/// Tests that a swipe from the start edge of the screen goes back to the
+/// previous page, on iOS and where a [RawPlatformScope] is set to iOS.
 ///
-/// [app] is the constructor of the design system's app, [route] makes its page
-/// route.
+/// [app] is the constructor of the design system's app, and [route] creates its
+/// page route.
 ///
-/// The page goes with the finger from the screen's start edge, the right one
-/// where the words run from right to left, and the one under it is there when
-/// the finger is let go past the middle. A page that may not be left
-/// ([PopScope.canPop]) stays. So it does on an iPhone and where
-/// [RawPlatformScope] says that the app stands on one, as a preview does; on
-/// Android, whose own gesture goes back, nothing moves. A design system that
-/// follows a phone where a page of the app's own goes back under a finger too
-/// says so with [onAndroid]: there the swipe goes back as well, in the way that
-/// phone's pages do.
+/// The page must move with the finger, and stay if [PopScope.canPop] is false.
+/// On Android nothing can move, as the system has its own gesture; with
+/// [onAndroid] the swipe must go back there too.
 void testSwipeBack({
   required Widget Function({
     GlobalKey<NavigatorState>? navigatorKey,

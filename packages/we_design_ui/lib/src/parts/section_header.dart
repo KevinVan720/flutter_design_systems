@@ -6,11 +6,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The name of a section in small grey words, with something at its end: a
-/// count, a button.
+/// The title of a section, with something at its end, such as a count or a
+/// button.
 ///
-/// What stands at the end goes under the name where the two have no room side
-/// by side. A screen reader hears the name as a heading.
+/// A screen reader reads the title as a heading.
 ///
 /// ```dart
 /// WeSectionHeader(
@@ -21,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class WeSectionHeader extends StatelessWidget {
-  /// A header that says [title].
+  /// A header with [title].
   const WeSectionHeader({
     super.key,
     required this.title,
@@ -29,14 +28,15 @@ class WeSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The section's name.
+  /// The title.
   final Widget title;
 
-  /// What stands at its end.
+  /// Something at the end, or below the title when there is no space.
   final Widget? trailing;
 
-  /// Its look over [WeThemeData.sectionHeaderStyle]: the words and the
-  /// padding.
+  /// Its style, over [WeThemeData.sectionHeaderStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `padding`.
   final WeStyle? style;
 
   @override
@@ -73,6 +73,6 @@ class WeSectionHeader extends StatelessWidget {
   }
 }
 
-/// The words over a section. Not exported.
+/// The text style of the title of a section.
 TextStyle weSectionWords(WePart part) =>
     part.text(part.type.secondary, part.ink(part.colors.inkMuted));

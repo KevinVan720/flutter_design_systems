@@ -17,9 +17,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required int selectedIndex`: The current place.
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
 - `bool extended = false`: Whether the places are rows, each glyph beside its name.
-- `Widget? header`: The app's name over an `extended` rail's places, one line.
+- `Widget? header`: Something above the destinations, such as the name of the app.
 - `Widget? action`: A key over the places: the app's main action.
-- `Widget? footer`: What stands at the rail's foot.
+- `Widget? footer`: Shown at the bottom.
 
 Used with it: [`PixelDestination`](page.md), [`PixelIcon`](drawn-in-pixels.md).
 

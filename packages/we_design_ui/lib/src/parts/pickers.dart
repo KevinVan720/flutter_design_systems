@@ -49,8 +49,9 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height.
+/// Sets a value by moving a ruler under a mark, such as a weight.
+///
+/// When people need an exact number, use a [WeNumberField].
 ///
 /// ```dart
 /// WeRulerPicker(
@@ -65,7 +66,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class WeRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler at [value].
   const WeRulerPicker({
     super.key,
     required this.value,
@@ -83,35 +84,36 @@ class WeRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest value.
   final double min;
 
-  /// The greatest number.
+  /// The highest value.
   final double max;
 
-  /// The number from one mark to the next.
+  /// How much one step changes the value.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// How many steps are between two numbers on the ruler.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a value, such as "62.5 kg", also for a screen reader; the number
+  /// when null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -120,8 +122,10 @@ class WeRulerPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.pickerStyle]: the line in the
-  /// middle ([WeStyle.iconColor]) and the figures.
+  /// Its style, over [WeThemeData.pickerStyle]. `iconColor` is for the mark in
+  /// the middle, `foregroundColor` and `textStyle` for the value.
+  ///
+  /// Uses only these, `backgroundColor`, `sideColor` and `borderRadius`.
   final WeStyle? style;
 
   @override
@@ -245,7 +249,9 @@ class WeRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning a knob on a ring, green as far as the value.
+/// A round slider to set a value by turning a handle, such as a temperature.
+///
+/// When people need an exact number, use a [WeNumberField].
 ///
 /// ```dart
 /// WeDialPicker(
@@ -261,7 +267,7 @@ class WeRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class WeDialPicker extends StatelessWidget {
-  /// A knob from [min] to [max] turned to [value].
+  /// A round slider at [value].
   const WeDialPicker({
     super.key,
     required this.value,
@@ -280,38 +286,39 @@ class WeDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest value.
   final double min;
 
-  /// The greatest number.
+  /// The highest value.
   final double max;
 
-  /// The number from one stop to the next.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many small marks stand inside the ring.
+  /// The number of marks inside the ring.
   final int tickCount;
 
-  /// How wide it is.
+  /// The width.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a value, such as "21.5°", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -320,9 +327,10 @@ class WeDialPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.pickerStyle]: the ring as
-  /// far as the value ([WeStyle.backgroundColor]), the knob
-  /// ([WeStyle.iconColor]) and the figures.
+  /// Its style, over [WeThemeData.pickerStyle]. `backgroundColor` is for the
+  /// filled part of the ring and `iconColor` for the handle.
+  ///
+  /// Uses only these, `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override
@@ -466,13 +474,12 @@ class _DialPainter extends CustomPainter {
       old.mark != mark;
 }
 
-/// One wheel of a [WeWheelPicker]: how many rows it has and their words.
+/// A column of a [WeWheelPicker], with the number of its rows and their labels.
 ///
 /// {@category Inputs}
 typedef WeWheelColumn = RawPickerColumn;
 
-/// Columns to turn to a choice, side by side: hours and minutes, a height. The
-/// rows chosen lie on one grey block.
+/// Columns that turn to select a value, such as hours and minutes.
 ///
 /// ```dart
 /// WeWheelPicker(
@@ -488,7 +495,7 @@ typedef WeWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class WeWheelPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// A picker with [columns].
   const WeWheelPicker({
     super.key,
     required this.columns,
@@ -500,26 +507,28 @@ class WeWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The wheels.
+  /// The columns.
   final List<WeWheelColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The index of the selected row in each column.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the new selection when a column stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows a wheel shows.
+  /// How many rows are visible.
   final int visibleItemCount;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first column takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.pickerStyle]: the ground of the rows chosen,
-  /// its corner and the words.
+  /// Its style, over [WeThemeData.pickerStyle]. `backgroundColor`, the border,
+  /// `borderRadius` and `shadows` are for the box behind the selected rows.
+  ///
+  /// Uses only these, `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override

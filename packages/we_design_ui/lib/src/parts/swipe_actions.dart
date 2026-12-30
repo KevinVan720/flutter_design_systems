@@ -9,21 +9,20 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind a [WeSwipeActions]' row.
+/// An action of a [WeSwipeActions].
 ///
 /// {@category Containers}
 typedef WeSwipeAction = RawSwipeAction;
 
-/// Opens and closes a [WeSwipeActions] from outside.
+/// Opens and closes a [WeSwipeActions] from your code.
 ///
 /// {@category Containers}
 typedef WeSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside from the actions behind it: blocks as high as the row,
-/// with white words, red for what destroys something.
+/// A row that shows actions when it is swiped to the side.
 ///
-/// A screen reader and the keyboard reach the actions from the row's own menu
-/// of actions, without a swipe.
+/// A screen reader and the keyboard get the actions as a menu, but not
+/// everybody finds them, so put them in another place too.
 ///
 /// ```dart
 /// WeSwipeActions(
@@ -41,7 +40,7 @@ typedef WeSwipeActionsController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class WeSwipeActions extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// A row with actions.
   const WeSwipeActions({
     super.key,
     required this.child,
@@ -56,24 +55,25 @@ class WeSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe towards the reading end shows, from the row's edge.
+  /// The actions at the start of the row, with the outermost first.
   final List<WeSwipeAction> startActions;
 
-  /// The actions a swipe towards the reading start shows, from the row's
-  /// edge.
+  /// The actions at the end of the row, with the outermost first.
   final List<WeSwipeAction> endActions;
 
   /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Opens and closes it from outside.
+  /// Opens and closes it from your code; null creates one.
   final WeSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [WeThemeData.swipeActionsStyle]: the actions'
-  /// ground, their words and icons, and the corner.
+  /// The style of the actions, over [WeThemeData.swipeActionsStyle].
+  /// `backgroundColor` replaces the red of a destructive action too.
+  ///
+  /// Doesn't use `padding`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override

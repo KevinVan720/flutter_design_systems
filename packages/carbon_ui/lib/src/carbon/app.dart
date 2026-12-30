@@ -1,5 +1,4 @@
-/// [CarbonApp]: an app in Carbon on Flutter's widgets layer; [CarbonHost]:
-/// Carbon installed in one widget, in light or dark mode.
+/// An app with Carbon, and Carbon set up in another app.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,27 +10,12 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// An app in Carbon on Flutter's widgets layer, as `CupertinoApp` is an app
-/// in Cupertino: it installs everything an app needs from the look, so
-/// nothing else is set up.
+/// An app with Carbon, as `CupertinoApp` is one with Cupertino. It sets up the
+/// theme, light and dark, the pages, the scrolling and the toasts.
 ///
-/// - **The look.** A [CarbonHost] under the navigator: [theme] in light mode and
-///   [darkTheme] in dark mode (Carbon's own text colours when null), picked by
-///   [brightness] or the device, moving between them on a calm spring,
-///   the background, the text's style and colour, and the toasts.
-/// - **Pages.** [home], [routes] and named routes change in Carbon's way
-///   ([CarbonPageRoute], iOS's edge swipe included).
-/// - **Scrolling.** [CarbonScrollBehavior], unless [scrollBehavior] is given.
-/// - **Words.** ui_core's words and Flutter's widget words
-///   ([RawWidgetsLocalizations.delegates]) in the app's [locale], with its
-///   reading direction (right to left in Arabic, Hebrew, Persian and Urdu).
-///   A delegate in [localizationsDelegates] wins over these. Material or
-///   Cupertino widgets of the app's own read their own words: the app adds
-///   their delegates to [localizationsDelegates].
-///
-/// [CarbonApp.router] takes a [RouterConfig] (go_router's, say), or a
-/// [Router]'s delegates, in place of the navigator's routes; a router's
-/// pages change in Carbon's way with [CarbonPage].
+/// An app that keeps its `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts a
+/// [CarbonHost] in its `builder:` instead. Material or Cupertino widgets in a
+/// [CarbonApp] need their delegates in [localizationsDelegates].
 ///
 /// ```dart
 /// CarbonApp(home: const CarbonScreen(topBar: CarbonAppBar(title: Text('Books')), body: CarbonListTile(title: Text('Stoner'))))
@@ -39,8 +23,7 @@ import 'theme.dart';
 ///
 /// {@category Shell and navigation}
 class CarbonApp extends StatefulWidget {
-  /// An app whose navigator opens on [home], or on [initialRoute] among
-  /// [routes].
+  /// An app with a [Navigator], for [home], [routes] and [onGenerateRoute].
   const CarbonApp({
     super.key,
     this.navigatorKey,
@@ -78,8 +61,8 @@ class CarbonApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a [Router] gives: [routerConfig], or
-  /// [routerDelegate] with the parts that go with it.
+  /// An app with a [Router], such as go_router. Give it a [routerConfig] or a
+  /// [routerDelegate]; [CarbonPage] is a page with Carbon's transition.
   const CarbonApp.router({
     super.key,
     this.routeInformationProvider,
@@ -123,10 +106,10 @@ class CarbonApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The theme in light mode; Carbon's own ([CarbonThemeData.light]) when null.
+  /// The theme in light mode; [CarbonThemeData.light] when null.
   final CarbonThemeData? theme;
 
-  /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
+  /// The theme in dark mode; [CarbonThemeData.dark] when null.
   final CarbonThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.
@@ -169,8 +152,7 @@ class CarbonApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator (or the router's pages) under Carbon's host: its
-  /// context reads [CarbonTheme].
+  /// Wraps all pages, below the theme.
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -181,8 +163,8 @@ class CarbonApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; the light theme's
-  /// accent when null.
+  /// The app's colour in the list of open apps; the light theme's
+  /// [CarbonColors.interactive] when null.
   final Color? color;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
@@ -219,7 +201,7 @@ class CarbonApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; [CarbonScrollBehavior] when null.
+  /// How scroll views behave; [CarbonScrollBehavior] when null.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -367,11 +349,8 @@ class _AppScroll extends InheritedWidget {
   bool updateShouldNotify(_AppScroll old) => false;
 }
 
-/// Carbon's scroll behaviour, the one [CarbonApp] installs (and
-/// [CarbonHost] under another app): on a desktop a thin square thumb at a
-/// vertical scroll view's edge, on Android the page stretching
-/// at its end, elsewhere the platform's own. A `ScrollConfiguration` of the
-/// app's own below the host wins.
+/// How scrolling looks: a thin scroll bar on a desktop, and Android's stretch.
+/// [CarbonApp] and [CarbonHost] set it.
 ///
 /// ```dart
 /// CarbonApp(scrollBehavior: const CarbonScrollBehavior(), home: const CarbonScreen(topBar: CarbonAppBar(title: Text('Notes')), body: SizedBox()))
@@ -427,12 +406,11 @@ class CarbonScrollBehavior extends ScrollBehavior {
   };
 }
 
-/// Carbon for [child] by the light it is read in: [theme] in light mode,
-/// [darkTheme] in dark mode (the platform's, a preview frame's, or
-/// [brightness] when given), each Carbon's own text colours when left out, moving
-/// between them, with a [CarbonToaster] over it. [CarbonApp] puts it under
-/// its navigator; an app on `MaterialApp`, `CupertinoApp` or
-/// `WidgetsApp` puts it in their `builder:`.
+/// Sets up Carbon in an app: the theme, the background, the toasts and the
+/// status bar. Put it in the `builder:` of a `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp`; a [CarbonApp] has it already.
+///
+/// It follows the platform's light or dark mode unless [brightness] is set.
 ///
 /// ```dart
 /// WidgetsApp(color: const Color(0xFF2453C0), builder: (context, child) => CarbonHost(child: child!), home: const CarbonScreen(topBar: CarbonAppBar(title: Text('Books')), body: SizedBox()))
@@ -440,7 +418,7 @@ class CarbonScrollBehavior extends ScrollBehavior {
 ///
 /// {@category Shell and navigation}
 class CarbonHost extends StatelessWidget {
-  /// Carbon for [child].
+  /// Sets up Carbon for [child].
   const CarbonHost({
     super.key,
     required this.child,
@@ -449,13 +427,13 @@ class CarbonHost extends StatelessWidget {
     this.brightness,
   });
 
-  /// The app.
+  /// The app's navigator, as the `builder:` passes it.
   final Widget child;
 
-  /// The theme in light mode; Carbon's own ([CarbonThemeData.light]) when null.
+  /// The theme in light mode; [CarbonThemeData.light] when null.
   final CarbonThemeData? theme;
 
-  /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
+  /// The theme in dark mode; [CarbonThemeData.dark] when null.
   final CarbonThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.

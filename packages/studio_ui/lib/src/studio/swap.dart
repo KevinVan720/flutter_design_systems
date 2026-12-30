@@ -6,15 +6,12 @@ import 'component_themes.dart';
 import 'parts/relight.dart';
 import 'theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, the old piece goes dark and the new one comes on in
-/// its place, as the legend of a lit key does; the width follows. Changed back
-/// half way, it goes back the way it came. Under Reduce Motion the size changes
-/// at once and the pieces fade for a moment.
+/// A small widget that changes in its place, as an icon or a text. When [value]
+/// changes, the old one fades out and the new one fades in, and the size moves
+/// along. With Reduce Motion the size changes at once.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// Only the new one can be pressed and read. A screen reader doesn't read the
+/// change by itself; for that, put a `Semantics(liveRegion: true)` round it.
 ///
 /// ```dart
 /// StudioSwap<bool>(
@@ -23,7 +20,7 @@ import 'theme.dart';
 /// )
 /// ```
 class StudioSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] makes for [value].
   const StudioSwap({
     super.key,
     required this.value,
@@ -32,19 +29,19 @@ class StudioSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// What is shown; another value starts the change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// Where the widgets stand while the size moves; null keeps them where the
+  /// old one was.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [StudioComponentThemes.swap].
+  /// Its style, over [StudioComponentThemes.swap].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final StudioStyle? style;
 
   @override

@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showTermToast(context, …)` gives `RawToastController`: Shows a toast reading `message` in `tone` under the nearest `TermToaster`, with an action when `actionLabel` and `onAction` are given; it goes after `duration`, never under 4 s, or under 10 s with an action, so it can be read and reached (null: when it is dismissed).
+`showTermToast(context, …)` gives `RawToastController`: Shows a toast with `message`, and a button if `actionLabel` and `onAction` are given.
 
 - `BuildContext context`
 - `required String message`: The confirmation announced after a save.

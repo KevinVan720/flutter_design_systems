@@ -1,30 +1,11 @@
 part of '../checks.dart';
 
-/// Whether an overlay (a dialog, a sheet, a popover) that takes an app's
-/// content can hold a list.
+/// Finds a dialog, a sheet or a popover that can't show a list as its content:
+/// it throws, hides rows, or builds all rows of a long list at once.
 ///
-/// A list is what most often breaks one. An overlay that starts to scroll its
-/// content takes the limit off the content's height, and a [ListView] or an
-/// [Expanded] in it, right until then, throws; one that lays the content out
-/// whole builds every row of a long list at once.
-///
-/// The check opens the overlay anew with each way an app gives it a list of
-/// thirty rows: a [ListView], one in a fixed width, the design system's own
-/// [group] of rows, a [Column] with a head and an [Expanded] list, a [Column]
-/// with a [Flexible] list that shrinks to its rows, and a [ListView] that
-/// shrinks to its rows. For each it reads, without a keyboard and with one
-/// [keyboard] high:
-///
-/// - **It is laid out**: nothing throws or runs off: `a ListView: its
-///   height has no limit`.
-/// - **Its first row shows**, and its last once it is scrolled to: `a
-///   ListView: its last row can't be scrolled to over the keyboard`.
-/// - **A list builds what it shows**, where the overlay [limitsHeight]: `a
-///   ListView: builds 30 rows to show 12`.
-///
-/// An overlay that scrolls its content itself doesn't limit its height, so
-/// what needs a limit (a [ListView] of its own height, an [Expanded]) isn't
-/// put in it, as it isn't in Flutter's `AlertDialog(scrollable: true)`.
+/// It opens the overlay with a list of 30 rows in several layouts, such as a
+/// [ListView] or a [Column] with a [Flexible] list, first without and then with
+/// the on-screen keyboard. It stops at the first problem.
 ///
 /// ```dart
 /// final check = DesignListContentCheck(
@@ -38,7 +19,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignListContentCheck {
-  /// A check of the overlay that [open] opens.
+  /// Creates the check.
   const DesignListContentCheck({
     this.label = '',
     required this.open,
@@ -47,24 +28,23 @@ class DesignListContentCheck {
     this.keyboard = 336,
   }) : assert(keyboard == null || keyboard > 0);
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// Pumps the app and opens the overlay with the given content. The check
-  /// lets it settle.
+  /// Pumps the app and opens the overlay with `content`. The check waits until
+  /// it is open.
   final Future<void> Function(Widget content) open;
 
-  /// Whether the overlay gives its content a height it can't pass, so that a
-  /// list in it scrolls itself; one that doesn't scrolls all of its content.
+  /// Whether the overlay limits the height of its content, so that a list in it
+  /// scrolls by itself. With false, the overlay must scroll its content.
   final bool limitsHeight;
 
-  /// The design system's own list of rows (a card with lines between them),
-  /// where it has one.
+  /// Builds the design system's own list of rows, such as a card with lines
+  /// between them; null if it has none.
   final Widget Function(List<Widget> rows)? group;
 
-  /// The on-screen keyboard's height, in logical pixels; null checks without
-  /// one only.
+  /// The height of the on-screen keyboard, in logical pixels; null checks only
+  /// without one.
   final double? keyboard;
 
   static const _rows = 30;
@@ -82,7 +62,7 @@ class DesignListContentCheck {
         children: rows,
       );
 
-  /// Opens the overlay with each list and gives what it found.
+  /// Opens the overlay with each list and checks it.
   Future<DesignReport> check(WidgetTester tester) async {
     final found = <String>[];
     final report = FlutterError.onError;

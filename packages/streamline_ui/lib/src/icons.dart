@@ -3,19 +3,19 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A Streamline icon: one stroked outline on a 24 by 24 grid.
+/// An icon of Streamline: one outline on a 24 by 24 grid.
 ///
 /// {@category Icons}
 @immutable
 class StreamlineIconData {
-  /// An icon drawn by [path], SVG path data on a 24 by 24 grid, stroked.
+  /// An icon drawn along [path].
   const StreamlineIconData(this.path, {this.directional = false});
 
-  /// SVG path data on a 24 by 24 grid.
+  /// The outline as SVG path data, on a 24 by 24 grid.
   final String path;
 
-  /// Whether it points along the reading direction and so mirrors right to
-  /// left.
+  /// Whether it points in the reading direction, so that it is mirrored where
+  /// text runs from right to left.
   final bool directional;
 
   @override
@@ -28,17 +28,16 @@ class StreamlineIconData {
   int get hashCode => Object.hash(path, directional);
 }
 
-/// Streamline's icons: even strokes with round ends and soft corners, no fills
-/// but dots, like lines engraved in chrome or printed on enamel.
+/// Streamline's icons: lines of one width with round ends and corners.
 ///
 /// {@category Icons}
 abstract final class StreamlineIcons {
-  /// The sun: day.
+  /// A sun, for light mode.
   static const sun = StreamlineIconData(
     'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
   );
 
-  /// The moon: night.
+  /// A moon, for dark mode.
   static const moon = StreamlineIconData(
     'M20.7 14a9 9 0 0 1-11-11A9.3 9.3 0 1 0 20.7 14Z',
   );
@@ -224,12 +223,12 @@ abstract final class StreamlineIcons {
   /// An archive.
   static const archive = StreamlineIconData('M3 4h18v4H3ZM5 8v12h14V8M10 12h4');
 
-  /// Reveal (an open eye).
+  /// An open eye: show what is hidden.
   static const reveal = StreamlineIconData(
     'M2 12q4-7 10-7t10 7q-4 7-10 7T2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   );
 
-  /// Conceal (an eye struck through).
+  /// An eye struck through: hide it again.
   static const conceal = StreamlineIconData(
     'M3 3l18 18M10.6 5.1Q11.3 5 12 5q6 0 10 7-1.2 2.1-2.8 3.6M6.6 6.6Q4 8.3 2 12q4 7 10 7 2.6 0 4.8-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',
   );
@@ -244,31 +243,31 @@ abstract final class StreamlineIcons {
     'M12 15V4m-5 5 5-5 5 5M4 15v4q0 1 1 1h14q1 0 1-1v-4',
   );
 
-  /// Save: a disk.
+  /// Save, a disk.
   static const save = StreamlineIconData(
     'M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM8 3v5h7V3M8 21v-7h8v7',
   );
 
-  /// Log out: through a door.
+  /// Log out, an arrow through a door.
   static const logOut = StreamlineIconData(
     'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9',
     directional: true,
   );
 
-  /// A comment: a speech bubble.
+  /// A comment, a speech bubble.
   static const comment = StreamlineIconData('M4 5h16v11H9l-5 4Z');
 
-  /// Refresh: a turning arrow.
+  /// Refresh, a turning arrow.
   static const refresh = StreamlineIconData(
     'M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4',
   );
 
-  /// Offline: a cloud struck through.
+  /// Offline, a cloud struck through.
   static const offline = StreamlineIconData(
     'M3 3l18 18M17.5 18H7a4 4 0 0 1-.6-8A6 6 0 0 1 9 6.3M13 6a6 6 0 0 1 4.6 4.4A4 4 0 0 1 20.8 16',
   );
 
-  /// A hash: a number or a tag.
+  /// A hash, for a number or a tag.
   static const hash = StreamlineIconData(
     'M5 9h15M4 15h15M10 3 8 21M16 3l-2 18',
   );
@@ -281,35 +280,34 @@ abstract final class StreamlineIcons {
   /// A file.
   static const file = StreamlineIconData('M6 3h8l5 5v13H6ZM14 3v5h5');
 
-  /// A picture: a frame round a sun over hills. For a file that is an image,
-  /// where [file] would say only "a file".
+  /// A picture, for a file that is an image.
   static const image = StreamlineIconData(
     'M4 5h16v14H4ZM4 16l5-5 5 5 2-2 4 4M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
   );
 
-  /// A document: [file] with lines of text on it.
+  /// A document, [file] with lines of text on it.
   static const document = StreamlineIconData(
     'M6 3h8l5 5v13H6ZM14 3v5h5M9 13h6M9 17h6',
   );
 
-  /// The command key.
+  /// The sign ⌘, as in keyboard shortcuts on a Mac.
   static const command = StreamlineIconData(
     'M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3',
   );
 
-  /// Busy: an open ring.
+  /// Busy, an open ring.
   static const busy = StreamlineIconData('M21 12a9 9 0 1 1-9-9');
 
-  /// Sortable.
+  /// Sortable, arrows up and down.
   static const sortable = StreamlineIconData('M8 9l4-4 4 4M8 15l4 4 4-4');
 
-  /// Clear: a cross in a ring.
+  /// Clear, a cross in a ring.
   static const clear = StreamlineIconData(
     'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6M15 9l-6 6',
   );
 }
 
-/// ui_core's glyph roles drawn as Streamline icons.
+/// The icons ui_core's components use, from [StreamlineIcons].
 final RawGlyphs streamlineGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: StreamlineIcons.back,
@@ -347,11 +345,11 @@ final RawGlyphs streamlineGlyphs = RawGlyphs({
     key: (context) => StreamlineIcon(StreamlineIconData(value.path)),
 });
 
-/// Draws a [StreamlineIconData] in the [IconTheme]'s size and colour.
+/// Shows a [StreamlineIconData] in the size and colour of the [IconTheme].
 ///
 /// {@category Icons}
 class StreamlineIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// Shows [icon]. Without a [semanticLabel] a screen reader skips it.
   const StreamlineIcon(
     this.icon, {
     super.key,
@@ -364,17 +362,17 @@ class StreamlineIcon extends StatelessWidget {
   /// The icon.
   final StreamlineIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// Its size; null uses the [IconTheme]'s.
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// Its colour; null uses the [IconTheme]'s.
   final Color? color;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in a [StreamlineApp], it does).
+  /// Whether it grows with the user's text size; null uses the [IconTheme]'s,
+  /// which is true in a [StreamlineApp].
   final bool? applyTextScaling;
 
   @override
@@ -439,7 +437,8 @@ class _IconPainter extends CustomPainter {
       old.path != path || old.color != color;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// Reads SVG path data. It knows every command but doesn't report errors in
+/// them.
 @visibleForTesting
 Path svgPath(String d) {
   final path = Path();

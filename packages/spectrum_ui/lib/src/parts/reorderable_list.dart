@@ -13,8 +13,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Rows the reader puts in order: by the handle, by a long press on a row, or
-/// with Alt and the arrow keys. The row that is held is lifted off the list.
+/// A list whose rows the user can put in another order: with the handle, with a
+/// long press on a row, or with Alt and the arrow keys.
+///
+/// It doesn't change your list: do that in [onReorder].
 ///
 /// ```dart
 /// SpectrumReorderableList<Stop>(
@@ -27,7 +29,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class SpectrumReorderableList<T extends Object> extends StatelessWidget {
-  /// [items] in order, each row from [itemBuilder] or its [labelOf].
+  /// A list of [items].
   const SpectrumReorderableList({
     super.key,
     required this.items,
@@ -41,34 +43,35 @@ class SpectrumReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows' items, in order.
+  /// The items, in order.
   final List<T> items;
 
-  /// Called to move the item at `from` to `to`, counted once it has left.
+  /// Called to move the item at `from` to `to`. Remove it from your list first,
+  /// then insert it at `to`.
   final void Function(int from, int to) onReorder;
 
-  /// An item's words, for its row and for a screen reader.
+  /// The label of an item, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// What stands in a row; its [labelOf] when null.
+  /// Builds the content of a row; the label when null.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// What names an item for good; the item itself when null.
+  /// The key of an item, different for each; the item itself when null.
   final Object Function(T item)? keyOf;
 
-  /// Whether a long press anywhere on a row picks it up.
+  /// Whether a long press on a row moves it. Else only the handle does.
   final bool longPressToDrag;
 
-  /// Whether the list is as tall as its rows; else it fills its place and
+  /// Whether it is as tall as its rows; when false, it fills its parent and
   /// scrolls.
   final bool shrinkWrap;
 
-  /// Its scroll position.
+  /// The controller for scrolling; null creates one.
   final ScrollController? controller;
 
-  /// Its look over [SpectrumThemeData.reorderableListStyle]: the face of the
-  /// row that is held, the words, the handle's colour, the padding and
-  /// the least height of a row, and the cursor.
+  /// Its style, over [SpectrumThemeData.reorderableListStyle].
+  /// `backgroundColor`, the border, `borderRadius` and `shadows` are for the
+  /// row that is moved and for the handles.
   final SpectrumStyle? style;
 
   @override

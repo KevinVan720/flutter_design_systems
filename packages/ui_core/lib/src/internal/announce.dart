@@ -1,6 +1,4 @@
-/// What the behaviours tell a screen reader: an announcement where the
-/// platform takes them, else the words in a live region for a moment. Inside
-/// ui_core; not exported.
+/// Announcements for a screen reader. Inside ui_core; not exported.
 library;
 
 import 'dart:async';
@@ -9,12 +7,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
-/// Tells a screen reader [message] (a highlighted option, a form's problems).
+/// Tells a screen reader [message].
 ///
-/// Android takes no announcements from an app: there the words stand for a
-/// second in a live region over the app, unseen, which TalkBack reads as they
-/// come. [ownRegion]: the part has a live region of its own that says them
-/// there.
+/// Android doesn't support announcements, so the message is put in a hidden
+/// live region for a second. Set [ownRegion] to true if the widget has a live
+/// region of its own.
 void rawAnnounce(
   BuildContext context,
   String message, {

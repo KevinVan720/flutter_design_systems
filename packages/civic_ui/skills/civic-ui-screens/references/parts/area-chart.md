@@ -17,27 +17,27 @@ An area chart is a line chart with the space below the line filled.
 - `required List<String> labels`: The point names along the foot, in order.
 - `required List<CivicChartSeries> series`: Each line’s name and its values; a null value is a gap.
 - `Widget? summary`: What the chart shows, as text, above it.
-- `String Function(double)? valueLabel`: A value in words; null: the reader's numbers.
+- `String Function(double)? valueLabel`: Writes a value, such as "€1,240"; a number in the app's language when null.
 - `String? labelHeader`: Names the table’s first column.
 - `String? missingLabel`: Says a missing value in the table and the card.
-- `double height = 240`: The chart's height at the reader's text size of 1.
+- `double height = 240`: The height, with the labels but without the title and the legend.
 - `FocusNode? focusNode`
 
 ## Its pieces
 
 `CivicChartSeries(label, values)`
 
-- `String label`: Its name, in the legend, the table and what a screen reader hears.
-- `List<double?> values`: Its values, in the order of the chart's labels.
+- `String label`: The name, for the legend, the table and a screen reader.
+- `List<double?> values`: The values, in the order of the chart's labels.
 
 `CivicSegment<T>(…)`
 
-- `required T value`: What choosing it gives the group.
-- `required String label`: Its text.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader says for it where its text says less ("Small" for "S"); null says `label`.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
 
 Used with it: [`CivicSegmentedControl`](segmented-control.md).
 

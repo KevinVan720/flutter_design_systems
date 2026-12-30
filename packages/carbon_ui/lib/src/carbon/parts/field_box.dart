@@ -1,5 +1,4 @@
-/// The box Carbon's fields draw, shared by every part that takes words or
-/// shows a choice in a field: a select, a combobox, a date, a number.
+/// The box that Carbon's fields share: a select, a combobox, a date, a number.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,14 +17,9 @@ import 'words.dart';
 import 'field_text.dart';
 import '../text_selection.dart';
 
-/// Carbon's field box (`.cds--text-input`, `.cds--select-input`): the
-/// layer's `field` with a 1 px `border-strong` along its foot, `field-hover`
-/// under a pointer. Focus draws Carbon's 2 px `focus` border round it,
-/// whatever moved the focus (Carbon shows it on a field the caret enters);
-/// a wrong value draws it in `support-error`. Read-only, it is clear with a
-/// `border-subtle` foot.
+/// The box of a field, with its border, focus and error.
 class CarbonFieldBox extends StatelessWidget {
-  /// A field's plane under [child].
+  /// A box around [child].
   const CarbonFieldBox({
     super.key,
     required this.child,
@@ -41,41 +35,38 @@ class CarbonFieldBox extends StatelessWidget {
     this.style,
   });
 
-  /// What stands inside.
+  /// What is inside.
   final Widget child;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it holds the focus: the rule in the accent, 2 px.
+  /// Whether it has the focus.
   final bool focused;
 
-  /// Whether the focus came from a key: the same rule (a field shows where
-  /// the text goes whatever moved the focus).
+  /// Whether the keyboard moved the focus here. The box looks the same either
+  /// way.
   final bool focusShown;
 
-  /// Whether a pointer rests on it: a light overlay.
+  /// Whether the mouse is over it.
   final bool hovered;
 
-  /// Whether its value is wrong: Carbon's 2 px `support-error` border.
+  /// Whether its value is wrong.
   final bool isError;
 
-  /// Whether it shows a value it does not take: clear, a `border-subtle`
-  /// foot.
+  /// Whether its value can't be changed.
   final bool readOnly;
 
-  /// Its least height; the theme's field height when null.
+  /// Its lowest height; null uses the theme's field height.
   final double? minHeight;
 
-  /// An app's corners for it, over its own.
+  /// Its corners, in place of the theme's.
   final RawCorners? corners;
 
-  /// The space inside it; [RawStyle.padding] wins over it.
+  /// The space inside; the style's `padding` replaces it.
   final EdgeInsetsGeometry padding;
 
-  /// The part's style, resolved for this box's state: its plane, rule
-  /// ([RawStyle.side]), outline, shadows, overlay ([RawStyle.overlayColor]), space,
-  /// size and the layers under and over it.
+  /// Its style, already resolved for its state.
   final RawStyleOf? style;
 
   @override
@@ -119,8 +110,7 @@ class CarbonFieldBox extends StatelessWidget {
   }
 }
 
-/// Carbon's focus round a field: the 2 px `focus` border while it holds
-/// the focus, the 2 px `support-error` one while its value is wrong.
+/// [child] with a border for the focus, or for an error.
 Widget carbonFieldFocus(
   BuildContext context,
   Set<WidgetState> states,
@@ -137,11 +127,8 @@ Widget carbonFieldFocus(
   );
 }
 
-/// A field's text colour for [states] (disabled, hovered): the `field` of the layer
-/// at [context] (`field-hover` under a pointer), a 1 px `border-strong`
-/// along its foot; clear with a `border-subtle` foot when [readOnly];
-/// through [style]'s overrides. Its focus and error borders are
-/// [carbonFieldFocus]'s.
+/// The background and border of a field in [states], with [style] over them.
+/// The border for the focus and errors is from [carbonFieldFocus].
 CarbonDecoration carbonFieldDecoration(
   BuildContext context,
   RawStyleOf style,
@@ -187,8 +174,7 @@ CarbonDecoration carbonFieldDecoration(
   );
 }
 
-/// [child], the arrow of what opens a list: down, and up while it is [open]
-/// (`.cds--list-box__menu-icon--open`). Plumbing of the parts that open one.
+/// The arrow of something that opens a list; it points up while [open].
 Widget carbonListArrow(
   BuildContext context, {
   required bool open,
@@ -201,12 +187,10 @@ Widget carbonListArrow(
   child: child,
 );
 
-/// A field that opens a choice when pressed (a select, a date): its text
-/// or a lighter [hint], a glyph at its end, in a [CarbonFieldBox]. A
-/// screen reader hears a button named [semanticLabel] with [text] as its
-/// value ([spoken] when given).
+/// A field that opens something when pressed, such as a select or a date field.
+/// It shows [text], or [hint] when there is none.
 class CarbonPickerBox extends StatelessWidget {
-  /// A pressable field.
+  /// A field with an [icon] at its end.
   const CarbonPickerBox({
     super.key,
     required this.onPressed,
@@ -224,32 +208,31 @@ class CarbonPickerBox extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// Whether [hint] reads as the field's words (`text-primary`), as
-  /// Carbon's dropdown shows its `label`, rather than a placeholder.
+  /// Whether [hint] has the colour of a value instead of a placeholder's.
   final bool hintIsLabel;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The glyph at its end.
+  /// The icon at its end.
   final Widget icon;
 
   /// What it shows; null shows [hint].
   final String? text;
 
-  /// What a screen reader hears for [text].
+  /// What a screen reader reads in place of [text].
   final String? spoken;
 
-  /// Words shown while it holds nothing.
+  /// Shown while it is empty.
   final String? hint;
 
-  /// Shown while it holds nothing, in place of [hint].
+  /// Shown while it is empty, in place of [hint].
   final Widget? hintWidget;
 
   /// Whether its value is wrong.
   final bool isError;
 
-  /// Whether its choice is open: it has the focus outline.
+  /// Whether what it opens is open.
   final bool open;
 
   /// The name for a screen reader.
@@ -258,14 +241,10 @@ class CarbonPickerBox extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// An app's corners for it.
+  /// Its corners, in place of the theme's.
   final RawCorners? corners;
 
-  /// The part's style layers, first over last: the plane's fill, rule,
-  /// outline, shadows, overlay, space and size, the text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the glyph at its end
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
-  /// target ([RawStyle.tapTargetSize], which raises the minimum touch target only).
+  /// Its styles, the first over the last.
   final List<RawStyle?> styles;
 
   @override
@@ -387,10 +366,9 @@ class CarbonPickerBox extends StatelessWidget {
   }
 }
 
-/// Words typed on Carbon's plane, with no plane of their own: what a part
-/// that draws its own (a combobox, a number, tags) puts inside it.
+/// A line of text to type in, without a box, for fields that have their own.
 class CarbonEditable extends StatelessWidget {
-  /// An editable line.
+  /// A line of text to type in.
   const CarbonEditable({
     super.key,
     required this.controller,
@@ -412,7 +390,7 @@ class CarbonEditable extends StatelessWidget {
     this.color,
   });
 
-  /// The text.
+  /// The text controller.
   final TextEditingController controller;
 
   /// The focus node.
@@ -430,37 +408,37 @@ class CarbonEditable extends StatelessWidget {
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// How the text aligns.
+  /// How the text is aligned.
   final TextAlign textAlign;
 
-  /// Called when the reader finishes.
+  /// Called when typing is finished, before [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Called when the reader submits.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Whether the text is hidden.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// Its least height.
+  /// Its lowest height.
   final double minHeight;
 
-  /// A style merged over the body hand the text takes.
+  /// A style over the text's own.
   final TextStyle? textStyle;
 
-  /// The text colour while it takes input; the text colour when null.
+  /// The colour of the text while [enabled]; null uses the theme's text colour.
   final Color? color;
 
   @override
@@ -526,8 +504,7 @@ class CarbonEditable extends StatelessWidget {
   }
 }
 
-/// A control that shows its focus itself (a text field, a select, a date):
-/// marks it inside a [CarbonField].
+/// Marks a control that shows its focus itself, inside a [CarbonField].
 class CarbonOwnFocus extends StatelessWidget {
   /// Marks [child].
   const CarbonOwnFocus({super.key, required this.child});
@@ -539,8 +516,7 @@ class CarbonOwnFocus extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Tracks whether [node]'s focus came from a key, for a part that draws
-/// its own box round an editable line.
+/// Tells whether [node] has the focus, and whether the keyboard moved it there.
 class CarbonFocusShown extends StatefulWidget {
   /// Watches [node].
   const CarbonFocusShown({
@@ -549,10 +525,11 @@ class CarbonFocusShown extends StatefulWidget {
     required this.builder,
   });
 
-  /// The node watched.
+  /// The focus node.
   final FocusNode node;
 
-  /// Builds with whether the node has focus and whether a key brought it.
+  /// Builds it from whether [node] has the focus, and whether the keyboard
+  /// moved it there.
   final Widget Function(BuildContext context, bool focused, bool shown) builder;
 
   @override

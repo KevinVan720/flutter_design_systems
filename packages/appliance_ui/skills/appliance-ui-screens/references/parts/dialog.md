@@ -14,7 +14,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `ApplianceDialog(…)`
 
-- `Widget? icon`: A glyph over `title` at its start, 24 across in the style's `iconColor` (the print unless given).
+- `Widget? icon`: An icon above the title.
 - `Widget? title`: Heading on the raised panel.
 - `Widget? content`: Widget below the heading.
 - `List<Widget> actions = const []`: Keys at the bottom, with the main action last.

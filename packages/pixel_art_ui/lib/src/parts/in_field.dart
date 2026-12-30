@@ -2,17 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Round what stands beside a field's words: a button in it is at most [most] high,
-/// so that it stands clear of the field's edge. A finger reaches it from edge to
-/// edge all the same. Not exported.
+/// Limits the height of a button inside a field.
 class PixelInField extends InheritedWidget {
-  /// Round [child], in a field with room for a button of [most].
+  /// Limits the buttons in [child] to [most].
   const PixelInField({super.key, required this.most, required super.child});
 
-  /// A button's greatest height, in art pixels.
+  /// The largest height of a button, in art pixels.
   final int most;
 
-  /// [height], a button's own, or what the field round [context] has room for.
+  /// [height], or less when the field above [context] has less space.
   static int heightOf(BuildContext context, int height) => math.min(
     height,
     context.dependOnInheritedWidgetOfExactType<PixelInField>()?.most ?? height,

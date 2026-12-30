@@ -20,26 +20,26 @@ A split button joins an action with a menu of its variants.
 `AntDropdownItem(…)`
 
 - `required String label`: The item's name: what the item builder paints when `labelWidget` is null, and what type-ahead matches.
-- `String? description`: A line under the label that says more.
+- `String? description`: A second line below the label.
 - `Widget? icon`
 - `String? extra`
 - `bool? checked`: Its check, for an item that toggles; null: none.
 - `List<RawMenuEntry>? children`: Its submenu's items; null: it is a command.
 - `bool danger = false`
 - `VoidCallback? onPressed`: Runs it, after its menus closed.
-- `bool closesMenu = true`: Whether the list closes as the action is chosen.
+- `bool closesMenu = true`: Whether the menu closes when the action is chosen.
 
-`AntDropdownItem.header(…)`: The name of the actions under it. Without `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
+`AntDropdownItem.header(…)`: A title above some actions. Without `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
 
 `AntDropdownItem.divider(…)`: A line between two groups of actions. Without `label`, `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
 
 `AntIcon(icon, …)`
 
 - `AntIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `double? size`: The size; that of the `IconTheme` when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
 Used with it: [`AntButton`](icon-button.md), [`AntDropdown`](menu.md).
 

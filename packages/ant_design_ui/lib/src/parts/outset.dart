@@ -3,17 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child] in a place narrower than it by [start] and [end]: a ground under
-/// words that stand where they would without it, a line over the next one's.
-/// Not exported.
+/// [child], which is wider than its place by [start] and [end], such as a
+/// background around a text.
 class AntOutset extends SingleChildRenderObjectWidget {
-  /// Narrows the place of [child].
+  /// Makes [child] wider than its place.
   const AntOutset({super.key, this.start = 0, this.end = 0, super.child});
 
-  /// How far it stands out before its place.
+  /// How far it goes past the start of its place.
   final double start;
 
-  /// How far it stands out after it.
+  /// How far it goes past the end of its place.
   final double end;
 
   @override

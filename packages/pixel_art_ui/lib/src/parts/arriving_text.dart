@@ -11,22 +11,17 @@ import '../theme/fonts.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words are written letter by letter, as in a game's dialogue, and a small
-/// triangle blinks after the last until the text is done. What has arrived
-/// never moves; the last word waits until it is whole. Under Reduce Motion new
-/// words stand there at once.
+/// A text that is still being written, such as live captions or an answer. Give
+/// it the whole text so far each time; new words appear letter by letter.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// Use one for every paragraph, so that a long text stays fast. A screen reader
+/// isn't told about new words; announce the start and the end yourself.
 ///
 /// ```dart
 /// PixelArrivingText('The first train leaves at ', done: false)
 /// ```
 class PixelArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// The [text] so far.
   PixelArrivingText(
     String text, {
     super.key,
@@ -36,8 +31,7 @@ class PixelArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets in
-  /// the line.
+  /// The [span] so far, with styles and links.
   const PixelArrivingText.rich(
     this.span, {
     super.key,
@@ -47,22 +41,22 @@ class PixelArrivingText extends StatelessWidget {
     this.style,
   });
 
-  /// All the text so far.
+  /// The whole text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of a
-  /// text that is still being written.
+  /// Whether the first words are animated too, for a paragraph that follows
+  /// another.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [PixelThemeData.arrivingTextStyle].
+  /// Its style, over [PixelThemeData.arrivingTextStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final PixelStyle? style;
 
   @override
@@ -177,7 +171,7 @@ class _BlinkingState extends State<_Blinking>
 class _Typing extends RawArrivalPainter {
   const _Typing(this.unit, this.mark);
 
-  /// An art pixel, in the units the words are laid out in.
+  /// An art pixel, in the unit of the text.
   final double unit;
   final Color? mark;
 

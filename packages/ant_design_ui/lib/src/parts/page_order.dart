@@ -1,16 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Tab's way over a page whose bar stands in its scroll view: the bar first,
-/// then what the page holds, from top to bottom.
+/// The order in which Tab goes through a page with a bar in its scroll view:
+/// first the bar, then the page from top to bottom.
 ///
-/// A page scrolls away under its bar, and what has gone stands higher than the
-/// bar's buttons then. In the plain reading order it would come before them,
-/// and Shift+Tab would go from the bar back into the page. [AntHost] gives
-/// this order to every page in it.
-///
-/// A [FocusTraversalGroup] of an app's own has an order of its own; give it
-/// this one where it goes round a page with such a bar:
+/// An [AntHost] sets it for every page. A [FocusTraversalGroup] of your own
+/// around such a page needs it too:
 ///
 /// ```dart
 /// FocusTraversalGroup(
@@ -21,7 +16,8 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// {@category Navigation}
 class AntTraversalPolicy extends ReadingOrderTraversalPolicy {
-  /// The order; [requestFocusCallback] brings what takes the focus into view.
+  /// The order. [requestFocusCallback] scrolls to the widget that gets the
+  /// focus.
   AntTraversalPolicy({super.requestFocusCallback = rawFocusInView});
 
   @override
@@ -77,7 +73,7 @@ class AntTraversalPolicy extends ReadingOrderTraversalPolicy {
   }
 }
 
-/// Round a bar that stays at the top of its scroll view. Not exported.
+/// Marks a bar that stays at the top while the page scrolls.
 class AntPinned extends InheritedWidget {
   /// Marks [child].
   const AntPinned({super.key, required super.child});

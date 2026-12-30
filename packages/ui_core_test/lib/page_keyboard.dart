@@ -1,6 +1,6 @@
-/// Tests a design system runs on its page: what stands at the foot of a page
-/// stands over a phone's keyboard, with a tab bar under the page and without,
-/// and a sheet keeps clear of the status bar.
+/// Tests for a design system's page and bottom sheet on a phone: the on-screen
+/// keyboard must not cover a field or a footer, and a sheet must keep clear of
+/// the status bar.
 ///
 /// ```dart
 /// testPageKeyboard(
@@ -17,21 +17,15 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that a page of the design system makes room for a phone's keyboard,
-/// once: over a tab bar the keyboard covers the bar too.
+/// Tests that a page leaves space for the on-screen keyboard, also above a tab
+/// bar, and that a field keeps its focus and its text.
 ///
-/// [app] makes the design system's app with a home. [page] makes a page round a
-/// body, with no bar under it, and [overTabBar] the same over the design
-/// system's tab bar. The body is a list with [field], one of the design
-/// system's text fields, under it: the page does not scroll by itself.
+/// [app] puts a home page in the design system's app. [page] builds a page
+/// round a body, and [overTabBar] the same above a tab bar; the page must not
+/// scroll by itself. [field] is a text field.
 ///
-/// [footerPage] makes a page that scrolls round a long form, with a footer:
-/// the footer stands over the keyboard, and the line being typed on is whole
-/// over the footer. Null where the page takes no footer.
-///
-/// The field and the footer may end up to [clearance] over the keyboard, their
-/// own margin. While the keyboard comes up and goes the field keeps the focus
-/// and the text.
+/// [footerPage] builds a page that scrolls, with a footer; null if there is
+/// none. The field and the footer can be up to [clearance] above the keyboard.
 void testPageKeyboard({
   required Widget Function(Widget home) app,
   required Widget Function(Widget body) page,
@@ -146,13 +140,12 @@ void testPageKeyboard({
   });
 }
 
-/// Tests that the design system's bottom sheet keeps clear of a phone's status
-/// bar, however long what it holds, at rest and over the keyboard.
+/// Tests that a bottom sheet with a long form keeps clear of a phone's status
+/// bar, and that the keyboard doesn't cover its field.
 ///
-/// [app] makes the design system's app with a home. [open] opens its bottom
-/// sheet round what the builder builds: a long form with [field], one of the
-/// design system's text fields, in it. A tap over the sheet, in the status
-/// bar's band, falls on the page behind and closes it.
+/// [app] puts a home page in the design system's app. [open] opens the bottom
+/// sheet with what `builder` builds, which contains [field], a text field. A
+/// tap in the status bar must close the sheet.
 ///
 /// ```dart
 /// testSheetKeyboard(

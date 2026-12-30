@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
-/// Tells a screen reader [message] (a page's problems, a status), where the
-/// platform takes announcements; elsewhere the part that calls it is a
-/// live region.
+/// Says [message] to a screen reader, on platforms that can.
 void civicAnnounce(BuildContext context, String message) {
   if (!(MediaQuery.maybeSupportsAnnounceOf(context) ?? false)) return;
   unawaited(

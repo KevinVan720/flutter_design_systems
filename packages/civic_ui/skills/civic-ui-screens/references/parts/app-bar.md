@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 `CivicTopBar(…)`
 
 - `required Widget title`: Identifies the current screen.
-- `Widget? emblem`: A mark before the title: the body's own, never a borrowed one.
-- `Widget? leading`: What stands before everything: the way back (`autoLeading`) or a menu button.
+- `Widget? emblem`: A logo before the title.
+- `Widget? leading`: Shown before the title, such as the back button from `autoLeading` or a menu button.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `VoidCallback? onTitlePressed`: Called by a press on the title; null leaves it words.
+- `VoidCallback? onTitlePressed`: Called when the title is pressed, such as to go to the first page; null makes it no link.
 
 Used with it: [`CivicButton`](button.md).
 

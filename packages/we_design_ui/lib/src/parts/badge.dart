@@ -10,7 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small count or a dot, white on red, alone or on the corner of [child].
+/// A small count or a dot, alone or at the corner of [child].
 ///
 /// ```dart
 /// WeBadge(
@@ -26,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class WeBadge extends StatelessWidget {
-  /// A badge that says [label], or a dot without one.
+  /// A badge with [label], or a dot without one.
   const WeBadge({
     super.key,
     this.label,
@@ -36,21 +36,22 @@ class WeBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The count, in the reader's digits; null for a dot.
+  /// The count, as text in the user's language; null for a dot.
   final String? label;
 
-  /// What it stands on the corner of.
+  /// The widget that has the badge at its corner.
   final Widget? child;
 
-  /// Its colour: red for what is new, [WeTone.neutral] for a grey one that
-  /// only counts.
+  /// The kind, which sets the colour. Use [WeTone.neutral], grey, for a count
+  /// that needs no attention.
   final WeTone tone;
 
-  /// What a screen reader hears in place of [label]. A dot says nothing
-  /// without it.
+  /// What a screen reader says instead of the [label]. A dot needs one.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.badgeStyle]: the ground and the words.
+  /// Its style, over [WeThemeData.badgeStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override

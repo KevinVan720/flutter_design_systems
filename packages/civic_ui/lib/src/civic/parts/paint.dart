@@ -6,45 +6,41 @@ import 'package:ui_core/ui_core.dart' show RawShapeDecoration;
 import '../theme.dart';
 import 'style_slots.dart';
 
-/// Civic's fixed measures: the edges, the focus bar and the boxes every part
-/// is drawn with.
+/// Fixed sizes of borders, bars and boxes.
 abstract final class CivicMetrics {
-  /// A field's and a box's edge.
+  /// The border of a field.
   static const double edge = 2;
 
-  /// What a well's edge grows by when it holds the focus: the edge doubles.
+  /// How much wider the border gets with the focus.
   static const double focusEdgeGrowth = 2;
 
-  /// The yellow ring a focused well wears outside its edge.
+  /// The width of the focus ring of a field.
   static const double focusRing = 4;
 
-  /// The text colour bar under a focused surface, and the solid edge under a button.
+  /// The height of the bar under something with the focus, and of a button's edge.
   static const double bar = 4;
 
-  /// A control's height: a field's, a button's (its edge included), a
-  /// select's.
+  /// The height of buttons and fields.
   static const double controlHeight = 48;
 
-  /// A checkbox's and a radio's box.
+  /// The size of a checkbox and a radio button.
   static const double box = 24;
 
-  /// The inset rule a hint, a warning or an error group stands on.
+  /// The width of the line beside a warning or an error.
   static const double insetRule = 4;
 
-  /// A floating card's hairline edge (an open list, a menu, a dialog).
+  /// The border of menus, dialogs and open lists.
   static const double hairline = 1;
 }
 
-/// A field's edge width in [t]: its [CivicThemeData.fieldSide]'s, else
-/// Civic's [CivicMetrics.edge].
+/// The width of a field's border in [t].
 double civicFieldEdge(CivicThemeData t) =>
     t.fieldSide?.width ?? CivicMetrics.edge;
 
-/// A field's edge colour at rest in [t]: its [CivicThemeData.fieldSide]'s,
-/// else the border's.
+/// The colour of a field's border in [t].
 Color civicFieldEdgeColor(CivicThemeData t) => t.fieldSide?.color ?? t.border;
 
-/// Tints a control with its own text colour on hover and while the pointer is held.
+/// [fill] changed a little while hovered or pressed.
 Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return fill;
   final double opacity;
@@ -58,13 +54,7 @@ Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
   return Color.alphaBlend(ink.withValues(alpha: ink.a * opacity), fill);
 }
 
-/// A surface that floats over the page (an open list, a menu, a popover, a
-/// dialog): the card's [color] in its [shape], a [hairline]
-/// round it and a soft shadow under it; never a text-coloured edge, which Civic keeps
-/// for a field's well. The theme's `floatingEdge` is the hairline Civic's
-/// parts pass: in dark mode it is lighter than the rows' rule,
-/// so the edge carries the surface where the shadow is lost on the dark
-/// background.
+/// The background, border and shadow of menus, dialogs and open lists.
 ShapeDecoration civicFloating({
   required Color color,
   required Color hairline,
@@ -90,8 +80,7 @@ ShapeDecoration civicFloating({
   );
 }
 
-/// [child] over the [shadows] a part's style casts, in [shape]'s outline;
-/// [child] alone when there are none.
+/// [child] with [shadows] in [shape].
 Widget civicCast(List<BoxShadow>? shadows, ShapeBorder shape, Widget child) =>
     shadows == null || shadows.isEmpty
     ? child
@@ -105,10 +94,7 @@ Widget civicCast(List<BoxShadow>? shadows, ShapeBorder shape, Widget child) =>
         child: child,
       );
 
-/// Paints a surface: its fill and, under it, a solid edge [edgeHeight] tall
-/// that a press sinks onto ([press] 0 to 1); with [focus] (0 to 1) the fill
-/// floods to [focusColor] and the edge turns to the focus bar in [barColor],
-/// at least [CivicMetrics.bar] tall.
+/// Paints the surface of a button, with its edge and its focus.
 class CivicSurfacePainter extends CustomPainter {
   /// A surface.
   CivicSurfacePainter({
@@ -125,39 +111,37 @@ class CivicSurfacePainter extends CustomPainter {
     this.textDirection,
   });
 
-  /// The surface's fill at rest.
+  /// The colour.
   final Color fill;
 
-  /// The solid edge's colour at rest.
+  /// The colour of the edge at the bottom.
   final Color edgeColor;
 
-  /// The solid edge's height at rest; 0 for a surface with none.
+  /// The height of the edge at the bottom; 0 for none.
   final double edgeHeight;
 
-  /// How far a press has sunk, 0 to 1.
+  /// How far it is pressed, from 0 to 1.
   final double press;
 
-  /// How far the focus has arrived, 0 to 1.
+  /// How far the focus has appeared, from 0 to 1.
   final double focus;
 
-  /// The focus plate.
+  /// The background with the focus.
   final Color focusColor;
 
-  /// The focus bar.
+  /// The bar at the bottom with the focus.
   final Color barColor;
 
-  /// An edge drawn round the surface, inside its box.
+  /// The border.
   final BorderSide? side;
 
-  /// How far the surface and its bar reach past the box at each side: space
-  /// round words that stand flush with the text beside them (a link).
+  /// How much wider it is painted at each side, for a link.
   final double outset;
 
-  /// The outline the surface and the edge under it share, as one piece (a
-  /// button's small corners); null, square.
+  /// The shape; square when null.
   final OutlinedBorder? shape;
 
-  /// The direction [shape]'s start and end corners follow.
+  /// The reading direction, for the corners of [shape].
   final TextDirection? textDirection;
 
   @override
@@ -248,11 +232,9 @@ class CivicSurfacePainter extends CustomPainter {
       old.side != side;
 }
 
-/// Paints a well (a field, a box, a radio): its fill and its edge, and, with
-/// [focus] (0 to 1), the edge doubled and a yellow ring outside it, around
-/// the same square corners (or the same centre, for a [circle]).
+/// Paints the box of a field, with its border and its focus.
 class CivicWellPainter extends CustomPainter {
-  /// A well.
+  /// A box.
   CivicWellPainter({
     required this.fill,
     required this.edgeColor,
@@ -266,35 +248,34 @@ class CivicWellPainter extends CustomPainter {
     this.textDirection,
   });
 
-  /// The well's fill.
+  /// The colour.
   final Color fill;
 
-  /// The resolved error or disabled outline, retained while the focus ring animates.
+  /// The border for an error or for something disabled.
   final BorderSide? stateSide;
 
-  /// Its edge at rest.
+  /// The colour of the border.
   final Color edgeColor;
 
-  /// Its edge's width at rest.
+  /// The width of the border.
   final double edge;
 
-  /// How far the focus has arrived, 0 to 1.
+  /// How far the focus has appeared, from 0 to 1.
   final double focus;
 
-  /// The ring.
+  /// The colour of the focus ring.
   final Color focusColor;
 
-  /// The doubled edge's colour.
+  /// The colour of the border with the focus.
   final Color focusEdgeColor;
 
-  /// Whether the well is round.
+  /// Whether it is round, as a radio button.
   final bool circle;
 
-  /// The well's outline in place of its square corners (a field style's
-  /// shape); its fill, its edge and the focus ring follow it.
+  /// The shape; square when null.
   final ShapeBorder? shape;
 
-  /// The reading direction [shape] is laid out in.
+  /// The reading direction, for the corners of [shape].
   final TextDirection? textDirection;
 
   @override
@@ -360,7 +341,5 @@ class CivicWellPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The grey a row leans to under a pointer or a press: the rows' rule in light
-/// mode; in dark mode the floating surfaces' lighter hairline, so the row lifts
-/// off a dark panel as clearly as it sinks into a white one.
+/// The colour that a hovered or pressed row is mixed with.
 Color civicRowWash(CivicThemeData t) => t.isDark ? t.floatingEdge : t.rule;

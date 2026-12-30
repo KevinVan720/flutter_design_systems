@@ -17,19 +17,19 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<LedgerNavItem> items`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `bool raised = true`: Whether the middle one of five tabs is raised as the green disc.
-- `LedgerShellAction? action`: The shell's action, drawn as the disc.
-- `Widget? accessory`: A widget riding 8 over the bar.
+- `bool raised = true`: Whether the middle one of five destinations is a round button.
+- `LedgerShellAction? action`: The main action, as a round button in the middle.
+- `Widget? accessory`: A widget that floats above the bar.
 
 ## Its pieces
 
 `LedgerNavItem(icon, label, …)`
 
-- `Widget icon`: The destination's glyph, usually an `Icon`: drawn at the bar's glyph size in its text colour (`IconTheme`), a left or right chevron or arrow turned in a right-to-left page.
-- `String label`: The destination's name, printed and spoken.
-- `Widget? selectedIcon`: The glyph while current; null keeps `icon`.
+- `Widget icon`: Its icon, usually an `Icon`.
+- `String label`: Its label.
+- `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
-`LedgerNavItem.action(…)`: The app's main action as a tab (the green disc on a phone), whose action in the sidebar says `actionLabel`: "Move money" where the disc is "Move". Also takes `required String actionLabel`. Without `selectedIcon`.
+`LedgerNavItem.action(…)`: The main action among the destinations, shown as a round button in the tab bar and as a button called `actionLabel` in the sidebar. Also takes `required String actionLabel`. Without `selectedIcon`.
 
 Used with it: [`LedgerShellAction`](page.md).
 

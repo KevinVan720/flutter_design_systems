@@ -13,28 +13,10 @@ import '../text-field/text_field.dart';
 // A palette's caller gives its commands.
 export 'package:ui_core/ui_core.dart' show RawCommand;
 
-/// Opens a palette over the page that finds a page or an action of the
-/// service by its text: a text field ([labelText]: "Find a page or
-/// action" in English by default, the platform's search word in another
-/// language) over the [commands] that match what is typed, in
-/// their groups, each worded, its shortcut at its end. The panel is the
-/// dialog's card floating on its hairline and soft shadow, at most 560
-/// wide: ui_core's [showRawCommandPalette], Civic's painting.
+/// Opens a dialog that finds a page or an action of the app by its name.
 ///
-/// The field takes the focus; Up and Down move the yellow plate through the
-/// results, Enter runs the highlighted one, a press runs any; the palette closes,
-/// the focus goes back, then the command runs. Escape and a press on the
-/// scrim close it. A screen reader hears how many results there are as
-/// they change.
-///
-/// It is a short way to what is already in plain sight: every command is
-/// also a page's link or button (the service's navigation, a page's
-/// action), never only here. Name its keys on the page with [CivicKbd]
-/// where it has some ("Press Ctrl K to find a page").
-///
-/// Reads [CivicStyle]'s fill, edge, corners (or shape) and shadows of the panel,
-/// foreground, padding and textStyle (the rows), by state: its `style:`, then
-/// [CivicThemeData.commandPaletteStyle].
+/// Give it the [commands]; it closes and runs the chosen one. Don't put an action only here: every command needs a
+/// button or a link on a page too.
 ///
 /// ```dart
 /// showCivicCommandPalette(
@@ -46,8 +28,8 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`
+/// [style] is over [CivicThemeData.commandPaletteStyle] and uses only `backgroundColor`, `foregroundColor`,
+/// `sideColor`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`
 /// and `shadows`.
 Future<void> showCivicCommandPalette({
   required BuildContext context,

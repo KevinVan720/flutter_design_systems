@@ -8,28 +8,16 @@ import 'package:flutter/widgets.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 
-/// Content that scrolls under a chrome rim: a menu's rows under its plate's
-/// rim, a toolbar's keys under its bezel.
+/// Content that scrolls below a chrome edge of the width [inset], as the rows
+/// of a menu. A shadow falls from the edge where there is more to scroll to.
 ///
-/// What scrolls is clipped to the face, the enamel inside the rim ([inset]
-/// in from the box, its corners [radius] less that), so it slides under the
-/// chrome rather than over it. Where more of it lies past an edge,
-/// the rim's shadow falls across what shows there: the more there is to
-/// come, up to a row's worth, the darker, so the shade grows and fades as the
-/// content moves and needs no animation of its own. A list that fits, or the
-/// edge it has been scrolled to, has none.
+/// With [rowExtent], a list that doesn't fit is made a little shorter, so that
+/// it ends in the middle of a row and shows that there is more.
 ///
-/// Given [rowExtent], a list of rows that does not all fit ends through a
-/// row's words rather than between two rows, so the cut shows as well as the
-/// shade: where the room would end it near a row's edge, the box is made
-/// shorter, to end through a row's words. A list that fits keeps its height.
-///
-/// It reads the scroll view nearest below it (notification depth 0). Where
-/// two are nested round one scroll view (a list's own inside the plate's),
-/// the inner one shades it and the outer leaves it alone.
+/// It follows the nearest scroll view in it. When two of them stand round the
+/// same one, the inner one draws the shadow.
 class RimScroll extends StatefulWidget {
-  /// Clips [child] to the face and shades the edges its scroll view has
-  /// more past.
+  /// Cuts [child] inside the edge and draws the shadows.
   const RimScroll({
     super.key,
     required this.child,
@@ -40,32 +28,31 @@ class RimScroll extends StatefulWidget {
     this.rowLead = 0,
   });
 
-  /// What scrolls, with its scroll view.
+  /// The content with its scroll view.
   final Widget child;
 
-  /// How far the face is in from the box: the rim's width.
+  /// The width of the edge.
   final double inset;
 
-  /// The box's corner radius; the face's is [inset] less.
+  /// The corner radius of the box.
   final double radius;
 
-  /// Whether what scrolls is clipped to the face; false where the scroll
-  /// view clips it already and no rim is over it.
+  /// Whether the content is cut inside the edge. False when the scroll view
+  /// does that itself and has no edge over it.
   final bool clip;
 
-  /// The height of each of the rows that scroll, when they are all one
-  /// height; null where they are not rows (a calendar), so the box is never
-  /// cut short.
+  /// The height of a row when all have the same; null when the content isn't
+  /// rows, so the box isn't made shorter.
   final double? rowExtent;
 
-  /// How far into the scrolled content the first row starts: its padding.
+  /// The space before the first row in the content.
   final double rowLead;
 
   @override
   State<RimScroll> createState() => _RimScrollState();
 }
 
-/// How much of a row's worth lies past each side, 0 to 1.
+/// How much content there is past each side, from 0 to 1.
 @immutable
 class _Past {
   const _Past(this.top, this.bottom, this.left, this.right);

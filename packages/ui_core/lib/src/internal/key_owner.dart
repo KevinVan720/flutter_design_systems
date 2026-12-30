@@ -4,12 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether Control, Cmd or Alt is held, so that the key pressed with it is a
-/// shortcut (Alt and the left arrow go back in a browser, Cmd+K opens a
-/// palette) and goes on to what is above the control.
-///
-/// AltGr, which types characters on many layouts, is not one: AltGraph
-/// itself, or the right Alt with Control as Windows reports it.
+/// Whether Control, Command or Alt is held, so that a key is part of a shortcut
+/// and not for the control. AltGr, which types characters, doesn't count.
 bool get isShortcutHeld {
   final keys = HardwareKeyboard.instance;
   final altGr =
@@ -21,8 +17,7 @@ bool get isShortcutHeld {
   return keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed;
 }
 
-/// Whether a text field has the focus: the arrows, Home, End and the letters
-/// are its own, also inside a control that has a use for them.
+/// Whether a text field has the focus.
 bool get isTextFocused =>
     FocusManager.instance.primaryFocus?.context
         ?.findAncestorStateOfType<EditableTextState>() !=

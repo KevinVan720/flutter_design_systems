@@ -1,59 +1,33 @@
 part of '../checks.dart';
 
-/// Whether every control on a screen shows a pointer that says it acts:
-/// over its whole hit area while it is live, and nothing of its own while
-/// it is off.
+/// Finds controls whose mouse cursor doesn't say that they can be used, and
+/// disabled controls whose cursor does.
 ///
-/// A mouse over a live control shows the click cursor, as Flutter's own
-/// buttons, sliders and switches do on the web and on a desktop, or a
-/// cursor of its own that says more (a text field's text cursor, a drag
-/// handle's grab, a divider's resize, a colour area's crosshair). A slider
-/// that shows the click cursor over its thumb but the arrow over its track
-/// reads as a picture of a slider. An off control defers to what is under
-/// it: the click cursor over a disabled button promises a press that never
-/// comes.
+/// The click cursor or another one that says so, such as the text cursor or a
+/// grab cursor, must show over the whole area that takes a click. It doesn't
+/// check that a text field has the text cursor.
 ///
-/// Each control (a box whose semantics say it is a button, a link, a field, a
-/// slider, a switch or a checkbox, or that takes a tap) is read at a grid of
-/// spots across its box, as the mouse tracker picks the cursor there: the first
-/// mouse region under the pointer that does not defer. A spot where nothing
-/// acts (no gesture and no text entry is hit there) is not where the control is
-/// (the tap-target check, [DesignTapTargetCheck], reads those), and a spot
-/// inside a smaller control within it is that control's. A cursor given as
-/// Flutter's adaptive clickable cursor (what Material's `InkWell` and
-/// `InkResponse` ask for) shows the click cursor on the web, where the
-/// galleries run, and counts as the click cursor here unless [web] is false.
-///
-/// Each problem names the region that shows the wrong cursor: a tap region
-/// with no name of its own inside a [RawInputDecorator] is named as that
-/// region of the field (`the label of the field "Title" (a tap on it focuses
-/// the field) shows the arrow cursor in its middle`), not as the field,
-/// whose text entry may show the right one.
-///
-/// A test pumps a screen (a gallery page at 1440 wide, an app screen),
-/// then:
+/// An area without a role or text of its own, such as a map, isn't checked if
+/// both its sides are over 64 pixels.
 ///
 /// ```dart
 /// const DesignCursorCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
-///
-/// It reads the mouse regions and hit tests the layout, and no pixels.
 @immutable
 class DesignCursorCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignCursorCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
     this.web = true,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -61,11 +35,11 @@ class DesignCursorCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Whether Flutter's adaptive clickable cursor counts as the click
-  /// cursor, as it shows on the web.
+  /// Whether Flutter's adaptive click cursor counts as the click cursor, as it
+  /// does in a browser.
   final bool web;
 
-  /// Checks every control under [context] that is laid out and painted.
+  /// Checks the controls under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);

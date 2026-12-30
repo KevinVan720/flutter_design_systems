@@ -5,10 +5,8 @@ import '../grid/motion.dart';
 import '../theme/materials.dart';
 import '../theme/theme.dart';
 
-/// Pixel's focus: four corner brackets round [child], a pixel out from it,
-/// in the theme's focus colour with a one-pixel shadow. They breathe a pixel
-/// out and in twice as focus arrives, in steps, then rest (still under
-/// Reduce Motion). Never a ring: the brackets are the cursor of a game menu.
+/// Shows four corner marks around [child] while it has the focus, for
+/// components of your own.
 ///
 /// ```dart
 /// PixelFocusMark(shown: states.contains(WidgetState.focused), child: key)
@@ -16,7 +14,7 @@ import '../theme/theme.dart';
 ///
 /// {@category Focus}
 class PixelFocusMark extends StatefulWidget {
-  /// Brackets round [child] while [shown].
+  /// Marks around [child] while [shown] is true.
   const PixelFocusMark({
     super.key,
     required this.shown,
@@ -26,22 +24,21 @@ class PixelFocusMark extends StatefulWidget {
     this.color,
   });
 
-  /// Whether the brackets show.
+  /// Whether the marks show.
   final bool shown;
 
-  /// Art pixels between the child's box and the brackets.
+  /// The art pixels between the child and the marks.
   final int gap;
 
-  /// Art pixels of the child's box the brackets leave out (a key's band
-  /// under it, a shadow), as whole art pixels.
+  /// What the marks leave out at the edges of the child, such as a shadow, in
+  /// art pixels.
   final EdgeInsets insets;
 
-  /// The brackets' colour; null takes the theme's focus colour. A part whose
-  /// brackets lie on its own fill (a chosen row) gives the ink its words
-  /// take there, and they are drawn longer.
+  /// The colour of the marks; [PixelColors.focus] when null. Set it for a child
+  /// with a strong colour, such as a selected row.
   final Color? color;
 
-  /// The focused part.
+  /// The component that can have the focus.
   final Widget child;
 
   @override

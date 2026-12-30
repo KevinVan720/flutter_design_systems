@@ -6,8 +6,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a task of a few steps has come: a dot for each on a thin line, green
-/// as far as the step that is under way.
+/// The steps of a task, and which one is current.
+///
+/// When the names don't fit beside each other, the steps are below each other.
 ///
 /// ```dart
 /// const WeStepProgress(
@@ -18,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class WeStepProgress extends StatelessWidget {
-  /// [steps] with [currentStep] under way.
+  /// The progress of [steps].
   const WeStepProgress({
     super.key,
     required this.steps,
@@ -26,15 +27,16 @@ class WeStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The step under way; the first is 0. As many as there are steps: all are
-  /// done.
+  /// The index of the current step; the number of steps when all are done.
   final int currentStep;
 
-  /// Its look over [WeThemeData.stepProgressStyle]: the green
-  /// ([WeStyle.backgroundColor]) and the words.
+  /// Its style, over [WeThemeData.stepProgressStyle].
+  ///
+  /// Uses only `backgroundColor`, for the steps that are done and the current
+  /// one, `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override

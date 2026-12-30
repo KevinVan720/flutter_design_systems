@@ -1,5 +1,4 @@
-/// A list the reader puts in order by a grip at each line's end, on ui_core's
-/// reorderable list.
+/// A list whose rows can be moved.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,19 +14,15 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// A list the reader puts in order (the accounts on Home, a budget's
-/// categories): each line ruled under, [itemBuilder]'s content beside a
-/// grip at its end. A press on the grip, or a long press anywhere on the
-/// line, lifts it on paper with the menu's shadow, the others making space
-/// in Ledger's one motion as it is dragged. A screen reader offers Move up
-/// and Move down on each line and hears where it landed. The list is only
-/// as tall as its lines: put it in the page's scroll.
+/// A list whose rows can be dragged into another order.
+///
+/// It doesn't scroll by itself: put it into the page's scroll view.
 ///
 /// ```dart
 /// LedgerReorderableList<String>(items: names, labelOf: (n) => n, onReorder: (from, to) => setState(() => names.insert(to, names.removeAt(from))), itemBuilder: (context, n) => Text(n))
 /// ```
 class LedgerReorderableList<T extends Object> extends StatelessWidget {
-  /// [items] in order, each drawn by [itemBuilder].
+  /// A list of [items].
   const LedgerReorderableList({
     required this.items,
     required this.onReorder,
@@ -38,25 +33,26 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
     super.key,
   });
 
-  /// The items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Moves the item at `from` to `to` (both counted before the move).
+  /// Called when the item at `from` was moved to `to`; both are counted before
+  /// the move.
   final void Function(int from, int to) onReorder;
 
-  /// What a screen reader calls an item.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A line's content, beside its grip.
+  /// Builds the row of an item.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Tells items apart across moves; null: the item itself.
+  /// What tells one item from the others; null takes the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Its look, over `components.row`: each row's paper, rule, corners, space,
-  /// height, handle glyph and touch target, and the lifted row's shadows.
+  /// Its style, over [LedgerComponentThemes.row]. `foregroundColor` and
+  /// `iconSize` are the handle's.
   ///
-  /// Doesn't use `overlay` and `textStyle`. Also uses `tapTargetSize`.
+  /// Doesn't use `overlayColor` and `textStyle`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

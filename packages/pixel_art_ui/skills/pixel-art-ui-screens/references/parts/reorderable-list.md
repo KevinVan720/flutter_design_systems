@@ -18,10 +18,10 @@ A reorderable list lets people put its rows in their own order.
 - `required void Function(int, int) onReorder`: Called to move a row from one place to another.
 - `required String Function(T) labelOf`: A row's label.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds a row's own content in place of its label.
-- `Object Function(T)? keyOf`: What tells rows apart; null: the item itself.
+- `Object Function(T)? keyOf`: The key of an item, different for each; the item itself when null.
 - `bool longPressToDrag = true`: Whether a long press on the row lifts it, as well as its handle.
-- `bool shrinkWrap = true`: Whether the list is as tall as its rows (inside another scroll view).
-- `ScrollController? controller`: Its scroll controller.
+- `bool shrinkWrap = true`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
+- `ScrollController? controller`: The scroll controller.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

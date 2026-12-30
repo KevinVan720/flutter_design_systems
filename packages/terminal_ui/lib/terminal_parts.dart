@@ -1,6 +1,6 @@
-/// Helpers for customizing components copied from `terminal_ui`.
+/// What Terminal's components are made of, for components of your own.
 ///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Import it in a component that you copied from Terminal, too.
 ///
 /// ```dart
 /// import 'package:terminal_ui/terminal_parts.dart';

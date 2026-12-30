@@ -21,16 +21,15 @@ import 'opening.dart';
 import 'picker.dart';
 import 'popup.dart';
 
-/// A time of day: an hour, a minute and a second.
+/// A time of day, with hour, minute and second.
 ///
 /// {@category Inputs}
 typedef AntTimeOfDay = RawTimeOfDay;
 
-/// A field for a day, typed or chosen from the calendar under it; with
-/// [showTime] for a day and a time.
+/// A field for a date, to type or to choose from a calendar; with [showTime]
+/// for a date and a time.
 ///
-/// The day is typed part by part in the reader's own order; the arrow keys
-/// change the part they are on. On a phone wheels rise from the window's foot.
+/// On a phone, wheels open at the bottom of the screen instead.
 ///
 /// ```dart
 /// AntDatePicker(
@@ -44,7 +43,7 @@ typedef AntTimeOfDay = RawTimeOfDay;
 ///
 /// {@category Inputs}
 class AntDatePicker extends StatelessWidget {
-  /// A field for the day [value], between [firstDate] and [lastDate].
+  /// A field for a date between [firstDate] and [lastDate].
   const AntDatePicker({
     super.key,
     required this.value,
@@ -67,11 +66,11 @@ class AntDatePicker extends StatelessWidget {
     this.popupStyle,
   });
 
-  /// The day; null while the field is not filled.
+  /// The date; null while it isn't complete.
   final DateTime? value;
 
-  /// Called with the day, or null when a part of it is taken away; null turns
-  /// the field off.
+  /// Called with the date when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -80,48 +79,48 @@ class AntDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Whether a time belongs to the day; it is chosen beside the calendar.
+  /// Whether a time is chosen too.
   final bool showTime;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// What stands in it on a phone while it is empty; the localized "Select
-  /// date" when null.
+  /// Shown on a phone while it is empty; "Select date" in the app's language
+  /// when null.
   final String? hintText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.inputStyle].
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
-  /// The look of the panel under it over [AntThemeData.dropdownStyle].
+  /// The style of the calendar that opens, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
   static DateTime _at(DateTime day, AntTimeOfDay time) => DateTime(
@@ -328,8 +327,7 @@ class AntDatePicker extends StatelessWidget {
   }
 }
 
-/// A field for the days from one to another, typed or chosen from the calendar
-/// under it.
+/// A field for a range of two dates, to type or to choose from a calendar.
 ///
 /// ```dart
 /// AntDateRangePicker(
@@ -343,7 +341,7 @@ class AntDatePicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntDateRangePicker extends StatefulWidget {
-  /// A field for the span [value], between [firstDate] and [lastDate].
+  /// A field for two dates between [firstDate] and [lastDate].
   const AntDateRangePicker({
     super.key,
     required this.value,
@@ -365,11 +363,10 @@ class AntDateRangePicker extends StatefulWidget {
     this.popupStyle,
   });
 
-  /// The span; null while there is none.
+  /// The selected dates; null for none.
   final AntDateRange? value;
 
-  /// Called with the span once both its ends are there; null turns the field
-  /// off.
+  /// Called when both dates are complete; null disables it.
   final ValueChanged<AntDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -378,47 +375,46 @@ class AntDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// What stands in it on a phone while it is empty; the localized "Select
-  /// range" when null.
+  /// Shown on a phone while it is empty; "Select range" in the app's language
+  /// when null.
   final String? hintText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.inputStyle].
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
-  /// The look of the panel under it over [AntThemeData.dropdownStyle].
+  /// The style of the calendar that opens, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
   @override
@@ -595,8 +591,10 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
   }
 }
 
-/// A field for a time of day, typed or chosen from the columns under it: the
-/// hours, the minutes and, with [showSeconds], the seconds.
+/// A field for a time, to type or to choose from columns with hours and
+/// minutes.
+///
+/// On a phone, wheels open at the bottom of the screen instead.
 ///
 /// ```dart
 /// AntTimePicker(
@@ -608,7 +606,7 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
 ///
 /// {@category Inputs}
 class AntTimePicker extends StatelessWidget {
-  /// A field for the time [value].
+  /// A field for a time.
   const AntTimePicker({
     super.key,
     required this.value,
@@ -628,52 +626,53 @@ class AntTimePicker extends StatelessWidget {
     this.popupStyle,
   }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
 
-  /// The time; null while the field is not filled.
+  /// The time; null while it isn't complete.
   final AntTimeOfDay? value;
 
-  /// Called with the time once it is whole, or null when a part is taken away;
-  /// null turns the field off.
+  /// Called with the time when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<AntTimeOfDay?>? onChanged;
 
-  /// Whether it has seconds.
+  /// Whether it has seconds too.
   final bool showSeconds;
 
-  /// How many minutes one row of the list is from the next.
+  /// How many minutes are between two rows of the list, such as 5. It must
+  /// divide 60.
   final int minuteStep;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// What stands in it on a phone while it is empty; the localized "Select
-  /// time" when null.
+  /// Shown on a phone while it is empty; "Select time" in the app's language
+  /// when null.
   final String? hintText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.inputStyle].
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
-  /// The look of the panel under it over [AntThemeData.dropdownStyle].
+  /// The style of the columns that open, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
   @override
@@ -1324,10 +1323,9 @@ class _Clock {
   );
 }
 
-/// The columns of a time, each a list that is turned to the row chosen. Not
-/// exported.
+/// The columns to choose a time from.
 class AntTimeColumns extends StatelessWidget {
-  /// The columns at [value].
+  /// The columns for [value].
   const AntTimeColumns({
     super.key,
     required this.value,
@@ -1338,22 +1336,22 @@ class AntTimeColumns extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The time chosen.
+  /// The selected time; null for none.
   final AntTimeOfDay? value;
 
-  /// Called with the time after a press.
+  /// Called with the time when a row is pressed.
   final ValueChanged<AntTimeOfDay> onChanged;
 
-  /// Whether the hours go to 24.
+  /// Whether it uses 24 hours.
   final bool use24Hours;
 
-  /// Whether there is a column of seconds.
+  /// Whether it has seconds too.
   final bool seconds;
 
-  /// How many minutes one row is from the next.
+  /// How many minutes are between two rows.
   final int minuteStep;
 
-  /// Whether the hours take the focus at once.
+  /// Whether the hours take the focus when they first appear.
   final bool autofocus;
 
   @override

@@ -1,5 +1,4 @@
-/// Carbon's ruler picker: [CarbonRulerPicker], a scale slid in a field under
-/// a fixed mark.
+/// A ruler to drag for a number.
 library;
 
 import 'dart:math' as math;
@@ -14,22 +13,11 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A number set by sliding a scale along a field under a fixed mark: a
-/// weight, a length, a long range where each step counts. Carbon has no
-/// ruler; this one is drawn from its slider and its fields: hairline ticks
-/// in `border-strong`, a label under each long one, the mark in the
-/// slider's `layer-selected-inverse`, the value over the field in
-/// `heading-04` figures of one width.
+/// A ruler to drag, for choosing a number such as a weight. It is as wide as it
+/// is allowed to be.
 ///
-/// Drag the scale, or fling it and let it settle on a step. With the picker
-/// focused the arrow keys move a step, Page Up and Page Down [majorEvery]
-/// steps, Home and End to the ends, and the field takes Carbon's 2 px focus
-/// outline. A screen reader hears a slider named [semanticLabel] with the
-/// value as [format] writes it ("68 kg"). Right to left the values grow to
-/// the left. Inside a field in error the field takes the error outline and
-/// the value and the mark `support-error`.
-///
-/// It spans the width it is given; its height follows the text size.
+/// The arrow keys move it by [step], Page Up and Page Down by [majorEvery]
+/// steps.
 ///
 /// ```dart
 /// CarbonRulerPicker(value: 68, min: 30, max: 200, onChanged: (kg) {}, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg')
@@ -37,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 ///
 /// {@category Forms}
 class CarbonRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value], between [min] and [max].
+  /// A ruler from [min] to [max], at [value].
   const CarbonRulerPicker({
     super.key,
     required this.value,
@@ -54,37 +42,35 @@ class CarbonRulerPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value under the mark.
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value: a step crossed while the scale moves, a
-  /// key, a screen reader's increase or decrease. Null turns the picker off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// The values it settles on: every [step] from [min].
+  /// The distance between two values.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are from one long mark to the next.
   final int majorEvery;
 
-  /// Writes a value for the labels, the figures over the field and a screen
-  /// reader, with its unit ("68 kg"); null: the reader's numbers.
+  /// The text of a value, such as with a unit; null writes only the number.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it ("Weight").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A drag or a fling begun.
+  /// Called with the value when a change starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// A drag or a fling settled.
+  /// Called with the new value when a change is finished.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro design.focusNode}

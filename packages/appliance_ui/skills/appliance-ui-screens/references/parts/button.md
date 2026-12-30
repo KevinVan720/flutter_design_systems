@@ -21,9 +21,9 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.
 
-`ApplianceButton.filled(…)`: A screen's one main action: the signal-orange key.
+`ApplianceButton.filled(…)`: A button for the main action of a page, in the accent colour.
 
-`ApplianceButton.text(…)`: A quiet action: its legend printed on the panel in the signal's text colour, with no key.
+`ApplianceButton.text(…)`: A button without a surface, for less important actions, with its label in the accent colour.
 
 ## Save a draft
 

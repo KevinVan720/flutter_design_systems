@@ -18,7 +18,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, void Function()) content`: Supplies the note inside the open panel.
 - `double width = 320`: Sets the preferred width of the open panel.
 - `String? semanticLabel`: Names the panel for assistive technology.
-- `bool alignEnd = false`: Whether it lines up with the key's end rather than its start: for a key at the end of a page.
+- `bool alignEnd = false`: Whether the panel stands at the end of the button instead of its start.
 
 Used with it: [`StudioButton`](button.md).
 

@@ -1,9 +1,7 @@
-/// Appliance's other fields, all wells in the panel like
-/// [ApplianceTextField]: [ApplianceSearchField] (a lens and a clear key),
-/// [AppliancePasswordField] (a key that shows the text), [ApplianceInputGroup]
-/// (a well with its units moulded at its ends), [ApplianceOtpField] (a code in
-/// display-window cells) and [ApplianceField] (any control with its label,
-/// help and error).
+/// Text fields for special content: [ApplianceSearchField],
+/// [AppliancePasswordField], [ApplianceInputGroup] and [ApplianceOtpField]; and
+/// [ApplianceField], which gives any control a label, a help text and an error
+/// text.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,8 +22,7 @@ import 'theme.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
 
-/// A small key standing inside a well's end: a search's clear key, a
-/// password's eye. Its target reaches the base round it.
+/// A small button in a text field, as to clear it.
 class _WellKey extends StatelessWidget {
   const _WellKey({
     this.style,
@@ -95,12 +92,8 @@ class _WellKey extends StatelessWidget {
   }
 }
 
-/// A search field: a well with a lens at its start and, once something is
-/// typed, a small clear key at its end. The keyboard's action key reads
-/// "Search".
-///
-/// [onSubmitted] runs the search (the keyboard's key, Enter); [onChanged]
-/// as the text changes, for a search as you type.
+/// A search field, with an icon and a button to clear it. Use [onSubmitted] to
+/// search on Enter, or [onChanged] to search while the user types.
 ///
 /// ```dart
 /// ApplianceSearchField(hintText: 'Search the shop', onSubmitted: (words) {})
@@ -121,7 +114,8 @@ class ApplianceSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text's controller; one you give is yours to dispose.
+  /// The controller for the text; null creates one. You dispose the one you
+  /// give.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -130,18 +124,17 @@ class ApplianceSearchField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The field's name for a screen reader; null reads the reader's word
-  /// ("Search").
+  /// The name for a screen reader; null says "Search" in the user's language.
   final String? semanticLabel;
 
-  /// The clear key's name for a screen reader; null reads the reader's word
-  /// ("Clear").
+  /// The name of the button that clears it, for a screen reader; null says
+  /// "Clear" in the user's language.
   final String? clearLabel;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Runs the search.
+  /// Called with the text when the user presses Enter or the search key.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -150,7 +143,7 @@ class ApplianceSearchField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   ///
   /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
@@ -238,10 +231,7 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
   );
 }
 
-/// A password field: the text hidden, and a small key at the well's end
-/// that shows them while it is latched down (and hides them again).
-///
-/// [hideOnBlur] hides them again when the field loses the focus.
+/// A password field, with a button that shows the text and hides it again.
 ///
 /// ```dart
 /// AppliancePasswordField(labelText: 'Password', onChanged: (words) {})
@@ -267,14 +257,15 @@ class AppliancePasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text's controller; one you give is yours to dispose.
+  /// The controller for the text; null creates one. You dispose the one you
+  /// give.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the well, which a screen reader names the field by;
-  /// null says [ApplianceLocalizations.passwordLabel] ("Password").
+  /// The label above it; null uses [ApplianceLocalizations.passwordLabel],
+  /// "Password", when there is no [label].
   final String? labelText;
 
   /// The help text under it.
@@ -283,39 +274,35 @@ class AppliancePasswordField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the text.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard's action key.
+  /// What the Enter key of the keyboard does.
   final TextInputAction? textInputAction;
 
-  /// What the platform's password manager may fill in.
+  /// What the password manager can fill in.
   final Iterable<String> autofillHints;
 
-  /// Whether the text hide again when the field loses the focus.
+  /// Whether the text is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   ///
   /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
@@ -367,18 +354,14 @@ class AppliancePasswordField extends StatelessWidget {
   }
 }
 
-/// A text field with a prefix or a suffix, such as a currency or a unit.
-///
-/// A well with what the text is counted in moulded at its ends: a
-/// currency before them, a unit after ("£" … ".00", … "kg"). The add-ons are
-/// the panel's plastic, standing flush at a parting line inside the well;
-/// the whole window backlit while the text has the focus.
+/// A text field with a text before or after what the user types, as a currency
+/// or a unit.
 ///
 /// ```dart
 /// ApplianceInputGroup(labelText: 'Weight', suffix: 'kg', keyboardType: TextInputType.number)
 /// ```
 class ApplianceInputGroup extends StatefulWidget {
-  /// A well with [prefix] and [suffix].
+  /// A field with [prefix] and [suffix].
   const ApplianceInputGroup({
     super.key,
     this.controller,
@@ -402,7 +385,8 @@ class ApplianceInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text's controller; one you give is yours to dispose.
+  /// The controller for the text; null creates one. You dispose the one you
+  /// give.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -420,49 +404,44 @@ class ApplianceInputGroup extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What stands before the text ("£", "https://").
+  /// The text before what the user types, as "£" or "https://".
   final String? prefix;
 
-  /// What stands after them ("kg", ".00").
+  /// The text after what the user types, as "kg".
   final String? suffix;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the text.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard to show.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// Formatters run on every change.
+  /// Formatters for the text, as in [TextField].
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   final ApplianceStyle? style;
 
   @override
@@ -663,14 +642,8 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
   }
 }
 
-/// A one-time code field.
-///
-/// A code typed into a display window: each character in a cell of smoked
-/// glass, lit in the display's figure; the cell the next character goes in
-/// shows a highlighted bar. Six cells stand in two threes.
-///
-/// [onCompleted] runs when every cell is full. The whole is one text field to
-/// a screen reader, and takes a pasted code.
+/// A field for a code sent to the user, with a display for each character. A
+/// code can be pasted. A screen reader reads it as one text field.
 ///
 /// ```dart
 /// ApplianceOtpField(onCompleted: (code) {})
@@ -692,10 +665,11 @@ class ApplianceOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many characters.
+  /// The number of characters.
   final int length;
 
-  /// The code's controller; one you give is yours to dispose.
+  /// The controller for the code; null creates one. You dispose the one you
+  /// give.
   final RawOtpController? controller;
 
   /// {@macro design.focusNode}
@@ -704,14 +678,14 @@ class ApplianceOtpField extends StatelessWidget {
   /// Called as the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once every cell is full.
+  /// Called with the code when all characters are there.
   final ValueChanged<String>? onCompleted;
 
-  /// The field's name for a screen reader; null reads the reader's words
-  /// ("One-time code").
+  /// The name for a screen reader; null says "One-time code" in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// Whether the code is wrong: the cells' borders turn red.
+  /// Whether the code is wrong; the border is then red.
   final bool isError;
 
   /// Whether it can be used.
@@ -723,7 +697,7 @@ class ApplianceOtpField extends StatelessWidget {
   /// Whether the characters are hidden.
   final bool obscureText;
 
-  /// The cells' style, over [ApplianceThemeData.displayStyle].
+  /// The style of each character, over [ApplianceThemeData.displayStyle].
   ///
   /// Doesn't use `padding`.
   final ApplianceStyle? style;
@@ -828,20 +802,18 @@ class ApplianceOtpField extends StatelessWidget {
   }
 }
 
-/// Any control with its label over it and its help or error under it, as
-/// [ApplianceTextField] stands: a switch, a select, a row of radios, a
-/// slider. A single control's node takes the label as its name and the
-/// error and help as its hint; a group of controls (a row or column of
-/// them, a selector, a stepper, chips, a time picker's figures and keys)
-/// keeps each control's own node and tap, and the label names the group
-/// ([mergeSemantics]). A select or a date picker whose `semanticLabel` is
-/// the label's words is heard saying them once.
+/// A label, a help text and an error text for any control that has none of its
+/// own, as an [ApplianceSwitch] or an [ApplianceSlider].
+///
+/// For a screen reader the label is the name of a single control. When [child]
+/// has several, as radio buttons, each keeps its name and the label is that of
+/// the group.
 ///
 /// ```dart
 /// ApplianceField(labelText: 'Delivery day', helperText: 'We deliver Monday to Saturday.', child: ApplianceSwitch(value: true, onChanged: (on) {}))
 /// ```
 class ApplianceField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with a label, a help text and an error text.
   const ApplianceField({
     super.key,
     required this.child,
@@ -861,53 +833,45 @@ class ApplianceField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it beside a red lamp.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// Whether an answer is required: said to a screen reader, and marked.
+  /// Whether an answer is needed: the label has a mark, and a screen reader
+  /// says it.
   final bool required;
 
-  /// Whether the control takes input: its label greys when not.
+  /// Whether the control can be used; the label is fainter when not.
   final bool enabled;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control, so that a press on the label gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name
-  /// (true) or a group the label names (false). Left null, ui_core's
-  /// RawInputDecorator reads what the child brings to the semantics tree: one
-  /// control is one node; several (a stepper's keys, a segmented choice,
-  /// radios, chips) keep each its own node and tap, the label naming them;
-  /// and a group that already names itself is not named again.
+  /// Whether a screen reader reads the control and its label as one (true), or
+  /// the label as the name of a group (false). Null decides by [child]: one
+  /// control or several.
   final bool? mergeSemantics;
 
-  /// The label's and the message's style: `foreground`, `textStyle`, and
-  /// the label's `padding` (over [ApplianceThemeData.fieldLabelStyle]).
+  /// The style of the label, the help text and the error text, over
+  /// [ApplianceThemeData.fieldLabelStyle].
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a field takes
-  /// the size of the control it frames.
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   // The name a select or a date picker gives its own node, seen through the

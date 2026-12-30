@@ -1,5 +1,4 @@
-/// Small marks on a line: a tag naming what something is, a chip that
-/// filters, and a badge that counts.
+/// Tags, filter chips and badges.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,17 +15,15 @@ import '../theme.dart';
 import '../localizations.dart';
 import 'feedback.dart';
 
-/// A tag: [label] on a background tinted by [tone], a cell either side, as a
-/// terminal prints a label in colour: ` prod `. A toned tag writes its
-/// tone's glyph before the text, ` ! prod `, so it reads without colour; a
-/// neutral one, the text alone. With [onDeleted] a `×` after the text
-/// takes it away.
+/// A small coloured label, such as a category.
+///
+/// With [onDeleted] it has a button to remove it.
 ///
 /// ```dart
 /// TermTag(label: Text('production'), tone: TermTone.warning)
 /// ```
 class TermTag extends StatelessWidget {
-  /// A tag saying [label].
+  /// A tag that says [label].
   const TermTag({
     super.key,
     required this.label,
@@ -36,24 +33,21 @@ class TermTag extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.tag]: `fill` (the
-  /// background) and `foreground` (the text).
+  /// Its style, over [TermComponentThemes.tag].
   ///
-  /// Doesn't use `edge`. Also uses `iconSize` and `tapTargetSize`.
+  /// Doesn't use `sideColor`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its text.
   final Widget label;
 
-  /// Its tint, and its glyph before the text: neutral is the rule's, with
-  /// no glyph.
+  /// What it means, which sets its colour and the character before the text.
   final TermTone tone;
 
-  /// Takes it away; null for a tag that stays.
+  /// Called when its remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// Whether the keyboard is on it (in a tag input): drawn in inverse
-  /// accent.
+  /// Whether it has the keyboard's focus, as in a [TermTagInput].
   final bool focused;
 
   @override
@@ -209,12 +203,7 @@ class TermTag extends StatelessWidget {
   }
 }
 
-/// A chip that filters: [label] in round brackets, `(  failed  )`, chosen in
-/// inverse video with a `✓`, `( ✓ failed )`: the mark a cell in from the
-/// fill's start as the text ends a cell short of its end. It is as wide
-/// chosen as not, so choosing moves nothing around it. The keyboard's focus is the cursor over it, its brackets cut
-/// out (on a chosen chip, hollow); under the pointer the brackets take the
-/// accent.
+/// A filter that can be switched on and off.
 ///
 /// ```dart
 /// TermChip(
@@ -224,7 +213,7 @@ class TermTag extends StatelessWidget {
 /// )
 /// ```
 class TermChip extends StatelessWidget {
-  /// A filter chip saying [label].
+  /// A chip that says [label].
   const TermChip({
     super.key,
     required this.label,
@@ -234,9 +223,8 @@ class TermChip extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.chip]: `fill` (the
-  /// chosen inverse), `foreground` (the text) and `edge` (the round
-  /// brackets).
+  /// Its style, over [TermComponentThemes.chip]. `backgroundColor` is that of a
+  /// chosen one, `sideColor` that of the brackets.
   ///
   /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
@@ -247,7 +235,7 @@ class TermChip extends StatelessWidget {
   /// Whether it is chosen.
   final bool selected;
 
-  /// Called with the new choice; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
   /// The focus node; null creates one.
@@ -399,17 +387,13 @@ class TermChip extends StatelessWidget {
   }
 }
 
-/// A badge that counts: the number in bold on a block of [tone]'s colour, a
-/// cell either side, ` 3 `; past [max] it says `99+`. A success, warning or
-/// error badge writes its tone's glyph before the number, ` ✗ 3 `, so it
-/// reads without colour. A screen reader hears the count and
-/// [semanticLabel].
+/// A number on a coloured background, such as how many messages are new.
 ///
 /// ```dart
 /// Row(children: [Text('failed'), TermBadge(count: 3, semanticLabel: 'failed runs')])
 /// ```
 class TermBadge extends StatelessWidget {
-  /// A badge showing [count].
+  /// A badge that shows [count].
   const TermBadge({
     super.key,
     required this.count,
@@ -419,23 +403,21 @@ class TermBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.badge]: `fill` (the
-  /// block) and `foreground` (the number).
+  /// Its style, over [TermComponentThemes.badge].
   ///
-  /// Doesn't use `edge` and `mouseCursor`.
+  /// Doesn't use `sideColor` and `mouseCursor`.
   final TermStyle? style;
 
   /// The number.
   final int count;
 
-  /// Its text colour, and for a success, warning or error its glyph before the
-  /// number.
+  /// What it means, which sets its colour and the character before the number.
   final TermTone tone;
 
-  /// The most it writes out.
+  /// The greatest number that is shown; above it there is a "+", as in "99+".
   final int max;
 
-  /// What it counts.
+  /// What is counted, which a screen reader reads after the number.
   final String? semanticLabel;
 
   @override

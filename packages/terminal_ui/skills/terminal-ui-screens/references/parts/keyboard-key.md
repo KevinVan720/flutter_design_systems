@@ -10,7 +10,7 @@ A keyboard key label shows which key runs a command.
 
 - `String keys`: Escape key shown beside the reset command.
 
-`TermKey.of(…)`: `activator`'s keys, written as `termKeyLabel` writes them and read in the reader's text. Also takes `SingleActivator activator`. Without `keys`.
+`TermKey.of(…)`: The shortcut `activator`, which a screen reader reads in words. Also takes `SingleActivator activator`. Without `keys`.
 
 Used with it: [`TermButton`](button.md).
 

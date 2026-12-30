@@ -9,10 +9,10 @@ import 'action_button.dart';
 import 'common.dart';
 import 'page.dart';
 
-/// The bar at the top of a page: its name, a way back and the page's actions.
+/// The bar at the top of a page, with its title, a back button and actions.
 ///
-/// On a page that was opened from another it brings a button back. For a page
-/// with a large title that shrinks into the bar take a `SpectrumSliverAppBar`.
+/// For a large title that shrinks when the page scrolls, use a
+/// [SpectrumSliverAppBar].
 ///
 /// ```dart
 /// SpectrumAppBar(
@@ -41,25 +41,25 @@ class SpectrumAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final Widget? title;
 
-  /// What stands before it, in place of the button back.
+  /// Something before the title, instead of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button when there is a page to go back to.
   final bool automaticallyImplyLeading;
 
-  /// How far its name and its buttons stand apart at most: as wide as what the
-  /// page holds, in the middle of the bar. [double.infinity] puts them at the
-  /// bar's ends.
+  /// The greatest width of its content, which should be that of the page.
+  /// [double.infinity] uses the whole bar.
   final double maxWidth;
 
-  /// Its look over [SpectrumThemeData.appBarStyle]: the ground, the name and
-  /// the padding.
+  /// Its style, over [SpectrumThemeData.appBarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `textStyle` and `padding`.
   final SpectrumStyle? style;
 
   @override
@@ -149,11 +149,10 @@ class SpectrumAppBar extends StatelessWidget {
   }
 }
 
-/// How high a page's bar is at least. Not exported.
+/// The least height of the bar of a page.
 const double spectrumBarHeight = 56;
 
-/// The button back on a page that can be left; null on one that can't. Not
-/// exported.
+/// The back button of a page; null when there is no page to go back to.
 Widget? spectrumBack(BuildContext context) =>
     ModalRoute.canPopOf(context) ?? false
     ? SpectrumActionButton.icon(

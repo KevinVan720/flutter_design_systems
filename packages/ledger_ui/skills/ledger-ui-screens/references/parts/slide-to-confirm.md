@@ -17,7 +17,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
 - `String? workingLabel`: The words while the action runs.
 - `String? doneLabel`: The words once it is done.
-- `Widget? icon`: The icon on the seal; null: an arrow.
+- `Widget? icon`: The icon that is slid; null shows an arrow.
 - `bool isDestructiveAction = false`: Draws it in the colour of danger.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
 - `FocusNode? focusNode`

@@ -13,15 +13,13 @@ import '../../parts/face.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// The owner's avatar: their [initials] in the italic serif on a 36 dark
-/// disc, saying [semanticLabel] (Profile and settings). A null [onTap] draws it
-/// unpressable (the sidebar's foot presses as a whole).
+/// A round avatar with a person's initials.
 ///
 /// ```dart
 /// LedgerAvatar(initials: 'MH', semanticLabel: 'Profile and settings', onTap: () {})
 /// ```
 class LedgerAvatar extends StatelessWidget {
-  /// The avatar of [initials], saying [semanticLabel].
+  /// The avatar of [initials].
   const LedgerAvatar({
     required this.initials,
     this.semanticLabel,
@@ -37,25 +35,20 @@ class LedgerAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// The most the disc and its letters grows with the reader's text: [LedgerTag.textScale]
-  /// (130%) by default, null to follow the app's text all the way.
+  /// The most it grows with the device's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// Where the disc stands in its tap target where the target is larger:
-  /// centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
-  /// at the start of a column, [AlignmentDirectional.centerEnd] at its end),
-  /// the target growing away from it.
+  /// Where the avatar is in the area that can be pressed, when that is larger.
   final AlignmentDirectional tapAlignment;
 
-  /// What a press opens, spoken; null speaks the initials.
+  /// The name for a screen reader; null reads the initials.
   final String? semanticLabel;
 
-  /// Opens the profile; null draws it unpressable.
+  /// Called when pressed; null makes it only a picture.
   final VoidCallback? onTap;
 
   /// {@template ledger.focusNode}
-  /// The control's focus; null keeps one of its own. The caller disposes
-  /// the node it gives.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
@@ -64,7 +57,7 @@ class LedgerAvatar extends StatelessWidget {
   /// {@endtemplate}
   final bool autofocus;
 
-  /// Its look, over `components.avatar`.
+  /// Its style, over [LedgerComponentThemes.avatar].
   ///
   /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;

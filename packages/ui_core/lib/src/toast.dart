@@ -1,7 +1,4 @@
-/// Toasts, headless: a queue with stacking, per-toast timers that pause on
-/// hover and focus, swipe and Escape to dismiss, a key that jumps focus to the
-/// newest toast and back, and a live-region announcement. The design system
-/// paints each toast from a [RawToastDetails].
+/// Toasts: short messages over the app, one after another.
 library;
 
 import 'dart:async';
@@ -19,34 +16,33 @@ import 'internal/panes.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
-/// Why a toast left.
+/// Why a toast closed.
 ///
 /// {@category Overlays & routes}
 enum RawToastClosedReason {
-  /// Its time ran out.
+  /// Its time was over.
   timeout,
 
-  /// Its action ran.
+  /// Its action was pressed.
   action,
 
-  /// It was dismissed: its close control, Escape, a screen reader's dismiss
-  /// or [RawToasterState.dismiss].
+  /// Its close button, Escape, a screen reader or [RawToasterState.dismiss]
+  /// closed it.
   dismissed,
 
-  /// It was swiped away.
+  /// The user swiped it away.
   swiped,
 
-  /// [RawToasterState.clear] removed it, shown or waiting.
+  /// [RawToasterState.clear] removed it.
   cleared,
 }
 
-/// What a toast says and does. The design system reads the fields it paints;
-/// [data] carries anything else it needs (a tone, an icon).
+/// A toast: its text, its action and how long it stays.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawToast {
-  /// A toast reading [message].
+  /// A toast with the text [message].
   const RawToast({
     required this.message,
     this.title,
@@ -60,50 +56,47 @@ class RawToast {
     this.actionWidget,
   });
 
-  /// The text, and what a screen reader announces.
+  /// The text, which a screen reader announces.
   final String message;
 
-  /// A heading above [message], when it has one.
+  /// A title above [message]; null for none.
   final String? title;
 
-  /// The action's label ("Undo"), when it has one.
+  /// The action's label, such as "Undo"; null for none.
   final String? actionLabel;
 
-  /// What the design system paints in place of [title]; null: [title].
+  /// Shown in place of [title]; null shows [title].
   final Widget? titleWidget;
 
-  /// What the design system paints in place of [message] (text with a link, a
-  /// progress bar); null: [message]. [message] stays what a screen reader
-  /// announces.
+  /// Shown in place of [message], such as text with a link; null shows
+  /// [message]. A design system must still have a screen reader read [message].
   final Widget? messageWidget;
 
-  /// What the design system paints in place of [actionLabel]; null:
-  /// [actionLabel]. [actionLabel] stays the action's name: a toast has an
-  /// action while it has [actionLabel] and [onAction].
+  /// Shown in place of [actionLabel]; null shows [actionLabel]. A toast has an
+  /// action only with both [actionLabel] and [onAction].
   final Widget? actionWidget;
 
-  /// What the action does. The toast closes after it runs.
+  /// Called when the action is pressed; then the toast closes.
   final VoidCallback? onAction;
 
-  /// How long it stays once shown, while not paused. Null: until dismissed.
-  /// A toast with an action stays until dismissed while a screen reader
-  /// runs ([MediaQueryData.accessibleNavigation], which the web turns on
-  /// with its semantics), as Material's does; one without an action still
-  /// leaves after its time.
+  /// How long it stays; null keeps it until it is dismissed.
+  ///
+  /// With a screen reader on, a toast with an action always stays until it is
+  /// dismissed.
   final Duration? duration;
 
-  /// Showing a toast with the [id] of one already shown or waiting replaces
-  /// it in place, its time restarted.
+  /// A toast with the same id replaces the one that is shown or waiting, and
+  /// its time starts again.
   final Object? id;
 
-  /// Anything else the design system paints from.
+  /// Anything else the design system needs to draw it, such as an icon.
   final Object? data;
 
-  /// Whether it carries an action.
+  /// Whether it has an action.
   bool get hasAction => actionLabel != null && onAction != null;
 }
 
-/// A shown or waiting toast, as [RawToasterState.show] returns it.
+/// A toast that is shown or waiting, returned by [RawToasterState.show].
 ///
 /// {@category Overlays & routes}
 class RawToastController {
@@ -111,23 +104,23 @@ class RawToastController {
 
   final _ToastRecord _record;
 
-  /// The toast's id: its own [RawToast.id], or one the toaster made.
+  /// The toast's id: its [RawToast.id], or one that was made for it.
   Object get id => _record.id;
 
-  /// Completes with why the toast left.
+  /// Completes when the toast closes, with the reason.
   Future<RawToastClosedReason> get closed => _record.completer.future;
 
-  /// Dismisses it, shown or waiting.
+  /// Closes the toast, also when it is still waiting.
   void dismiss() =>
       _record.owner?._close(_record, RawToastClosedReason.dismissed);
 }
 
-/// What the design system's [RawToaster.toastBuilder] paints one toast from.
+/// What [RawToaster.toastBuilder] gets.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawToastDetails {
-  /// The details of [toast]; the toaster makes these.
+  /// Made by the toaster.
   const RawToastDetails({
     required this.toast,
     required this.index,
@@ -141,50 +134,44 @@ class RawToastDetails {
     required this.runAction,
   });
 
-  /// The toast to paint: what it says and does.
+  /// The toast.
   final RawToast toast;
 
-  /// Its place among the shown toasts, oldest first (0).
+  /// Its place among the visible toasts, from 0 for the oldest.
   final int index;
 
-  /// How many toasts are shown.
+  /// How many toasts are visible.
   final int count;
 
-  /// 0 to 1 as it enters, 1 to 0 as it leaves; on a spring, so it can
-  /// overshoot 1 (never under Reduce Motion): clamp it before an
-  /// `Opacity`, which asserts outside 0 to 1. A swiped toast goes to 0 as
-  /// its slot closes, so a stack that places toasts by it moves the others
-  /// up with it.
+  /// Goes from 0 to 1 as it opens and back as it closes. A spring can go past
+  /// 1, so limit it to 1 for an `Opacity`.
   final Animation<double> animation;
 
-  /// The share of its time left, 1 to 0, in steps of a tenth of a second; stays
-  /// at 1 for a toast without a time. A design system that draws it as a bar
-  /// smooths it itself.
+  /// How much of its time is left, from 1 to 0, updated ten times a second. It
+  /// stays at 1 without a [RawToast.duration].
   final ValueListenable<double> remaining;
 
-  /// Whether its time is paused (hover, focus, a modal route over the page,
-  /// or a screen reader holding an action toast).
+  /// Whether its time stands still: while it is hovered or has the focus, while
+  /// a dialog is open, or when it stays until it is dismissed.
   final bool paused;
 
-  /// Whether it is leaving (timed out, dismissed, acted on, or swiped
-  /// away).
+  /// Whether it is closing.
   final bool exiting;
 
-  /// Whether the keyboard moved focus to it ([RawToaster.focusShortcut]),
-  /// for its focus ring.
+  /// Whether it has the focus, for a focus ring.
   final bool focused;
 
-  /// Dismisses it: for its close control.
+  /// Closes it, for a close button.
   final VoidCallback dismiss;
 
-  /// Runs its action and closes it; null when it has none.
+  /// Runs the action and closes it; null without an action.
   final VoidCallback? runAction;
 
-  /// Whether it is the newest shown.
+  /// Whether it is the newest.
   bool get isNewest => index == count - 1;
 }
 
-/// Paints one toast.
+/// Builds one toast.
 ///
 /// {@category Overlays & routes}
 typedef RawToastBuilder = Widget Function(
@@ -192,7 +179,7 @@ typedef RawToastBuilder = Widget Function(
   RawToastDetails details,
 );
 
-/// Lays out the shown toasts, oldest first.
+/// Lays out the visible toasts, oldest first.
 ///
 /// {@category Overlays & routes}
 typedef RawToastStackBuilder = Widget Function(
@@ -200,42 +187,16 @@ typedef RawToastStackBuilder = Widget Function(
   List<Widget> toasts,
 );
 
-/// Hosts toasts over [child]: put it above the app's navigator
-/// (`WidgetsApp.builder`), then call [RawToaster.of] and
-/// [RawToasterState.show] from anywhere below.
+/// Shows toasts over [child]. Put it above the app's navigator, in
+/// `WidgetsApp.builder`, and call [RawToaster.of] and [RawToasterState.show]
+/// below it.
 ///
-/// At most [maxVisible] show at once, oldest first; the rest wait their turn
-/// in order. Each shown toast's time runs only while the stack is neither
-/// hovered (a pointer moved onto it; one it rises under, resting on the key
-/// just pressed, does not count) nor holding focus. [focusShortcut] (F6)
-/// moves focus to the newest toast; Escape there dismisses it and focus goes
-/// back where it was.
+/// At most [maxVisible] are visible and the others wait. Their time stands
+/// still while one is hovered or focused, and they are hidden while a dialog or
+/// a sheet is open. F6 ([focusShortcut]) focuses the newest.
 ///
-/// While a modal route stands over the page (a dialog, a sheet, a menu that
-/// blocks: any route that is not opaque, on the navigator below or one in
-/// it), the toasts step aside, as a snackbar goes under a dialog's barrier:
-/// they fade out, take no pointer, focus or screen reader, and their time
-/// waits; as the route closes they come back with the time they had left.
-/// A toast raised meanwhile waits under the same rule, so an action toast's
-/// Undo is there when the page is again. The route is the one holding the
-/// focus, which a route takes as it opens; a popover over the page (no
-/// route), or a page pushed over it, leaves the toasts as they are, and so
-/// does the route a toaster itself stands in.
-///
-/// At a desk a pane can hold a toaster of its own, as Material scopes a
-/// `ScaffoldMessenger` round a pane: round a list/detail's detail, its
-/// toasts stand in that pane, centred on it and above the parts it keeps
-/// clear ([RawToasterKeepClear] keeps a part clear of the nearest toaster),
-/// rather than centred on the window over both panes. [RawToaster.of] from
-/// inside the pane finds the pane's; the rest of the app keeps the app's,
-/// which the pane's kept parts do not lift. A toaster that fills another from
-/// edge to edge (an app with one for its middle and one for its foot) keeps
-/// the same parts clear in both.
-///
-/// A toast is as wide as its words and its action need, on a phone and on a
-/// computer, and wraps its words at the greatest width. Only a design system
-/// that follows another one keeps that one's rule, such as a snackbar across
-/// Material's phone; [constraints] says so.
+/// Put a second toaster round a pane to show toasts inside it. Use
+/// [RawToasterKeepClear] for bars that toasts mustn't cover.
 ///
 /// ```dart
 /// RawToaster(
@@ -246,7 +207,7 @@ typedef RawToastStackBuilder = Widget Function(
 ///
 /// {@category Overlays & routes}
 class RawToaster extends StatefulWidget {
-  /// A toaster over [child].
+  /// Shows toasts over [child].
   const RawToaster({
     super.key,
     required this.child,
@@ -273,66 +234,59 @@ class RawToaster extends StatefulWidget {
   }) : assert(dampingRatio > 0 && stiffness > 0),
        assert(maxVisible > 0);
 
-  /// The app the toasts float over.
+  /// The app.
   final Widget child;
 
-  /// Paints one toast.
+  /// Builds one toast.
   final RawToastBuilder toastBuilder;
 
-  /// Lays out the shown toasts, in the room [constraints] leave. Null: a
-  /// column, oldest first, each toast as wide as [constraints] say and all on
-  /// the side of [alignment].
+  /// Lays out the visible toasts; null puts them in a column, oldest first.
   final RawToastStackBuilder? stackBuilder;
 
-  /// How many show at once; 1 is a snackbar's queue.
+  /// How many are visible at once; the others wait.
   final int maxVisible;
 
-  /// Where the stack sits.
+  /// Where the toasts stand.
   final AlignmentGeometry alignment;
 
-  /// Space between the stack and the screen's edge (inside the safe area),
-  /// or a bar along that edge that a [RawToasterKeepClear] keeps clear.
+  /// The space between the toasts and the edge of the safe area, or of a bar
+  /// with a [RawToasterKeepClear].
   final EdgeInsetsGeometry padding;
 
-  /// How wide a toast may be. It is as wide as what it holds, a `Row` with an
-  /// `Expanded` too, and wraps its words at the greatest width. A least width
-  /// makes a short one wider: `BoxConstraints.tightFor(width: 360)` for toasts
-  /// all of one width, `BoxConstraints(minWidth: double.infinity)` for a bar
-  /// across the screen.
+  /// How wide a toast can be. It is as wide as its content; a minimum width
+  /// makes a short one wider, such as `BoxConstraints.tightFor(width: 360)` for
+  /// toasts of one width.
   ///
-  /// The width is what the toast asks for, as an [IntrinsicWidth] reads it. A
-  /// toast that holds a [LayoutBuilder] can't say, and needs a width that is
-  /// given; a [Wrap] leaves its gaps out, a `RawWrap` counts them.
+  /// A toast with a [LayoutBuilder] inside needs a fixed width, because its
+  /// content can't be measured.
   final BoxConstraints constraints;
 
-  /// Whether a pointer moved over the stack pauses every shown toast's time.
+  /// Whether the time stands still while the pointer is over a toast.
   final bool pauseOnHover;
 
-  /// Whether focus in the stack pauses every shown toast's time.
+  /// Whether the time stands still while a toast has the focus.
   final bool pauseOnFocus;
 
-  /// Which way a toast swipes away; [DismissDirection.none] turns it off.
+  /// The direction to swipe a toast away; [DismissDirection.none] for none.
   final DismissDirection swipeDirection;
 
-  /// The key that moves focus to the newest toast; null for none.
+  /// The key that moves the focus to the newest toast; null for none.
   final ShortcutActivator? focusShortcut;
 
-  /// How a toast comes and goes: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How a toast opens and closes. Null is `RawMotion.spring(dampingRatio: 1,
+  /// stiffness: 700)`, or the old [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration, unless it is
+  /// [RawTimedMotion.exact].
   final RawMotion? motion;
 
-  /// The presence spring's damping ratio (ζ); under Reduce Motion a toast comes
-  /// and goes in a short fade, within 100 ms ([RawMotionPolicy]).
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The presence spring's stiffness (k).
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -342,19 +296,18 @@ class RawToaster extends StatefulWidget {
       motion ??
       RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
-  /// What a screen reader calls the stack while it holds a toast; an empty
-  /// stack is silent, so no screen stops on it. Null:
+  /// The name of the group of toasts for a screen reader; null uses
   /// [RawWidgetsLocalizations.toasterRegionLabel].
   final String? regionLabel;
 
-  /// The nearest toaster's state.
+  /// The nearest toaster. There must be one.
   static RawToasterState of(BuildContext context) {
     final state = maybeOf(context);
     assert(state != null, 'No RawToaster above this context.');
     return state!;
   }
 
-  /// The nearest toaster's state, or null.
+  /// The nearest toaster, or null.
   static RawToasterState? maybeOf(BuildContext context) =>
       context.findAncestorStateOfType<RawToasterState>();
 
@@ -471,7 +424,7 @@ class _JumpToToastIntent extends Intent {
   const _JumpToToastIntent();
 }
 
-/// The state of a [RawToaster]: show and dismiss toasts through it.
+/// Shows and closes the toasts of a [RawToaster].
 ///
 /// {@category Overlays & routes}
 class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
@@ -544,14 +497,14 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
   }
 
-  /// How many toasts are shown, leaving ones included.
+  /// How many toasts are visible, also those that are closing.
   int get shownCount => _shown.length;
 
-  /// How many toasts wait for a place.
+  /// How many toasts are waiting.
   int get waitingCount => _waiting.length;
 
-  /// Whether the shown toasts' time is paused: a pointer over them, focus
-  /// in them, or a modal route over the page, which puts them aside.
+  /// Whether the time of all toasts stands still: while one is hovered or has
+  /// the focus, or while a dialog or a sheet is open.
   bool get paused =>
       _aside ||
       (widget.pauseOnHover && _hovered) ||
@@ -662,9 +615,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     _syncTimers();
   }
 
-  /// Shows [toast], or queues it while [RawToaster.maxVisible] are shown.
-  /// A toast whose [RawToast.id] matches one shown or waiting replaces
-  /// that one in place.
+  /// Shows [toast], or lets it wait when [RawToaster.maxVisible] are visible. A
+  /// toast with the same [RawToast.id] is replaced.
   RawToastController show(RawToast toast) {
     final id = toast.id;
     if (id != null) {
@@ -682,14 +634,14 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     return RawToastController._(record);
   }
 
-  /// Dismisses the toast with [id], shown or waiting.
+  /// Closes the toast with [id], also when it is still waiting.
   void dismiss(Object id) {
     for (final record in [..._shown, ..._waiting]) {
       if (record.id == id) _close(record, RawToastClosedReason.dismissed);
     }
   }
 
-  /// Removes every toast, shown and waiting.
+  /// Closes all toasts, also those that are waiting.
   void clear() {
     for (final record in [..._waiting]) {
       _close(record, RawToastClosedReason.cleared);
@@ -1094,67 +1046,34 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   }
 }
 
-/// The edge of a [RawToaster] a part kept clear stands along
-/// ([RawToasterKeepClear.edge]).
+/// The edge of a [RawToaster] that a bar stands along.
 ///
 /// {@category Overlays & routes}
 enum RawKeepClearEdge {
-  /// The top: the toasts stand below it.
+  /// The top: toasts stand below it.
   top,
 
-  /// The bottom: the toasts stand above it.
+  /// The bottom: toasts stand above it.
   bottom,
 
-  /// The start in reading order (the left in left-to-right text): the toasts
-  /// stand beside it, centred on what is left.
+  /// The start: toasts stand beside it, in the middle of the space that is
+  /// left.
   start,
 
-  /// The end in reading order.
+  /// The end: toasts stand beside it, in the middle of the space that is left.
   end,
 }
 
-/// Keeps the nearest [RawToaster]'s toasts clear of [child]: a bar along
-/// the bottom (a tab bar, a bottom app bar, a docked composer) keeps them
-/// above it, and one along the top keeps them below it, as Material's
-/// `Scaffold` keeps a snackbar above its bottom navigation bar. With an
-/// [edge] it keeps them off that edge whatever it reaches: a rail or a
-/// sidebar along the start keeps them beside it, so they centre on the page
-/// rather than the window. It reads where [child] stands in the toaster each
-/// frame it is laid out or painted, and while its route moves (a page
-/// pushed over it, or popped back to it), so the toasts follow a bar that
-/// springs in or away, and lets go as it leaves the tree. It lets go too
-/// while tickers are off where it stands ([TickerMode]): on a route an
-/// opaque one covers, as the [Overlay] turns them off there, and in a hidden
-/// branch of a shell; it keeps clear again as they come back on. A route
-/// under one that is not opaque (a dialog) keeps its bar in sight, and its
-/// toasts clear of it.
+/// Keeps the nearest [RawToaster]'s toasts from covering [child], such as a tab
+/// bar, a top bar or a button at the bottom of a page.
 ///
-/// Without an [edge], a part that stands on one kept clear along the bottom
-/// (its bottom on that one's top, the two overlapping across), as a page's
-/// foot stands on a status line or a tab bar, keeps the toasts above both,
-/// as `Scaffold` keeps a snackbar above its footer buttons and those above
-/// its bottom navigation bar; chains of bars and feet stack, and along the
-/// top a part hanging under a kept top bar keeps top toasts below both. A
-/// part that floats over the band with a gap, or reaches neither edge with
-/// nothing kept under or over it (a page's foot that follows a short body),
-/// keeps no band: the toasts keep their place at the edge, and stand over it
-/// (or, along the top, under it) only where their place would cover it. A
-/// part reaching both edges, or both bands, keeps nothing clear. The covered
-/// edge takes the place of the screen's safe inset there (a bar takes that
-/// inset itself); [RawToaster.padding] stays between the band and the toasts.
+/// It finds out by itself whether [child] stands at the top or the bottom, also
+/// when it moves or stands on another such bar. Set [edge] for a side bar. A
+/// widget in the middle of the page moves the toasts only when they would cover
+/// it.
 ///
-/// A surface opened over the page (a popover, a menu, a select's list)
-/// prefers the side of its anchor where it stays clear of the shell's
-/// navigation along the top and bottom: a calendar under a date field near a
-/// phone's tab bar opens above the field when it fits there. Where neither
-/// side holds it, it may cover the bar. A page's own foot or top bar kept
-/// clear for the toasts is the page's: a surface opens over it as over the
-/// rest of the page, and a sheet covers it. `RawAdaptiveShell` keeps its
-/// bar clear along the bottom, its top header along the top and its rail or
-/// sidebar along the start.
-///
-/// On a page of the shell, a part at the page's foot also rides on the bar
-/// as the bar leaves or comes back.
+/// `RawAdaptiveShell` has this already for its own bars. Popovers keep away
+/// from the shell's bars too when there is space.
 ///
 /// ```dart
 /// Column(
@@ -1172,15 +1091,13 @@ enum RawKeepClearEdge {
 ///
 /// {@category Overlays & routes}
 class RawToasterKeepClear extends SingleChildRenderObjectWidget {
-  /// Keeps the nearest toaster's toasts clear of [child].
+  /// Keeps the nearest toaster's toasts from covering [child].
   const RawToasterKeepClear({super.key, this.edge, super.child});
 
-  /// The edge it stands along; null: the top or the bottom, read from where
-  /// it stands.
+  /// The edge that [child] stands along; null finds the top or the bottom by
+  /// itself.
   ///
-  /// A list beside its page keeps the toasts on the page with
-  /// [RawKeepClearEdge.start]: they stand in the middle of what the list
-  /// leaves, not of the window.
+  /// Set [RawKeepClearEdge.start] for a side bar or a list beside the page.
   final RawKeepClearEdge? edge;
 
   @override

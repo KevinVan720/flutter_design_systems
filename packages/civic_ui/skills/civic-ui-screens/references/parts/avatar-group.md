@@ -17,7 +17,7 @@ An avatar group shows several people in little room.
 - `Map<String, ImageProvider<Object>> images = const {}`: Pictures by name, where there are any.
 - `int max = 3`: How many avatars show before the rest are counted.
 - `int? total`: How many there are in all, where the list is a part.
-- `double size = 32`: Each avatar's width and height.
+- `double size = 32`: The width and height of an avatar.
 - `String Function(List<String>, int)? othersLabel`: Says the people not shown.
 
 Used with it: [`CivicButton`](button.md).

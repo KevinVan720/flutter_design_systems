@@ -1,5 +1,4 @@
-/// A mark for work under way: waiting, working, needing its reader, paused,
-/// done or failed, in one box, each state passing into the next.
+/// An icon that shows how far a piece of work is, such as an upload.
 library;
 
 import 'dart:math' as math;
@@ -10,59 +9,55 @@ import 'package:flutter/widgets.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
-/// Where a piece of work stands, for a [RawWorkMark].
+/// How far a piece of work is.
 ///
 /// {@category Data display}
 enum RawWorkState {
-  /// Not begun.
+  /// It hasn't started.
   waiting,
 
-  /// Under way.
+  /// It is going on.
   working,
 
-  /// Held up until its reader answers.
+  /// It waits for an answer from the user.
   needsYou,
 
-  /// Held up by its reader, to go on later.
+  /// The user has paused it.
   paused,
 
-  /// Finished.
+  /// It is finished.
   done,
 
-  /// Given up: something went wrong.
+  /// It has failed.
   failed,
 }
 
-/// What a [RawWorkMark]'s builder draws from.
+/// What a [RawWorkMark]'s builder gets to draw it.
 ///
-/// The numbers change with every frame of a change: read them while painting,
-/// and repaint with [repaint].
+/// The values change with every frame of an animation. Read them while
+/// painting, and repaint with [repaint].
 ///
 /// {@category Data display}
 abstract interface class RawWorkMarkDetails {
-  /// The state in force.
+  /// The state.
   RawWorkState get state;
 
-  /// How much of [state]'s drawing shows now. At rest 1 for the state in
-  /// force and 0 for the others; on the way from one to another the one's
-  /// goes down as the other's comes up, from wherever they were. On a
-  /// spring a share may pass 1 for a moment; none goes under 0.
+  /// How much of the icon for [state] to show, from 0 to 1, so that one icon
+  /// can change into the next. A spring can go past 1 for a moment.
   double shareOf(RawWorkState state);
 
-  /// How far round the working state's drawing has turned, 0 to 1. It turns
-  /// while the work is under way, holds where it is when the work pauses,
-  /// and stands at 0 under Reduce Motion.
+  /// How far the icon for [RawWorkState.working] has turned, from 0 to 1.
+  /// Always 0 with Reduce Motion.
   double get turn;
 
-  /// The question mark in the reader's script, for a drawing of
-  /// [RawWorkState.needsYou]: `؟` in Arabic, Persian and Urdu, `?` elsewhere.
+  /// The question mark in the user's language, for [RawWorkState.needsYou].
   String get questionMark;
 
-  /// Tells each frame of a change or a turn.
+  /// Tells when to repaint.
   Listenable get repaint;
 }
 
-/// Draws a [RawWorkMark] from its details.
+/// Builds a [RawWorkMark].
 ///
 /// {@category Data display}
 typedef RawWorkMarkBuilder = Widget Function(
@@ -70,28 +65,14 @@ typedef RawWorkMarkBuilder = Widget Function(
   RawWorkMarkDetails details,
 );
 
-/// A mark that says where a piece of work stands ([RawWorkState]): an upload,
-/// a build, a step of a plan. [builder] draws the six states, each in a shape
-/// of its own so none rests on colour, all in one box so a column of marks
-/// lines up.
+/// An icon that shows how far a piece of work is, such as an upload. [builder]
+/// draws it for each [RawWorkState].
 ///
-/// ## Moving
+/// When the [state] changes, one icon changes into the next
+/// ([RawWorkMarkDetails.shareOf]).
 ///
-/// When [state] changes, [RawWorkMarkDetails.shareOf] passes from the old
-/// state to the new on [motion], so one drawing can become the other: a ring
-/// closes round a check. Changed half way, it goes on from there. While the
-/// work is under way [RawWorkMarkDetails.turn] goes round once every
-/// [turnTime]; nothing ticks in the other states.
-///
-/// Under Reduce Motion the drawings pass into each other within 100 ms and
-/// nothing turns.
-///
-/// ## Screen reader
-///
-/// One node: the state in the reader's language
-/// ([RawWidgetsLocalizations.workStateLabel]), or [semanticLabel]. Beside words that say
-/// it already, give an empty one and the mark is silent. A change isn't
-/// announced.
+/// A screen reader reads the state. Beside a text that already says it, give an
+/// empty [semanticLabel].
 ///
 /// ```dart
 /// RawWorkMark(
@@ -102,7 +83,7 @@ typedef RawWorkMarkBuilder = Widget Function(
 ///
 /// {@category Data display}
 class RawWorkMark extends StatefulWidget {
-  /// A mark for work in [state].
+  /// An icon for [state].
   const RawWorkMark({
     super.key,
     required this.state,
@@ -112,19 +93,20 @@ class RawWorkMark extends StatefulWidget {
     this.turnTime = const Duration(seconds: 1),
   });
 
-  /// Where the work stands.
+  /// How far the work is.
   final RawWorkState state;
 
-  /// Draws the mark.
+  /// Builds the icon.
   final RawWorkMarkBuilder builder;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// What a screen reader reads; null uses
+  /// [RawWidgetsLocalizations.workStateLabel], and an empty text reads nothing.
   final String? semanticLabel;
 
-  /// How one state's drawing passes into the next.
+  /// How one icon changes into the next.
   final RawMotion motion;
 
-  /// The time of one turn while the work is under way.
+  /// The time of one turn while the work goes on.
   final Duration turnTime;
 
   @override

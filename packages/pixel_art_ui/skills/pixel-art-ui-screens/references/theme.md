@@ -4,60 +4,60 @@
 
 ## `PixelTextTheme`: `theme.textTheme.body`
 
-- `display`: The largest words: a figure, a screen's one headline.
-- `headline`: A screen's title.
-- `title`: A window's or a section's title.
+- `display`: The largest text, such as the headline of a page or a large number.
+- `headline`: The title of a page.
+- `title`: The title of a dialog or a section.
 - `body`: Running text.
-- `label`: Controls' words: buttons, tabs, fields.
-- `caption`: Small print: help, captions, counts.
+- `label`: The text of buttons, tabs and other controls.
+- `caption`: Small text, such as a help text, a caption or a count.
 
 ## `PixelColors`: `theme.colors.textMuted`
 
-- `brightness`: Whether the palette is a light or a dark one.
-- `background`: The ground under everything.
-- `text`: Words.
-- `textMuted`: Secondary words: help, captions, placeholders.
-- `textFaint`: The faintest words: disabled labels.
-- `edge`: The ink every outline is drawn in.
-- `shadow`: The hard shadow under windows, and the dither of a scrim.
-- `focus`: The focus cursor: the corner brackets round the focused part.
-- `selection`: The wash under chosen things that are not keys: words marked in a field, a calendar's span, a wheel's band, a time field's part.
-- `surface`: Windows: cards, dialogs, menus, toasts.
-- `well`: Sunken wells: fields, tracks, unchecked boxes.
-- `key`: Raised keys: secondary buttons, icon buttons.
-- `fill`: The main action's fill: primary buttons, checks, the slider's run.
-- `danger`: Errors and loss.
+- `brightness`: Light or dark.
+- `background`: The page background.
+- `text`: The text.
+- `textMuted`: Secondary text, such as a caption or a hint.
+- `textFaint`: The text and the outline of something disabled.
+- `edge`: The outlines.
+- `shadow`: Shadows, and the dots over the page behind a dialog.
+- `focus`: The marks around what has the focus.
+- `selection`: The background of selected text, a range of dates and the chosen row of a picker.
+- `surface`: Cards, dialogs, menus and toasts.
+- `well`: Fields, tracks and empty checkboxes.
+- `key`: Secondary buttons and icon buttons.
+- `fill`: The main colour: primary buttons, checked boxes and the filled part of a slider.
+- `danger`: Errors and destructive actions.
 - `success`: Success.
 - `warning`: Warnings.
 - `info`: Information.
-- `isDark`: Whether it is a dark palette.
-- `dangerText`: Danger's words on the ground and on a key: its shade in light mode; in dark mode its face, only as much lighter as a key needs.
-- `linkText`: A link's words on the ground.
+- `isDark`: Whether these are the colours of dark mode.
+- `dangerText`: The text of an error or a destructive action, on the page or on a secondary button.
+- `linkText`: The text of a link, on the page.
 
 ## `PixelRamp`: `theme.colors.success.face`
 
-- `light`: The lit step: a bevel's top and start, a hover.
-- `face`: The material's own colour.
-- `shade`: The shaded step: a bevel's bottom and end, a press.
-- `band`: The front a key stands on, darker than the shade.
+- `light`: The light edges at the top and the start.
+- `face`: The surface.
+- `shade`: The dark edges at the bottom and the end, and the surface when pressed.
+- `band`: The front of a raised button, below its surface.
 - `edge`: The outline.
-- `onFace`: Words and glyphs on the face.
+- `onFace`: The text and icons on the surface.
 
 ## `PixelTone`: `PixelTone.success`
 
-- `info`: For your information.
-- `success`: It went well.
-- `warning`: Take care.
-- `danger`: It went wrong.
+- `info`: Information.
+- `success`: A success; green.
+- `warning`: A warning.
+- `danger`: An error.
 
 ## `PixelBadgeTone`: `PixelBadgeTone.success`
 
-- `fill`: The fill colour.
-- `neutral`: The key colour: quiet.
-- `success`: Good news.
-- `warning`: Take care.
-- `danger`: Something is wrong, or a count that wants attention.
-- `info`: For your information.
+- `fill`: The main colour.
+- `neutral`: The colour of a secondary button, for something less important.
+- `success`: Success.
+- `warning`: A warning.
+- `danger`: An error, or a count that needs attention.
+- `info`: Information.
 
 ## `PixelIcons`: `PixelIcon(PixelIcons.add)`
 

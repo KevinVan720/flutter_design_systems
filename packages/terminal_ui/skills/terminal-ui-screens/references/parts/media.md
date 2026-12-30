@@ -16,7 +16,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 - `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage; null shows the shade.
 - `required String alt`: Describes the image to a screen reader.
-- `String? caption`: Words set into the frame's top line, or null.
+- `String? caption`: The text in the top of the frame.
 - `int lines = 8`: The height in terminal text lines.
 - `BoxFit fit = BoxFit.cover`: Controls how the image fills the available space.
 

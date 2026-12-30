@@ -15,12 +15,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 
-/// One tab of a [PixelTabBar].
+/// A tab of a [PixelTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class PixelTab {
-  /// A tab reading [label].
+  /// A tab with [label].
   const PixelTab({
     required this.label,
     this.badge,
@@ -28,30 +28,24 @@ class PixelTab {
     this.statesController,
   });
 
-  /// Its words: usually a [Text].
+  /// The label.
   final Widget label;
 
-  /// A count or a mark of its own, at the end of its words: usually a
-  /// [PixelBadge] (`PixelBadge(label: '2', semanticLabel: '2 unread')`), so
-  /// it reads as the tab's and not the whole bar's. The tab is as wide as its
-  /// words and it, and no taller for it (the bar keeps its height when the
-  /// count goes); a screen reader hears it after the tab's name.
+  /// Something after the label, such as a [PixelBadge] with a number.
   final Widget? badge;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 }
 
-/// A tab's face in [states]: raised in the tray with a bar of the fill
-/// colour under its words when [selected], a dither when hovered or held.
-/// For a tab bar of an app's own.
+/// A tab as it looks in [states], for a tab bar of your own.
 ///
 /// {@category Navigation}
 class PixelTabSurface extends StatelessWidget {
-  /// A tab face reading [label].
+  /// A tab with [label].
   const PixelTabSurface({
     super.key,
     required this.label,
@@ -61,20 +55,19 @@ class PixelTabSurface extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// A count or a mark at the end of its words, as [PixelTab.badge].
+  /// Something after the label, such as a number.
   final Widget? badge;
 
-  /// The states it is drawn in.
+  /// The states it shows.
   final Set<WidgetState> states;
 
-  /// Whether it is the chosen tab.
+  /// Whether it is the selected tab.
   final bool selected;
 
-  /// Overrides, over [PixelThemeData.tabStyle], as [PixelTabBar.style]
-  /// reads them.
+  /// Its style, as in [PixelTabBar.style].
   final PixelStyle? style;
 
   @override
@@ -163,10 +156,10 @@ class PixelTabSurface extends StatelessWidget {
   }
 }
 
-/// A tab bar: tabs in a sunken tray; the chosen one stands raised in it with
-/// a bar of the fill colour under its words. Arrow keys move along the tabs
-/// and choose as they go. Tabs too wide for their room scroll along the tray,
-/// the chosen one kept in view.
+/// Tabs, of which one is selected.
+///
+/// The Tab key reaches them once, and the arrow keys select. Tabs that don't
+/// fit scroll.
 ///
 /// ```dart
 /// PixelTabBar(
@@ -178,7 +171,7 @@ class PixelTabSurface extends StatelessWidget {
 ///
 /// {@category Navigation}
 class PixelTabBar extends StatefulWidget {
-  /// Tabs [tabs], [selectedIndex] chosen.
+  /// A bar with [tabs].
   const PixelTabBar({
     super.key,
     required this.tabs,
@@ -189,31 +182,26 @@ class PixelTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs.
+  /// The tabs, in order.
   final List<PixelTab> tabs;
 
-  /// The chosen tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns the bar off.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether the tabs share the bar's width: evenly, but a longer name takes
-  /// the room it needs from the others; names too long for the bar together
-  /// scroll along it.
+  /// Whether the tabs share the full width. A tab is never narrower than its
+  /// label, and tabs that don't fit scroll.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.tabStyle], for each tab in its states
-  /// (chosen is `WidgetState.selected`): the bar under the chosen words
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the words
-  /// (`foregroundColor`, `textStyle`), the room inside (`padding`, 6, 2,
-  /// 6, 3 art pixels of its own) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.tabStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `padding`,
-  /// `textStyle`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `padding`, `textStyle`,
+  /// `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -382,9 +370,8 @@ class _PixelTabBarState extends State<PixelTabBar> {
   }
 }
 
-/// Tabs side by side, an art pixel apart. Given a least width they share it
-/// in whole art pixels: evenly, or where a tab is wider than its even share,
-/// each its own width and an even part of what is left.
+/// Lays out the tabs side by side in whole art pixels, so that they share a
+/// least width.
 class _TabRow extends MultiChildRenderObjectWidget {
   const _TabRow({required this.grid, required super.children});
 
@@ -532,8 +519,7 @@ class _RenderTabRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// Cuts the tabs inside the tray's outline at an end more of them lie past;
-/// open everywhere else, so the focus brackets stand whole.
+/// Cuts off the tabs at an end where there are more of them.
 class _TrayEnds extends CustomClipper<Rect> {
   _TrayEnds({required this.scroll, required this.edge, required this.direction})
     : super(reclip: scroll);

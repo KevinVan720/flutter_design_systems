@@ -4,23 +4,24 @@ import 'package:flutter/widgets.dart';
 
 import '../grid/device_box.dart';
 
-/// [piece] set in device pixels where it is words alone, as every Pixel part sets its own.
+/// Shows [piece] as Pixel's components show their content: a [Text] or a
+/// [RichText] in a [PixelDeviceBox], anything else as it is.
 Widget pixelPiece(Widget piece) =>
     piece is Text || piece is RichText ? PixelDeviceBox(child: piece) : piece;
 
-/// How a piece moves by whole pixels.
+/// How new content comes in, by whole pixels.
 enum Stepping {
-  /// Row by row from its top, over the piece before it.
+  /// Row by row from the top, over the old content.
   unroll,
 
-  /// Past its own box, as a score's digits.
+  /// Past the edge of its box, as the digits of a counter.
   roll,
 }
 
-/// Brings [child] in by whole pixels as [presence] runs from 0 to 1 and takes it out as it runs back. The tree is
-/// the same while it runs and after, so [child] keeps its state.
+/// Animates [child] by whole pixels: in while [presence] goes from 0 to 1, and
+/// out while it goes back.
 class Stepped extends SingleChildRenderObjectWidget {
-  /// [child] as far as it is there.
+  /// [child], as far as [presence] shows it.
   const Stepped({
     super.key,
     required this.presence,
@@ -31,19 +32,19 @@ class Stepped extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far the piece is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
   /// How it moves.
   final Stepping way;
 
-  /// An art pixel here.
+  /// The size of an art pixel.
   final double unit;
 
-  /// Whether it is the piece on its way out: it keeps the rows the new one has not reached.
+  /// Whether it is the old content, which goes away.
   final bool goes;
 
-  /// Whether a rolling piece moves up.
+  /// Whether it moves up, with [Stepping.roll].
   final bool up;
 
   @override

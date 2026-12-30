@@ -21,23 +21,23 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? hintText`: The hint shown until something is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 - `bool quiet = false`: Whether it is only words with an arrow, for a toolbar or a line of text.
 - `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
-- `SpectrumStyle? menuStyle`: The menu's look over `SpectrumThemeData.menuStyle`.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
+- `SpectrumStyle? menuStyle`: The style of the list, over `SpectrumThemeData.menuStyle`.
 
 ## Its pieces
 
 `SpectrumPickerItem<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words.
-- `String? description`: A line under them in the menu.
-- `Widget? icon`: An icon before them, in the menu and in the picker.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `String? description`: A second line below the label, in the menu.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
 

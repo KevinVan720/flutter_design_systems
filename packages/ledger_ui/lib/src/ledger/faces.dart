@@ -3,62 +3,57 @@ import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
 
-/// Ledger's three typefaces, each a ui_core [RawTypeface]: [sans] for every word
-/// of the interface, [serif] for figures, titles and monograms (its italic
-/// too) and [mono] for amounts, dates and numbers. Ledger's own
-/// ([standard]) are the typefaces it bundles: Inter Tight, Instrument Serif and
-/// IBM Plex Mono. An app's typeface is set by the family its pubspec declares,
-/// with its own fallbacks, at Ledger's sizes, weights and tracking; its
-/// `capHeight` centres a label by its capitals as Ledger's are (else Inter
-/// Tight's).
+/// The three fonts of a Ledger theme: [sans], [serif] and [mono].
+///
+/// A font of your own is named by the family in your pubspec. Give its
+/// `capHeight` too, so that labels are centred.
 ///
 /// ```dart
 /// LedgerThemeData.light().copyWith(typeface: LedgerTypeface.standard.copyWith(serif: const RawTypeface(family: 'Fraunces', capHeight: .7)))
 /// ```
 @immutable
 class LedgerTypeface with Diagnosticable {
-  /// The three typefaces; each left out is Ledger's own.
+  /// Ledger's fonts, where no others are given.
   const LedgerTypeface({
     this.sans = interTight,
     this.serif = instrumentSerif,
     this.mono = plexMono,
   });
 
-  /// Ledger's own: the typefaces it bundles.
+  /// Ledger's own fonts: Inter Tight, Instrument Serif and IBM Plex Mono.
   static const LedgerTypeface standard = LedgerTypeface();
 
-  /// Inter Tight, bundled: every word of the interface.
+  /// Inter Tight, which comes with the package.
   static const RawTypeface interTight = RawTypeface(
     family: 'InterTight',
     package: ledgerFontPackage,
     capHeight: 1490 / 2048,
   );
 
-  /// Instrument Serif (regular and italic), bundled: figures, titles and
-  /// monograms.
+  /// Instrument Serif, which comes with the package.
   static const RawTypeface instrumentSerif = RawTypeface(
     family: 'InstrumentSerif',
     package: ledgerFontPackage,
     capHeight: .72,
   );
 
-  /// IBM Plex Mono, bundled: amounts, dates and numbers.
+  /// IBM Plex Mono, which comes with the package.
   static const RawTypeface plexMono = RawTypeface(
     family: 'PlexMono',
     package: ledgerFontPackage,
     capHeight: .698,
   );
 
-  /// Every word of the interface.
+  /// The font of most text.
   final RawTypeface sans;
 
-  /// Figures, titles and monograms.
+  /// The font of titles and large amounts.
   final RawTypeface serif;
 
-  /// Amounts, dates and numbers.
+  /// The font of amounts in rows, dates and notes.
   final RawTypeface mono;
 
-  /// These typefaces with the given ones replaced.
+  /// A copy with the given fonts replaced.
   LedgerTypeface copyWith({
     RawTypeface? sans,
     RawTypeface? serif,
@@ -69,7 +64,7 @@ class LedgerTypeface with Diagnosticable {
     mono: mono ?? this.mono,
   );
 
-  /// [a] before half way, [b] from there: a typeface does not blend.
+  /// [a] in the first half of [t], [b] in the second.
   static LedgerTypeface lerp(LedgerTypeface a, LedgerTypeface b, double t) =>
       t < .5 ? a : b;
 

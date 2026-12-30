@@ -1,11 +1,7 @@
 part of '../checks.dart';
 
-/// Any check run over named variants of a screen: a design system's style
-/// presets, its palettes, its densities, text scale 2, right to left. For each
-/// variant in turn, [show] puts the screen in it (and pumps it), then [run]'s
-/// check reads it; one report holds every variant's lines, each headed with the
-/// variant's name. A design system proves its presets this way, on its own
-/// defaults; an app sweeps only what it ships.
+/// Runs a check on several variants of a screen, such as dark mode, larger text
+/// or right to left, and puts what it finds in one report.
 ///
 /// ```dart
 /// final report = await DesignSweep<double>(
@@ -28,19 +24,17 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignSweep<V> {
-  /// A sweep over [variants], each put on screen by [show].
+  /// Creates a sweep over [variants].
   const DesignSweep({required this.variants, required this.show});
 
-  /// The variants by name, swept in the map's order. The name heads each of
-  /// the variant's lines.
+  /// The variants by name. Each line of the report starts with the name.
   final Map<String, V> variants;
 
-  /// Puts the screen in `variant` and pumps it, before the check reads it.
+  /// Shows the screen in `variant` and pumps it.
   final Future<void> Function(V variant) show;
 
-  /// Shows each variant and runs [check] on it: one report, each line headed
-  /// with its variant's name ("text scale 2: ..."), under the label the check
-  /// gives.
+  /// Shows each variant and runs [check] on it. There must be at least one
+  /// variant.
   Future<DesignReport> run(FutureOr<DesignReport> Function() check) async {
     assert(variants.isNotEmpty, 'a sweep needs at least one variant');
     var label = '';

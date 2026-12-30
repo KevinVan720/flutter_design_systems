@@ -1,6 +1,4 @@
-/// The frames a text field and a select share: three lines, the label cut
-/// into the top one and the help or the error into the bottom one; or one
-/// line, the label before the value in brackets.
+/// The frame that all fields share.
 library;
 
 import 'dart:math' as math;
@@ -20,18 +18,9 @@ import 'spring.dart';
 import 'style_slots.dart';
 import 'words.dart';
 
-/// Frames a field's [child] (its one line) with [parts]' label and note.
-///
-/// The line goes heavy in the accent while [active], twice its stroke (as
-/// Material's outline goes from 1 to 2 px), and stays one line: the input's
-/// own cursor says where the keys are, and a doubled line is a pane's, for
-/// the pane the keys are in. It draws in the danger colour while there is an
-/// error. While the list the field opens is up, the
-/// field stands on the list's raised background, its whole cells, so the two
-/// read as one block. A note too long for the bottom line drops under the
-/// frame, wrapped.
+/// The frame of a field, with its label, its help text and its error text.
 class TermFieldFrame extends StatefulWidget {
-  /// A frame for [parts] round [child].
+  /// A frame around [child].
   const TermFieldFrame({
     super.key,
     required this.parts,
@@ -47,49 +36,37 @@ class TermFieldFrame extends StatefulWidget {
     required this.child,
   });
 
-  /// The field's resolved style: its `shape`, `borderRadius` or `corners`
-  /// drawn in place of the frame's corners, its `side` the line (thicker
-  /// while focused, as Terminal's is), its size slots the frame's box and
-  /// its `padding` the input's inset. Null: Terminal's frame.
+  /// The field's style; null takes Terminal's frame.
   final RawStyleOf? style;
 
-  /// The label shown in place of [parts]' text: a [Text]'s text is cut to
-  /// the top line as the label's are; any other widget stands in the top
-  /// line as laid out, the line cut round it.
+  /// A widget in place of the label of [parts].
   final Widget? label;
 
-  /// The help shown in place of [parts]' text: a [Text] goes into the bottom
-  /// line while it fits; any other widget stands under the frame.
+  /// A widget in place of the help text of [parts].
   final Widget? helper;
 
-  /// The error shown in place of [parts]' text, after the `✗`, as [helper]
-  /// is.
+  /// A widget in place of the error text of [parts].
   final Widget? error;
 
-  /// The field's label, help and error, from a `RawInputDecorator`.
+  /// The label and the texts, from a `RawInputDecorator`.
   final RawInputDecoratorDetails parts;
 
-  /// Whether the field is the one being worked: focused, or its menu open.
+  /// Whether it has the focus or its list is open.
   final bool active;
 
-  /// The line's colour in place of the look's.
+  /// The colour of the line; null takes the theme's.
   final Color? edge;
 
-  /// The lines of text inside the frame: one for a field, more for a
-  /// text area.
+  /// The number of lines.
   final int lines;
 
-  /// Whether [child] may wrap onto more lines than [lines] (a date-time
-  /// field's time under its day, the day broken at large text): the frame
-  /// then grows by whole lines to hold it. Else [child] is held to [lines].
+  /// Whether it can be higher than [lines] if [child] is.
   final bool grows;
 
-  /// Whether [child], in a frame that [grows], is an input: whole lines high,
-  /// with a line's room over and under its words itself, so that a tap there
-  /// reaches it. The frame follows it as it is typed in.
+  /// Whether [child] has the space above and below its text itself.
   final bool padded;
 
-  /// The field's line: the input, or the chosen value.
+  /// The text field, or the chosen value.
   final Widget child;
 
   @override
@@ -471,9 +448,7 @@ class _RenderFieldTarget extends RenderTapTargetPadding {
 // field moved anew is a new one, which drops the focus and the keys typed.
 const _inputSlot = ValueKey<String>('input');
 
-/// [child] at its own height and [margin], rounded up to whole lines of
-/// [lineHeight] and at least [minHeight]; laid out again at that height, so
-/// what it holds centres in it as in a frame of fixed lines.
+/// Makes [child] whole lines high.
 class _TermLinesFit extends SingleChildRenderObjectWidget {
   const _TermLinesFit({
     super.key,
@@ -555,8 +530,7 @@ class _RenderTermLinesFit extends RenderProxyBox {
   }
 }
 
-/// [own] read with [parts]' error and while the field is off, as its line
-/// shows them.
+/// The style of the line for the field's state.
 RawStyleOf _lineStyle(RawStyleOf own, RawInputDecoratorDetails parts) =>
     own.at({
       ...own.states,
@@ -564,9 +538,7 @@ RawStyleOf _lineStyle(RawStyleOf own, RawInputDecoratorDetails parts) =>
       if (parts.isError) WidgetState.error,
     });
 
-/// A field's line colour: [edge] if given, else faded while disabled, the
-/// danger colour with an error, else from the rule to the accent as [t] (the
-/// focus) comes.
+/// The colour of the line for the field's state.
 Color _edgeColor(
   TermThemeData theme,
   RawInputDecoratorDetails parts,
@@ -580,21 +552,11 @@ Color _edgeColor(
         ? theme.danger
         : Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!);
 
-/// A field on one line, as a config file or a terminal program's form lays
-/// one out: [parts]' label, then the value in brackets, `[ value ]`, and
-/// the help or the error on the line under the value.
+/// A field on one line: the label, and then the value in brackets.
 ///
-/// [labelCols] gives the label a width in cells, so that the brackets of
-/// the fields above and below line up; without it the label takes its own
-/// width. When the line has fewer than twelve cells left for the value, the
-/// label stands on a line of its own above it. The brackets go heavy in the
-/// accent while [active], and stand on the list's raised background while the
-/// list the field opens is up; the line is as tall as the tap target's
-/// minimum. [control] puts the field's control round the brackets alone (a
-/// select's press, its menu hung from them), so the label is the line's
-/// text, not the control's.
+/// Where there isn't room for both, the label is above it.
 class TermFieldLine extends StatelessWidget {
-  /// A one-line field for [parts] round [child].
+  /// A field around [child].
   const TermFieldLine({
     super.key,
     required this.parts,
@@ -609,50 +571,40 @@ class TermFieldLine extends StatelessWidget {
     this.style,
   });
 
-  /// The label shown in place of [parts]' text. A widget that is not a
-  /// [Text] takes [labelCols] cells before the brackets, or else a line of
-  /// its own above them.
+  /// A widget in place of the label of [parts].
   final Widget? label;
 
-  /// The help shown in place of [parts]' text.
+  /// A widget in place of the help text of [parts].
   final Widget? helper;
 
-  /// The error shown in place of [parts]' text, after the `✗`.
+  /// A widget in place of the error text of [parts].
   final Widget? error;
 
-  /// Puts the control round the brackets: given `brackets`, which draws
-  /// them for the control's `active` and `edge`, the control's widget. Null:
-  /// the brackets drawn for [active] and [edge], the control round the whole
+  /// Builds the control around only the brackets; null puts it around the whole
   /// line.
   final Widget Function(Widget Function(bool active, Color? edge) brackets)?
   control;
 
-  /// The field's label, help and error, from a `RawInputDecorator`.
+  /// The label and the texts, from a `RawInputDecorator`.
   final RawInputDecoratorDetails parts;
 
-  /// Whether the field is the one being worked: focused, or its menu open.
+  /// Whether it has the focus or its list is open.
   final bool active;
 
-  /// The field's resolved style at rest: its `shape`, `borderRadius` or
-  /// `corners` drawn round the box in place of the brackets, its `side`
-  /// the line, its size slots the box and its `padding` the input's inset.
+  /// The field's style; null takes Terminal's brackets.
   final RawStyleOf? style;
 
-  /// The brackets' colour in place of the look's.
+  /// The colour of the brackets; null takes the theme's.
   final Color? edge;
 
-  /// The label's width in cells, or null for the label's own.
+  /// The width of the label in cells; null takes the label's own.
   final int? labelCols;
 
-  /// The value: the input, or the chosen value.
+  /// The text field, or the chosen value.
   final Widget child;
 
-  /// How far from the start the brackets stand on a line [width] wide,
-  /// for a label [labelText] [labelCols] wide: zero when the label stands
-  /// above. A select's menu starts there.
-  ///
-  /// [hasLabel]: a label that is a widget with no text to measure, whose
-  /// brackets stand [labelCols] cells in, or under it with no [labelCols].
+  /// How far from the start the brackets are on a line [width] wide; 0 if the
+  /// label is above them.
   static double indentOf(
     TermGrid grid,
     double width,

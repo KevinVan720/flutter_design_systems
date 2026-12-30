@@ -15,20 +15,20 @@ import 'action_button.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// What a toast says: its colour and its sign.
+/// The kind of a toast, which sets its colour and its icon.
 ///
 /// {@category Feedback}
 enum SpectrumToastVariant {
-  /// Something that happened; grey, without a sign.
+  /// Something that happened, in grey and without an icon.
   neutral,
 
-  /// Something to know; blue.
+  /// Something to know, in blue.
   informative,
 
-  /// Something that worked; green.
+  /// Something that worked, in green.
   positive,
 
-  /// Something that went wrong; red.
+  /// Something that went wrong, in red.
   negative;
 
   Color _fill(SpectrumColors c) => switch (this) {
@@ -46,18 +46,20 @@ enum SpectrumToastVariant {
   };
 }
 
-/// The place toasts show in: round an app's pages. [SpectrumApp] brings one.
+/// Shows the messages of [showSpectrumToast] over the app. A [SpectrumApp] has
+/// one already.
 ///
 /// {@category Feedback}
 class SpectrumToaster extends StatelessWidget {
-  /// Shows toasts over [child].
+  /// A place for messages over [child].
   const SpectrumToaster({super.key, required this.child, this.style});
 
-  /// The app's pages.
+  /// The app.
   final Widget child;
 
-  /// Each toast's look over [SpectrumThemeData.toastStyle]: the box, the words,
-  /// the corner and the padding.
+  /// The style of the messages, over [SpectrumThemeData.toastStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -199,11 +201,13 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows [message] at the foot of the page, and says it to a screen reader.
+/// Shows [message] at the bottom of the window for a moment, such as "Saved".
 ///
-/// It goes after five seconds, or after [duration]. One with an action stays
-/// until it is closed: someone may need longer to reach it. So does one that is
-/// to [persist].
+/// It disappears after 5 seconds, or after [duration]. With a button
+/// ([actionLabel]) it stays until the user closes it, unless you set a
+/// [duration]; with [persist] it always stays.
+///
+/// Not everybody sees it in time, so show anything important on the page too.
 ///
 /// ```dart
 /// showSpectrumToast(

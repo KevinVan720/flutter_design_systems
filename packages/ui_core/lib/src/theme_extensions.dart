@@ -1,18 +1,14 @@
-/// A design system's own theme tokens beside the ones ui_core names, kept
-/// by type on its theme and lerped with it: `ThemeData.extensions`' twin,
-/// without Material.
+/// Your own values in the theme of a design system ([RawThemeExtension]), like
+/// `ThemeData.extensions` in Material.
 library;
 
 import 'package:flutter/foundation.dart';
 
-/// A design system's or an app's own tokens on a design system's theme (a
-/// glow colour, a grain), found by their type: `ThemeExtension`'s twin,
-/// without Material.
+/// Your own values in the theme of a design system, such as a brand colour,
+/// like Material's `ThemeExtension`.
 ///
-/// A design system's theme takes a list of them (`extensions:`) and keeps
-/// them in a [RawThemeExtensions];
-/// `LookTheme.of(context).extensions.get<Brand>()` reads one back. When the
-/// theme lerps, each lerps with the one of its type.
+/// Pass it to the theme's `extensions` and read it with
+/// `extensions.get<Brand>()`. It is animated with the theme.
 ///
 /// ```dart
 /// class BrandGlow extends RawThemeExtension<BrandGlow> {
@@ -37,28 +33,26 @@ import 'package:flutter/foundation.dart';
 ///
 /// {@category Styles & themes}
 abstract class RawThemeExtension<T extends RawThemeExtension<T>> {
-  /// Abstract const constructor, so subclasses can be const.
+  /// For subclasses.
   const RawThemeExtension();
 
-  /// The key it is kept under: its own type, [T].
+  /// The type it is found by: [T].
   Object get type => T;
 
-  /// This with the given fields changed (each subclass names its own).
+  /// A copy with the given fields replaced. Add the fields in your subclass.
   RawThemeExtension<T> copyWith();
 
-  /// Between this and [other] (null: this, as a theme without one holds
-  /// none to move toward).
+  /// Blends this and [other]. [other] is null if the other theme has none;
+  /// return this then.
   RawThemeExtension<T> lerp(covariant RawThemeExtension<T>? other, double t);
 }
 
-/// A design system theme's [RawThemeExtension]s, one of each type: the
-/// later of two of one type wins, as in `ThemeData`. [RawThemeExtension]
-/// shows one held and read back.
+/// The [RawThemeExtension]s of a theme, one for each type.
 ///
 /// {@category Styles & themes}
 @immutable
 class RawThemeExtensions with Diagnosticable {
-  /// Holds [extensions], the later of two of one type winning.
+  /// Holds [extensions]. If two have the same type, the later one is used.
   RawThemeExtensions([
     Iterable<RawThemeExtension<dynamic>> extensions = const [],
   ]) : _byType = Map.unmodifiable({
@@ -67,21 +61,21 @@ class RawThemeExtensions with Diagnosticable {
 
   const RawThemeExtensions._(this._byType);
 
-  /// A set that holds no extensions, for a theme without any.
+  /// No extensions.
   static const RawThemeExtensions empty = RawThemeExtensions._({});
 
   final Map<Object, RawThemeExtension<dynamic>> _byType;
 
-  /// The one of type [T], or null.
+  /// The extension of type [T], or null.
   T? get<T>() => _byType[T] as T?;
 
-  /// Every one, in the order first given.
+  /// All extensions.
   Iterable<RawThemeExtension<dynamic>> get values => _byType.values;
 
-  /// Whether it holds none.
+  /// Whether there are none.
   bool get isEmpty => _byType.isEmpty;
 
-  /// These with [other]'s over them, type by type.
+  /// A copy with the extensions of [other] added or replaced.
   RawThemeExtensions merge(RawThemeExtensions? other) {
     if (other == null || other.isEmpty) return this;
     if (isEmpty) return other;
@@ -90,9 +84,8 @@ class RawThemeExtensions with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b], as `ThemeData.lerp` does: each of [a]'s lerps
-  /// toward [b]'s of its type (or toward none), and [b]'s that [a] lacks are
-  /// kept as they are.
+  /// Blends [a] and [b] type by type. An extension that is only in [b] is there
+  /// from the start.
   static RawThemeExtensions lerp(
     RawThemeExtensions a,
     RawThemeExtensions b,

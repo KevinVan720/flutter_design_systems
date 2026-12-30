@@ -16,18 +16,18 @@ A slider sets a value by moving a handle along a track.
 
 - `required double value`: Current volume on the track.
 - `required ValueChanged<double>? onChanged`: Receives the new volume.
-- `double min = 0`: Its least value.
+- `double min = 0`: The least value.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
-- `Axis axis = Axis.horizontal`: Which way it runs.
-- `int? ticks`: How many tick marks it is engraved with; by default its `divisions` (up to 20), else 10.
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
+- `Axis axis = Axis.horizontal`: Whether it is horizontal or vertical.
+- `int? ticks`: How many marks it has; null uses `divisions`, up to 20, or 10 when it moves freely.
+- `ValueChanged<double>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
 - `String? semanticLabel`: Names the volume control.
-- `String Function(double)? semanticFormatter`: How a screen reader says a value.
+- `String Function(double)? semanticFormatter`: The value as a screen reader says it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `MouseCursor? mouseCursor`: The cursor over the slot and the cap; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume
 

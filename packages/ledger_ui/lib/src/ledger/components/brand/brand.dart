@@ -11,17 +11,13 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The brand mark: a ruled globe, its lower half engraved in 45° hatching,
-/// drawn in the green as Ledger's `brand_mark` draws it on its 24 grid
-/// (the ring 10.6 round at 1.3, the rule across at 1.3, the hatch 2.3 apart
-/// at .8 inside 8.6, under the rule). Scales with [size]; [color] colours it
-/// otherwise (a card's surface prints it in its own green).
+/// Ledger's logo.
 ///
 /// ```dart
 /// LedgerBrandMark()
 /// ```
 class LedgerBrandMark extends StatelessWidget {
-  /// The brand mark, [size] across.
+  /// The logo, [size] wide.
   const LedgerBrandMark({
     this.size = LedgerChromeMetrics.brandMark,
     this.color,
@@ -31,7 +27,7 @@ class LedgerBrandMark extends StatelessWidget {
   /// Its width and height.
   final double size;
 
-  /// Its text colour; null is the green.
+  /// Its colour; null takes the accent colour.
   final Color? color;
 
   @override
@@ -56,7 +52,7 @@ class _BrandMarkPainter extends CustomPainter {
 
   final Color color;
 
-  /// The hatch, once: the same walk on the same grid every time.
+  /// Its pattern.
   static final Path _hatch = ledgerHatch(
     (x, y) =>
         (x - 12) * (x - 12) + (y - 12) * (y - 12) <= 8.6 * 8.6 && y >= 12.9,
@@ -86,19 +82,16 @@ class _BrandMarkPainter extends CustomPainter {
   bool shouldRepaint(_BrandMarkPainter old) => old.color != color;
 }
 
-/// How large a [LedgerWordmark] stands: [regular] the phone's top bar's
-/// (its name at 28), [large] the side bar's (30).
+/// The size of a [LedgerWordmark].
 enum LedgerWordmarkSize {
-  /// The phone's top bar's: its name at 28.
+  /// As in the app bar of a phone.
   regular,
 
-  /// The side bar's: its name at 30.
+  /// As in the sidebar.
   large,
 }
 
-/// The wordmark: the brand mark and the app's name in the serif, 10 apart,
-/// as the phone's top bar and the sidebar head the app (the sidebar's word
-/// at 30, inset 8). Says "[name], home"; [onTap] goes home.
+/// Ledger's logo with the app's name beside it.
 ///
 /// ```dart
 /// LedgerWordmark(Text('Wren'))
@@ -108,7 +101,7 @@ enum LedgerWordmarkSize {
 /// LedgerWordmark(Text('Wren'), size: LedgerWordmarkSize.large)
 /// ```
 class LedgerWordmark extends StatelessWidget {
-  /// The wordmark of [name].
+  /// The logo with [name].
   const LedgerWordmark(
     this.name, {
     this.onTap,
@@ -120,23 +113,22 @@ class LedgerWordmark extends StatelessWidget {
   /// The app's name.
   final Widget name;
 
-  /// Goes to the first tab; null draws the mark alone, unpressable.
+  /// Called when pressed, usually to go to the first page; null makes it only a
+  /// picture.
   final VoidCallback? onTap;
 
-  /// How large it stands.
+  /// Its size.
   final LedgerWordmarkSize size;
 
-  /// The app's name as its `Title` (MaterialApp.title) gives it, or null.
+  /// The app's name from the [Title] above [context]; null if there is none.
   static String? nameOf(BuildContext context) {
     final title = context.findAncestorWidgetOfExactType<Title>()?.title;
     return title == null || title.isEmpty ? null : title;
   }
 
-  /// Its look, over `components.topBar`: the name's text and text colour, the space
-  /// round the mark and its touch target. `fill`, `side` and the corners
-  /// don't apply: a wordmark is text colour on the bar, with no surface.
+  /// Its style, over [LedgerComponentThemes.topBar].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final LedgerStyle? style;
 

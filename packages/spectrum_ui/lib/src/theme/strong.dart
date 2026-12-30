@@ -10,7 +10,7 @@ import 'theme.dart';
 final Expando<SpectrumThemeData> _sized = Expando<SpectrumThemeData>();
 final Expando<SpectrumThemeData> _strong = Expando<SpectrumThemeData>();
 
-/// [data] drawn at [scale]. Asked for one it gave, it gives that one back.
+/// [data] in the sizes of [scale].
 SpectrumThemeData spectrumAt(SpectrumThemeData data, SpectrumScale scale) {
   if (data.scale == scale && data.textTheme.scale == scale) return data;
   final known = _sized[data];
@@ -21,9 +21,7 @@ SpectrumThemeData spectrumAt(SpectrumThemeData data, SpectrumScale scale) {
   );
 }
 
-/// [data] for someone who asks their system for more contrast: its colours are
-/// [SpectrumColors.strong] and its words follow them. Asked for one it gave, it
-/// gives that one back.
+/// [data] with more contrast, for a user who asked the device for it.
 SpectrumThemeData spectrumStrong(SpectrumThemeData data) {
   final known = _strong[data];
   if (known != null) return known;
@@ -33,8 +31,8 @@ SpectrumThemeData spectrumStrong(SpectrumThemeData data) {
   return _strong[data] = strong;
 }
 
-/// [text] with the inks of [was] turned into those of [now]; a colour the app
-/// set stays.
+/// [text] with the colours of [now] instead of those of [was]. Other colours
+/// stay.
 SpectrumTextTheme spectrumRecolored(
   SpectrumTextTheme text,
   SpectrumColors was,

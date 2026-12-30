@@ -10,10 +10,9 @@ import 'parts/menu.dart';
 import 'theme.dart';
 import 'parts/styled.dart';
 
-/// Carbon's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of
-/// menu rows above the selection, on a desktop a column of them at the pointer,
-/// both on Carbon's floating menu plane.
+/// The menu over selected text, with "Cut", "Copy", "Paste" and what else the
+/// platform offers. A [CarbonTextField] has it already; set it on a text field
+/// of your own.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: CarbonTextSelectionMenu.editable)
@@ -21,22 +20,20 @@ import 'parts/styled.dart';
 ///
 /// {@category Forms}
 class CarbonTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const CarbonTextSelectionMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selection is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]).
+  /// The items, from [EditableTextState.contextMenuButtonItems].
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`. On a phone the bar keeps clear of the field's
-  /// frame, and so of its focus border.
+  /// The menu for a field's `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -140,9 +137,8 @@ class CarbonTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Carbon's selection handles: a square in the interactive blue on a stem under
-/// each end of the selection, square cornered as every Carbon part. On a
-/// desktop there are none, as a pointer selects by dragging.
+/// The handles at the ends of selected text. A [CarbonTextField] has them
+/// already; set them on a text field of your own.
 ///
 /// ```dart
 /// RawTextField(selectionControls: CarbonTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -150,7 +146,7 @@ class CarbonTextSelectionMenu extends StatelessWidget {
 ///
 /// {@category Forms}
 abstract final class CarbonTextSelectionControls {
-  /// The handles for a phone or a tablet.
+  /// The handles of a phone or a tablet.
   static final TextSelectionControls touch = _CarbonHandles(
     handleSize: (lineHeight) => const Size(22.0, 22.0),
     handleBuilder: (context, type, lineHeight) {
@@ -159,8 +155,8 @@ abstract final class CarbonTextSelectionControls {
     },
   );
 
-  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
-  /// macOS, Windows and Linux.
+  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, and none
+  /// on a desktop.
   static TextSelectionControls forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android ||
@@ -241,9 +237,8 @@ class _HandlePainter extends CustomPainter {
   bool shouldRepaint(_HandlePainter oldDelegate) => oldDelegate.fill != fill;
 }
 
-/// Carbon's lens over the text under a drag on Android and iOS: square, edged
-/// in border-subtle on Carbon's drop shadow, placed and moved as the platform's
-/// own.
+/// The magnifier over the text while a finger moves the cursor, on Android and
+/// iOS. A [CarbonTextField] has it already; set it on a text field of your own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: CarbonTextMagnifier.configuration)
@@ -251,15 +246,15 @@ class _HandlePainter extends CustomPainter {
 ///
 /// {@category Forms}
 class CarbonTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier where [magnifierInfo] says.
   const CarbonTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`: on Android and iOS,
+  /// and none elsewhere.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -275,10 +270,10 @@ class CarbonTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is, from the configuration's builder.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier, from the configuration's builder.
   final MagnifierController? controller;
 
   @override

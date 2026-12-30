@@ -16,9 +16,9 @@ Arriving text shows words as they come in, without moving what is already there.
 - `String text`: All the text so far.
 - `required bool done`: Whether that is all of it.
 - `bool isNew = false`: Whether the words it starts with come in as well.
-- `TextStyle? textStyle`: The text's own style, over the `DefaultTextStyle`.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
-`ApplianceArrivingText.rich(…)`: `span`, all of it so far: words in several styles, links, small widgets in the line. Also takes `InlineSpan span`. Without `text`.
+`ApplianceArrivingText.rich(…)`: `span` as it is so far, for text with links or several styles. Also takes `InlineSpan span`. Without `text`.
 
 Used with it: [`ApplianceButton`](button.md).
 

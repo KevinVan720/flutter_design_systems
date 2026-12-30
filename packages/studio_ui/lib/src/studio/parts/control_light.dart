@@ -3,32 +3,26 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// How much of a key's body shows once it has no power: it no longer stands
-/// proud of the metal (its cap, its lift and its shadow fade into the panel),
-/// so it reads as a key that can't be pressed. Its legend takes
-/// [studioUnpoweredInk].
+/// How much of a button's surface is left when it is disabled. Its shadow fades
+/// too, so it looks flat.
 const double studioUnpowered = 0.4;
 
-/// The legend of a key that takes no press: the disabled text colour, about
-/// 2.5:1 on its faded face in either mode, well apart from a live legend.
-/// In light mode a capped key [seated] on a plate shows its socket's shade through
-/// its faded body, a face mid-grey, so there its legend takes the muted
-/// legend to stay in sight.
+/// The colour of the label of a disabled button. In light mode a button with a
+/// narrow gap round it ([seated]) has a darker surface and needs a darker
+/// label.
 Color studioUnpoweredInk(StudioColors c, {bool seated = false}) =>
     seated && c.brightness == Brightness.light ? c.legendMuted : c.disabled;
 
-/// Intensity of the pilot light for the control's current state: lit while the keyboard is on it, warming up under
-/// a pointer.
+/// How bright the light of a component is in [states]: brightest with the
+/// keyboard focus, less under the pointer.
 double studioControlLight(Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return 0;
   if (states.contains(WidgetState.focused)) return 0.72;
   return states.contains(WidgetState.hovered) ? 0.5 : 0;
 }
 
-/// The keyboard's light on a part whose lamp is already [lit]: a brighter
-/// lamp would barely show, so light spills from the gap round the part at
-/// full strength. Clear when the part is unfocused,
-/// disabled or its lamp is out.
+/// The light of the keyboard focus round a component whose own light is already
+/// on ([lit]); transparent in all other cases.
 Color studioLitFocus(
   StudioColors c,
   Set<WidgetState> states, {
@@ -40,17 +34,16 @@ Color studioLitFocus(
     ? c.focusRing
     : c.focusRing.withValues(alpha: 0);
 
-/// [face] with a fault on it: its material warmed by the danger light, with
-/// no line round it.
+/// [face] a little red, for an error.
 StudioDecoration studioFaultFace(StudioDecoration face, StudioColors c) =>
     face.copyWith(
       fill: Color.lerp(face.fill, c.danger, 0.2),
       fillLow: Color.lerp(face.fillLow, c.danger, 0.26),
     );
 
-/// Brightens the lens without changing its latched state or its housing.
+/// The light of a component, which gets brighter with the keyboard focus.
 class StudioControlLamp extends StatelessWidget {
-  /// A pilot lens showing the latched value and current input state.
+  /// A light, which shines when [on].
   const StudioControlLamp({
     super.key,
     required this.on,
@@ -59,16 +52,16 @@ class StudioControlLamp extends StatelessWidget {
     this.size = StudioMetrics.lampSize,
   });
 
-  /// Whether the indicator is latched on.
+  /// Whether it is on.
   final bool on;
 
-  /// The interaction states of the surrounding control.
+  /// The states of the component.
   final Set<WidgetState> states;
 
-  /// The lens colour, or the theme signal when omitted.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// The diameter of the lens in logical pixels.
+  /// The diameter.
   final double size;
 
   @override

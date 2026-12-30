@@ -7,13 +7,12 @@ import '../theme.dart';
 import 'corners.dart';
 import 'end_glyph.dart';
 
-/// What takes the words a field suggests, behind them: the Tab key's cap, or on
-/// a phone a small one with an arrow. Plumbing of the fields.
+/// The small button that takes a suggested text.
 class LedgerTakeKey extends StatelessWidget {
-  /// A cap that calls [take].
+  /// A button that calls [take].
   const LedgerTakeKey({required this.take, super.key});
 
-  /// Takes the suggested words.
+  /// Takes the text.
   final VoidCallback take;
 
   @override

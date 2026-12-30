@@ -1,16 +1,14 @@
-/// The words in the middle of a gauge's and a dial's arc.
+/// The texts in the middle of a gauge or a dial.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// The reading in the middle of an arc over what it measures. The reading
-/// shrinks to stay inside the arc, the label never under its own size: a long
-/// one wraps onto a second line where there is room for it and ends in an
-/// ellipsis.
+/// A value above its label, in the middle of an arc. The value gets smaller
+/// when it is too wide, and a long label goes onto a second line.
 class CarbonArcWords extends StatelessWidget {
-  /// [reading] over [label].
+  /// [reading] above [label].
   const CarbonArcWords({
     super.key,
     required this.reading,
@@ -19,16 +17,16 @@ class CarbonArcWords extends StatelessWidget {
     required this.labelStyle,
   });
 
-  /// The value, written.
+  /// The value as a text.
   final String reading;
 
-  /// The reading's style.
+  /// The text style of the value.
   final TextStyle readingStyle;
 
-  /// What it measures; null, the reading alone.
+  /// What the value is; null shows only the value.
   final String? label;
 
-  /// The label's style.
+  /// The text style of the label.
   final TextStyle labelStyle;
 
   @override

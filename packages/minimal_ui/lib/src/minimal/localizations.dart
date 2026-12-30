@@ -252,7 +252,7 @@ abstract class MinimalLocalizations {
   /// The months in short, from January.
   List<String> get monthsShort;
 
-  /// The weekdays, from Monday; in English until you translate them.
+  /// The weekdays, from Monday.
   List<String> get weekdays;
 
   /// The weekdays in short, from Monday, above a calendar.
@@ -635,14 +635,9 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
       shared.formatShortMonth(DateTime(2026, month)),
   ];
   @override
-  List<String> get weekdays => const [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
+  List<String> get weekdays => [
+    for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+      shared.formatWeekday(day),
   ];
   @override
   List<String> get weekdaysShort => [

@@ -1,7 +1,6 @@
-/// IBM Carbon for Flutter: IBM's Carbon Design System, a quiet, square
-/// product look on a strict grid. Flat planes of grey stand in for shadows,
-/// every field sits on a rule, and a rule marks where you are: the chosen
-/// tab, the chosen place. Type carries the hierarchy, in IBM Plex Sans.
+/// IBM's Carbon Design System for Flutter: square shapes, thin lines and the
+/// IBM Plex typeface. This library has the theme, the app shell and every
+/// component, and exports Flutter's widgets.
 library;
 
 export 'package:flutter/services.dart'

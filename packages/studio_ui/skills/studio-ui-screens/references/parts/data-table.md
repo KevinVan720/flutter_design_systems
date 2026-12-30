@@ -15,7 +15,7 @@ A data table is a table whose rows people can sort.
 
 - `required StudioTableController<R> controller`: The rows, columns, sort, selection and page.
 - `required String Function(R, String) cell`: Supplies the display value for a row and column.
-- `Widget? Function(BuildContext, R, String)? cellBuilder`: A cell of the app's own in place of `cell`'s text: `row`'s cell in the column `columnId`, set in the cell's padding at its start (at its end in a numeric column), or null for the text.
+- `Widget? Function(BuildContext, R, String)? cellBuilder`: Builds a cell in place of the text of `cell`, as a tag or a light; null keeps the text.
 - `bool selectable = true`: Whether rows can be chosen.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
 - `ValueChanged<R>? onActivate`: Opens a row (Enter, a double press).
@@ -25,10 +25,10 @@ A data table is a table whose rows people can sort.
 
 `StudioDataColumn<R>(…)`
 
-- `required String id`: The key that names it to the controller's sorting (`RawDataTableController.sortBy`, `RawDataTableController.sortColumn`).
-- `required String label`: Its heading.
-- `Comparable<Object?> Function(R)? sortKey`: What a row sorts by in this column; null: it does not sort.
-- `bool numeric = false`: Whether it holds numbers (the design system aligns them to the end).
+- `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
+- `required String label`: The heading.
+- `Comparable<Object?> Function(R)? sortKey`: The value of a row to sort by; null for a column that can't be sorted.
+- `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
 - `int flex = 1`: Its share of the width.
 
 `StudioTableController<R>(…)`
@@ -37,7 +37,7 @@ A data table is a table whose rows people can sort.
 - `required List<StudioDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
 - `int? pageSize`
-- `bool Function(R, String)? filter`: Whether `query` keeps a row; null: every row is kept.
+- `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list
 

@@ -10,6 +10,7 @@ import 'controls.dart';
 import 'parts/face.dart';
 import 'parts/hatch.dart';
 import 'parts/layout.dart';
+import 'parts/shape_clip.dart';
 import 'glyphs.dart';
 import 'pixels.dart';
 import 'theme.dart';
@@ -108,8 +109,8 @@ class RetroDesktopAvatar extends StatelessWidget {
             scale: RetroDesktopSurfaceScale.mark,
             style: style,
             padding: EdgeInsets.zero,
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: shape),
+            child: RetroDesktopShapeClip(
+              shape: shape,
               child: image == null
                   ? fallback
                   : Image(
@@ -268,8 +269,8 @@ class RetroDesktopPicture extends StatelessWidget {
             scale: RetroDesktopSurfaceScale.surface,
             style: style,
             padding: EdgeInsets.zero,
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: shape),
+            child: RetroDesktopShapeClip(
+              shape: shape,
               child:
                   child ??
                   (image == null

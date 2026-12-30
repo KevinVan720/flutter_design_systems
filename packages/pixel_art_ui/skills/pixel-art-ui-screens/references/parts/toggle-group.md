@@ -17,18 +17,18 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<PixelToggleOption<T>> options`: The keys.
 - `required Set<T> selected`: The keys that are latched down.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the keys now down; null turns the group off.
-- `bool multiSelectionEnabled = true`: Whether more than one may be on.
-- `bool emptySelectionAllowed = true`: Whether none may be on.
-- `bool iconsOnly = false`: Whether the keys show their glyphs alone (each option needs an icon).
+- `bool multiSelectionEnabled = true`: Whether several can be on; false allows one.
+- `bool emptySelectionAllowed = true`: Whether all of them can be off.
+- `bool iconsOnly = false`: Whether options with an icon show only the icon.
 - `String? semanticLabel`: The group's name, for a screen reader.
 
 ## Its pieces
 
 `PixelToggleOption<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required String label`: Its words; its name to a screen reader when only its glyph shows.
-- `Widget? icon`: A glyph before its words: usually a `PixelIcon`.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`PixelGapY`](page.md).

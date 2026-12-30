@@ -6,14 +6,11 @@ import '../icons/icons.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A control's frame: its [labelText] over it in the caption type, and a
-/// [helperText] or an [errorText] under it, the error behind the error
-/// glyph in the danger colour. The label names the control to a screen
-/// reader, the help or error is read as its hint, and a tap on the label
-/// focuses it. [required] adds a star.
+/// A label, a help text and an error text for a control that has none, such as
+/// a slider or your own.
 ///
-/// Pixel's fields draw their own frame; this is for a control of an app's
-/// own, or one with no label of its own (a slider, a checkbox group).
+/// Text fields and pickers have their own. With an [errorText], a field, a
+/// checkbox or a radio button in it is red too.
 ///
 /// ```dart
 /// PixelField(labelText: 'Volume', child: PixelSlider(value: volume, onChanged: setVolume))
@@ -21,7 +18,7 @@ import 'common.dart';
 ///
 /// {@category Forms}
 class PixelField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with a label, a help text and an error text.
   const PixelField({
     super.key,
     required this.child,
@@ -37,25 +34,29 @@ class PixelField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is: over it, and its name to a screen reader.
+  /// The label.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it; an empty string marks it wrong without words.
+  /// The error text under it. An empty one marks the control as wrong without a
+  /// text.
   final String? errorText;
 
-  /// Whether an answer is required: marked with a star and said.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Whether the control takes input: its label fades when not.
+  /// Whether the label and texts look enabled. Disable the control itself too.
+  /// When false, no error shows.
   final bool enabled;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control, so that a press on the label gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name.
+  /// Whether a screen reader reads the label and the control as one. Set it to
+  /// false for a control with several elements, such as a date field.
   final bool? mergeSemantics;
 
   @override

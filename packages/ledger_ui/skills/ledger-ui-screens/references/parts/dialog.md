@@ -22,9 +22,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `Widget? cancelLabel`: Sets the text on the dismissing action.
 - `VoidCallback? onConfirmPressed`: Handles the confirming action on an inline dialog.
 - `VoidCallback? onCancelPressed`: Handles the dismissing action on an inline dialog.
-- `List<LedgerDialogAction>? actions`: Its actions, in reading order with the confirm last, in place of the two that `type` picks: they share the width evenly, or stack across it, the last on top, when one's text would not fit its share.
+- `List<LedgerDialogAction>? actions`: Buttons in place of the two of `type`, the main one last.
 
-`LedgerDialog.show(context, …)` gives `Future<bool?>`: Raises a `LedgerDialog` over the whole app (the app's root navigator, `LedgerHost.navigatorOf`) on ui_core's `RawModalDialogRoute`.
+`LedgerDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the page.
 
 - `BuildContext context`
 - `required String title`: Heading on the paper slip.
@@ -34,7 +34,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `String? confirmLabel`: The label on the confirming action.
 - `String? cancelLabel`: Sets the text on the dismissing action.
 
-`LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Raises a `LedgerDialog` with `actions` as `show` raises one.
+`LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Shows a dialog with `actions` over the page.
 
 - `BuildContext context`
 - `required String title`: Heading on the paper slip.
@@ -46,11 +46,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `LedgerDialogAction(label, …)`
 
-- `String label`: The action's text.
-- `VoidCallback? onPressed`: What a press does; null draws it out of use in a dialog standing in a page.
-- `Object? value`: What `LedgerDialog.showActions` completes with when this action closes it.
-- `bool isDefaultAction = false`: Whether it is the action the dialog is for (Save, Send), in the green.
-- `bool isDestructiveAction = false`: Whether it cannot be taken back (Discard, Delete), in the vermilion; the dialog opens with the focus on an action that is not.
+- `String label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed.
+- `Object? value`: The result of `LedgerDialog.showActions` when this button is pressed.
+- `bool isDefaultAction = false`: Whether it is the main button: it is green.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 `LedgerDialogType`: `confirm`, `destructive`, `acknowledge`
 

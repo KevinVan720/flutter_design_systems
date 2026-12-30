@@ -4,21 +4,19 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words come into sight behind a needle in the signal's colour, which stands
-/// after the last one until [done]. What has arrived never moves; the last word
-/// waits until it is whole. Under Reduce Motion new words stand there at once.
+/// Text that is still being written, as captions or the answer of an assistant.
+/// Give it the whole text so far each time. New words appear behind a thin
+/// line, which shows until [done], and what is there doesn't move. With Reduce
+/// Motion they appear at once.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// Use one for each paragraph. A screen reader reads the text so far; tell it
+/// yourself when the writing begins and ends.
 ///
 /// ```dart
 /// ApplianceArrivingText('The first train leaves at ', done: false)
 /// ```
 class ApplianceArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// [text] as it is so far.
   ApplianceArrivingText(
     String text, {
     super.key,
@@ -28,8 +26,7 @@ class ApplianceArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets in
-  /// the line.
+  /// [span] as it is so far, for text with links or several styles.
   const ApplianceArrivingText.rich(
     this.span, {
     super.key,
@@ -39,23 +36,22 @@ class ApplianceArrivingText extends StatelessWidget {
     this.style,
   });
 
-  /// All the text so far.
+  /// The text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of a
-  /// text that is still being written.
+  /// Whether the text that is there at first appears as new too, as for the
+  /// next paragraph of an answer.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [ApplianceThemeData.arrivingTextStyle]:
-  /// `iconColor` the needle's.
+  /// Its style, over [ApplianceThemeData.arrivingTextStyle].
   ///
-  /// Reads only `iconColor` and `motion`.
+  /// Uses only `iconColor` for the line, and `motion`.
   final ApplianceStyle? style;
 
   @override

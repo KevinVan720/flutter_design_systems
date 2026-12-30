@@ -1,5 +1,4 @@
-/// Getting around: the title line, tabs, the window list at a phone's foot,
-/// the side pane at a desk, and the status line.
+/// Navigation bars, tabs, top bars and the status line.
 library;
 
 import 'dart:math' as math;
@@ -24,11 +23,11 @@ import 'key_hint.dart';
 import 'list_tile.dart';
 import 'pane.dart';
 
-/// A place the app's navigation goes: its [label], and the key that goes
-/// there ([shortcut], shown beside it).
+/// A page of the app in a [TermNavigationBar], a [TermNavigationRail] or a
+/// [TermSideBar].
 @immutable
 class TermNavigationDestination {
-  /// A destination called [label].
+  /// A page called [label].
   const TermNavigationDestination({
     required this.label,
     this.glyph,
@@ -37,33 +36,26 @@ class TermNavigationDestination {
     this.semanticLabel,
   });
 
-  /// Its name. A [Text] is cut to the cells a bar gives it, with an
-  /// ellipsis; any other widget (an icon and text) is laid out as given in
-  /// its place, a bar's slot sized for [semanticLabel]'s text and an icon.
+  /// Its label. A [Text] is cut with "…" where it doesn't fit.
   final Widget label;
 
-  /// A glyph before the name in the side pane and on the rail: `Text('~')`,
-  /// `Text('▶')`, an icon. Null: the rail shows the name's first letter.
+  /// Its icon in a side bar or a rail; null shows the first letter in a rail.
   final Widget? glyph;
 
-  /// What a screen reader calls it; null: [label]'s text.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// [semanticLabel], or [label]'s text.
+  /// The name as text.
   String get labelText => semanticLabel ?? termTextOf(label) ?? '';
 
-  /// The key that goes there, written beside it.
+  /// A shortcut that is shown beside it. It only shows it: set it up yourself.
   final SingleActivator? shortcut;
 
-  /// A short count after the name (`3`), or null.
+  /// A short text after the label, such as a number.
   final String? badge;
 }
 
-/// One cell of inverse video, whole at [amount] 1 and gone at 0: a chosen
-/// tab, a current window. A press ([press]) tints the whole cell and
-/// leaves the text whole, as a pressed segment does. The keyboard's focus
-/// ([cursor]) is the cursor over it; on the chosen one ([chosen]) hollow,
-/// its inverse cleared.
+/// The background and the text of a tab or a page in a bar.
 class _Inverse extends StatelessWidget {
   const _Inverse({
     required this.amount,
@@ -78,11 +70,10 @@ class _Inverse extends StatelessWidget {
     this.side,
   });
 
-  /// An app's outline for the cell (its style's `shape`, `borderRadius` or
-  /// `corners`): the inverse and the press stay inside it.
+  /// The outline that the style gives.
   final OutlinedBorder? shape;
 
-  /// An app's line round the cell (its style's `side`).
+  /// The border that the style gives.
   final BorderSide? side;
 
   final double amount;
@@ -93,8 +84,7 @@ class _Inverse extends StatelessWidget {
   final Color? fill;
   final Color? ink;
 
-  /// Whether a pointer is over it: the text of one not chosen take the
-  /// accent, its cells as they were.
+  /// Whether a mouse is over it.
   final bool hovered;
 
   @override
@@ -191,18 +181,10 @@ class _CellFill extends CustomPainter {
       old.direction != direction;
 }
 
-/// A tab bar: each tab its number and its label, `1 steps  2 log  3 env`,
-/// the chosen one in inverse video. The number is the key that picks it
-/// (with Alt), and the app binds it; it is written in the reader's digits
-/// (an Arabic app's `١`). Under the pointer a tab's text takes
-/// the accent; the cursor is the keyboard's alone.
+/// Tabs for the sections of a page. You show the open section yourself.
 ///
-/// The behaviour is ui_core's [RawTabBar]: the bar is one tab stop, on
-/// the chosen tab, the arrows move along it (mirrored right to left), Home
-/// and End go to the ends, and a tab is chosen as the keys reach it; a
-/// screen reader hears each tab and its place ("Tab 2 of 3"). Terminal
-/// paints the tabs, and a bar wider than its line scrolls, `‹` and `›`
-/// marking what is past either end.
+/// Their numbers stand for a shortcut, such as Alt and 1, which you set up
+/// yourself.
 ///
 /// ```dart
 /// TermTabBar(
@@ -212,7 +194,7 @@ class _CellFill extends CustomPainter {
 /// )
 /// ```
 class TermTabBar extends StatefulWidget {
-  /// Tabs named [tabs].
+  /// A row of [tabs].
   const TermTabBar({
     super.key,
     required this.tabs,
@@ -222,25 +204,22 @@ class TermTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.tabBar]: `fill` (the
-  /// current tab's inverse) and `foreground` (a tab's text).
+  /// Its style, over [TermComponentThemes.tabBar]. `backgroundColor` is that of
+  /// the open tab.
   ///
-  /// Doesn't use `edge`. Also uses `iconSize` and `tapTargetSize`.
+  /// Doesn't use `sideColor`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// The tabs' labels: a [Text] in the tab's colour, any other widget (an icon
-  /// and text) laid out as given on whole cells. A screen reader hears a
-  /// [Text]'s text.
+  /// The labels of the tabs.
   final List<Widget> tabs;
 
-  /// The chosen tab.
+  /// The open tab.
   final int selectedIndex;
 
-  /// Called with the tab pressed, or reached by the arrows; null: the tabs
-  /// take no presses.
+  /// Called with the tab that is pressed; null disables them.
   final ValueChanged<int>? onTap;
 
-  /// Whether each tab shows its number.
+  /// Whether each tab has its number.
   final bool showNumbers;
 
   @override
@@ -421,15 +400,9 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
   }
 }
 
-/// The title line at the top of a screen: [leading] (a back key), [title]
-/// in bold, [subtitle] dim after it (a path: `atlas-api › runs`; on a
-/// short line it keeps its last steps whole, `…#1481 › change`, and on one
-/// too short for the title as well, the title stands alone, cut at its end
-/// where it must be, and the path is heard with it), and [actions] at the
-/// end. One line under a pointer, two under a finger (its
-/// buttons' minimum tap target), on the surface's background with a rule under it.
-/// At the top of a phone's screen it stands under the status bar, its
-/// background behind it.
+/// The bar at the top of a page, with a title and buttons.
+///
+/// A [TermScreen] has one by itself.
 ///
 /// ```dart
 /// TermTopBar(
@@ -439,7 +412,7 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
 /// )
 /// ```
 class TermTopBar extends StatelessWidget {
-  /// A title line.
+  /// A bar with [title].
   const TermTopBar({
     super.key,
     this.leading,
@@ -449,25 +422,23 @@ class TermTopBar extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.topBar]: `fill` (the
-  /// background), `foreground` (the title) and `edge` (the rule under it).
-  ///
-  /// `mouseCursor` doesn't apply: the bar takes no press; its leading and actions read their
-  /// own.
+  /// Its style, over [TermComponentThemes.topBar]. `sideColor` is the colour of
+  /// the line below it.
   ///
   /// Doesn't use `side`, `shape`, `borderRadius` and `corners`.
   final TermStyle? style;
 
-  /// Before the title: a back button.
+  /// What is before the title, usually a back button.
   final Widget? leading;
 
-  /// The screen's name, read as its heading.
+  /// The title.
   final Widget title;
 
-  /// Where it is, dim: a path, a branch.
+  /// A second text after the title, such as a path. It is left out where there
+  /// isn't room.
   final Widget? subtitle;
 
-  /// Buttons at the end.
+  /// The buttons at its end.
   final List<Widget> actions;
 
   @override
@@ -677,17 +648,10 @@ class _ScreenColumn extends InheritedWidget {
   bool updateShouldNotify(_ScreenColumn old) => old.inset != inset;
 }
 
-/// A screen of an app: its title line (a [TermTopBar] saying [title],
-/// [subtitle] and [actions], a back key before them where its route can go
-/// back), then [body], scrolling under it, on a column at most [maxCols]
-/// cells wide in the middle of a wider screen ([alignment]), or the whole
-/// width when null; the title and the actions stand over that column. It
-/// fills the space it is given: a [TermScaffold]'s branch, a pushed route.
+/// A page: a [TermTopBar] and a [body] that scrolls below it.
 ///
-/// Give a desk's form [formCols], so its labels stay near their fields and
-/// a book's title near its status; a list or a table takes the width.
-///
-/// While a phone's keyboard is up the screen ends at its top.
+/// Use it as the page of a [TermScaffold] or of a route; a route that can go
+/// back has a back button. For a form, set [maxCols] to [formCols].
 ///
 /// ```dart
 /// TermScreen(
@@ -700,10 +664,10 @@ class _ScreenColumn extends InheritedWidget {
 /// )
 /// ```
 class TermScreen extends StatelessWidget {
-  /// The cells a form's column takes at most: 72, a line of prose.
+  /// A good [maxCols] for a form, 72.
   static const int formCols = 72;
 
-  /// A screen called [title] showing [body].
+  /// A page with [title] and [body].
   const TermScreen({
     super.key,
     required this.title,
@@ -716,33 +680,29 @@ class TermScreen extends StatelessWidget {
     required this.body,
   });
 
-  /// The screen's name, read as its heading.
+  /// The title.
   final Widget title;
 
-  /// Where it stands, dim after the title: `books › Middlemarch`.
+  /// A second text after the title, such as a path.
   final Widget? subtitle;
 
-  /// Before the title; null: the back key, where the route can go back and
-  /// [automaticallyImplyLeading] allows.
+  /// What is before the title; null shows a back button where one can go back.
   final Widget? leading;
 
-  /// Whether a pushed screen with no [leading] shows the back key: `←`
-  /// (`→` right to left), heard as the platform's word for back, popping
-  /// the route.
+  /// Whether there is a back button where one can go back.
   final bool automaticallyImplyLeading;
 
-  /// Buttons at the title line's end.
+  /// The buttons at the end of the top bar.
   final List<Widget> actions;
 
-  /// The cells the body's column takes at most; null: the whole width.
+  /// The greatest width of the page's content, in cells; null takes the whole
+  /// width.
   final int? maxCols;
 
-  /// Where that column stands in a wider screen, on whole cells, the title
-  /// line's words and buttons with it: in the middle by default,
-  /// [AlignmentDirectional.topStart] at the start.
+  /// Where the content is on a wider window, for a page with [maxCols].
   final AlignmentGeometry alignment;
 
-  /// What the screen shows, scrolling under its title line.
+  /// The content.
   final Widget body;
 
   @override
@@ -870,16 +830,9 @@ class _GroundWithRule extends CustomPainter {
       old.top != top;
 }
 
-/// The navigation at a phone's foot, written as a terminal multiplexer lists
-/// its windows: `1:home  2:runs*  3:deploy  4:config`, the current one in
-/// inverse video and marked `*`, so it reads without colour too.
+/// The app's pages in a bar at the bottom of a phone.
 ///
-/// It stays one line, as Material's NavigationBar does: its text grows with
-/// the reader's text to 1.3 times their size at most, and where the line
-/// can't hold every number and name, the names stand alone (`home  runs*`),
-/// then closer, a blank cell between each and the next, then the longest are
-/// cut after a whole letter (`sett…`). A screen reader hears every name
-/// whole.
+/// A [TermScaffold] shows it by itself.
 ///
 /// ```dart
 /// TermNavigationBar(
@@ -892,7 +845,7 @@ class _GroundWithRule extends CustomPainter {
 /// )
 /// ```
 class TermNavigationBar extends StatelessWidget {
-  /// A window list over [destinations].
+  /// A bar with [destinations].
   const TermNavigationBar({
     super.key,
     required this.destinations,
@@ -901,18 +854,17 @@ class TermNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// Where it goes.
+  /// The pages.
   final List<TermNavigationDestination> destinations;
 
-  /// The current one.
+  /// The open page.
   final int selectedIndex;
 
-  /// Called with the destination pressed.
+  /// Called with the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Overrides, over the theme's [TermComponentThemes.navigationBar]: `fill`
-  /// (the current item's inverse), `foreground` (the text) and `edge` (the
-  /// rule over the bar).
+  /// Its style, over [TermComponentThemes.navigationBar]. `backgroundColor` is
+  /// that of the open page, `sideColor` that of the line above the bar.
   ///
   /// Doesn't use `alignment`. Also uses `iconSize`.
   final TermStyle? style;
@@ -1262,10 +1214,9 @@ String _cutTo(TermGrid grid, String name, int cells) {
   return '${kept.trimRight()}…';
 }
 
-/// The side pane at a desk: [destinations] as rows, each with its glyph and
-/// key, the current one in inverse video, in a pane titled [title], with
-/// [children] under them (a project list, a session). 26 cells wide, less
-/// on a screen without 56 more than that; a parent that sets a width wins.
+/// The app's pages in a pane at the side of a wide window.
+///
+/// A [TermScaffold] shows it by itself.
 ///
 /// ```dart
 /// TermSideBar(
@@ -1276,7 +1227,7 @@ String _cutTo(TermGrid grid, String name, int cells) {
 /// )
 /// ```
 class TermSideBar extends StatelessWidget {
-  /// A side pane over [destinations].
+  /// A side bar with [destinations].
   const TermSideBar({
     super.key,
     this.title,
@@ -1287,26 +1238,25 @@ class TermSideBar extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.sideBar]: `fill` (the
-  /// current row's inverse) and `foreground` (the rows' text), and `edge`
-  /// (the pane's lines).
+  /// Its style, over [TermComponentThemes.sideBar]. `backgroundColor` is that
+  /// of the open page, `sideColor` that of the frame.
   ///
   /// Doesn't use `alignment`. Also uses `iconSize` and `shadows`.
   final TermStyle? style;
 
-  /// The pane's title.
+  /// The title in the frame.
   final Widget? title;
 
-  /// Where it goes.
+  /// The pages.
   final List<TermNavigationDestination> destinations;
 
-  /// The current one.
+  /// The open page.
   final int selectedIndex;
 
-  /// Called with the destination pressed.
+  /// Called with the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// More rows under the destinations.
+  /// What is below the pages, such as a list of projects.
   final List<Widget> children;
 
   @override
@@ -1401,26 +1351,23 @@ class TermSideBar extends StatelessWidget {
   }
 }
 
-/// One stretch of a [TermStatusLine]: text, in an optional [color].
+/// A text in a [TermStatusLine].
 @immutable
 class TermStatusSegment {
-  /// A segment reading [text].
+  /// A segment that says [text].
   const TermStatusSegment(this.text, {this.color, this.semanticLabel});
 
   /// Its text.
   final String text;
 
-  /// Its text colour; null: dim.
+  /// Its colour; null takes that of secondary text.
   final Color? color;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the [text].
   final String? semanticLabel;
 }
 
-/// The status line at the foot of a screen: [mode] in a block of the
-/// accent, then [segments] (the project, the branch, the counts), and at
-/// the end the [keys] that work here, written `^K palette  ? help`. One
-/// line, on the surface's background.
+/// The line at the bottom of a page, with what is going on and the shortcuts.
 ///
 /// ```dart
 /// const TermStatusLine(
@@ -1439,21 +1386,20 @@ class TermStatusLine extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.statusLine]: `fill`
-  /// (the background) and `foreground` (a segment's text without its own
-  /// text colour).
+  /// Its style, over [TermComponentThemes.statusLine].
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners` and
   /// `mouseCursor`.
   final TermStyle? style;
 
-  /// The mode or the screen, in a block of the accent.
+  /// A short text on the accent colour at its start, such as the name of the
+  /// page.
   final Widget? mode;
 
-  /// What is going on.
+  /// What is going on, such as the project and the branch.
   final List<TermStatusSegment> segments;
 
-  /// The keys that work here and what they do.
+  /// The shortcuts and what they do, at its end.
   final List<({String keys, String label})> keys;
 
   @override
@@ -1578,9 +1524,7 @@ class TermStatusLine extends StatelessWidget {
   }
 }
 
-/// Marks the sideways scroll in [child] (a row that runs past its line) as
-/// a multiplexer marks a window list longer than its status line: a dim
-/// `‹` or `›` at the edge that has more beyond it.
+/// Marks a row that scrolls sideways with "‹" or "›" where there is more.
 class _MarkedScroll extends StatefulWidget {
   const _MarkedScroll({required this.child});
 

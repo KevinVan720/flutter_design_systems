@@ -1,10 +1,6 @@
-/// Palettes: the named palettes a design system offers an app's palette picker
-/// ([RawNamedPalette]), and the maths for a design system's own colour API: how
-/// well two colours read together, a colour walked in its own hue until it
-/// reads, a filled control's colour and its label's foreground colour for a
-/// named accent, and the neutral tones of a tinted background. Each design
-/// system keeps its own names for its colours (its `from`); these give it the
-/// numbers.
+/// Colours of a design system: palettes to choose from ([RawNamedPalette]),
+/// readable colours ([RawPalette]), and lighter and darker versions of a colour
+/// ([RawNeutralTones], [RawHct]).
 library;
 
 import 'dart:math' as math;
@@ -14,12 +10,10 @@ import 'package:flutter/painting.dart';
 
 import 'internal/hct.dart';
 
-/// A palette a design system offers by name: what an app's palette picker shows
-/// for it ([label] and a few [swatches], in light and dark mode) and the [id]
-/// the app stores. A design system lists its own (`<Look>ThemeData.palettes`)
-/// and builds its theme from the one chosen; ui_core paints nothing for it, so
-/// a picker is the app's: a radio group of rows, each its label and its
-/// swatches for the brightness shown.
+/// A palette of a design system that people can choose in an app, with a name
+/// and some colours to show in the list.
+///
+/// ui_core has no palette picker; build one from [label] and [swatchesFor].
 ///
 /// ```dart
 /// const RawNamedPalette(
@@ -33,7 +27,7 @@ import 'internal/hct.dart';
 /// {@category Colour}
 @immutable
 class RawNamedPalette with Diagnosticable {
-  /// A palette called [label], stored as [id].
+  /// A palette called [label].
   const RawNamedPalette({
     required this.id,
     required this.label,
@@ -41,21 +35,19 @@ class RawNamedPalette with Diagnosticable {
     required this.darkSwatches,
   });
 
-  /// What an app stores to choose it again: stable from version to version of
-  /// the design system ('harbour').
+  /// What an app saves to remember the choice, such as 'harbour'.
   final String id;
 
-  /// Its name, as a picker shows it ('Harbour').
+  /// The name to show, such as 'Harbour'.
   final String label;
 
-  /// One to four of its colours a picker draws for it in light mode, the most
-  /// telling first (its accent, then its background).
+  /// One to four colours to show in light mode, the most important first.
   final List<Color> swatches;
 
-  /// The same in dark mode, as many as [swatches].
+  /// The colours to show in dark mode, as many as [swatches].
   final List<Color> darkSwatches;
 
-  /// [swatches] or [darkSwatches], for [brightness].
+  /// The colours to show for [brightness].
   List<Color> swatchesFor(Brightness brightness) {
     assert(
       swatches.isNotEmpty && swatches.length <= 4,
@@ -95,14 +87,9 @@ class RawNamedPalette with Diagnosticable {
   }
 }
 
-/// The palette maths a design system's colour API stands on, on Material's HCT
-/// colour space (hue, chroma and tone, as `ColorScheme.fromSeed` reckons them):
-/// a tone is CIE L*, 0 black to 100 white, so two opaque colours' tones alone
-/// give their contrast.
+/// Finds colours that are easy to read on a background.
 ///
-/// ui_core holds no contrast number of its own and never moves an app's colour:
-/// a design system or an app that wants a colour to read at a ratio passes the
-/// ratio it chose, and a colour it sets explicitly is drawn as given.
+/// You give the contrast ratio you want; ui_core has no default.
 ///
 /// ```dart
 /// final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
@@ -119,10 +106,9 @@ class RawNamedPalette with Diagnosticable {
 ///
 /// {@category Colour}
 abstract final class RawPalette {
-  /// WCAG 2's contrast ratio of [foreground] on [background], from 1 (the
-  /// same luminance) to 21 (black on white). A translucent foreground is
-  /// read as it is seen, laid over [background]; [background] is read as
-  /// opaque.
+  /// The contrast ratio of WCAG 2 between two colours, from 1 to 21. A
+  /// transparent [foreground] is first blended with [background], which counts
+  /// as opaque.
   static double contrastRatio(Color foreground, Color background) {
     final ground = background.withValues(alpha: 1);
     final seen = Color.alphaBlend(foreground, ground);
@@ -131,17 +117,11 @@ abstract final class RawPalette {
     return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
   }
 
-  /// [color] when it reads at [ratio] (the contrast ratio the caller chose;
-  /// there is no default) on every colour in [on]; else the tone of its hue and
-  /// chroma nearest its own that does, darker or lighter, whichever is nearer.
-  /// Its chroma drops only where sRGB cannot hold it at that tone, and its
-  /// alpha is kept (read laid over each background).
+  /// Returns [color], made darker or lighter only as far as needed to have a
+  /// contrast of [ratio] on every colour in [on].
   ///
-  /// Every background the colour is painted on goes in [on] (the page, a panel,
-  /// a selected row), so it reads on each. When no tone reads on all of them (a
-  /// light and a dark background at a ratio neither side reaches), it gives the
-  /// tone that reads best on the one it reads worst on. With [on] empty it
-  /// gives [color].
+  /// If that isn't possible, it returns the version that is easiest to read.
+  /// The alpha stays the same.
   ///
   /// ```dart
   /// // A navy accent for words on a dark page and its raised panel.
@@ -213,21 +193,11 @@ abstract final class RawPalette {
     return _worst(a, grounds) >= _worst(b, grounds) ? a : b;
   }
 
-  /// A filled control's colour and its label's colour for a named [accent],
-  /// each reading on the other at [ratio] (the caller's; there is no
-  /// default), by [rule]. [lightForeground] (white by default) and
-  /// [darkForeground] (near black) are opaque.
+  /// Returns the background and the foreground colour for a button in the
+  /// colour [accent], with a contrast of at least [ratio] between them.
   ///
-  /// [RawAccentRule.scheme] (the default) pairs them as Material pairs a
-  /// primary and its on-primary: in light mode the label is [lightForeground]
-  /// and the fill takes the nearest tone of [accent] it reads on (a gold goes
-  /// olive); in dark mode the label is [darkForeground] and the fill lightens
-  /// as far as it must. Where `ColorScheme.fromSeed` puts every primary at one
-  /// tone (40 in light mode, 80 in dark mode), it moves [accent] only as far as
-  /// the foreground needs, so a navy stays navy in light mode.
-  /// [RawAccentRule.named] keeps [accent] as the fill whenever either
-  /// foreground reads on it (a gold keeps its gold, with dark text), and moves
-  /// it only as far as it must when neither does. [accent] is read as opaque.
+  /// [rule] says what may change. The foreground is [lightForeground] (white)
+  /// or [darkForeground] (nearly black), which must be opaque.
   ///
   /// ```dart
   /// final stop = RawPalette.accentFill(
@@ -289,11 +259,8 @@ abstract final class RawPalette {
     }
   }
 
-  /// The one of [candidates] that reads best on every colour in [on]: the
-  /// highest contrast ratio on the background it reads worst on, the first on a
-  /// tie. No number: the best of what is given, however well that reads. A
-  /// design system picks a label's foreground colour from its own foreground
-  /// colours with it.
+  /// Returns the one of [candidates] with the best contrast on the colours in
+  /// [on]. It can still be too low.
   ///
   /// ```dart
   /// RawPalette.mostReadable(
@@ -321,18 +288,15 @@ abstract final class RawPalette {
     return best;
   }
 
-  /// The foreground at [t] between [a] and [b], as [Color.lerp], for words
-  /// whose background changes with them: from [onA] to [onB].
+  /// The colour of text at [t] between [a] and [b], while the background
+  /// changes from [onA] to [onB].
   ///
-  /// Dark words on a light button that turns dark have to turn light. Where
-  /// both fade at once they are the same colour half way, and the words are
-  /// gone for a moment. So a foreground that has to pass its background doesn't
-  /// fade: it stays [a] until [b] reads better on the background as it is at
-  /// [t], and is [b] from then on. A foreground that stays on its side, lighter
-  /// than the background at both ends or darker, fades as ever.
+  /// If text and background change from light to dark or back, [Color.lerp]
+  /// would make the text invisible half way. This changes from [a] to [b] at
+  /// once instead.
   ///
-  /// [page] is what shows through [onA] and [onB] where they are translucent, a
-  /// fill that comes out of nothing say; without it they are read as opaque.
+  /// [page] is the colour behind [onA] and [onB] if they are transparent; null
+  /// takes them as opaque.
   ///
   /// ```dart
   /// final fill = Color.lerp(card, brand, t)!;
@@ -372,31 +336,26 @@ abstract final class RawPalette {
       grounds.map((g) => contrastRatio(color, g)).reduce(math.min);
 }
 
-/// How [RawPalette.accentFill] fits a filled control's colour to a named
-/// accent.
+/// What [RawPalette.accentFill] can change.
 ///
 /// {@category Colour}
 enum RawAccentRule {
-  /// As Material pairs a primary and its on-primary: the label's foreground
-  /// colour follows the brightness (light in light mode, dark in dark mode) and
-  /// the fill takes the nearest tone of the accent that foreground colour reads
-  /// on.
+  /// The foreground is light in light mode and dark in dark mode, and the
+  /// accent is made darker or lighter to fit.
   scheme,
 
-  /// The named accent stays the fill whenever the light or the dark foreground
-  /// colour reads on it, that colour its label's; the fill moves only when
-  /// neither does, as little as it must.
+  /// The accent stays as it is if a light or a dark foreground can be read on
+  /// it. Otherwise it changes as little as needed.
   named,
 }
 
-/// A filled control's colour and its label's colour, from
-/// [RawPalette.accentFill].
+/// The colours of a filled button, from [RawPalette.accentFill].
 ///
 /// {@category Colour}
 @immutable
 class RawAccentFill with Diagnosticable {
-  /// A [fill] and the [foreground] that reads on it. [ink] is the old name
-  /// of [foreground]: give one.
+  /// A [fill] with its [foreground]. Give either [foreground] or [ink], its old
+  /// name.
   const RawAccentFill({
     required this.fill,
     Color? foreground,
@@ -408,10 +367,10 @@ class RawAccentFill with Diagnosticable {
        ),
        foreground = foreground ?? ink ?? const Color(0x00000000);
 
-  /// The control's colour.
+  /// The background colour.
   final Color fill;
 
-  /// Its label's and icon's colour.
+  /// The colour of the label and the icon.
   final Color foreground;
 
   /// The old name of [foreground].
@@ -436,16 +395,11 @@ class RawAccentFill with Diagnosticable {
   }
 }
 
-/// The neutral tones of a tinted background: any tone in the hue of a named
-/// `neutral` (a cream, a sand, a cool white), from 0 (black) to 100 (white).
+/// Lighter and darker versions of a neutral colour such as cream, for pages,
+/// surfaces and lines.
 ///
-/// At the light end (tone 60 up) a tone keeps the neutral's own chroma; at the
-/// dark end (tone 40 down) its chroma is at most [darkChroma] (6 by default, as
-/// the neutral palette of Material's tonal-spot scheme holds), eased between.
-/// So a cream page stays cream in light mode and its dark backgrounds are a
-/// warm charcoal, never brown. A design system picks its own tones for its
-/// page, panels and lines, and keeps a light page in the light band with
-/// [ownTone]. A grey neutral (white, black, any sRGB grey) gives sRGB's greys.
+/// Light tones are as colourful as the given colour, dark ones less, so that a
+/// cream doesn't become brown.
 ///
 /// ```dart
 /// final cream = RawNeutralTones.of(const Color(0xFFFFF4EC));
@@ -456,8 +410,8 @@ class RawAccentFill with Diagnosticable {
 /// {@category Colour}
 @immutable
 class RawNeutralTones with Diagnosticable {
-  /// The tones of [neutral]'s hue, its chroma held to [darkChroma] at the
-  /// dark end. [neutral] is read as opaque.
+  /// The tones of [neutral], which counts as opaque. [darkChroma] is how
+  /// colourful the dark tones can be; 0 is grey.
   factory RawNeutralTones.of(Color neutral, {double darkChroma = 6}) {
     assert(darkChroma >= 0, 'darkChroma is a chroma, 0 or more');
     final hct = Hct.fromInt(neutral.withValues(alpha: 1).toARGB32());
@@ -486,21 +440,21 @@ class RawNeutralTones with Diagnosticable {
     // ignore: prefer_initializing_formals
   }) : _grey = grey;
 
-  /// The neutral's hue, in degrees.
+  /// The hue of the colour, in degrees.
   final double hue;
 
-  /// The neutral's own chroma, which the light end keeps.
+  /// How colourful the colour is.
   final double chroma;
 
-  /// The neutral's own tone, 0 (black) to 100 (white).
+  /// The tone of the colour, from 0 (black) to 100 (white).
   final double ownTone;
 
-  /// The most chroma a tone of 40 or less takes.
+  /// How colourful the tones up to 40 can be.
   final double darkChroma;
 
   final bool _grey;
 
-  /// The colour at [tone] (clamped to 0 to 100) in the neutral's hue.
+  /// The colour at [tone], from 0 (black) to 100 (white).
   Color tone(double tone) {
     final t = tone.clamp(0.0, 100.0);
     if (_grey) return Color(ColorUtils.argbFromLstar(t));
@@ -535,14 +489,12 @@ class RawNeutralTones with Diagnosticable {
   }
 }
 
-/// A colour by Material's hue, chroma and tone (HCT), the space
-/// `ColorScheme.fromSeed` builds its tones in: [hue] in degrees, [chroma]
-/// its colourfulness, [tone] CIE L* from 0 (black) to 100 (white). A tone
-/// keeps its hue as it darkens or lightens, where HSL's lightness drifts
-/// it; two opaque colours' tones alone give their contrast. A hue, chroma
-/// and tone sRGB can't hold comes back at the most chroma it can, so a
-/// colour moved to a far tone and back may have lost some, as Material's
-/// `Hct` does.
+/// A colour as hue, chroma and tone (HCT), as Material's `ColorScheme.fromSeed`
+/// uses them.
+///
+/// Use it to make a colour lighter or darker without changing its hue. If the
+/// screen can't show a colour that strong, its chroma becomes lower and stays
+/// so.
 ///
 /// ```dart
 /// final brand = RawHct.fromColor(const Color(0xFF2E7D32));
@@ -554,32 +506,31 @@ class RawNeutralTones with Diagnosticable {
 class RawHct with Diagnosticable {
   const RawHct._(this.hue, this.chroma, this.tone, this._argb);
 
-  /// [color]'s hue, chroma and tone; its alpha is left out.
+  /// The values of [color], without its alpha.
   factory RawHct.fromColor(Color color) =>
       RawHct._of(Hct.fromInt(color.withValues(alpha: 1).toARGB32()));
 
   factory RawHct._of(Hct hct) =>
       RawHct._(hct.hue, hct.chroma, hct.tone, hct.toInt());
 
-  /// The hue, in degrees from 0 to 360.
+  /// The hue in degrees, from 0 to 360.
   final double hue;
 
-  /// The chroma: 0 for a grey, upward for more colourful.
+  /// How colourful it is; 0 is grey.
   final double chroma;
 
-  /// The tone, CIE L*: 0 black to 100 white.
+  /// How light it is, from 0 (black) to 100 (white).
   final double tone;
 
   final int _argb;
 
-  /// The opaque colour.
+  /// The colour, which is opaque.
   Color toColor() => Color(_argb);
 
-  /// This hue and chroma at [tone]; the chroma drops where sRGB cannot hold
-  /// it there, as Material's `Hct` does.
+  /// The same colour, lighter or darker. The chroma can become lower.
   RawHct withTone(double tone) => RawHct._of(Hct.from(hue, chroma, tone));
 
-  /// This hue and tone at [chroma], or the most sRGB holds there.
+  /// The same colour, more or less colourful, up to what the screen can show.
   RawHct withChroma(double chroma) => RawHct._of(Hct.from(hue, chroma, tone));
 
   @override

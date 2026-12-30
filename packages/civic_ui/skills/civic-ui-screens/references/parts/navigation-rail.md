@@ -21,10 +21,10 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `CivicNavigationDestination(…)`
 
-- `required Widget icon`: Its glyph, in the `CivicNavigationBar` (the side navigation is words alone).
-- `required String label`: Its name, always shown.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null keeps `icon`.
+- `required Widget icon`: The icon.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? selectedIcon`: The icon while it is the current page; `icon` when null.
 
 ## Navigate along a rail
 

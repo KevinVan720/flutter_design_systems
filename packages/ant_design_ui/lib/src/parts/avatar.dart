@@ -11,8 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Someone's face, or an agent's mark: a picture, one or two letters, or an
-/// icon.
+/// A person, a team or an agent: a picture, one or two letters or an icon.
 ///
 /// ```dart
 /// AntAvatar(
@@ -23,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class AntAvatar extends StatelessWidget {
-  /// A disc with a picture ([child]), [initials] or an [icon].
+  /// An avatar with a picture ([child]), [initials] or an [icon].
   const AntAvatar({
     super.key,
     this.child,
@@ -37,33 +36,36 @@ class AntAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; it fills the disc.
+  /// The picture, which fills the circle.
   final Widget? child;
 
-  /// One or two letters, where there is no picture.
+  /// One or two letters, shown when there is no picture.
   final String? initials;
 
-  /// The sign where there is neither; a person's outline when null.
+  /// The icon, shown when there are no picture and no letters; a person when
+  /// null.
   final Widget? icon;
 
-  /// The colour under the letters or the sign; grey when null.
+  /// The colour behind the letters or the icon; grey when null.
   final AntHue? hue;
 
-  /// Whether it is a rounded square: for a team, an agent, a thing.
+  /// Whether it is a rounded square, such as for a team or an agent.
   final bool square;
 
-  /// How wide it is: 24, 32 or 40, and on a phone 32, 44 or 56.
+  /// The size: 24, 32 or 40 wide; on a phone 32, 44 or 56.
   final AntSize size;
 
-  /// How wide it is, where [size] does not fit.
+  /// The width, instead of that of [size].
   final double? dimension;
 
-  /// Whose it is, for a screen reader. Where the name stands beside it, leave
-  /// it out.
+  /// The name of the person for a screen reader. Leave it out when the name is
+  /// beside the avatar.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.avatarStyle]: the ground, the letters and the
-  /// corner.
+  /// Its style, over [AntThemeData.avatarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `textStyle`
+  /// and `borderRadius`.
   final AntStyle? style;
 
   @override
@@ -169,7 +171,8 @@ class AntAvatar extends StatelessWidget {
   }
 }
 
-/// Several [AntAvatar]s over one another: who works on something.
+/// The avatars of several people, partly on top of each other, with "+3" for
+/// the rest.
 ///
 /// ```dart
 /// AntAvatarGroup(
@@ -180,7 +183,7 @@ class AntAvatar extends StatelessWidget {
 ///
 /// {@category Containers}
 class AntAvatarGroup extends StatelessWidget {
-  /// The discs [children].
+  /// A group of the avatars [children].
   const AntAvatarGroup({
     super.key,
     required this.children,
@@ -192,26 +195,26 @@ class AntAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The avatars; the group gives them their size and their shape.
+  /// The avatars. The group sets their size and shape.
   final List<Widget> children;
 
-  /// The most that show; the rest become a number after them.
+  /// How many are shown; a number stands for the rest. All when null.
   final int? max;
 
-  /// How wide each is, as an [AntAvatar.size].
+  /// The size of each avatar, as [AntAvatar.size].
   final AntSize size;
 
-  /// How wide each is, where [size] does not fit.
+  /// The width of each avatar, instead of that of [size].
   final double? dimension;
 
-  /// Whether they are rounded squares.
+  /// Whether the avatars are rounded squares.
   final bool square;
 
-  /// What a screen reader says in place of them all.
+  /// The name for a screen reader, instead of those of the avatars.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.avatarStyle]: the edge between them
-  /// ([AntStyle.sideColor]) and the number.
+  /// Its style, over [AntThemeData.avatarStyle]. `sideColor` and `side` are the
+  /// line around each avatar; the others are for the number.
   final AntStyle? style;
 
   @override

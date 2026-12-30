@@ -3,43 +3,42 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A text field, as the mentions round it use it.
+/// A text field with mentions round it. Not exported.
 abstract interface class MentionsField {
-  /// The controller given to the field, or its own.
+  /// The controller of the field.
   TextEditingController get controller;
 
-  /// The field's focus.
+  /// The focus node of the field.
   FocusNode get focusNode;
 
-  /// The text being edited, once it is built.
+  /// The state of the field's text; null before it is built.
   EditableTextState? get editableText;
 
-  /// Whether a person can change the text.
+  /// Whether the user can change the text.
   bool get isEditable;
 }
 
-/// The mentions round a text field.
+/// The mentions round a text field. Not exported.
 abstract interface class MentionsHost {
-  /// [field] is in them, or has another controller or focus node now.
+  /// Adds [field], or updates it when its controller or focus node has changed.
   void attach(MentionsField field);
 
-  /// [field] is gone.
+  /// Removes [field].
   void detach(MentionsField field);
 
-  /// Whether their list is open and takes keys before the field.
+  /// Whether the list is open.
   bool get isOpen;
 
-  /// The list's keys, before the field's own.
+  /// Handles a key before the field does.
   KeyEventResult onKeyEvent(KeyEvent event);
 
-  /// [text], the text being edited in [field], with what stands behind its
-  /// pieces.
+  /// Puts the decorations of the mentions behind the [text] of [field].
   Widget behind(MentionsField field, Widget text);
 }
 
-/// Tells the text fields below of the mentions round them.
+/// Tells the text fields below it about the mentions round them.
 class MentionsScope extends InheritedWidget {
-  /// [host] for the fields in [child].
+  /// Gives [host] to the fields in [child].
   const MentionsScope({
     super.key,
     required this.host,
@@ -50,14 +49,14 @@ class MentionsScope extends InheritedWidget {
   /// The mentions.
   final MentionsHost host;
 
-  /// How a piece is written, given a `RawMention`; null: as the text.
+  /// The text style of a `RawMention`; null for none.
   final TextStyle? Function(Object mention) styleOf;
 
-  /// The scope round [context], which is built again as it changes.
+  /// The scope round [context], which then rebuilds when the scope changes.
   static MentionsScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<MentionsScope>();
 
-  /// The scope round [context], read once.
+  /// The scope round [context], without a rebuild when the scope changes.
   static MentionsScope? read(BuildContext context) =>
       context.getInheritedWidgetOfExactType<MentionsScope>();
 
@@ -66,9 +65,9 @@ class MentionsScope extends InheritedWidget {
   bool updateShouldNotify(MentionsScope oldWidget) => true;
 }
 
-/// Paints what stands behind the pieces of the text field in [child].
+/// Draws the decorations of the mentions behind the text field in [child].
 class PiecesBehind extends SingleChildRenderObjectWidget {
-  /// The [pieces] of [controller]'s text, drawn by [decorationOf].
+  /// Draws [decorationOf] behind each of [pieces].
   const PiecesBehind({
     super.key,
     required this.controller,
@@ -78,16 +77,16 @@ class PiecesBehind extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// The field's controller, whose changes are drawn.
+  /// The controller of the field, which tells when to draw again.
   final Listenable controller;
 
-  /// Where the pieces stand in the text, and what they are.
+  /// The mentions and where they are in the text.
   final List<(TextRange, Object)> Function() pieces;
 
-  /// What stands behind a piece.
+  /// The decoration behind a mention; null for none.
   final Decoration? Function(Object mention) decorationOf;
 
-  /// How far it reaches past the letters.
+  /// The space between a mention and the edge of its decoration.
   final EdgeInsets padding;
 
   @override

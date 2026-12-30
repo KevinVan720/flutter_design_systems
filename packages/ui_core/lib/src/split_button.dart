@@ -1,8 +1,4 @@
-/// A split button, headless: a main action and, beside it, a toggle that
-/// opens a menu of the others (a [RawPopover] with arrow keys).
-/// Both halves are tab stops; Down (with Alt or without) on either half
-/// opens the menu at its first item; Escape closes it and focus goes back
-/// to the half that opened it.
+/// A button with a second one beside it, which opens a menu with more to do.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,12 +11,12 @@ import 'menu_row.dart';
 import 'open_request.dart';
 import 'pressable.dart';
 
-/// An action in a split button's menu.
+/// An item in the menu of a [RawSplitButton].
 ///
 /// {@category Controls}
 @immutable
 class RawSplitAction {
-  /// An action [label]led, that [onPressed] runs; null disables it.
+  /// An item with the name [label].
   const RawSplitAction({
     required this.label,
     required this.onPressed,
@@ -30,50 +26,49 @@ class RawSplitAction {
     this.data,
   });
 
-  /// Its name: what the menu shows when [labelWidget] is null, and what
-  /// type-ahead matches.
+  /// The name, also for a screen reader.
   final String label;
 
-  /// What the design system paints in place of [label]; null: [label].
-  /// [label] stays its name and what type-ahead matches.
+  /// Shown in place of [label]; null shows [label]. A screen reader still reads
+  /// [label].
   final Widget? labelWidget;
 
-  /// What the design system paints before the label (an icon); null: none.
+  /// Shown before the label, such as an icon; null for none.
   final Widget? leading;
 
-  /// Runs it, after the menu closed; null disables it.
+  /// Called when it is pressed, as the menu closes; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its check, for an action that toggles: a screen reader hears it, and the
-  /// item builder draws it. Null: none.
+  /// Whether it is checked, for an item that turns something on and off; null
+  /// for one without a check.
   final bool? checked;
 
-  /// Whether it can be pressed: it has [onPressed].
+  /// Whether it can be pressed.
   bool get enabled {
     return onPressed != null;
   }
 
-  /// Anything the design system needs to paint it (an icon).
+  /// Anything else your builder needs to draw it.
   final Object? data;
 }
 
-/// Which part of a split button a builder paints.
+/// One of the two buttons of a [RawSplitButton].
 ///
 /// {@category Controls}
 enum RawSplitPart {
-  /// The main action.
+  /// The button that does what the label says.
   main,
 
-  /// The toggle that opens the menu.
+  /// The button that opens the menu.
   toggle,
 }
 
-/// What [RawSplitButton.buttonBuilder] paints a split button's half from.
+/// What [RawSplitButton.buttonBuilder] gets to draw one of the two buttons.
 ///
 /// {@category Controls}
 @immutable
 class RawSplitButtonDetails {
-  /// The half's state; the button makes it.
+  /// Made by the split button.
   const RawSplitButtonDetails({
     required this.part,
     required this.states,
@@ -81,21 +76,21 @@ class RawSplitButtonDetails {
     this.labelWidget,
   });
 
-  /// Which half: the main action or the toggle.
+  /// Which of the two buttons it is.
   final RawSplitPart part;
 
-  /// The half's pressable states; the toggle is [WidgetState.selected] while
-  /// the menu shows.
+  /// The button's states. The one that opens the menu is [WidgetState.selected]
+  /// while the menu is open.
   final Set<WidgetState> states;
 
-  /// Whether the menu shows.
+  /// Whether the menu is open.
   final bool isOpen;
 
-  /// The main half's [RawSplitButton.labelWidget]; null on the toggle.
+  /// The [RawSplitButton.labelWidget]; null for the button that opens the menu.
   final Widget? labelWidget;
 }
 
-/// Paints a split button's half from its [RawSplitButtonDetails].
+/// Builds one of the two buttons of a [RawSplitButton].
 ///
 /// {@category Controls}
 typedef RawSplitButtonBuilder = Widget Function(
@@ -103,7 +98,10 @@ typedef RawSplitButtonBuilder = Widget Function(
   RawSplitButtonDetails details,
 );
 
-/// A main action with a menu of [actions] beside it.
+/// A button with a second one beside it that opens a menu of [actions], such as
+/// "Save" with "Save as…" in the menu.
+///
+/// Down on either button opens the menu too.
 ///
 /// ```dart
 /// RawSplitButton(
@@ -119,7 +117,7 @@ typedef RawSplitButtonBuilder = Widget Function(
 ///
 /// {@category Controls}
 class RawSplitButton extends StatelessWidget {
-  /// A split button whose main action is [onPressed].
+  /// A split button with the name [label].
   const RawSplitButton({
     super.key,
     required this.label,
@@ -139,31 +137,29 @@ class RawSplitButton extends StatelessWidget {
     this.onOpenChangeRequested,
   });
 
-  /// The main action's name.
+  /// The name of the main button.
   final String label;
 
-  /// The main action. Null disables the main half, which leaves the focus
-  /// order and reads as disabled; the menu half stays.
+  /// Called when the main button is pressed; null disables that button, but not
+  /// the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The items of the menu. Without any, the button for the menu is disabled.
   final List<RawSplitAction> actions;
 
-  /// What the design system paints in place of [label] on the main half,
-  /// given to [buttonBuilder] as [RawSplitButtonDetails.labelWidget]; null:
-  /// the design system's own. [label] stays the main action's name.
+  /// Shown in place of [label], through [RawSplitButtonDetails.labelWidget];
+  /// null shows [label]. A screen reader still reads [label].
   final Widget? labelWidget;
 
-  /// The cursor over either half and the menu's items; a
-  /// [WidgetStateMouseCursor] resolves per state. Null: a click cursor over
-  /// what presses, the one under it over what does not.
+  /// The mouse cursor over the buttons and the menu items; a
+  /// [WidgetStateMouseCursor] can differ by state. Null uses the click cursor
+  /// over what can be pressed.
   final MouseCursor? mouseCursor;
 
-  /// Paints a half, from which half it is, its states and whether the menu
-  /// shows.
+  /// Builds each of the two buttons.
   final RawSplitButtonBuilder buttonBuilder;
 
-  /// Paints a menu item.
+  /// Builds an item of the menu.
   final Widget Function(
     BuildContext context,
     RawSplitAction action,
@@ -171,7 +167,7 @@ class RawSplitButton extends StatelessWidget {
   )
   itemBuilder;
 
-  /// Paints the menu's panel around its `items`.
+  /// Builds the surface of the menu round its `items`.
   final Widget Function(
     BuildContext context,
     RawPopoverInfo info,
@@ -179,37 +175,32 @@ class RawSplitButton extends StatelessWidget {
   )
   surfaceBuilder;
 
-  /// What a screen reader calls the toggle; null:
+  /// The name of the button for the menu, for a screen reader; null uses
   /// [RawWidgetsLocalizations.splitButtonMenuLabel].
   final String? menuLabel;
 
-  /// Lays out the two halves; null: a row.
+  /// Lays out the two buttons; null puts them in a row.
   final Widget Function(BuildContext context, Widget main, Widget toggle)?
   layoutBuilder;
 
-  /// Each half's least target.
+  /// The smallest tap target of each button.
   final Size minimumSize;
 
-  /// The menu's controller; null: its own.
+  /// Opens and closes the menu from outside; null creates a controller.
   final MenuController? controller;
 
-  /// Where the menu opens relative to both halves of the button. Its trailing
-  /// edge aligns with the button by default. The menu is at least as wide
-  /// as the button when the screen has room.
+  /// Where the menu opens; by default below the buttons, with their ends in
+  /// line. It is at least as wide as the two buttons.
   final RawPopoverPlacement placement;
 
-  /// Whether a pointer over a menu item moves keyboard focus there; true by
-  /// default, as `RawMenuBar.highlightFollowsPointer`: one item highlighted,
-  /// the current one (hovered when the pointer moved last, focused when the
-  /// keyboard did), and none once the pointer leaves the menu. A menu a click
-  /// opened highlights none until the pointer or a key picks one.
+  /// Whether the item under the pointer takes the keyboard focus, so that only
+  /// one is highlighted: [WidgetState.hovered] after the pointer moved,
+  /// [WidgetState.focused] after a key.
   final bool highlightFollowsPointer;
 
-  /// Asked before a person opens or closes the menu, with what asked: the
-  /// toggle's press or Down ([RawOpenChangeReason.anchor]), an action's row
-  /// ([RawOpenChangeReason.itemPress]: refused, the menu stays open and the
-  /// action still runs), Escape, a press outside and Android's back, as
-  /// [RawPopover.onOpenChangeRequested]. Null, the default: nothing is asked.
+  /// Asked before the user opens or closes it; return false to refuse. Null
+  /// allows everything. A refused item still runs its command. The [controller]
+  /// doesn't ask.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   @override

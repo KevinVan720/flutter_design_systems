@@ -17,18 +17,18 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<ApplianceSegment<T>> segments`: Available reporting periods in reading order.
 - `required T value`: Period currently selected.
 - `required ValueChanged<T>? onChanged`: Receives the chosen period.
-- `bool? expand`: Whether it spans its column; null: below 600 px wide it does.
+- `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `ApplianceSegment<T>(…)`
 
-- `required T value`: What choosing it sets.
-- `required Widget label`: What it says: a `Text` in Appliance's lettering (its text said to a screen reader and measured for the positions' width), or any widget as given.
-- `Widget? icon`: A glyph before the text.
-- `Widget? badge`: A short figure after the words, beside them: an `ApplianceBadge` counting what is new there, say.
-- `String? semanticLabel`: What a screen reader says for it when its text does not name it alone, or when `label` is not a `Text`; null says `label`'s words.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label: a `Text` or any widget.
+- `Widget? icon`: An icon before the label.
+- `Widget? badge`: A small widget after the label, as an `ApplianceBadge` with a number.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 ## Choose a reporting period
 

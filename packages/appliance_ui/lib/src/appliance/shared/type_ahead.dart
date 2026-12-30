@@ -1,16 +1,12 @@
-/// A typed letter in an open list (a select's, a menu's): the keyboard goes
-/// to the next row whose words start with it, after the row it is on and
-/// round to the top, as a native select and menu do on every platform.
+/// Jumps to the next option that begins with the letter the user types.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Round an open list's rows: [labels] are their words and [nodes] their
-/// focus nodes, top to bottom (a null node, a row the keyboard skips: a
-/// disabled one).
+/// The options of an open list, with their [labels] and focus [nodes].
 class ApplianceTypeAhead extends StatelessWidget {
-  /// Type-ahead over [child]'s rows.
+  /// An open list whose options can be found by a letter.
   const ApplianceTypeAhead({
     super.key,
     required this.labels,
@@ -18,10 +14,10 @@ class ApplianceTypeAhead extends StatelessWidget {
     required this.child,
   }) : assert(labels.length == nodes.length);
 
-  /// The rows' words, top to bottom.
+  /// The labels, from the top.
   final List<String> labels;
 
-  /// The rows' focus nodes, top to bottom; null for a row the keyboard skips.
+  /// The focus nodes, from the top; null for a disabled option.
   final List<FocusNode?> nodes;
 
   /// The list.

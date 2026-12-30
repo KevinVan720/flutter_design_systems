@@ -13,10 +13,9 @@ import 'field.dart';
 import 'focus_line.dart';
 import 'ground.dart';
 
-/// A field for a code that was sent: one block a character, with a green caret
-/// in the one that is next.
+/// A field for a code that was sent to the user, with a box for each character.
 ///
-/// The keyboard's code from a message fills it at once, and so does a paste.
+/// A code from a message or from the clipboard fills all of them.
 ///
 /// ```dart
 /// WeOtpField(
@@ -28,7 +27,7 @@ import 'ground.dart';
 ///
 /// {@category Inputs}
 class WeOtpField extends StatelessWidget {
-  /// A field for [length] characters.
+  /// A field for a code with [length] characters.
   const WeOtpField({
     super.key,
     this.length = 6,
@@ -46,34 +45,35 @@ class WeOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many characters the code has.
+  /// The number of characters.
   final int length;
 
-  /// Its text; its own when null.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called with the code so far as it changes.
+  /// Called with the code so far when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once it is whole.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Whether dots stand for the characters.
+  /// Whether the characters are shown as dots.
   final bool obscureText;
 
   /// Whether it can be used.
@@ -82,8 +82,10 @@ class WeOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.textFieldStyle]: the grounds, the
-  /// characters and the corner.
+  /// The style of the boxes, over [WeThemeData.textFieldStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows`,
+  /// `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override

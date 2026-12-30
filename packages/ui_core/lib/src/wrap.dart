@@ -3,12 +3,10 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 
-/// A [Wrap] that counts its gaps when it is asked how much room it wants.
+/// A [Wrap] that also works in an [IntrinsicWidth], such as in a dialog.
 ///
-/// Flutter's [Wrap] tells an [IntrinsicWidth], a dialog's action row or a
-/// table's column the widths of its children without the [spacing] between
-/// them. It is given that much and puts its last child on a second line. This
-/// one stays on one line.
+/// Flutter's [Wrap] leaves out the [spacing] when it is asked for its width, so
+/// its last child moves to a second line there.
 ///
 /// ```dart
 /// const IntrinsicWidth(
@@ -18,7 +16,7 @@ import 'backdrop_blur.dart';
 ///
 /// {@category Layout}
 class RawWrap extends Wrap {
-  /// Lays out [children] in lines, as [Wrap] does.
+  /// A row of [children] that continues on a new line, as [Wrap] does.
   const RawWrap({
     super.key,
     super.direction,

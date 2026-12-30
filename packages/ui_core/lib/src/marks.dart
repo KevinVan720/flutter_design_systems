@@ -1,23 +1,14 @@
-/// [RawMarks]: many dots and lines drawn as one.
+/// [RawMarks], for drawing many dots and lines at once.
 library;
 
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
-/// Many small marks of one colour, dots and lines, that a canvas draws at once: a
-/// screen of dots, hatching, a grain, the line of a pen that swells and thins.
+/// Many dots and lines in one colour, which are drawn together, such as for a pattern.
 ///
-/// They look as [Canvas.drawCircle], [Canvas.drawLine] and a filled [Path] draw
-/// them, and cost a browser far less. Its renderer takes every dot of
-/// [Canvas.drawPoints] and every line by itself, and works out a path of many
-/// corners pixel by pixel, all of it again in every frame, also while a page only
-/// scrolls: a card inked with a brush keeps a phone busy for longer than a frame
-/// has. These are triangles, whose soft edges are as wide as a pixel.
-///
-/// Add the marks where a painter paints, and draw them there. Marks that lie over
-/// each other add up where [paint] is given a colour that shows through, as marks
-/// drawn one by one do.
+/// They look as if you had drawn each with the [Canvas], but take a browser much less time. Add them and call [paint]
+/// in your painter.
 ///
 /// ```dart
 /// final marks = RawMarks();
@@ -33,8 +24,7 @@ import 'dart:ui';
 ///
 /// {@category Shapes & painting}
 class RawMarks {
-  /// No marks yet, for a screen with [pixelRatio] pixels to a logical one: that of
-  /// the app's first view when null.
+  /// No marks yet. [pixelRatio] is the device pixel ratio of the screen; null uses that of the app's first view.
   RawMarks({double? pixelRatio})
     : _soft =
           0.5 /
@@ -55,7 +45,7 @@ class RawMarks {
     return _nets.last;
   }
 
-  /// Adds a dot of [radius] round [center].
+  /// Adds a dot with [radius] at [center].
   void addDot(Offset center, double radius) {
     if (radius <= 0) return;
     // As many corners as leave it round to an eighth of a pixel.
@@ -91,7 +81,7 @@ class RawMarks {
     }
   }
 
-  /// Adds a straight line from [from] to [to], [width] wide, with flat ends.
+  /// Adds a line from [from] to [to] with flat ends.
   void addLine(Offset from, Offset to, double width) {
     final half = (to - from).distance / 2;
     if (width <= 0 || half <= 0) return;
@@ -120,9 +110,10 @@ class RawMarks {
     }
   }
 
-  /// Adds a line through [points], half as wide at each as [halves] says, to either
-  /// side along [across]: a step of length 1 across the line there. A [closed] one
-  /// goes on from its last point to its first.
+  /// Adds a line through [points] whose width can change.
+  ///
+  /// For each point, [halves] holds half the width there, and [across] the direction across the line, as an offset with
+  /// a length of 1. A [closed] line goes back to its first point.
   void addRibbon(
     List<Offset> points,
     List<Offset> across,
@@ -176,7 +167,7 @@ class RawMarks {
   // covers.
   double _shareOf(double half) => math.min(half / _soft, 1);
 
-  /// Draws them in [color].
+  /// Draws all of them in [color].
   void paint(Canvas canvas, Color color) {
     if (color.a == 0) return;
     // Skia takes a colour from the points, and Impeller the paint's.

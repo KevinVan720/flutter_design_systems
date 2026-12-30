@@ -22,7 +22,6 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `String? errorText`: The validation error, when the value needs attention.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
 - `bool showLabel = true`: Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
-- `double rowSegmentWidth = 120`: The width reserved for each segment beside other controls in a row; words that need more have it.
 
 ## Its pieces
 

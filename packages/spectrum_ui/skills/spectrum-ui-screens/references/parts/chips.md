@@ -22,10 +22,10 @@ Chips are small labels that each turn a filter on or off.
 - `VoidCallback? onRemoved`: Shows a cross at the end of the tag. Called when the cross is pressed.
 - `String? removeLabel`: The name of the cross, for a screen reader. By default "Delete" and the text of the tag.
 - `bool emphasized = false`: Whether a tag that is on is blue and not black.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`: Its focus where it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FocusNode? focusNode`: The focus node of a tag that can be pressed; null creates one.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 

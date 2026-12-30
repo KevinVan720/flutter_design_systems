@@ -13,11 +13,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far some work has come, as a ring, or that it goes on when nobody knows
-/// how far.
-///
-/// With a null [value] an arc runs round it; under Reduce Motion it stands
-/// still.
+/// A ring that shows how much of something is done, or only that it is running
+/// when [value] is null.
 ///
 /// ```dart
 /// const SpectrumProgressCircle(semanticLabel: 'Loading files')
@@ -25,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class SpectrumProgressCircle extends StatefulWidget {
-  /// A ring at [value], 0 to 1.
+  /// A ring for [value].
   const SpectrumProgressCircle({
     super.key,
     this.value,
@@ -36,24 +33,26 @@ class SpectrumProgressCircle extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Small is 16 wide, medium 32 and large 64.
+  /// The size: small is 16 wide, medium 32 and large 64; a quarter more for
+  /// touch.
   final SpectrumSize size;
 
-  /// How wide it is, where [size] does not fit.
+  /// The width, instead of that of [size].
   final double? dimension;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for one on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// What a screen reader calls it; the localized "Loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.progressStyle]: the arc
-  /// ([SpectrumStyle.foregroundColor]) and the ring under it
-  /// ([SpectrumStyle.backgroundColor]).
+  /// Its style, over [SpectrumThemeData.progressStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the done part, and
+  /// `backgroundColor`, that of the rest.
   final SpectrumStyle? style;
 
   @override
@@ -169,10 +168,8 @@ class _Ring extends CustomPainter {
       old.arc != arc;
 }
 
-/// How far some work has come, as a bar with a name over it.
-///
-/// With a null [value] a piece runs along it; under Reduce Motion it stands
-/// still.
+/// A bar that shows how much of something is done, or only that it is running
+/// when [value] is null.
 ///
 /// ```dart
 /// SpectrumProgressBar(labelText: 'Uploading', value: 0.4)
@@ -180,7 +177,7 @@ class _Ring extends CustomPainter {
 ///
 /// {@category Feedback}
 class SpectrumProgressBar extends StatefulWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar for [value].
   const SpectrumProgressBar({
     super.key,
     required this.value,
@@ -192,28 +189,30 @@ class SpectrumProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// How far it has come in words, over its end; the share in percent when
-  /// null and there is a [labelText].
+  /// How much is done as a text beside the label, such as "3 of 8"; a
+  /// percentage when null. It needs a [labelText].
   final String? valueText;
 
-  /// How thick it is, 4 to 10, and how large its words are.
+  /// How thick the bar and how large the text is.
   final SpectrumSize size;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for one on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// What a screen reader calls it where it has no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.progressStyle]: the bar
-  /// ([SpectrumStyle.foregroundColor]), the track under it
-  /// ([SpectrumStyle.backgroundColor]) and the words' style.
+  /// Its style, over [SpectrumThemeData.progressStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the done part,
+  /// `backgroundColor`, that of the rest, `textStyle`, and the height of
+  /// `minimumSize`.
   final SpectrumStyle? style;
 
   @override
@@ -265,10 +264,9 @@ class _SpectrumProgressBarState extends State<SpectrumProgressBar>
   );
 }
 
-/// The words over a bar and the bar: progress and a meter are drawn alike. Not
-/// exported.
+/// The bar and the texts of a progress bar and a meter.
 class SpectrumBar extends StatelessWidget {
-  /// A bar filled to [fraction].
+  /// A bar that is filled to [fraction].
   const SpectrumBar({
     super.key,
     required this.part,
@@ -280,25 +278,25 @@ class SpectrumBar extends StatelessWidget {
     this.run,
   });
 
-  /// Its size and style.
+  /// The size and the style.
   final SpectrumPart part;
 
-  /// Its name.
+  /// The label.
   final String? labelText;
 
-  /// Its value in words.
+  /// The value as text.
   final String? valueText;
 
-  /// Its colour on a picture.
+  /// White or black, for a bar on a picture.
   final SpectrumStaticColor? staticColor;
 
   /// The colour of the bar.
   final Color fill;
 
-  /// How far it is filled; null for one that runs.
+  /// How much is filled, from 0 to 1; null while that isn't known.
   final double? fraction;
 
-  /// The clock of one that runs.
+  /// The animation while that isn't known.
   final Animation<double>? run;
 
   @override
@@ -410,20 +408,20 @@ class SpectrumBar extends StatelessWidget {
   }
 }
 
-/// A clock that runs while its piece is in sight and has something to show. Not
-/// exported.
+/// An animation that runs only while its widget is visible and [hasValue] is
+/// false.
 mixin SpectrumRunsInSight<T extends StatefulWidget>
     on State<T>, SingleTickerProviderStateMixin<T> {
-  /// The clock, 0 to 1.
+  /// The animation, from 0 to 1.
   late final AnimationController run = AnimationController(
     vsync: this,
     duration: turnTime,
   )..addListener(_ran);
 
-  /// How long a turn of the clock takes.
+  /// The duration of one turn.
   Duration get turnTime => const Duration(seconds: 1);
 
-  /// Whether it stands still: nothing is on its way, or it is known how far.
+  /// Whether it stands still, because the value is known.
   bool get hasValue;
 
   bool _runs = false;

@@ -21,8 +21,8 @@ A description list sets labels and their values in pairs.
 
 `WeDescription(…)`
 
-- `required Widget term`: What it is about.
-- `required Widget details`: What there is to say.
+- `required Widget term`: The name, such as "Order number".
+- `required Widget details`: The value.
 
 Used with it: [`WeButton`](button.md), [`WeCard`](card.md).
 

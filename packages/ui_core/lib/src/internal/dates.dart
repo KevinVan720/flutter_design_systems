@@ -1,5 +1,5 @@
-/// Calendar days, as the calendar and the date field read them.
+/// Dates without a time.
 library;
 
-/// [d] as a calendar day: local midnight.
+/// [d] at midnight, local time.
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

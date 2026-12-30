@@ -1,8 +1,4 @@
-/// A data table, headless: the model ([RawDataTableController]: filter,
-/// sort, select, paginate) and a body ([RawDataTable]) whose rows take
-/// one tab stop (Up and Down move between them, Home and End to the ends,
-/// Space or a press selects, Shift with either selects a run, Ctrl or Cmd
-/// with A selects the page, Enter opens a row) and whose headers sort on a press.
+/// A table whose rows can be sorted, filtered, selected and shown in pages.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,7 +14,7 @@ import 'motion.dart';
 import 'pressable.dart';
 import 'pressable_heading.dart';
 
-/// Which way a column sorts.
+/// The direction of a sort.
 ///
 /// {@category Data display}
 enum RawSortDirection {
@@ -29,12 +25,13 @@ enum RawSortDirection {
   descending,
 }
 
-/// A column of a [RawDataTableController].
+/// A column of a [RawDataTable].
 ///
 /// {@category Data display}
 @immutable
 class RawDataColumn<R> {
-  /// A column [id], headed [label]; [sortKey] makes it sortable.
+  /// A column with an [id] and the heading [label]. With a [sortKey] the user
+  /// can sort by it.
   const RawDataColumn({
     required this.id,
     required this.label,
@@ -43,46 +40,43 @@ class RawDataColumn<R> {
     this.labelWidget,
   });
 
-  /// The key that names it to the controller's sorting
-  /// ([RawDataTableController.sortBy], [RawDataTableController.sortColumn]).
+  /// The name of the column for the controller, such as in
+  /// [RawDataTableController.sortBy].
   final String id;
 
-  /// Its heading.
+  /// The heading.
   final String label;
 
-  /// What the design system paints in place of [label]; null: [label]. [label]
-  /// stays its name and what a screen reader reads as the heading.
+  /// Shown in place of [label]; null shows [label]. A screen reader still reads
+  /// [label].
   final Widget? labelWidget;
 
-  /// What a row sorts by in this column; null: it does not sort.
+  /// The value of a row to sort by; null for a column that can't be sorted.
   final Comparable<Object?> Function(R row)? sortKey;
 
-  /// Whether it holds numbers (the design system aligns them to the end).
+  /// Whether it holds numbers, for you to align them at the end.
   final bool numeric;
 
-  /// Whether a press on its header sorts it.
+  /// Whether a press on its heading sorts the table.
   bool get sortable => sortKey != null;
 }
 
-/// A page's selection, for its select-all checkbox.
+/// How much of a page is selected, for a "Select all" checkbox.
 ///
 /// {@category Data display}
 enum RawDataTableSelection {
-  /// No row on the page is selected.
+  /// No row.
   none,
 
-  /// Some are.
+  /// Some rows.
   some,
 
-  /// All are.
+  /// All rows.
   all,
 }
 
-/// A table's data and its view of it: the filter, the sort, the selection
-/// and the page.
-///
-/// The caller makes it (a State's field, say), keeps it across rebuilds
-/// and disposes it; a widget it is given to only listens to it.
+/// Holds the rows of a [RawDataTable], and how they are filtered, sorted,
+/// selected and divided into pages. You create it and dispose it.
 ///
 /// ```dart
 /// RawDataTableController<String>(
@@ -95,10 +89,11 @@ enum RawDataTableSelection {
 ///
 /// {@category Data display}
 class RawDataTableController<R> extends ChangeNotifier {
-  /// A table of [rows] in [columns]. [rowKey] tells rows apart across
-  /// replacements of the data (the row itself by default), so an edited copy
-  /// of a row keeps its place, its selection and the state of its cells;
-  /// [pageSize] null shows every row.
+  /// A table of [rows] with [columns].
+  ///
+  /// [rowKey] gives a row a key that stays the same when you replace the rows,
+  /// so that it stays selected; null uses the row itself. Null for [pageSize]
+  /// shows all rows on one page.
   RawDataTableController({
     required List<R> rows,
     required this.columns,
@@ -113,11 +108,11 @@ class RawDataTableController<R> extends ChangeNotifier {
   /// The columns, in order.
   final List<RawDataColumn<R>> columns;
 
-  /// Whether [query] keeps a row; null: every row is kept.
+  /// Whether [query] matches a row; null keeps every row.
   final bool Function(R row, String query)? filter;
 
-  /// Whether a third press on a sorted column's header unsorts it (else it
-  /// flips between ascending and descending).
+  /// Whether a third press on a heading ends the sorting. When false, it sorts
+  /// ascending again.
   final bool cycleToUnsorted;
 
   final Object Function(R row) _key;
@@ -132,11 +127,10 @@ class RawDataTableController<R> extends ChangeNotifier {
   Object? _anchor;
   List<R>? _view;
 
-  /// Every row, unfiltered and unsorted.
+  /// All rows, not filtered and not sorted.
   List<R> get rows => List.unmodifiable(_rows);
 
-  /// Replaces the data; selected rows that remain stay selected, and open
-  /// ones open.
+  /// Replaces the rows. Those with the same key stay selected and open.
   set rows(List<R> rows) {
     _rows = List.of(rows);
     final keys = {for (final r in _rows) _key(r)};
@@ -145,28 +139,27 @@ class RawDataTableController<R> extends ChangeNotifier {
     _changed(keepPage: true);
   }
 
-  /// The filter's query.
+  /// The text that filters the rows.
   String get query => _query;
 
-  /// Filters by [query], back to the first page.
+  /// Filters the rows by [query] and goes to the first page.
   set query(String query) {
     if (query == _query) return;
     _query = query;
     _changed();
   }
 
-  /// The sorted column's id, or null.
+  /// The id of the sorted column; null for none.
   String? get sortColumn => _sortColumn;
 
-  /// Which way it sorts.
+  /// The direction of the sort.
   RawSortDirection get sortDirection => _direction;
 
-  /// The sort of the column [id]: its direction, or null while it is not
-  /// the sorted column.
+  /// How the column [id] is sorted; null when it isn't.
   RawSortDirection? sortOf(String id) => id == _sortColumn ? _direction : null;
 
-  /// A header's press: sorts by the column [id] ascending, then descending,
-  /// then (with [cycleToUnsorted]) not at all. Equal rows keep their order.
+  /// Does what a press on the heading of the column [id] does: sorts ascending,
+  /// then descending, then ends the sorting ([cycleToUnsorted]).
   void sort(String id) {
     final column = columns.firstWhere((c) => c.id == id);
     if (!column.sortable) return;
@@ -184,7 +177,7 @@ class RawDataTableController<R> extends ChangeNotifier {
     _changed();
   }
 
-  /// Sorts by [id] in [direction] (null [id]: unsorted).
+  /// Sorts by the column [id] in [direction]. Null ends the sorting.
   void sortBy(
     String? id, [
     RawSortDirection direction = RawSortDirection.ascending,
@@ -194,7 +187,7 @@ class RawDataTableController<R> extends ChangeNotifier {
     _changed();
   }
 
-  /// The rows the filter keeps, sorted: every page.
+  /// The rows of all pages, filtered and sorted.
   List<R> get filteredRows {
     final cached = _view;
     if (cached != null) return cached;
@@ -222,10 +215,10 @@ class RawDataTableController<R> extends ChangeNotifier {
     return a.compareTo(b);
   }
 
-  /// Rows per page, or null for one page of all.
+  /// The number of rows on a page; null for all rows on one page.
   int? get pageSize => _perPage;
 
-  /// Changes the page size, keeping the first row shown on screen.
+  /// Changes the number of rows on a page. The first row shown stays in view.
   set pageSize(int? size) {
     final first = _page * (_perPage ?? 0);
     _perPage = size;
@@ -236,14 +229,14 @@ class RawDataTableController<R> extends ChangeNotifier {
   /// The page shown, from 0.
   int get page => _page;
 
-  /// How many pages there are (at least 1).
+  /// The number of pages, at least 1.
   int get pageCount {
     final size = _perPage;
     if (size == null || filteredRows.isEmpty) return 1;
     return (filteredRows.length + size - 1) ~/ size;
   }
 
-  /// Shows page [page] (clamped).
+  /// Shows [page], or the nearest one that exists.
   void goToPage(int page) {
     final p = page.clamp(0, pageCount - 1);
     if (p == _page) return;
@@ -251,7 +244,7 @@ class RawDataTableController<R> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The rows on the shown page.
+  /// The rows of the page shown.
   List<R> get pageRows {
     final size = _perPage;
     if (size == null) return filteredRows;
@@ -266,7 +259,8 @@ class RawDataTableController<R> extends ChangeNotifier {
   /// Whether [row] is selected.
   bool isSelected(R row) => _selected.contains(_key(row));
 
-  /// The selected rows, in the view's order (filtered-out ones last).
+  /// The selected rows, in the order of the table. Those that are filtered out
+  /// come last.
   List<R> get selectedRows {
     final shown = [
       for (final r in filteredRows)
@@ -279,11 +273,11 @@ class RawDataTableController<R> extends ChangeNotifier {
     return [...shown, ...hidden];
   }
 
-  /// How many rows are selected.
+  /// The number of selected rows.
   int get selectedCount => _selected.length;
 
-  /// Toggles [row]; with [extend] (Shift) selects every row of the view
-  /// from the last toggled row to this one.
+  /// Selects [row], or deselects it. With [extend], as with Shift, it selects
+  /// all rows from the last one to this one.
   void toggle(R row, {bool extend = false}) {
     final key = _key(row);
     final anchor = _anchor;
@@ -304,7 +298,7 @@ class RawDataTableController<R> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The shown page's selection, for its select-all box.
+  /// How much of the page shown is selected, for a "Select all" checkbox.
   RawDataTableSelection get pageSelection {
     final page = pageRows;
     final n = page.where(isSelected).length;
@@ -314,8 +308,8 @@ class RawDataTableController<R> extends ChangeNotifier {
         : RawDataTableSelection.some;
   }
 
-  /// The select-all box's press: clears the page when all of it is
-  /// selected, else selects all of it.
+  /// Selects all rows of the page shown, or deselects them when all are
+  /// selected.
   void togglePage() {
     final keys = [for (final r in pageRows) _key(r)];
     if (pageSelection == RawDataTableSelection.all) {
@@ -326,7 +320,7 @@ class RawDataTableController<R> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Selects every row the filter keeps, on every page.
+  /// Selects all rows that aren't filtered out, on every page.
   void selectAll() {
     _selected.addAll([for (final r in filteredRows) _key(r)]);
     notifyListeners();
@@ -339,11 +333,11 @@ class RawDataTableController<R> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether [row] is open: what [RawDataTable.detailBuilder] gives for it
-  /// stands below it. Sorting, filtering and turning the page keep it.
+  /// Whether [row] is open, with the content of [RawDataTable.detailBuilder]
+  /// below it.
   bool isExpanded(R row) => _expanded.contains(_key(row));
 
-  /// Opens [row], or shuts it.
+  /// Opens [row], or closes it.
   void toggleExpanded(R row) {
     final key = _key(row);
     if (!_expanded.remove(key)) _expanded.add(key);
@@ -356,7 +350,7 @@ class RawDataTableController<R> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Shuts every row.
+  /// Closes every row.
   void collapseAll() {
     _expanded.clear();
     notifyListeners();
@@ -369,12 +363,12 @@ class RawDataTableController<R> extends ChangeNotifier {
   }
 }
 
-/// One row, as [RawDataTable.rowBuilder] gets it.
+/// What [RawDataTable.rowBuilder] gets to draw a row.
 ///
 /// {@category Data display}
 @immutable
 class RawDataRowDetails<R> {
-  /// A row; the table makes these.
+  /// Made by the table.
   const RawDataRowDetails({
     required this.row,
     required this.index,
@@ -388,28 +382,29 @@ class RawDataRowDetails<R> {
   /// The row's data.
   final R row;
 
-  /// Its place on the page.
+  /// The place of the row on the page, from 0.
   final int index;
 
   /// Whether it is selected.
   final bool selected;
 
-  /// Its pressable states ([WidgetState.focused] while the keyboard is on
-  /// it, hovered, pressed, selected).
+  /// The row's states; [WidgetState.focused] while the keyboard is on it.
   final Set<WidgetState> states;
 
-  /// Toggles its selection: for its own checkbox.
+  /// Selects or deselects the row, for a checkbox in it. In a table that isn't
+  /// [RawDataTable.selectable] it calls [RawDataTable.onActivate].
   final VoidCallback toggle;
 
-  /// Whether it is open, its detail below it.
+  /// Whether it is open, with its content below.
   final bool isExpanded;
 
-  /// Opens or shuts it: for the arrow at its start. Null: there is nothing
-  /// inside ([RawDataTable.detailBuilder]), and it has no arrow.
+  /// Opens or closes the row, for an arrow at its start. Null when it has
+  /// nothing to open.
   final VoidCallback? toggleExpanded;
 }
 
-/// A sortable header, as [RawDataTable.headerBuilder] gets it.
+/// Builds the heading of [column]. [sort] is null when the table isn't sorted
+/// by it.
 ///
 /// {@category Data display}
 typedef RawDataTableHeaderBuilder<R> = Widget Function(
@@ -419,8 +414,8 @@ typedef RawDataTableHeaderBuilder<R> = Widget Function(
   Set<WidgetState> states,
 );
 
-/// Paints what is inside an open row, [detail], over the table's whole width
-/// below it. [animation] goes from 0 to 1 as it opens and back as it shuts.
+/// Builds what an open row shows round its content [detail]. [animation] goes
+/// from 0 to 1 as it opens, and back as it closes.
 ///
 /// {@category Data display}
 typedef RawDataTableDetailRowBuilder<R> = Widget Function(
@@ -430,21 +425,15 @@ typedef RawDataTableDetailRowBuilder<R> = Widget Function(
   Animation<double> animation,
 );
 
-/// The rows of a [RawDataTableController]'s page under a header row, with one
-/// tab stop for the rows. The design system paints the header cells, the cells,
-/// and each row around its cells.
+/// A table of the rows that [controller] holds, one page at a time, below a row
+/// of headings.
 ///
-/// It is as tall as its rows, as Flutter's `DataTable`: in less height, put it
-/// in a scroll view.
+/// A press on a heading sorts. A press on a row selects it, or calls
+/// [onActivate] when the table isn't [selectable]. With [detailBuilder] a row
+/// can open to show more. Tab reaches the rows once, and Up and Down move
+/// between them.
 ///
-/// ## Rows that open
-///
-/// With [detailBuilder] a row has something inside: an arrow the design system
-/// paints at its start ([RawDataRowDetails.toggleExpanded]) opens it below the
-/// row. The arrow key towards the reading end opens the row the keyboard is on,
-/// the one towards the start shuts it. A press on the row does what it does
-/// without: it opens the row only where it would do nothing. A screen reader
-/// hears whether a row is open and has an action for it.
+/// It is as high as its rows, so put it in a scroll view.
 ///
 /// ```dart
 /// RawDataTable<String>(
@@ -457,7 +446,7 @@ typedef RawDataTableDetailRowBuilder<R> = Widget Function(
 ///
 /// {@category Data display}
 class RawDataTable<R> extends StatefulWidget {
-  /// The table of [controller].
+  /// A table of the rows in [controller].
   const RawDataTable({
     super.key,
     required this.controller,
@@ -475,23 +464,23 @@ class RawDataTable<R> extends StatefulWidget {
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 500),
   });
 
-  /// The model: the rows, the columns and the table's view of them.
-  /// The caller makes it, keeps it across
-  /// rebuilds and disposes it.
+  /// Holds the rows, and which are shown and selected. You create it and
+  /// dispose it.
   final RawDataTableController<R> controller;
 
-  /// The cursor over a row and a header that sorts; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor over a row and a heading that sorts; a
+  /// [WidgetStateMouseCursor] can differ by state. Null uses the click cursor
+  /// over what can be pressed.
   final MouseCursor? mouseCursor;
 
-  /// Paints a header cell.
+  /// Builds a heading.
   final RawDataTableHeaderBuilder<R> headerBuilder;
 
-  /// Paints a cell.
+  /// Builds a cell.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// Paints a row around its cells.
+  /// Builds a row round its cells.
   final Widget Function(
     BuildContext context,
     RawDataRowDetails<R> row,
@@ -499,37 +488,36 @@ class RawDataTable<R> extends StatefulWidget {
   )
   rowBuilder;
 
-  /// Paints the header row around its cells; null puts them in a row of
-  /// equal shares.
+  /// Builds the row of headings; null gives all of them the same width.
   final Widget Function(BuildContext context, List<Widget> cells)?
   headerRowBuilder;
 
-  /// Whether a press and Space select rows. A selectable row exposes its
-  /// checked state, including when the design system supplies a checkbox in a
-  /// cell.
+  /// Whether a press or Space selects a row.
   final bool selectable;
 
-  /// A row's Enter, or its press when the table does not select.
+  /// Called with a row on Enter, and on a press when the table isn't
+  /// [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// What a screen reader hears after a sorted header's label; null:
-  /// [RawWidgetsLocalizations.dataTableSortedHint].
+  /// What a screen reader hears after the heading of the sorted column; null
+  /// uses [RawWidgetsLocalizations.dataTableSortedHint].
   final String Function(RawSortDirection direction)? sortedHint;
 
-  /// What is inside a row; null for a row with nothing inside. Asked for every
-  /// row on the page, shown while the row is open: work it does goes in its own
-  /// state.
+  /// Builds the content of an open row; return null for a row with nothing to
+  /// open. It is called for every row of the page, so do slow work in the
+  /// widget you return.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Paints what is inside an open row; null: it grows and shrinks in height.
+  /// Shows the content of a row as it opens and closes; null lets its height
+  /// grow and shrink.
   final RawDataTableDetailRowBuilder<R>? detailRowBuilder;
 
-  /// How wide the table's place is where its columns are wider than that and
-  /// scroll in it sideways. What is inside a row is then this wide and stays in
-  /// view. Null: it is as wide as the table.
+  /// The visible width, when the table is wider and scrolls sideways. The
+  /// content of an open row then has this width and stays in view. Null makes
+  /// it as wide as the table.
   final double? viewportWidth;
 
-  /// How a row opens and shuts.
+  /// How a row opens and closes.
   final RawMotion motion;
 
   @override

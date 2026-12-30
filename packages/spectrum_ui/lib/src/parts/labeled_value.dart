@@ -5,12 +5,10 @@ import '../theme/scale.dart';
 import 'common.dart';
 import 'field.dart';
 
-/// Something's name and its value, to read: a project's client, an invoice's
-/// date.
+/// A label with a value to read, such as the date of an invoice.
 ///
-/// It looks as a field does, so that a page reads the same before and after it
-/// is edited. Under one another in a `SpectrumForm` the names can stand beside
-/// the values.
+/// It looks like a field, and in a [SpectrumForm] its label is where those of
+/// the fields are.
 ///
 /// ```dart
 /// const SpectrumLabeledValue(
@@ -21,7 +19,7 @@ import 'field.dart';
 ///
 /// {@category Data}
 class SpectrumLabeledValue extends StatelessWidget {
-  /// The value [child], called [labelText].
+  /// The value [child] with [labelText].
   const SpectrumLabeledValue({
     super.key,
     required this.labelText,
@@ -29,14 +27,13 @@ class SpectrumLabeledValue extends StatelessWidget {
     this.size,
   });
 
-  /// The name.
+  /// The label.
   final String labelText;
 
   /// The value.
   final Widget child;
 
-  /// How large the words are; its form's size when null, and medium outside
-  /// one.
+  /// The size of the text; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
   @override

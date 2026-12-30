@@ -3,11 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// A page pushed on the one before it, for a navigator's pages or a
-/// router's page builder (go_router's `pageBuilder`), on Civic's background. It
-/// changes as every Civic page does ([CivicPageRoute]: nothing travels),
-/// whatever app it stands in. A [CivicTopBar] on it derives the way back
-/// ([CivicTopBar.autoLeading]).
+/// A page for a router such as go_router, with Civic's page transition.
 ///
 /// ```dart
 /// Navigator(
@@ -20,10 +16,10 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicPage<T> extends Page<T> {
-  /// A pushed page of [child].
+  /// A page with [child].
   const CivicPage({required this.child, super.key, super.name});
 
-  /// The page.
+  /// The page's content.
   final Widget child;
 
   @override
@@ -38,12 +34,8 @@ class CivicPage<T> extends Page<T> {
   );
 }
 
-/// A task raised over the whole app, for the pages of its root navigator (or
-/// a router's page builder there). Civic has no sheet that half covers a page: a task is a
-/// page of its own, with all of the reader's attention, so it stands over
-/// everything, comes in as any page does ([CivicPageRoute]: it does not
-/// rise), and its [CivicTopBar.autoLeading] closes it rather than going
-/// back. [drawer] asks for a short sheet; Civic gives the same page.
+/// A page over the whole app, for a task such as filling in a form.
+/// [CivicTopBar.autoLeading] gives it a close button instead of a back button.
 ///
 /// ```dart
 /// Navigator(
@@ -56,7 +48,7 @@ class CivicPage<T> extends Page<T> {
 /// )
 /// ```
 class CivicSheetPage<T> extends Page<T> {
-  /// A raised task of [child].
+  /// A page over the app, with [child].
   const CivicSheetPage({
     required this.child,
     this.drawer = false,
@@ -64,10 +56,10 @@ class CivicSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The task's page.
+  /// The page's content.
   final Widget child;
 
-  /// Whether a short sheet was asked for; Civic stands the same page.
+  /// Has no effect: Civic always shows a whole page.
   final bool drawer;
 
   @override
@@ -84,28 +76,18 @@ class CivicSheetPage<T> extends Page<T> {
   );
 }
 
-/// A page on Civic's background that changes as Civic's pages do, in any app (a
-/// MaterialApp, a CupertinoApp, a WidgetsApp): nothing travels. The page's
-/// background first covers the page it leaves, then its own words fade in over
-/// that background; going back is the same the other way. A service's page
-/// changes as a web page loads, in place, and a reader who is unsettled by
-/// motion is never moved. [CivicPage] and [CivicSheetPage] build on it; an
-/// app pushes it as it would any route.
+/// A page with Civic's transition, a short fade without movement. [CivicApp]
+/// uses it for its own pages; use it for a page you push.
+///
+/// On iOS a swipe from the edge goes back, except with `fullscreenDialog`.
 ///
 /// ```dart
 /// Navigator.of(context).push(
 ///   CivicPageRoute<void>(builder: (context) => const PermitPage()),
 /// )
 /// ```
-///
-/// On iOS a page also pops with a swipe from the screen's leading edge, as
-/// every iOS page does ([SwipeBackPageTransitionsBuilder]): the page
-/// follows the finger while it drags; a full-screen task takes no swipe.
-///
-/// A place switched in the app's frame (a tab, the side navigation) is no
-/// page change: it changes at once, in place.
 class CivicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route to [builder]'s page.
+  /// A page that [builder] builds.
   CivicPageRoute({
     required this.builder,
     super.settings,
@@ -119,10 +101,10 @@ class CivicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   @override
   final bool maintainState;
 
-  /// How long a page takes to come in.
+  /// The duration of the transition to the page.
   static const Duration forward = Duration(milliseconds: 240);
 
-  /// How long a page takes to go.
+  /// The duration of the transition back.
   static const Duration reverse = Duration(milliseconds: 200);
 
   @override
@@ -188,13 +170,8 @@ Widget _civicPageChange(
   ],
 );
 
-/// Civic's page change on every platform, for the `pageTransitionsTheme` of
-/// the app's own Material theme, Flutter's or material_ui's: one map of
-/// widgets-level builders fits both. An app on Flutter's `MaterialApp`
-/// pushes Flutter's `MaterialPageRoute`, which reads only the app's theme
-/// (on a Mac it would play the Cupertino slide), so the app puts it there.
-/// On iOS the change keeps the swipe back from the screen's leading edge
-/// round it ([SwipeBackPageTransitionsBuilder]).
+/// Civic's page transition for a `MaterialApp`. Set it as the
+/// `pageTransitionsTheme` of the Material theme.
 ///
 /// ```dart
 /// MaterialApp(
@@ -217,11 +194,10 @@ const Map<TargetPlatform, PageTransitionsBuilder> civicPageTransitions = {
   TargetPlatform.windows: CivicPageTransitions(),
 };
 
-/// Civic's page change as a widgets-level [PageTransitionsBuilder], so a
-/// plain Material route changes as a [CivicPageRoute] does
-/// ([civicPageTransitions] puts it on every platform).
+/// Civic's page transition for one platform; [civicPageTransitions] has it for
+/// all of them.
 class CivicPageTransitions extends PageTransitionsBuilder {
-  /// Civic's page change.
+  /// Civic's page transition.
   const CivicPageTransitions();
 
   @override

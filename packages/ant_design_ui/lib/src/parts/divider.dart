@@ -8,7 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Where the words of an [AntDivider] stand.
+/// Where the text in an [AntDivider] is.
 ///
 /// {@category Containers}
 enum AntDividerAlign {
@@ -22,7 +22,7 @@ enum AntDividerAlign {
   end,
 }
 
-/// A line between two things, with or without words in it.
+/// A line between two things, with or without a text in it.
 ///
 /// ```dart
 /// const AntDivider(child: Text('Earlier'))
@@ -30,7 +30,7 @@ enum AntDividerAlign {
 ///
 /// {@category Containers}
 class AntDivider extends StatelessWidget {
-  /// A line along the page, with [child] in it.
+  /// A horizontal line, with [child] in it.
   const AntDivider({
     super.key,
     this.align = AntDividerAlign.center,
@@ -41,7 +41,7 @@ class AntDivider extends StatelessWidget {
     this.child,
   }) : direction = Axis.horizontal;
 
-  /// A short line between two words in a row.
+  /// A short vertical line between two texts in a row.
   const AntDivider.vertical({super.key, this.dashed = false, this.style})
     : direction = Axis.vertical,
       align = AntDividerAlign.center,
@@ -49,26 +49,29 @@ class AntDivider extends StatelessWidget {
       size = AntSize.large,
       child = null;
 
-  /// Along the page or down it.
+  /// Whether the line is horizontal or vertical.
   final Axis direction;
 
-  /// Where [child] stands.
+  /// Where [child] is.
   final AntDividerAlign align;
 
   /// Whether the line is dashed.
   final bool dashed;
 
-  /// Whether [child] looks like running text and not like a heading.
+  /// Whether [child] looks like normal text instead of a small heading, on a
+  /// desktop.
   final bool plain;
 
-  /// How much room it has over and under it: 8, 16 or 24.
+  /// The size, which sets the space above and below it on a desktop.
   final AntSize size;
 
-  /// Its look over [AntThemeData.dividerStyle]: the line
-  /// ([AntStyle.sideColor]), the words and the room round it.
+  /// Its style, over [AntThemeData.dividerStyle]. `sideColor` and `side` are
+  /// for the line.
+  ///
+  /// Uses only these, `foregroundColor`, `textStyle` and `padding`.
   final AntStyle? style;
 
-  /// The words in it.
+  /// The text in it.
   final Widget? child;
 
   @override

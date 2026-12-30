@@ -24,7 +24,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `String? label`: What it measures; also its screen reader name.
 - `PixelChartValueFormat? valueFormat`: Writes the reading with its unit; null, a percentage.
 - `String? semanticLabel`: What it measures, for a screen reader.
-- `String? semanticValue`: Its value as said, in place of the written one.
+- `String? semanticValue`: What a screen reader reads as the value; null uses the text that is shown.
 
 Used with it: [`PixelButton`](button.md).
 

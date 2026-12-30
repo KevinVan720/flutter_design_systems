@@ -15,23 +15,24 @@ import 'opening.dart';
 import 'spin.dart';
 import 'status.dart';
 
-/// What a message says: its sign.
+/// The kind of a message, which sets its icon. On a phone only a success, an
+/// error and a loading one have an icon.
 ///
 /// {@category Feedback}
 enum AntMessageType {
-  /// Something to know; blue.
+  /// Information; blue.
   info,
 
-  /// Something that worked; green.
+  /// A success; green.
   success,
 
-  /// Something that needs care; orange.
+  /// A warning; orange.
   warning,
 
-  /// Something that went wrong; red.
+  /// An error; red.
   error,
 
-  /// Something that goes on; it turns.
+  /// Something that is still running, with a spinner.
   loading;
 
   AntTone _tone(AntColors c) => switch (this) {
@@ -57,8 +58,8 @@ enum AntMessageType {
   };
 }
 
-/// The place messages show in: at the top of an app's window, and in the middle
-/// of a phone's. [AntApp] brings one.
+/// Where messages are shown: at the top of the window, or in the middle on a
+/// phone. An [AntApp] and an [AntHost] have one.
 ///
 /// {@category Feedback}
 class AntMessenger extends StatelessWidget {
@@ -68,8 +69,9 @@ class AntMessenger extends StatelessWidget {
   /// The app's pages.
   final Widget child;
 
-  /// Each message's look over [AntThemeData.messageStyle]: the box, the words,
-  /// the corner and the padding.
+  /// The style of each message, over [AntThemeData.messageStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -244,12 +246,14 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Shows [message] at the top of the window, or in the middle of a phone's, and
-/// says it to a screen reader.
+/// Shows [message] for a moment at the top of the window, or in the middle on a
+/// phone.
 ///
-/// It goes after three seconds, or after [duration]. One with an action, or one
-/// that is to [persist], stays until it is closed: the controller this gives
-/// back does that.
+/// It disappears after 3 seconds, or after [duration]. With a button
+/// ([actionLabel]) it stays until that is pressed, unless you set a [duration];
+/// with [persist] it stays until you close it with the controller this returns.
+///
+/// Not everybody sees it in time, so show anything important on the page too.
 ///
 /// ```dart
 /// showAntMessage(

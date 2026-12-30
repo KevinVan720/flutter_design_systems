@@ -18,7 +18,7 @@ A pie or donut chart shows how a whole is divided.
 - `double size = 160`: Sets the diameter of the chart.
 - `double thickness = 24`: Sets the ring thickness.
 - `Widget? center`: Shown in the middle while no slice is picked.
-- `Color? background`: The background it is on; the surface colour when null.
+- `Color? background`: Has no effect: what the chart is on shows through the gaps between the slices.
 - `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month".
 

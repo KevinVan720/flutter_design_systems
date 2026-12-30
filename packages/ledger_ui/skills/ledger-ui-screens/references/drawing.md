@@ -11,22 +11,22 @@ Paint a widget only when nothing else shows what the screen needs. Take the firs
 
 ## What it stands on
 
-The page's own paper: no slip, no box, nothing painted behind. A drawing stands on a ruled line. A strip or a track is
+The page: a drawing is directly on it, without a card, a box or a background. It has a line below it. A strip or a track is
 an empty frame, 22 high.
 
 ## Colours
 
-- Main shape: `theme.textPrimary`, hatched. A drawing may be all in `theme.pace` instead, as `LedgerMonthBars` is.
-- A second kind: `theme.pace`, hatched the other way, 3.4 apart. A third: `theme.textFaint`, 4.4 apart.
-- Empty part: bare paper in a faint frame.
+- Main shape: `theme.textPrimary`, in parallel lines. A drawing may be all in `theme.pace` instead, as `LedgerMonthBars` is.
+- A second kind: `theme.pace`, its lines the other way, 3.4 apart. A third: `theme.textFaint`, 4.4 apart.
+- What is empty: the background in a light frame.
 - Chosen: `theme.textPrimary`, solid. Now: `theme.pace`, the green.
-- Good: `theme.moneyIn`. Late or low: `theme.warning`, a quieter ink. Bad: `theme.over`, for what is past its limit.
-- Grid: `ledgerDotted(canvas, y, left, right, theme.textPrimary)`, faint by itself. Axis: `theme.textPrimary`.
-- Words: `theme.textPrimary` for figures, `theme.textTertiary` for the rest.
+- Good: `theme.moneyIn`. Late or low: `theme.warning`, a grey. Bad: `theme.over`, for what is past its limit.
+- Grid: `ledgerDotted(canvas, y, left, right, theme.textPrimary)`, light by itself. Axis: `theme.textPrimary`.
+- Text: `theme.textPrimary` for numbers, `theme.textTertiary` for the rest.
 
 ## Line, ends, corners, fill
 
-All is engraved, as on a banknote: fine strokes on paper. These four draw it:
+Everything is drawn in fine lines, as on a banknote. These four functions do it:
 
 ```dart
 /// A [box], or any closed [shape], hatched in [color] and edged, its strokes
@@ -94,33 +94,33 @@ Path band(Offset centre, double radius, double from, double sweep) {
 }
 ```
 
-- Corners are square, ends cut off. An edge is .8 wide, a base line 1, a curve 1.5.
-- How much, cell by cell: strokes 9, 5 and 2.6 apart, then solid. Cells stand 4 apart.
-- Bars take half of their step. The last one, or the chosen, is solid. They stand on
+- Corners are square, and lines end without a round cap. An edge is .8 wide, a base line 1, a curve 1.5.
+- How much, cell by cell: lines 9, 5 and 2.6 apart, then solid. Cells are 4 apart.
+- Bars are half as wide as their step. The last one, or the chosen one, is solid. Below them is
   `ledgerDoubleRule(canvas, y, left, right, theme.textPrimary)`.
-- A ring or an arc is a `band`: all of it empty, and on it the part that is reached, its strokes 3.3 apart.
-- Now is a `nowLine` across a strip or a band, 4 out on either side.
-- A curve needs a point every few pixels. One that counts is `ledgerRing(canvas, at, ink, theme.background)`. Now is
+- A ring or an arc is a `band`: all of it empty, and on it what is reached, its lines 3.3 apart.
+- Now is a `nowLine` across a strip or a band, 4 longer on either side.
+- A curve needs a point every few pixels. An important one is `ledgerRing(canvas, at, ink, theme.background)`. Now is
   `ledgerNowMark(canvas, at, theme.pace, theme.background)`, and `ledgerDrop(canvas, at, foot, theme.pace)` down to the
   base line.
-- Time that runs across has a ruler under its base line, `ledgerRulerTicks` as in the example: long ticks where words
-  stand. What is still to come may lie under `ledgerAhead(canvas, box, ink)`.
+- A time axis has marks below its base line, `ledgerRulerTicks` as in the example: the long ones are where there is a
+  label. What is still to come may be shaded by `ledgerAhead(canvas, box, ink)`.
 - A plan or a forecast is a `ledgerStrokedLine` too, dashed 5 on and 3 off.
 
 ## Words
 
-- Large figure: `theme.figureSmall`, the serif. The one sum of a page is a `LedgerFigure`.
-- Label, above the figure: `theme.label`, in capitals by `upperCaseFor(…)`.
-- A scale: `theme.plotScale(LedgerLayout.isWide(context))`, 4 under the ruler. Figures of the height stand at its end.
-- A word beside now's point: `theme.plotPoint`, green. A note: `theme.plotNote`.
+- Large number: `theme.figureSmall`, the serif. The main amount of a page is a `LedgerFigure`.
+- Label, above the number: `theme.label`, in capitals by `upperCaseFor(…)`.
+- A scale: `theme.plotScale(LedgerLayout.isWide(context))`, 4 below the marks. The numbers of a vertical scale are at its end.
+- A text beside now's point: `theme.plotPoint`, green. A note: `theme.plotNote`.
 
 ## Foreign here
 
-- A pale, flat fill: a shape is strokes, or it is solid.
-- A third colour: ink, green and strokes are enough. Red says too much.
+- A light, flat fill: a shape is made of lines, or it is solid.
+- A third colour: the text colour, green and lines are enough. Red means too much.
 - A thick line, a round end, a round corner.
-- A box, a card or a shadow round the drawing.
-- A gradient: only the strokes under a curve fade.
+- A box, a card or a shadow around the drawing.
+- A gradient: only the lines below a curve fade.
 
 ## In every drawing
 

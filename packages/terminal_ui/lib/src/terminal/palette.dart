@@ -1,24 +1,20 @@
-/// Terminal's sixteen colours: the ANSI palette a terminal program draws
-/// with, designed per brightness rather than taken raw.
+/// The sixteen colours of a terminal.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The sixteen ANSI colours and the terminal's own background and
-/// foreground, as a terminal emulator's colour scheme holds them.
+/// The sixteen colours of a terminal, with the background and the text colour.
 ///
-/// [dark] and [paper], the two Terminal ships, are designed against their
-/// [background]: each colour reads as text on it, and the background reads
-/// when a colour is an inverse fill under it. An app may write its own,
-/// drawn as given.
+/// [dark] and [paper] are Terminal's own. Give one of your own to
+/// [TermThemeData.from]; its colours are used as they are.
 ///
 /// ```dart
 /// final palette = TermPalette.dark.copyWith(cyan: const Color(0xFF7DD3FC));
 /// ```
 @immutable
 class TermPalette with Diagnosticable {
-  /// A palette of the eighteen given colours.
+  /// A palette of the given colours.
   const TermPalette({
     required this.background,
     required this.foreground,
@@ -40,9 +36,7 @@ class TermPalette with Diagnosticable {
     required this.brightWhite,
   });
 
-  /// The dark palette, Terminal's default: a near-black screen with a cool
-  /// cast, warm-neutral text, and colours lifted until each reads clearly
-  /// on it.
+  /// The palette of the dark theme.
   static const TermPalette dark = TermPalette(
     background: Color(0xFF0E1013),
     foreground: Color(0xFFD9DCE1),
@@ -70,9 +64,7 @@ class TermPalette with Diagnosticable {
   )
   static const TermPalette night = dark;
 
-  /// The light palette: dark text on warm paper, as a terminal printed on a
-  /// teletype's roll. Its "bright" colours are the deeper ones, so they
-  /// still read as emphasis on a light background.
+  /// The palette of the light theme. Its bright colours are the darker ones.
   static const TermPalette paper = TermPalette(
     background: Color(0xFFF6F3EB),
     foreground: Color(0xFF1D1E21),
@@ -94,62 +86,61 @@ class TermPalette with Diagnosticable {
     brightWhite: Color(0xFF101114),
   );
 
-  /// The screen behind everything.
+  /// The background.
   final Color background;
 
   /// The text.
   final Color foreground;
 
-  /// ANSI 0.
+  /// Colour 0.
   final Color black;
 
-  /// ANSI 1.
+  /// Colour 1.
   final Color red;
 
-  /// ANSI 2.
+  /// Colour 2.
   final Color green;
 
-  /// ANSI 3.
+  /// Colour 3.
   final Color yellow;
 
-  /// ANSI 4.
+  /// Colour 4.
   final Color blue;
 
-  /// ANSI 5.
+  /// Colour 5.
   final Color magenta;
 
-  /// ANSI 6.
+  /// Colour 6.
   final Color cyan;
 
-  /// ANSI 7.
+  /// Colour 7.
   final Color white;
 
-  /// ANSI 8, the dim text of secondary text.
+  /// Colour 8, of secondary text.
   final Color brightBlack;
 
-  /// ANSI 9.
+  /// Colour 9.
   final Color brightRed;
 
-  /// ANSI 10.
+  /// Colour 10.
   final Color brightGreen;
 
-  /// ANSI 11.
+  /// Colour 11.
   final Color brightYellow;
 
-  /// ANSI 12.
+  /// Colour 12.
   final Color brightBlue;
 
-  /// ANSI 13.
+  /// Colour 13.
   final Color brightMagenta;
 
-  /// ANSI 14.
+  /// Colour 14.
   final Color brightCyan;
 
-  /// ANSI 15.
+  /// Colour 15.
   final Color brightWhite;
 
-  /// The sixteen ANSI colours in their order (0 to 15), as an escape
-  /// sequence's `30`–`37` and `90`–`97` name them.
+  /// The sixteen colours in their order.
   List<Color> get ansi => [
     black,
     red,
@@ -169,7 +160,7 @@ class TermPalette with Diagnosticable {
     brightWhite,
   ];
 
-  /// This palette with the given colours changed.
+  /// A copy with the given values replaced.
   TermPalette copyWith({
     Color? background,
     Color? foreground,
@@ -210,7 +201,7 @@ class TermPalette with Diagnosticable {
     brightWhite: brightWhite ?? this.brightWhite,
   );
 
-  /// The palette [t] of the way from [a] to [b], colour by colour.
+  /// Between [a] and [b] at [t].
   static TermPalette lerp(TermPalette a, TermPalette b, double t) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;

@@ -18,7 +18,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? groupValue`: The chosen one.
 - `required String Function(T) labelOf`: A choice's words: its row's label, and its name to a screen reader.
 - `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
-- `Widget Function(BuildContext, T)? itemBuilder`: A choice's words as a widget, in place of `labelOf`'s `Text`, set in the row's type.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the label of an option, in place of the text from `labelOf`.
 - `bool Function(T)? isEnabled`: Whether a choice can be chosen; the arrows pass over one that can't.
 - `Axis direction = Axis.vertical`: A column of choices, or a row that wraps.
 - `String? semanticLabel`: The group's name, for a screen reader; here the field's label names it.

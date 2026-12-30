@@ -7,11 +7,10 @@ import 'surface/sight.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// A page of a [WeApp]: it slides in from the end of the line and fades in
-/// meanwhile, over the page before.
+/// A page of a [WeApp], with its transition.
 ///
-/// On iOS a swipe from the edge takes it back, and it follows the finger. On
-/// Android it follows the system's back gesture.
+/// A swipe from the edge goes back on iOS, the system's back gesture on
+/// Android.
 ///
 /// {@category App}
 class WePageRoute<T> extends RawPageRoute<T> {
@@ -30,8 +29,7 @@ class WePageRoute<T> extends RawPageRoute<T> {
        );
 }
 
-/// A page of a [WeApp] in a router's list of pages, which comes and goes
-/// as a [WePageRoute] does.
+/// A page for a router's list of pages, with the transition of a [WePageRoute].
 ///
 /// ```dart
 /// Navigator(
@@ -45,7 +43,7 @@ class WePageRoute<T> extends RawPageRoute<T> {
 ///
 /// {@category App}
 class WePage<T> extends RawPage<T> {
-  /// A page that shows [child].
+  /// A page with [child].
   const WePage({
     required super.child,
     super.maintainState,
@@ -64,12 +62,12 @@ class WePage<T> extends RawPage<T> {
       WeSight(child: RawStatusBarScrollToTop(child: super.child));
 }
 
-/// The transition of a [WePageRoute], for a page a router makes
-/// ([RawPage.transitionsBuilder]).
+/// The transition of a [WePageRoute], for other pages, such as a
+/// [RawPage.transitionsBuilder].
 ///
 /// {@category App}
 class WePageTransitionsBuilder extends PageTransitionsBuilder {
-  /// The look's transition.
+  /// The transition.
   const WePageTransitionsBuilder();
 
   @override

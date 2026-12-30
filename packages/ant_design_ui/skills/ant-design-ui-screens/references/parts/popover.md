@@ -22,7 +22,7 @@ A popover is a small panel beside the thing that opened it.
 - `double width = 336`: How wide it is at most.
 - `bool arrow = true`: Whether an arrow points at the button.
 
-`AntPopover.hover(…)`: A look ahead at what `child` stands for, while a pointer rests on it or it has keyboard focus: a person's card over their name. Also takes `required Widget child`. Without `builder`, `semanticLabel`.
+`AntPopover.hover(…)`: A popover that opens while the pointer is on `child` or it has the focus, such as a card about a person. Also takes `required Widget child`. Without `builder`, `semanticLabel`.
 
 ## Its pieces
 

@@ -18,21 +18,21 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `required String description`: Says what the picture shows, for a screen reader.
 - `Widget? caption`: Text under the picture.
 - `double aspectRatio = 3 / 2`: The frame’s width over its height.
-- `Alignment alignment = Alignment.center`: Which part of the picture stays in view when it is cropped.
+- `Alignment alignment = Alignment.center`: Which part of the picture stays visible when it is cut.
 - `String? missingLabel`: Said where the picture is missing.
 
-`CivicImage.decorative(…)`: A picture that only decorates: a screen reader passes over it. Without `description`.
+`CivicImage.decorative(…)`: A picture without meaning, which a screen reader skips. Without `description`.
 
 ## Its pieces
 
 `CivicSegment<T>(…)`
 
-- `required T value`: What choosing it gives the group.
-- `required String label`: Its text.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader says for it where its text says less ("Small" for "S"); null says `label`.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
 
 Used with it: [`CivicSegmentedControl`](segmented-control.md), [`CivicSlider`](slider.md).
 

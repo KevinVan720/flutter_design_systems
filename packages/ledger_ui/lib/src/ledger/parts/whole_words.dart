@@ -1,14 +1,12 @@
-/// Words that break only between words.
+/// Text that breaks only between words.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], one text, laid out as given while its longest word fits the width;
-/// where that word is wider (large text on a small button) the whole text is set
-/// smaller, just enough for it, before the word breaks in two.
+/// Makes a text smaller where its longest word doesn't fit, instead of breaking the word.
 class LedgerWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps the words of [child] whole.
+  /// Keeps each word of [child] whole.
   const LedgerWholeWords({super.key, required Widget super.child});
 
   @override

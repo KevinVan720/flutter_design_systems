@@ -1,4 +1,5 @@
-/// An image viewer, and the small pictures it opens from.
+/// The image viewer, [showApplianceImageViewer], and [ApplianceThumbnail], a
+/// small picture that opens it.
 library;
 
 import 'dart:math' as math;
@@ -19,17 +20,15 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer. It fills the space it is given.
+/// The viewer grows out of it, and closes into the small picture of the image
+/// that was shown last.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: ApplianceThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class ApplianceThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// A small picture of the image at [index] in [images].
   const ApplianceThumbnail({
     super.key,
     required this.images,
@@ -42,19 +41,19 @@ class ApplianceThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images in the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of this one in [images].
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget in place of the small picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when it is pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the title of the image.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -63,7 +62,9 @@ class ApplianceThumbnail extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's own style: `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Its style.
+  ///
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius` and `corners`.
   final ApplianceStyle? style;
 
   @override
@@ -132,14 +133,12 @@ class ApplianceThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, beginning with
+/// [initialIndex]. A swipe or the arrow keys change the image; a pinch, a
+/// double tap or the wheel zoom in. A pull, Escape, Space or a button close it.
 ///
-/// The picture lies on the housing, with what it shows and its place in the row
-/// each in a display under it.
-/// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
+/// [actionsBuilder] adds buttons for the current image, as to share it. The
+/// Future completes with the index of the image that was shown last.
 ///
 /// ```dart
 /// showApplianceImageViewer(context, images: const [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')])

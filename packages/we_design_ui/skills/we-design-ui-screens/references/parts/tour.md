@@ -24,12 +24,12 @@ A tour leads people through a screen, one part at a time.
 
 `WeTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the part it is about; null puts the card in the middle.
-- `required Widget title`: The card's heading.
-- `Widget? body`: More words.
-- `String? semanticLabel`: What a screen reader says for it.
-- `WeSide side = WeSide.below`: The side of the part the card stands on, where there is room.
-- `bool targetInteractive = false`: Whether the part can be used during the stop.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
+- `required Widget title`: The title.
+- `Widget? body`: A text below the title.
+- `String? semanticLabel`: What a screen reader says for the step; the texts when null.
+- `WeSide side = WeSide.below`: The side of the widget on which the card is, if there is space.
+- `bool targetInteractive = false`: Whether the user can use the widget during the step.
 
 Used with it: [`WeButton`](button.md).
 

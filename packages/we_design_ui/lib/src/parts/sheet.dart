@@ -18,8 +18,7 @@ import 'opening.dart';
 import 'route_theme.dart';
 import 'page.dart' show weIsPhone;
 
-/// Whether what there is to choose from comes up in a sheet: under a finger, in
-/// a window as narrow as a phone's. Not exported.
+/// Whether options open in a sheet: on a phone, with touch.
 bool weInSheet(BuildContext context) =>
     weIsPhone(context) && RawTapTargets.of(context).inputOn() == RawInput.touch;
 
@@ -155,15 +154,14 @@ Widget _body(
   );
 }
 
-/// A sheet over the foot of the page, as high as what is on it: a cross at the
-/// start of its head, the title in the middle, what the app puts on it and one
-/// or two [WeButton]s in the middle of its foot. [showWeBottomSheet] shows one.
+/// A sheet at the bottom of the screen, with a title, a content and buttons. In
+/// a wide window it is in the middle.
 ///
-/// In a wide window it is a block in the middle.
+/// Open it with [showWeBottomSheet].
 ///
 /// {@category Overlays}
 class WeSheet extends StatelessWidget {
-  /// A sheet that holds [child].
+  /// A sheet with [child].
   const WeSheet({
     super.key,
     this.title,
@@ -176,30 +174,32 @@ class WeSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, with the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a cross before the title when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// Whether a grip over the head says that it can be dragged higher.
+  /// Whether it has a handle at the top, to drag it higher or to close it.
   final bool showGrip;
 
-  /// Whether [child] reaches both sides, as rows do.
+  /// Whether [child] has no space at its sides, such as for rows.
   final bool flush;
 
-  /// Scrolls [child], so that a drag moves the sheet once the content is at
-  /// its top.
+  /// The controller for scrolling [child]. With that of the route, a drag at
+  /// the top of the content moves the sheet.
   final ScrollController? scrollController;
 
-  /// Its look over [WeThemeData.sheetStyle]: the ground, the title's words, the
-  /// corner and the padding round [child].
+  /// Its style, over [WeThemeData.sheetStyle]. `foregroundColor` and
+  /// `textStyle` are for the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -262,12 +262,12 @@ class WeSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [WeSheet] that comes up over the page's
-/// foot. A drag down closes it; with [snapSizes] it stands at one of them, and a
-/// drag moves it to the next. In a wide window it stands in the middle,
-/// [maxWidth] wide at most.
+/// Opens a sheet at the bottom of the screen, or in the middle of a wide
+/// window. Returns what it is closed with; null when the user closes it another
+/// way.
 ///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// On a phone it closes with a drag down; with [snapSizes] it stops at these
+/// heights, each a share of the screen.
 ///
 /// ```dart
 /// showWeBottomSheet<void>(
@@ -307,7 +307,7 @@ Future<T?> showWeBottomSheet<T>({
   ),
 );
 
-/// The route of [showWeBottomSheet]. Not exported.
+/// The route of [showWeBottomSheet].
 Route<T> weSheetRoute<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -376,12 +376,13 @@ Route<T> weSheetRoute<T>(
   );
 }
 
-/// A sheet as tall as the window at one of its sides, for details beside a
-/// page or an app's places on a phone. [showWeSideSheet] shows one.
+/// A sheet at the side of the window, for details beside a page.
+///
+/// Open it with [showWeSideSheet].
 ///
 /// {@category Overlays}
 class WeSideSheet extends StatelessWidget {
-  /// A sheet at [edge] that holds [child].
+  /// A sheet with [child].
   const WeSideSheet({
     super.key,
     this.title,
@@ -393,26 +394,28 @@ class WeSideSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, with the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a cross before the title when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The side it stands at.
+  /// The side of the window.
   final RawSheetEdge edge;
 
-  /// Whether [child] reaches both sides, as rows do.
+  /// Whether [child] has no space at its sides, such as for rows.
   final bool flush;
 
-  /// Its look over [WeThemeData.sheetStyle]: the ground, the title's
-  /// words, the corner and the padding round [child].
+  /// Its style, over [WeThemeData.sheetStyle]. `foregroundColor` and
+  /// `textStyle` are for the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -460,8 +463,11 @@ class WeSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [WeSideSheet] that comes in at
-/// [edge], [width] wide or the window less 56. A drag back out closes it.
+/// Opens a sheet at the side of the window and returns what it is closed with;
+/// null when the user closes it another way.
+///
+/// Use it for details beside a page. It is [width] wide, but always leaves 56
+/// of the window free. A drag to the side closes it.
 ///
 /// ```dart
 /// showWeSideSheet<void>(

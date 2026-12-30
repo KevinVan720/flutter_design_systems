@@ -14,7 +14,7 @@ A link is text that takes people somewhere else.
 
 - `Widget child`: Destination name shown to the reader.
 - `required VoidCallback? onTap`: Opens the guide or returns to the library.
-- `String? semanticLabel`: Its spoken name; null speaks its text.
+- `String? semanticLabel`: The name for a screen reader; null reads the text.
 
 Used with it: [`LedgerPageRoute`](page.md).
 

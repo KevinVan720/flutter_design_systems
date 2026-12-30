@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showCivicSideSheet<T>(…)` gives `Future<T?>`: Slides `builder`'s content in from the page's end (its start with `edge` start) on a sheet the screen's height: the page's surface over a hairline and the soft shadow, its `title` at the top with a Close button at its end, the content scrolling under it, `actions` at its foot over a hairline.
+`showCivicSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the side of the page, such as for the filters of a list.
 
 - `required BuildContext context`: Where the sheet is raised from.
 - `required WidgetBuilder builder`: Builds what the sheet holds.

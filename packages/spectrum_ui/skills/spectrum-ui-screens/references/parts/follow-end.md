@@ -20,8 +20,8 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: The place of the button over the list. By default in the middle of its foot.
 - `int newCount = 0`: How many rows came while you were reading elsewhere.
 - `ValueChanged<bool>? onFollowingChanged`: Called with whether the list follows its end.
-- `String? semanticLabel`: What a screen reader calls the button; null: `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
-- `String Function(int)? newLabel`: The words on the button for a count of new rows; null: `RawWidgetsLocalizations.newCountLabel`.
+- `String? semanticLabel`: The name of the button for a screen reader; "Go to the newest" in the app's language when null.
+- `String Function(int)? newLabel`: The label of the button with new rows, such as "3 new"; in the app's language when null.
 
 Used with it: [`SpectrumButton`](button.md).
 

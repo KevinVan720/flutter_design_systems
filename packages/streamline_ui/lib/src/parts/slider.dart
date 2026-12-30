@@ -11,9 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A slider: a knurled chrome knob in a dark slot cut in the enamel, over a
-/// printed scale. The knob sinks a little under a press and rides with the
-/// drag; keyboard focus lights the lamp round it.
+/// A slider with a chrome knob on a lit track, with a scale below it.
 ///
 /// ```dart
 /// StreamlineSlider(
@@ -26,7 +24,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class StreamlineSlider extends StatelessWidget {
-  /// A slider of [value] between [min] and [max].
+  /// A slider from [min] to [max], at [value].
   const StreamlineSlider({
     super.key,
     required this.value,
@@ -46,29 +44,29 @@ class StreamlineSlider extends StatelessWidget {
   /// The value.
   final double value;
 
-  /// Called as it changes; null turns it off.
+  /// Called as the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// Steps it snaps to, or null for none. The scale prints a tick at each
-  /// step, up to 20 steps; ten otherwise.
+  /// How many steps it has; null moves freely. The scale has a mark for each of
+  /// up to 20 steps, and ten marks otherwise.
   final int? divisions;
 
-  /// Called as a drag starts.
+  /// Called when a drag begins.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears of the value.
+  /// The value as a screen reader says it.
   final String Function(double value)? semanticFormatterCallback;
 
   /// The focus node; null creates one.
@@ -80,8 +78,8 @@ class StreamlineSlider extends StatelessWidget {
   static const double _knob = 13.5;
   static const double _height = 36;
 
-  /// Its style over [StreamlineThemeData.sliderStyle]: `backgroundColor` (the
-  /// glass of its run), and its own light
+  /// Its style, over [StreamlineThemeData.sliderStyle]. Uses `backgroundColor`
+  /// for the lit part of the track, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

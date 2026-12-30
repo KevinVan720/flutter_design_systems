@@ -14,11 +14,10 @@ import 'common.dart';
 import 'field.dart';
 import 'in_field.dart';
 
-/// A text field: a white box with a grey edge, which turns black (white on a
-/// dark page) while it is typed in.
+/// A text field.
 ///
-/// With an [errorText] (or a [validator]'s) the edge is red, a sign stands at
-/// the end of the box, and the words under it say what to do.
+/// With an [errorText], or an error from its [validator], it is red and shows
+/// the error below it.
 ///
 /// ```dart
 /// SpectrumTextField(
@@ -31,7 +30,7 @@ import 'in_field.dart';
 ///
 /// {@category Inputs}
 class SpectrumTextField extends StatefulWidget {
-  /// A field for a line of text, or for more with [maxLines].
+  /// A text field. Set [maxLines] for more than one line.
   const SpectrumTextField({
     super.key,
     this.controller,
@@ -69,13 +68,13 @@ class SpectrumTextField extends StatefulWidget {
     this.required = false,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -84,94 +83,97 @@ class SpectrumTextField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What stands before the text and is not part of it: an icon, or words such
-  /// as a currency.
+  /// Something before the text, such as an icon or a currency.
   final Widget? prefix;
 
-  /// What stands after the text and is not part of it: a unit, an icon, a
+  /// Something after the text, such as a unit, an icon or a
   /// [SpectrumFieldButton].
   final Widget? suffix;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Called with the text at each change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the reader is done with it.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as [onSubmitted], in place of moving the focus on.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard a phone shows.
+  /// The type of the on-screen keyboard, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What the keyboard capitalises.
+  /// Which letters the on-screen keyboard writes as capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden, as a password's.
+  /// Whether the text is hidden, for a password.
   final bool obscureText;
 
-  /// What the platform can fill in.
+  /// What the device can fill in, such as an e-mail address.
   final Iterable<String>? autofillHints;
 
-  /// What may be typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it can be read and copied but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines it shows; null grows with the text.
+  /// The most lines it shows before it scrolls; null grows with the text.
   final int? maxLines;
 
   /// The least lines it shows.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The most characters; null for no limit.
   final int? maxLength;
 
-  /// How the text could go on, paler than what is typed. Tab takes it, Option
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on, starting with what is already typed. The
+  /// rest is shown in grey after the cursor; Tab accepts it, Escape hides it,
+  /// and on a phone a small button accepts it.
   final String? suggestion;
 
-  /// The menu over a selection.
+  /// Builds the menu for selected text, with actions such as copy and paste.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// text, the icons, the corner, the padding and the least size.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// Says what is wrong with the text, or null, in a [Form].
+  /// Checks the text in a Flutter [Form] and returns the error, or null when it
+  /// is good.
   final FormFieldValidator<String>? validator;
 
   /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs by itself.
+  /// When [validator] checks the text without being asked.
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   @override
@@ -372,7 +374,7 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
   }
 }
 
-/// A field's text with the words that show while it is empty. Not exported.
+/// The text of a field, and [hintText] while it is empty.
 Widget spectrumEntry(
   RawTextFieldDetails details,
   SpectrumPart part,
@@ -473,8 +475,8 @@ class _TakeButtonState extends State<_TakeButton> {
   }
 }
 
-/// A small button at the end of a field: it clears, shows or copies what is in
-/// it.
+/// A small button at the end of a text field, such as to clear, show or copy
+/// the text.
 ///
 /// ```dart
 /// SpectrumTextField(
@@ -489,7 +491,7 @@ class _TakeButtonState extends State<_TakeButton> {
 ///
 /// {@category Inputs}
 class SpectrumFieldButton extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const SpectrumFieldButton({
     super.key,
     required Widget this.icon,
@@ -500,7 +502,7 @@ class SpectrumFieldButton extends StatelessWidget {
     this.style,
   }) : _isInTag = false;
 
-  /// A cross that clears the field.
+  /// A button with a cross, to clear the field.
   const SpectrumFieldButton.clear({
     super.key,
     required this.semanticLabel,
@@ -525,19 +527,21 @@ class SpectrumFieldButton extends StatelessWidget {
   /// The icon; a cross when null.
   final Widget? icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on, for a button that is on or off; null for another one.
   final bool? isSelected;
 
-  /// The size of its field; its form's when null, and medium outside one.
+  /// The size of its field; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its look over [SpectrumThemeData.actionButtonStyle]: the icon.
+  /// Its style, over [SpectrumThemeData.actionButtonStyle].
+  ///
+  /// Uses only `iconColor` and `iconSize`.
   final SpectrumStyle? style;
 
   @override
@@ -608,7 +612,7 @@ class SpectrumFieldButton extends StatelessWidget {
   }
 }
 
-/// The cross at the end of a tag. Not exported.
+/// The button to remove a tag.
 Widget spectrumTagCross({
   required String semanticLabel,
   required VoidCallback? onPressed,
@@ -621,10 +625,10 @@ Widget spectrumTagCross({
   style: style,
 );
 
-/// Only the text of a field, for one with keys or several entries in a box of
-/// its own. Not exported.
+/// The text of a field without its box, for a field with buttons or several
+/// values.
 class SpectrumEntry extends StatelessWidget {
-  /// The entry.
+  /// An entry.
   const SpectrumEntry({
     super.key,
     required this.layers,
@@ -646,46 +650,47 @@ class SpectrumEntry extends StatelessWidget {
     this.isHigh = true,
   });
 
-  /// The field's styles, the first wins.
+  /// The styles of the field; the first one wins.
   final List<SpectrumStyle?> layers;
 
-  /// How large the field is.
+  /// The size of the field.
   final SpectrumSize size;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The keyboard it asks for.
+  /// The type of the on-screen keyboard, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The key at the keyboard's end.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What may be typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called with the text as it changes, and on Enter.
+  /// Called with the text when it changes, and when it is submitted.
   final ValueChanged<String>? onChanged, onSubmitted;
 
-  /// Called as the entry is done.
+  /// Called when it is submitted. It then keeps the focus.
   final VoidCallback? onEditingComplete;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Whether it can be used, and takes the focus as the page opens.
+  /// Whether it can be used, and whether it takes the focus when it first
+  /// appears.
   final bool enabled, autofocus;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What stands before and after the words; a press on it writes as well.
+  /// Something before and after the text. A press on it also sets the cursor.
   final Widget? leading, trailing;
 
-  /// Whether it is as high as the field, so that a press anywhere in it writes.
+  /// Whether it is as tall as the field.
   final bool isHigh;
 
   @override
@@ -735,12 +740,12 @@ class SpectrumEntry extends StatelessWidget {
   }
 }
 
-/// Marks a [SpectrumFieldKey] given as a text field's suffix. Not exported.
+/// Marks a [SpectrumFieldKey] at the end of a text field.
 class SpectrumFieldKeySlot extends StatelessWidget {
-  /// [child] at the field's end.
+  /// Marks [child].
   const SpectrumFieldKeySlot({super.key, required this.child});
 
-  /// The key.
+  /// The button.
   final Widget child;
 
   @override

@@ -14,21 +14,21 @@ A command palette finds a command by its name and runs it.
 `PixelCommandPalette(…)`
 
 - `required List<PixelCommand> commands`: What can be run.
-- `ValueChanged<PixelCommand>? onSelected`: Called with the command chosen, over its own `PixelCommand.onPressed`.
+- `ValueChanged<PixelCommand>? onSelected`: Called with the command the user chose, in place of its own `PixelCommand.onPressed`.
 - `String? hintText`: What the empty field says; "Search" when null.
 - `String? emptyText`: What it says when nothing matches.
-- `bool autofocus = false`: Whether the field takes the focus when the palette appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
 `PixelCommand(…)`
 
-- `required String label`: Its name.
-- `required VoidCallback? onPressed`: Runs it; null turns it off.
-- `String? group`: The heading it stands under.
-- `Widget? icon`: A glyph before its name.
-- `String? shortcut`: The keys that run it, written at its end.
-- `List<String> keywords = const []`: More words a search finds it by.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.
+- `String? group`: The heading above it, shared by the commands of a group.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: The keyboard shortcut to show at the end.
+- `List<String> keywords = const []`: Other words that find it.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

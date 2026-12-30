@@ -19,7 +19,7 @@ A text field takes an answer of a few words on one line.
 - `String? hintText`: What stands in it while it is empty.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: An icon before the text.
 - `Widget? trailing`: An icon or a small button after it; in a field for several lines a `WeFieldButton` stands on the last.
 - `String? prefixText`: Words before the text that are not part of it, such as a currency.
@@ -41,7 +41,7 @@ A text field takes an answer of a few words on one line.
 - `int? maxLength`: The most characters it takes.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the same letters goes on with it. On a phone a small button beside it takes it. Null: none.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null, in a `Form`.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.

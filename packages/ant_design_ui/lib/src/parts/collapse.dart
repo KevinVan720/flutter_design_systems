@@ -13,12 +13,12 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One panel of an [AntCollapse].
+/// A panel of an [AntCollapse].
 ///
 /// {@category Containers}
 @immutable
 class AntCollapsePanel<T> {
-  /// A panel named [value] whose [title] opens [child].
+  /// A panel with a [title] that opens [child].
   const AntCollapsePanel({
     required this.value,
     required this.title,
@@ -28,26 +28,26 @@ class AntCollapsePanel<T> {
     this.maintainState = false,
   });
 
-  /// What the collapse calls it.
+  /// The value it stands for in [AntCollapse.expanded].
   final T value;
 
-  /// Its title.
+  /// The title.
   final Widget title;
 
-  /// What it opens.
+  /// The content.
   final Widget child;
 
-  /// What stands at the title's end, with a press of its own.
+  /// A widget at the end of the title, which can have its own button.
   final Widget? extra;
 
   /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// Whether [child] keeps its state while it is closed.
+  /// Whether [child] keeps its state while it is hidden.
   final bool maintainState;
 }
 
-/// Titles under one another, each of which opens and closes what is under it.
+/// Titles below each other; a press on one opens or closes its content.
 ///
 /// ```dart
 /// const AntCollapse<String>(
@@ -69,7 +69,7 @@ class AntCollapsePanel<T> {
 ///
 /// {@category Containers}
 class AntCollapse<T> extends StatelessWidget {
-  /// The panels [panels].
+  /// A collapse with [panels].
   const AntCollapse({
     super.key,
     required this.panels,
@@ -88,37 +88,39 @@ class AntCollapse<T> extends StatelessWidget {
   /// The panels.
   final List<AntCollapsePanel<T>> panels;
 
-  /// The open ones; its own state when null.
+  /// The values of the open ones; when null, it keeps them itself.
   final Set<T>? expanded;
 
-  /// The ones open at first, where [expanded] is null.
+  /// The values of those that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the ones that are to be open.
+  /// Called with the values that should be open when a title is pressed.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether one closes when another opens.
+  /// Whether opening one closes the others.
   final bool accordion;
 
-  /// Whether a line is round it and each open panel is white. On a phone it goes
-  /// from edge to edge with a line over it and one under it, unless [style] or
-  /// the theme gives a side: that one is round it all.
+  /// Whether it has a border, and a white background behind open content. On a
+  /// phone only a `side` in the style makes a border all around; without it
+  /// there are lines above and below.
   final bool bordered;
 
-  /// Whether it has no ground and no lines at all.
+  /// Whether it has no background and no lines.
   final bool ghost;
 
-  /// Whether the arrow stands at the title's end; on a phone it always does.
+  /// Whether the arrow is at the end of the title, as it always is on a phone.
   final bool arrowAtEnd;
 
-  /// How large it is on a computer.
+  /// The size on a desktop.
   final AntSize size;
 
-  /// The titles' level among the page's headings.
+  /// The heading level of the titles, for a screen reader.
   final int? headingLevel;
 
-  /// Its look over [AntThemeData.collapseStyle]: the ground, its line, the
-  /// titles, the arrow and the corner.
+  /// Its style, over [AntThemeData.collapseStyle]. The text, the icon and
+  /// `padding` are those of the titles.
+  ///
+  /// Doesn't use `minimumSize`.
   final AntStyle? style;
 
   @override

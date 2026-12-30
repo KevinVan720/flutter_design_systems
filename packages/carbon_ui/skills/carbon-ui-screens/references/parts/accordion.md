@@ -18,7 +18,7 @@ An accordion is a stack of headings that each open their own text.
 - `Set<Object?> initiallyExpanded = const {}`: The values of the sections open at first.
 - `ValueChanged<Set<Object?>>? onExpansionChanged`: Called with the open sections' values after a press.
 - `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
-- `bool collapsible = true`: Whether the open section shuts on its heading's press while only one may be open.
+- `bool collapsible = true`: Whether the open row can be closed when `multiple` is false.
 
 Used with it: [`CarbonDisclosure`](disclosure.md).
 

@@ -32,7 +32,8 @@ GlossStyle? glossKeyTheme(GlossThemeData theme, GlossKeyKind kind) =>
 /// The surface of a button of [kind] in [states], red when [destructive], with
 /// [style] over the theme's.
 ///
-/// [style] uses only `fill`, `foreground`, `edge` and `side`.
+/// [style] uses only `backgroundColor`, `foregroundColor`, `sideColor` and
+/// `side`.
 GlossSurfaceDecoration glossKeyDecoration(
   GlossThemeData theme,
   Set<WidgetState> states, {

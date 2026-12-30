@@ -10,9 +10,10 @@ import 'parts/toast.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// Pixel over [child]: the theme in light mode ([theme]) or dark mode
-/// ([darkTheme]) in the [brightness] asked for or the platform's, the ground
-/// under every page sized to whole art pixels, and the toaster.
+/// Sets up Pixel for [child]: the theme, the page background and the place
+/// where toasts show.
+///
+/// [PixelApp] already has one. Use it in an app that isn't a [PixelApp].
 ///
 /// ```dart
 /// PixelHost(child: navigator)
@@ -20,7 +21,7 @@ import 'theme/theme.dart';
 ///
 /// {@category Theme}
 class PixelHost extends StatelessWidget {
-  /// Pixel for [child].
+  /// Sets up Pixel for [child].
   const PixelHost({
     super.key,
     required this.child,
@@ -39,10 +40,11 @@ class PixelHost extends StatelessWidget {
   /// The theme in dark mode; Pixel's own when null.
   final PixelThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// How much decoration shows, over the theme's.
+  /// How much decoration shows, in place of the theme's; null keeps the
+  /// theme's.
   final PixelEffects? effects;
 
   @override
@@ -89,14 +91,14 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A Pixel app: Flutter's [WidgetsApp] with Pixel over the whole of it, as
-/// `CupertinoApp` is Cupertino's:
+/// An app in Pixel: a [WidgetsApp] with the theme, toasts and page transitions.
 ///
-/// * [PixelHost] over every page, dialog and menu;
-/// * Pixel's page change ([PixelPageRoute]) for [home] and every named page;
-/// * scrolls that settle on whole art pixels, with no glow;
-/// * ui_core's words and Flutter's widget words
-///   ([RawWidgetsLocalizations.delegates]), after the app's own.
+/// [theme] and [darkTheme] are Pixel's own when null. The platform chooses one
+/// of them unless [brightness] is set.
+///
+/// For more languages set [supportedLocales] to
+/// `RawWidgetsLocalizations.supportedLocales`. An app that also uses Material
+/// or Cupertino widgets adds their delegates to [localizationsDelegates].
 ///
 /// ```dart
 /// PixelApp(title: 'Stint', home: const Today())
@@ -104,7 +106,7 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
 ///
 /// {@category Theme}
 class PixelApp extends StatefulWidget {
-  /// An app of pages pushed by name.
+  /// An app that starts with [home].
   const PixelApp({
     super.key,
     this.navigatorKey,
@@ -129,7 +131,7 @@ class PixelApp extends StatefulWidget {
     this.restorationScopeId,
   }) : routerConfig = null;
 
-  /// An app on a [Router].
+  /// An app whose pages come from the router in [routerConfig].
   const PixelApp.router({
     super.key,
     required RouterConfig<Object> this.routerConfig,
@@ -154,67 +156,68 @@ class PixelApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = const [];
 
-  /// The navigator's key.
+  /// The key of the [Navigator].
   final GlobalKey<NavigatorState>? navigatorKey;
 
   /// The first page.
   final Widget? home;
 
-  /// Pages by name.
+  /// The pages by their name.
   final Map<String, WidgetBuilder> routes;
 
-  /// The first page's name.
+  /// The name of the first page.
   final String? initialRoute;
 
-  /// Makes a page for a name [routes] lacks.
+  /// Builds a page whose name isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
-  /// Makes a page for a name nothing knows.
+  /// Builds a page when nothing else knows its name.
   final RouteFactory? onUnknownRoute;
 
-  /// The navigator's observers.
+  /// The observers of the [Navigator].
   final List<NavigatorObserver> navigatorObservers;
 
   /// The router.
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator, inside [PixelHost].
+  /// Builds something around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's title.
+  /// The app's title, which the device shows in its list of open apps.
   final String title;
 
-  /// The theme in light mode.
+  /// The theme in light mode; Pixel's own when null.
   final PixelThemeData? theme;
 
-  /// The theme in dark mode.
+  /// The theme in dark mode; Pixel's own when null.
   final PixelThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// How much decoration shows.
+  /// How much decoration shows, in place of the theme's; null keeps the
+  /// theme's.
   final PixelEffects? effects;
 
-  /// The locale; the platform's when null.
+  /// The app's language; null follows the platform.
   final Locale? locale;
 
-  /// The app's own words, before ui_core's.
+  /// The app's own translations, used before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// The locales the app speaks.
+  /// The languages the app supports.
   final Iterable<Locale> supportedLocales;
 
-  /// Whether the debug banner shows.
+  /// Whether debug builds show a banner.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's shortcuts.
+  /// The app's keyboard shortcuts; Flutter's own when null.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions.
+  /// The app's actions for [shortcuts]; Flutter's own when null.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The restoration scope's id.
+  /// The id under which the app's state is restored; null doesn't restore it.
   final String? restorationScopeId;
 
   @override
@@ -305,7 +308,8 @@ class _PixelAppState extends State<PixelApp> {
   }
 }
 
-/// Scrolls that settle on whole art pixels, with no overscroll glow.
+/// A scroll behaviour that ends on a whole pixel of the grid, without a glow at
+/// the ends of a list. [PixelApp] uses it.
 ///
 /// {@category Grid}
 class PixelScrollBehavior extends ScrollBehavior {
@@ -325,9 +329,8 @@ class PixelScrollBehavior extends ScrollBehavior {
   ) => child;
 }
 
-/// Pixel's page change: the new page wipes in from the start edge in four
-/// whole-art-pixel steps over the old one (none under Reduce Motion), the
-/// way a game's screen changes; nothing slides, scales or fades.
+/// A route with Pixel's page transition, for `Navigator.push`, as
+/// `MaterialPageRoute` is for Material.
 ///
 /// {@category Motion}
 class PixelPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {

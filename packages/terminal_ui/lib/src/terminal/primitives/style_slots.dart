@@ -8,9 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../style.dart';
 
-/// The size of a part's surface: [fallback] (Terminal's cells), each finite
-/// side of [own]'s `fixedSize` in its place, then held between
-/// `minimumSize` and `maximumSize`.
+/// The size that [own] gives; [fallback] where it gives none.
 Size termControlSize(RawStyleOf own, Size fallback) {
   var w = fallback.width;
   var h = fallback.height;
@@ -32,13 +30,13 @@ Size termControlSize(RawStyleOf own, Size fallback) {
   return Size(w, h);
 }
 
-/// [child] inside [own]'s `padding`, where it sets one.
+/// [child] with the padding that [own] gives.
 Widget termPadded(RawStyleOf own, TextDirection direction, Widget child) {
   final padding = own.padding(direction);
   return padding == null ? child : Padding(padding: padding, child: child);
 }
 
-/// [child] on [color], within [outline] where an app gives one.
+/// [child] on [color], in [outline] if there is one.
 Widget termFill(OutlinedBorder? outline, Color color, Widget child) =>
     outline == null
     ? ColoredBox(color: color, child: child)
@@ -47,8 +45,8 @@ Widget termFill(OutlinedBorder? outline, Color color, Widget child) =>
         child: child,
       );
 
-/// The slots of [style] that draw a surface round rows: its outline, its
-/// line and its shadows. A menu's fill, padding and text is its rows'.
+/// The outline, the border and the shadows of [style], without its colours and
+/// texts.
 RawStyle? termSurfaceOf(RawStyle? style) => style == null
     ? null
     : RawStyle(
@@ -59,15 +57,11 @@ RawStyle? termSurfaceOf(RawStyle? style) => style == null
         shadows: style.shadows,
       );
 
-/// Whether [own] sets any of the size slots.
+/// Whether [own] gives a size.
 bool termSizes(RawStyleOf own) =>
     own.fixedSize != null || own.minimumSize != null || own.maximumSize != null;
 
-/// [child] held to [own]'s size slots, as Material's ButtonStyle holds a
-/// button: `minimumSize` and `maximumSize` bound it, and each finite side
-/// of `fixedSize` (within them) is fixed. [child] stands at [own]'s
-/// `alignment`, else [alignment], in a box larger than it. No size slot
-/// set: [child] as it is.
+/// [child] in the size that [own] gives, at its alignment.
 Widget termSized(
   RawStyleOf own,
   Widget child, {
@@ -85,15 +79,12 @@ Widget termSized(
   );
 }
 
-/// A painted surface (a button's, a chip's) held to [own]'s size slots: the
-/// surface fills the box, its text centred in it as its own layout puts them.
-/// No size slot set: [child] as it is.
+/// [child] filling the size that [own] gives.
 Widget termConstrained(RawStyleOf own, Widget child) => termSizes(own)
     ? ConstrainedBox(constraints: termConstraintsOf(own), child: child)
     : child;
 
-/// The box [own]'s size slots ask for, as Material's ButtonStyle reads
-/// them.
+/// The size that [own] gives, as constraints.
 BoxConstraints termConstraintsOf(RawStyleOf own) {
   final min = own.minimumSize;
   final max = own.maximumSize;
@@ -117,15 +108,11 @@ BoxConstraints termConstraintsOf(RawStyleOf own) {
   return c;
 }
 
-/// [child] clipped to [own]'s outline, with its line drawn over it: a part
-/// whose background is a plain box (a page's cell, a row, a banner) in an app's
-/// shape. Neither set: [child] as it is.
+/// [child] cut to the outline that [own] gives, with its border.
 Widget termShaped(RawStyleOf own, TextDirection direction, Widget child) =>
     termShapedAs(termOutlineOf(own), termSideGiven(own), direction, child);
 
-/// [child] clipped to [outline] with [side] drawn round it: [termShaped]
-/// with the outline and line given, as a nested part takes them
-/// ([termOutlineIn]).
+/// [child] cut to [outline], with the border [side].
 Widget termShapedAs(
   OutlinedBorder? outline,
   BorderSide? side,
@@ -150,12 +137,10 @@ Widget termShapedAs(
   return out;
 }
 
-/// A frame an app gave an outline, round the fills nested in it: rows in a
-/// pane or a menu, a well in a pane. A nested fill takes the frame's corners
-/// less [inset] ([termNested]), so the two curves keep one centre, unless
-/// the nested part's own `style:` gives it a shape.
+/// Tells what is in a frame about its outline, so that the corners inside match
+/// it.
 class TermNest extends InheritedWidget {
-  /// The frame's [outline], [inset] from its line to what it holds.
+  /// Gives the [outline] of a frame to all in it.
   const TermNest({
     super.key,
     required this.outline,
@@ -164,19 +149,16 @@ class TermNest extends InheritedWidget {
     required super.child,
   });
 
-  /// The frame's outline; null where it has none (Terminal's own box cells),
-  /// so a fill inside keeps its own.
+  /// The outline of the frame; null for Terminal's own.
   final OutlinedBorder? outline;
 
-  /// From the frame's line to the edges of the fills inside it.
+  /// The distance from the frame's line to what is inside.
   final double inset;
 
-  /// Whether the controls it holds follow it (a button group's buttons),
-  /// rather than its rows and wells (a pane's): a button in a pane keeps
-  /// its own shape.
+  /// Whether it counts for controls, as in a button group, and not for rows.
   final bool controls;
 
-  /// The nearest frame round [context], or null.
+  /// The nearest frame around [context]; null if there is none.
   static TermNest? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<TermNest>();
 
@@ -187,16 +169,14 @@ class TermNest extends InheritedWidget {
       oldWidget.controls != controls;
 }
 
-/// [frame]'s outline for a fill [inset] inside its line: each corner the
-/// frame's less the inset, never below 0.
+/// The outline of something [inset] inside [frame].
 OutlinedBorder termNested(OutlinedBorder frame, double inset) {
   final shrunk = termConcentric(frame, -inset);
   return shrunk is OutlinedBorder ? shrunk : frame;
 }
 
-/// The frame a part nested in it follows ([TermNest]): null where [param]
-/// (the part's own `style:`) gives a shape, or where no frame round it has
-/// an outline.
+/// The frame that a component follows; null if its own style [param] gives a
+/// shape.
 TermNest? termNestOf(
   BuildContext context,
   RawStyle? param, [
@@ -210,10 +190,7 @@ TermNest? termNestOf(
   return nest?.outline == null || nest!.controls != control ? null : nest;
 }
 
-/// The outline of a part that may sit nested in a frame: inside one
-/// ([termNestOf]), the frame's corners less the inset to the part's line,
-/// [within] inside the part's edge; else [own]'s ([termOutlineOf]). A
-/// [control] follows a frame for controls only (a button group's).
+/// The outline of a component that can be in a frame; null for Terminal's own.
 OutlinedBorder? termOutlineIn(
   BuildContext context,
   RawStyleOf own,
@@ -227,10 +204,8 @@ OutlinedBorder? termOutlineIn(
   return termNested(nest.outline!, nest.inset + within);
 }
 
-/// The outline an app gives a part through [own]: its `shape`, else a
-/// rounded rectangle of its `borderRadius`, else its `corners` on ui_core's
-/// corner scale. Null when it gives none: Terminal draws its own frame or
-/// brackets.
+/// The outline that [own] gives by its shape, its radius or its corners; null
+/// for Terminal's own.
 OutlinedBorder? termOutlineOf(RawStyleOf own) {
   final shape = own.shape;
   if (shape != null) return shape.copyWith(side: BorderSide.none);
@@ -241,11 +216,7 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
   return null;
 }
 
-/// The line a part draws its outline with: [own]'s `side` (or its
-/// `shape`'s side) when it gives one, else [color] at [width]. A side of
-/// [BorderStyle.none] draws no line (width 0). In an error or turned off,
-/// a plain side gives the width only and the line keeps [color], the part's
-/// own text colour for the state ([termKeepsStateColor]).
+/// The border that [own] gives; [color] and [width] where it gives none.
 ({Color color, double width}) termSideOf(
   RawStyleOf own,
   Color color,
@@ -265,12 +236,8 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
 
 const Set<WidgetState> _signals = {WidgetState.error, WidgetState.disabled};
 
-/// Whether a part in an error or turned off keeps its own text colour on the line
-/// [own] gives it: when the app's side and edge colours are the same with
-/// and without those states (a plain side), the app gives the line's width
-/// and shape and the state keeps its signal, as Material's InputDecorator
-/// keeps its error colour under a plain `border`. A side or edge that
-/// answers the state itself (a WidgetStateProperty) is the app's colour for it.
+/// Whether a component that is wrong or disabled keeps the colour of that
+/// state, although [own] gives a border.
 bool termKeepsStateColor(RawStyleOf own) {
   if (!own.states.any(_signals.contains)) return false;
   final calm = own.at(own.states.difference(_signals));
@@ -278,15 +245,11 @@ bool termKeepsStateColor(RawStyleOf own) {
       own.sideColor == calm.sideColor;
 }
 
-/// [own]'s `edge`, or null where the part's state keeps its own text colour
-/// ([termKeepsStateColor]): the colour a part's brackets or frame take from
-/// the app: `termSideOf(own, termEdgeOf(own) ?? brackets, stroke)`.
+/// The side colour that [own] gives; null if the state's colour is kept.
 Color? termEdgeOf(RawStyleOf own) =>
     termKeepsStateColor(own) ? null : own.sideColor;
 
-/// [shape] grown by [by] on every side (shrunk when [by] is negative) with
-/// its corners kept concentric: a double line's two lines, a fill out to the
-/// line's outer edge.
+/// [shape] made larger by [by] on every side, with corners that match.
 ShapeBorder termConcentric(ShapeBorder shape, double by) {
   if (by == 0) return shape;
   BorderRadiusGeometry grow(BorderRadiusGeometry r) {
@@ -325,7 +288,7 @@ ShapeBorder termConcentric(ShapeBorder shape, double by) {
   };
 }
 
-/// [shape]'s path round [rect] grown by [by], concentric.
+/// The path of [shape] around [rect], made larger by [by].
 Path termOutlinePath(
   ShapeBorder shape,
   Rect rect,
@@ -336,9 +299,7 @@ Path termOutlinePath(
   by,
 ).getOuterPath(rect.inflate(by), textDirection: textDirection);
 
-/// Paints [shadows] under [path], as a [BoxShadow] falls under its box, and
-/// outside it only: a frame of cells with no fill of its own shows the
-/// background through it, not its shade.
+/// Paints [shadows] around [path], and not inside it.
 void termPaintShadows(Canvas canvas, Path path, List<BoxShadow> shadows) {
   if (shadows.isEmpty) return;
   var reach = 0.0;
@@ -361,9 +322,7 @@ void termPaintShadows(Canvas canvas, Path path, List<BoxShadow> shadows) {
   canvas.restore();
 }
 
-/// [child] on a background of [color]: Terminal's square cells, or [own]'s
-/// outline (its `shape`, `borderRadius` or `corners`) with its `side`
-/// drawn round it, as a Material chip's shape holds its fill.
+/// [child] on [color], with the outline and the border that [own] gives.
 Widget termBackground(RawStyleOf own, Color color, Widget child) {
   final shapeSide = own.shape?.side;
   final side =
@@ -372,9 +331,7 @@ Widget termBackground(RawStyleOf own, Color color, Widget child) {
   return termBackgroundAs(termOutlineOf(own), side, color, child);
 }
 
-/// [child] on [color] within [outline], [side] drawn round it:
-/// [termBackground] with the outline and line given, as a nested part takes
-/// them ([termOutlineIn]).
+/// [child] on [color], with [outline] and the border [side].
 Widget termBackgroundAs(
   OutlinedBorder? outline,
   BorderSide? side,
@@ -395,26 +352,22 @@ Widget termBackgroundAs(
   );
 }
 
-/// Whether [own] gives an outline or a line: the part draws [termBackground].
+/// Whether [own] gives an outline or a border.
 bool termOutlined(RawStyleOf own) =>
     own.shape != null ||
     own.borderRadius != null ||
     own.corners != null ||
     own.side != null;
 
-/// The line [own] gives (its `side`, else its `shape`'s side), or null:
-/// the part draws its own.
+/// The border that [own] gives; null if it gives none.
 BorderSide? termSideGiven(RawStyleOf own) {
   final shapeSide = own.shape?.side;
   return own.side ??
       (shapeSide == null || shapeSide == BorderSide.none ? null : shapeSide);
 }
 
-/// The pointer's cursor over an interactive part: the `mouseCursor` of the
-/// first of [layers] that sets one (the part's `style:`, then its slot in the
-/// theme), read at the part's state (`disabled` when it takes no press),
-/// else Terminal's own, [standard]: a click where the part takes a press, the
-/// arrow where it takes none.
+/// The mouse cursor over a control: that of the first of [layers] that gives
+/// one, or else a hand.
 MouseCursor termMouseCursor(
   List<TermStyle?> layers, {
   bool enabled = true,
@@ -424,9 +377,7 @@ MouseCursor termMouseCursor(
     standard ??
     (enabled ? SystemMouseCursors.click : SystemMouseCursors.basic);
 
-/// [termMouseCursor] for a part that takes its cursor by state (a radio): the
-/// `mouseCursor` of the first of [layers] that sets one at each state, else
-/// a click, the arrow disabled.
+/// [termMouseCursor] for a control that asks for it by its states.
 WidgetStateProperty<MouseCursor> termMouseCursorByState(
   List<TermStyle?> layers,
 ) => WidgetStateProperty.resolveWith(
@@ -435,10 +386,7 @@ WidgetStateProperty<MouseCursor> termMouseCursorByState(
       WidgetStateMouseCursor.clickable.resolve(states),
 );
 
-/// The cursor a ui_core part takes over its rows, items or field: null (the
-/// part's own) unless one of [layers] (the part's `style:`, then its slot in
-/// the theme) sets a `mouseCursor`; then that, read at each state, else
-/// [standard] (a click over what presses, by default).
+/// The mouse cursor that [layers] give; null if none does.
 MouseCursor? termStateCursor(
   List<TermStyle?> layers, {
   MouseCursor? standard,
@@ -462,10 +410,7 @@ class _StyleCursor extends WidgetStateMouseCursor {
   String get debugDescription => 'TermStyleCursor';
 }
 
-/// [child], a surface a ui_core part builds (a tree's row, a split button's
-/// half, a rating's mark, a slider's thumb), under the `mouseCursor` the
-/// first of [layers] gives at [states]; as it is when none gives one, so the
-/// part's own cursor shows.
+/// [child] with the mouse cursor that [layers] give, if one does.
 Widget termCursorOver(
   List<TermStyle?> layers,
   Set<WidgetState> states,

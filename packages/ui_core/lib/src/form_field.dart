@@ -1,25 +1,8 @@
-/// A form field and a form, headless.
+/// Labels, help texts and errors for controls, and forms that check them.
 ///
-/// [RawInputDecorator] wires a control to its label, help and error: a screen
-/// reader hears the label as the control's name and the error and help as
-/// its hint, with the control marked invalid; a tap on the label focuses
-/// the control; the builder gets whether anything in the field has focus.
-///
-/// [RawFormField] and [RawForm] add validation on the widgets layer's
-/// [Form]: a submit that fails shows every error, moves focus to the first
-/// field that is wrong, and tells a screen reader how many need attention.
-///
-/// Which one a control needs:
-///
-/// - [RawInputDecorator] alone, for a control whose label, help and error
-///   the app sets itself (a settings switch, a search box): it carries their
-///   text and semantics, and validates nothing.
-/// - A [RawFormField] round the [RawInputDecorator], for a value the form
-///   checks: it registers with the [Form] above it, runs its validator and
-///   hands its `errorText` to the [RawInputDecorator], whose control takes the
-///   [RawFormField.focusNode].
-/// - [RawForm] round the fields: it submits them, and on a submit that
-///   fails focuses the first field that is wrong.
+/// [RawInputDecorator] alone is for a control whose error the app sets itself.
+/// For a value that a form checks, put a [RawFormField] round the
+/// [RawInputDecorator], and a [RawForm] round all the fields.
 library;
 
 import 'dart:math' as math;
@@ -37,12 +20,12 @@ import 'internal/semantics_proxy.dart';
 import 'internal/text_field_scope.dart';
 import 'internal/palette_field.dart';
 
-/// What a [RawInputDecorator]'s builder lays out.
+/// What a [RawInputDecorator]'s builder gets to lay out.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawInputDecoratorDetails {
-  /// The parts of a field; [RawInputDecorator] makes these.
+  /// Made by [RawInputDecorator].
   const RawInputDecoratorDetails({
     required this.control,
     required this.labelText,
@@ -57,54 +40,51 @@ class RawInputDecoratorDetails {
     this.isError = false,
   });
 
-  /// The control, carrying the field's name, hint and validity for a
-  /// screen reader.
+  /// The control. A screen reader hears the label, the help and the error with
+  /// it.
   final Widget control;
 
-  /// The label as a string, for a builder that draws its own (see [label]).
+  /// The text of the label, to draw it another way than [label].
   final String? labelText;
 
-  /// The help as a string, for a builder that draws its own (see [helper]).
+  /// The text of the help, to draw it another way than [helper].
   final String? helperText;
 
-  /// The error as a string, or null while the value is fine.
+  /// The text of the error; null for none.
   final String? errorText;
 
-  /// The label as text a screen reader skips (the control already says
-  /// it), and a tap on it focuses the control. Style it with a
-  /// [DefaultTextStyle]; a builder that draws its own label from [labelText]
-  /// wraps it in [ExcludeSemantics].
+  /// The label to show; null without one. With a [RawInputDecorator.focusNode],
+  /// a tap on it focuses the control.
+  ///
+  /// If you draw your own from [labelText], put it in an [ExcludeSemantics],
+  /// because a screen reader already hears it with the control.
   final Widget? label;
 
-  /// The help as text a screen reader skips.
+  /// The help to show; null without one.
   final Widget? helper;
 
-  /// The error as text. The control's hint carries it; it is announced as
-  /// it appears (a live region where the platform takes no announcements).
-  /// Draw this one rather than your own from [errorText], or the
-  /// announcement is lost.
+  /// The error to show; null without one. Don't draw your own from [errorText],
+  /// because this one is announced to a screen reader when it appears.
   final Widget? error;
 
-  /// Whether the field must be filled (draw its mark).
+  /// Whether the field must be filled in, for a mark such as "*".
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether anything in the field has focus.
+  /// Whether anything in the field has the focus.
   final bool focused;
 
-  /// Whether the field is in error: it has [errorText], the decorator was
-  /// told so with no error text ([RawInputDecorator.isError]), or a field
-  /// round it is in error ([RawInputDecorator.isErrorOf]). Paint the error
-  /// state from this.
+  /// Whether to show the field as wrong: it has an [errorText] or
+  /// [RawInputDecorator.isError], or a field round it has an error.
   final bool isError;
 
-  /// Whether the field shows error text ([errorText] is not null).
+  /// Whether it has an [errorText].
   bool get hasError => errorText != null;
 }
 
-/// Lays out a field's parts.
+/// Lays out a control with its label, help and error.
 ///
 /// {@category Forms & fields}
 typedef RawInputDecoratorBuilder = Widget Function(
@@ -112,34 +92,15 @@ typedef RawInputDecoratorBuilder = Widget Function(
   RawInputDecoratorDetails parts,
 );
 
-/// A control with its label, help and error.
+/// Gives a control a label, a help text and an error, which [builder] lays out.
 ///
-/// By default ([mergeSemantics] null) the field reads what its child brings
-/// to the semantics tree. A child that holds one control (a text field, a
-/// select, a switch, a slider) is one node, which takes the label as its
-/// name and the error and help as its hint. A child that holds several (a
-/// stepper's buttons and entry, segmented buttons, a wrap of chips, radios)
-/// keeps each control's own node, so a tap through the semantics tree (a
-/// screen reader's, or a click on the web with semantics on) reaches the
-/// control under it; the label names them as a group. When the child
-/// already says the label (a stepper named as its field, or a group that
-/// names itself on its own node), the label is not added again, so it is
-/// read once. ui_core's number field and tag input carry the label, error
-/// and help on their text entry's own node, beside their step buttons and
-/// tags, and the field's node says none of them.
+/// A screen reader hears the label as the name of the control, and the help and
+/// the error with it. With several controls inside, such as radio buttons, the
+/// label names the group.
 ///
-/// A text entry keeps its node as controls come and go beside it (a clear
-/// key that shows with the first letter): on the web that node is the
-/// browser's input, and a new one loses what is typed meanwhile. The entry
-/// is the field's node, alone or beside controls with nodes of their own,
-/// while nothing between them makes a node: a tap that focuses the entry
-/// from anywhere on its line is left out of the semantics tree
-/// (`GestureDetector.excludeFromSemantics`), as the gesture detector of
-/// Flutter's own text field is. A press that stays in the tree gives the
-/// entry a node of its own beside it. Alone, that entry is still merged
-/// with the field's label and hint, so it is read as a named text field;
-/// once a second control joins, it stands apart under the field's node,
-/// and on the web it is then a new input.
+/// On the web, set `excludeFromSemantics` on a [GestureDetector] round a text
+/// field. Otherwise a button that appears beside the text can make the field
+/// lose typed letters.
 ///
 /// ```dart
 /// RawInputDecorator(
@@ -153,7 +114,7 @@ typedef RawInputDecoratorBuilder = Widget Function(
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawInputDecorator extends StatefulWidget {
-  /// A field around [child].
+  /// Gives [child] a label, a help text and an error.
   const RawInputDecorator({
     super.key,
     required this.builder,
@@ -170,84 +131,56 @@ class RawInputDecorator extends StatefulWidget {
     this.errorMarksInside = true,
   });
 
-  /// Lays out the parts.
+  /// Lays out the control with its label, help and error.
   final RawInputDecoratorBuilder builder;
 
-  /// The control the label, help and error belong to.
+  /// The control.
   final Widget child;
 
-  /// What the field is: its label's text, and its control's name.
+  /// The label, also the control's name for a screen reader.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text.
   final String? helperText;
 
-  /// What is wrong, or null. A field with an error is invalid: a screen
-  /// reader hears it so ([SemanticsValidationResult.invalid]), and the
-  /// error's text is its hint.
+  /// What is wrong; null for no error. A screen reader hears it, and that the
+  /// control is invalid.
   final String? errorText;
 
-  /// Whether it is in error with no text to say why: a screen reader
-  /// hears it invalid ([SemanticsValidationResult.invalid]), as it does a
-  /// field with [errorText], and the builder's
-  /// [RawInputDecoratorDetails.isError] is true. As `RawButton.isError`.
+  /// Whether the value is wrong, when there is no [errorText].
   final bool isError;
 
-  /// Whether the field's error puts the controls inside it in error too
-  /// ([isErrorOf]). True by default: a form field hands its error to the
-  /// field it wraps. False for a group whose fields say for themselves which
-  /// of them is wrong, as a date's day, month and year boxes or a fieldset
-  /// of choices do: the group is in error, a field inside only by its own
-  /// [errorText] or [isError]. A field round the group in error stops here
-  /// too.
+  /// Whether an error of this field also puts the controls in it into their
+  /// error state ([isErrorOf]).
+  ///
+  /// Set it to false for a group whose controls say themselves which one is
+  /// wrong, such as the day, month and year of a date.
   final bool errorMarksInside;
 
-  /// Whether it must be filled. Its node carries the required flag
-  /// ([SemanticsProperties.isRequired]); where the platform says nothing
-  /// of the flag, its name also ends with [requiredHint] (with no
-  /// [labelText], its hint starts with them).
+  /// Whether it must be filled in. A screen reader hears it.
   final bool required;
 
-  /// Whether it can be used.
+  /// Whether it can be used. It only tells [builder]: disable the control
+  /// yourself.
   final bool enabled;
 
-  /// The control's focus: a tap on the label requests it. The caller's,
-  /// who disposes it; the field only requests it.
+  /// The control's focus node, which you dispose; give the control the same
+  /// one. A tap on the label moves the focus to it.
   final FocusNode? focusNode;
 
-  /// Whether the label, hint and validity join the control's own node:
-  /// true always (one node for the whole child), false never (the label
-  /// names the child as a group and each control keeps its node), null as
-  /// the child's controls say (see [RawInputDecorator]).
+  /// Whether a screen reader takes the field and its controls as one thing.
+  /// Null does so for one control, and keeps several apart.
   final bool? mergeSemantics;
 
-  /// Added to the name of a required field where the platform says nothing
-  /// of the required flag; null: [RawWidgetsLocalizations.requiredHint].
-  /// A field with no [labelText] is named by what its control says (the
-  /// text it draws, a semantic label): its hint starts with them, as it
-  /// does where the control says the label itself.
-  ///
-  /// In Flutter 3.47 only the web reads the flag aloud (`aria-required`);
-  /// Android, iOS, macOS, Windows and Linux carry it and say nothing. So
-  /// the hint goes everywhere but the web, and on the web too unless the
-  /// field's node is its text entry (one text field, alone or beside
-  /// controls with nodes of their own), whose input the flag marks: a
-  /// group, a select or a field that merges its whole child keeps it.
+  /// What a screen reader hears for a required field, where the platform
+  /// doesn't say so itself. Null uses [RawWidgetsLocalizations.requiredHint].
   final String? requiredHint;
 
-  /// Whether the field round [context] is in error: a [RawInputDecorator]
-  /// above it has an [errorText] or [isError], or a field round that one is
-  /// in error. False outside a field.
+  /// Whether the field round [context] has an error. False outside a field.
   ///
-  /// A field's error reaches every control inside it, so a form field that
-  /// wraps a design system's own text field, select or checkbox puts that
-  /// control in its error state too, as Material's `TextFormField` hands its
-  /// error to its `TextField`. ui_core's text entries read it themselves
-  /// (`RawTextField`, [RawDateField], [RawTimeField], `RawOtpField`,
-  /// `RawInputGroup`, `RawNumberField`): their states hold
-  /// [WidgetState.error] and their nodes say they are invalid. A control on
-  /// a `RawButton` (a checkbox, a radio, a select's button, an upload's
-  /// button) passes it as `RawButton.isError`:
+  /// ui_core's text fields read it themselves. Pass it to a control of yours
+  /// that is built on a `RawButton`, such as a checkbox or a select. The
+  /// control then shows its error state, and the field shows the message.
   ///
   /// ```dart
   /// RawButton(
@@ -256,10 +189,6 @@ class RawInputDecorator extends StatefulWidget {
   ///   builder: (context, states, child) => const SizedBox(),
   /// )
   /// ```
-  ///
-  /// The message stays the field's: a control inside draws its error state,
-  /// not the text. A group whose fields say for themselves which is wrong
-  /// stops it with [errorMarksInside].
   static bool isErrorOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FieldError>()?.isError ??
       false;
@@ -492,11 +421,8 @@ class _RawFieldState extends State<RawInputDecorator> {
   }
 }
 
-/// The cursor over a field's label, which focuses [node]'s control on a tap:
-/// read as the pointer arrives, as the control may be built after the label.
-/// The text cursor over a text entry's label ([EditableText], or ui_core's
-/// typed date and time fields), as Material's text field shows it over its
-/// whole decoration; the click cursor over any other control's.
+/// The mouse cursor over a label: the text cursor for a text field, the click
+/// cursor for any other control.
 @immutable
 class _LabelCursor extends MouseCursor {
   const _LabelCursor(this.node);
@@ -542,17 +468,11 @@ class _LabelCursorSession extends MouseCursorSession {
   void dispose() => _shown.dispose();
 }
 
-/// A [FormField] whose control [RawForm] can focus: give [focusNode]
-/// to the control.
+/// A field of a [RawForm], checked by its [validator].
 ///
-/// It validates and registers; it draws no label, help or error and adds
-/// nothing to the semantics tree. Build a [RawInputDecorator] in [builder] and
-/// pass it the field's `errorText`, so the error is shown and read as the
-/// control's hint.
-///
-/// An error the server sent back for the value goes in [forceErrorText]:
-/// it is the field's error while it is set, [validator] not asked, and a
-/// failed submit focuses the field as for its own error.
+/// It draws nothing: build a [RawInputDecorator] in the builder and pass it the
+/// `errorText`. Give [focusNode] to the control. An error from your server goes
+/// in [forceErrorText], which is shown in place of the [validator]'s.
 ///
 /// ```dart
 /// RawFormField<String>(
@@ -564,7 +484,7 @@ class _LabelCursorSession extends MouseCursorSession {
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawFormField<T> extends FormField<T> {
-  /// A form field validated by [validator], built by [builder].
+  /// A form field that [validator] checks.
   RawFormField({
     super.key,
     required FormFieldBuilder<T> builder,
@@ -584,8 +504,8 @@ class RawFormField<T> extends FormField<T> {
          ),
        );
 
-  /// The control's focus, which a failed submit moves to the first field
-  /// that is wrong. The caller's, who disposes it; the form only requests
+  /// The control's focus node, which you dispose. After a failed submit the
+  /// focus moves to the first wrong field; null focuses the first control in
   /// it.
   final FocusNode? focusNode;
 }
@@ -646,10 +566,11 @@ class _RegisteredState extends State<_Registered> {
       Focus(focusNode: _area, includeSemantics: false, child: widget.child);
 }
 
-/// A [Form] that, on a submit that fails, shows every error, moves focus to
-/// the first field that is wrong (scrolling it into view) and tells a
-/// screen reader how many fields need attention; after that, errors update
-/// as the reader edits.
+/// A form that checks its fields when it is submitted.
+///
+/// If a field is wrong, all errors show, the focus moves to the first wrong
+/// field and a screen reader hears how many there are. From then on the errors
+/// change while the user types.
 ///
 /// ```dart
 /// RawForm(onSubmitted: () {}, child: const SizedBox())
@@ -657,7 +578,7 @@ class _RegisteredState extends State<_Registered> {
 ///
 /// {@category Forms & fields}
 class RawForm extends StatefulWidget {
-  /// A form around [child].
+  /// A form with its fields in [child].
   const RawForm({
     super.key,
     required this.child,
@@ -665,22 +586,22 @@ class RawForm extends StatefulWidget {
     this.problemsMessage,
   });
 
-  /// The fields, laid out by the caller.
+  /// The fields.
   final Widget child;
 
-  /// Called by [RawFormState.submit] when every field is fine, after
-  /// each field's `onSaved`.
+  /// Called by [RawFormState.submit] when all fields are right, after their
+  /// `onSaved`.
   final VoidCallback? onSubmitted;
 
-  /// What a screen reader hears when `count` fields are wrong; null:
+  /// What a screen reader hears when `count` fields are wrong; null uses
   /// [RawWidgetsLocalizations.formProblemsMessage].
   final String Function(int count)? problemsMessage;
 
-  /// The nearest form's state, or null.
+  /// The state of the nearest form; null without one.
   static RawFormState? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_RawFormScope>()?.state;
 
-  /// The nearest form's state.
+  /// The state of the nearest form. There must be one.
   static RawFormState of(BuildContext context) {
     final state = maybeOf(context);
     assert(state != null, 'No RawForm above this context.');
@@ -704,7 +625,7 @@ class RawForm extends StatefulWidget {
   }
 }
 
-/// The state of a [RawForm]: submit and reset it.
+/// The state of a [RawForm], to submit or reset it.
 ///
 /// {@category Forms & fields}
 class RawFormState extends State<RawForm> {
@@ -712,9 +633,9 @@ class RawFormState extends State<RawForm> {
   final List<_RegisteredState> _fields = [];
   AutovalidateMode _mode = AutovalidateMode.disabled;
 
-  /// Validates every field; when all are fine saves them and calls
-  /// [RawForm.onSubmitted] and returns true, else focuses the first that is
-  /// wrong and returns false.
+  /// Checks all fields. If all are right, saves them, calls
+  /// [RawForm.onSubmitted] and returns true. Otherwise moves the focus to the
+  /// first wrong field and returns false.
   bool submit() {
     final form = _key.currentState!;
     if (form.validate()) {
@@ -744,7 +665,7 @@ class RawFormState extends State<RawForm> {
     return false;
   }
 
-  /// Clears every field back to its initial value and hides the errors.
+  /// Sets all fields back to their initial values and hides the errors.
   void reset() {
     _key.currentState!.reset();
     setState(() => _mode = AutovalidateMode.disabled);

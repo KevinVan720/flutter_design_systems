@@ -11,35 +11,14 @@ import '../card/card.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 
-/// One figure a page leads with ("1,240 permits issued this year"): its
-/// [label] over it, the [value] large in tabular figures, a line of
-/// [detail] under it. With a [change] and its [trend], a line between: an
-/// arrow and the signed change in the success colour for good news or the
-/// danger colour for bad (whichever way a rise counts: [increaseIsPositive];
-/// plain when it held), and the [comparison] in the secondary text colour.
-/// A [history] draws a [CivicSparkline] under them. With [onPressed] the
-/// figure stands on a [CivicCard] that is a button.
+/// An important number with its label, such as "1,240 permits". It can show how
+/// the number has changed and a small line of its history.
 ///
-/// A screen reader hears one node: the label as its name, then the figure,
-/// the change in words, the comparison, [historySummary] and the detail
-/// ("Permits issued this year": "1,240, up 8%, vs last year, To 31 October
-/// 2026"); the value as [semanticValue] when the figures alone would be
-/// read wrong. The words come from [label], [value] and [detail] when they
-/// are [Text]s; give [semanticLabel] and [semanticValue] when the first two
-/// are not.
+/// When [label] or [value] isn't a [Text], set [semanticLabel] or
+/// [semanticValue]; without them [change], [history] and [onPressed] have no
+/// effect.
 ///
-/// A figure too long for its column shrinks to fit (its baseline with it):
-/// figures in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up. Units smaller than the figure go in a [Text.rich] of [value].
-///
-/// Put the figure's source and date in [detail]: a number with no date
-/// is a number no one can check.
-///
-/// Reads [CivicStyle]'s foreground (the value) and textStyle (the value):
-/// its `style:`, then [CivicThemeData.keyFigureStyle].
-///
-/// Key figures beside each other go in a [RawStatGroup]: their figures are
-/// drawn in one size, where each alone shrinks to its own tile.
+/// Put several into a `RawStatGroup`, so that their numbers have the same size.
 ///
 /// ```dart
 /// CivicKeyFigure(
@@ -52,7 +31,7 @@ export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 /// )
 /// ```
 class CivicKeyFigure extends StatelessWidget {
-  /// [value] under [label].
+  /// The number [value] with [label].
   const CivicKeyFigure({
     super.key,
     required this.label,
@@ -70,48 +49,47 @@ class CivicKeyFigure extends StatelessWidget {
     this.onPressed,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts: "Permits issued this year".
+  /// What the number counts.
   final Widget label;
 
-  /// The figure: "1,240", "€62.50".
+  /// The number, such as "1,240". It shrinks when it doesn't fit.
   final Widget value;
 
-  /// A line under it: its date, its source.
+  /// A line under the number, such as its date and source.
   final Widget? detail;
 
-  /// How a screen reader should hear [value]; null: [value].
+  /// What a screen reader says for [value]; its text when null.
   final String? semanticValue;
 
-  /// Overrides for this figure's look.
+  /// Its style, over [CivicThemeData.keyFigureStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foreground` and `textStyle`.
   final CivicStyle? style;
 
-  /// What a screen reader calls it; null: [label]'s words.
+  /// The name for a screen reader; the text of [label] when null.
   final String? semanticLabel;
 
-  /// How much it moved, without a sign ("8%"); null shows no change.
+  /// How much it has changed, without a sign, such as "8%"; null shows no
+  /// change. Needs a [trend].
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it went up, went down or stayed.
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (complaints, days waited).
+  /// Whether it is good when the number goes up; false for something like
+  /// complaints.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last year").
+  /// What it is compared with, such as "vs last year".
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// Earlier values for a small line, the oldest first; null shows none.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 months"), heard in its
-  /// place.
+  /// A text about the line for a screen reader, such as "rising for 6 months".
   final String? historySummary;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when pressed. It is then a card; null makes it no button.
   final VoidCallback? onPressed;
 
   @override

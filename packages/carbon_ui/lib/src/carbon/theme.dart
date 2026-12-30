@@ -1,6 +1,5 @@
-/// Carbon's theme: its background and planes, its text colours, its one surface, its
-/// measures, its motion, its shapes (square, the radius open), and the
-/// [CarbonTheme] every app installs once in its `builder:`.
+/// Carbon's theme: its colours, text styles, spacing, sizes, animations, shapes
+/// and the style of each component.
 library;
 
 import 'dart:math' as math;
@@ -14,17 +13,14 @@ import 'parts/fonts.dart';
 
 part 'colors.dart';
 
-/// How one part of Carbon looks, as Material's `ButtonStyle` is: every slot a
-/// `WidgetStateProperty`, read from a part's `style:` first, then from its
-/// component theme on [CarbonThemeData], then from the look's own default.
-/// [RawStyle.backgroundColor] is the plane, [RawStyle.sideColor] a frame's or a rule's
-/// colour, [RawStyle.foregroundColor] the text.
+/// The style of a component, as its `style:` or for all of a kind in
+/// [CarbonThemeData]. Each property can depend on the state, and null leaves
+/// the default.
 ///
-/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `padding`, `corners`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`. Where it
-/// uses others, its `style` says so.
+/// Components use `backgroundColor`, `foregroundColor`, `iconColor`,
+/// `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+/// `shadows` and `overlayColor`. Where one differs, its `style` says so.
 ///
 /// ```dart
 /// final wide = CarbonStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
@@ -33,21 +29,19 @@ part 'colors.dart';
 /// {@category Theme}
 typedef CarbonStyle = RawStyle;
 
-/// How tight Carbon's controls stand: ui_core's [RawDensity] under Carbon's
-/// name. [RawDensity.standard] (a 48 px key, as on a phone),
-/// [RawDensity.comfortable] (44) or [RawDensity.compact] (40, as at a desk
-/// with a pointer). A control's tap target stays at the minimum whatever the
-/// density. Left unset, [CarbonTheme] picks: standard on a touch platform
-/// or a window under 600 wide, compact otherwise.
+/// How much room controls take: [RawDensity.standard], [RawDensity.comfortable]
+/// or [RawDensity.compact]. Fields, tabs and segmented buttons are 48, 44 or 40
+/// high.
+///
+/// When it isn't set, a [CarbonTheme] uses standard on a phone, a tablet or in
+/// a window narrower than 600, and compact otherwise.
 ///
 /// {@category Theme}
 typedef CarbonDensity = RawDensity;
 
-/// The tokens a part reads by where it stands, as Carbon's layering model
-/// gives them: a part on the background takes layer 1's tokens, a part
-/// inside it layer 2's, and so on. [CarbonLayer] counts the levels, as
-/// Carbon's `<Layer>` does; a part reads its level with
-/// `CarbonLayer.levelOf(context)`.
+/// The colours of Carbon's layers by number, where 0 is the page, 1 a card on
+/// it, and 2 a card on that one. `CarbonLayer.levelOf(context)` is the number
+/// at a place.
 ///
 /// ```dart
 /// final plane = CarbonTheme.of(context).colors.layerAt(CarbonLayer.levelOf(context) + 1);
@@ -55,8 +49,7 @@ typedef CarbonDensity = RawDensity;
 ///
 /// {@category Theme}
 extension CarbonLayering on CarbonColors {
-  /// The plane at [level]: the background at 0, then `layer-01` to
-  /// `layer-03` (past 3, layer 3).
+  /// The background of layer [level], up to 3; 0 is the page.
   Color layerAt(int level) => switch (level) {
     <= 0 => background,
     1 => layer01,
@@ -64,7 +57,7 @@ extension CarbonLayering on CarbonColors {
     _ => layer03,
   };
 
-  /// [layerAt] under a pointer.
+  /// The colour of [layerAt] while the mouse is over it.
   Color layerHoverAt(int level) => switch (level) {
     <= 0 => backgroundHover,
     1 => layerHover01,
@@ -72,7 +65,7 @@ extension CarbonLayering on CarbonColors {
     _ => layerHover03,
   };
 
-  /// [layerAt] pressed.
+  /// The colour of [layerAt] while pressed.
   Color layerActiveAt(int level) => switch (level) {
     <= 0 => backgroundActive,
     1 => layerActive01,
@@ -80,7 +73,7 @@ extension CarbonLayering on CarbonColors {
     _ => layerActive03,
   };
 
-  /// [layerAt] chosen.
+  /// The colour of [layerAt] when selected.
   Color layerSelectedAt(int level) => switch (level) {
     <= 0 => backgroundSelected,
     1 => layerSelected01,
@@ -88,7 +81,7 @@ extension CarbonLayering on CarbonColors {
     _ => layerSelected03,
   };
 
-  /// [layerAt] chosen and under a pointer.
+  /// The colour of [layerAt] when selected, while the mouse is over it.
   Color layerSelectedHoverAt(int level) => switch (level) {
     <= 0 => backgroundSelectedHover,
     1 => layerSelectedHover01,
@@ -96,30 +89,28 @@ extension CarbonLayering on CarbonColors {
     _ => layerSelectedHover03,
   };
 
-  /// The stronger grey of the layer at [level] (`layer-accent-0n`).
+  /// A stronger grey on layer [level], such as for a small label.
   Color layerAccentAt(int level) => switch (level) {
     <= 1 => layerAccent01,
     2 => layerAccent02,
     _ => layerAccent03,
   };
 
-  /// A field standing on the plane at [level]: `field-01` on the
-  /// background, `field-02` on layer 1, `field-03` above.
+  /// The background of a field that is on layer [level].
   Color fieldAt(int level) => switch (level) {
     <= 0 => field01,
     1 => field02,
     _ => field03,
   };
 
-  /// [fieldAt] under a pointer.
+  /// The colour of [fieldAt] while the mouse is over it.
   Color fieldHoverAt(int level) => switch (level) {
     <= 0 => fieldHover01,
     1 => fieldHover02,
     _ => fieldHover03,
   };
 
-  /// A subtle divider on the plane at [level]: `border-subtle-00` on
-  /// the background, `border-subtle-01` on layer 1, and so on.
+  /// The colour of a thin line on layer [level].
   Color borderSubtleAt(int level) => switch (level) {
     <= 0 => borderSubtle00,
     1 => borderSubtle01,
@@ -127,25 +118,22 @@ extension CarbonLayering on CarbonColors {
     _ => borderSubtle03,
   };
 
-  /// A strong border (a field's bottom line, a checkbox) for a part whose
-  /// plane is at [level] (1 for a field on the background).
+  /// The colour of a strong line, such as below a field or around a checkbox.
+  /// [level] is the layer of the field itself: 1 for one on the page.
   Color borderStrongAt(int level) => switch (level) {
     <= 1 => borderStrong01,
     2 => borderStrong02,
     _ => borderStrong03,
   };
 
-  /// A tile's frame at [level].
+  /// The colour of a card's border on layer [level].
   Color borderTileAt(int level) => switch (level) {
     <= 1 => borderTile01,
     2 => borderTile02,
     _ => borderTile03,
   };
 
-  /// The one shadow Carbon casts, under what floats over the page (a menu,
-  /// a popover, a toast): CSS `0 2px 6px $shadow`. A CSS blur of 6 is a
-  /// Gaussian of sigma 3, which Flutter's [BoxShadow] takes as a blur
-  /// radius of 4.33.
+  /// The shadow of what floats over the page: a menu, a popover or a toast.
   List<BoxShadow> get dropShadow => [
     BoxShadow(color: shadow, blurRadius: 4.33, offset: const Offset(0, 2)),
   ];
@@ -186,7 +174,7 @@ CarbonColors _carbonBrand(CarbonColors base, Color primary, Color? given) {
   );
 }
 
-/// Tabular figures on a style, so a column of numbers aligns.
+/// Digits of equal width, so that numbers below each other align.
 ///
 /// ```dart
 /// Text('1,204', style: CarbonTheme.of(context).textTheme.bodyCompact01.tabular)
@@ -194,19 +182,15 @@ CarbonColors _carbonBrand(CarbonColors base, Color primary, Color? given) {
 ///
 /// {@category Theme}
 extension CarbonFigures on TextStyle {
-  /// This style with tabular figures.
+  /// This style with digits of equal width.
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
 
-/// Carbon's type: IBM Plex Sans on Carbon's productive type tokens, each
-/// named as Carbon names it (`body-compact-01` is [bodyCompact01]), with
-/// its size, line height, weight and tracking from `@carbon/type`. Code is
-/// set in IBM Plex Mono.
+/// The text styles, by Carbon's own names: `body-compact-01` is
+/// [bodyCompact01]. They use IBM Plex Sans, and IBM Plex Mono for code.
 ///
-/// A phone sets the text you read and the keys' words at 16 ([touch]), so
-/// a field's words never trigger a browser's zoom and a thumb's keys read at
-/// arm's length; Carbon's web pages keep 14.
+/// On a phone, text of 14 is 16; see [touch].
 ///
 /// ```dart
 /// Text('Today', style: CarbonTheme.of(context).textTheme.heading04)
@@ -215,7 +199,8 @@ extension CarbonFigures on TextStyle {
 /// {@category Theme}
 @immutable
 class CarbonTextTheme with Diagnosticable {
-  /// Every style given, set in [typeface] (code in [monoTypeface]).
+  /// A set of text styles. To change only the font or the colours use
+  /// [CarbonTextTheme.from].
   const CarbonTextTheme({
     required this.label01,
     required this.label02,
@@ -242,8 +227,8 @@ class CarbonTextTheme with Diagnosticable {
     this.monoTypeface = plexMono,
   });
 
-  /// IBM Plex Sans, bundled, falling back to IBM Plex Sans Arabic for
-  /// Arabic.
+  /// IBM Plex Sans, with IBM Plex Sans Arabic for Arabic. It comes with the
+  /// package.
   static const RawTypeface plexSans = RawTypeface(
     family: carbonTextFamily,
     package: carbonFontPackage,
@@ -251,7 +236,7 @@ class CarbonTextTheme with Diagnosticable {
     capHeight: carbonTextCapHeightFactor,
   );
 
-  /// IBM Plex Mono, bundled, for code.
+  /// IBM Plex Mono, for code. It comes with the package.
   static const RawTypeface plexMono = RawTypeface(
     family: carbonMonoFamily,
     package: carbonFontPackage,
@@ -263,12 +248,9 @@ class CarbonTextTheme with Diagnosticable {
       ? carbonArabicFamily
       : 'packages/$carbonFontPackage/$carbonArabicFamily';
 
-  /// Carbon's productive tokens in [colors], set in [typeface] (IBM Plex
-  /// Sans by default; any typeface: the scale and the weights carry the look)
-  /// and code in [monoTypeface]. [fontFamilyFallback] (as a `TextStyle`
-  /// names the surfaces) follows the surface's own fallbacks, for the scripts it
-  /// does not draw (Chinese, Japanese...). [touch] sets the one-line and
-  /// reading styles at 16, as [CarbonTextTheme.touch] does.
+  /// Carbon's text styles in [colors], with your own font as [typeface] and
+  /// [monoTypeface]. [fontFamilyFallback] are the fonts for languages that
+  /// these don't have, such as Chinese.
   ///
   /// ```dart
   /// CarbonTextTheme.from(CarbonColors.white, typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
@@ -344,89 +326,85 @@ class CarbonTextTheme with Diagnosticable {
     return touch ? theme.touch : theme;
   }
 
-  /// A field's label, a tag's words, a caption (12/16). (`label-01`)
+  /// The label of a field, a tag or a caption: size 12.
   final TextStyle label01;
 
-  /// A larger label (14/18). (`label-02`)
+  /// A larger label: size 14.
   final TextStyle label02;
 
-  /// Help under a field (12/16). (`helper-text-01`)
+  /// The help text below a field: size 12.
   final TextStyle helperText01;
 
-  /// Larger help (14/18). (`helper-text-02`)
+  /// A larger help text: size 14.
   final TextStyle helperText02;
 
-  /// Legal words (12/16). (`legal-01`)
+  /// Legal text: size 12.
   final TextStyle legal01;
 
-  /// Larger legal words (14/18). (`legal-02`)
+  /// Larger legal text: size 14.
   final TextStyle legal02;
 
-  /// A key's, a tab's, a menu row's or a field's words: one line (14/18). (`body-compact-01`)
+  /// A button, a tab, a menu item or a field, on one line: size 14.
   final TextStyle bodyCompact01;
 
-  /// One line at 16 (16/22). (`body-compact-02`)
+  /// The same on one line, in size 16.
   final TextStyle bodyCompact02;
 
-  /// Words to read (14/20). (`body-01`)
+  /// Text to read: size 14.
   final TextStyle body01;
 
-  /// Words to read at 16 (16/24). (`body-02`)
+  /// Text to read in size 16.
   final TextStyle body02;
 
-  /// Code, in Plex Mono (12/16). (`code-01`)
+  /// Code, in IBM Plex Mono: size 12.
   final TextStyle code01;
 
-  /// Code at 14, in Plex Mono (14/20). (`code-02`)
+  /// Larger code: size 14.
   final TextStyle code02;
 
-  /// A heading on one line: a tile's or a section's name (14/18, semibold). (`heading-compact-01`)
+  /// The heading of a card or a section, on one line: size 14, semibold.
   final TextStyle headingCompact01;
 
-  /// A heading on one line at 16 (16/22, semibold). (`heading-compact-02`)
+  /// The same on one line, in size 16.
   final TextStyle headingCompact02;
 
-  /// A small heading (14/20, semibold). (`heading-01`)
+  /// A small heading: size 14, semibold.
   final TextStyle heading01;
 
-  /// A heading (16/24, semibold). (`heading-02`)
+  /// A heading: size 16, semibold.
   final TextStyle heading02;
 
-  /// A modal's, a card's or a top bar's name (20/28). (`heading-03`)
+  /// The title of a dialog or a sheet: size 20.
   final TextStyle heading03;
 
-  /// A page's name (28/36). (`heading-04`)
+  /// The title of a page: size 28.
   final TextStyle heading04;
 
-  /// A large page name (32/40). (`heading-05`)
+  /// A large title: size 32.
   final TextStyle heading05;
 
-  /// A display line (42/50, light). (`heading-06`)
+  /// A very large, light title: size 42.
   final TextStyle heading06;
 
-  /// The largest display line (54/64, light). (`heading-07`)
+  /// The largest title, light: size 54.
   final TextStyle heading07;
 
-  /// The surface every style but code is set in: its family, fallbacks and cap
-  /// height.
+  /// The font of all styles except code.
   final RawTypeface typeface;
 
-  /// The surface code is set in.
+  /// The font of code.
   final RawTypeface monoTypeface;
 
-  /// The surface's capitals over its size, for `RawCapCenter`: its cap
-  /// height, else IBM Plex Sans's.
+  /// The height of a capital letter as a share of the font size, for
+  /// `RawCapCenter`.
   double get textCapHeightFactor =>
       typeface.capHeight ?? carbonTextCapHeightFactor;
 
-  /// The surfaces [CarbonTheme] lists in its `RawTypefaceScope`, so a label
-  /// centres by the capitals Carbon measured.
+  /// Both fonts, for a `RawTypefaceScope`.
   List<RawTypeface> get typefaces => [typeface, monoTypeface];
 
-  /// This scale at a phone's reading size: [bodyCompact01], [body01],
-  /// [headingCompact01] and [heading01] at their 16 px steps
-  /// ([bodyCompact02], [body02], [headingCompact02], [heading02]); the rest
-  /// as they are.
+  /// The text styles of a phone: [bodyCompact01], [body01], [headingCompact01]
+  /// and [heading01] in size 16. A [CarbonTheme] uses them there by itself.
   CarbonTextTheme get touch {
     TextStyle up(TextStyle s, TextStyle to) => s.copyWith(
       fontSize: to.fontSize,
@@ -441,7 +419,7 @@ class CarbonTextTheme with Diagnosticable {
     );
   }
 
-  /// This with the given styles replaced.
+  /// A copy with the given styles replaced.
   CarbonTextTheme copyWith({
     TextStyle? label01,
     TextStyle? label02,
@@ -492,7 +470,7 @@ class CarbonTextTheme with Diagnosticable {
     monoTypeface: monoTypeface ?? this.monoTypeface,
   );
 
-  /// Between [a] and [b] at [t]; a surface does not blend.
+  /// Between [a] and [b] at [t]. The font changes at once, halfway.
   static CarbonTextTheme lerp(CarbonTextTheme a, CarbonTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle l(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -549,9 +527,8 @@ class CarbonTextTheme with Diagnosticable {
     monoTypeface,
   ];
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s text colours takes [to]'s for the same words; its size, weight,
-  /// family and any other colour stay.
+  /// These styles in the colours of [to] instead of [from]; a colour of your
+  /// own stays.
   CarbonTextTheme _recoloured(CarbonColors from, CarbonColors to) {
     Color textPrimary(CarbonColors c) => c.textPrimary;
     Color textSecondary(CarbonColors c) => c.textSecondary;
@@ -607,62 +584,58 @@ class CarbonTextTheme with Diagnosticable {
   }
 }
 
-/// Carbon's spacing scale, by Carbon's names (`spacing-05` is
-/// [spacing05]): 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 and 160, from
-/// `@carbon/layout`. [pageMargin] gives a page's margin for its window.
+/// Carbon's spacing, by its own names: `spacing-05` is [spacing05]. The steps
+/// are 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 and 160, as in
+/// `@carbon/layout`. [pageMargin] is the space beside a page's content.
 ///
 /// {@category Theme}
 abstract final class CarbonSpacing {
-  /// 2 (`spacing-01`).
+  /// 2; Carbon's `spacing-01`.
   static const double spacing01 = 2;
 
-  /// 4 (`spacing-02`).
+  /// 4; Carbon's `spacing-02`.
   static const double spacing02 = 4;
 
-  /// 8 (`spacing-03`).
+  /// 8; Carbon's `spacing-03`.
   static const double spacing03 = 8;
 
-  /// 12 (`spacing-04`).
+  /// 12; Carbon's `spacing-04`.
   static const double spacing04 = 12;
 
-  /// 16 (`spacing-05`).
+  /// 16; Carbon's `spacing-05`.
   static const double spacing05 = 16;
 
-  /// 24 (`spacing-06`).
+  /// 24; Carbon's `spacing-06`.
   static const double spacing06 = 24;
 
-  /// 32 (`spacing-07`).
+  /// 32; Carbon's `spacing-07`.
   static const double spacing07 = 32;
 
-  /// 40 (`spacing-08`).
+  /// 40; Carbon's `spacing-08`.
   static const double spacing08 = 40;
 
-  /// 48 (`spacing-09`).
+  /// 48; Carbon's `spacing-09`.
   static const double spacing09 = 48;
 
-  /// 64 (`spacing-10`).
+  /// 64; Carbon's `spacing-10`.
   static const double spacing10 = 64;
 
-  /// 80 (`spacing-11`).
+  /// 80; Carbon's `spacing-11`.
   static const double spacing11 = 80;
 
-  /// 96 (`spacing-12`).
+  /// 96; Carbon's `spacing-12`.
   static const double spacing12 = 96;
 
-  /// 160 (`spacing-13`).
+  /// 160; Carbon's `spacing-13`.
   static const double spacing13 = 160;
 
-  /// A page's margin for a window [width] wide: 16 below Carbon's `md`
-  /// breakpoint (672), 32 from it.
+  /// The space beside a page's content in a window of [width]: 16, and 32 from
+  /// 672.
   static double pageMargin(double width) => width < 672 ? spacing05 : spacing07;
 }
 
-/// Carbon's measures: its parts' heights and sizes (@carbon/layout's
-/// `sm` 32, `md` 40, `lg` 48), each replaceable on
-/// [CarbonThemeData.metrics] ([standard] by default). A button stands at
-/// Carbon's default `lg` (48) everywhere; a field, a content switcher
-/// and a line tab stand at `lg` on a phone and come down to Carbon's
-/// default `md` (40) at a desk through [CarbonThemeData.density].
+/// The sizes of components, which an app can replace in
+/// [CarbonThemeData.metrics].
 ///
 /// ```dart
 /// CarbonThemeData.light().copyWith(metrics: CarbonMetrics.standard.copyWith(buttonHeight: 52))
@@ -671,7 +644,7 @@ abstract final class CarbonSpacing {
 /// {@category Theme}
 @immutable
 class CarbonMetrics with Diagnosticable {
-  /// Carbon's measures, each replaceable.
+  /// Carbon's sizes, unless you give others.
   const CarbonMetrics({
     this.buttonHeight = 48,
     this.smallButtonHeight = 32,
@@ -689,67 +662,61 @@ class CarbonMetrics with Diagnosticable {
     this.stateLayerSize = 40,
   });
 
-  /// Carbon's own measures: a phone's.
+  /// The default sizes.
   static const CarbonMetrics standard = CarbonMetrics();
 
-  /// Carbon's measures at a desk, where [CarbonTheme] reads a pointer: a
-  /// small control's plate at 32. Fields, content switchers and line tabs
-  /// come down to `md` through the density.
+  /// The default sizes on a desktop, with a smaller [stateLayerSize].
   static const CarbonMetrics pointer = CarbonMetrics(stateLayerSize: 32);
 
-  /// The measures of the theme above [context].
+  /// The sizes of the theme at [context].
   static CarbonMetrics of(BuildContext context) =>
       CarbonTheme.of(context).metrics;
 
-  /// A button's height: Carbon's default `lg` (48), at every density.
+  /// The height of a button, at every density.
   final double buttonHeight;
 
-  /// A small button's: Carbon's `sm` (32), its target 40 all the same.
+  /// The height of a small button.
   final double smallButtonHeight;
 
-  /// A field's at the standard density: `lg` (48); `md` (40) at a desk.
+  /// The height of a field, at the standard density.
   final double fieldHeight;
 
-  /// A tag's: Carbon's `md` (24).
+  /// The height of a tag. No component uses it: [CarbonTag.size] sets the
+  /// height.
   final double tagHeight;
 
-  /// A checkbox's side: Carbon's 16.
+  /// The width and height of a checkbox.
   final double checkSide;
 
-  /// A radio button's side: Carbon's 18.
+  /// The width and height of a radio button.
   final double radioSide;
 
-  /// A toggle's track: Carbon's 48 × 24.
+  /// The size of a switch.
   final Size switchSize;
 
-  /// A toggle's knob: Carbon's 18.
+  /// The width and height of a switch's thumb.
   final double switchThumb;
 
-  /// A slider's thumb: Carbon's 14, round (20 while dragged or focused).
+  /// The width and height of a slider's thumb.
   final double sliderThumb;
 
-  /// A content switcher's height at the standard density: `lg` (48);
-  /// `md` (40) at a desk.
+  /// The height of a segmented button, at the standard density.
   final double segmentedHeight;
 
-  /// The least space above and below a key's words inside its plane, 6
-  /// (the cap-centred words keep 4 at least): at twice the text the plane
-  /// grows round the text instead of touching them.
+  /// The least space above and below a button's label. No component uses it.
   final double labelInset;
 
-  /// A selectable or dismissible tag's height when it acts as a chip:
-  /// Carbon's `lg` tag (32), its target 40.
+  /// The height of a chip. No component uses it.
   final double chipHeight;
 
-  /// A tab's height at the standard density: 48; a line tab's `md` (40)
-  /// at a desk. A contained tab stays at Carbon's `lg` (48).
+  /// The height of a tab, at the standard density.
   final double tabHeight;
 
-  /// The plate round a small control under a pointer or a finger (40
-  /// across; 32 at a desk), as Material's state layer.
+  /// The width and height of the background that a checkbox, a radio button or
+  /// a switch gets for hover and press.
   final double stateLayerSize;
 
-  /// A copy with the given measures replaced.
+  /// A copy with the given sizes replaced.
   CarbonMetrics copyWith({
     double? buttonHeight,
     double? smallButtonHeight,
@@ -854,22 +821,9 @@ class CarbonMetrics with Diagnosticable {
   }
 }
 
-/// Carbon's motion, from `@carbon/motion`: productive (quick, plain)
-/// for the parts you work in, expressive for a modal arriving. Durations are
-/// Carbon's tokens (fast-01 70 ms, fast-02 110, moderate-01 150,
-/// moderate-02 240, slow-01 400, slow-02 700) and the curves its easings.
-/// Each is a `RawMotion` on [CarbonThemeData.motion] ([standard] by
-/// default): a timed curve, a spring, or [RawMotion.none]; [off] stills them
-/// all. Reduce Motion stills them whatever is given.
-///
-/// | Token | Time | Curve | For |
-/// |---|---|---|---|
-/// | [press], [release] | fast-01, 70 ms | standard, productive | a key's or a row's fill |
-/// | [focus] | none | | Carbon draws its focus border at once |
-/// | [state] | fast-01, 70 ms | exit, productive | a toggle's knob, a box's tick, a tab's line |
-/// | [panel] / [panelExit] | fast-02, 110 ms | entrance / exit, productive | a menu, a list box, a toast, an accordion |
-/// | [sheet] / [sheetExit] | moderate-02, 240 ms | entrance / exit, expressive | a modal, a side panel, a sheet |
-/// | [page] | moderate-02, 240 ms | entrance, productive | a page pushed |
+/// How components animate, which an app can replace in
+/// [CarbonThemeData.motion]. [off] turns all of it off; when the device asks
+/// for less motion, that happens by itself.
 ///
 /// ```dart
 /// CarbonThemeData.white().copyWith(motion: CarbonMotion.off)
@@ -878,7 +832,7 @@ class CarbonMetrics with Diagnosticable {
 /// {@category Theme}
 @immutable
 class CarbonMotion with Diagnosticable {
-  /// Carbon's motion, each replaceable by any `RawMotion`.
+  /// Carbon's animations, unless you give others.
   const CarbonMotion({
     this.press = const RawMotion.timed(duration: fast01, curve: standardCurve),
     this.release = const RawMotion.timed(
@@ -907,46 +861,46 @@ class CarbonMotion with Diagnosticable {
     ),
   });
 
-  /// `$duration-fast-01`: 70 ms.
+  /// 70 ms; Carbon's `duration-fast-01`.
   static const Duration fast01 = Duration(milliseconds: 70);
 
-  /// `$duration-fast-02`: 110 ms.
+  /// 110 ms; Carbon's `duration-fast-02`.
   static const Duration fast02 = Duration(milliseconds: 110);
 
-  /// `$duration-moderate-01`: 150 ms.
+  /// 150 ms; Carbon's `duration-moderate-01`.
   static const Duration moderate01 = Duration(milliseconds: 150);
 
-  /// `$duration-moderate-02`: 240 ms.
+  /// 240 ms; Carbon's `duration-moderate-02`.
   static const Duration moderate02 = Duration(milliseconds: 240);
 
-  /// `$duration-slow-01`: 400 ms.
+  /// 400 ms; Carbon's `duration-slow-01`.
   static const Duration slow01 = Duration(milliseconds: 400);
 
-  /// `$duration-slow-02`: 700 ms.
+  /// 700 ms; Carbon's `duration-slow-02`.
   static const Duration slow02 = Duration(milliseconds: 700);
 
-  /// `motion(standard, productive)`: cubic-bezier(0.2, 0, 0.38, 0.9).
+  /// The curve for a change that stays in view.
   static const Curve standardCurve = Cubic(0.2, 0, 0.38, 0.9);
 
-  /// `motion(entrance, productive)`: cubic-bezier(0, 0, 0.38, 0.9).
+  /// The curve for something that appears.
   static const Curve entranceCurve = Cubic(0, 0, 0.38, 0.9);
 
-  /// `motion(exit, productive)`: cubic-bezier(0.2, 0, 1, 0.9).
+  /// The curve for something that goes away.
   static const Curve exitCurve = Cubic(0.2, 0, 1, 0.9);
 
-  /// `motion(standard, expressive)`: cubic-bezier(0.4, 0.14, 0.3, 1).
+  /// A livelier curve for a change that stays in view.
   static const Curve expressiveStandardCurve = Cubic(0.4, 0.14, 0.3, 1);
 
-  /// `motion(entrance, expressive)`: cubic-bezier(0, 0, 0.3, 1).
+  /// A livelier curve for something that appears.
   static const Curve expressiveEntranceCurve = Cubic(0, 0, 0.3, 1);
 
-  /// `motion(exit, expressive)`: cubic-bezier(0.4, 0.14, 1, 1).
+  /// A livelier curve for something that goes away.
   static const Curve expressiveExitCurve = Cubic(0.4, 0.14, 1, 1);
 
-  /// Carbon's own motion.
+  /// The default animations.
   static const CarbonMotion standard = CarbonMotion();
 
-  /// No motion: every part lands where it goes at once.
+  /// No animations.
   static const CarbonMotion off = CarbonMotion(
     press: RawMotion.none,
     release: RawMotion.none,
@@ -960,46 +914,46 @@ class CarbonMotion with Diagnosticable {
     theme: RawMotion.none,
   );
 
-  /// The motion of the theme above [context].
+  /// The animations of the theme at [context].
   static CarbonMotion of(BuildContext context) =>
       CarbonTheme.of(context).motion;
 
-  /// A key's or a row's tone going down under a finger.
+  /// What follows a finger, such as a slider's thumb.
   final RawMotion press;
 
-  /// A key's tone coming back.
+  /// The colour of a button when it is let go. No component uses it: colours
+  /// change with [state].
   final RawMotion release;
 
-  /// A state changing: a thumb sliding, a box ticking, a tab's rule moving
-  /// to the new tab.
+  /// A change of state: the colours of a button, a switch, or the line of a
+  /// tab.
   final RawMotion state;
 
-  /// The focus border appearing after a key: none, as Carbon draws it.
+  /// The focus border; it has no animation.
   final RawMotion focus;
 
-  /// A menu, a select's list, a toast, a row expanding.
+  /// A menu, a list, a toast or a section that opens or closes.
   final RawMotion panel;
 
-  /// [panel] leaving.
+  /// A menu, a list or a toast that closes. No component uses it: they close
+  /// with [panel].
   final RawMotion panelExit;
 
-  /// A sheet, a side panel or a dialog arriving.
+  /// A dialog or a sheet that opens or closes.
   final RawMotion sheet;
 
-  /// [sheet] leaving.
+  /// A dialog or a sheet that closes. No component uses it: they close with
+  /// [sheet].
   final RawMotion sheetExit;
 
-  /// A page pushed: the new one slides 24 px from the end and fades in;
-  /// popping runs it back.
+  /// Text that arrives in a [CarbonArrivingText]. The change from one page to
+  /// the next doesn't follow it; see [CarbonPageTransitionsBuilder].
   final RawMotion page;
 
-  /// The theme changing (another palette), as [AnimatedCarbonTheme] runs it;
-  /// light to dark turns on one frame.
+  /// The change to another theme, in an [AnimatedCarbonTheme].
   final RawMotion theme;
 
-  /// [motion] as a spring: a spring as it is, a timed token as a critically
-  /// damped spring that settles (to 1%) in its time, [RawMotion.none] as one
-  /// stiff enough to land within a frame.
+  /// [motion] as a spring, which takes about as long as it.
   static ({double dampingRatio, double stiffness}) springOf(RawMotion motion) =>
       switch (motion) {
         RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -1015,29 +969,29 @@ class CarbonMotion with Diagnosticable {
         _ => (dampingRatio: 1, stiffness: 1e6),
       };
 
-  /// [press] as a spring ([springOf]).
+  /// [press] as a spring.
   ({double dampingRatio, double stiffness}) get pressSpring => springOf(press);
 
-  /// [release] as a spring ([springOf]).
+  /// [release] as a spring.
   ({double dampingRatio, double stiffness}) get releaseSpring =>
       springOf(release);
 
-  /// [state] as a spring ([springOf]).
+  /// [state] as a spring.
   ({double dampingRatio, double stiffness}) get stateSpring => springOf(state);
 
-  /// [focus] as a spring ([springOf]).
+  /// [focus] as a spring.
   ({double dampingRatio, double stiffness}) get focusSpring => springOf(focus);
 
-  /// [panel] as a spring ([springOf]).
+  /// [panel] as a spring.
   ({double dampingRatio, double stiffness}) get panelSpring => springOf(panel);
 
-  /// [sheet] as a spring ([springOf]).
+  /// [sheet] as a spring.
   ({double dampingRatio, double stiffness}) get sheetSpring => springOf(sheet);
 
-  /// [theme] as a spring ([springOf]).
+  /// [theme] as a spring.
   ({double dampingRatio, double stiffness}) get themeSpring => springOf(theme);
 
-  /// A copy with the given motion replaced.
+  /// A copy with the given animations replaced.
   CarbonMotion copyWith({
     RawMotion? press,
     RawMotion? release,
@@ -1105,26 +1059,12 @@ class CarbonMotion with Diagnosticable {
   }
 }
 
-/// Carbon's shapes on ui_core's scheme: square by default, the radius open.
-/// Carbon's own presets keep to the ranges below; any scheme an app gives
-/// is drawn as given.
-///
-/// | Constant | Default | Range | Why |
-/// |---|---|---|---|
-/// | corner style | round | round | a radius softens a plane; a bevel or a notch would read as a cut |
-/// | extraSmall (tags, checkboxes) | 0 | 0 to 4 | a small part stays a square |
-/// | small (keys, fields, chips) | 0 | 0 to 8 | square keys keep the grid's edges true |
-/// | medium (cards, tiles) | 0 | 0 to 8 | |
-/// | large (dialogs, menus) | 0 | 0 to 12 | |
-/// | extraLarge (sheets) | 0 | 0 to 16 | |
-/// | full | half the short side | fixed | a radio stays a circle |
-/// | stroke | 1 | 1 to 2 | a rule is a hairline; past 2 it shouts |
-/// | depth | 0 | 0 | planes, not shadows: only a menu and a toast float |
-/// | corners | per corner | per corner | Carbon's own parts keep theirs symmetric |
+/// Carbon's shapes: square corners and thin lines. For round corners give
+/// [CarbonThemeData.shapes] a scheme of your own.
 ///
 /// {@category Theme}
 abstract final class CarbonShapes {
-  /// Carbon's scheme: square corners, a 1 px rule, no depth.
+  /// The default shapes.
   static const RawShapeScheme scheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 0,
@@ -1137,10 +1077,8 @@ abstract final class CarbonShapes {
     depth: 0,
   );
 
-  /// The ranges Carbon's design keeps its own scheme in ([scheme]'s
-  /// table), for docs, an editor's sliders and the presets' tests. Nothing
-  /// applies them: any scheme is drawn as given, and `shapeRanges.describe`
-  /// lists what lies outside them.
+  /// How round Carbon's own themes can get. It is only information, such as for
+  /// a slider: a scheme outside it works too.
   static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(0, 4),
     small: RawBand(0, 8),
@@ -1152,14 +1090,11 @@ abstract final class CarbonShapes {
   );
 }
 
-/// Carbon's whole theme: its colour tokens, its type, the density, the
-/// shapes, the measures, the motion, and a style for each part.
+/// The theme: colours, text styles, density, shapes, sizes, animations, and a
+/// style for every kind of component.
 ///
-/// [CarbonThemeData.light] and [CarbonThemeData.dark] are Carbon's own text colours
-/// (a blue one). An app's own palette is a [CarbonThemeData] on its own
-/// [CarbonColors] (from [CarbonColors.light] or [CarbonColors.dark] with
-/// `copyWith`); [CarbonThemeData.from] recolours the accent alone and sets
-/// an app's own surfaces.
+/// [CarbonThemeData.light] and [CarbonThemeData.dark] are the defaults. For
+/// your own accent colour or font use [CarbonThemeData.from].
 ///
 /// ```dart
 /// CarbonTheme(data: CarbonThemeData.light(), child: child)
@@ -1168,7 +1103,7 @@ abstract final class CarbonShapes {
 /// {@category Theme}
 @immutable
 class CarbonThemeData with Diagnosticable {
-  /// Every setting given, each drawn as given.
+  /// A theme with [colors], and the defaults for the rest.
   CarbonThemeData({
     required this.colors,
     CarbonTextTheme? textTheme,
@@ -1276,11 +1211,11 @@ class CarbonThemeData with Diagnosticable {
   factory CarbonThemeData.white({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.white, density: density);
 
-  /// Carbon's Gray 10 theme, light.
+  /// Carbon's Gray 10 theme, light with a grey page.
   factory CarbonThemeData.g10({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.g10, density: density);
 
-  /// Carbon's Gray 90 theme, dark.
+  /// Carbon's Gray 90 theme, dark grey.
   factory CarbonThemeData.g90({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.g90, density: density);
 
@@ -1288,25 +1223,22 @@ class CarbonThemeData with Diagnosticable {
   factory CarbonThemeData.g100({RawDensity? density}) =>
       CarbonThemeData(colors: CarbonColors.g100, density: density);
 
-  /// The default in light mode: [CarbonThemeData.white].
+  /// The default in light mode, [CarbonThemeData.white].
   factory CarbonThemeData.light({RawDensity? density}) =>
       CarbonThemeData.white(density: density);
 
-  /// The default in dark mode: [CarbonThemeData.g100].
+  /// The default in dark mode, [CarbonThemeData.g100].
   factory CarbonThemeData.dark({RawDensity? density}) =>
       CarbonThemeData.g100(density: density);
 
-  /// [brightness]'s default theme: White or Gray 100.
+  /// The default theme for [brightness].
   factory CarbonThemeData.of(Brightness brightness, {RawDensity? density}) =>
       brightness == Brightness.light
       ? CarbonThemeData.white(density: density)
       : CarbonThemeData.g100(density: density);
 
-  /// Carbon's own palette, White in light mode and Gray 100 in dark mode, as ui_core's
-  /// [RawNamedPalette], for an app's palette picker beside its own: its
-  /// swatches are the interactive colour, layer 1 and the background.
-  /// [CarbonThemeData.fromPalette] gives its theme, as [CarbonThemeData.of]
-  /// does.
+  /// Carbon's own colours for a palette picker, White in light mode and Gray
+  /// 100 in dark mode. [CarbonThemeData.fromPalette] makes its theme.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
     id: 'white',
     label: 'White and Gray 100',
@@ -1314,13 +1246,9 @@ class CarbonThemeData with Diagnosticable {
     darkSwatches: [Color(0xFF4589FF), Color(0xFF262626), Color(0xFF161616)],
   );
 
-  /// [palette]'s theme for [brightness]. [defaultPalette] is Carbon's White
-  /// and Gray 100. An app's own palette gives its first swatch the primary
-  /// key's fill, with the interactive tokens drawn from it as
-  /// [CarbonColors.from] draws them, and its last the background, which names
-  /// the Carbon theme under it: Gray 10 in light mode or Gray 90 in dark mode where
-  /// the background is theirs, else White or Gray 100. The layers, the borders
-  /// and the text stays that theme's.
+  /// The theme of [palette]. The first of its colours is the accent colour, and
+  /// the last one the page: with Carbon's own Gray 10 or Gray 90 as the page it
+  /// is that theme, otherwise White or Gray 100.
   ///
   /// ```dart
   /// const purple = RawNamedPalette(
@@ -1357,12 +1285,11 @@ class CarbonThemeData with Diagnosticable {
     );
   }
 
-  /// A brand's Carbon: Carbon's default theme for [brightness] (or [base])
-  /// with [primary] as the primary key and the interactive tokens drawn from
-  /// it ([CarbonColors.from]), set in the app's own [typeface] when given.
-  /// [fontFamilyFallback] follows the surface, for the scripts it does not
-  /// draw. The layers, the borders and the grid stay Carbon's whatever the
-  /// surface.
+  /// A theme with your own accent colour as [primary], and your own font as
+  /// [typeface]. The greys stay Carbon's, or those of [base].
+  ///
+  /// [fontFamilyFallback] are the fonts for languages that these don't have,
+  /// such as Chinese.
   ///
   /// ```dart
   /// CarbonThemeData.from(brightness: Brightness.light, primary: const Color(0xFF8A3FFC), typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
@@ -1405,339 +1332,331 @@ class CarbonThemeData with Diagnosticable {
     );
   }
 
-  /// Carbon's colour tokens: one of its four themes, or an app's own.
+  /// The colours.
   final CarbonColors colors;
 
-  /// The type a desk reads (body at 14/20). Under [CarbonTheme], a phone's
-  /// theme carries [touchTextTheme] here.
+  /// The text styles of a desktop; under a [CarbonTheme], those of the current
+  /// window.
   final CarbonTextTheme textTheme;
 
-  /// The type a phone reads (body and keys at 16/24): [textTheme].touch
-  /// unless given.
+  /// The text styles of a phone; null in the constructor uses those of
+  /// [textTheme] with 14 as 16.
   final CarbonTextTheme touchTextTheme;
 
   final RawDensity? _density;
 
-  /// How tight the controls stand. Left unset, [CarbonTheme] picks:
-  /// [RawDensity.standard] (48 px keys) on a touch platform or in a window
-  /// under 600 wide, [RawDensity.compact] (40) otherwise; outside a
-  /// [CarbonTheme], the platform's.
+  /// How much room controls take. When it isn't set, a [CarbonTheme] chooses;
+  /// see [CarbonDensity].
   RawDensity get density => _density ?? RawDensity.adaptivePlatformDensity;
 
-  /// Whether [density] was given, not picked by [CarbonTheme].
+  /// Whether [density] was set by the app.
   bool get hasDensity => _density != null;
 
-  /// The corner steps, the line's width and depth, as given
-  /// ([CarbonShapes.shapeRanges] holds Carbon's own ranges).
+  /// The corners and the width of lines.
   final RawShapeScheme shapes;
 
-  /// The parts' heights and sizes ([CarbonMetrics.standard], Carbon's own,
-  /// by default), each taken as given.
+  /// The sizes of components.
   final CarbonMetrics metrics;
 
-  /// The springs the parts move on ([CarbonMotion.standard] by default;
-  /// [CarbonMotion.off] stills them all).
+  /// How components animate; [CarbonMotion.off] turns it off.
   final CarbonMotion motion;
 
-  /// The glyphs the parts draw by role (a close, the chevrons, a check, a
-  /// field's search mark): Carbon's icons by default
-  /// ([CarbonGlyph.standard]). `glyphs.merge` swaps a role.
+  /// The icons that components use, such as the one for closing.
   ///
   /// ```dart
   /// CarbonThemeData.light().copyWith(glyphs: CarbonGlyph.standard.merge(RawGlyphs.icons({RawGlyph.close: myClose})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// An app's own values riding on the theme, read with [extension].
+  /// Values of your own that the theme carries; [extension] reads them.
   final RawThemeExtensions extensions;
 
-  /// The extension of type [T] given in [extensions], or null:
-  /// `CarbonTheme.of(context).extension<Brand>()` finds an app's `Brand`.
+  /// The value of type [T] in [extensions], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// [CarbonButton]: a square key on the tonal plane.
+  /// The style of every [CarbonButton] and [CarbonButton.tertiary]; the other
+  /// kinds have their own.
   final CarbonStyle? buttonStyle;
 
-  /// [CarbonButton.primary]: the main action, filled with the text colour.
+  /// The style of every [CarbonButton.primary].
   final CarbonStyle? primaryButtonStyle;
 
-  /// [CarbonButton.text]: words alone.
+  /// The style of every [CarbonButton.text].
   final CarbonStyle? textButtonStyle;
 
-  /// [CarbonIconButton].
+  /// The style of every [CarbonIconButton].
   final CarbonStyle? iconButtonStyle;
 
-  /// [CarbonTextField] and [CarbonSelect]'s box.
+  /// The style of every [CarbonTextField], and the base for the other fields.
   final CarbonStyle? textFieldStyle;
 
-  /// [CarbonCheckbox], [CarbonRadioGroup] and [CarbonSwitch].
+  /// The style of every [CarbonCheckbox] and [CarbonSwitch], under their own.
   final CarbonStyle? toggleStyle;
 
-  /// [CarbonSegmentedButton].
+  /// The style of every [CarbonSegmentedButton].
   final CarbonStyle? segmentedStyle;
 
-  /// [CarbonChip].
+  /// The style of every [CarbonChip].
   final CarbonStyle? chipStyle;
 
-  /// [CarbonTabBar].
+  /// The style of every [CarbonTabBar].
   final CarbonStyle? tabStyle;
 
-  /// [CarbonListTile].
+  /// The style of every [CarbonListTile].
   final CarbonStyle? listTileStyle;
 
-  /// [CarbonCard].
+  /// The style of every [CarbonCard].
   final CarbonStyle? cardStyle;
 
-  /// [CarbonAppBar].
+  /// The style of every [CarbonAppBar].
   final CarbonStyle? appBarStyle;
 
-  /// The bar, rail and side column of places.
+  /// The style of the navigation: the bar, the rail and the sidebar.
   final CarbonStyle? navigationStyle;
 
-  /// [CarbonDialog] and [CarbonSheet].
+  /// The style of every [CarbonDialog], and the base for sheets.
   final CarbonStyle? dialogStyle;
 
-  /// A toast.
+  /// The style of every toast.
   final CarbonStyle? toastStyle;
 
-  /// [CarbonTag].
+  /// The style of every [CarbonTag].
   final CarbonStyle? tagStyle;
 
-  /// [CarbonSlider].
+  /// The style of every [CarbonSlider] and [CarbonRangeSlider].
   final CarbonStyle? sliderStyle;
 
-  /// [CarbonProgressBar].
+  /// The style of every [CarbonProgressBar].
   final CarbonStyle? progressStyle;
 
-  /// [CarbonButtonGroup], over [buttonStyle].
+  /// The style of every [CarbonButtonGroup], over [buttonStyle].
   final CarbonStyle? buttonGroupStyle;
 
-  /// [CarbonSplitButton], over [primaryButtonStyle] (or [buttonStyle] for a plain one).
+  /// The style of every [CarbonSplitButton], over that of the button it is.
   final CarbonStyle? splitButtonStyle;
 
-  /// [CarbonLink], over [textButtonStyle].
+  /// The style of every [CarbonLink].
   final CarbonStyle? linkStyle;
 
-  /// [CarbonKbd].
+  /// The style of every [CarbonKbd].
   final CarbonStyle? kbdStyle;
 
-  /// [CarbonCheckbox], over [toggleStyle].
+  /// The style of every [CarbonCheckbox], over [toggleStyle].
   final CarbonStyle? checkboxStyle;
 
-  /// [CarbonSwitch], over [toggleStyle].
+  /// The style of every [CarbonSwitch], over [toggleStyle].
   final CarbonStyle? switchStyle;
 
-  /// [CarbonRadioGroup]'s radios, over [toggleStyle].
+  /// The style of the radio buttons in every [CarbonRadioGroup].
   final CarbonStyle? radioStyle;
 
-  /// [CarbonPaletteSwatch].
+  /// The style of every [CarbonPaletteSwatch].
   final CarbonStyle? swatchStyle;
 
-  /// [CarbonSelect]: its field and its list.
+  /// The style of the field of every [CarbonSelect]; its list has [menuStyle].
   final CarbonStyle? selectStyle;
 
-  /// [CarbonCombobox]: its field and its list.
+  /// The style of the field of every [CarbonCombobox]; its list has
+  /// [menuStyle].
   final CarbonStyle? comboboxStyle;
 
-  /// [CarbonTagInput]: its field, its tags and its list.
+  /// The style of the field of every [CarbonTagInput]; its tags have [tagStyle]
+  /// and its list [menuStyle].
   final CarbonStyle? tagInputStyle;
 
-  /// [CarbonNumberField].
+  /// The style of every [CarbonNumberField].
   final CarbonStyle? numberFieldStyle;
 
-  /// [CarbonOtpField]'s boxes.
+  /// The style of every [CarbonOtpField].
   final CarbonStyle? otpFieldStyle;
 
-  /// [CarbonInputGroup].
+  /// The style of every [CarbonInputGroup].
   final CarbonStyle? inputGroupStyle;
 
-  /// [CarbonFileUpload].
+  /// The style of every [CarbonFileUpload].
   final CarbonStyle? fileUploadStyle;
 
-  /// [CarbonDatePicker] and [CarbonDateRangePicker]: the field and the sheet of days it opens.
+  /// The style of the field of every [CarbonDatePicker] and
+  /// [CarbonDateRangePicker]; the calendar has [calendarStyle].
   final CarbonStyle? datePickerStyle;
 
-  /// [CarbonTimeField].
+  /// The style of every [CarbonTimeField].
   final CarbonStyle? timeFieldStyle;
 
-  /// [CarbonCalendar] (and a date picker's days).
+  /// The style of every [CarbonCalendar].
   final CarbonStyle? calendarStyle;
 
-  /// [CarbonWheelPicker].
+  /// The style of every [CarbonWheelPicker].
   final CarbonStyle? wheelPickerStyle;
 
-  /// [CarbonColorPicker].
+  /// The style of every [CarbonColorPicker].
   final CarbonStyle? colorPickerStyle;
 
-  /// [CarbonRating].
+  /// The style of every [CarbonRating].
   final CarbonStyle? ratingStyle;
 
-  /// [CarbonMenu], [CarbonContextMenu] and [CarbonMenuBar]'s menus.
+  /// The style of every [CarbonMenu] and [CarbonContextMenu], and of the lists
+  /// that fields open.
   final CarbonStyle? menuStyle;
 
-  /// [CarbonPopover] and [CarbonHoverCard].
+  /// The style of every [CarbonPopover] and [CarbonHoverCard].
   final CarbonStyle? popoverStyle;
 
-  /// [CarbonTooltip].
+  /// The style of every [CarbonTooltip].
   final CarbonStyle? tooltipStyle;
 
-  /// [CarbonSectionHeader].
+  /// The style of every [CarbonSectionHeader].
   final CarbonStyle? sectionHeaderStyle;
 
-  /// [CarbonDivider].
+  /// The style of every [CarbonDivider].
   final CarbonStyle? dividerStyle;
 
-  /// [CarbonListGroup].
+  /// The style of every [CarbonListGroup].
   final CarbonStyle? listGroupStyle;
 
-  /// [CarbonStat].
+  /// The style of every [CarbonStat], over [cardStyle].
   final CarbonStyle? statStyle;
 
-  /// [CarbonSpinner].
+  /// The style of every [CarbonSpinner].
   final CarbonStyle? spinnerStyle;
 
-  /// [CarbonTimeline].
+  /// The style of every [CarbonTimeline].
   final CarbonStyle? timelineStyle;
 
-  /// [CarbonSwap]'s.
+  /// The style of every [CarbonSwap].
   final CarbonStyle? swapStyle;
 
-  /// [CarbonAnimatedRows]'s.
+  /// The style of every [CarbonAnimatedRows].
   final CarbonStyle? animatedRowsStyle;
 
-  /// [CarbonCounter]'s.
+  /// The style of every [CarbonCounter].
   final CarbonStyle? counterStyle;
 
-  /// [CarbonArrivingText]'s.
+  /// The style of every [CarbonArrivingText].
   final CarbonStyle? arrivingTextStyle;
 
-  /// [CarbonFollowEnd]'s.
+  /// The style of every [CarbonFollowEnd].
   final CarbonStyle? followEndStyle;
 
-  /// [CarbonWorkMark]'s.
+  /// The style of every [CarbonWorkMark].
   final CarbonStyle? workMarkStyle;
 
-  /// [CarbonCodeBlock]'s.
+  /// The style of every [CarbonCodeBlock].
   final CarbonStyle? codeBlockStyle;
 
-  /// [CarbonSoundBars]'s.
+  /// The style of every [CarbonSoundBars].
   final CarbonStyle? soundBarsStyle;
 
-  /// [CarbonSlideToConfirm] and [CarbonHoldToConfirm].
+  /// The style of every [CarbonSlideToConfirm] and [CarbonHoldToConfirm].
   final CarbonStyle? confirmStyle;
 
-  /// [CarbonMentions]'s panel.
+  /// The style of the list of every [CarbonMentions], over [menuStyle].
   final CarbonStyle? mentionsStyle;
 
-  /// [CarbonBoard]'s cards.
+  /// The style of the cards of every [CarbonBoard], over [cardStyle].
   final CarbonStyle? boardStyle;
 
-  /// The bar of [showCarbonImageViewer].
+  /// The style of the panel of [showCarbonImageViewer].
   final CarbonStyle? imageViewerStyle;
 
-  /// [CarbonAvatar] and [CarbonAvatarGroup].
+  /// The style of every [CarbonAvatar] and [CarbonAvatarGroup].
   final CarbonStyle? avatarStyle;
 
-  /// [CarbonBadge].
+  /// The style of every [CarbonBadge].
   final CarbonStyle? badgeStyle;
 
-  /// [CarbonMedia].
+  /// The style of every [CarbonMedia] and [CarbonThumbnail].
   final CarbonStyle? mediaStyle;
 
-  /// [CarbonStatusView].
+  /// The style of every [CarbonStatusView].
   final CarbonStyle? statusViewStyle;
 
-  /// [CarbonDescriptionList].
+  /// The style of every [CarbonDescriptionList].
   final CarbonStyle? descriptionListStyle;
 
-  /// [CarbonSkeleton].
+  /// The style of every [CarbonSkeleton].
   final CarbonStyle? skeletonStyle;
 
-  /// [CarbonMeter].
+  /// The style of every [CarbonMeter].
   final CarbonStyle? meterStyle;
 
-  /// [CarbonBanner].
+  /// The style of every [CarbonBanner].
   final CarbonStyle? bannerStyle;
 
-  /// [CarbonDisclosure].
+  /// The style of every [CarbonDisclosure].
   final CarbonStyle? disclosureStyle;
 
-  /// [CarbonTable].
+  /// The style of every [CarbonTable].
   final CarbonStyle? tableStyle;
 
-  /// [CarbonDataTable].
+  /// The style of every [CarbonDataTable].
   final CarbonStyle? dataTableStyle;
 
-  /// [CarbonTree].
+  /// The style of every [CarbonTree].
   final CarbonStyle? treeStyle;
 
-  /// [CarbonReorderableList].
+  /// The style of every [CarbonReorderableList].
   final CarbonStyle? reorderableListStyle;
 
-  /// [CarbonSwipeRow]'s actions.
+  /// The style of the actions of every [CarbonSwipeRow].
   final CarbonStyle? swipeActionsStyle;
 
-  /// [CarbonCarousel].
+  /// The style of every [CarbonCarousel].
   final CarbonStyle? carouselStyle;
 
-  /// [CarbonScrollArea]'s bar.
+  /// The style of every [CarbonScrollArea].
   final CarbonStyle? scrollAreaStyle;
 
-  /// [CarbonSplitView].
+  /// The style of every [CarbonSplitView].
   final CarbonStyle? splitViewStyle;
 
-  /// [CarbonPullToRefresh]'s mark.
+  /// The style of every [CarbonPullToRefresh].
   final CarbonStyle? refreshIndicatorStyle;
 
-  /// [CarbonScaffold].
+  /// The style of every [CarbonScaffold], over [navigationStyle].
   final CarbonStyle? scaffoldStyle;
 
-  /// [CarbonScreen].
+  /// The style of every [CarbonScreen].
   final CarbonStyle? screenStyle;
 
-  /// [CarbonBreadcrumb].
+  /// The style of every [CarbonBreadcrumb].
   final CarbonStyle? breadcrumbStyle;
 
-  /// [CarbonPagination].
+  /// The style of every [CarbonPagination].
   final CarbonStyle? paginationStyle;
 
-  /// [CarbonStepProgress].
+  /// The style of every [CarbonStepProgress].
   final CarbonStyle? stepProgressStyle;
 
-  /// [CarbonPageDots].
+  /// The style of every [CarbonPageDots].
   final CarbonStyle? pageDotsStyle;
 
-  /// [CarbonMenuBar].
+  /// The style of every [CarbonMenuBar].
   final CarbonStyle? menuBarStyle;
 
-  /// [CarbonCommandPalette].
+  /// The style of every [CarbonCommandPalette].
   final CarbonStyle? commandPaletteStyle;
 
-  /// [CarbonSheet] and the sheets [showCarbonBottomSheet] and [showCarbonSideSheet] open, over [dialogStyle].
+  /// The style of every sheet, over [dialogStyle].
   final CarbonStyle? sheetStyle;
 
-  /// [showCarbonActionSheet].
+  /// The style of every [showCarbonActionSheet].
   final CarbonStyle? actionSheetStyle;
 
-  /// The charts' frames and words.
+  /// The style of every chart.
   final CarbonStyle? chartStyle;
 
-  /// The line's width.
+  /// The width of a border.
   double get stroke => shapes.stroke ?? 1;
 
-  /// A button's height: [CarbonMetrics.buttonHeight] (Carbon's `lg`, 48)
-  /// at every density, as Carbon's default button.
+  /// The height of a button.
   double get controlHeight => metrics.buttonHeight;
 
-  /// A field's height at [density]: `lg` (48) at the standard density,
-  /// `md` (40) at a desk's compact one.
+  /// The height of a field at the current density.
   double get fieldHeight => density.height(metrics.fieldHeight, least: 32);
 
-  /// The radii a part [size] draws round: a style's corners ([override],
-  /// [RawStyle.corners]) over the part's own ([base]), each corner as given,
-  /// each step drawn through [shapes]' scale ([RawCornerScale.borderOf]); a
-  /// `full` corner is half the shorter side. Start and end mirror in RTL, in
-  /// the painter.
+  /// The corners of a component of [size]: [base], with [override] over them,
+  /// by the scale in [shapes].
   BorderRadiusDirectional radiiFor(
     RawCorners base,
     Size size, {
@@ -1760,9 +1679,8 @@ class CarbonThemeData with Diagnosticable {
     );
   }
 
-  /// This with the settings given. New [colors] with no [textTheme] recolour
-  /// the text, a desk's and a phone's, and keep its sizes, weights and
-  /// typefaces.
+  /// A copy with the given values replaced. New [colors] also colour the texts,
+  /// unless you give a [textTheme].
   CarbonThemeData copyWith({
     CarbonColors? colors,
     CarbonTextTheme? textTheme,
@@ -1973,9 +1891,8 @@ class CarbonThemeData with Diagnosticable {
     chartStyle: chartStyle ?? this.chartStyle,
   );
 
-  /// Between [a] and [b] at [t]: the text colours, the type, the density, the
-  /// shapes, the measures; the
-  /// motion and each part's style are [a]'s to the middle, then [b]'s.
+  /// Between [a] and [b] at [t]. Animations, icons and the components' styles
+  /// change at once, halfway.
   static CarbonThemeData lerp(CarbonThemeData a, CarbonThemeData b, double t) {
     if (identical(a, b)) return a;
     final near = t < 0.5 ? a : b;
@@ -2128,11 +2045,10 @@ class CarbonThemeData with Diagnosticable {
   }
 }
 
-/// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and minimum tap targets, the default text style and icons. It
-/// installs no Material theme and no Material or Cupertino words: Material
-/// widgets of an app's own under it wear Material's defaults, and read the
-/// words the app gives them.
+/// Gives [child] the theme [data]. A [CarbonApp] has one already; use it for a
+/// section of an app with another theme.
+///
+/// It doesn't change Material's or Cupertino's widgets.
 ///
 /// ```dart
 /// CarbonTheme(data: CarbonThemeData.dark(), child: page)
@@ -2140,19 +2056,17 @@ class CarbonThemeData with Diagnosticable {
 ///
 /// {@category Theme}
 class CarbonTheme extends StatelessWidget {
-  /// Carbon in [data] for [child].
+  /// [child] with the theme [data].
   const CarbonTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final CarbonThemeData data;
 
-  /// What wears it.
+  /// What gets the theme.
   final Widget child;
 
-  /// Carbon's minimum tap targets: none. Carbon's controls carry their own sizes (a
-  /// small button 32, a field 40, a large one 48, a link its line), under a
-  /// finger as under a pointer, laid out as Carbon lays them. An app that
-  /// wants bigger targets raises them under its own [RawTapTargetScope]:
+  /// Carbon's minimum tap targets: none, a control is as large as it looks. For
+  /// larger ones put a [RawTapTargetScope] below the theme:
   ///
   /// ```dart
   /// RawTapTargetScope(
@@ -2167,20 +2081,17 @@ class CarbonTheme extends StatelessWidget {
 
   static final CarbonThemeData _fallback = CarbonThemeData.light();
 
-  /// The theme above [context], or the look in light mode when there is none.
+  /// The theme at [context], or the default light one when there is none.
   static CarbonThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The theme at [context], or null when there is none.
   static CarbonThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_InheritedCarbonTheme>()?.data;
 
-  /// [data] as the window and the platform above [context] read it: a
-  /// phone's (a touch platform, or a window under 600 wide) at
-  /// [RawDensity.standard] with [CarbonThemeData.touchTextTheme], a desk's
-  /// at [RawDensity.compact] with [CarbonThemeData.textTheme]. A density
-  /// [data] gives is kept, and its type follows it (standard or roomier
-  /// reads as a phone).
+  /// [data] with the density and text styles for this device: a phone's on a
+  /// touch platform or in a window narrower than 600, a desktop's otherwise. A
+  /// density that the app set stays, and sets the text styles too.
   static CarbonThemeData resolve(CarbonThemeData data, BuildContext context) {
     final bool touch;
     if (data.hasDensity) {
@@ -2264,11 +2175,8 @@ class _InheritedCarbonTheme extends InheritedTheme
   bool updateShouldNotify(_InheritedCarbonTheme old) => data != old.data;
 }
 
-/// [CarbonTheme] that moves to a new [data] (one palette to another, a new
-/// density) on a calm spring, the page and every part on it on the one timing;
-/// at once under Reduce Motion. Light to dark, and dark to light, change on one
-/// frame: background and text colour cross on the way, and no frame shows words
-/// on a background of their own grey.
+/// A [CarbonTheme] that animates to a new [data]. A change between light and
+/// dark happens at once.
 ///
 /// ```dart
 /// AnimatedCarbonTheme(data: dark ? CarbonThemeData.dark() : CarbonThemeData.light(), child: page)
@@ -2276,17 +2184,17 @@ class _InheritedCarbonTheme extends InheritedTheme
 ///
 /// {@category Theme}
 class AnimatedCarbonTheme extends StatefulWidget {
-  /// Moves to [data] whenever it changes.
+  /// [child] with the theme [data].
   const AnimatedCarbonTheme({
     super.key,
     required this.data,
     required this.child,
   });
 
-  /// The theme to arrive at.
+  /// The theme.
   final CarbonThemeData data;
 
-  /// What wears it.
+  /// What gets the theme.
   final Widget child;
 
   @override
@@ -2348,10 +2256,10 @@ class _AnimatedCarbonThemeState extends State<AnimatedCarbonTheme>
   );
 }
 
-/// Reads Carbon's theme from a [BuildContext].
+/// The theme as `context.carbonTheme`.
 ///
 /// {@category Theme}
 extension CarbonThemeContext on BuildContext {
-  /// [CarbonTheme.of] this context.
+  /// The theme at this context, as [CarbonTheme.of].
   CarbonThemeData get carbonTheme => CarbonTheme.of(this);
 }

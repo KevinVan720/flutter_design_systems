@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 `LedgerCommandPalette(…)`
 
 - `required List<RawCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<LedgerCommand>? onSelected`: Takes the chosen action; null runs its own.
+- `ValueChanged<LedgerCommand>? onSelected`: Called with the chosen command, in place of its own action; null runs that.
 - `String? hintText`: Prompt in the search field.
 - `bool autofocus = false`
 
-`LedgerCommandPalette.show(context, …)` gives `Future<void>`: Opens a `LedgerCommandPalette` of `commands` over the page on its raised paper, 560 wide at most; an action runs once the palette has closed.
+`LedgerCommandPalette.show(context, …)` gives `Future<void>`: Opens a palette of `commands` over the page.
 
 - `BuildContext context`
 - `required List<RawCommand> commands`: Searchable action names and callbacks.

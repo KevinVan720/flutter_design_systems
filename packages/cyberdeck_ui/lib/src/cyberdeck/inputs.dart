@@ -534,6 +534,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
               child: RawTextField(
                 controller: _controller,
                 focusNode: _focus,
+                hintText: widget.hintText,
+                builder: (context, field) => switch (widget.hintText) {
+                  final hint? => RawTextFieldHint(
+                    field: field,
+                    hint: Text(hint, style: TextStyle(color: c.textFaint)),
+                  ),
+                  null => field.editableText,
+                },
                 // The textbox itself says it is invalid.
                 isError: isError,
                 enabled: widget.enabled,

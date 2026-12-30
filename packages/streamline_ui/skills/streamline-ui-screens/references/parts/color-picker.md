@@ -22,7 +22,7 @@ A colour picker takes a colour and shows its hex code.
 `StreamlineSwatch(…)`
 
 - `required Color color`: The colour.
-- `required String label`: Its name, which a screen reader says.
+- `required String label`: The name, which a screen reader reads.
 
 ## Choose a colour
 

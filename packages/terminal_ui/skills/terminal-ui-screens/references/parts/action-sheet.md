@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showTermActionSheet<T>(…)` gives `Future<T?>`: A list of actions at the screen's foot, and in the middle of a window `dialogFrom` wide: `title` cut into the top line, `message` dim under it, a row per action (lit under the keyboard or a pointer, the destructive in red) and `cancel` last.
+`showTermActionSheet<T>(…)` gives `Future<T?>`: Shows a few actions at the bottom of the screen.
 
 - `required BuildContext context`
 - `required List<TermSheetAction<T>> actions`: Commands with typed return values.
@@ -25,9 +25,9 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `TermSheetAction<T>(…)`
 
-- `required Widget label`: Its text.
-- `required T value`: What the sheet completes with.
-- `bool isDestructiveAction = false`: Whether it destroys something: in the danger colour.
+- `required Widget label`: Its label.
+- `required T value`: The result when it is chosen.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 Used with it: [`TermButton`](button.md).
 

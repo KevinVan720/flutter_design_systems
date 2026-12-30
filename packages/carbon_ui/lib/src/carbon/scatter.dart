@@ -1,4 +1,4 @@
-/// Carbon's scatter: [CarbonScatter], points on two scales, as Carbon Charts' scatter.
+/// A scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -21,31 +21,19 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance), as
-/// Carbon Charts draws its scatter: each a filled dot in its series' colour
-/// from Carbon's categorical palette, on the hairline grid with the axis
-/// lines in the strong border. The x scale is rounded out so no dot sits
-/// on the edge; the y scale fits the data (it need not reach zero). A
-/// legend names the series when there are two or more.
+/// A scatter chart: points that show how two numbers go together, such as steps
+/// and sleep. More than one series gets a legend.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked dot grows with a ruler down to the x axis, the
-/// other series fade, and Carbon's tooltip reads it. The keyboard (one tab
-/// stop): Left and Right step along x, Up and Down to the next series, Home
-/// and End, Escape lets go; Carbon's 2-pixel focus line stands round the
-/// chart while the keys are on it. A screen reader hears [semanticLabel]
-/// and the data in a sentence, or the picked point; "Show data table" calls
-/// [onShowTable].
+/// Moving the mouse or a finger over it, or the arrow keys, shows the values of
+/// one point. The points of a series have to be in the order of their x.
 ///
 /// {@category Charts}
-///
-/// Each series' points go in x order.
 ///
 /// ```dart
 /// CarbonScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [CarbonChartSeries(label: 'Days', points: [CarbonChartPoint(6, 4200), CarbonChartPoint(7.5, 8100), CarbonChartPoint(8, 9600)])])
 /// ```
 class CarbonScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// The points of each of the [series].
   const CarbonScatter({
     super.key,
     required this.series,
@@ -62,35 +50,36 @@ class CarbonScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, the points of each in the order of their x.
   final List<CarbonChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// The text of an x value; null writes the plain number.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// The text of a y value; null writes the plain number.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// How a y value is written, such as with a unit, in place of [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height of the chart with its labels, but without the legend.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// Which touches pick a point. The others go to what is around it, such as a
+  /// card that can be pressed.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when somebody asks a screen reader for the values as a table; null
+  /// doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -499,8 +488,7 @@ Widget _tip(CarbonThemeData theme, Widget child) => IgnorePointer(
   ),
 );
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Places the values above their point, or below when there is no room.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -530,8 +518,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in Carbon's tooltip: the x value over the series'
-/// swatch, its name and the y value.
+/// The values of the picked point.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

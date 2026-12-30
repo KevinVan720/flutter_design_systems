@@ -6,21 +6,20 @@ import 'package:flutter/foundation.dart';
 
 // Not exported.
 
-/// One of the small marks inside a control (a chevron, a tick, a cross), drawn
-/// for its size.
+/// The shape of a small mark inside a control, such as a check mark.
 @immutable
 class SpectrumMarkData {
-  /// The SVG path data [path] in a box [width] wide.
+  /// A mark with the SVG path [path], in a square with the side [width].
   const SpectrumMarkData(this.width, this.path);
 
-  /// The width and the height of its box at a pointer's scale.
+  /// The width and height for a mouse.
   final double width;
 
-  /// The SVG path data.
+  /// The SVG path.
   final String path;
 }
 
-/// The marks, by Spectrum's size numbers.
+/// The marks of Spectrum. The number is the size.
 abstract final class SpectrumMarks {
   /// Chevron 50.
   static const chevron50 = SpectrumMarkData(

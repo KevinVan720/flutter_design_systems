@@ -20,10 +20,10 @@ A multi-select is a field that holds several answers from a list.
 - `String? labelText`: Names the collection of selected tags.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `String Function(T)? displayStringForOption`: Each value's text; null: its `toString`.
-- `T? Function(String)? onCreate`: Makes a value of typed text; null: only options are taken.
-- `int? maxTags`: The most tags it takes; null: no limit.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `String Function(T)? displayStringForOption`: The text of a value; null takes its `toString`.
+- `T? Function(String)? onCreate`: Makes a value from a text that isn't an option; null allows only options.
+- `int? maxTags`: The most values it takes; null for no limit.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`
 

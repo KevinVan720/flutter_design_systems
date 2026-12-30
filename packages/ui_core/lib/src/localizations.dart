@@ -22,50 +22,16 @@ bool _isApple(TargetPlatform platform) => switch (platform) {
 // words read with no context).
 bool get _onApple => _isApple(defaultTargetPlatform);
 
-/// The text a design system shows or says on its own. The behaviours' text:
-/// the names a screen reader hears for a part with no text of its own (a
-/// carousel, a sheet's barrier, a split view's handle) and the messages they
-/// announce (a slide turned, a row moved, the results found), each also a
-/// parameter on its behaviour, which a null leaves to this. And the general
-/// labels a design system shows or says by itself (Cancel, Close, Today,
-/// Next month, "2 of 5"), under `MaterialLocalizations`' names where Flutter
-/// has the label, so a design system built on any app (`MaterialApp`,
-/// `CupertinoApp`, `WidgetsApp`) has them.
+/// The text that widgets show or a screen reader says by default, such as
+/// "Cancel" or "Next month", and the formats of dates, times and numbers.
 ///
-/// [of] reads the nearest [Localizations]' instance, and English
-/// ([DefaultRawWidgetsLocalizations]) when there is none, so nothing needs
-/// setting up.
+/// It comes in 30 languages ([supportedLocales]). Add [delegates] to the app's
+/// `localizationsDelegates`; without them, and in any other language, the text
+/// is English.
 ///
-/// ui_core speaks 30 languages ([supportedLocales]): an app adds [delegates]
-/// to its `localizationsDelegates` (this text's [delegate], and
-/// [widgetsDelegate], Flutter's `WidgetsLocalizations` in the same
-/// languages), beside `GlobalMaterialLocalizations`' or its own, and its
-/// parts speak the app's language, with its dates, its
-/// digits and its plurals. The labels ui_core shares with
-/// `MaterialLocalizations` (Cancel, Today, Next month, …) are Flutter's own
-/// translations; the rest are ui_core's, awaiting review by native speakers
-/// (the package's README lists them). A locale it does not speak gets
-/// English.
-///
-/// Dates follow the app's locale, as `MaterialLocalizations`' do: English
-/// writes the month first ("Nov 9, 2026", a field's M/d/y), as American
-/// English does, and so does [DefaultRawWidgetsLocalizations]; the English
-/// of a region Material speaks (`Locale('en', 'GB')`, Australia's, Canada's,
-/// Ireland's, India's, New Zealand's, Singapore's, South Africa's) writes its
-/// own, British English the day first ("9 Nov 2026", dd/MM/y), its week from
-/// Monday and its time on a 24-hour clock. An app that serves a region lists
-/// it in its `supportedLocales`, since Flutter resolves the device's locale
-/// to a listed one only.
-///
-/// An app that words a message its own way extends
-/// [DefaultRawWidgetsLocalizations], overriding the text it changes, and adds
-/// a delegate for its subclass, as it does for `WidgetsLocalizations`.
-/// Extending it, rather than implementing this class, keeps a label added in
-/// a later minor version in English until the app words it. A date format
-/// of the app's own is changed the same way: its subclass overrides
-/// [formatMediumDate] and [dateFieldPattern] together (a shown day and a
-/// typed one in one order), and its delegate comes first in the app's
-/// `localizationsDelegates`.
+/// For the date formats of a region, such as `Locale('en', 'GB')`, add it to
+/// the app's `supportedLocales`. To change a text or a format, extend
+/// [DefaultRawWidgetsLocalizations] and put a delegate for it first.
 ///
 /// ```dart
 /// Localizations(
@@ -83,18 +49,14 @@ bool get _onApple => _isApple(defaultTargetPlatform);
 ///
 /// {@category Localization}
 abstract class RawWidgetsLocalizations {
-  /// Abstract const constructor, for subclasses.
+  /// For subclasses.
   const RawWidgetsLocalizations();
 
-  /// The text for [context]'s locale: the nearest [Localizations]'
-  /// [RawWidgetsLocalizations], else English.
+  /// The text for the language at [context], or English if the app has no
+  /// delegate for it.
   ///
-  /// ui_core's own text ([DefaultRawWidgetsLocalizations] and its
-  /// translations) words the text selection menu for the platform
-  /// [RawPlatformScope.of] gives at [context], as Material's menu follows
-  /// `ThemeData.platform`: Apple's words on iOS and macOS. An app's own
-  /// subclass words it for the device's platform, unless it reads
-  /// [RawPlatformScope] itself.
+  /// On iOS and macOS, or if a [RawPlatformScope] says so, the menu for
+  /// selected text uses Apple's labels.
   static RawWidgetsLocalizations of(BuildContext context) {
     final words =
         Localizations.of<RawWidgetsLocalizations>(
@@ -109,11 +71,9 @@ abstract class RawWidgetsLocalizations {
     return words._on(_isApple(platform));
   }
 
-  /// The text for [locale]: its language's (Traditional Chinese for `zh`
-  /// written in Hant, or in Taiwan, Hong Kong or Macau), else English. An
-  /// English region Material speaks (`Locale('en', 'GB')`, …) keeps English's
-  /// text with its own dates, times and numbers; any other English is
-  /// [DefaultRawWidgetsLocalizations], month first.
+  /// The text for [locale], or English if there is no translation. An English
+  /// region, such as `Locale('en', 'GB')`, gets its own dates, times and
+  /// numbers.
   static RawWidgetsLocalizations forLocale(Locale locale) {
     final key = _key(locale);
     final data = rawLocaleData[key];
@@ -123,9 +83,8 @@ abstract class RawWidgetsLocalizations {
     return _TranslatedDesignLocalizations(data);
   }
 
-  /// The languages ui_core speaks: English, and 29 more. An app that serves
-  /// an English region's dates (`Locale('en', 'GB')`, …) lists that locale
-  /// as well.
+  /// The languages with a translation: English and 29 more. Add the regions
+  /// whose date formats you want, such as `Locale('en', 'GB')`, yourself.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ar'),
@@ -159,30 +118,18 @@ abstract class RawWidgetsLocalizations {
     Locale('zh', 'TW'),
   ];
 
-  /// Loads the text for an app's locale ([forLocale]), for its
-  /// `localizationsDelegates`.
-  ///
-  /// It takes every locale: one ui_core does not speak loads English, so a
-  /// design system's parts are never left without text, and Flutter warns of
-  /// no missing delegate (the text falls back as `WidgetsLocalizations`'
-  /// does).
+  /// Loads the text for the app's language, or English if there is no
+  /// translation.
   static const LocalizationsDelegate<RawWidgetsLocalizations> delegate =
       _RawLocalizationsDelegate();
 
-  /// Loads Flutter's [WidgetsLocalizations] in ui_core's languages, Flutter's
-  /// own translations (flutter_localizations'): the words of a reorderable
-  /// list's moves, of a text field's menu and of a search's results, and the
-  /// reading direction, right to left in Arabic, Persian, Hebrew and Urdu.
-  /// An app without flutter_localizations adds it to its
-  /// `localizationsDelegates` (or adds [delegates]), and `WidgetsApp`'s own
-  /// English is left for the languages ui_core does not speak. An app's
-  /// `GlobalWidgetsLocalizations.delegate` listed before it still wins, as
-  /// the first delegate for a type does.
+  /// Loads Flutter's own [WidgetsLocalizations] in the same languages, with the
+  /// reading direction. You don't need it if the app has
+  /// `GlobalWidgetsLocalizations.delegate`.
   static const LocalizationsDelegate<WidgetsLocalizations> widgetsDelegate =
       _FlutterWidgetsWordsDelegate();
 
-  /// [delegate] and [widgetsDelegate], for an app's
-  /// `localizationsDelegates`.
+  /// [delegate] and [widgetsDelegate], for the app's `localizationsDelegates`.
   ///
   /// ```dart
   /// WidgetsApp(
@@ -215,461 +162,406 @@ abstract class RawWidgetsLocalizations {
   // The general words: what a look shows or says on its own, under
   // MaterialLocalizations' names where Flutter has the word.
 
-  /// A button that abandons what a dialog, a sheet or a picker was doing
-  /// ("Cancel").
+  /// The label of a button that cancels ("Cancel").
   String get cancelButtonLabel;
 
-  /// A button that accepts a dialog's or a picker's choice ("OK").
+  /// The label of a button that accepts ("OK").
   String get okButtonLabel;
 
-  /// A button that closes a dialog, a sheet or a banner ("Close").
+  /// The label of a button that closes a dialog, a sheet or a banner ("Close").
   String get closeButtonLabel;
 
-  /// A field's button that empties it ("Clear").
+  /// The tooltip of a button that clears a field ("Clear").
   String get clearButtonTooltip;
 
-  /// A button that goes back to the screen before ("Back").
+  /// The tooltip of a button that goes back ("Back").
   String get backButtonTooltip;
 
-  /// A button that deletes or removes its item ("Delete").
+  /// The tooltip of a button that deletes something ("Delete").
   String get deleteButtonTooltip;
 
-  /// A button that opens more actions ("More").
+  /// The tooltip of a button for more ("More").
   String get moreButtonTooltip;
 
-  /// A button that opens a menu ("Show menu").
+  /// The tooltip of a button that opens a menu ("Show menu").
   String get showMenuTooltip;
 
-  /// A button that opens the menu of [name], one of several on a page
-  /// ("Show menu for Report.pdf"): what a screen reader on the web hears of
-  /// a context menu's button, named for its region.
+  /// The name of a button that opens the menu of [name] ("Show menu for
+  /// Report.pdf").
   String showMenuForLabel(String name);
 
-  /// A search field's label or hint ("Search").
+  /// The label of a search field ("Search").
   String get searchFieldLabel;
 
-  /// What a screen reader calls the barrier behind a dialog or a popup,
-  /// whose tap dismisses it ("Dismiss").
+  /// The name of the barrier behind a dialog, for a screen reader ("Dismiss").
   String get modalBarrierDismissLabel;
 
-  /// Today, as a calendar or a date picker marks it ("Today").
+  /// The label for today in a calendar ("Today").
   String get currentDateLabel;
 
-  /// A calendar's button to the month before ("Previous month").
+  /// The tooltip of a calendar's button to the month before ("Previous month").
   String get previousMonthTooltip;
 
-  /// A calendar's button to the month after ("Next month").
+  /// The tooltip of a calendar's button to the next month ("Next month").
   String get nextMonthTooltip;
 
-  /// A pager's button to the page before ("Previous page").
+  /// The tooltip of a button to the page before ("Previous page").
   String get previousPageTooltip;
 
-  /// A pager's button to the page after ("Next page").
+  /// The tooltip of a button to the next page ("Next page").
   String get nextPageTooltip;
 
-  /// The hint on a collapsed part's toggle: what a tap does ("Expand").
+  /// The hint of a button that opens a section ("Expand").
   String get collapsedIconTapHint;
 
-  /// The hint on an expanded part's toggle: what a tap does ("Collapse").
+  /// The hint of a button that closes a section ("Collapse").
   String get expandedIconTapHint;
 
-  /// A button that shows the rest of a list or a text ("Show more").
+  /// The label of a button that shows the rest of a list or a text ("Show
+  /// more").
   String get showMoreLabel;
 
-  /// A button that shows less again ("Show less").
+  /// The label of a button that shows less again ("Show less").
   String get showLessLabel;
 
-  /// A mark that an item is chosen, where a design system writes it out
-  /// ("Selected").
+  /// Says that an item is selected ("Selected").
   String get selectedLabel;
 
-  /// What a screen reader calls a spinner or a placeholder while content
-  /// loads ("Loading").
+  /// The name of a loading indicator ("Loading").
   String get loadingLabel;
 
-  /// What a search or a filter shows when nothing matches ("No results").
+  /// Shown when a search finds nothing ("No results").
   String get noResultsLabel;
 
-  /// A button that tries again what failed, in an error state ("Try
-  /// again").
+  /// The label of a button that tries again after an error ("Try again").
   String get retryButtonLabel;
 
-  /// A button that commits a picker's or a sheet's choice and closes it
-  /// ("Done").
+  /// The label of a button that finishes in a picker or a sheet ("Done").
   String get doneButtonLabel;
 
-  /// A dialog's yes, when the caller names no action of its own
-  /// ("Confirm").
+  /// The label of a dialog's confirm button ("Confirm").
   String get confirmButtonLabel;
 
-  /// How many items are chosen ("3 items selected").
+  /// How many items are selected ("3 items selected").
   String selectedRowCountTitle(int count);
 
-  /// Where an item stands among [count]: [position] from 1 ("2 of 5"),
-  /// for a step, a page or a slide a design system numbers itself.
+  /// A place in a list, with [position] from 1 ("2 of 5").
   String positionLabel(int position, int count);
 
-  /// What a screen reader calls a carousel (`RawCarousel.semanticLabel`).
+  /// The name of a `RawCarousel` ("Carousel").
   String get carouselLabel;
 
-  /// What a screen reader calls a carousel's slide, and what it hears when
-  /// the reader turns to it (`RawCarousel.slideLabel`).
-  ///
-  /// [index] is the slide's index, counted from 0 as in a list; the words
-  /// count from 1. Pass the index itself, not `index + 1`:
-  /// `carouselSlideLabel(0, 3)` is "Slide 1 of 3". For a position counted
-  /// from 1, see [positionLabel].
+  /// The name of a slide in a `RawCarousel` ("Slide 1 of 3"). [index] counts
+  /// from 0, but the text from 1: `carouselSlideLabel(0, 3)` is "Slide 1 of 3".
   String carouselSlideLabel(int index, int count);
 
-  /// What a screen reader calls a colour picker's area
-  /// (`RawColorArea.semanticLabel`).
+  /// The name of a `RawColorArea` ("Saturation and brightness").
   String get colorAreaLabel;
 
-  /// What a screen reader calls a colour slider for [channel]
-  /// (`RawColorSlider.semanticLabel`).
+  /// The name of a `RawColorSlider` for [channel] ("Hue").
   String colorChannelLabel(RawColorChannel channel);
 
-  /// What a screen reader calls the command palette
-  /// (`RawCommandPalette.semanticLabel`).
+  /// The name of a `RawCommandPalette` ("Commands").
   String get commandPaletteLabel;
 
-  /// The barrier's label behind a shown command palette
-  /// (`showRawCommandPalette`'s `barrierLabel`).
+  /// The name of the barrier behind a command palette ("Close commands").
   String get commandPaletteBarrierLabel;
 
-  /// What is announced when the palette's results change to [count]
-  /// (`RawCommandPalette.resultsMessage`).
+  /// How many results a command palette has ("2 results").
   String commandPaletteResultsMessage(int count);
 
-  /// A sorted column header's hint (`RawDataTable.sortedHint`).
+  /// Says how a table is sorted by a column ("sorted ascending").
   String dataTableSortedHint(RawSortDirection direction);
 
-  /// A calendar day's full name, read and announced as focus moves to it
-  /// (`RawCalendarDatePicker.dayLabel`).
+  /// Writes a full date, as a screen reader says it ("Monday, November 9,
+  /// 2026").
   String formatFullDate(DateTime date);
 
-  /// The name of [date]'s month and year (`RawCalendarDatePicker.monthLabel`).
+  /// Writes the month and year of a date ("November 2026").
   String formatMonthYear(DateTime date);
 
-  /// [date] as a field or a list shows a chosen day: the day, its month
-  /// short and the year, in the locale's order ("Nov 26, 2026" in English,
-  /// "26 Nov 2026" in British English, "26 nov. 2026" in French,
-  /// "2026年11月26日" in Japanese).
-  ///
-  /// A design system shows a day so wherever it shows one (a date field's
-  /// value, a list's due date), as one format; [formatFullDate] is a day's name
-  /// in full, as a screen reader says it.
+  /// Writes a date with a short month ("Nov 26, 2026"), in the order of the
+  /// language: "26 Nov 2026" in British English. Use it for a date in a field
+  /// or a list.
   String formatMediumDate(DateTime date);
 
-  /// The calendar's short name for [weekday] ([DateTime.monday] is 1)
-  /// (`RawCalendarDatePicker.weekdayLabel`).
+  /// The short name of a day of the week in a calendar ("Mo"). [weekday] is
+  /// [DateTime.monday] to [DateTime.sunday].
   String formatShortWeekday(int weekday);
 
-  /// The day a week starts on in this locale ([DateTime.monday] …
-  /// [DateTime.sunday]), which a calendar shows first
-  /// (`RawCalendarDatePicker.firstWeekday`).
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday].
   int get firstDayOfWeek;
 
-  /// The hint a required field adds (`RawInputDecorator.requiredHint`).
+  /// Says that a field is required ("required").
   String get requiredHint;
 
-  /// What is announced when a form's submit finds [count] fields wrong
-  /// (`RawForm.problemsMessage`).
+  /// How many fields of a form have an error ("2 fields need attention").
   String formProblemsMessage(int count);
 
-  /// The label of a password field's reveal toggle while the text is
-  /// hidden (`RawPasswordReveal.showLabel`).
+  /// The label of the button that shows a password ("Show password").
   String get showPasswordLabel;
 
-  /// The label of a password field's reveal toggle while the text shows
-  /// (`RawPasswordReveal.hideLabel`).
+  /// The label of the button that hides a password ("Hide password").
   String get hidePasswordLabel;
 
-  /// What a screen reader calls a menu bar
-  /// (`RawMenuBar.semanticLabel`).
+  /// The name of a `RawMenuBar` ("Menu bar").
   String get menuBarLabel;
 
-  /// The refresh action's label (`RawRefreshIndicator.refreshLabel`).
+  /// The label of the button that refreshes a list ("Refresh").
   String get refreshLabel;
 
-  /// What is announced as a refresh starts
-  /// (`RawRefreshIndicator.refreshingMessage`).
+  /// Said when a refresh starts ("Refreshing").
   String get refreshingMessage;
 
-  /// What is announced when a refresh ends
-  /// (`RawRefreshIndicator.doneMessage`).
+  /// Said when a refresh ends ("Refreshed").
   String get refreshedMessage;
 
-  /// What a screen reader calls a range slider's start thumb
-  /// (`RawRangeSlider.startLabel`).
+  /// The name of a range slider's first thumb ("Minimum").
   String get rangeSliderStartLabel;
 
-  /// What a screen reader calls a range slider's end thumb
-  /// (`RawRangeSlider.endLabel`).
+  /// The name of a range slider's second thumb ("Maximum").
   String get rangeSliderEndLabel;
 
-  /// What is announced when the item called [label] moves to [position]
-  /// (from 1) of [count] (`RawReorderableList.movedMessage`).
+  /// Said when an item has moved in a `RawReorderableList`, with [position]
+  /// from 1 ("Moved Milk to position 2 of 5").
   String reorderableListMovedMessage(String label, int position, int count);
 
-  /// The barrier's label behind a side sheet
-  /// (`RawSideSheetRoute.barrierLabel`).
+  /// The name of the barrier behind a side sheet ("Close sheet").
   String get sideSheetBarrierLabel;
 
-  /// The label of a split button's menu part
-  /// (`RawSplitButton.menuLabel`).
+  /// The label of the button that opens the menu of a `RawSplitButton` ("More
+  /// options").
   String get splitButtonMenuLabel;
 
-  /// What a screen reader calls a split view's handle
-  /// (`RawSplitView.semanticLabel`).
+  /// The name of the handle of a `RawSplitView` ("Resize").
   String get splitViewHandleLabel;
 
-  /// The custom action that removes a tag (`RawTagInput.deleteLabel`).
+  /// The label of the button that removes a tag ("Remove").
   String get tagInputDeleteLabel;
 
-  /// What a screen reader calls the toasts' region
-  /// (`RawToaster.regionLabel`).
+  /// The name of the area with the toasts ("Notifications").
   String get toasterRegionLabel;
 
-  /// A tree row's hint: [level] (from 1), and [position] (from 1) of the
-  /// [count] rows beside it (`RawTree.levelHint`).
+  /// The place of a row in a `RawTree`, with [level] and [position] from 1
+  /// ("level 2, 1 of 4").
   String treeLevelHint(int level, int position, int count);
 
   // A shortcut's keys (rawShortcutKeys).
 
-  /// The Alt key, in a shortcut's label (Material's `keyboardKeyAlt`).
+  /// The Alt key in a shortcut ("Alt").
   String get keyboardKeyAlt;
 
-  /// The Control key, in a shortcut's label (Material's `keyboardKeyControl`).
+  /// The Control key in a shortcut ("Ctrl").
   String get keyboardKeyControl;
 
-  /// The Shift key, in a shortcut's label (Material's `keyboardKeyShift`).
+  /// The Shift key in a shortcut ("Shift").
   String get keyboardKeyShift;
 
-  /// The Meta key (Android, Linux), in a shortcut's label (Material's `keyboardKeyMeta`).
+  /// The Meta key in a shortcut ("Meta").
   String get keyboardKeyMeta;
 
-  /// The Windows key, in a shortcut's label (Material's `keyboardKeyMetaWindows`).
+  /// The Windows key in a shortcut ("Win").
   String get keyboardKeyMetaWindows;
 
-  /// The Command key, spelled out, in a shortcut's label (Material's `keyboardKeyMetaMacOs`).
+  /// The ⌘ key in a shortcut ("Command").
   String get keyboardKeyMetaMacOs;
 
-  /// The Backspace key, in a shortcut's label (Material's `keyboardKeyBackspace`).
+  /// The Backspace key in a shortcut ("Backspace").
   String get keyboardKeyBackspace;
 
-  /// The Delete key, in a shortcut's label (Material's `keyboardKeyDelete`).
+  /// The Delete key in a shortcut ("Del").
   String get keyboardKeyDelete;
 
-  /// The End key, in a shortcut's label (Material's `keyboardKeyEnd`).
+  /// The End key in a shortcut ("End").
   String get keyboardKeyEnd;
 
-  /// The Escape key, in a shortcut's label (Material's `keyboardKeyEscape`).
+  /// The Escape key in a shortcut ("Esc").
   String get keyboardKeyEscape;
 
-  /// The Home key, in a shortcut's label (Material's `keyboardKeyHome`).
+  /// The Home key in a shortcut ("Home").
   String get keyboardKeyHome;
 
-  /// The Insert key, in a shortcut's label (Material's `keyboardKeyInsert`).
+  /// The Insert key in a shortcut ("Insert").
   String get keyboardKeyInsert;
 
-  /// The Page Down key, in a shortcut's label (Material's `keyboardKeyPageDown`).
+  /// The Page Down key in a shortcut ("PgDown").
   String get keyboardKeyPageDown;
 
-  /// The Page Up key, in a shortcut's label (Material's `keyboardKeyPageUp`).
+  /// The Page Up key in a shortcut ("PgUp").
   String get keyboardKeyPageUp;
 
-  /// The Space bar, in a shortcut's label (Material's `keyboardKeySpace`).
+  /// The Space key in a shortcut ("Space").
   String get keyboardKeySpace;
 
-  /// The Option key (⌥), spelled out on macOS and iOS: Material has no label
-  /// for it, in a shortcut's label (ui_core's own).
+  /// The Option key in a shortcut ("Option").
   String get keyboardKeyOption;
 
-  /// The Enter (Return) key, spelled out where its symbol (↵) is not drawn, in a shortcut's label (ui_core's own).
+  /// The Enter key in a shortcut ("Enter").
   String get keyboardKeyEnter;
 
-  /// The Tab key, in a shortcut's label (ui_core's own).
+  /// The Tab key in a shortcut ("Tab").
   String get keyboardKeyTab;
 
   // A search that failed (RawCombobox.errorBuilder).
 
-  /// What a screen reader hears as a combobox's or a tag input's search fails (RawCombobox.errorBuilder) (ui_core's own).
+  /// Shown when a search in a combobox or a tag input fails ("Couldn't load
+  /// results").
   String get searchFailedMessage;
 
   // A one-time code field (RawOtpField).
 
-  /// A one-time code field's name, as a screen reader says it (RawOtpField.semanticLabel) (ui_core's own).
+  /// The name of a `RawOtpField` ("One-time code").
   String get oneTimeCodeLabel;
 
   // A chart's data table (RawChartTable.slices).
 
-  /// A chart table's column of each slice's value, as its header (RawChartTable.valueHeader) (ui_core's own).
+  /// The heading of the column with the values in a pie chart's table
+  /// ("Value").
   String get chartValueHeader;
 
-  /// A chart table's column of each slice's share of the whole, as its header (RawChartTable.shareHeader) (ui_core's own).
+  /// The heading of the column with the shares in a pie chart's table
+  /// ("Share").
   String get chartShareHeader;
 
   // The words ui_core's routes, tabs and shell say, under
   // MaterialLocalizations' names.
 
-  /// What a screen reader calls an alert that names itself no other way
-  /// (`RawModalDialogRoute` with `isAlert`) ("Alert").
+  /// The name of an alert dialog without a label ("Alert").
   String get alertDialogLabel;
 
-  /// What a screen reader calls a bottom sheet that names itself no other
-  /// way (`RawBottomSheetRoute.semanticLabel`) ("Bottom Sheet").
+  /// The name of a bottom sheet without a label ("Bottom Sheet").
   String get bottomSheetLabel;
 
-  /// What a screen reader calls a dialog that names itself no other way
-  /// (`RawModalDialogRoute`) ("Dialog").
+  /// The name of a dialog without a label ("Dialog").
   String get dialogLabel;
 
-  /// What a screen reader calls a side navigation
-  /// (`RawAdaptiveShell`'s sidebar) ("Navigation menu").
+  /// The name of a sidebar ("Navigation menu").
   String get drawerLabel;
 
-  /// What a screen reader calls a bottom sheet's drag handle
-  /// (`RawBottomSheetDragHandle`) ("Drag handle"). ui_core's own label.
+  /// The name of a bottom sheet's drag handle ("Drag handle").
   String get dragHandleLabel;
 
-  /// Where a tab stands among [tabCount], [tabIndex] from 1 ("Tab 2 of 5"):
-  /// a tab's, and a navigation destination's, place as a screen reader
-  /// reads it.
+  /// The place of a tab, with [tabIndex] from 1 ("Tab 2 of 5").
   String tabLabel({required int tabIndex, required int tabCount});
 
   // The value behaviours' words, and numbers, dates and times
   // in the reader's symbols, digits and patterns (CLDR's).
 
-  /// The abbreviation for a time before noon ("AM"), as
-  /// `MaterialLocalizations`' (a time field's day period).
+  /// The short form for a time before noon ("AM").
   String get anteMeridiemAbbreviation;
 
-  /// The abbreviation for a time after noon ("PM").
+  /// The short form for a time after noon ("PM").
   String get postMeridiemAbbreviation;
 
-  /// A time field's hour segment, as a screen reader names it ("Hour"), as
-  /// `MaterialLocalizations`'.
+  /// The name of the hour in a time field ("Hour").
   String get timePickerHourLabel;
 
-  /// A time field's minute segment ("Minute").
+  /// The name of the minute in a time field ("Minute").
   String get timePickerMinuteLabel;
 
-  /// A date field's year segment ("Year").
+  /// The name of the year in a date field ("Year").
   String get dateFieldYearLabel;
 
-  /// A date field's month segment ("Month").
+  /// The name of the month in a date field ("Month").
   String get dateFieldMonthLabel;
 
-  /// A date field's day segment ("Day").
+  /// The name of the day in a date field ("Day").
   String get dateFieldDayLabel;
 
-  /// A time field's seconds segment ("Second").
+  /// The name of the second in a time field ("Second").
   String get timeFieldSecondLabel;
 
-  /// A time field's day-period segment ("AM/PM").
+  /// The name of the AM or PM in a time field ("AM/PM").
   String get timeFieldDayPeriodLabel;
 
-  /// An empty year segment's text ("yyyy").
+  /// Shown for an empty year in a date field ("yyyy").
   String get dateFieldYearPlaceholder;
 
-  /// An empty month segment's text ("mm").
+  /// Shown for an empty month in a date field ("mm").
   String get dateFieldMonthPlaceholder;
 
-  /// An empty day segment's text ("dd").
+  /// Shown for an empty day in a date field ("dd").
   String get dateFieldDayPlaceholder;
 
-  /// A date outside the field's first and last dates ("Out of range."), as
-  /// `MaterialLocalizations`'.
+  /// The error for a date before the first or after the last one allowed ("Out
+  /// of range.").
   String get dateOutOfRangeLabel;
 
-  /// What a screen reader says for a field or segment with no value
-  /// ("Empty").
+  /// Says that a field is empty ("Empty").
   String get emptyValueLabel;
 
-  /// What a screen reader says of something that has failed, as a step of a
-  /// stepper or a timeline does ("Error"), where its colour or mark alone
-  /// says it on the screen. An alert dialog's own name is
-  /// [alertDialogLabel].
+  /// Says that something failed, such as a step ("Error"). For the name of an
+  /// alert, use [alertDialogLabel].
   String get errorLabel;
 
-  /// A rating's name when its caller gives none ("Rating").
+  /// The name of a `RawRating` without a label ("Rating").
   String get ratingLabel;
 
-  /// A rating's value: [value] of [count] items ("3.5 of 5").
+  /// The value of a rating ("3.5 of 5").
   String ratingValueLabel(double value, int count);
 
-  /// How many series a chart draws ("2 series").
+  /// How many series a chart has ("2 series").
   String chartSeriesCountLabel(int count);
 
-  /// How many data points a chart draws ("12 points").
+  /// How many points a chart has ("12 points").
   String chartPointCountLabel(int count);
 
-  /// How many slices a pie chart draws ("4 slices").
+  /// How many slices a pie chart has ("4 slices").
   String chartSliceCountLabel(int count);
 
-  /// A chart's x axis from [from] to [to], both formatted ("Jan to Dec").
+  /// The start and the end of a chart's x axis ("Jan to Dec").
   String chartRangeLabel(String from, String to);
 
-  /// A chart's least and greatest values, formatted ("lowest 820, highest
-  /// 1,640").
+  /// The lowest and the highest value of a chart ("lowest 820, highest 1,640").
   String chartExtremesLabel(String lowest, String highest);
 
-  /// One data point: [x], its [series]' name and its value [y], formatted
+  /// A point of a chart, with its place [x], its [series] and its value [y]
   /// ("Mar 2026, Revenue: 1,240").
   String chartPointLabel(String x, String series, String y);
 
-  /// A chart's screen-reader action that shows its data as a table ("Show
-  /// data table").
+  /// The label of the button that shows a chart as a table ("Show data table").
   String get chartShowTableLabel;
 
-  /// Joins the parts of a spoken summary (", ").
+  /// Separates the items of a list in a sentence (", ").
   String get listSeparator;
 
-  /// [value] in the reader's digits and separators ("1,240.5"; German's
-  /// "1.240,5"; Arabic's in Arabic-Indic digits, U+0660 to U+0669, grouped
-  /// by U+066C with U+066B for the point), with [fractionDigits] decimals,
-  /// or as many as it has up to three when null.
+  /// Writes a number in the app's language: "1,240.5", or "1.240,5" in German.
+  /// [fractionDigits] is the number of decimals; null writes as many as needed,
+  /// up to three.
   String formatDecimal(num value, {int? fractionDigits});
 
-  /// [text] read as a number the reader wrote, in their digits and
-  /// separators (or ASCII digits); null when it does not read.
+  /// Reads a number that was typed in the app's language; null if [text] isn't
+  /// a number.
   double? parseDecimal(String text);
 
-  /// [fraction] as a percentage ("40%"; French's "40 %").
+  /// Writes [fraction] as a percentage: 0.4 is "40%".
   String formatPercent(double fraction, {int fractionDigits = 0});
 
-  /// [date]'s year on its own ("2026"; Japanese's 2026 and its year mark,
-  /// U+5E74).
+  /// Writes the year of a date ("2026").
   String formatYear(DateTime date);
 
-  /// [date]'s month's short name on its own ("Nov").
+  /// Writes the short name of a date's month ("Nov").
   String formatShortMonth(DateTime date);
 
-  /// [date]'s month's name on its own ("November"), as a date field's month
-  /// segment is read.
+  /// Writes the name of a date's month ("November").
   String formatMonth(DateTime date);
 
-  /// [date]'s month and day, short ("Nov 16"; German's "16. Nov.").
+  /// Writes the month and the day of a date ("Nov 16").
   String formatShortMonthDay(DateTime date);
 
-  /// [time] on the locale's clock ("3:05 PM"; German's "15:05"), on a
-  /// 24-hour clock when [alwaysUse24HourFormat], with its seconds when
-  /// [showSeconds].
+  /// Writes a time: "3:05 PM", or "15:05" in languages with a 24-hour clock.
   String formatTimeOfDay(
     RawTimeOfDay time, {
     bool alwaysUse24HourFormat = false,
     bool showSeconds = false,
   });
 
-  /// A date field's order and the text between its segments (CLDR's yMd:
-  /// "M/d/y"; British English's "dd/MM/y"; German's "d.M.y"; Japanese's
-  /// "y/M/d"), in the order [formatMediumDate] writes a day.
+  /// The order of a date field and what is between, such as "M/d/y" or, in
+  /// German, "d.M.y".
   String get dateFieldPattern;
 
-  /// A time field's segments and the text between (CLDR's jm: "h:mm a";
-  /// Korean's "a h:mm"; or Hm, "HH:mm", when [alwaysUse24HourFormat]),
-  /// with seconds when [showSeconds].
+  /// The order of a time field and what is between, such as "h:mm a" or
+  /// "HH:mm".
   String timeFieldPattern({
     bool alwaysUse24HourFormat = false,
     bool showSeconds = false,
@@ -681,49 +573,41 @@ abstract class RawWidgetsLocalizations {
   // iOS and macOS `CupertinoLocalizations`' words, elsewhere
   // `MaterialLocalizations`'.
 
-  /// The text selection menu entry that cuts the selection ("Cut"), as
-  /// `MaterialLocalizations.cutButtonLabel`.
+  /// The label of a menu item that cuts the selected text ("Cut").
   String get cutButtonLabel => 'Cut';
 
-  /// The text selection menu entry that copies the selection ("Copy").
+  /// The label of a menu item that copies the selected text ("Copy").
   String get copyButtonLabel => 'Copy';
 
-  /// The text selection menu entry that pastes ("Paste").
+  /// The label of a menu item that pastes ("Paste").
   String get pasteButtonLabel => 'Paste';
 
-  /// The text selection menu entry that selects all the text: "Select All"
-  /// on iOS and macOS, as `CupertinoLocalizations.selectAllButtonLabel`, else
-  /// "Select all", as `MaterialLocalizations.selectAllButtonLabel`.
+  /// The label of a menu item that selects all the text ("Select All" on iOS
+  /// and macOS, "Select all" on other platforms).
   String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
 
-  /// The text selection menu entry that shows the selection in the
-  /// dictionary ("Look Up"), on iOS.
+  /// The label of a menu item that shows a dictionary's entry for the selected
+  /// text, on iOS ("Look Up").
   String get lookUpButtonLabel => 'Look Up';
 
-  /// The text selection menu entry that searches the web for the selection
-  /// ("Search Web"), on iOS and Android.
+  /// The label of a menu item that searches the web for the selected text, on
+  /// iOS and Android ("Search Web").
   String get searchWebButtonLabel => 'Search Web';
 
-  /// The text selection menu entry that shares the selection, on iOS and
-  /// Android: "Share..." on iOS (and macOS), as
-  /// `CupertinoLocalizations.shareButtonLabel`,
-  /// else "Share", as `MaterialLocalizations.shareButtonLabel`.
+  /// The label of a menu item that shares the selected text ("Share..." on iOS
+  /// and macOS, "Share" on other platforms).
   String get shareButtonLabel => _onApple ? 'Share...' : 'Share';
 
-  /// The text selection menu entry that types text the camera reads ("Scan
-  /// text"), iOS's Live Text.
+  /// The label of a menu item that reads text with the camera, on iOS ("Scan
+  /// text").
   String get scanTextButtonLabel => 'Scan text';
 
-  /// The spell check menu's entry for a misspelled word with no suggestion ("No
-  /// Replacements Found"), on iOS and macOS, as
-  /// `CupertinoLocalizations.noSpellCheckReplacementsLabel`.
+  /// Shown when the spell check has no suggestion, on iOS and macOS ("No
+  /// Replacements Found").
   String get noSpellCheckReplacementsLabel => 'No Replacements Found';
 
-  /// What a screen reader hears of a text field's counter: how many more
-  /// characters the field takes ("No characters remaining", "1 character
-  /// remaining", "7 characters remaining"), as
-  /// `MaterialLocalizations.remainingTextFieldCharacterCount`
-  /// (`RawTextFieldDetails.semanticCounterText`).
+  /// How many more characters a text field takes, for a screen reader ("7
+  /// characters remaining").
   String remainingTextFieldCharacterCount(int remaining) => switch (remaining) {
     0 => 'No characters remaining',
     1 => '1 character remaining',
@@ -735,93 +619,72 @@ abstract class RawWidgetsLocalizations {
   // Material's translations. Each has its English here too, so a class that
   // extends this one keeps working.
 
-  /// The tooltip of an icon button that closes what holds it ("Close"), as
-  /// `MaterialLocalizations.closeButtonTooltip`. [closeButtonLabel] is a
-  /// button's own text; some languages word the two apart (Arabic).
+  /// The tooltip of an icon button that closes something ("Close"). For the
+  /// label of a text button, use [closeButtonLabel].
   String get closeButtonTooltip => 'Close';
 
-  /// What a screen reader hears for a popup menu ("Popup menu"; British
-  /// English's "Pop-up menu"), as `MaterialLocalizations.popupMenuLabel`.
+  /// The name of a popup menu ("Popup menu").
   String get popupMenuLabel => 'Popup menu';
 
-  /// What a screen reader hears for the scrim behind a sheet or a drawer
-  /// ("Scrim"), as `MaterialLocalizations.scrimLabel`.
+  /// The name of the barrier behind a sheet or a drawer ("Scrim").
   String get scrimLabel => 'Scrim';
 
-  /// A date range picker's title ("Select range"), as
-  /// `MaterialLocalizations.dateRangePickerHelpText`. A date picker's is
-  /// `datePickerHelpText` ([RawPickerWords]).
+  /// The title of a picker for a date range ("Select range"). For a single
+  /// date, use `datePickerHelpText`.
   String get dateRangePickerHelpText => 'Select range';
 
-  /// The first day of a date range: its field's label and its placeholder
-  /// before a day is chosen ("Start Date"; British English's "Start date"),
-  /// as `MaterialLocalizations.dateRangeStartLabel`.
+  /// The label of the first day of a date range ("Start Date").
   String get dateRangeStartLabel => 'Start Date';
 
-  /// The last day of a date range: its field's label and its placeholder
-  /// before a day is chosen ("End Date"; British English's "End date"), as
-  /// `MaterialLocalizations.dateRangeEndLabel`.
+  /// The label of the last day of a date range ("End Date").
   String get dateRangeEndLabel => 'End Date';
 
-  /// A date range picker's message for a range that ends before it starts
-  /// ("Invalid range."), as `MaterialLocalizations.invalidDateRangeLabel`.
+  /// The error for a date range that ends before it starts ("Invalid range.").
   String get invalidDateRangeLabel => 'Invalid range.';
 
-  /// A date picker's header while no day is chosen ("Date"), as
-  /// `MaterialLocalizations.unspecifiedDate`.
+  /// The title of a date picker without a date ("Date").
   String get unspecifiedDate => 'Date';
 
-  /// What a screen reader hears for a date picker's button that opens its
-  /// list of years ("Select year"), as
-  /// `MaterialLocalizations.selectYearSemanticsLabel`.
+  /// The name of the button that opens the years in a date picker ("Select
+  /// year").
   String get selectYearSemanticsLabel => 'Select year';
 
-  /// A date picker's button that shows the calendar in place of a typed
-  /// date ("Switch to calendar"), as
-  /// `MaterialLocalizations.calendarModeButtonLabel`.
+  /// The label of the button that changes a date picker to its calendar
+  /// ("Switch to calendar").
   String get calendarModeButtonLabel => 'Switch to calendar';
 
-  /// A date picker's button that takes a typed date in place of the
-  /// calendar ("Switch to input"), as
-  /// `MaterialLocalizations.inputDateModeButtonLabel`.
+  /// The label of the button that changes a date picker to a text field
+  /// ("Switch to input").
   String get inputDateModeButtonLabel => 'Switch to input';
 
-  /// A time picker's title while the time is typed ("Enter time"), as
-  /// `MaterialLocalizations.timePickerInputHelpText`. Its title on the dial
-  /// is `timePickerDialHelpText` ([RawPickerWords]).
+  /// The title of a time picker with text fields ("Enter time"). With a clock,
+  /// use `timePickerDialHelpText`.
   String get timePickerInputHelpText => 'Enter time';
 
-  /// What a screen reader announces when a time picker's dial turns to the
-  /// hours ("Select hours"), as
-  /// `MaterialLocalizations.timePickerHourModeAnnouncement`.
+  /// Said when a time picker changes to the hours ("Select hours").
   String get timePickerHourModeAnnouncement => 'Select hours';
 
-  /// What a screen reader announces when a time picker's dial turns to the
-  /// minutes ("Select minutes"), as
-  /// `MaterialLocalizations.timePickerMinuteModeAnnouncement`.
+  /// Said when a time picker changes to the minutes ("Select minutes").
   String get timePickerMinuteModeAnnouncement => 'Select minutes';
 
-  /// A time picker's button that shows the dial in place of a typed time
-  /// ("Switch to dial picker mode"), as
-  /// `MaterialLocalizations.dialModeButtonLabel`.
+  /// The label of the button that changes a time picker to its clock ("Switch
+  /// to dial picker mode").
   String get dialModeButtonLabel => 'Switch to dial picker mode';
 
-  /// A time picker's button that takes a typed time in place of the dial
-  /// ("Switch to text input mode"), as
-  /// `MaterialLocalizations.inputTimeModeButtonLabel`.
+  /// The label of the button that changes a time picker to text fields ("Switch
+  /// to text input mode").
   String get inputTimeModeButtonLabel => 'Switch to text input mode';
 
-  /// [weekday]'s narrow name (DateTime.monday … DateTime.sunday), a month's
-  /// column header: one letter where the language has one (from Monday,
-  /// English's M T W T F S S, German's M D M D F S S, Chinese's 一 二 三 四
-  /// 五 六 日), as `MaterialLocalizations.narrowWeekdays` has them (a list
-  /// from Sunday there). [formatShortWeekday] is a weekday's short name.
+  /// The shortest name of a day of the week, one letter in many languages
+  /// ("M"). [weekday] is [DateTime.monday] to [DateTime.sunday].
   String formatNarrowWeekday(int weekday) =>
       const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
 
-  /// Where a piece of work stands ("Waiting", "Working", "Needs you",
-  /// "Paused", "Done", "Failed"): what a `RawWorkMark` says to a screen
-  /// reader.
+  /// The full name of [weekday], where [DateTime.monday] is 1: "Monday".
+  String formatWeekday(int weekday) =>
+      DefaultRawWidgetsLocalizations._weekdays[weekday - 1];
+
+  /// The state of a task or a step ("Working").
   String workStateLabel(RawWorkState state) => switch (state) {
     RawWorkState.waiting => 'Waiting',
     RawWorkState.working => 'Working',
@@ -831,89 +694,84 @@ abstract class RawWidgetsLocalizations {
     RawWorkState.failed => 'Failed',
   };
 
-  /// The button of a followed list that goes to its end ("Go to the
+  /// The label of the button that goes to the end of a list ("Go to the
   /// newest").
   String get followEndLabel => 'Go to the newest';
 
-  /// The button that brings in the list of places at the side of a wide window
-  /// ("Show the side list").
+  /// The tooltip of the button that shows a sidebar ("Show the side list").
   String get showSidebarTooltip => 'Show the side list';
 
-  /// The button that puts that list away ("Hide the side list").
+  /// The tooltip of the button that hides a sidebar ("Hide the side list").
   String get hideSidebarTooltip => 'Hide the side list';
 
-  /// How many of something are new ("3 new"): the rows that came to a followed
-  /// list while its reader was elsewhere in it, a badge's count.
+  /// How many items are new, such as in a list or on a badge ("3 new").
   String newCountLabel(int count) => '${formatDecimal(count)} new';
 
-  /// Said once something is on the clipboard, and shown for a moment in place
-  /// of [copyButtonLabel] ("Copied").
+  /// Shown for a moment after something was copied ("Copied").
   String get copiedLabel => 'Copied';
 
-  /// What a screen reader says before a line of code that is new ("Added").
+  /// Said before a line of code that was added ("Added").
   String get codeLineAddedLabel => 'Added';
 
-  /// What a screen reader says before a line of code taken away ("Removed").
+  /// Said before a line of code that was removed ("Removed").
   String get codeLineRemovedLabel => 'Removed';
 
-  /// The name of a recorded voice's bars ("Voice message").
+  /// The name of a voice message ("Voice message").
   String get voiceMessageLabel => 'Voice message';
 
-  /// The name of a voice's bars while it is recorded ("Recording").
+  /// The name of a voice message that is being recorded ("Recording").
   String get recordingLabel => 'Recording';
 
-  /// How far a sound has played, in minutes and seconds ("0:12 of 0:48").
+  /// How far a sound has played ("0:12 of 0:48").
   String playbackPositionLabel(Duration position, Duration duration) =>
       '${_minutesIn(position, formatDecimal(0))} of '
       '${_minutesIn(duration, formatDecimal(0))}';
 
-  /// Shown and said when a button that is held to confirm is let go too early
-  /// ("Keep holding").
+  /// Shown when a button that must be held was released too early ("Keep
+  /// holding").
   String get keepHoldingLabel => 'Keep holding';
 
-  /// Shown and said once the arrow keys have taken a slide to confirm to its end:
-  /// the [key] that confirms ("Press Enter to confirm").
+  /// Says which [key] confirms ("Press Enter to confirm").
   String pressToConfirmLabel(String key) => 'Press $key to confirm';
 
-  /// An image viewer's button for the image before ("Previous image").
+  /// The tooltip of the button to the image before ("Previous image").
   String get previousImageTooltip => 'Previous image';
 
-  /// An image viewer's button for the image after ("Next image").
+  /// The tooltip of the button to the next image ("Next image").
   String get nextImageTooltip => 'Next image';
 
-  /// An image viewer's button that shows an image larger ("Zoom in").
+  /// The tooltip of the button that zooms in ("Zoom in").
   String get zoomInTooltip => 'Zoom in';
 
-  /// An image viewer's button that shows an image smaller ("Zoom out").
+  /// The tooltip of the button that zooms out ("Zoom out").
   String get zoomOutTooltip => 'Zoom out';
 
-  /// What stands in the place of an image that did not load ("The image can't
-  /// be shown").
+  /// Shown in place of an image that can't be loaded ("The image can't be
+  /// shown").
   String get imageErrorLabel => "The image can't be shown";
 
-  /// Said as a board's card is picked up with the keyboard ("Picked up"), before
-  /// where it is.
+  /// Said when a card of a board is picked up with the keyboard ("Picked up").
   String get boardPickedUpLabel => 'Picked up';
 
-  /// Said as a board's card is put down ("Put down"), before where it is.
+  /// Said when a card of a board is put down ("Put down").
   String get boardPutDownLabel => 'Put down';
 
-  /// Said as a board's card goes back to where it was ("Put back").
+  /// Said when a card of a board goes back to its place ("Put back").
   String get boardPutBackLabel => 'Put back';
 
-  /// A board's card's action that takes it to another [column] ("Move to Done").
+  /// The label of the screen reader's action that moves a card to another
+  /// [column] ("Move to Done").
   String boardMoveToLabel(String column) => 'Move to $column';
 
-  /// What a screen reader says of moving a board's card with the keyboard, [key]
-  /// the one that picks it up ("Space picks it up, the arrow keys move it").
+  /// Says how to move a card of a board with the keyboard, where [key] picks it
+  /// up ("Space picks it up, the arrow keys move it").
   String boardItemHint(String key) =>
       '$key picks it up, the arrow keys move it';
 
-  /// What a screen reader says of the words a text field suggests ("Suggestion:
-  /// for your answer").
+  /// Says what a text field suggests ("Suggestion: for your answer").
   String suggestionLabel(String text) => 'Suggestion: $text';
 
-  /// The button that takes the words a text field suggests ("Use suggestion").
+  /// The label of the button that takes a suggestion ("Use suggestion").
   String get useSuggestionLabel => 'Use suggestion';
 }
 
@@ -923,12 +781,10 @@ String _minutesIn(Duration time, String zero) =>
     '${digitsFrom(zero, time.inMinutes)}:'
     '${digitsFrom(zero, time.inSeconds % 60, width: 2)}';
 
-/// The text in English, with no localizations package: American English's
-/// dates, month first ("Nov 9, 2026"), as `DefaultMaterialLocalizations`
-/// writes them.
+/// The text in English, with American dates such as "Nov 9, 2026".
 ///
-/// An app extends it to word a message or write a date its own way, and
-/// lists a delegate for its subclass first (see [RawWidgetsLocalizations]).
+/// Extend it to change a text or a format, and put a delegate for your class
+/// first in the app's `localizationsDelegates`:
 ///
 /// ```dart
 /// const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3)
@@ -936,7 +792,7 @@ String _minutesIn(Duration time, String zero) =>
 ///
 /// {@category Localization}
 class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
-  /// English, the text [RawWidgetsLocalizations.of] falls back to.
+  /// The text in English.
   const DefaultRawWidgetsLocalizations() : _apple = null;
 
   // English with the menu's words for Apple's platforms or the others, as a
@@ -958,14 +814,13 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
         : const DefaultRawWidgetsLocalizations._on(false);
   }
 
-  /// Makes the English text: what [delegate] loads for any locale.
+  /// Returns the English text, whatever the [locale].
   static Future<RawWidgetsLocalizations> load(Locale locale) =>
       SynchronousFuture<RawWidgetsLocalizations>(
         const DefaultRawWidgetsLocalizations(),
       );
 
-  /// A delegate that loads English, for an app's
-  /// `localizationsDelegates`.
+  /// A delegate that always loads English.
   static const LocalizationsDelegate<RawWidgetsLocalizations> delegate =
       _DefaultDesignLocalizationsDelegate();
 
@@ -1218,6 +1073,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _narrowWeekdays[weekday - 1];
+
+  @override
+  String formatWeekday(int weekday) => _weekdays[weekday - 1];
 
   @override
   String workStateLabel(RawWorkState state) => switch (state) {
@@ -1474,62 +1332,54 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get timePickerMinuteLabel => 'Minute';
 
-  /// A date picker's title, as `MaterialLocalizations.datePickerHelpText`
-  /// words it: Select date. [RawPickerWords] reads it from any
-  /// [RawWidgetsLocalizations].
+  /// The title of a date picker ("Select date").
   String get datePickerHelpText => 'Select date';
 
-  /// A time picker's title, as `MaterialLocalizations.timePickerDialHelpText`
-  /// words it: Select time. [RawPickerWords] reads it from any
-  /// [RawWidgetsLocalizations].
+  /// The title of a time picker ("Select time").
   String get timePickerDialHelpText => 'Select time';
 
-  /// What a screen reader says of a chat message on its way: Sending.
-  /// [RawPartWords] reads it from any [RawWidgetsLocalizations].
+  /// Says that a chat message is being sent ("Sending").
   String get chatMessageSendingLabel => 'Sending';
 
-  /// What a screen reader says of a sent chat message: Sent.
+  /// Says that a chat message was sent ("Sent").
   String get chatMessageSentLabel => 'Sent';
 
-  /// What a screen reader says of a chat message that reached the other
-  /// side: Delivered.
+  /// Says that a chat message was delivered ("Delivered").
   String get chatMessageDeliveredLabel => 'Delivered';
 
-  /// What a screen reader says of a chat message the other side read: Read.
+  /// Says that a chat message was read ("Read").
   String get chatMessageReadLabel => 'Read';
 
-  /// What a screen reader says of a chat message that could not be sent:
-  /// Not sent.
+  /// Says that a chat message couldn't be sent ("Not sent").
   String get chatMessageFailedLabel => 'Not sent';
 
-  /// Who a screen reader says sent the app user's own chat messages: You.
+  /// The sender of the user's own chat messages ("You").
   String get chatMessageFromYouLabel => 'You';
 
-  /// A stat that rose by [change], already formatted: up 12%.
+  /// Says that a number went up by [change], which is already formatted ("up
+  /// 12%").
   String statIncreaseLabel(String change) => 'up $change';
 
-  /// A stat that fell by [change], already formatted: down 3%.
+  /// Says that a number went down by [change], which is already formatted
+  /// ("down 3%").
   String statDecreaseLabel(String change) => 'down $change';
 
-  /// A stat that did not change: no change.
+  /// Says that a number didn't change ("no change").
   String get statNoChangeLabel => 'no change';
 
-  /// Where a guided tour is: Step 2 of 5.
+  /// The step of a tour ("Step 2 of 5").
   String tourStepLabel(int step, int count) =>
       'Step ${formatDecimal(step)} of ${formatDecimal(count)}';
 
-  /// A guided tour's button to the next step: Next.
+  /// The label of a tour's button to the next step ("Next").
   String get tourNextButtonLabel => 'Next';
 
-  /// A guided tour's button that ends it early: Skip.
+  /// The label of the button that ends a tour ("Skip").
   String get tourSkipButtonLabel => 'Skip';
 
-  /// [bytes] as a file's size: 512 B, 240 kB, 1.5 MB, in the reader's units,
-  /// digits, decimal sign and space (German's 1,5 MB, French's 1,5 Mo,
-  /// Arabic's ١٫٥ م.ب). A kilobyte is 1000 bytes, as phones and desktops count
-  /// a file's size, or 1024 when [binary]. Below 10 the size keeps one decimal
-  /// (1.5 MB); from 10 it is whole (240 kB). [RawFileSizeFormatting] reads it
-  /// from any [RawWidgetsLocalizations].
+  /// Writes the size of a file in the app's language ("240 kB", or "1.5 MB"
+  /// with one decimal below 10). A kB has 1000 bytes, or 1024 if [binary] is
+  /// true.
   String formatFileSize(int bytes, {bool binary = false}) {
     final (:size, :unit) = _fileSize(bytes, binary: binary);
     return _fileSizeIn(unit, formatDecimal(size));
@@ -1664,18 +1514,10 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   }
 }
 
-/// A time's hour and minute as a design system's time picker writes them, in
-/// the app's digits, as `MaterialLocalizations.formatHour` and `formatMinute`
-/// write Material's: a dial's numbers, a picker's hour and minute fields, a
-/// wheel's rows. A design system builds its figures from these rather than from
-/// `n.toString().padLeft(2, '0')`, which stays in ASCII digits in every
-/// language. [RawWidgetsLocalizations.formatTimeOfDay] writes the whole time;
-/// [RawWidgetsLocalizations.anteMeridiemAbbreviation] and
-/// [RawWidgetsLocalizations.postMeridiemAbbreviation] the day period.
+/// Writes the hour and the minute of a time in the app's language, each by
+/// itself, for a time picker.
 ///
-/// They follow the locale's clock ([RawWidgetsLocalizations.timeFieldPattern])
-/// and its digits ([RawWidgetsLocalizations.formatDecimal]), so an app's
-/// subclass that changes either changes them too.
+/// For the whole time, use [RawWidgetsLocalizations.formatTimeOfDay].
 ///
 /// ```dart
 /// Text(
@@ -1686,11 +1528,8 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 ///
 /// {@category Localization}
 extension RawTimeFormatting on RawWidgetsLocalizations {
-  /// [time]'s hour on the locale's clock, in the app's digits: 1 to 12 on a
-  /// 12-hour clock (English's 3 for 15:00, Arabic's ٣), 0 to 23 on a 24-hour
-  /// one (Persian's ۱۵), two digits where the locale's clock writes two (09
-  /// for 9:00 on English's 24-hour `HH:mm`). [alwaysUse24HourFormat] asks for
-  /// a 24-hour clock, as `MediaQuery.alwaysUse24HourFormatOf` does.
+  /// Writes the hour: 1 to 12 on a 12-hour clock, 0 to 23 on a 24-hour clock.
+  /// It has two digits where the language writes "09".
   String formatHour(RawTimeOfDay time, {bool alwaysUse24HourFormat = false}) {
     final hour = parsePattern(
       timeFieldPattern(alwaysUse24HourFormat: alwaysUse24HourFormat),
@@ -1708,22 +1547,16 @@ extension RawTimeFormatting on RawWidgetsLocalizations {
     );
   }
 
-  /// [time]'s minute, two digits in the app's digits (05, Arabic's ٠٥).
+  /// Writes the minute with two digits ("05").
   String formatMinute(RawTimeOfDay time) =>
       digitsFrom(formatDecimal(0), time.minute, width: 2);
 }
 
-/// A date or time picker's title, in the app's language: Material's labels
-/// (Select date, Select time) and their translations in the 30 languages
-/// ui_core speaks.
+/// The titles of date and time pickers, for any [RawWidgetsLocalizations].
 ///
-/// [DefaultRawWidgetsLocalizations] holds them: an app or a design system words
-/// them its own way, or in a language ui_core does not speak, in its subclass,
-/// overriding [DefaultRawWidgetsLocalizations.datePickerHelpText] and
-/// [DefaultRawWidgetsLocalizations.timePickerDialHelpText] as it overrides any
-/// label. The labels of a [RawWidgetsLocalizations] that is not one are
-/// English. A later minor version makes them [RawWidgetsLocalizations]' own,
-/// and reading them stays the same.
+/// To change them, override them in a subclass of
+/// [DefaultRawWidgetsLocalizations]. For a class that doesn't extend it they
+/// are in English.
 ///
 /// ```dart
 /// Text(RawWidgetsLocalizations.of(context).datePickerHelpText)
@@ -1731,28 +1564,24 @@ extension RawTimeFormatting on RawWidgetsLocalizations {
 ///
 /// {@category Localization}
 extension RawPickerWords on RawWidgetsLocalizations {
-  /// A date picker's title: Select date, in the app's language.
+  /// The title of a date picker ("Select date").
   String get datePickerHelpText => switch (this) {
     final DefaultRawWidgetsLocalizations words => words.datePickerHelpText,
     _ => const DefaultRawWidgetsLocalizations().datePickerHelpText,
   };
 
-  /// A time picker's title: Select time, in the app's language.
+  /// The title of a time picker ("Select time").
   String get timePickerDialHelpText => switch (this) {
     final DefaultRawWidgetsLocalizations words => words.timePickerDialHelpText,
     _ => const DefaultRawWidgetsLocalizations().timePickerDialHelpText,
   };
 }
 
-/// What a screen reader says of a chat message's status and sender, a stat's
-/// change and a guided tour's place, and a tour's buttons, in the app's
-/// language: in the 30 languages ui_core speaks.
+/// The text for chat messages, stats and tours, for any
+/// [RawWidgetsLocalizations].
 ///
-/// [DefaultRawWidgetsLocalizations] holds them, as it holds
-/// [RawPickerWords]': an app or a design system words them its own way in its
-/// subclass. The words of a [RawWidgetsLocalizations] that is not one are
-/// English. A later major version makes them [RawWidgetsLocalizations]' own,
-/// and reading them stays the same.
+/// To change it, override it in a subclass of [DefaultRawWidgetsLocalizations].
+/// For a class that doesn't extend it the text is in English.
 ///
 /// ```dart
 /// Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5))
@@ -1765,54 +1594,50 @@ extension RawPartWords on RawWidgetsLocalizations {
     _ => const DefaultRawWidgetsLocalizations(),
   };
 
-  /// A chat message on its way: Sending.
+  /// Says that a chat message is being sent ("Sending").
   String get chatMessageSendingLabel => _words.chatMessageSendingLabel;
 
-  /// A sent chat message: Sent.
+  /// Says that a chat message was sent ("Sent").
   String get chatMessageSentLabel => _words.chatMessageSentLabel;
 
-  /// A chat message that reached the other side: Delivered.
+  /// Says that a chat message was delivered ("Delivered").
   String get chatMessageDeliveredLabel => _words.chatMessageDeliveredLabel;
 
-  /// A chat message the other side read: Read.
+  /// Says that a chat message was read ("Read").
   String get chatMessageReadLabel => _words.chatMessageReadLabel;
 
-  /// A chat message that could not be sent: Not sent.
+  /// Says that a chat message couldn't be sent ("Not sent").
   String get chatMessageFailedLabel => _words.chatMessageFailedLabel;
 
-  /// The app user, as the sender of a chat message: You.
+  /// The sender of the user's own chat messages ("You").
   String get chatMessageFromYouLabel => _words.chatMessageFromYouLabel;
 
-  /// A stat that rose by [change]: up 12%.
+  /// Says that a number went up by [change], which is already formatted ("up
+  /// 12%").
   String statIncreaseLabel(String change) => _words.statIncreaseLabel(change);
 
-  /// A stat that fell by [change]: down 3%.
+  /// Says that a number went down by [change], which is already formatted
+  /// ("down 3%").
   String statDecreaseLabel(String change) => _words.statDecreaseLabel(change);
 
-  /// A stat that did not change: no change.
+  /// Says that a number didn't change ("no change").
   String get statNoChangeLabel => _words.statNoChangeLabel;
 
-  /// Where a guided tour is: Step 2 of 5.
+  /// The step of a tour ("Step 2 of 5").
   String tourStepLabel(int step, int count) =>
       _words.tourStepLabel(step, count);
 
-  /// A guided tour's button to the next step: Next.
+  /// The label of a tour's button to the next step ("Next").
   String get tourNextButtonLabel => _words.tourNextButtonLabel;
 
-  /// A guided tour's button that ends it early: Skip.
+  /// The label of the button that ends a tour ("Skip").
   String get tourSkipButtonLabel => _words.tourSkipButtonLabel;
 }
 
-/// A file's size in the app's language: 1.5 MB, German's 1,5 MB, French's
-/// 1,5 Mo, with each of the 30 languages' units (Unicode CLDR's), decimal sign
-/// and space.
+/// Writes the size of a file, for any [RawWidgetsLocalizations].
 ///
-/// [DefaultRawWidgetsLocalizations.formatFileSize] writes it: an app or a
-/// design system writes sizes its own way in its subclass. A
-/// [RawWidgetsLocalizations] that is not one writes the size in its own
-/// [RawWidgetsLocalizations.formatDecimal] with English units. A later major
-/// version makes it [RawWidgetsLocalizations]' own, and reading it stays the
-/// same.
+/// To change it, override it in a subclass of [DefaultRawWidgetsLocalizations].
+/// For a class that doesn't extend it the units are in English.
 ///
 /// ```dart
 /// Text(RawWidgetsLocalizations.of(context).formatFileSize(1572864))
@@ -1820,9 +1645,9 @@ extension RawPartWords on RawWidgetsLocalizations {
 ///
 /// {@category Localization}
 extension RawFileSizeFormatting on RawWidgetsLocalizations {
-  /// [bytes] as a file's size: 512 B, 240 kB, 1.5 MB, in the reader's units,
-  /// digits, decimal sign and space. A kilobyte is 1000 bytes, or 1024 when
-  /// [binary]. See [DefaultRawWidgetsLocalizations.formatFileSize].
+  /// Writes the size of a file in the app's language ("240 kB", or "1.5 MB"
+  /// with one decimal below 10). A kB has 1000 bytes, or 1024 if [binary] is
+  /// true.
   String formatFileSize(int bytes, {bool binary = false}) {
     if (this case final DefaultRawWidgetsLocalizations words) {
       return words.formatFileSize(bytes, binary: binary);
@@ -2392,6 +2217,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _data.narrowWeekdays[weekday % 7];
+
+  @override
+  String formatWeekday(int weekday) => _data.standaloneWeekdays[weekday % 7];
 
   @override
   String formProblemsMessage(int count) =>

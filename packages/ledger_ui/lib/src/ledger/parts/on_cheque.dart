@@ -1,14 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks the lines under it as standing on a cheque, where a
-/// field's rule is the faint text colour rather than the text colour it is off one. The cheque wraps its lines in it; [LedgerOnCheque.of] tells a
-/// field which rule to draw. Plumbing of the components; pages never
-/// place one.
+/// Tells fields that they are on a cheque, where the line below them is lighter.
 class LedgerOnCheque extends InheritedWidget {
-  /// Marks the lines in [child] as standing on a cheque.
+  /// Tells the fields in [child] that they are on a cheque.
   const LedgerOnCheque({required super.child, super.key});
 
-  /// Whether [context] stands on a cheque.
+  /// Whether [context] is on a cheque.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerOnCheque>() != null;
 

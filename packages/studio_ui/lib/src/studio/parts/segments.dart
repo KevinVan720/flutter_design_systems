@@ -20,17 +20,16 @@ const Map<String, String> _segments = {
   ' ': '',
 };
 
-/// Whether every character of [text] has a seven-segment form (digits, a minus, a colon, a point, a space).
+/// Whether every character of [text] can be drawn with seven segments: digits, a minus, a colon, a point or a space.
 bool studioHasSegments(String text) =>
     text.isNotEmpty &&
     text
         .split('')
         .every((ch) => _segments.containsKey(ch) || ch == ':' || ch == '.');
 
-/// [text] as seven-segment figures [height] tall (the line's height), in [color], the unlit bars in [unlit], each lit
-/// bar glowing at [glow] (0 none).
+/// [text] in digits of seven segments, as on an LCD, for a [StudioReadout].
 class StudioSegmentFigures extends StatelessWidget {
-  /// [text] in segments.
+  /// [text] in digits of seven segments.
   const StudioSegmentFigures({
     super.key,
     required this.text,
@@ -40,19 +39,19 @@ class StudioSegmentFigures extends StatelessWidget {
     this.glow = 1,
   });
 
-  /// The figures.
+  /// The number.
   final String text;
 
-  /// The line's height.
+  /// The height of the line.
   final double height;
 
-  /// The lit bars' colour.
+  /// The colour of the segments that are on.
   final Color color;
 
-  /// The unlit bars' colour.
+  /// The colour of the segments that are off.
   final Color unlit;
 
-  /// How strongly lit bars glow.
+  /// How strongly the segments that are on glow; 0 for none.
   final double glow;
 
   @override

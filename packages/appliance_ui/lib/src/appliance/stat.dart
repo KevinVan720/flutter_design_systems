@@ -1,4 +1,4 @@
-/// Appliance's stat tile: [ApplianceStat], one figure in a readout window.
+/// [ApplianceStat], a panel with a number.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,30 +16,21 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure and what it counts, on a faceplate: the [label] printed over
-/// it as a caps legend, the [value] in the panel's readout window (the
-/// display's figures, tabular; units in [valueParts] smaller and fainter on
-/// its baseline), the [change] on a printed tag with its arrow and sign
-/// and a lamp (the ready lamp for good news, the danger lamp for bad, none
-/// when it held), the [comparison] muted beside it, the [history] traced
-/// on the plate with now as a lit lamp, and a [footnote] under all.
+/// A number with its [label] on a panel, as for the revenue of a month. It can
+/// show the [change] with an arrow and a light, a [comparison], a small chart
+/// of its [history] and a [footnote].
 ///
-/// A screen reader hears one node: the label, then the figure, the change
-/// in words, the comparison, [historySummary] and the footnote ("Revenue:
-/// \$12,400, up 12%, vs last month"). With [onPressed] the plate presses
-/// like [AppliancePanel]'s, read as a button saying the same.
+/// With [onPressed] the panel can be pressed. A screen reader reads all as one
+/// sentence.
 ///
-/// Stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up on their figures, whatever their labels wrap to.
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// In a [RawStatGroup] several have numbers of one size; in a [Row], use
+/// `CrossAxisAlignment.baseline`.
 ///
 /// ```dart
 /// ApplianceStat(label: 'Revenue', value: r'$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class ApplianceStat extends StatelessWidget {
-  /// A stat called [label] showing [value].
+  /// The number [value] with [label].
   const ApplianceStat({
     super.key,
     required this.label,
@@ -57,46 +48,45 @@ class ApplianceStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What the figure is ("Revenue").
+  /// The label, as "Revenue".
   final String label;
 
-  /// The figure, written as the reader reads it ("\$12,400").
+  /// The number as text, as "\$12,400".
   final String value;
 
-  /// [value] as runs of figures and units ("15", "h", "45", "m"), units
-  /// drawn smaller and fainter; null draws [value] as one figure.
+  /// [value] in parts, whose units are smaller, as "15", "h", "45", "m"; null
+  /// shows [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much it changed, without a sign, as "12%"; null shows no change.
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it rose, fell or stayed; needed with [change].
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether it is good when the number rises; false for one that should be
+  /// low, as delays.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What the change is compared with, as "vs last month".
   final String? comparison;
 
-  /// Recent values for the trace, oldest first, the last one now; null
-  /// draws none.
+  /// The last values for a small chart, the oldest first; null shows none.
   final List<double>? history;
 
-  /// The trace in one phrase ("rising for 6 weeks"), heard in its place.
+  /// The chart as text for a screen reader, as "rising for 6 weeks".
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// A line below, as "Updated 5 min ago".
   final String? footnote;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when the panel is pressed; null for one that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// Its plate's style (see [AppliancePanel.style]).
+  /// The style of the panel, as in [AppliancePanel.style].
   final ApplianceStyle? style;
 
   @override

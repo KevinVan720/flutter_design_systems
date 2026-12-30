@@ -11,29 +11,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a [WeTimelineEntry] has come.
+/// The status of a [WeTimelineEntry].
 ///
 /// {@category Containers}
 enum WeTimelineStatus {
-  /// It is over: a green dot, and the line goes on in green.
+  /// It is done.
   done,
 
-  /// It goes on now: a green dot.
+  /// It is happening now.
   current,
 
-  /// It is still to come: a grey dot.
+  /// It is still to come.
   upcoming,
 
-  /// It went wrong: a red sign.
+  /// It went wrong.
   error,
 }
 
-/// One thing that happens on a [WeTimeline].
+/// An event in a [WeTimeline].
 ///
 /// {@category Containers}
 @immutable
 class WeTimelineEntry {
-  /// An entry that says [title].
+  /// An event with [title].
   const WeTimelineEntry({
     required this.title,
     this.time,
@@ -43,29 +43,28 @@ class WeTimelineEntry {
     this.semanticStatus,
   });
 
-  /// What happens.
+  /// The title.
   final Widget title;
 
-  /// When.
+  /// The time or the date.
   final Widget? time;
 
-  /// More about it.
+  /// A text below the time.
   final Widget? details;
 
-  /// How far it has come.
+  /// The status, which sets the mark.
   final WeTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as a `WeTaskMark`: the
-  /// line makes room for it.
+  /// Shown instead of the mark of [status], such as a [WeTaskMark].
   final Widget? mark;
 
-  /// How far it has come, in words for a screen reader; null: what goes on, is
-  /// still to come or went wrong is said in the app's language, and [mark]
-  /// speaks for itself; empty: nothing.
+  /// The status for a screen reader. When null, it is said in the app's
+  /// language, unless the event is done or has its own [mark]; an empty text
+  /// says nothing.
   final String? semanticStatus;
 }
 
-/// What happened and what is to come, from the top down along one line.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// ```dart
 /// const WeTimeline(
@@ -86,14 +85,16 @@ class WeTimelineEntry {
 ///
 /// {@category Containers}
 class WeTimeline extends StatelessWidget {
-  /// A line of [entries].
+  /// A list of [entries].
   const WeTimeline({super.key, required this.entries, this.style});
 
-  /// What happens, from the top.
+  /// The events, from top to bottom.
   final List<WeTimelineEntry> entries;
 
-  /// Its look over [WeThemeData.timelineStyle]: the dots' green
-  /// ([WeStyle.iconColor]) and the titles' words.
+  /// Its style, over [WeThemeData.timelineStyle]. `foregroundColor` and
+  /// `textStyle` are for the titles, and `iconColor` for the dots and the line.
+  ///
+  /// Uses only these.
   final WeStyle? style;
 
   @override

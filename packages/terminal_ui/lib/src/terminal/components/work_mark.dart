@@ -10,23 +10,14 @@ import '../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. One cell: `○` waits, the spinner is at work, two bars are a
-/// pause, `✓` is done, `✗` failed, and `?` in inverse video needs its
-/// reader.
-///
-/// When [state] changes the cursor stands on the cell and leaves the new
-/// glyph. Under Reduce Motion the glyph changes at once and the spinner holds
-/// still.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small mark that says how far some work is, such as an upload: waiting,
+/// going on, paused, done, failed or in need of an answer.
 ///
 /// ```dart
 /// const TermWorkMark(state: RawWorkState.working)
 /// ```
 class TermWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const TermWorkMark({
     super.key,
     required this.state,
@@ -34,17 +25,16 @@ class TermWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// Where the work is.
   final RawWorkState state;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null reads the [state], and an empty text
+  /// makes it skip the mark.
   final String? semanticLabel;
 
-  /// This mark's style, over the theme's
-  /// [TermComponentThemes.workMark]: `foreground` the glyph's colour in every
-  /// state.
+  /// Its style, over [TermComponentThemes.workMark].
   ///
-  /// Reads only `foreground` and `motion`.
+  /// Uses only `foregroundColor` and `motion`.
   final TermStyle? style;
 
   @override
@@ -103,7 +93,7 @@ class _WorkMarkPainter extends CustomPainter {
   final TermThemeData theme;
   final TermGrid grid;
 
-  /// The glyph's colour; null: the state's.
+  /// The colour of the mark; null takes that of the state.
   final Color? color;
 
   @override

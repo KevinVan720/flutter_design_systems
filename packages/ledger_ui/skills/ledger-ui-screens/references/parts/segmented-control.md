@@ -17,7 +17,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<T> options`: Available reporting periods in reading order.
 - `required T value`: Period currently selected.
 - `ValueChanged<T>? onChanged`: Receives the chosen period.
-- `String Function(T)? labelOf`: The text of each segment; null: the value's `toString()`.
+- `String Function(T)? labelOf`: The label of an option; null takes its `toString`.
 
 ## Choose a reporting period
 

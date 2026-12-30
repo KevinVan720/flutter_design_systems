@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Civic's own: the body size
-/// and spacing Flutter's text fields have, in Civic's text face and colour.
+/// The text style of a field before the theme's own is added.
 TextStyle civicFieldBaseStyle(CivicThemeData theme) => TextStyle(
   inherit: false,
   fontFamily: theme.text.body.fontFamily,

@@ -581,6 +581,7 @@ class _PickerField extends StatelessWidget {
     required this.error,
     required this.semanticLabel,
     required this.styles,
+    this.hintWidget,
     this.spoken,
   });
 
@@ -590,6 +591,9 @@ class _PickerField extends StatelessWidget {
   /// What a screen reader hears for [text]; null: [text].
   final String? spoken;
   final String? hint;
+
+  /// Drawn in place of [hint].
+  final Widget? hintWidget;
   final RawGlyph icon;
   final bool enabled;
   final bool error;
@@ -633,6 +637,18 @@ class _PickerField extends StatelessWidget {
         // Its height is a floor: a date on two lines makes the well taller.
         final box = layered.boxOf(BoxConstraints(minHeight: height));
         final ball = math.max(0.0, box.minHeight - 12);
+        // A long date at a large text size takes a second line rather than
+        // losing its month.
+        final lines = MediaQuery.textScalerOf(context).scale(10) >= 15 ? 2 : 1;
+        final style = theme.textTheme.body
+            .merge(layered.textStyle)
+            .copyWith(
+              color: !enabled
+                  ? c.textDisabled
+                  : text == null
+                  ? c.textSecondary
+                  : layered.foregroundColor ?? c.text,
+            );
         return ConstrainedBox(
           constraints: box,
           child: AnimatedClaySurface(
@@ -658,25 +674,20 @@ class _PickerField extends StatelessWidget {
                       // A shown value is said once, as the key's value.
                       child: ExcludeSemantics(
                         excluding: text != null,
-                        child: Text(
-                          text ?? hint ?? '',
-                          // A long date at a large text size takes a second
-                          // line rather than losing its month.
-                          maxLines:
-                              MediaQuery.textScalerOf(context).scale(10) >= 15
-                              ? 2
-                              : 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.body
-                              .merge(layered.textStyle)
-                              .copyWith(
-                                color: !enabled
-                                    ? c.textDisabled
-                                    : text == null
-                                    ? c.textSecondary
-                                    : layered.foregroundColor ?? c.text,
+                        child: text == null && hintWidget != null
+                            ? claySlot(
+                                hintWidget!,
+                                style,
+                                (words, style) => Text(words, style: style),
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : Text(
+                                text ?? hint ?? '',
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                                style: style,
                               ),
-                        ),
                       ),
                     ),
                   ),
@@ -876,7 +887,8 @@ class ClayDatePicker extends StatelessWidget {
           // said in full.
           text: value == null ? null : words.formatMediumDate(value!),
           spoken: value == null ? null : words.formatFullDate(value!),
-          hint: hintText,
+          hint: hintText ?? clayTextOf(hint),
+          hintWidget: hint,
           icon: RawGlyph.calendar,
           enabled: enabled,
           error:
@@ -884,7 +896,9 @@ class ClayDatePicker extends StatelessWidget {
               error != null ||
               RawInputDecorator.isErrorOf(context)),
           // The field names it by its label; with none, its hint names it.
-          semanticLabel: labelText == null ? hintText : null,
+          semanticLabel: labelText == null
+              ? hintText ?? clayTextOf(hint)
+              : null,
           styles: [style, theme.datePickerStyle],
         ),
         overlayBuilder: (context, info) => ClayMenuReveal(
@@ -1035,7 +1049,8 @@ class ClayDateRangePicker extends StatelessWidget {
           text: value == null
               ? null
               : _rangeWords(words, value!, currentDate ?? DateTime.now()),
-          hint: hintText,
+          hint: hintText ?? clayTextOf(hint),
+          hintWidget: hint,
           icon: ClayGlyph.dateRange,
           enabled: enabled,
           error:
@@ -1043,7 +1058,9 @@ class ClayDateRangePicker extends StatelessWidget {
               error != null ||
               RawInputDecorator.isErrorOf(context)),
           // The field names it by its label; with none, its hint names it.
-          semanticLabel: labelText == null ? hintText : null,
+          semanticLabel: labelText == null
+              ? hintText ?? clayTextOf(hint)
+              : null,
           styles: [style, theme.dateRangePickerStyle],
         ),
         overlayBuilder: (context, info) => ClayMenuReveal(

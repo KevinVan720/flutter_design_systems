@@ -5,40 +5,35 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// How far a [CivicSectionBreak] stands from what is round it.
+/// The space around a [CivicSectionBreak].
 enum CivicSectionBreakSize {
-  /// No space: a rule between rows.
+  /// No space, for a line between rows.
   none,
 
-  /// A little space: between parts of a section.
+  /// Some space, for a line inside a section.
   medium,
 
-  /// A section's space: between sections of a page.
+  /// More space, for a line between sections.
   large,
 }
 
-/// A hairline rule across the column that parts what is above from what is
-/// below, with [size]'s space on either side. A heading parts sections
-/// better; a rule is for the page whose parts have none.
-///
-/// Reads [CivicStyle]'s edge (the rule's colour): its `style:`, then
-/// [CivicThemeData.dividerStyle].
+/// A line between two sections of a page. Use it when they have no headings.
 ///
 /// ```dart
 /// const CivicSectionBreak(size: CivicSectionBreakSize.large)
 /// ```
 class CivicSectionBreak extends StatelessWidget {
-  /// A rule.
+  /// A line.
   const CivicSectionBreak({
     super.key,
     this.size = CivicSectionBreakSize.none,
     this.style,
   });
 
-  /// The space on either side.
+  /// The space above and below it.
   final CivicSectionBreakSize size;
 
-  /// Overrides for this rule's look.
+  /// Its style, over [CivicThemeData.dividerStyle].
   ///
   /// Uses only `edge`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
@@ -85,10 +80,8 @@ class CivicSectionBreak extends StatelessWidget {
   }
 }
 
-/// A divider's rule colour: [style]'s edge, then
-/// [CivicThemeData.dividerStyle]'s, then the theme's rule.
-///
-/// [style] reads only `edge`.
+/// The colour of a line: from [style], [CivicThemeData.dividerStyle], or else
+/// the theme's.
 Color civicDividerColor(BuildContext context, CivicStyle? style) {
   final t = context.civicTheme;
   return RawStyleOf([style, t.dividerStyle], const {}).sideColor ?? t.rule;

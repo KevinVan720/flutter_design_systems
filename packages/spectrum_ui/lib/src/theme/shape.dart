@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'scale.dart';
 
-/// The corners of Spectrum's parts.
+/// The radius of the corners of each kind of component.
 ///
 /// ```dart
 /// // Buttons as square as the tools.
@@ -16,7 +16,7 @@ import 'scale.dart';
 /// {@category Theme}
 @immutable
 class SpectrumCorners with Diagnosticable {
-  /// The look's own corners, those given changed.
+  /// The default corners, with the ones you give.
   const SpectrumCorners({
     this.button = double.infinity,
     this.control = 8,
@@ -26,7 +26,7 @@ class SpectrumCorners with Diagnosticable {
     this.panel = 16,
   });
 
-  /// [radius] for every part.
+  /// The same [radius] for all components.
   const SpectrumCorners.all(double radius)
     : button = radius,
       control = radius,
@@ -35,27 +35,27 @@ class SpectrumCorners with Diagnosticable {
       menu = radius,
       panel = radius;
 
-  /// A button that decides, a search field: round ends.
+  /// Buttons and search fields, which have round ends by default. Action
+  /// buttons use [control].
   final double button;
 
-  /// A tool, a field, a picker, a row, at the medium size.
+  /// Action buttons, fields, pickers and rows, in the medium size.
   final double control;
 
-  /// A check box, a tab's ring of focus, a small picture.
+  /// Checkboxes and small pictures.
   final double box;
 
-  /// A card.
+  /// Cards.
   final double card;
 
-  /// A menu or a popover.
+  /// Menus and popovers.
   final double menu;
 
-  /// A dialog, a sheet, the content on a frame; a prompt field, whose large form
-  /// is half as round again.
+  /// Dialogs, sheets and the columns of a board. A large prompt field has one
+  /// and a half times this.
   final double panel;
 
-  /// [radius] as a control of [size] takes it: an eighth more with each size,
-  /// in whole pixels.
+  /// The radius for a control of [size], from the [radius] of a medium one.
   static double at(double radius, SpectrumSize size) => radius.isFinite
       ? (radius * math.pow(1.125, size.step) + 0.001).roundToDouble()
       : radius;
@@ -97,27 +97,27 @@ class SpectrumCorners with Diagnosticable {
   }
 }
 
-/// How far a piece stands over the page.
+/// The height of a surface above the page, which its shadow shows.
 ///
 /// {@category Surfaces}
 enum SpectrumElevation {
-  /// On the page: no shadow.
+  /// On the page, without a shadow.
   none([]),
 
   /// A card.
   emphasized([(2, 8, 0.08), (1, 4, 0.04), (0, 1, 0.08)]),
 
-  /// A menu, a panel, a card under a pointer.
+  /// A menu, a dialog, or a card on hover.
   elevated([(4, 12, 0.08), (2, 6, 0.04), (0, 2, 0.12)]),
 
-  /// What is being dragged.
+  /// Something that is dragged.
   dragged([(12, 16, 0.08), (6, 8, 0.04), (0, 6, 0.16)]);
 
   const SpectrumElevation(this._layers);
 
   final List<(double, double, double)> _layers;
 
-  /// Its layers of shadow, three times as strong in the dark look.
+  /// The shadows. They are three times as strong in dark mode.
   List<BoxShadow> shadows({required bool isDark}) => [
     for (final (y, blur, share) in _layers)
       BoxShadow(

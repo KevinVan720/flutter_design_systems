@@ -7,10 +7,10 @@ import 'calendar.dart';
 import 'chooser.dart';
 import 'sheet.dart';
 
-/// Asks for one day in a sheet with its month. The day chosen, or null when it
-/// is left as it was.
+/// Opens a calendar in a sheet. Returns the chosen day, or null when it is
+/// closed without one.
 ///
-/// For a field that holds a day take a [WeDatePicker].
+/// For a field, use a [WeDatePicker].
 ///
 /// ```dart
 /// final day = await showWeDatePicker(
@@ -54,8 +54,8 @@ Future<DateTime?> showWeDatePicker({
   );
 }
 
-/// The chooser of a date field: a month, and a button that takes the day away
-/// where [onClear] can. Not exported.
+/// A field that opens a calendar, with a button to clear the day if there is an
+/// [onClear].
 WeChooser weDayChooser({
   required String title,
   required WeChooserFieldBuilder fieldBuilder,

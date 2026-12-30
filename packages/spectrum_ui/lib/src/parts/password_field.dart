@@ -9,8 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'text_field.dart';
 
-/// A field for a password: dots, and a button that shows the letters. They are
-/// dots again when the field loses the focus.
+/// A text field for a password, with a button to show it.
 ///
 /// ```dart
 /// SpectrumPasswordField(
@@ -43,13 +42,13 @@ class SpectrumPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -58,23 +57,24 @@ class SpectrumPasswordField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The key at the corner of the on-screen keyboard.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What a password manager may fill in; take [AutofillHints.newPassword]
-  /// where an account is made.
+  /// What a password manager can fill in. Use [AutofillHints.newPassword] when
+  /// an account is created.
   final Iterable<String> autofillHints;
 
   /// Whether it can be used.
@@ -83,17 +83,18 @@ class SpectrumPasswordField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Whether the letters are dots again when the field loses the focus.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the face,
-  /// its edge, the words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `mouseCursor`.
   final SpectrumStyle? style;
 
   @override

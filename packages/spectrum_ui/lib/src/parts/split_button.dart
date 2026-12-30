@@ -17,15 +17,15 @@ import 'joined.dart';
 import 'menu.dart';
 import 'opening.dart';
 
-/// One action in the menu of a [SpectrumSplitButton].
+/// An action in the menu of a [SpectrumSplitButton].
 ///
 /// {@category Actions}
 typedef SpectrumSplitAction = RawSplitAction;
 
-/// A button for the usual action, and an arrow at its end for the others of its
-/// kind.
+/// A button with an arrow beside it that opens a menu of similar actions, such
+/// as "Save as" beside "Save".
 ///
-/// The arrow key down opens the menu from the button too.
+/// The down arrow key opens the menu too.
 ///
 /// ```dart
 /// SpectrumSplitButton(
@@ -40,7 +40,7 @@ typedef SpectrumSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class SpectrumSplitButton extends StatelessWidget {
-  /// A button that reads [label], with [actions] behind its arrow.
+  /// A button with [label] and a menu of [actions].
   const SpectrumSplitButton({
     super.key,
     required this.label,
@@ -55,35 +55,40 @@ class SpectrumSplitButton extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Called on a press of the words; null turns that half off.
+  /// Called when the label is pressed; null disables the label, but not the
+  /// menu.
   final VoidCallback? onPressed;
 
-  /// What the menu holds.
+  /// The actions in the menu, in order.
   final List<SpectrumSplitAction> actions;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its colour, as a [SpectrumButton]'s.
+  /// The kind of button, which sets its colour.
   final SpectrumButtonVariant variant;
 
-  /// Filled, or an edge; when null, as [SpectrumThemeData.outlinedButtons] says
-  /// of its [variant].
+  /// Whether it is filled or has only a border; when null,
+  /// [SpectrumThemeData.outlinedButtons] decides.
   final SpectrumFillStyle? fillStyle;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// What a screen reader calls the arrow.
+  /// The name of the arrow for a screen reader; in the app's language when
+  /// null.
   final String? menuLabel;
 
-  /// Its look over [SpectrumThemeData.buttonStyle]: both halves.
+  /// The style of the label and the arrow, over
+  /// [SpectrumThemeData.buttonStyle].
+  ///
+  /// Doesn't use `borderRadius` and `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// The menu's look over [SpectrumThemeData.menuStyle].
+  /// The style of the menu, over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? menuStyle;
 
   @override

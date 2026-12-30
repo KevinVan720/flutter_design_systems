@@ -13,9 +13,10 @@ import 'button.dart';
 import 'common.dart';
 import 'focus.dart';
 
-/// The toaster [PixelHost] puts over an app: toasts stack at the foot of the
-/// screen, step in and out (no fade), pause under a pointer or focus, and F6
-/// reaches them from the keyboard.
+/// The place where toasts show, at the bottom of the screen. [PixelHost] has
+/// one.
+///
+/// The key F6 moves the focus to the toasts.
 ///
 /// {@category Feedback}
 class PixelToaster extends StatelessWidget {
@@ -25,14 +26,10 @@ class PixelToaster extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Overrides, over [PixelThemeData.toastStyle], for every toast: the
-  /// window (`backgroundColor`, or a whole `PixelStyleSlots.ramp`;
-  /// `sideColor` its frame), the words (`foregroundColor`), the glyph
-  /// (`iconColor`) and the room inside (`padding`, 8, 6, 4, 6 art pixels
-  /// of its own).
+  /// Its style, over [PixelThemeData.toastStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `padding` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `padding` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -160,8 +157,8 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// The words of a toast, on whose line its action stands. The line of several is
-/// in their middle, where the toast's sign stands.
+/// The text of a toast, which its action lines up with. Of several lines, the
+/// middle counts.
 class _MidLine extends SingleChildRenderObjectWidget {
   const _MidLine({required Widget super.child});
 
@@ -170,7 +167,7 @@ class _MidLine extends SingleChildRenderObjectWidget {
 }
 
 class _RenderMidLine extends RenderProxyBox {
-  /// How far the middle of words [height] high is under the one of a line.
+  /// How far the middle of a text of [height] is below that of its first line.
   double _down(double height) =>
       (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
 
@@ -192,9 +189,11 @@ class _RenderMidLine extends RenderProxyBox {
   }
 }
 
-/// Shows a toast at the foot of the screen: [message] (under a [title]),
-/// with an [actionLabel] button calling [onAction]. It leaves after
-/// [duration] (4 s, or 10 s with an action), unless [persist].
+/// Shows [message] at the bottom of the screen for [duration], with an optional
+/// button [actionLabel] that calls [onAction].
+///
+/// It stays four seconds by default and ten with a button, or with [persist]
+/// until it is closed.
 ///
 /// ```dart
 /// showPixelToast(context, const Text('Book saved'), actionLabel: const Text('Undo'), onAction: undo)
@@ -229,9 +228,9 @@ RawToastController showPixelToast(
   );
 }
 
-/// Pixel's motion for a part that travels [frames] frames.
+/// An animation in [frames] steps, with the timing of the theme.
 RawMotion pixelTravel(BuildContext context, int frames) =>
     PixelTheme.of(context).motion.travel(frames);
 
-/// The stepped motion every Pixel overlay uses.
+/// The timing of Pixel's menus and dialogs.
 const PixelMotion pixelOverlayMotion = PixelMotion.standard;

@@ -19,25 +19,25 @@ A combobox is a field that suggests matching items from a list as people type.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
 - `Duration? debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
 - `String Function(T) displayStringForOption = _words`: A choice's words.
-- `String? Function(T)? descriptionOf`: A line under a choice's words in the list.
-- `Widget? Function(T)? iconOf`: An icon before a choice's words in the list.
+- `String? Function(T)? descriptionOf`: A second line below an option; null for none.
+- `Widget? Function(T)? iconOf`: An icon before an option; null for none.
 - `T? value`: The one chosen.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it while it is empty.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `Widget? prefix`: What stands before the text: an icon.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `Widget? prefix`: What is before the text, such as an icon.
 - `bool allowClear = false`: Whether a cross empties it once there is something in it.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
 - `bool requireSelection = false`: Whether words that are no choice go again as the field is left.
 - `bool Function(T)? isOptionEnabled`: Whether a choice can be made; all can when null.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
-- `TextEditingController? controller`: The text; null creates a controller.
+- `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `AntStyle? popupStyle`: The list's look over `AntThemeData.dropdownStyle`.
+- `AntStyle? popupStyle`: The style of the list, over `AntThemeData.dropdownStyle`.
 
 ## Its pieces
 

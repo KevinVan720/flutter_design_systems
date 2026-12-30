@@ -7,15 +7,14 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rolled.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, it rolls up like the blind of a destination sign: the
-/// old piece out at the top, the new one in from below; the width follows.
-/// Changed back half way, it goes back the way it came. Under Reduce Motion the
-/// size changes at once and the pieces fade for a moment.
+/// A small piece of content that changes in its place, as a text or an icon.
+/// When [value] changes, the old one rolls out at the top and the new one in
+/// from below, while the width follows. With Reduce Motion they fade.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// The old one takes no input and isn't read by a screen reader; when a control
+/// in it had the focus, the new one gets it. A screen reader doesn't read the
+/// change by itself. Put a `Semantics(liveRegion: true)` round it when it
+/// should.
 ///
 /// ```dart
 /// StreamlineSwap<bool>(
@@ -24,7 +23,7 @@ import 'rolled.dart';
 /// )
 /// ```
 class StreamlineSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] builds for [value].
   const StreamlineSwap({
     super.key,
     required this.value,
@@ -33,19 +32,17 @@ class StreamlineSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// The value shown. Another value starts the change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the content for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: the old one stays where
-  /// it stands.
+  /// Where the content stands while the size changes; null keeps the old one
+  /// where it is.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [StreamlineThemeData.swapStyle].
-  ///
-  /// Reads only `motion`.
+  /// Its style, over [StreamlineThemeData.swapStyle]. Uses only `motion`.
   final StreamlineStyle? style;
 
   @override

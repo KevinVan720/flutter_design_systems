@@ -13,27 +13,25 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message a [WeBubble] is.
+/// Whose message a [WeBubble] has.
 ///
 /// {@category Containers}
 typedef WeBubbleSide = RawChatSide;
 
-/// Where a [WeBubble] falls among the messages one person sent one
-/// after the other.
+/// The place of a [WeBubble] among the messages of one person in a row.
 ///
 /// {@category Containers}
 typedef WeBubbleRunPosition = RawChatRunPosition;
 
-/// What became of a message that was sent.
+/// Whether a message was sent.
 ///
 /// {@category Containers}
 typedef WeBubbleStatus = RawChatStatus;
 
-/// One message of a conversation: yours at the reading end on green, the
-/// others' on white.
+/// A message in a chat.
 ///
-/// While yours is on its way it is paler; one that was not sent says so in red,
-/// and how to send it again.
+/// The user's messages are green, at the end; those of others are white, at the
+/// start.
 ///
 /// ```dart
 /// WeBubble(
@@ -46,7 +44,7 @@ typedef WeBubbleStatus = RawChatStatus;
 ///
 /// {@category Containers}
 class WeBubble extends StatelessWidget {
-  /// A bubble that says [text], from [side].
+  /// A message with [text].
   const WeBubble({
     super.key,
     required this.side,
@@ -60,32 +58,35 @@ class WeBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is.
+  /// Whether the user or somebody else wrote it; [WeBubbleSide.outgoing] is the
+  /// user.
   final WeBubbleSide side;
 
-  /// The message.
+  /// The text.
   final String text;
 
-  /// Where it falls among those of its sender.
+  /// Its place among the messages of one person in a row.
+  /// [RawChatMessage.runPositionsOf] finds it for a whole list.
   final WeBubbleRunPosition position;
 
-  /// Who sent it, over the first of theirs.
+  /// The name of the other person, above the first message in a row.
   final String? sender;
 
-  /// When, under the last of theirs.
+  /// The time, below the last message in a row.
   final DateTime? time;
 
-  /// What became of a message of yours.
+  /// Whether the user's message was sent, delivered or read, or has failed.
   final WeBubbleStatus? status;
 
-  /// Sends it again, when it was not sent.
+  /// Called to send a failed message again; null shows no link for it.
   final VoidCallback? onRetry;
 
-  /// Whether the time counts 24 hours; as the device does when null.
+  /// Whether the time uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [WeThemeData.chatBubbleStyle]: the ground, the
-  /// words, the corner and the padding.
+  /// Its style, over [WeThemeData.chatBubbleStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override

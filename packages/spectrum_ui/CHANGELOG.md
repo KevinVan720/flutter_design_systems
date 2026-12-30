@@ -32,6 +32,7 @@
 - A `SpectrumActionButton` in a `SpectrumTextField` leaves the field's edge free, 4 px over and under it. It covered the
   edge.
 - At 200 % text size a `SpectrumTagInput` is as high as a `SpectrumTextField`. It was 6 px higher.
+- A screen reader hears the `semanticLabel` of a `SpectrumDateRangePicker`.
 
 ## 1.1.1
 

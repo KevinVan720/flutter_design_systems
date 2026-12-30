@@ -7,9 +7,8 @@ import 'theme.dart';
 
 final Expando<WeThemeData> _care = Expando<WeThemeData>();
 
-/// [data] in care mode, for someone who asks their system for more contrast:
-/// its colours are [WeColors.care] and its words follow them. Asked for one it
-/// gave, it gives that one back.
+/// [data] with the stronger colours of [WeColors.care], for a user who asked
+/// the device for more contrast.
 WeThemeData weCare(WeThemeData data) {
   final known = _care[data];
   if (known != null) return known;
@@ -22,7 +21,7 @@ WeThemeData weCare(WeThemeData data) {
 final Expando<Map<TargetPlatform, WeThemeData>> _named =
     Expando<Map<TargetPlatform, WeThemeData>>();
 
-/// [data] with the typefaces [platform] has.
+/// [data] with the fonts of [platform].
 WeThemeData weOnPlatform(WeThemeData data, TargetPlatform platform) {
   final text = data.textTheme;
   if (text.typeface.fontFamily != null &&

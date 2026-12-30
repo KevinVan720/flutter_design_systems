@@ -9,14 +9,12 @@ import '../theme/theme.dart';
 import 'chart_parts.dart';
 import 'common.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([AntSoundBars.recording]). The bars are grey, and blue as far
-/// as they are heard.
+/// A sound shown as bars, such as a voice message, or with
+/// [AntSoundBars.recording] one that is being recorded.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It doesn't play or record: give it the [levels] and the [position] of your
+/// player. With [onSeek] a press, a drag or the arrow keys choose another
+/// position.
 ///
 /// ```dart
 /// AntSoundBars(
@@ -28,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Display}
 class AntSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of a sound with [levels].
   const AntSoundBars({
     super.key,
     required this.levels,
@@ -39,8 +37,7 @@ class AntSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars of a sound that is being recorded, with the current [level].
   const AntSoundBars.recording(
     double this.level, {
     super.key,
@@ -51,28 +48,30 @@ class AntSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is, from its start to its end, each from 0 to 1. Any
+  /// number of values fits.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The current position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position; null means it can't be changed.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud the sound is now, from 0 to 1.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; "Voice message" or "Recording" in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.soundBarsStyle]:
-  /// [RawStyle.foregroundColor] the bars that are heard,
-  /// [RawStyle.backgroundColor] those still to come.
+  /// Its style, over [AntThemeData.soundBarsStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the bars that were played, and
+  /// `backgroundColor`, that of the others.
   final AntStyle? style;
 
   Widget _bars(BuildContext context, RawSoundBarsDetails details) {

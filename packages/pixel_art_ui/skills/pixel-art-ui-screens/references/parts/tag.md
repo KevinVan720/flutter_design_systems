@@ -17,7 +17,7 @@ A tag is a word or two that says what state or kind an item is.
 - `Widget? child`: What it pins to, as a count; null for a tag alone.
 - `PixelBadgeTone tone = PixelBadgeTone.danger`: Its colour; neutral is the quiet key colour.
 - `PixelIconData? icon`: A glyph before the word.
-- `String? semanticLabel`: What a screen reader says for it.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Its pieces
 

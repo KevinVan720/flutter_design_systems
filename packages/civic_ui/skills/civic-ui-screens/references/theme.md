@@ -4,36 +4,36 @@
 
 ## `CivicTextTheme`: `context.civicText.bodySmall`
 
-- `headingXL`: A page's question or its one title.
-- `headingL`: A page's title where it is not the question; a confirmation's title.
-- `headingM`: A section of a page.
-- `headingS`: A group inside a section; a row's title.
-- `body`: What people read.
-- `bodySmall`: What supports it: a row's second line, small print.
-- `label`: Bold words that name what follows: a key in an answers summary, an error message, the answer chosen in an open list.
-- `caption`: A hint, a step count over a heading.
-- `button`: A button's words.
-- `code`: A reference number or a code: every character told apart.
-- `capHeight`: The surface's capitals as a share of its size, which centres words in a box (`RawCapCenter`).
+- `headingXL`: The title of a page, or its question.
+- `headingL`: A smaller title of a page.
+- `headingM`: The heading of a section.
+- `headingS`: The heading of a group, or the title of a row.
+- `body`: Normal text.
+- `bodySmall`: Smaller, less important text, such as the second line of a row.
+- `label`: A bold label, such as in a summary.
+- `caption`: A help text, or a text above a heading.
+- `button`: The label of a button.
+- `code`: A code or a reference number.
+- `capHeight`: The height of the font's capital letters, as a fraction of its size.
 
 ## `CivicSpacing`: `CivicSpacing.s24`
 
-- `s2`: 2 pt: a hairline's clearance inside a part: a count clear of its disc, a scroll thumb clear of its track, the seam between two joined surfaces.
-- `s4`: 4 pt: between a label's two lines of words, inside a tag.
-- `s8`: 8 pt: a label to its hint, a hint to its field.
-- `s12`: 12 pt: between the rows of a list of choices.
-- `s16`: 16 pt: inside a band; between paragraphs.
-- `s20`: 20 pt: the phone's page margin.
-- `s24`: 24 pt: between the fields of a form.
-- `s32`: 32 pt: before an action; the tablet's page margin.
-- `s40`: 40 pt: the desktop's page margin.
-- `s48`: 48 pt: between the sections of a page.
-- `s64`: 64 pt: before the end of a page.
+- `s2`: 2, inside small things.
+- `s4`: 4, inside a tag.
+- `s8`: 8, between a label, its help text and the field.
+- `s12`: 12, between the options of a list.
+- `s16`: 16, between paragraphs.
+- `s20`: 20, the page margin on a phone.
+- `s24`: 24, between the fields of a form.
+- `s32`: 32, before a button, and the page margin on a tablet.
+- `s40`: 40, the page margin on a computer.
+- `s48`: 48, between the sections of a page.
+- `s64`: 64, at the end of a page.
 
 ## `CivicTone`: `CivicTone.success`
 
-- `neutral`: Nothing to report: not started, closed, a draft.
-- `info`: Something is happening: in progress, received, under review.
-- `success`: Done and well: completed, approved, paid.
-- `warning`: Look at this: action needed, due soon, expiring.
-- `error`: Something went wrong: rejected, overdue, failed.
+- `neutral`: Nothing special, such as "Draft" or "Closed".
+- `info`: Something is happening, such as "In progress".
+- `success`: Something went well, such as "Approved".
+- `warning`: Something needs attention, such as "Due soon".
+- `error`: Something went wrong, such as "Rejected".

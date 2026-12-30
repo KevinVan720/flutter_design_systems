@@ -14,62 +14,57 @@ import '../../style.dart';
 import '../../parts/face.dart';
 import '../../parts/styled.dart';
 
-/// How a [LedgerGlyph] is coloured: [plain] on the light paper in a fine
-/// ring, [move] (a move between the owner's own accounts) dashed and
-/// open, [moneyIn] on the green overlay, [inked] ringed in the text colour (a firm
-/// state: declined), [selected] ringed in the green on its overlay (the chosen
-/// option of a list).
+/// The colours of a [LedgerGlyph].
 enum LedgerGlyphTone {
-  /// On the light paper, in a fine ring.
+  /// A thin border on a light background.
   plain,
 
-  /// Dashed and open: a move between the owner's own accounts.
+  /// A dashed border, for money moved between one's own accounts.
   move,
 
-  /// On the green overlay: money in.
+  /// A light green background, for money received.
   moneyIn,
 
-  /// Ringed in the text colour: a firm state (declined).
+  /// A dark border, for something that was stopped or declined.
   inked,
 
-  /// `.opt.is-on .glyph`: border, glyph and overlay all the green's.
+  /// Green, for the chosen one of a list.
   selected,
 }
 
-/// How large a [LedgerGlyph] stands, and its glyph, as Ledger sizes
-/// `.glyph` where it stands.
+/// The size of a [LedgerGlyph].
 enum LedgerGlyphSize {
-  /// 40, its glyph 18: a row's lead.
+  /// 40, at the start of a row.
   row(40, 18),
 
-  /// 36, its glyph 16: a day group's row, a freeze's effect.
+  /// 36, at the start of a row in a dense list.
   dense(36, 16),
 
-  /// 36, its glyph 17: a cheque's pick line, a category option.
+  /// 36, for a choice in a list.
   pick(36, 17),
 
-  /// 32, its glyph 15: a goal's line, a category's tile.
+  /// 32, for a small row.
   small(32, 15),
 
-  /// 56, 64 on the desktop, its glyph 22: a record's head.
+  /// 56, and 64 from 1024 wide, for the page of one thing.
   record(56, 22, 64);
 
   const LedgerGlyphSize(this.phone, this.glyph, [double? desk])
     : desk = desk ?? phone;
 
-  /// Its round on a phone.
+  /// The size of the circle on a phone.
   final double phone;
 
-  /// Its round from 1024.
+  /// The size of the circle from 1024 wide.
   final double desk;
 
-  /// The glyph inside.
+  /// The size of the icon.
   final double glyph;
 }
 
-/// A round mark wearing one Lucide glyph: an account's, a
-/// category's, a goal's, a move's (dashed). It names nothing to a screen
-/// reader; the row it leads says what it is.
+/// An icon in a circle, at the start of a row or a page.
+///
+/// A screen reader skips it, so the text beside it must say what it is.
 ///
 /// ```dart
 /// LedgerGlyph(Icon(LucideIcons.wallet))
@@ -79,7 +74,7 @@ enum LedgerGlyphSize {
 /// LedgerGlyph(Icon(LucideIcons.arrowRightLeft), tone: LedgerGlyphTone.move, size: LedgerGlyphSize.dense)
 /// ```
 class LedgerGlyph extends StatelessWidget {
-  /// A round mark wearing [icon].
+  /// A circle with [icon].
   const LedgerGlyph(
     this.icon, {
     this.tone = LedgerGlyphTone.plain,
@@ -88,16 +83,16 @@ class LedgerGlyph extends StatelessWidget {
     super.key,
   });
 
-  /// The Lucide glyph it wears.
+  /// Its icon.
   final Widget icon;
 
-  /// How it is coloured.
+  /// Its colours.
   final LedgerGlyphTone tone;
 
-  /// How large it stands.
+  /// Its size.
   final LedgerGlyphSize size;
 
-  /// Its look, over `components.avatar`.
+  /// Its style, over [LedgerComponentThemes.avatar].
   ///
   /// Doesn't use `padding` and `textStyle`.
   final LedgerStyle? style;
@@ -168,40 +163,33 @@ class LedgerGlyph extends StatelessWidget {
   }
 }
 
-/// How a [LedgerMonogram] is coloured: [plain] on the light paper, [moneyIn]
-/// green on the green overlay (who paid the owner), [inked] the paper's
-/// letters on a disc of the text colour, ringed 3 out in the slip's paper and 1 in
-/// the text colour (the account holder's, on the member card).
+/// The colours of a [LedgerMonogram].
 enum LedgerMonogramTone {
-  /// On the light paper.
+  /// A thin border on a light background.
   plain,
 
-  /// Green on the green overlay: who paid the owner.
+  /// Green, for somebody who paid.
   moneyIn,
 
-  /// Dark background, raised-paper letters, ringed 3 in the raised paper and 1
-  /// in the text colour past it: the member card's.
+  /// Light letters on a dark background, for the owner of the account.
   inked,
 }
 
-/// How large a [LedgerMonogram] stands, and its letters, as Ledger
-/// sizes `.mg` where it stands.
+/// The size of a [LedgerMonogram].
 enum LedgerMonogramSize {
-  /// 40, its letters 16: a row's lead.
+  /// 40, at the start of a row.
   row(40, 16),
 
-  /// 36, its letters 15: a day group's row, a memo's foot.
+  /// 36, at the start of a row in a dense list.
   dense(36, 15),
 
-  /// 56, its letters 21: a person to send to or split with.
+  /// 56, for a person to choose.
   person(56, 21),
 
-  /// 56 in the text colour's ring, 64 on the desktop, its letters 22 (24): a
-  /// record's head.
+  /// 56, and 64 from 1024 wide, for the page of one person or shop.
   record(56, 22, 64, 24),
 
-  /// 72, 84 on the desktop, its letters 30 (32): the account holder's on
-  /// the member card (72, italic 30/1; 84 and 32 from 1024).
+  /// 72, and 84 from 1024 wide, for the owner of the account.
   member(72, 30, 84, 32);
 
   const LedgerMonogramSize(
@@ -212,25 +200,22 @@ enum LedgerMonogramSize {
   ]) : desk = desk ?? phone,
        deskLetters = deskLetters ?? letters;
 
-  /// Its round on a phone.
+  /// The size of the circle on a phone.
   final double phone;
 
-  /// Its round from 1024.
+  /// The size of the circle from 1024 wide.
   final double desk;
 
-  /// Its letters' size on a phone.
+  /// The size of the letters on a phone.
   final double letters;
 
-  /// Its letters' size from 1024.
+  /// The size of the letters from 1024 wide.
   final double deskLetters;
 }
 
-/// A merchant's or a person's initials in the italic serif inside a fine
-/// ring: "BF" for Blue Fern Café, green on its overlay for who paid
-/// the owner, the paper's letters on the text colour for the account holder
-/// ([LedgerMonogramTone.inked]). [selected] rings a chosen person in the
-/// green, the paper between. It names nothing to a screen reader; the row
-/// says who.
+/// The initials of a person or a shop in a circle.
+///
+/// A screen reader skips it, so the text beside it must say the name.
 ///
 /// ```dart
 /// LedgerMonogram('Blue Fern Café')
@@ -244,7 +229,7 @@ enum LedgerMonogramSize {
 /// LedgerMonogram('Maren Holt', tone: LedgerMonogramTone.inked, size: LedgerMonogramSize.member)
 /// ```
 class LedgerMonogram extends StatelessWidget {
-  /// The initials of [name], or [initials].
+  /// The initials of [name].
   const LedgerMonogram(
     this.name, {
     this.initials,
@@ -256,26 +241,25 @@ class LedgerMonogram extends StatelessWidget {
     super.key,
   });
 
-  /// Whose initials: the first letters of its first and last text.
+  /// The name; the first letters of its first and its last word are shown.
   final String name;
 
-  /// The letters, when not the name's own (a person's chosen pair).
+  /// Other letters than those of the [name].
   final String? initials;
 
-  /// How it is coloured.
+  /// Its colours.
   final LedgerMonogramTone tone;
 
-  /// How large it stands.
+  /// Its size.
   final LedgerMonogramSize size;
 
-  /// Whether the person is the one chosen.
+  /// Whether the person is chosen: it has a green ring.
   final bool selected;
 
-  /// The most the disc and its letters grows with the reader's text: [LedgerTag.textScale]
-  /// (130%) by default, null to follow the app's text all the way.
+  /// The most it grows with the device's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// Its look, over `components.avatar`.
+  /// Its style, over [LedgerComponentThemes.avatar].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
@@ -399,17 +383,13 @@ class LedgerMonogram extends StatelessWidget {
   static const double _ringGap = 2;
 }
 
-/// A frame of the faint text colour's dashes round its [child] (`border: 1px
-/// dashed var(--text colour-4)`, 6 round): what is not yet there. A new goal's
-/// tile, the blank goal a form previews, the empty mark of a row before
-/// it is saved. Dashed as Chrome dashes a border, 3 on about 2 off, fitted
-/// round its corners. It says nothing; its child speaks.
+/// A dashed frame for something that isn't there yet, such as a new goal.
 ///
 /// ```dart
 /// LedgerDashedFrame(padding: const EdgeInsets.all(18), child: Text('New goal'))
 /// ```
 class LedgerDashedFrame extends StatelessWidget {
-  /// A dashed frame round [child].
+  /// A dashed frame around [child].
   const LedgerDashedFrame({
     required this.child,
     this.padding = EdgeInsets.zero,
@@ -417,17 +397,15 @@ class LedgerDashedFrame extends StatelessWidget {
     super.key,
   });
 
-  /// What the frame holds.
+  /// What is inside.
   final Widget child;
 
-  /// Inside the dashes: 18 for a new goal's tile, 16 18 for
-  /// a goal's blank preview.
+  /// The space between the frame and [child].
   final EdgeInsetsGeometry padding;
 
-  /// Its look, over `components.card`.
+  /// Its style, over [LedgerComponentThemes.card].
   ///
-  /// Uses only `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius`, `corners` and `padding`.
   final LedgerStyle? style;
 
   @override
@@ -462,21 +440,21 @@ class LedgerDashedFrame extends StatelessWidget {
   }
 }
 
-/// A day as a date tab: the month in tracked mono capitals over
-/// the day in the serif, on a small slip of the light paper, 40 by 44.
-/// It names nothing to a screen reader; its row says the date.
+/// A day as a small calendar page, at the start of a row.
+///
+/// A screen reader skips it, so the text beside it must say the date.
 ///
 /// ```dart
 /// LedgerDateTab(DateTime(2026, 11, 1))
 /// ```
 class LedgerDateTab extends StatelessWidget {
-  /// A date tab for [date].
+  /// The page of [date].
   const LedgerDateTab(this.date, {this.style, super.key});
 
-  /// The day shown.
+  /// The day.
   final DateTime date;
 
-  /// Its look, over `components.pill`.
+  /// Its style, over [LedgerComponentThemes.pill].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
@@ -561,18 +539,16 @@ class LedgerDateTab extends StatelessWidget {
   static const double _day = 20;
 }
 
-/// How large a [LedgerPill] stands: [regular] 24 tall (a figure's
-/// change), [small] 20 (a goal's status beside its note).
+/// The height of a [LedgerPill].
 enum LedgerPillSize {
-  /// 24 tall: a figure's change.
+  /// 24.
   regular,
 
-  /// 20 tall: a goal's status beside its note.
+  /// 20.
   small,
 }
 
-/// A figure's change or a record's state in the mono on its overlay, round
-///: +3.86%, −6% vs September, Autopay on. It never actions.
+/// A small coloured label for a status or a change, such as "+3.86%". It can't be pressed.
 ///
 /// ```dart
 /// LedgerPill(Text('+3.86%'))
@@ -582,7 +558,7 @@ enum LedgerPillSize {
 /// LedgerPill(Text('Behind'), tone: LedgerSealTone.plain, size: LedgerPillSize.small)
 /// ```
 class LedgerPill extends StatelessWidget {
-  /// A pill worded [text].
+  /// A label that says [text].
   const LedgerPill(
     this.text, {
     this.tone = LedgerSealTone.success,
@@ -591,16 +567,16 @@ class LedgerPill extends StatelessWidget {
     super.key,
   });
 
-  /// The pill's text.
+  /// Its text.
   final Widget text;
 
-  /// Which overlay it stands on.
+  /// What it means, which sets its colour.
   final LedgerSealTone tone;
 
-  /// How large it stands.
+  /// Its height.
   final LedgerPillSize size;
 
-  /// Its look, over `components.pill`.
+  /// Its style, over [LedgerComponentThemes.pill].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
@@ -689,24 +665,22 @@ Color _plainInk(LedgerThemeData t) {
 
 const double _plainChroma = 6;
 
-/// How a [LedgerTag] is ringed: [plain] in the faint text colour (Pending), or
-/// [unread] in the green (New).
+/// The colour of a [LedgerTag].
 enum LedgerTagTone {
-  /// Ringed in the faint text colour (Pending).
+  /// Grey, such as for a payment that isn't booked yet.
   plain,
 
-  /// Ringed in the green (New).
+  /// Green, for something new.
   unread,
 }
 
-/// A word ringed small after a title in mono capitals: Pending
-/// after a purchase not yet posted, New after an unread notification.
+/// A word with a border after a title, such as "New".
 ///
 /// ```dart
 /// LedgerTag(Text('Pending'))
 /// ```
 class LedgerTag extends StatelessWidget {
-  /// A tag worded [text].
+  /// A tag that says [text].
   const LedgerTag(
     this.text, {
     this.tone = LedgerTagTone.plain,
@@ -715,17 +689,16 @@ class LedgerTag extends StatelessWidget {
     super.key,
   });
 
-  /// The tag's text, set in capitals.
+  /// Its text; it is shown in capitals.
   final Widget text;
 
-  /// How it is ringed.
+  /// Its colour.
   final LedgerTagTone tone;
 
-  /// The most its word grows with the reader's text: [LedgerTag.textScale]
-  /// (130%) by default, null to follow the app's text all the way.
+  /// The most it grows with the device's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// Its look, over `components.tag`.
+  /// Its style, over [LedgerComponentThemes.tag].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
@@ -795,8 +768,7 @@ class LedgerTag extends StatelessWidget {
     );
   }
 
-  /// The most a tag's word, a monogram and an avatar grow with the reader's
-  /// text by default (130%).
+  /// How much a tag, a monogram and an avatar grow at most with the device's text size, where nothing else is given.
   static const double textScale = 1.3;
 
   // `.tag`: 18 tall, 0 6, a 1 px ring.

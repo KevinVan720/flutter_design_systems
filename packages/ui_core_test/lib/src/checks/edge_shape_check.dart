@@ -1,31 +1,12 @@
 part of '../checks.dart';
 
-/// Whether what a control draws at its edge has the control's own shape: a focus
-/// ring, an error's line, the colour under a pointer or a finger.
+/// Finds a focus ring, an error border or the colour of a hover or a press whose corners don't fit those of its
+/// control, or that is drawn over the round corners of a card.
 ///
-/// A control takes its shape from its style, or from the design system's corners.
-/// A ring that is drawn with the design system's corners round a control that has
-/// others of its own is square round a round field, or round round a square one.
-/// The check names it, by corner: `the focus's line on a text field "Search" has
-/// corners of 0 at the top left, 2 outside a shape of 8: 10 is right`.
+/// A line outside a corner needs a larger radius: [RawCornerBorder.outsetRadius].
 ///
-/// **What is right outside a corner:** [RawCornerBorder.outsetRadius]. A line that
-/// runs 2 outside a corner of 8 has 10; round a corner smaller than its distance
-/// it has less than the two together, and round a square corner none. Inside, it is
-/// the corner less the distance, or rounder, as a design system may draw the ring
-/// in a list's row.
-///
-/// What a pointer, a finger or the focus brings in a card or a list has to stay in
-/// its corners, too: `what a pointer brings on a button "Delivery" is drawn 4 px
-/// out of the corner of the panel round it`.
-///
-/// It goes through the page with Tab, one round, and reads what is drawn as a
-/// control has the focus, as a mouse rests on it and as a finger is on it, and an
-/// outline that is there without any of them, such as an error's. It reads
-/// outlines, not pixels, and compares those alone that go round one middle at one
-/// distance, up to [reach]. So put controls on the page with a shape that is not
-/// the design system's own: a square field, a round button, one with a cut corner.
-/// A test pumps the page, then:
+/// It presses Tab through the page once, and hovers and presses each control. So put controls on the page with a shape
+/// that isn't the design system's own, such as a square field and a round button:
 ///
 /// ```dart
 /// expect(
@@ -35,7 +16,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignEdgeShapeCheck implements DesignCheck {
-  /// A check of the page on the screen.
+  /// Creates the check.
   const DesignEdgeShapeCheck({
     this.label = '',
     this.reach = 6,
@@ -43,17 +24,16 @@ class DesignEdgeShapeCheck implements DesignCheck {
     this.most = 300,
   });
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// The furthest a line may run from a control's edge to be told as its own.
+  /// How far a line can be from a control's edge to count as its own, in logical pixels.
   final double reach;
 
-  /// How far a corner's radius may be from the right one.
+  /// How far a corner's radius can be from the right one, in logical pixels.
   final double tolerance;
 
-  /// The most controls it reads.
+  /// How many controls it checks at most.
   final int most;
 
   @override

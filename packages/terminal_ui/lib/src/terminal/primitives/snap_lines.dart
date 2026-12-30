@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// [child], a scroll view on the grid: let go between two lines, it comes to
-/// rest on the nearer one.
+/// Lets the list in [child] stop only at whole lines.
 Widget termSnapLines(BuildContext context, Widget child) {
   final lh = context.termGrid.lineHeight;
   return NotificationListener<ScrollEndNotification>(

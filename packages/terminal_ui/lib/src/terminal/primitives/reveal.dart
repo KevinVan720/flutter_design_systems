@@ -1,13 +1,11 @@
-/// How a menu and a tip come: revealed line by line from the edge beside
-/// what opened them, as a terminal draws a pane.
+/// The animation of menus and tooltips.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// Reveals [child] by [presence], from its bottom when it stands [above]
-/// what opened it, else from its top, no taller than [maxHeight].
+/// Shows [child] line by line.
 class TermReveal extends StatelessWidget {
-  /// Reveals [child] by [presence].
+  /// Shows [child] with [presence].
   const TermReveal({
     super.key,
     required this.presence,
@@ -16,20 +14,17 @@ class TermReveal extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it has come, 0 to 1, on a spring.
+  /// How far it has opened, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it stands above what opened it.
+  /// Whether it is above what opened it.
   final bool above;
 
-  /// The most it may take of the screen's height.
-  ///
-  /// Leave it unset on a menu or popover's surface: the overlay keeps the
-  /// surface to the space on its side, and measures it in the larger space to
-  /// pick that side, which a cap here would hide.
+  /// Its greatest height. Leave it out for a menu or a popover, which has a
+  /// limit already.
   final double maxHeight;
 
-  /// What it reveals.
+  /// What is shown.
   final Widget child;
 
   @override

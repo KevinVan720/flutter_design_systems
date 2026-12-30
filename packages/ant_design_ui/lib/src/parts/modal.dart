@@ -18,9 +18,8 @@ import 'opening.dart';
 import 'popup.dart';
 import 'route_theme.dart';
 
-/// A panel over the page: a title, what it says or a form, and its buttons at
-/// the end of its foot, the main one last. On a phone it comes up from the
-/// window's foot, with its buttons across it.
+/// A window over the page with a title, a content and buttons. On a phone it is
+/// a sheet at the bottom.
 ///
 /// Open it with [showAntModal].
 ///
@@ -44,7 +43,7 @@ import 'route_theme.dart';
 ///
 /// {@category Overlays}
 class AntModal extends StatelessWidget {
-  /// A panel named [title].
+  /// A window with [title].
   const AntModal({
     super.key,
     this.title,
@@ -56,26 +55,27 @@ class AntModal extends StatelessWidget {
     required this.child,
   });
 
-  /// What it is about.
+  /// The title.
   final Widget? title;
 
-  /// Its buttons, the main one last.
+  /// The buttons, with the main one last.
   final List<Widget> actions;
 
-  /// How wide it is on a computer.
+  /// The largest width on a desktop.
   final double width;
 
-  /// Whether a cross closes it.
+  /// Whether it has a close button.
   final bool closable;
 
-  /// Scrolls [child]; its own when null.
+  /// The controller for scrolling the content; null creates one.
   final ScrollController? scrollController;
 
-  /// Its look over [AntThemeData.modalStyle]: the panel, the title's words, the
-  /// corner and the padding.
+  /// Its style, over [AntThemeData.modalStyle]. The text is that of the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
-  /// What it says, or the form.
+  /// The content.
   final Widget child;
 
   @override
@@ -256,15 +256,15 @@ class _Across extends StatelessWidget {
   );
 }
 
-/// The cross at a panel's corner on a computer. Not exported.
+/// The close button of a window on a desktop.
 class AntModalCross extends StatelessWidget {
-  /// Calls [onPressed].
+  /// A button that calls [onPressed].
   const AntModalCross({super.key, this.size, required this.onPressed});
 
-  /// How wide it is; as high as a button when null.
+  /// The width; the height of a button when null.
   final double? size;
 
-  /// Closes the panel.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
   @override
@@ -304,23 +304,24 @@ class AntModalCross extends StatelessWidget {
   );
 }
 
-/// What a question or a note is about: the colour and the sign before it.
+/// The kind of a question or a message in [showAntConfirm], which sets its
+/// colour and icon on a desktop.
 ///
 /// {@category Overlays}
 enum AntConfirmType {
-  /// A question; orange.
+  /// A question, with a Cancel button; orange.
   confirm,
 
-  /// Something to know; blue.
+  /// Information; blue.
   info,
 
-  /// Something that worked; green.
+  /// A success; green.
   success,
 
-  /// Something that needs care; orange.
+  /// A warning; orange.
   warning,
 
-  /// Something that went wrong; red.
+  /// An error; red.
   error;
 
   AntTone _tone(AntColors c) => switch (this) {
@@ -338,12 +339,11 @@ enum AntConfirmType {
   };
 }
 
-/// Asks something that has to be answered before anything else: true once its
-/// main button is pressed, false for Cancel, null where the reader went back.
+/// Opens a question that must be answered. Returns true for the main button,
+/// false for Cancel and null when the user goes back.
 ///
-/// A [type] other than a question has one button. With [danger] the main one is
-/// red. On a phone the question stands in the middle of the window with its
-/// buttons across its foot.
+/// A [type] other than [AntConfirmType.confirm] has a second button only with a
+/// [cancelLabel]. With [danger] the main button is red.
 ///
 /// ```dart
 /// final sure = await showAntConfirm(
@@ -612,8 +612,7 @@ class _PhoneButton extends StatelessWidget {
   );
 }
 
-/// A line half a point wide, as a phone draws between two parts of one piece.
-/// Not exported.
+/// A line, half a pixel thick.
 class AntThinLine extends StatelessWidget {
   /// A line in [color].
   const AntThinLine({
@@ -622,10 +621,10 @@ class AntThinLine extends StatelessWidget {
     this.direction = Axis.horizontal,
   });
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
-  /// Along the page or down it.
+  /// Whether the line is horizontal or vertical.
   final Axis direction;
 
   @override
@@ -636,15 +635,15 @@ class AntThinLine extends StatelessWidget {
   );
 }
 
-/// Where the last press was, for a panel that grows from it. Not exported.
+/// Remembers where the last press was, for a window that grows from there.
 class AntPressPlace extends StatefulWidget {
-  /// Watches the presses on [child].
+  /// Watches the presses in [child].
   const AntPressPlace({super.key, required this.child});
 
   /// The app's pages.
   final Widget child;
 
-  /// Where the window was pressed a moment ago; null when it was not.
+  /// Where the last press was, if it was a moment ago; otherwise null.
   static Offset? of(BuildContext context) =>
       context.findAncestorStateOfType<_AntPressPlaceState>()?._place;
 
@@ -725,10 +724,10 @@ class _Zoom extends StatelessWidget {
   }
 }
 
-/// Opens the [AntModal] that [builder] builds over a darkened page, and gives
-/// what it is closed with.
+/// Opens the [AntModal] that [builder] builds, and returns the value it is
+/// closed with.
 ///
-/// Escape and a press beside it close it, unless [barrierDismissible] is off.
+/// Escape and a press outside close it, unless [barrierDismissible] is false.
 ///
 /// ```dart
 /// final shared = await showAntModal<bool>(

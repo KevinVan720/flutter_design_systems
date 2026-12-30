@@ -17,13 +17,13 @@ A form field puts a label, a hint and an error message around one input.
 - `String? labelText`: Visible name for the entry.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `bool required = false`: Whether an answer is required: said to a screen reader, and marked.
-- `bool enabled = true`: Whether the control takes input: its label greys when not.
-- `FocusNode? focusNode`: The control's focus node, so a tap on the label focuses it.
-- `bool? mergeSemantics`: Whether the control is one node that takes the label as its name (true) or a group the label names (false).
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
+- `bool required = false`: Whether an answer is needed: the label has a mark, and a screen reader says it.
+- `bool enabled = true`: Whether the control can be used; the label is fainter when not.
+- `FocusNode? focusNode`: The focus node of the control, so that a press on the label gives it the focus.
+- `bool? mergeSemantics`: Whether a screen reader reads the control and its label as one (true), or the label as the name of a group (false).
 
 Used with it: [`ApplianceTextField`](text-area.md).
 

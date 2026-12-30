@@ -2334,13 +2334,19 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
     this.error,
     this.style,
     this.showLabel = true,
+    @Deprecated(
+      "It has no effect: a radio group's options stand under one another. This was deprecated in retro_desktop_ui 5.11.0.",
+    )
     this.rowSegmentWidth = 120,
   });
 
   /// Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
   final bool showLabel;
 
-  /// The width reserved for each segment beside other controls in a row; words that need more have it.
+  /// Has no effect: the options stand under one another.
+  @Deprecated(
+    "It has no effect: a radio group's options stand under one another. This was deprecated in retro_desktop_ui 5.11.0.",
+  )
   final double rowSegmentWidth;
 
   /// The visible or accessible name of this part.

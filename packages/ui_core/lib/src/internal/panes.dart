@@ -1,23 +1,19 @@
-/// Pane focus: F6 moves focus to the next pane (Shift+F6 the previous), as
-/// on Windows, macOS and in browsers: a shell's navigation and body, a
-/// list-detail's list and detail, a shown toaster. Inside ui_core; not
-/// exported.
+/// Moves the focus between the areas of an app with F6. Not exported.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Where F6 and Shift+F6 cycle focus among the [Pane]s below. Cycles inside
-/// another hand their panes to the outermost, so an app has one cycle
-/// however many shells, list-details and toasters it nests.
+/// The area in which F6 and Shift+F6 move the focus from one [Pane] to the
+/// next. One inside another joins the outer one.
 class PaneCycle extends StatefulWidget {
-  /// A cycle over [child]'s panes.
+  /// A cycle for the panes in [child].
   const PaneCycle({super.key, required this.child});
 
-  /// The app below.
+  /// The widgets with the panes.
   final Widget child;
 
-  /// The cycle [context] is in, or null.
+  /// The cycle round [context]; null when there is none.
   static PaneCycleState? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_PaneCycleScope>()?.state;
 
@@ -25,12 +21,12 @@ class PaneCycle extends StatefulWidget {
   State<PaneCycle> createState() => PaneCycleState();
 }
 
-/// A [PaneCycle]'s panes, and the moves between them.
+/// The state of a [PaneCycle], which holds its panes.
 class PaneCycleState extends State<PaneCycle> {
   PaneCycleState? _outer;
   final Set<PaneState> _panes = {};
 
-  /// The outermost cycle, which holds every pane.
+  /// The outermost cycle, which holds all the panes.
   PaneCycleState get root => _outer?.root ?? this;
 
   @override
@@ -49,14 +45,14 @@ class PaneCycleState extends State<PaneCycle> {
     }
   }
 
-  /// Adds [pane] to the cycle.
+  /// Adds [pane].
   void register(PaneState pane) => _panes.add(pane);
 
-  /// Takes [pane] out of the cycle.
+  /// Removes [pane].
   void unregister(PaneState pane) => _panes.remove(pane);
 
-  /// The panes F6 lands on, in reading order: those with somewhere to put
-  /// focus, a pane holding others left to them.
+  /// The panes that F6 goes to, in reading order: those with something to focus
+  /// and no other pane inside.
   List<PaneState> get stops {
     final live = [
       for (final p in root._panes)
@@ -77,12 +73,11 @@ class PaneCycleState extends State<PaneCycle> {
     return leaves;
   }
 
-  /// Whether F6 has more than one pane to move between.
+  /// Whether there is more than one pane to go to.
   bool get cycles => stops.length > 1;
 
-  /// Moves focus to the next pane ([forward]) or the previous, from the one
-  /// that holds it (from outside every pane: the first, or the last).
-  /// False when there is nowhere else to go.
+  /// Moves the focus to the next pane, or with a false [forward] to the
+  /// previous one. False when there is no other.
   bool move({required bool forward}) {
     final panes = stops;
     if (panes.isEmpty) return false;
@@ -146,28 +141,27 @@ class _MovePaneAction extends Action<_MovePaneIntent> {
   Object? invoke(_MovePaneIntent intent) => cycle.move(forward: intent.forward);
 }
 
-/// A pane: one stop of F6. Focus lands on the node it last held, else its
-/// first in reading order, or [enter] puts it there.
+/// An area that F6 goes to. It focuses what had the focus there last, or the
+/// first control.
 class Pane extends StatefulWidget {
-  /// [child] as one pane.
+  /// A pane with [child].
   const Pane({super.key, required this.child, this.enter, this.debugLabel});
 
-  /// The pane's content.
+  /// The content.
   final Widget child;
 
-  /// Puts focus in the pane itself, true when it did (a toaster focuses its
-  /// newest toast); null, or false: the pane's last focused node, else its
-  /// first.
+  /// Sets the focus in the pane and returns true if it did; null, or false,
+  /// uses the last focus or the first control.
   final bool Function()? enter;
 
-  /// What its focus node is called in a focus tree's dump.
+  /// The name of its focus node, for debugging.
   final String? debugLabel;
 
   @override
   State<Pane> createState() => PaneState();
 }
 
-/// A [Pane]'s place in its cycle.
+/// The state of a [Pane].
 class PaneState extends State<Pane> {
   late final FocusNode _node = FocusNode(
     debugLabel: widget.debugLabel ?? 'Pane',
@@ -220,7 +214,7 @@ class PaneState extends State<Pane> {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  /// Puts focus in the pane.
+  /// Moves the focus into the pane.
   void enter() {
     if (widget.enter?.call() ?? false) return;
     final last = _last;

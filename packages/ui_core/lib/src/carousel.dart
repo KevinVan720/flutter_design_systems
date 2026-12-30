@@ -1,12 +1,5 @@
-/// A carousel, headless: slides on a [PageView] with the controls a design
-/// system lays out (previous, next, a dot per slide, play and pause, and
-/// where the slides are as they move). One that loops goes round: next on
-/// the last slide turns on to the first, as a swipe past it does. The arrows
-/// turn it while the keyboard is on it; autoplay pauses under a pointer or
-/// the keyboard and stays off under Reduce Motion; a screen reader hears
-/// "Slide 2 of 5", and is told it when a turn it did not start by autoplay
-/// lands. An app drives it from outside, and builds its own pager, through a
-/// [RawCarouselController].
+/// A carousel: slides that the user swipes through, with buttons and dots that
+/// you draw.
 library;
 
 import 'dart:async';
@@ -23,23 +16,11 @@ import 'internal/own_place.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
-/// Drives a [RawCarousel] from outside, as a [PageController] drives a
-/// [PageView]: an app's own pager turns the carousel with [animateToPage],
-/// [jumpToPage], [nextPage] and [previousPage], and follows it through
-/// [page], which its listeners hear change, and [position], which moves with
-/// a swipe.
+/// Changes the slide of a [RawCarousel] from outside, and tells which one
+/// shows. You create it and dispose it.
 ///
-/// A carousel given one starts on its [page]; given another in its place, it
-/// turns at once to the new one's [page]. Before a carousel takes it, and
-/// after, [page] holds the slide last shown ([initialPage] at first) and the
-/// turns do nothing ([hasClients]). It drives one carousel at a time.
-///
-/// The caller makes it and disposes it, after the carousel has gone, as a
-/// [PageController]; a carousel never disposes the one it is given.
-///
-/// A carousel with your own pager, a dot per slide between previous and next
-/// (for dots that follow a swipe as it moves, read [position] in a
-/// [ValueListenableBuilder]):
+/// Use it for one carousel at a time. It tells its listeners when [page]
+/// changes; to follow a swipe as it moves, listen to [position].
 ///
 /// ```dart
 /// Column(
@@ -83,33 +64,28 @@ import 'motion.dart';
 ///
 /// {@category Controls}
 class RawCarouselController extends ChangeNotifier {
-  /// A controller whose carousel starts on [initialPage].
+  /// A controller that starts at [initialPage].
   RawCarouselController({this.initialPage = 0})
     : assert(initialPage >= 0),
       _page = initialPage,
       _position = ValueNotifier<double>(initialPage.toDouble());
 
-  /// The slide a carousel given this controller first starts on.
+  /// The slide shown first.
   final int initialPage;
 
-  /// The slide shown: the one the carousel's `onPageChanged` last gave, so
-  /// it changes as a turn or a swipe passes half way. Its change is told to
-  /// the controller's listeners.
+  /// The slide shown, from 0. During a swipe it changes half way.
   int get page => _page;
   int _page;
 
-  /// Where the slides are, in slides, as they move, as
-  /// [RawCarouselDetails.position] gives it: 1.5 is half way from slide 1 to
+  /// Where the slides are while they move: 1.5 is half way from slide 1 to
   /// slide 2.
-  ///
-  /// It is the fractional page, a double, not a [ScrollPosition].
   ValueListenable<double> get position => _position;
   final ValueNotifier<double> _position;
 
   final List<_RawCarouselState> _carousels = [];
 
-  /// Whether a carousel has this controller: until one has, the turns do
-  /// nothing.
+  /// Whether a carousel uses it. Without one, the methods that change the slide
+  /// do nothing.
   bool get hasClients => _carousels.isNotEmpty;
 
   _RawCarouselState? get _carousel {
@@ -122,15 +98,15 @@ class RawCarouselController extends ChangeNotifier {
     return _carousels.isEmpty ? null : _carousels.first;
   }
 
-  /// Turns the carousel to [page] on [motion], or on the carousel's own
-  /// [RawCarousel.motion] when null; under reduced motion it lands at once.
-  /// A carousel that loops goes round the nearer way. A page past either end
-  /// is that end. The future ends when the turn does: landed, taken over by
-  /// another turn or a swipe, or gone with the carousel.
+  /// Moves to [page], or to the nearest one that exists. Null for [motion] uses
+  /// [RawCarousel.motion].
+  ///
+  /// The future completes when the slides stop, also when a swipe interrupts
+  /// them.
   Future<void> animateToPage(int page, {RawMotion? motion}) =>
       _carousel?._goTo(page, motion: motion) ?? Future<void>.value();
 
-  /// Shows [page] at once, with no motion.
+  /// Shows [page] at once.
   void jumpToPage(int page) {
     final carousel = _carousel;
     if (carousel != null) {
@@ -138,13 +114,13 @@ class RawCarouselController extends ChangeNotifier {
     }
   }
 
-  /// Turns on one slide, as the carousel's next control does: at the last
-  /// slide, round to the first when the carousel loops, else nothing.
+  /// Moves to the next slide. After the last one it goes to the first if the
+  /// carousel loops, and otherwise does nothing.
   Future<void> nextPage({RawMotion? motion}) =>
       _carousel?._turn(1, motion: motion) ?? Future<void>.value();
 
-  /// Turns back one slide, as the carousel's previous control does: at the
-  /// first slide, round to the last when the carousel loops, else nothing.
+  /// Moves to the previous slide. Before the first one it goes to the last if
+  /// the carousel loops, and otherwise does nothing.
   Future<void> previousPage({RawMotion? motion}) =>
       _carousel?._turn(-1, motion: motion) ?? Future<void>.value();
 
@@ -165,12 +141,12 @@ class RawCarouselController extends ChangeNotifier {
   String toString() => '${describeIdentity(this)}(page: $_page)';
 }
 
-/// What a carousel's controls act on.
+/// What [RawCarousel.layoutBuilder] gets for the buttons and the dots.
 ///
 /// {@category Controls}
 @immutable
 class RawCarouselDetails {
-  /// The controls; the carousel makes them.
+  /// Made by the carousel.
   const RawCarouselDetails({
     required this.page,
     required this.count,
@@ -183,44 +159,48 @@ class RawCarouselDetails {
     required this.focused,
   });
 
-  /// The slide shown.
+  /// The slide shown, from 0.
   final int page;
 
-  /// How many slides there are.
+  /// The number of slides.
   final int count;
 
-  /// Where the slides are, in slides, as they move: 1.5 is half way from
-  /// slide 1 to slide 2, so a design system's dots can follow a swipe. A
-  /// carousel that loops runs from 0 up to [count] and wraps: 2.5 of 3 is
-  /// half way from the last slide to the first.
+  /// Where the slides are while they move, for dots that follow a swipe: 1.5 is
+  /// half way from slide 1 to slide 2.
+  ///
+  /// With [RawCarousel.loop], a value above the last slide is on the way to the
+  /// first: 2.5 of 3 is half way there.
   final ValueListenable<double> position;
 
-  /// Turns back; null at the first slide of a carousel that does not loop.
+  /// Goes to the previous slide; null when there is none.
   final VoidCallback? previous;
 
-  /// Turns on; null at the last slide of a carousel that does not loop.
+  /// Goes to the next slide; null when there is none.
   final VoidCallback? next;
 
-  /// Shows a slide (a dot's press).
+  /// Goes to a slide, for a press on its dot.
   final ValueChanged<int> goToPage;
 
-  /// Whether autoplay is running now.
+  /// Whether autoplay is on, also while the pointer or the focus on the
+  /// carousel pauses it.
   final bool playing;
 
-  /// Plays or pauses; null when it has no autoplay.
+  /// Turns autoplay on or off; null without a [RawCarousel.autoplayInterval].
   final VoidCallback? togglePlay;
 
-  /// Whether the keyboard is on the slides (their focus ring).
+  /// Whether the slides have the keyboard focus, for a focus ring.
   final bool focused;
 }
 
-/// Slides [itemBuilder] builds, [itemCount] of them.
+/// Slides that the user swipes through, or changes with the arrow keys, Home
+/// and End. Give it a limited height.
 ///
-/// The frame's shape is the design system's to hold. The slides are cut at
-/// the viewport's edge as [clipBehavior] says, square by default, so a slide
-/// whose corners are rounded shows square ones mid-swipe where it crosses
-/// that edge. A design system with a rounded frame clips the `viewport` it
-/// gets in [layoutBuilder] to that shape (a `ClipRRect` around it).
+/// [layoutBuilder] adds buttons and dots. For rounded corners, clip the
+/// `viewport` it gets.
+///
+/// With an [autoplayInterval] the slides change by themselves. This pauses
+/// while the pointer or the focus is on the carousel, and is off at first when
+/// the user has Reduce Motion on.
 ///
 /// ```dart
 /// RawCarousel(
@@ -261,18 +241,18 @@ class RawCarousel extends StatefulWidget {
        ),
        assert(viewportFraction > 0);
 
-  /// The cursor over the slides (hovered); a [WidgetStateMouseCursor] resolves per state.
-  /// Null: the one under it.
+  /// The mouse cursor over the slides; a [WidgetStateMouseCursor] can differ by
+  /// state. Null doesn't change it.
   final MouseCursor? mouseCursor;
 
-  /// How many slides there are.
+  /// The number of slides.
   final int itemCount;
 
-  /// Builds slide `index`.
+  /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Lays out the slides (`viewport`) with the controls; null: the slides
-  /// alone (a swipe, the arrow keys and a screen reader still turn them).
+  /// Lays out the slides (`viewport`) with buttons and dots; null shows only
+  /// the slides.
   final Widget Function(
     BuildContext context,
     Widget viewport,
@@ -280,56 +260,49 @@ class RawCarousel extends StatefulWidget {
   )?
   layoutBuilder;
 
-  /// Turns the carousel from outside and follows it, for an app's own pager;
-  /// null: the carousel keeps its own. Given one, the carousel starts on the
-  /// controller's page, and [initialPage] stays 0.
+  /// The controller, which you dispose. The carousel starts at its page, so
+  /// leave [initialPage] at 0.
   final RawCarouselController? controller;
 
-  /// The slide it starts on, without a [controller].
+  /// The slide shown first, when there is no [controller].
   final int initialPage;
 
-  /// Each slide's share of the view (under 1 shows the neighbours).
+  /// The width of a slide as a share of the carousel. Below 1, the slides
+  /// beside it show too.
   final double viewportFraction;
 
-  /// Whether it goes round: next at the last slide turns on to the first
-  /// (and a swipe past it does), previous at the first back to the last.
+  /// Whether the first slide follows the last one.
   final bool loop;
 
-  /// How long each slide shows while it plays; null: it does not play.
+  /// How long each slide shows before the next one comes; null for no autoplay.
+  /// After the last slide it goes to the first, also without [loop].
   final Duration? autoplayInterval;
 
-  /// Called when the slide shown changes.
+  /// Called with the new slide when it changes.
   final ValueChanged<int>? onPageChanged;
 
-  /// Whether the slides are a tab stop the arrows turn.
+  /// Whether Tab reaches the slides, so that the arrow keys change them.
   final bool focusable;
 
-  /// The node that holds the slides' keyboard focus.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the slides take focus when they first appear (with
-  /// [focusable]).
+  /// Whether the slides take the focus when they first appear. Needs
+  /// [focusable].
   final bool autofocus;
 
-  /// What a screen reader calls the carousel; null:
+  /// The name for a screen reader; null uses
   /// [RawWidgetsLocalizations.carouselLabel].
   final String? semanticLabel;
 
-  /// What a screen reader calls slide `index` of `count`; null:
-  /// [RawWidgetsLocalizations.carouselSlideLabel]. `index` counts from 0,
-  /// as the carousel's pages do: the first slide is index 0, which reads
-  /// "Slide 1".
+  /// The name of a slide for a screen reader; null uses
+  /// [RawWidgetsLocalizations.carouselSlideLabel]. `index` starts at 0.
   final String Function(int index, int count)? slideLabel;
 
-  /// How a turn moves (an arrow, a dot, a key, autoplay): a duration on a
-  /// curve, by default 350 ms on [Curves.easeInOutCubic], a spring
-  /// ([RawMotion.spring]), or [RawMotion.none], which lands at once. A turn
-  /// either way runs on the same duration and curve. A swipe settles on the
-  /// page physics, as a [PageView]'s does. Under reduced motion
-  /// (when [RawMotionScope.of] is not [RawMotionMode.full]) a turn lands at
-  /// once.
+  /// How the slides move when a button, a key or autoplay changes them, not
+  /// after a swipe. With Reduce Motion they change at once.
   final RawMotion motion;
 
   static const RawMotion _turnMotion = RawMotion.timed(
@@ -337,17 +310,11 @@ class RawCarousel extends StatefulWidget {
     curve: Curves.easeInOutCubic,
   );
 
-  /// How the slides are cut at the viewport's edge, as
-  /// [PageView.clipBehavior]: [Clip.hardEdge], a square cut, by default.
-  /// [Clip.none] lets a moving slide paint past the edge, for slides that
-  /// run to the screen's edge, or inside a frame the design system clips
-  /// itself.
+  /// How the slides are cut at the edge of the carousel. Use [Clip.none] when
+  /// they should show past it.
   final Clip clipBehavior;
 
-  /// Room round each slide inside its page, as for a slide's shadow that the
-  /// page must hold. A swipe turns at half the slide, not half the page: let
-  /// go past half the slide and the next one comes, as on a carousel whose
-  /// slide fills its page. Nothing by default.
+  /// The space round each slide, such as for its shadow.
   final EdgeInsetsGeometry slidePadding;
 
   @override

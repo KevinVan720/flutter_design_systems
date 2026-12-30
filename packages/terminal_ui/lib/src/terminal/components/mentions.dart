@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field.
 library;
 
 import 'dart:math' as math;
@@ -20,17 +19,11 @@ import 'pane.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// A list that opens while typing in the field in [child], such as people after
+/// "@" or commands after "/".
 ///
-/// Typing one of the [triggers]' signs opens a list at that line, as a shell
-/// completes a word. Typing on narrows it; the arrow keys and Enter, Tab or a
-/// press choose, Escape closes it for this word. What is chosen is one piece of
-/// the text: in its colour on a tag's background, taken by one Backspace, copied as
-/// its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController]: its `mentions` are the chosen ones
+/// with their places in the text.
 ///
 /// ```dart
 /// TermMentions(
@@ -39,7 +32,7 @@ export 'package:ui_core/ui_core.dart'
 /// )
 /// ```
 class TermMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for [child].
   const TermMentions({
     super.key,
     required this.triggers,
@@ -48,21 +41,16 @@ class TermMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
-  ///
-  /// A mark in an option's `leading` takes the line's colour where it is given
-  /// none, also on the chosen line.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, for its words and the tint under them; null: the
-  /// accent.
+  /// The colour of a mention in the text; null takes the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
-  /// The list's style, over the theme's [TermComponentThemes.mentions]: its
-  /// pane's, as [TermPane.style] reads it.
+  /// Its style, over [TermComponentThemes.mentions]. It is that of the list.
   ///
   /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;

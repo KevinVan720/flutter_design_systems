@@ -1,8 +1,8 @@
-/// Streamline Chrome: Flutter controls in 1930s-50s streamline chrome. Polished
-/// bezels and trim, vitreous enamel panels and cast catalin keys that travel
-/// into their bezels when pressed, lit from behind by one warm lamp; in light
-/// mode cream and silver, in dark mode navy and brass. An app imports
-/// this library for every widget it draws.
+/// Streamline: Flutter components in the chrome of the 1930s to 1950s. Polished
+/// chrome round enamel panels, buttons of glossy plastic that go down when
+/// pressed, and a warm light behind them that shows the focus. Light mode is
+/// cream and silver, dark mode navy and brass. This is the only library an app
+/// imports.
 ///
 /// ```dart
 /// import 'package:streamline_ui/streamline_ui.dart';

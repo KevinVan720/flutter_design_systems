@@ -8,7 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Two panes with a line between them that can be dragged.
+/// Two panes with a line between them that the user can drag.
 ///
 /// ```dart
 /// AntSplitter(
@@ -39,31 +39,35 @@ class AntSplitter extends StatelessWidget {
   /// The pane before the line.
   final Widget first;
 
-  /// The pane after it.
+  /// The pane after the line.
   final Widget second;
 
-  /// Beside one another, or one over the other.
+  /// Whether the panes are beside each other or one above the other.
   final Axis axis;
 
-  /// How much of the room the first has, from 0 to 1; its own state when null.
+  /// The share of the first pane, from 0 to 1. When null, it keeps the share
+  /// itself.
   final double? fraction;
 
-  /// How much it has at first, where [fraction] is null.
+  /// The share of the first pane at the start, when [fraction] is null.
   final double initialFraction;
 
-  /// Called with the first pane's share while the line is dragged.
+  /// Called with the new share of the first pane while the line is dragged.
   final ValueChanged<double>? onChanged;
 
-  /// The least width or height of the first.
+  /// The smallest width or height of the first pane.
   final double minFirst;
 
-  /// The least width or height of the second.
+  /// The smallest width or height of the second pane.
   final double minSecond;
 
-  /// What a screen reader calls the line.
+  /// The name of the line for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.splitterStyle]: the line and its grip.
+  /// Its style, over [AntThemeData.splitterStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the line, and `iconColor`, that
+  /// of its handle.
   final AntStyle? style;
 
   @override

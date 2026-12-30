@@ -11,7 +11,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showSpectrumCommandPalette(context, …)` gives `Future<void>`: Opens a `SpectrumCommandPalette` over the page, above the on-screen keyboard.
+`showSpectrumCommandPalette(context, …)` gives `Future<void>`: Opens a `SpectrumCommandPalette` over the page.
 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required List<SpectrumCommand> commands`: The commands. Each `SpectrumCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
@@ -21,12 +21,12 @@ A command palette finds a command by its name and runs it.
 
 `SpectrumCommand(…)`
 
-- `required String label`: Its words.
-- `required VoidCallback? onPressed`: What it does; null turns it off.
-- `Widget? icon`: An icon before its words.
-- `String? group`: The heading it stands under.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `String? group`: The heading above it, shared by the commands of a group.
 - `List<String> keywords = const []`: Other words that find it.
-- `String? shortcut`: The keys that do the same, shown at the row's end.
+- `String? shortcut`: The keyboard shortcut to show at the end.
 
 Used with it: [`SpectrumButton`](button.md).
 

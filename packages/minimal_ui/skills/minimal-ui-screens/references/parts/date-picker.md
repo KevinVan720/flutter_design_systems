@@ -22,6 +22,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `MinimalDatePickerPresentation presentation = MinimalDatePickerPresentation.compact`: How it stands in the page.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
+- `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
 - `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
 - `bool confirmSelection = false`: Whether the choice has to be confirmed with Done.
 - `DateTime? currentDate`: The day marked as today; null marks none.

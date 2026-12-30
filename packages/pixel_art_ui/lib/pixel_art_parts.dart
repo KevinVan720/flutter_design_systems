@@ -1,5 +1,5 @@
-/// Pixel's building blocks: the art grid and everything drawn on it, for
-/// parts of an app's own in Pixel's hand.
+/// What Pixel's components are drawn with, for components of your own: a grid
+/// of large pixels, shapes, icons and text.
 ///
 /// ```dart
 /// import 'package:pixel_art_ui/pixel_art_parts.dart';

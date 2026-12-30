@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showWeToast(context, message, …)` gives `RawToastController`: Shows `message` for a moment on a dark square over the page, and says it to a screen reader.
+`showWeToast(context, message, …)` gives `RawToastController`: Shows a short message over the page, such as that something is saved.
 
 - `BuildContext context`: A context under a `WeToaster` (`WeApp` puts one over the app).
 - `Widget message`: What the toast says: usually a `Text`.
@@ -28,7 +28,7 @@ A toast says that something is done, and goes away by itself.
 
 `WeToaster(…)`
 
-- `required Widget child`: The app's pages.
+- `required Widget child`: The app.
 
 Used with it: [`WeButton`](button.md), [`WeIcon`](page.md).
 

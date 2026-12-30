@@ -6,19 +6,13 @@ import '../../parts/content.dart';
 import '../../parts/fit_words.dart';
 import '../../theme.dart';
 
-/// A heading over a section of a page, a screen reader's heading, with an
-/// [action] at its end (a link: View all, Change). [title] is the medium
-/// heading; [isLarge] makes it the large one, for a page's main sections.
+/// The heading of a section, optionally with a link or a button at its end.
 ///
 /// ```dart
 /// CivicSectionHeader(title: Text('Your permits'), action: CivicLink(onPressed: openAll, child: const Text('View all')))
 /// ```
-///
-/// Reads [CivicStyle]'s foreground and textStyle (the heading's words) and
-/// padding (round it; 12 under it when null): its `style:`, then
-/// [CivicThemeData.sectionHeaderStyle].
 class CivicSectionHeader extends StatelessWidget {
-  /// A section's heading.
+  /// A heading with [title].
   const CivicSectionHeader({
     super.key,
     required this.title,
@@ -27,16 +21,16 @@ class CivicSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The heading's words, most often a [Text].
+  /// The text.
   final Widget title;
 
-  /// What stands at the heading's end.
+  /// A link or a button at the end, such as "View all".
   final Widget? action;
 
-  /// Whether it is the large heading.
+  /// Whether it is larger, for the main sections of a page.
   final bool isLarge;
 
-  /// Overrides for this heading's look.
+  /// Its style, over [CivicThemeData.sectionHeaderStyle].
   ///
   /// Uses only `foreground`, `padding` and `textStyle`.
   final CivicStyle? style;
@@ -84,37 +78,24 @@ class CivicSectionHeader extends StatelessWidget {
   }
 }
 
-/// A page's title: the extra-large heading at the top of a page's content,
-/// a screen reader's heading, so a reader who moves by headings lands on it
-/// first. One to a page, under the top bar, which names the page's place
-/// ("Add"); the heading says what the page is for ("Add a book"). With a
-/// [caption], a quieter line over it names the section or the step the page
-/// belongs to ("Your reading list"). It takes no space of its own round it:
-/// the page's column sets the gap under it.
-///
-/// Its text grows with the reader's text size, up to the cap Civic's large
-/// headings keep, and wrap; a word too long for the width shrinks to fit.
+/// The heading of a page. Use one on a page, at the top of its content.
 ///
 /// ```dart
 /// CivicPageHeading(Text('Add a book'), caption: Text('Your reading list'))
 /// ```
-///
-/// Reads [CivicStyle]'s foreground and textStyle (the heading's words, not
-/// the caption's): its `style:`, then [CivicThemeData.pageHeadingStyle].
 class CivicPageHeading extends StatelessWidget {
-  /// A page's title saying [title].
+  /// A heading with [title].
   const CivicPageHeading(this.title, {super.key, this.caption, this.style});
 
-  /// The heading's words: what the page is for; most often a [Text].
+  /// The text, which says what the page is for.
   final Widget title;
 
-  /// A quieter line over the heading: the section or the step the page
-  /// belongs to, most often a [Text]; null shows none.
+  /// A smaller text above it, such as the section or the step; null for none.
   final Widget? caption;
 
-  /// Overrides for this heading's look.
+  /// Its style, over [CivicThemeData.pageHeadingStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override

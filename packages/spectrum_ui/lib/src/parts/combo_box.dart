@@ -12,9 +12,9 @@ import 'menu.dart';
 import 'option_views.dart';
 import 'text_field.dart';
 
-/// A field that is typed in and shows the choices that match under it.
+/// A text field that finds one option of a long list while the user types.
 ///
-/// For a few choices take a `SpectrumPicker`.
+/// For a few options use a [SpectrumPicker].
 ///
 /// ```dart
 /// SpectrumComboBox<City>(
@@ -54,33 +54,32 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Called with the choice made.
+  /// Called with the selected option.
   final ValueChanged<T>? onSelected;
 
-  /// The choices.
+  /// The options, in order.
   final Iterable<T> options;
 
-  /// Finds the choices for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long it waits after a key before it calls [search]; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// A choice's words.
+  /// The label of an option.
   final String Function(T option) displayStringForOption;
 
-  /// A line under a choice's words in the list.
+  /// A second line below an option; null for none.
   final String? Function(T option)? descriptionOf;
 
-  /// An icon before a choice's words in the list.
+  /// An icon before an option; null for none.
   final Widget? Function(T option)? iconOf;
 
-  /// The one chosen.
+  /// The selected option; null for none.
   final T? value;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -89,35 +88,38 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether words that are no choice go again as the field is left.
+  /// Whether the field goes back to the selected option when it loses the focus
+  /// and its text is no option.
   final bool requireSelection;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// text, the corner and the least size.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// The list's look over [SpectrumThemeData.menuStyle].
+  /// The style of the list, over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? menuStyle;
 
   @override

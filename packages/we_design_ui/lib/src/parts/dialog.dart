@@ -12,16 +12,14 @@ import 'ground.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// A question or a small form over the page: its title and what it says in the
-/// middle, and one or two [WeButton]s at its foot, each a cell of words with a
-/// thin line round it. Where the words don't fit the cells stand under each
-/// other.
+/// A window over the page with a title, a content and buttons at the bottom,
+/// usually one or two [WeButton]s.
 ///
 /// Open it with [showWeDialog].
 ///
 /// {@category Overlays}
 class WeDialog extends StatelessWidget {
-  /// A dialog named [title].
+  /// A dialog with [title].
   const WeDialog({
     super.key,
     required this.title,
@@ -30,17 +28,19 @@ class WeDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it asks.
+  /// The title, usually a question.
   final Widget title;
 
-  /// What it says about it, or the form.
+  /// The text below the title, or a form.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, with the main one last.
   final List<Widget> actions;
 
-  /// Its look over [WeThemeData.dialogStyle]: the ground, the title's words, the
-  /// corner, the padding round the content and the largest size.
+  /// Its style, over [WeThemeData.dialogStyle]. `foregroundColor` and
+  /// `textStyle` are for the title, and `maximumSize` sets the largest width.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override
@@ -118,7 +118,7 @@ class WeDialog extends StatelessWidget {
   }
 }
 
-/// How open the dialog round [context] is; null outside one. Not exported.
+/// The animation that opens the dialog around [context]; null outside of one.
 Animation<double>? weDialogOpening(BuildContext context) =>
     _DialogScope.maybeOf(context);
 
@@ -135,11 +135,11 @@ class _DialogScope extends InheritedWidget {
   bool updateShouldNotify(_DialogScope old) => animation != old.animation;
 }
 
-/// Opens the [WeDialog] that [builder] builds over a dimmed page, and
-/// gives what it is closed with.
+/// Opens the [WeDialog] that [builder] builds, and returns the value it is
+/// closed with.
 ///
-/// An [isAlert] dialog asks for an answer: a tap beside it does not close it
-/// unless [barrierDismissible] says so.
+/// A press outside closes it. With [isAlert], for a question that must be
+/// answered, it doesn't, unless you set [barrierDismissible].
 ///
 /// ```dart
 /// final sure = await showWeDialog<bool>(

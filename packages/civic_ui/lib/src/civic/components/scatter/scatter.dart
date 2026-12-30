@@ -1,4 +1,4 @@
-/// Civic's scatter: [CivicScatter], points on two scales.
+/// A chart of points.
 library;
 
 import 'dart:math' as math;
@@ -19,31 +19,16 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance), set
-/// plainly on the page: each a mark in its series' look, as Civic's line
-/// chart marks its points (the action colour and a round, the text colour
-/// and a square, the success colour and a triangle, the error colour and a
-/// diamond), so colour is never alone; a light solid grid over a 2-pixel
-/// rule in the text colour. The x scale is rounded out so no mark sits on
-/// the edge; the y scale fits the data (it need not reach zero). A legend
-/// names the series when there are two or more.
+/// A chart of points with two numbers each, such as weight and height.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked mark grows in a ring of the text colour and
-/// Civic's card reads it. The keyboard (one tab stop): Left and Right step
-/// along x, Up and Down to the next series, Home and End, Escape lets go;
-/// while the keys are on it the chart stands in Civic's focus, the yellow
-/// ring round a text-coloured edge. A screen reader hears [semanticLabel]
-/// and the data in a sentence, or the picked point; "Show data table" calls
-/// [onShowTable].
-///
-/// Each series' points go in x order.
+/// A pointer, a finger or the arrow keys show one point. With several series,
+/// their names are under the chart.
 ///
 /// ```dart
 /// CivicScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
 /// ```
 class CivicScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A chart of [series].
   const CivicScatter({
     super.key,
     required this.series,
@@ -60,35 +45,36 @@ class CivicScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series. Their points must be in the order of x.
   final List<RawChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes a value of x; a plain number when null.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a value of y; a plain number when null.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// How a value of y is written, instead of [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A sentence about the points, for a screen reader.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height, with the labels but without the names of the series.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the picked point, and with null when none is picked.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// Which gestures pick a point. In a card that can be pressed, use
+  /// [RawChartInteraction.dragOnly].
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -487,8 +473,7 @@ ShapeDecoration _card(CivicThemeData t) => RawShapeDecoration(
   ],
 );
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Places the box with the values near its point.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -518,8 +503,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on Civic's card: the x value in bold, then
-/// the series' mark, its name and the y value.
+/// The box with the values of the picked point.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

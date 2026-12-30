@@ -19,7 +19,7 @@ import 'named_ranges.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A span of days from [start] to [end], both included.
+/// The days from [start] to [end], both included.
 ///
 /// {@category Inputs}
 @immutable
@@ -46,18 +46,14 @@ class StreamlineDateRange {
 
 DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A printed enamel calendar to choose a day from, or a span of days with
-/// [StreamlineCalendar.range].
-///
-/// Each day is a flush plate; the chosen one is a catalin key latched down in
-/// its seat, and a span is a run of latched keys. Today has a lamp lit under
-/// its number. On the page the calendar has its own chrome frame; on a card
-/// it is printed on the card's enamel.
+/// A calendar to choose a day from, or a range of days with
+/// [StreamlineCalendar.range]. The chosen day stays down, and today has a light
+/// under its number. On the page the calendar has a chrome edge of its own; on
+/// a card it stands directly on the card.
 ///
 /// The arrow keys move through the days, Page Up and Page Down through the
-/// months; a screen reader hears each day's full date and whether it is
-/// chosen. Turned off, the whole calendar is: its month keys too, and the
-/// keyboard passes it by.
+/// months. A screen reader reads the full date and whether it is chosen. A
+/// disabled calendar doesn't change months either and takes no focus.
 ///
 /// ```dart
 /// StreamlineCalendar(
@@ -70,7 +66,7 @@ DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 ///
 /// {@category Inputs}
 class StreamlineCalendar extends StatefulWidget {
-  /// A calendar choosing one day between [firstDate] and [lastDate].
+  /// A calendar to choose one day from [firstDate] to [lastDate].
   const StreamlineCalendar({
     super.key,
     required this.firstDate,
@@ -87,7 +83,7 @@ class StreamlineCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span of days, over [months] months side by side.
+  /// A calendar to choose a range of days, with [months] months side by side.
   const StreamlineCalendar.range({
     super.key,
     required this.firstDate,
@@ -113,29 +109,29 @@ class StreamlineCalendar extends StatefulWidget {
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the chosen day; null disables the calendar.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final StreamlineDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the range when both ends are chosen; null disables the
+  /// calendar.
   final ValueChanged<StreamlineDateRange>? onRangeChanged;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show: side by side where each has room for its days, one
-  /// under the other where not.
+  /// How many months it shows, side by side, or one below the other where there
+  /// isn't enough width.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, as "Last 7 days". They stand beside the months
+  /// or in a row above them, and the one with the chosen days is marked. The
+  /// default is none.
   final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes the focus when it first appears.
@@ -143,10 +139,10 @@ class StreamlineCalendar extends StatefulWidget {
 
   final bool _range;
 
-  /// Its style over [StreamlineThemeData.calendarStyle]: `backgroundColor` (the
-  /// catalin of the chosen day), `foregroundColor` and `textStyle` (its words),
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.calendarStyle]. Uses
+  /// `backgroundColor` for the chosen day, `foregroundColor`, `textStyle` and
+  /// its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -293,10 +289,10 @@ class _CalendarState extends State<StreamlineCalendar> {
   }
 }
 
-/// A calendar's printed face over [controller], without a frame: what a
-/// [StreamlineCalendar] and the date pickers show.
+/// The content of a calendar over [controller], without an edge, as a
+/// [StreamlineCalendar] and the date pickers show it.
 class CalendarFace extends StatelessWidget {
-  /// A face over [controller].
+  /// The content of a calendar over [controller].
   const CalendarFace({
     super.key,
     required this.controller,
@@ -307,13 +303,13 @@ class CalendarFace extends StatelessWidget {
     this.onChanged,
   });
 
-  /// The calendar.
+  /// The calendar's state.
   final RawCalendarController controller;
 
-  /// Whether it chooses a span.
+  /// Whether a range is chosen.
   final bool range;
 
-  /// How many months show.
+  /// How many months it shows.
   final int months;
 
   /// Whether it takes the focus when it first appears.
@@ -322,19 +318,19 @@ class CalendarFace extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Called with each day chosen.
+  /// Called with each chosen day.
   final ValueChanged<DateTime>? onChanged;
 
   static const double _between = 26;
 
-  /// The narrowest day.
+  /// The least width of a day.
   static const double _narrowest = 40;
 
-  /// How far the days follow the reader's text: a month is seven cells wide
-  /// whatever the text, and a phone holds no more.
+  /// How far the days grow with the user's text size. A month is seven days
+  /// wide, and a phone has no space for more.
   static const double _largest = 1.6;
 
-  /// A day's cell at the reader's text size.
+  /// The size of a day at the user's text size.
   static double cellOf(BuildContext context) => math.max(
     40,
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _largest).scale(15) +
@@ -492,7 +488,7 @@ class CalendarFace extends StatelessWidget {
   }
 }
 
-/// The line engraved under the weekdays, each weekday's share of it.
+/// The line below the weekdays.
 class _WeekRule extends CustomPainter {
   _WeekRule(this.m);
 
@@ -505,8 +501,7 @@ class _WeekRule extends CustomPainter {
   bool shouldRepaint(_WeekRule old) => old.m != m;
 }
 
-/// One day: a flush plate with its number printed on it; chosen, a catalin
-/// key latched down.
+/// One day. It stays down when chosen.
 class _Day extends StatelessWidget {
   const _Day({
     required this.day,
@@ -520,10 +515,10 @@ class _Day extends StatelessWidget {
   final Set<WidgetState> states;
   final double cell;
 
-  /// Its place in the week, 0 at the reading start.
+  /// Its place in the week, 0 for the first day.
   final int column;
 
-  /// Whether a whole span of two days or more is chosen.
+  /// Whether a range of two days or more is chosen.
   final bool spanned;
 
   @override
@@ -673,14 +668,14 @@ Color _drained(Color c, bool night) {
   );
 }
 
-/// Today's lamp, lit under the number.
+/// The light under today's number.
 class _TodayLamp extends CustomPainter {
   _TodayLamp(this.m, this.enabled, this.chosen);
 
   final Metal m;
   final bool enabled;
 
-  /// 0, on the card, to 1, on the chosen key.
+  /// How far the day is chosen, 0 to 1.
   final double chosen;
 
   @override
@@ -701,19 +696,18 @@ class _TodayLamp extends CustomPainter {
 }
 
 enum _RunEdge {
-  /// The run goes on into the next day.
+  /// The range goes on into the next day.
   on,
 
-  /// It rounds off at the day's edge: a week's end.
+  /// It has a round end at the end of a week.
   round,
 
-  /// It stops behind the day's own key.
+  /// It ends behind the chosen day.
   middle,
 }
 
-/// A day's share of a span: one long catalin key latched down in its seat,
-/// run through the days. While a span waits for its end, the plates it would
-/// take are pushed in instead.
+/// The background of a range behind one day. While the end isn't chosen yet, it
+/// shows which days the range would take.
 class _Run extends CustomPainter {
   _Run({
     required this.m,

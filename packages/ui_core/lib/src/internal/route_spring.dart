@@ -1,6 +1,5 @@
-/// What ui_core's modal routes share: one spring for every open and close,
-/// focus given back as they close, and Escape that closes them even where a
-/// barrier tap does not. Inside ui_core; not exported.
+/// Opens and closes routes with a spring, gives the focus back, and handles
+/// Escape. Inside ui_core; not exported.
 library;
 
 import 'dart:async' show unawaited;
@@ -12,10 +11,8 @@ import '../motion.dart';
 import 'held_key.dart';
 import 'quiet_focus.dart';
 
-/// The motion in force at [context], read without depending on it (a
-/// route reads it as it is pushed or popped, outside a build): the stricter
-/// of the nearest [RawMotionScope]'s mode and the reader's Reduce Motion, as
-/// [RawMotionScope.of] gives it.
+/// The motion setting at [context], from [RawMotionScope] and Reduce Motion. It
+/// doesn't rebuild [context].
 RawMotionMode motionModeNow(BuildContext context) {
   final media = context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
   final reader =
@@ -31,23 +28,15 @@ RawMotionMode motionModeNow(BuildContext context) {
   return reader && app == RawMotionMode.full ? RawMotionMode.reduced : app;
 }
 
-/// Whether motion is reduced or off at [context] ([motionModeNow]), read
-/// without depending on it.
+/// Whether animations are reduced or off at [context]. It doesn't rebuild
+/// [context].
 bool reduceMotionNow(BuildContext context) =>
     motionModeNow(context) != RawMotionMode.full;
 
-/// A route's motion: one token, run as a spring
-/// ([RawMotionPolicy.simulationOf]), drives the route's controller, which
-/// Flutter keeps inside 0 to 1 (its barrier and its lifecycle read it), and
-/// [presence], the same spring unclamped, so a panel shows an underdamped
-/// token's overshoot. Closing (to 0) runs on the close token, the open token
-/// unless the route gives its own. Under Reduce Motion the route fades on
-/// the effects spring instead ([RawMotionPolicy.effects]).
+/// Animates a route with a spring. With Reduce Motion the route fades.
 class RouteSpring {
-  /// The motion of a route that opens on [motion] and closes on
-  /// [closeMotion] ([motion] unless given). A token left null comes from
-  /// the route's deprecated pairs: ([dampingRatio], [stiffness]), and
-  /// ([closeDampingRatio], [closeStiffness]) when either is given.
+  /// Opens with [motion] and closes with [closeMotion]; null uses the old
+  /// damping ratios and stiffnesses.
   RouteSpring({
     required RawMotion? motion,
     required RawMotion? closeMotion,
@@ -71,32 +60,29 @@ class RouteSpring {
                    stiffness: closeStiffness ?? stiffness,
                  ));
 
-  /// The open token.
+  /// How the route opens.
   final RawMotion motion;
 
-  /// The close token: [motion] unless the route gives its own.
+  /// How the route closes.
   final RawMotion closeMotion;
 
   AnimationController? _controller;
   Simulation? _simulation;
 
-  /// The route's presence on its spring, unclamped: 0 gone, 1 open, past 1
-  /// while an underdamped token overshoots.
+  /// From 0 (closed) to 1 (open). It can go past 1 for a moment, which the
+  /// route's own animation can't.
   late final Animation<double> presence = _Presence(this);
 
-  /// Whether the route last chose the Reduce Motion fade.
+  /// Whether the route fades because of Reduce Motion.
   bool reduced = false;
 
-  /// A speed (route units a second) the next [simulation] starts at, once:
-  /// a drag's, let go to close.
+  /// The speed the next animation starts with, from a drag; null for none.
   double? carry;
 
-  /// Drives [controller], the route's own.
+  /// Animates [controller], the one of the route.
   void attach(AnimationController controller) => _controller = controller;
 
-  /// The spring the route runs at [context] now: [closing], the close
-  /// token's. Under Reduce Motion either is a short fade on the effects
-  /// spring.
+  /// The spring for [context], for opening or [closing].
   SpringDescription springAt(BuildContext context, {bool closing = false}) =>
       _policyAt(context)
           .springOf(closing ? closeMotion : motion, effects: reduced);
@@ -107,10 +93,8 @@ class RouteSpring {
     return RawMotionPolicy(mode: mode);
   }
 
-  /// The simulation from where the route is to [to], at [velocity] (route
-  /// units a second; the controller's own when null, or a drag's [carry]),
-  /// on the close token when [to] is 0. Kept, so [presence] reads it
-  /// unclamped.
+  /// The animation from where the route is now to [to]. [velocity] is the speed
+  /// at the start; null uses [carry] or the current speed.
   Simulation simulation(
     BuildContext context, {
     required double to,
@@ -133,8 +117,7 @@ class RouteSpring {
     return v;
   }
 
-  /// Runs the controller to [to] on the spring (a settle after a drag),
-  /// forward or back by where [to] lies.
+  /// Animates the route to [to], such as after a drag.
   TickerFuture settle(BuildContext context, double to, {double? velocity}) {
     final c = _controller!;
     final simulation = this.simulation(context, to: to, velocity: velocity);
@@ -170,15 +153,15 @@ class _Presence extends Animation<double>
   }
 }
 
-/// The node that held focus as a route opened, given focus back as it
-/// closes, quietly (a field given focus back does not reopen its list).
+/// Remembers which widget had the focus when a route opened, and gives it back
+/// when the route closes.
 class RouteFocusReturn {
   FocusNode? _opener;
 
-  /// Notes the node that holds focus now.
+  /// Remembers the widget that has the focus now.
   void capture() => _opener = FocusManager.instance.primaryFocus;
 
-  /// Gives focus back to the noted node, while it can take it.
+  /// Gives the focus back, if the widget can still take it.
   void giveBack() {
     final node = _opener;
     _opener = null;
@@ -187,27 +170,19 @@ class RouteFocusReturn {
   }
 }
 
-/// [child] with Escape closing its route through `maybePop`, even where the
-/// route's barrier does not dismiss (an alert): Flutter's own Escape on a
-/// modal route goes only as far as its barrier. It closes the route however
-/// the focus sits: inside the route, or on the route's own scope, where it
-/// rests from the push until something in the route takes it (a dialog with
-/// no field and no button that takes the focus on opening), above these
-/// actions. Escape that something in the route handles (a list's, a field's)
-/// stays theirs. Place it at the top of the route's page, under the route's
-/// focus scope and no other. [onEscape], where given, closes it in place of
-/// `maybePop` (a route that says what asked).
+/// Lets Escape close the route of [context], even if a tap on the barrier
+/// doesn't. Put it at the top of the route's page.
+///
+/// [onEscape] replaces `maybePop`. A widget in [child] that handles Escape
+/// itself, such as an open list, comes first.
 Widget escapeCloses(
   BuildContext context,
   Widget child, {
   VoidCallback? onEscape,
 }) => _EscapeCloses(closes: true, onEscape: onEscape, child: child);
 
-/// [child] with Escape leaving its route open, for a route whose own
-/// controls must answer it: Escape does nothing however the focus sits, the
-/// route's barrier dismissing or not, and Escape that something in the
-/// route handles (a list's, a field's) stays theirs. Back (`maybePop`)
-/// still closes the route. Place it where [escapeCloses] would go.
+/// Keeps Escape from closing the route of [context]. The back button still
+/// closes it. Put it at the top of the route's page.
 Widget escapeKept(BuildContext context, Widget child) =>
     _EscapeCloses(closes: false, child: child);
 

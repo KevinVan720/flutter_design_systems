@@ -16,8 +16,8 @@ A link is text that takes people somewhere else.
 - `required VoidCallback? onPressed`: Follows the link; null turns it off.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader says, when the words are not enough.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `String? semanticLabel`: The name for a screen reader; the text when null.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`PixelGapY`](page.md), [`PixelPageRoute`](page.md).
 

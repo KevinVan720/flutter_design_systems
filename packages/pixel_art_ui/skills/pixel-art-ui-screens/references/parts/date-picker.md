@@ -21,13 +21,13 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? labelText`: What it asks for, over it.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `bool required = false`: Whether a day is required: a star after the label, and said.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
 - `DateTime? currentDate`: Today; the clock's when null.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
 - `bool clearable = false`: Whether a Clear key stands under the calendar while a day is chosen.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `PixelStyle? calendarStyle`: Overrides for the calendar it opens, as `PixelCalendar.style` reads them; its window takes `PixelThemeData.popoverStyle`.
+- `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
 
 Used with it: [`PixelGapY`](page.md).
 

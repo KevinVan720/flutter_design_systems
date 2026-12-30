@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showSpectrumToast(context, message, …)` gives `RawToastController`: Shows `message` at the foot of the page, and says it to a screen reader.
+`showSpectrumToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the window for a moment, such as "Saved".
 
 - `BuildContext context`: A context below a `SpectrumToaster`. `SpectrumApp` already has one.
 - `Widget message`: The text of the toast, usually a `Text`.
@@ -29,7 +29,7 @@ A toast says that something is done, and goes away by itself.
 
 `SpectrumToaster(…)`
 
-- `required Widget child`: The app's pages.
+- `required Widget child`: The app.
 
 Used with it: [`SpectrumButton`](button.md).
 

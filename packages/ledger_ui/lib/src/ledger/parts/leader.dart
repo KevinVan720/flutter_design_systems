@@ -3,21 +3,15 @@ import 'package:flutter/widgets.dart';
 import '../book_marks.dart';
 import '../chrome_metrics.dart';
 
-/// The dot leader as Chrome draws Ledger's `.leader`: a strip 3 tall
-/// tiled every 5 from its start with one dot, centred 1.5 into the tile,
-/// solid to .85 and faded out by 1.15 (`radial-gradient(circle at 1.5px
-/// 1.5px, text colour-4 .85px, transparent 1.15px)` repeated along x), the last
-/// tile cut at the strip's end. Another [leader] (the theme's
-/// [LedgerMarks.leader]) draws as it paints itself. Plumbing of the leader
-/// and the rows.
+/// Paints the dots between a name and its value.
 class LedgerLeaderPainter extends CustomPainter {
-  /// Paints the [leader] in [color]: Ledger's dots by default.
+  /// Paints [leader] in [color].
   const LedgerLeaderPainter(this.color, [this.leader = LedgerLeader.dots]);
 
-  /// The dots' colour.
+  /// The colour of the dots.
   final Color color;
 
-  /// What it draws.
+  /// What is drawn.
   final LedgerLeader leader;
 
   @override

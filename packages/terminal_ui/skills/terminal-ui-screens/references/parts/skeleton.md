@@ -15,8 +15,8 @@ A skeleton shows the shape of content that is still loading.
 `TermSkeleton(…)`
 
 - `int lines = 3`: Number of placeholder text lines.
-- `int? cols`: The lines' width in cells; null: the space there is.
-- `String? semanticLabel`: What a screen reader hears.
+- `int? cols`: Their width in cells; null takes the whole width.
+- `String? semanticLabel`: The name for a screen reader; null takes `TermLocalizations.loadingLabel`.
 
 Used with it: [`TermButton`](button.md).
 

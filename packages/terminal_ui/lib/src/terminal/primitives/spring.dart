@@ -1,19 +1,12 @@
-/// A value that springs to its target: how Terminal's presses, frames and
-/// indicators move between states, on ui_core's spring and its Reduce Motion
-/// policy.
+/// The animations of presses, frames and marks.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds [builder] with a value that springs from where it is to [target]
-/// whenever [target] changes. [spatial] runs the token as a spatial spring
-/// (something moves or resizes), else as an effects spring (a fill or a
-/// colour); under Reduce Motion both settle without overshoot, and a
-/// keyboard focus indicator ([focus]) is cut: it stands at its target at
-/// once, with no fade.
+/// Builds a widget with a value that moves to [target].
 class TermSpring extends StatefulWidget {
-  /// A value springing to [target] on [token].
+  /// Moves the value to [target] with [token].
   const TermSpring({
     super.key,
     required this.target,
@@ -24,25 +17,24 @@ class TermSpring extends StatefulWidget {
     this.child,
   });
 
-  /// Where the value is going.
+  /// Where the value goes.
   final double target;
 
-  /// The spring: a damping ratio and a stiffness.
+  /// The spring, by its damping and its stiffness.
   final ({double dampingRatio, double stiffness}) token;
 
-  /// Whether the value moves something (spatial) or changes a fill or a
-  /// colour (effects).
+  /// Whether something moves or changes its size, and not only its colour.
   final bool spatial;
 
-  /// Whether the value shows the keyboard's focus, which Reduce Motion cuts
-  /// rather than calms.
+  /// Whether it is the focus, which appears at once if the device asks for less
+  /// motion.
   final bool focus;
 
-  /// Builds with the value now.
+  /// Builds the widget with the value.
   final Widget Function(BuildContext context, double value, Widget? child)
   builder;
 
-  /// Passed through to [builder], built once.
+  /// Given to [builder], and built only once.
   final Widget? child;
 
   @override
@@ -92,11 +84,11 @@ class _TermSpringState extends State<TermSpring>
   );
 }
 
-/// Ticks [builder] through whole steps: frame `0, 1, 2, …` every [period],
-/// as a terminal's caret blinks and its spinner turns. Under Reduce Motion,
-/// or when [running] is false, it holds at frame 0.
+/// Counts up at a steady pace, as for a blinking cursor.
+///
+/// It stays at 0 if the device asks for less motion.
 class TermStepper extends StatefulWidget {
-  /// Steps every [period] while [running].
+  /// Counts while [running].
   const TermStepper({
     super.key,
     required this.period,
@@ -104,13 +96,13 @@ class TermStepper extends StatefulWidget {
     this.running = true,
   });
 
-  /// How long each frame shows.
+  /// How long each step takes.
   final Duration period;
 
-  /// Whether it steps.
+  /// Whether it counts.
   final bool running;
 
-  /// Builds frame `step`.
+  /// Builds the widget with `step`.
   final Widget Function(BuildContext context, int step) builder;
 
   @override

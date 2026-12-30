@@ -5,19 +5,18 @@ import 'package:flutter/widgets.dart';
 import 'spring.dart';
 import '../theme.dart';
 
-/// The triangle before something that opens: it points the reading way while
-/// that is shut and down once it [isOpen]. It grows with the reader's text.
+/// A small triangle that turns down when something opens.
 class CivicTriangle extends StatelessWidget {
   /// A triangle in [color].
   const CivicTriangle({super.key, required this.isOpen, required this.color});
 
-  /// Whether what it stands before is open.
+  /// Whether it points down.
   final bool isOpen;
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
-  /// Its side at the reader's normal text size.
+  /// The size.
   static const double size = 12;
 
   @override

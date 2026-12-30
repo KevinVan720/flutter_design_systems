@@ -1,4 +1,4 @@
-/// A readout window as the theme's [ApplianceThemeData.display] makes it.
+/// The displays, as [ApplianceThemeData.display] says.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,9 +8,8 @@ import '../finish.dart';
 import '../material.dart';
 import '../theme.dart';
 
-/// [well], a readout window's surface, as the theme's display kind has it: an
-/// LCD's and a VFD's sunk in the panel under their glass, an e-text colour's nearly
-/// flush (no glass to sink).
+/// [well] as the surface of a display of the theme's kind; one of e-ink is
+/// nearly level.
 ApplianceSurfaceDecoration applianceWindowDecoration(
   ApplianceThemeData theme,
   ApplianceSurfaceDecoration well,
@@ -18,9 +17,8 @@ ApplianceSurfaceDecoration applianceWindowDecoration(
     ? well.copyWith(lift: well.lift * 0.35)
     : well;
 
-/// [child], a readout window's figures, as the theme's display kind has
-/// them: a VFD's glow in the display's figure colour
-/// ([ApplianceColors.onDisplay]); an LCD's and an e-text colour's flat.
+/// [child] as the numbers of a display of the theme's kind; those of a vacuum
+/// fluorescent one glow.
 Widget applianceWindowFigures(ApplianceThemeData theme, Widget child) {
   if (theme.display != ApplianceDisplayKind.vfd) return child;
   final glow = theme.colors.onDisplay;
@@ -35,9 +33,7 @@ Widget applianceWindowFigures(ApplianceThemeData theme, Widget child) {
   );
 }
 
-/// [child] behind a readout window's glass: the display's well, sunk in the
-/// panel (or nearly flush, for e-text), its figures as the display kind has
-/// them, and, while [focused], the window's focus backlight at its rim.
+/// [child] on a display, with a light inside when [focused].
 Widget applianceGlass(
   ApplianceThemeData theme, {
   required Widget child,
@@ -61,8 +57,7 @@ Widget applianceGlass(
   );
 }
 
-/// The display's faint words (a scale, a caption): [strength] on the
-/// glass, stronger on a pale LCD, where dark figures fade faster.
+/// The colour of faint text on a display.
 Color applianceDisplayFaint(ApplianceColors c, double strength) =>
     c.onDisplay.withValues(
       alpha: c.display.computeLuminance() > 0.4
@@ -70,15 +65,12 @@ Color applianceDisplayFaint(ApplianceColors c, double strength) =>
           : strength,
     );
 
-/// A recessed slot on the display's glass, that a lit segment fills.
+/// The colour of what is off on a display.
 Color applianceDisplaySlot(ApplianceColors c) =>
     Color.lerp(c.display, c.onDisplay, 0.08)!;
 
-/// The display's inks, in order: its own ink ([ApplianceColors.onDisplay])
-/// first, the ready lamp's colour ([ApplianceColors.ready]) second, then the
-/// ink and the lamp a step softer. The signal ([ApplianceColors.displaySignal])
-/// is no series' colour: it lights only the reading picked (and an app's
-/// today), as a monitor lights the one figure it shows.
+/// The colours of the series in a chart. The accent colour isn't one of them,
+/// as it marks the picked value.
 List<Color> applianceTraces(ApplianceColors c) {
   final soft = c.display.computeLuminance() > 0.4 ? 0.34 : 0.3;
   // A softer ink still reads 3:1 on the glass, as a chart's marks must.

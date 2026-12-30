@@ -21,7 +21,7 @@ Chips are small labels that each turn a filter on or off.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`CivicChip.removable(…)`: A filter already applied: a press removes it. Also takes `required VoidCallback? onDeleted`, `String? deleteLabel`. Without `selected`, `onSelected`.
+`CivicChip.removable(…)`: A chip that is removed with a press. Also takes `required VoidCallback? onDeleted`, `String? deleteLabel`. Without `selected`, `onSelected`.
 
 ## Filter saved items
 

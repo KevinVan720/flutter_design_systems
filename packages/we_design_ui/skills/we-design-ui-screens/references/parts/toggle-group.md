@@ -27,11 +27,11 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `WeSegment<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `String? semanticLabel`: What a screen reader reads instead of the text.
-- `bool enabled = true`: Whether it can be chosen.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a layout
 

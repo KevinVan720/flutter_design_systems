@@ -5,12 +5,11 @@ import '../icons/icons.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 
-/// What leads back from a page: the bars and breadcrumbs that are on it now.
-/// Not exported.
+/// The bars and breadcrumbs of a page that lead back from it.
 class AntWaysBack extends ChangeNotifier {
   final Set<Object> _ways = {};
 
-  /// Whether something leads back.
+  /// Whether there is one.
   bool get isNotEmpty => _ways.isNotEmpty;
 
   void _add(Object way) {
@@ -22,28 +21,27 @@ class AntWaysBack extends ChangeNotifier {
   }
 }
 
-/// Where the bars and breadcrumbs under it say that they lead back. Not
-/// exported.
+/// Collects the bars and breadcrumbs in it that lead back.
 class AntWaysBackScope extends InheritedWidget {
-  /// [child], whose ways back go into [ways].
+  /// Collects those in [child] into [ways].
   const AntWaysBackScope({super.key, required this.ways, required super.child});
 
-  /// The ways back from what is under it.
+  /// Those found so far.
   final AntWaysBack ways;
 
   @override
   bool updateShouldNotify(AntWaysBackScope old) => old.ways != ways;
 }
 
-/// Says that [child] leads back while [leads]. Not exported.
+/// Says that [child] leads back while [leads] is true.
 class AntLeadsBack extends StatefulWidget {
-  /// [child], a way back while [leads].
+  /// Says that [child] leads back.
   const AntLeadsBack({super.key, this.leads = true, required this.child});
 
   /// Whether it leads back.
   final bool leads;
 
-  /// The bar or the breadcrumb.
+  /// The bar or breadcrumb.
   final Widget child;
 
   @override
@@ -83,10 +81,10 @@ class _AntLeadsBackState extends State<AntLeadsBack> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Round the pages of the places of an app: a page opened over the first one of
-/// its place has a way back at its head. Not exported.
+/// Is around the pages of an app's navigation, and says whether they get a back
+/// button.
 class AntPlacesScope extends InheritedWidget {
-  /// The pages [child].
+  /// Is around the pages [child].
   const AntPlacesScope({
     super.key,
     required this.showBack,
@@ -94,7 +92,7 @@ class AntPlacesScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether a page has a way back where nothing else leads back.
+  /// Whether a page gets a back button when nothing else leads back from it.
   final bool showBack;
 
   /// What leads back outside the pages, such as a breadcrumb in the header.
@@ -105,8 +103,9 @@ class AntPlacesScope extends InheritedWidget {
       old.showBack != showBack || old.ways != ways;
 }
 
-/// The page [child] with a way back at its head, on a computer in an
-/// [AntPlacesScope], where nothing on the page leads back. Not exported.
+/// The page [child], with a back button at its top if it needs one.
+///
+/// Only on a desktop in an [AntPlacesScope], when nothing else leads back.
 class AntWayBack extends StatefulWidget {
   /// The page [child].
   const AntWayBack({super.key, required this.child});

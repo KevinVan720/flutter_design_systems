@@ -1,9 +1,4 @@
-/// A tree, headless: a controller of nodes and what is open, and a view of
-/// the open rows with one tab stop. Up and Down move, Right opens a node or
-/// steps into it, Left closes it or steps out to its parent (mirrored right
-/// to left), Home and End go to the ends, Enter activates, Space selects,
-/// and `*` opens every sibling. A screen reader hears each row's level and
-/// whether it is open.
+/// A tree of nodes that open and close, such as folders and files.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,10 +9,8 @@ import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 
-/// A tree's nodes and which are open and selected.
-///
-/// The caller makes it (a State's field, say), keeps it across rebuilds
-/// and disposes it; a widget it is given to only listens to it.
+/// Holds the nodes of a [RawTree], and which are open and selected. You create
+/// it and dispose it.
 ///
 /// ```dart
 /// RawTreeController<String>(
@@ -28,7 +21,7 @@ import 'pressable.dart';
 ///
 /// {@category Data display}
 class RawTreeController<T extends Object> extends ChangeNotifier {
-  /// A tree from [roots], each node's children from [childrenOf].
+  /// A tree of [roots], with the children that [childrenOf] returns.
   RawTreeController({
     required List<T> roots,
     required this.childrenOf,
@@ -37,10 +30,10 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   }) : _roots = List.of(roots),
        _expanded = {...expanded};
 
-  /// A node's children (empty: a leaf).
+  /// The children of a node; empty when it has none.
   final List<T> Function(T node) childrenOf;
 
-  /// Whether more than one node can be selected.
+  /// Whether several nodes can be selected.
   final bool multiSelectionEnabled;
 
   List<T> _roots;
@@ -48,16 +41,16 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   final Set<T> _selected = {};
   List<RawTreeRow<T>>? _rows;
 
-  /// The top nodes.
+  /// The nodes at the top.
   List<T> get roots => List.unmodifiable(_roots);
 
-  /// Replaces the top nodes (and re-reads every node's children).
+  /// Replaces the nodes at the top.
   set roots(List<T> roots) {
     _roots = List.of(roots);
     refresh();
   }
 
-  /// Re-reads the nodes' children after they changed.
+  /// Reads the children of all nodes again. Call it after they have changed.
   void refresh() {
     _rows = null;
     notifyListeners();
@@ -69,7 +62,7 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   /// Whether [node] is open.
   bool isExpanded(T node) => _expanded.contains(node);
 
-  /// Opens [node]; a leaf has nothing to open.
+  /// Opens [node]. Does nothing when it has no children.
   void expand(T node) {
     if (hasChildren(node) && _expanded.add(node)) refresh();
   }
@@ -79,7 +72,7 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
     if (_expanded.remove(node)) refresh();
   }
 
-  /// Opens [node] when closed, closes it when open.
+  /// Opens [node], or closes it when it is open.
   void toggle(T node) => isExpanded(node) ? collapse(node) : expand(node);
 
   /// Opens every node.
@@ -109,8 +102,8 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   /// Whether [node] is selected.
   bool isSelected(T node) => _selected.contains(node);
 
-  /// Selects [node] (alone, unless [multiSelectionEnabled]; then it
-  /// toggles).
+  /// Selects [node] in place of any other. With [multiSelectionEnabled] it adds
+  /// or removes the node.
   void select(T node) {
     if (multiSelectionEnabled) {
       if (!_selected.remove(node)) _selected.add(node);
@@ -122,7 +115,7 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The rows shown: every node whose ancestors are all open, in order.
+  /// The rows shown, in order: the nodes whose parents are all open.
   List<RawTreeRow<T>> get rows {
     final cached = _rows;
     if (cached != null) return cached;
@@ -148,7 +141,7 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   }
 }
 
-/// A shown row of a tree.
+/// A row that a tree shows.
 ///
 /// {@category Data display}
 @immutable
@@ -161,28 +154,28 @@ class RawTreeRow<T extends Object> {
     required this.siblingCount,
   });
 
-  /// The node this row shows.
+  /// The node of the row.
   final T node;
 
-  /// How deep it is (0 at the top): the design system indents by it.
+  /// How deep it is, from 0 at the top. Indent the row by it.
   final int depth;
 
-  /// Its parent, or null at the top.
+  /// The parent of the node; null at the top.
   final T? parent;
 
-  /// Its place among its siblings.
+  /// The place of the node among those with the same parent, from 0.
   final int position;
 
-  /// How many siblings it has, itself included.
+  /// How many nodes have the same parent, this one included.
   final int siblingCount;
 }
 
-/// A row's paint state.
+/// What [RawTree.rowBuilder] gets to draw a row.
 ///
 /// {@category Data display}
 @immutable
 class RawTreeItem<T extends Object> {
-  /// The row's state; the tree makes it.
+  /// Made by the tree.
   const RawTreeItem({
     required this.row,
     required this.hasChildren,
@@ -192,10 +185,10 @@ class RawTreeItem<T extends Object> {
     required this.toggle,
   });
 
-  /// The row this paint state is for.
+  /// The node and its place in the tree.
   final RawTreeRow<T> row;
 
-  /// Whether it has children (the design system draws a disclosure).
+  /// Whether it has children, for an arrow that opens it.
   final bool hasChildren;
 
   /// Whether it is open.
@@ -204,15 +197,20 @@ class RawTreeItem<T extends Object> {
   /// Whether it is selected.
   final bool selected;
 
-  /// Its pressable states ([WidgetState.focused] while the keyboard is on
-  /// it).
+  /// The row's states; [WidgetState.focused] while the keyboard is on it.
   final Set<WidgetState> states;
 
-  /// Opens or closes it: for the disclosure's press.
+  /// Opens or closes it, for a press on the arrow.
   final VoidCallback toggle;
 }
 
-/// The open rows of [controller], one tab stop for all of them.
+/// A tree of the nodes in [controller]. A press on a row selects it; it also
+/// opens or closes a node with children, and calls [onActivate] for one
+/// without.
+///
+/// Tab reaches the tree once, and the arrow keys move between the rows and open
+/// and close them. It doesn't scroll and builds every row, so put it in a
+/// scroll view.
 ///
 /// ```dart
 /// RawTree<String>(
@@ -224,7 +222,7 @@ class RawTreeItem<T extends Object> {
 ///
 /// {@category Data display}
 class RawTree<T extends Object> extends StatefulWidget {
-  /// A tree view of [controller].
+  /// A tree with [controller].
   const RawTree({
     super.key,
     required this.controller,
@@ -236,24 +234,25 @@ class RawTree<T extends Object> extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The nodes, and which are open and selected. The caller
-  /// makes it, keeps it across rebuilds and disposes it.
+  /// Holds the nodes, and which are open and selected. You create it and
+  /// dispose it.
   final RawTreeController<T> controller;
 
-  /// The cursor over a row; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor over a row; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor.
   final MouseCursor? mouseCursor;
 
-  /// Paints a row (indent it by [RawTreeRow.depth]).
+  /// Builds a row. Indent it by [RawTreeRow.depth].
   final Widget Function(BuildContext context, RawTreeItem<T> item) rowBuilder;
 
-  /// What a screen reader calls a node.
+  /// The name of a node for a screen reader.
   final String Function(T node) labelOf;
 
-  /// A row's Enter, or a press on a leaf (opens a file).
+  /// Called when a node without children is pressed, such as to open a file,
+  /// and for Enter on any node. Null makes Enter open and close.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader hears of a row's place; null:
+  /// What a screen reader hears about the place of a row; null uses
   /// [RawWidgetsLocalizations.treeLevelHint].
   final String Function(int level, int position, int count)? levelHint;
 

@@ -83,6 +83,7 @@ class MinimalDatePicker extends StatefulWidget {
     this.presentation = MinimalDatePickerPresentation.compact,
     this.firstDate,
     this.lastDate,
+    this.selectable,
     this.use24HourFormat = true,
     this.confirmSelection = false,
     this.currentDate,
@@ -131,6 +132,9 @@ class MinimalDatePicker extends StatefulWidget {
 
   /// The latest date and time; a later choice becomes this one.
   final DateTime? lastDate;
+
+  /// Which days between [firstDate] and [lastDate] can be chosen; null for all.
+  final bool Function(DateTime day)? selectable;
 
   /// Whether it shows 24 hours instead of AM and PM.
   final bool use24HourFormat;
@@ -190,6 +194,12 @@ class MinimalDatePicker extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime day)>.has(
+          'selectable',
+          selectable,
+        ),
       )
       ..add(
         FlagProperty(
@@ -315,6 +325,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         : MinimalDatePickerPresentation.inline,
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
+    selectable: widget.selectable,
     use24HourFormat: widget.use24HourFormat,
     currentDate: widget.currentDate,
     autofocus: mode != MinimalDatePickerMode.time,
@@ -811,7 +822,8 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     final end = DateTime(day.year, day.month, day.day, 23, 59, 59);
     return widget.onChanged != null &&
         !(min != null && min.isAfter(end)) &&
-        !(max != null && max.isBefore(start));
+        !(max != null && max.isBefore(start)) &&
+        (widget.selectable?.call(start) ?? true);
   }
 
   void _stepMonth(int delta, {int? cursor}) => setState(() {
@@ -1612,6 +1624,7 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
               presentation: MinimalDatePickerPresentation.inline,
               firstDate: widget.firstDate,
               lastDate: widget.lastDate,
+              selectable: widget.selectable,
               currentDate: widget.currentDate,
               autofocus: true,
               onChanged: picker.calendar.select,

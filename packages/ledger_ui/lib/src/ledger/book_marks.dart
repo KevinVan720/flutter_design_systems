@@ -4,66 +4,64 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How a leader runs between a name and its value.
+/// The line between a name and its value.
 enum LedgerLeaderStyle {
-  /// Dots, the bank book's (Ledger's own).
+  /// Dots.
   dots,
 
   /// Short dashes.
   dashes,
 
-  /// One unbroken rule.
+  /// A solid line.
   rule,
 
-  /// Nothing: the name and the value stand apart on the line.
+  /// None.
   none,
 }
 
-/// The leader between a name and its value ([LedgerThemeData.marks]):
-/// dots every 5 (Ledger's own), dashes, a rule or none, [pitch] apart and
-/// [weight] thick (a dot's width).
+/// The line between a name and its value, for [LedgerMarks.leader].
 ///
 /// ```dart
 /// LedgerLeader(style: LedgerLeaderStyle.dashes, pitch: 6)
 /// ```
 @immutable
 class LedgerLeader with Diagnosticable {
-  /// A leader of [style], [pitch] apart and [weight] thick.
+  /// A line in [style].
   const LedgerLeader({
     this.style = LedgerLeaderStyle.dots,
     this.pitch = 5,
     this.weight = 1.7,
   });
 
-  /// Ledger's own: dots 1.7 across every 5.
+  /// Dots, 5 apart. Ledger's own.
   static const LedgerLeader dots = LedgerLeader();
 
-  /// Dashes of 3 every 6, a hair thick.
+  /// Dashes, 3 long and 6 apart.
   static const LedgerLeader dashes = LedgerLeader(
     style: LedgerLeaderStyle.dashes,
     pitch: 6,
     weight: 1,
   );
 
-  /// One rule a hair thick.
+  /// A solid line, 1 thick.
   static const LedgerLeader rule = LedgerLeader(
     style: LedgerLeaderStyle.rule,
     weight: 1,
   );
 
-  /// No leader.
+  /// No line.
   static const LedgerLeader none = LedgerLeader(style: LedgerLeaderStyle.none);
 
-  /// What it draws.
+  /// Whether it is dots, dashes or a solid line.
   final LedgerLeaderStyle style;
 
-  /// From one dot or dash to the next.
+  /// From the start of one dot or dash to the start of the next.
   final double pitch;
 
-  /// A dot's width, or the dash's and the rule's thickness.
+  /// How thick the line is, or how wide a dot.
   final double weight;
 
-  /// Paints the leader in [color] along [size], on its middle line.
+  /// Paints the line across the middle of [size].
   void paint(Canvas canvas, Size size, Color color) {
     if (style == LedgerLeaderStyle.none || size.width <= 0) return;
     final mid = size.height / 2;
@@ -116,7 +114,7 @@ class LedgerLeader with Diagnosticable {
     canvas.restore();
   }
 
-  /// This leader with the given values replaced.
+  /// A copy with the given values replaced.
   LedgerLeader copyWith({
     LedgerLeaderStyle? style,
     double? pitch,
@@ -127,7 +125,7 @@ class LedgerLeader with Diagnosticable {
     weight: weight ?? this.weight,
   );
 
-  /// Between [a] and [b]: the numbers move, the style turns at the middle.
+  /// Between [a] and [b] at [t]; [style] changes halfway.
   static LedgerLeader lerp(LedgerLeader a, LedgerLeader b, double t) =>
       identical(a, b)
       ? a
@@ -157,46 +155,42 @@ class LedgerLeader with Diagnosticable {
   }
 }
 
-/// The rule over a statement's total.
+/// The line above a total.
 enum LedgerTotalRule {
-  /// Two rules, the book's (Ledger's own).
+  /// Two lines. Ledger's own.
   double,
 
-  /// One rule.
+  /// One line.
   single,
 
-  /// None: the total stands on its leader alone.
+  /// None.
   none,
 }
 
-/// The book's rules ([LedgerThemeData.marks]): the rule over a total
-/// ([totals]), the accountant's double underline under a total's figure
-/// ([underlineTotals]) and the red margin rule down a page's start
-/// ([margin]).
+/// The lines around a total and in a page's margin, for [LedgerMarks.rules].
 ///
 /// ```dart
 /// LedgerRules(underlineTotals: true, margin: true)
 /// ```
 @immutable
 class LedgerRules with Diagnosticable {
-  /// The book's rules.
+  /// Lines above a total, and none in the margin.
   const LedgerRules({
     this.totals = LedgerTotalRule.double,
     this.underlineTotals = false,
     this.margin = false,
   });
 
-  /// The rule over a total.
+  /// The line above a total.
   final LedgerTotalRule totals;
 
-  /// Whether a total's figure is underlined twice, as an accountant closes a
-  /// column.
+  /// Whether the amount of a total is underlined twice.
   final bool underlineTotals;
 
-  /// Whether a page carries the red double margin rule down its start.
+  /// Whether a page has a red double line along its start.
   final bool margin;
 
-  /// These rules with the given values replaced.
+  /// A copy with the given values replaced.
   LedgerRules copyWith({
     LedgerTotalRule? totals,
     bool? underlineTotals,
@@ -207,7 +201,7 @@ class LedgerRules with Diagnosticable {
     margin: margin ?? this.margin,
   );
 
-  /// Between [a] and [b]: each turns at the middle.
+  /// [a] in the first half of [t], [b] in the second.
   static LedgerRules lerp(LedgerRules a, LedgerRules b, double t) =>
       t < .5 ? a : b;
 
@@ -237,59 +231,57 @@ class LedgerRules with Diagnosticable {
   }
 }
 
-/// The paper's grain under a page.
+/// The pattern of a page's background.
 enum LedgerPaperGrain {
-  /// Plain paper (Ledger's own).
+  /// None. Ledger's own.
   plain,
 
-  /// Laid paper: close lines across, chain lines down.
+  /// Fine lines close together, as in laid paper.
   laid,
 
-  /// Feint ruled: a faint line every 24.
+  /// A faint line every 24.
   feint,
 
-  /// Squared: a faint grid every 16.
+  /// A faint grid every 16.
   quadrille,
 }
 
-/// The engraving the paper carries (a watermark, a plate, a card).
+/// The engraved pattern of a watermark, a receipt and a bank card.
 enum LedgerGuillocheForm {
-  /// The rosette (Ledger's own).
+  /// A rosette. Ledger's own.
   rosette,
 
-  /// Waves across, as a banknote's border.
+  /// Waves, as on the border of a banknote.
   wave,
 
-  /// The lathe's turned rings.
+  /// Rings.
   lathe,
 }
 
-/// The paper ([LedgerThemeData.marks]): its [grain] under a page, the
-/// guilloche it is engraved with and whether a page carries its
-/// [watermark].
+/// The background of a page and its engraved pattern, for [LedgerMarks.paper].
 ///
 /// ```dart
 /// LedgerPaper(grain: LedgerPaperGrain.laid, guilloche: LedgerGuillocheForm.wave)
 /// ```
 @immutable
 class LedgerPaper with Diagnosticable {
-  /// The paper.
+  /// A plain background with a rosette as its watermark.
   const LedgerPaper({
     this.grain = LedgerPaperGrain.plain,
     this.guilloche = LedgerGuillocheForm.rosette,
     this.watermark = true,
   });
 
-  /// The grain under a page.
+  /// The pattern of a page's background.
   final LedgerPaperGrain grain;
 
-  /// The guilloche's form, wherever it is engraved.
+  /// The engraved pattern, wherever there is one.
   final LedgerGuillocheForm guilloche;
 
-  /// Whether a [LedgerWatermark] draws.
+  /// Whether a [LedgerWatermark] is shown.
   final bool watermark;
 
-  /// This paper with the given values replaced.
+  /// A copy with the given values replaced.
   LedgerPaper copyWith({
     LedgerPaperGrain? grain,
     LedgerGuillocheForm? guilloche,
@@ -300,7 +292,7 @@ class LedgerPaper with Diagnosticable {
     watermark: watermark ?? this.watermark,
   );
 
-  /// Between [a] and [b]: each turns at the middle.
+  /// [a] in the first half of [t], [b] in the second.
   static LedgerPaper lerp(LedgerPaper a, LedgerPaper b, double t) =>
       t < .5 ? a : b;
 
@@ -326,37 +318,34 @@ class LedgerPaper with Diagnosticable {
   }
 }
 
-/// A stamp's outline, and how much wider than tall it stands ([aspect]).
+/// The outline of a [LedgerSeal].
 enum LedgerStampShape {
-  /// Round (Ledger's own).
+  /// A circle. Ledger's own.
   round(1),
 
-  /// Oval, wider than tall.
+  /// An oval, wider than high.
   oval(1.32),
 
-  /// A box with clipped corners.
+  /// A box with its corners cut off.
   box(1.4),
 
-  /// A rosette's scalloped edge.
+  /// A circle with a scalloped edge.
   rosette(1);
 
   const LedgerStampShape(this.aspect);
 
-  /// Its width over its height: a seal of this outline stands this many
-  /// times as wide as it is tall.
+  /// Its width divided by its height.
   final double aspect;
 }
 
-/// The stamp a seal is pressed with ([LedgerThemeData.marks]): its
-/// [shape], its [color] (null: the seal's tone), its [wear] from crisp (0) to
-/// patchy (1) and its [tilt] in degrees (null: the seal's own turn).
+/// The outline, colour, wear and angle of every [LedgerSeal], for [LedgerMarks.stamp].
 ///
 /// ```dart
 /// LedgerStamp(shape: LedgerStampShape.oval, wear: .4, tilt: 0)
 /// ```
 @immutable
 class LedgerStamp with Diagnosticable {
-  /// A stamp.
+  /// A stamp, round and without wear if nothing is given.
   const LedgerStamp({
     this.shape = LedgerStampShape.round,
     this.color,
@@ -367,16 +356,16 @@ class LedgerStamp with Diagnosticable {
   /// Its outline.
   final LedgerStampShape shape;
 
-  /// Its text colour; null takes the seal's tone (green, red or the text colour).
+  /// Its colour; null takes the seal's own, which says what the seal means.
   final Color? color;
 
-  /// How worn its surface is: 0 crisp, 1 patchy.
+  /// How worn it looks, from 0 for not at all to 1.
   final double wear;
 
-  /// Its turn in degrees; null takes the seal's own.
+  /// Its angle in degrees; null takes the seal's own.
   final double? tilt;
 
-  /// This stamp with the given values replaced.
+  /// A copy with the given values replaced.
   LedgerStamp copyWith({
     LedgerStampShape? shape,
     Color? color,
@@ -389,8 +378,7 @@ class LedgerStamp with Diagnosticable {
     tilt: tilt ?? this.tilt,
   );
 
-  /// Between [a] and [b]: the text colour, the wear and the tilt move, the shape
-  /// turns at the middle.
+  /// Between [a] and [b] at [t]; [shape] changes halfway.
   static LedgerStamp lerp(LedgerStamp a, LedgerStamp b, double t) =>
       identical(a, b)
       ? a
@@ -425,34 +413,33 @@ class LedgerStamp with Diagnosticable {
   }
 }
 
-/// A slip's tear line: where a receipt's stub and a ticket's halves part.
+/// The edge where a receipt or a ticket would be torn.
 enum LedgerSlipEdge {
-  /// Punched holes (Ledger's own).
+  /// Punched holes. Ledger's own.
   perforated,
 
   /// A torn edge.
   torn,
 
-  /// Pinking shears' zigzag.
+  /// A zigzag.
   pinked,
 
-  /// A deckled, softly waved edge.
+  /// Soft waves.
   deckle,
 
-  /// A plain rule.
+  /// A solid line.
   straight,
 }
 
-/// The book's marks, on [LedgerThemeData.marks]: the [leader] between a name
-/// and its value, the [rules], the [paper], the [stamp] a seal is pressed
-/// with and a slip's tear line ([slipEdge]). Ledger's own is [bankBook].
+/// What makes a Ledger app look like a bank book, for [LedgerThemeData.marks]: the line between a name and its value,
+/// the lines around totals, the background, the stamp and the torn edge.
 ///
 /// ```dart
 /// LedgerThemeData.light().copyWith(marks: const LedgerMarks(leader: LedgerLeader.dashes, slipEdge: LedgerSlipEdge.pinked))
 /// ```
 @immutable
 class LedgerMarks with Diagnosticable {
-  /// The book's marks.
+  /// Ledger's own, where nothing else is given.
   const LedgerMarks({
     this.leader = LedgerLeader.dots,
     this.rules = const LedgerRules(),
@@ -461,26 +448,25 @@ class LedgerMarks with Diagnosticable {
     this.slipEdge = LedgerSlipEdge.perforated,
   });
 
-  /// Ledger's own: dot leaders, a double rule over totals, plain paper with
-  /// its rosette watermark, a round stamp and punched tear lines.
+  /// Ledger's own: dots, two lines above a total, a rosette as the watermark, a round stamp and punched holes.
   static const LedgerMarks bankBook = LedgerMarks();
 
-  /// The leader between a name and its value.
+  /// The line between a name and its value.
   final LedgerLeader leader;
 
-  /// The rules over and under totals, and the margin rule.
+  /// The lines around a total and in a page's margin.
   final LedgerRules rules;
 
-  /// The paper's grain, guilloche and watermark.
+  /// The background of a page and its engraved pattern.
   final LedgerPaper paper;
 
-  /// The stamp a seal is pressed with.
+  /// The stamp of every [LedgerSeal].
   final LedgerStamp stamp;
 
-  /// A slip's tear line.
+  /// The edge where a receipt or a ticket would be torn.
   final LedgerSlipEdge slipEdge;
 
-  /// These marks with the given values replaced.
+  /// A copy with the given values replaced.
   LedgerMarks copyWith({
     LedgerLeader? leader,
     LedgerRules? rules,
@@ -495,7 +481,7 @@ class LedgerMarks with Diagnosticable {
     slipEdge: slipEdge ?? this.slipEdge,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static LedgerMarks lerp(LedgerMarks a, LedgerMarks b, double t) =>
       identical(a, b)
       ? a

@@ -17,10 +17,11 @@ import 'field.dart';
 import 'input.dart';
 import 'options.dart';
 
-/// A select that holds several choices as tags, found by typing.
+/// A field to select several options, which it shows as tags. The user types to
+/// find one.
 ///
-/// Backspace in the empty field takes the last tag away; the arrow keys go back
-/// into the tags. With [onCreate] it takes words that are no choice too.
+/// With [onCreate], other texts can be added too. Backspace in the empty field
+/// deletes the last tag.
 ///
 /// ```dart
 /// AntMultiSelect<String>(
@@ -33,7 +34,7 @@ import 'options.dart';
 ///
 /// {@category Inputs}
 class AntMultiSelect<T extends Object> extends StatefulWidget {
-  /// A field that holds [values].
+  /// A field with a tag for each of [values].
   const AntMultiSelect({
     super.key,
     required this.values,
@@ -60,46 +61,46 @@ class AntMultiSelect<T extends Object> extends StatefulWidget {
     this.popupStyle,
   });
 
-  /// What it holds.
+  /// The values.
   final List<T> values;
 
-  /// Called with what it holds as a tag comes or goes; null turns it off.
+  /// Called with the new values when a tag is added or deleted; null disables
+  /// it.
   final ValueChanged<List<T>>? onChanged;
 
-  /// The choices.
+  /// The options, in order.
   final Iterable<T> options;
 
-  /// Finds the choices for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long it waits after a key before it calls [search]; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// A choice's words; typing is matched with them.
+  /// The label of an option.
   final String Function(T value) displayStringForOption;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Makes a choice of what was typed, or null to refuse it; without it only
-  /// [options] can be taken.
+  /// Makes a value from the typed text; null when the text isn't good. Without
+  /// it only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// The most it holds; any number when null.
+  /// How many values it can have; null for no limit.
   final int? maxCount;
 
-  /// The letters that end a tag, besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -108,26 +109,26 @@ class AntMultiSelect<T extends Object> extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// Its look over [AntThemeData.selectStyle].
+  /// Its style, over [AntThemeData.selectStyle].
   final AntStyle? style;
 
-  /// The list's look over [AntThemeData.dropdownStyle].
+  /// The style of the list, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
   static String _words(Object value) => value.toString();

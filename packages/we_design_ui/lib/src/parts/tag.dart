@@ -7,10 +7,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A word or two about something: its kind, how it stands. It is not pressed;
-/// a choice is a `WeChip`.
+/// A short text about something, such as its kind or its status.
 ///
-/// A tag is grey; a [tone] colours its words and, in a tenth of it, its ground.
+/// For one that can be pressed or selected, use a [WeChip].
 ///
 /// ```dart
 /// const WeTag(label: Text('Draft'))
@@ -18,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class WeTag extends StatelessWidget {
-  /// A tag that says [label].
+  /// A tag with [label].
   const WeTag({
     super.key,
     required this.label,
@@ -27,17 +26,18 @@ class WeTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// What stands before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What it says about its words, and its colour.
+  /// The meaning, which sets the colour.
   final WeTone tone;
 
-  /// Its look over [WeThemeData.tagStyle]: the ground, the words, the
-  /// icon, the corner and the padding.
+  /// Its style, over [WeThemeData.tagStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override

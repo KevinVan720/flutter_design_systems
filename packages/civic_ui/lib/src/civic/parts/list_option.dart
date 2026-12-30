@@ -9,23 +9,19 @@ import 'paint.dart';
 import 'glyph_slot.dart';
 import 'style_slots.dart' show civicInsideLine;
 
-/// The surface shared by select and combobox lists: what floats in Civic,
-/// as a menu, a popover and a dialog do: the field's surface (in dark mode the
-/// raised band, its options on it), a control's corners or its field's
-/// ([civicFieldPanelOutline]), a hairline round it and the soft shadow, at the
-/// field's width under it. The 2 pt text colour edge stays the field's alone.
+/// The background of an open list.
 class CivicOptionSurface extends StatelessWidget {
-  /// Clips [child] to the inside of the list's edge.
+  /// A background for [child].
   const CivicOptionSurface({
     super.key,
     this.field = const [],
     required this.child,
   });
 
-  /// The styles of the field that opens it, to be as round as that.
+  /// The styles of the field that opens it, for the corners.
   final List<CivicStyle?> field;
 
-  /// The scrolling list of options.
+  /// The options.
   final Widget child;
 
   @override
@@ -63,23 +59,9 @@ class CivicOptionSurface extends StatelessWidget {
   }
 }
 
-/// One option of a list a field opens (a select's, a combobox's), in
-/// Civic's own material, each state its own and none read as another:
-///
-/// * chosen: the text bold and ticked, standing on the inset rule in the
-///   action colour, as the side navigation marks the current place, so the
-///   answer is seen at a glance and never only by its tick;
-/// * a pointer over it: the row greys between the list's edges (a press a
-///   step deeper), a fill and never a line, so it reads as no divider and no
-///   second answer;
-/// * the keyboard's: the yellow plate over the text colour bar, the look's focus.
-///   On the plate the chosen option keeps its bold words and tick, and its
-///   inset rule gives way: a text-coloured rule at the plate's start read as a gap at
-///   the list's edge in dark mode and a second, heavier edge in light mode.
-///
-/// Plumbing; pages never place one.
+/// An option of an open list, without the pressing.
 class CivicListOption extends StatelessWidget {
-  /// The option saying [label].
+  /// A row with [label].
   const CivicListOption({
     super.key,
     required this.label,
@@ -91,28 +73,28 @@ class CivicListOption extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// What it says.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words; null shows [label].
+  /// Shown instead of [label].
   final Widget? labelWidget;
 
-  /// Whether it is the answer chosen.
+  /// Whether it is selected.
   final bool chosen;
 
-  /// Whether a pointer is over it.
+  /// Whether the pointer is over it.
   final bool hovered;
 
-  /// Whether a press is held on it.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// Whether the keyboard has reached it.
+  /// Whether it has the focus.
   final bool focused;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// The tick's space, kept by every option so the text never move.
+  /// The width of the check mark.
   static const double tick = 24;
 
   @override
@@ -173,7 +155,7 @@ class CivicListOption extends StatelessWidget {
   }
 }
 
-/// The chosen option's inset rule, down its start.
+/// The line beside the selected option.
 class _ChosenRule extends CustomPainter {
   _ChosenRule({required this.color, required this.direction});
 

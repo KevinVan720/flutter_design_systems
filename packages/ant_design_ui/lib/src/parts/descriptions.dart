@@ -8,23 +8,23 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'table.dart';
 
-/// One line of an [AntDescriptions]: a name and what stands beside it.
+/// A name with its value, in an [AntDescriptions].
 ///
 /// {@category Containers}
 @immutable
 class AntDescription {
-  /// [child], named [label].
+  /// The value [child] with its [label].
   const AntDescription({required this.label, required this.child});
 
   /// The name.
   final Widget label;
 
-  /// What it is.
+  /// The value.
   final Widget child;
 }
 
-/// What is known about one thing, as names and values: a project's client, its
-/// budget, its end.
+/// The details of one thing, as names with values, such as the client and the
+/// budget of a project.
 ///
 /// ```dart
 /// const AntDescriptions(
@@ -38,7 +38,7 @@ class AntDescription {
 ///
 /// {@category Containers}
 class AntDescriptions extends StatelessWidget {
-  /// The names and values [items].
+  /// The details [items].
   const AntDescriptions({
     super.key,
     required this.items,
@@ -54,27 +54,31 @@ class AntDescriptions extends StatelessWidget {
   /// The names and values.
   final List<AntDescription> items;
 
-  /// What it is about, over them.
+  /// A title above them.
   final Widget? title;
 
-  /// What stands at the end of the [title]: a button.
+  /// A widget at the end of the title, such as a button.
   final Widget? extra;
 
-  /// Whether lines part them, with the names on grey.
+  /// Whether it is a table with a border, lines and a grey background behind
+  /// the names.
   final bool bordered;
 
-  /// Whether a value stands under its name and not beside it.
+  /// Whether a value is below its name instead of beside it.
   final bool vertical;
 
-  /// How many stand in a row; by the room when null: three from 768 on, two
+  /// How many are in a row; when null, three in a width of 768 or more, two
   /// from 576, else one.
   final int? columns;
 
-  /// How much room the rows leave.
+  /// The size; a smaller one has less space between the rows.
   final AntSize size;
 
-  /// Its look over [AntThemeData.descriptionsStyle]: the values' words, the
-  /// lines and the corner.
+  /// Its style, over [AntThemeData.descriptionsStyle]. The text is that of the
+  /// values; the background, the border, the corners and the shadows are for a
+  /// [bordered] one.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override

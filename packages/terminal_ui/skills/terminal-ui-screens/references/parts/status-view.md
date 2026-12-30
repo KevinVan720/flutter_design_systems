@@ -14,7 +14,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 `TermStatusView(…)`
 
-- `required TermStatus status`: Where it stands.
+- `required TermStatus status`: Whether it is loading, failed or done.
 - `required Widget title`: Heading that names the failure.
 - `Widget? message`: Explains the interruption.
 - `Widget? action`: Gives the reader a way to retry.

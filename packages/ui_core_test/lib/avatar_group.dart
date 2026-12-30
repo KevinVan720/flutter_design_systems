@@ -1,9 +1,5 @@
-/// Tests a design system runs on its avatar group: a row of avatars that lie
-/// over each other, with initials in them and a count of the rest ("+2") at the end.
-///
-/// The next avatar must not cover a letter of the one before it, at any of the
-/// group's sizes and at any text size, and nothing may be cut at the group's
-/// edge.
+/// Tests for a design system's avatar group: avatars that overlap, with
+/// initials in them and a count of the rest, such as "+2".
 ///
 /// ```dart
 /// testAvatarGroup(
@@ -25,12 +21,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// A person of a tested group: a name, and its initials for a group that takes
-/// them.
+/// A person in the tested group: the name, and the initials for a group that
+/// takes them.
 typedef AvatarGroupPerson = ({String name, String initials});
 
-/// Whom a tested group shows: the narrowest and the widest initials beside each
-/// other, and two more to count.
+/// The people in the tested group, with narrow and wide initials.
 const List<AvatarGroupPerson> avatarGroupPeople = [
   (name: 'Maya Reed', initials: 'MR'),
   (name: 'Inez Lund', initials: 'IL'),
@@ -41,23 +36,15 @@ const List<AvatarGroupPerson> avatarGroupPeople = [
   (name: 'Ada Brook', initials: 'AB'),
 ];
 
-/// Tests that every letter of an avatar group stays whole.
+/// Tests that all letters in an avatar group can be read.
 ///
-/// [app] puts a widget into the design system's app, and [group] makes its group
-/// of the people it is given, five of them shown and two counted, each avatar
-/// `size` wide. Load the design system's fonts first: the test's own font has
-/// letters far wider than real ones.
+/// [app] puts a widget in the design system's app. [group] builds the avatar
+/// group for `people`, with avatars that are `size` wide; it must show five of
+/// them and count the other two. Load the design system's fonts first.
 ///
-/// Each of [sizes] is tested at each of [textScales], in both directions:
-///
-/// * the letters of an avatar end at least [clearance] before the one that lies
-///   over it, its ring included;
-/// * the letters stand inside their own avatar, and a count reads "+2" in both
-///   directions;
-/// * all avatars are one size, and none reaches out of the group.
-///
-/// And the group is as wide as it asks for: in an [IntrinsicWidth] it keeps to
-/// one line.
+/// For each of [sizes] and [textScales], in both reading directions, the
+/// initials must fit in their avatar and end at least [clearance] before the
+/// next one. All avatars must have the same size and stay inside the group.
 void testAvatarGroup({
   required Widget Function(Widget child) app,
   required Widget Function(List<AvatarGroupPerson> people, double size) group,

@@ -25,19 +25,19 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 `AntIcon(icon, …)`
 
 - `AntIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `double? size`: The size; that of the `IconTheme` when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
 `AntTabBarItem(…)`
 
-- `required String label`: Its name.
-- `Widget? icon`: Its icon over the name.
-- `Widget? activeIcon`: The icon while it shows; `icon` when null.
-- `Widget? badge`: What stands on the icon's corner, usually an `AntBadge`.
-- `String? semanticLabel`: What a screen reader calls it, with what the `badge` says: "Today, 3 questions".
-- `bool enabled = true`: Whether it can be chosen.
+- `required String label`: The label.
+- `Widget? icon`: The icon above the label.
+- `Widget? activeIcon`: The icon when it is selected; `icon` when null.
+- `Widget? badge`: What is at the corner of the icon, usually an `AntBadge`.
+- `String? semanticLabel`: The name for a screen reader, such as "Today, 3 questions"; the `badge` and the `label` when null.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Switch destinations
 

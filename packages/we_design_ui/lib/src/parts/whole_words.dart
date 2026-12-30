@@ -1,11 +1,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], one text, laid out as given while its longest word fits the width;
-/// where that word is wider (large text on a small button) the whole text is set
-/// smaller, just enough for it, before the word breaks in two. Not exported.
+/// A text that gets smaller before a long word in it breaks in two.
 class WeWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps the words of [child] whole.
+  /// Keeps each word of [child] on one line.
   const WeWholeWords({super.key, required Widget super.child});
 
   @override

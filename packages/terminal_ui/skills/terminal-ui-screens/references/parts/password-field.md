@@ -18,12 +18,12 @@ A password field hides what is typed into it, and shows it when asked.
 - `String? labelText`: Names the editable secret.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
-- `Widget? hint`: The hint as a widget, in place of `hintText`.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `Widget? error`: The error as a widget, in place of `errorText`: the field is in error while it is given.
-- `ValueChanged<String>? onSubmitted`: Called on Return.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 

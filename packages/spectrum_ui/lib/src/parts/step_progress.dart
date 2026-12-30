@@ -8,8 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a task of a few steps has come: a check on what is done, a filled
-/// disc on the step that is under way.
+/// The steps of a task, with the current one and those that are done.
 ///
 /// ```dart
 /// const SpectrumStepProgress(
@@ -20,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class SpectrumStepProgress extends StatelessWidget {
-  /// [steps] with [currentStep] under way.
+  /// The steps [steps].
   const SpectrumStepProgress({
     super.key,
     required this.steps,
@@ -28,14 +27,16 @@ class SpectrumStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The step under way; the first is 0. As many as there are steps: all are
-  /// done.
+  /// The index of the current step; the number of steps when all are done.
   final int currentStep;
 
-  /// Its look over [SpectrumThemeData.stepProgressStyle]: the faces and the words.
+  /// Its style, over [SpectrumThemeData.stepProgressStyle].
+  ///
+  /// Uses only `textStyle`, for the names, and `backgroundColor`, `sideColor`,
+  /// `side`, `borderRadius`, `shadows` and `iconColor`, for the circles.
   final SpectrumStyle? style;
 
   static const double _size = 24;

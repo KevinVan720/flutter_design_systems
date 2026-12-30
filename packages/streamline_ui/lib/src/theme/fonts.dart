@@ -1,22 +1,20 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The typeface Streamline sets its words in, Jost, bundled with the package.
+/// Streamline's typeface, Jost, which comes with the package.
 const String streamlineFontFamily = 'Jost';
 
-/// The typeface of code, monospaced: Courier Prime (OFL), in one weight, with
-/// Latin letters and signs. A browser has none of its own to give.
+/// The typeface of code, Courier Prime, monospaced and in one weight. It comes
+/// with the package, for Latin letters only.
 const String streamlineCodeFontFamily = 'Courier Prime';
 
-/// The package Jost comes from.
+/// The package the typefaces come from.
 const String streamlineFontPackage = 'streamline_ui';
 
-/// The typefaces Streamline sets letters in that Jost does not draw, bundled
-/// with the package: Noto Kufi Arabic, a geometric Kufi drawn to Jost's
-/// weights, for Arabic, Persian and Urdu.
+/// The typeface for letters that Jost doesn't have: Noto Kufi Arabic, for
+/// Arabic, Persian and Urdu. It comes with the package.
 ///
-/// Its line box is Jost's, so a line that mixes the two is as tall as a line
-/// of Jost. Like [streamlineFontFamily], it is named from
+/// Its lines are as tall as Jost's. In a style of your own, name it with
 /// [streamlineFontPackage]:
 ///
 /// ```dart
@@ -45,9 +43,9 @@ final RegExp _heavyFallback = RegExp(
   '가-힯豈-﫿]',
 );
 
-/// [style] fitted to the script of [text]: no letter spacing on scripts Jost
-/// does not draw, and one weight lighter where the platform's font for them
-/// renders heavier than Jost.
+/// [style] for the script of [text]: without letter spacing where Jost doesn't
+/// have the letters, and a little lighter where the platform's own typeface for
+/// them is heavier than Jost.
 TextStyle streamlineScriptStyle(TextStyle style, String text) {
   if (!_untracked.hasMatch(text)) return style;
   final weight = style.fontWeight;
@@ -61,18 +59,15 @@ TextStyle streamlineScriptStyle(TextStyle style, String text) {
   );
 }
 
-/// Loads Jost, Streamline's face, and Noto Kufi Arabic before the first
-/// frame, so no text is first drawn in a fallback face. An app may await it
-/// before `runApp`; a test calls it once:
+/// Loads Streamline's typefaces, so that no text is first drawn in another one.
+/// Await it before `runApp`, or call it once in a test:
 ///
 /// ```dart
 /// setUpAll(streamlineLoadFonts);
 /// ```
 ///
-/// It never fails: a face that cannot load (an asset left out of a build, a
-/// damaged file) is reported to [FlutterError.onError] by name while the rest
-/// load. Its text falls back to the platform's face, and an app that awaits
-/// this starts.
+/// It never fails: a typeface that can't be loaded is reported to
+/// [FlutterError.onError], and its text uses the platform's.
 ///
 /// {@category Theme}
 Future<void> streamlineLoadFonts() => rawLoadFonts({

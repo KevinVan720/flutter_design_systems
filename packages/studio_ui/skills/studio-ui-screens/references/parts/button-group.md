@@ -21,10 +21,10 @@ A button group joins a few buttons that act on the same thing.
 
 `StudioKeyRowItem(…)`
 
-- `required Widget label`: Its legend, and its name to a screen reader.
-- `required VoidCallback? onPressed`: What a press does; null disables this key.
-- `Widget? icon`: A glyph before the legend, or in its place with `iconOnly`.
-- `bool iconOnly = false`: Whether the key shows only its `icon`.
+- `required Widget label`: Its label, which is also its name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables this button.
+- `Widget? icon`: An icon before the label, or in its place with `iconOnly`.
+- `bool iconOnly = false`: Whether the button shows only its `icon`.
 
 ## Adjust zoom
 

@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 `LedgerGauge(…)`
 
 - `required double ratio`: Occupied places as a fraction of capacity.
-- `double? pace`: The share of the month gone, its line on the gauge.
-- `double budgetAt = 1`: Where the budget stands along the gauge, a share of its width.
-- `bool tick = true`: Whether the budget's tick stands across the gauge.
-- `LedgerGaugeTone tone = LedgerGaugeTone.ink`: How the part spent or saved is coloured.
-- `Widget? paceLabel`: Text over the pace's line (Today).
+- `double? pace`: How much of the month has passed, from 0 to 1, as a line on the bar; null shows none.
+- `double budgetAt = 1`: Where the budget is on the bar, from 0 to 1.
+- `bool tick = true`: Whether there is a line at the budget.
+- `LedgerGaugeTone tone = LedgerGaugeTone.ink`: The colour of the bar.
+- `Widget? paceLabel`: The text above the line of `pace`.
 - `Widget? startLabel`: Text at the empty end of the gauge.
 - `Widget? endLabel`: Text at the full end.
-- `Widget? budgetLabel`: Text under the budget's tick.
+- `Widget? budgetLabel`: The text below the line of the budget.
 - `String? semanticLabel`: Names the reading.
 
 ## Its pieces
@@ -29,20 +29,20 @@ A meter shows how much of a limited amount is in use.
 
 `LedgerStackBar(…)`
 
-- `required List<LedgerStackPart> parts`: The parts, in order: all of them named, or none.
-- `double? total`: What the whole bar holds; null: the parts together.
-- `String? freeLabel`: What is left of `total`, in words ("Free"), which makes it a part to pick as the others; null: only the empty place.
-- `String Function(double)? formatValue`: A named part's value in words ("84.2 GB"); null: the number.
-- `bool legend = true`: Whether named parts stand in a key under the bar.
-- `ValueChanged<int?>? onActivePartChanged`: Hears the part picked, by its place in `parts`, or `parts`' length for what is free; null: none.
-- `String? semanticLabel`: What a screen reader says the bar is.
+- `required List<LedgerStackPart> parts`: The shares: all with a name, or none.
+- `double? total`: The whole; null is the sum of the `parts`.
+- `String? freeLabel`: The name of what is left of `total`, such as "Free", which can then be picked too; null for none.
+- `String Function(double)? formatValue`: Writes a value with its unit, such as "84.2 GB"; null writes only the number.
+- `bool legend = true`: Whether shares with names are listed below the bar.
+- `ValueChanged<int?>? onActivePartChanged`: Called with the index of the share that is picked, with the number of `parts` for what is left, or with null when none is.
+- `String? semanticLabel`: The name for a screen reader; null takes `LedgerLocalizations.allocation`.
 
 `LedgerStackPart(value, tone)`
 
-- `double value`: What the part holds; the parts share the bar by it.
-- `LedgerStackTone tone`: How the part is hatched; null: the next hatch, by its place.
+- `double value`: Its value; the shares divide the bar by it.
+- `LedgerStackTone tone`: Its pattern; null takes the next one.
 
-`LedgerStackPart.named(…)`: A part called `label` worth `value`, for a bar with a key under it. Also takes `String label`, `String? valueText`, `Color? color`.
+`LedgerStackPart.named(…)`: A share called `label`, for a bar with a legend; it gets the next pattern and colour. Also takes `String label`, `String? valueText`, `Color? color`.
 
 Used with it: [`LedgerButton`](button.md).
 

@@ -7,15 +7,11 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// How a part relates to what it stands on ([ApplianceGroundScope], [ApplianceNest]).
+/// Whether a component fits itself to what it stands on, which all do by default: a button on a panel stands in a
+/// recess without a shadow, and the corners of a row or a button follow those of its group.
 ///
-/// Set on a surface (its `merge`), for everything below with an [ApplianceMergeScope] (around one part, for that
-/// part), or for every part of a kind in the theme ([ApplianceThemeData.merges]). The nearest wins: the surface's own,
-/// then the scope's, then the theme's. Every part merges by default.
-///
-/// A key on a panel ([ApplianceGround.panel]) sits in a recess moulded into it, with no shade of its own; a row in an
-/// [ApplianceListGroup], a row on a menu's plate and a key in a toolbar's strip keep their corners concentric with the
-/// group's ([ApplianceNest]).
+/// Set it on an [ApplianceSurface], for all in an [ApplianceMergeScope], or by the kind of component in
+/// [ApplianceThemeData.merges]. The nearest one counts.
 ///
 /// ```dart
 /// AppliancePanel(
@@ -26,17 +22,16 @@ import 'theme.dart';
 /// )
 /// ```
 enum ApplianceMerge {
-  /// Moulded from its host, as the look draws it: a key on a panel in a recess, a fill in a group concentric with it.
+  /// It fits itself to what it stands on.
   merge,
 
-  /// Stands as on the housing, whatever holds it: a key on a panel stands proud and casts its own shade, a fill in a
-  /// group keeps its own corners.
+  /// It looks as on the page's background: a button on a panel has its shadow, and a row or a button in a group keeps
+  /// its own corners.
   separate;
 
-  /// How a part of [kind] relates to what it stands on: [own], when given; else that of the nearest
-  /// [ApplianceMergeScope] above [context]; else the theme's for [kind] ([ApplianceThemeData.merges]).
+  /// The value for a component of [kind]: [own], or that of the nearest [ApplianceMergeScope], or that of the theme.
   ///
-  /// [context] depends on the scope and the theme, so the part builds again when either changes.
+  /// [context] builds again when the scope or the theme changes.
   static ApplianceMerge resolve(
     BuildContext context, {
     ApplianceMerge? own,
@@ -49,9 +44,10 @@ enum ApplianceMerge {
   }
 }
 
-/// The theme's defaults for how parts relate to what they stand on: [fallback] for every part, and [byKind] for
-/// the kinds that differ: [ApplianceSurface] for every key on a panel, and [ApplianceListTile], [ApplianceMenuRow],
-/// [ApplianceButton] and [ApplianceIconButton] for those fills in a group.
+/// Which components fit themselves to what they stand on, for [ApplianceThemeData.merges].
+///
+/// These kinds can be in [byKind]: [ApplianceSurface] for buttons on a panel, and [ApplianceListTile],
+/// [ApplianceMenuRow], [ApplianceButton] and [ApplianceIconButton] for those in a group.
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(
@@ -60,22 +56,22 @@ enum ApplianceMerge {
 /// ```
 @immutable
 class ApplianceMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// [fallback] for all, except for the kinds in [byKind].
   const ApplianceMerges({
     this.fallback = ApplianceMerge.merge,
     this.byKind = const {},
   });
 
-  /// How a part of a kind not in [byKind] relates to what it stands on.
+  /// The value for the kinds that aren't in [byKind].
   final ApplianceMerge fallback;
 
-  /// How a part of each of these kinds (its widget type) relates to what it stands on.
+  /// The value for each kind, by the type of the widget.
   final Map<Type, ApplianceMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else [fallback].
+  /// The value for [kind].
   ApplianceMerge of(Type? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   ApplianceMerges copyWith({
     ApplianceMerge? fallback,
     Map<Type, ApplianceMerge>? byKind,
@@ -120,8 +116,8 @@ class ApplianceMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to what it stands on: around one part, for that part; around a section, for
-/// all of it. The theme's default ([ApplianceThemeData.merges]) gives way to it.
+/// Sets for all components in [child] whether they fit themselves to what they stand on. It comes before
+/// [ApplianceThemeData.merges].
 ///
 /// ```dart
 /// ApplianceMergeScope(
@@ -137,7 +133,7 @@ class ApplianceMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the parts below relate to what they stand on.
+  /// Whether the components fit themselves.
   final ApplianceMerge merge;
 
   @override

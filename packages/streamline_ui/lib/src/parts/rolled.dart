@@ -4,25 +4,24 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// How a piece rolls.
+/// How something rolls into place.
 enum Rolling {
-  /// Past the window of a sign.
+  /// Straight past the edge, as the blind of a sign.
   blind,
 
-  /// Round a drum, its edges farther away.
+  /// Round a wheel, whose edges are farther away.
   drum,
 
-  /// Uncovered from its top.
+  /// Shown from its top down.
   open,
 
-  /// Up out of the slot it stands in.
+  /// Up out of a recess.
   key,
 }
 
-/// Rolls [child] in as [presence] runs from 0 to 1 and out as it runs back. The tree is the same while it runs and
-/// after, so [child] keeps its state.
+/// Rolls [child] in as [presence] goes from 0 to 1, and out as it goes back. [child] keeps its state all the time.
 class Rolled extends SingleChildRenderObjectWidget {
-  /// [child] as far as it is there.
+  /// [child], as far as [presence] shows it.
   const Rolled({
     super.key,
     required this.presence,
@@ -31,13 +30,13 @@ class Rolled extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far the piece is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// What it rolls on.
+  /// How it rolls.
   final Rolling way;
 
-  /// The side it comes from: 1 below, -1 above.
+  /// The side it comes from: 1 from below, -1 from above.
   final double from;
 
   @override

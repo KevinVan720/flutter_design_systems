@@ -14,22 +14,24 @@ import 'choices.dart';
 import 'common.dart';
 import 'table.dart';
 
-/// One column of an [AntDataTable].
+/// A column of an [AntDataTable].
 ///
 /// {@category Data}
 typedef AntDataColumn<R> = RawDataColumn<R>;
 
-/// The rows of an [AntDataTable], how they are sorted, which are chosen and
-/// which page shows.
+/// The rows of an [AntDataTable], their order, the selected ones and the
+/// current page.
 ///
 /// {@category Data}
 typedef AntDataTableController<R> = RawDataTableController<R>;
 
-/// A table whose rows can be sorted, chosen, opened and paged through.
+/// A table whose rows can be sorted, selected and shown in pages.
 ///
-/// Arrow keys go through the rows, Space chooses one, Shift chooses up to it. A
-/// row with something inside ([detailBuilder]) opens below it. For the pages
-/// put an [AntPagination] under it.
+/// The arrow keys move between the rows and Space selects one. With
+/// [detailBuilder] a row can open to show more. For the pages, put an
+/// [AntPagination] below it.
+///
+/// For a table without all this, use an [AntTable].
 ///
 /// ```dart
 /// AntDataTable<Project>(
@@ -43,7 +45,7 @@ typedef AntDataTableController<R> = RawDataTableController<R>;
 ///
 /// {@category Data}
 class AntDataTable<R> extends StatelessWidget {
-  /// The table of what [controller] holds.
+  /// A table with the rows of [controller].
   const AntDataTable({
     super.key,
     required this.controller,
@@ -65,33 +67,35 @@ class AntDataTable<R> extends StatelessWidget {
   final Widget Function(BuildContext context, R row, AntDataColumn<R> column)
   cellBuilder;
 
-  /// Whether rows can be chosen: each has a box before it.
+  /// Whether rows can be selected. Each row then has a checkbox.
   final bool selectable;
 
-  /// Called with a row that is opened: a press where rows can't be chosen, a
-  /// double press or Enter where they can.
+  /// Called when a row is opened: with a double click or Enter, or with one
+  /// press when the rows aren't [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// Builds what is inside a row; null for a row with nothing inside. The plus
-  /// at the row's start, or the right and left arrow keys, open it below the
-  /// row. The [controller] knows which rows are open.
+  /// Builds what a row shows below it when it is open; null for a row that
+  /// can't be opened. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; the same for all when null.
+  /// The share of the width of a column; the same for all when null.
   final int Function(AntDataColumn<R> column)? flexOf;
 
-  /// How much room the cells leave; the most when null, and on a phone the
-  /// middle one.
+  /// The size of the cells. When null, it is [AntSize.large], or
+  /// [AntSize.middle] on a phone.
   final AntSize? size;
 
-  /// Whether lines stand between the columns and round it all.
+  /// Whether there are lines between the columns and a border around the table.
   final bool bordered;
 
-  /// What a screen reader calls the box over all the rows.
+  /// The name of the checkbox for all rows, for a screen reader; "Select all"
+  /// in the app's language when null.
   final String? selectAllLabel;
 
-  /// Its look over [AntThemeData.tableStyle]: the words, the ground, its lines,
-  /// the corner and the padding of a cell.
+  /// Its style, over [AntThemeData.tableStyle]. `foregroundColor` and
+  /// `textStyle` are for the rows, and `padding` is that of a cell.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override

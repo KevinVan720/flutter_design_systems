@@ -16,14 +16,14 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
 - `required Widget icon`: The icon, usually a `SpectrumIcon`.
 - `required String semanticLabel`: What the button does, for a screen reader.
-- `VoidCallback? onLongPress`: Called on a long press; a small triangle in the corner says that there is more.
+- `VoidCallback? onLongPress`: Called on a long press.
 - `bool? quiet`: Whether it has no background until you point at it.
 - `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground; its group's when null.
-- `bool pending = false`: Whether its work goes on.
+- `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background; when null, as in its group.
+- `bool pending = false`: Whether its action is running.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`SpectrumIcon`](page.md).
 

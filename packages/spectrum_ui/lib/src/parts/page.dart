@@ -3,21 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// How wide what a page holds is at most, unless it says otherwise.
+/// The greatest width of the content of a page, unless the page sets its own.
 ///
 /// {@category Navigation}
 const double spectrumPageWidth = 1200;
 
-/// The room at both sides of a page: 16 on a phone, 32 in a wider window. Not
-/// exported.
+/// The space at the sides of a page: 16 in a window below 600, else 32.
 double spectrumPageMargin(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600 ? 16 : 32;
 
-/// What a page holds under its [SpectrumSliverAppBar]: a column in the middle of
-/// the page, no wider than the bar's name and buttons stand apart.
-///
-/// It has the page's margins, 16 on a phone and 32 in a wider window, and room
-/// at its foot.
+/// The content of a page below a [SpectrumSliverAppBar]. It is in the middle,
+/// not wider than [maxWidth], and has space around it.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -30,7 +26,7 @@ double spectrumPageMargin(BuildContext context) =>
 ///
 /// {@category Navigation}
 class SpectrumSliverPage extends SingleChildRenderObjectWidget {
-  /// A column that holds [sliver].
+  /// The content [sliver].
   const SpectrumSliverPage({
     super.key,
     required Widget sliver,
@@ -38,13 +34,14 @@ class SpectrumSliverPage extends SingleChildRenderObjectWidget {
     this.padding,
   }) : super(child: sliver);
 
-  /// How wide the column is at most, without its margins; give the bar over it
-  /// the same. A form and a page of settings read well at 760;
-  /// [double.infinity] takes the whole page.
+  /// The greatest width of the content, without the space at its sides. Give
+  /// the bar above it the same.
+  ///
+  /// 760 is good for a form or settings; [double.infinity] uses the whole page.
   final double maxWidth;
 
-  /// The room round it, in place of the page's margins and the room at its
-  /// foot.
+  /// The space around the content. When null, it is 16 or 32 at the sides, by
+  /// the width of the window, and 32 at the bottom.
   final EdgeInsetsGeometry? padding;
 
   EdgeInsets _room(BuildContext context) {

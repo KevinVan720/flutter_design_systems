@@ -8,24 +8,11 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
-/// Two panes side by side (or stacked, [axis] vertical) with a divider a
-/// reader drags to share the space: a rule down a 24-wide gutter and, on
-/// it, a grip 24 by 48 with three lines on it, square at the corners. A
-/// pointer over the grip darkens its edge; a drag fills it in the text colour; a
-/// keyboard focus lays it on the yellow plate with the thick dark bar
-/// along its end, and the arrow keys move it (Enter folds the first pane
-/// away and back). A screen reader hears a slider with the first pane's
-/// share. ui_core's [RawSplitView], Civic's painting.
+/// Two panes with a line between them that can be dragged.
 ///
-/// Side by side in less than 600 of space, where two panes are too narrow
-/// to read, it shows one at a time: [first], or with [showSecond] [second]
-/// under a back link that calls [onBack] (the list, then its record). The
-/// panes cross on Civic's panel spring, the hidden one keeping its state
-/// (its scroll, its fields), and the keyboard's focus moves to the back
-/// link.
-///
-/// Reads [CivicStyle]'s fill (the grip, by state) and foreground (its
-/// lines and edge): its `style:`, then [CivicThemeData.splitViewStyle].
+/// When they are side by side and there is less than 600 of width, only one is
+/// shown: [first], or [second] with [showSecond]. Set [onBack] for a link back
+/// to the first.
 ///
 /// ```dart
 /// CivicSplitView(
@@ -36,7 +23,7 @@ import '../link/link.dart';
 /// )
 /// ```
 class CivicSplitView extends StatelessWidget {
-  /// [first] and [second] with a divider between them.
+  /// Two panes, [first] and [second].
   const CivicSplitView({
     super.key,
     required this.first,
@@ -55,53 +42,49 @@ class CivicSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The first pane (the start one, or the top).
+  /// The pane at the start or at the top.
   final Widget first;
 
-  /// The second pane.
+  /// The pane at the end or at the bottom.
   final Widget second;
 
-  /// Whether the panes stand side by side (horizontal) or stacked.
+  /// Whether they are side by side or one below the other.
   final Axis axis;
 
-  /// The first pane's share of the space; null: the view's own, from
-  /// [initialFraction].
+  /// The size of [first], as a fraction of the space; when null, the component
+  /// keeps it itself, from [initialFraction].
   final double? fraction;
 
-  /// The first pane's share at first when [fraction] is null.
+  /// The size of [first] at the beginning, when [fraction] is null.
   final double initialFraction;
 
-  /// Called with the first pane's share as the divider moves.
+  /// Called with the new size of [first], as a fraction.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The least width of [first], or its height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width of [second], or its height.
   final double minSecond;
 
-  /// What a screen reader calls the divider; null: ui_core's
-  /// "Resize panes".
+  /// The name of the line for a screen reader; "Resize panes" in the app's
+  /// language when null.
   final String? semanticLabel;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether, in less than 600 of space, the view shows [second] rather
-  /// than [first]. Side by side it changes nothing.
+  /// Whether [second] is shown when there is only space for one.
   final bool showSecond;
 
-  /// Called by the back link over [second] in less than 600 of space (the
-  /// caller sets [showSecond] false); null: no back link.
+  /// Called by the link back above [second]; set [showSecond] to false here.
+  /// Null shows no link.
   final VoidCallback? onBack;
 
-  /// The back link's words; null: "Back" in the reader's language.
+  /// The label of the link back; "Back" in the app's language when null.
   final String? backLabel;
 
-  /// Overrides for this view's look.
-  ///
-  /// `textStyle` doesn't apply: its only words are the back link's, in
-  /// [CivicThemeData.backLinkStyle].
+  /// Its style, over [CivicThemeData.splitViewStyle].
   ///
   /// Uses only `fill`, `foreground`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
@@ -166,8 +149,7 @@ class CivicSplitView extends StatelessWidget {
   }
 }
 
-/// One pane at a time: [first], or [second] under its back link, crossing
-/// on the panel spring.
+/// One of the two panes, in a narrow space.
 class _OnePane extends StatefulWidget {
   const _OnePane({
     required this.first,

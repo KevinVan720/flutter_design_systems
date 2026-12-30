@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showCarbonSideSheet<T>(…)` gives `Future<T?>`: Slides a tall plane in from the window's `edge` (its end by default), a rule down its inner edge, its `title` and a close key at its top, `builder`'s content under them and `footer` keys at its foot.
+`showCarbonSideSheet<T>(…)` gives `Future<T?>`: Shows a panel as high as the window at its `edge`, with a `title`, a close button and `footer` buttons, such as for filters or details.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

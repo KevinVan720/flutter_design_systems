@@ -1,5 +1,4 @@
-/// Flutter controls after Adobe's Spectrum 2: grey frames, white panels, black
-/// headings and one blue.
+/// Flutter components in the style of Adobe's Spectrum 2.
 library;
 
 export 'package:flutter/services.dart'

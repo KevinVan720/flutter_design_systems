@@ -20,17 +20,17 @@ import 'overlays.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A time of day: an hour, a minute, a second.
+/// A time of day, on a 24-hour clock.
 ///
 /// {@category Forms}
 typedef PixelTime = RawTimeOfDay;
 
-/// A span of days, [start] to [end], both in it.
+/// A range of days, from [start] to [end], with both of them.
 ///
 /// {@category Forms}
 @immutable
 class PixelDateRange {
-  /// The days from [start] to [end], each at midnight.
+  /// The days from [start] to [end]; the time of day is dropped.
   PixelDateRange({required DateTime start, required DateTime end})
     : assert(!end.isBefore(start), 'end is not before start'),
       start = _day(start),
@@ -72,11 +72,10 @@ int _cell(BuildContext context) {
   return cell;
 }
 
-/// A month calendar: the month and two keys that turn it, the weekdays, the
-/// days as figures in squares. The chosen day is a raised tile in the fill
-/// colour; today is ringed in it; a span is washed in the selection colour
-/// between its two tiles. Under a pointer a day is dithered; held by the keys,
-/// bracketed. The arrows move the day, Page Up and Page Down the month.
+/// A calendar with the days of a month, to choose a day or a range.
+///
+/// The arrow keys move between the days, and Page Up and Page Down between the
+/// months.
 ///
 /// ```dart
 /// PixelCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
@@ -84,7 +83,7 @@ int _cell(BuildContext context) {
 ///
 /// {@category Forms}
 class PixelCalendar extends StatefulWidget {
-  /// A calendar choosing one day.
+  /// A calendar to choose one day.
   const PixelCalendar({
     super.key,
     required this.firstDate,
@@ -101,7 +100,7 @@ class PixelCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span: a first press its start, a second its end.
+  /// A calendar to choose a range: first its start, then its end.
   const PixelCalendar.range({
     super.key,
     required this.firstDate,
@@ -127,40 +126,35 @@ class PixelCalendar extends StatefulWidget {
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns it off.
+  /// Called with the day that is chosen; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final PixelDateRange? selectedRange;
 
-  /// Called with the span once both ends are chosen; null turns it off.
+  /// Called with the range once both ends are chosen; null disables it.
   final ValueChanged<PixelDateRange>? onRangeChanged;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// How many months stand side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.calendarStyle], for each day's state
-  /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): the chosen tile (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`), the figures (`foregroundColor`,
-  /// `textStyle`) and today's ring (`sideColor`).
+  /// Its style, over [PixelThemeData.calendarStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`
+  /// and `slots`.
   final PixelStyle? style;
 
   final bool _range;
@@ -715,11 +709,8 @@ class _PickerWell extends StatelessWidget {
   }
 }
 
-/// A date field: a well showing the chosen day as the app's locale writes
-/// it ("Nov 23, 2026" in English), a calendar glyph at its end. Pressed, it
-/// opens a [PixelCalendar] in a window under it; choosing a day closes it
-/// and calls [onChanged]. With [clearable], while a day is chosen a Clear key
-/// stands under the calendar and calls [onChanged] with null.
+/// A date field that opens a calendar. Choosing a day closes the calendar and
+/// calls [onChanged].
 ///
 /// ```dart
 /// PixelDatePicker(labelText: 'Due back', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
@@ -727,7 +718,7 @@ class _PickerWell extends StatelessWidget {
 ///
 /// {@category Forms}
 class PixelDatePicker extends StatefulWidget {
-  /// A date field at [value].
+  /// A date field with [value].
   const PixelDatePicker({
     super.key,
     required this.value,
@@ -750,8 +741,8 @@ class PixelDatePicker extends StatefulWidget {
   /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared; null turns the
-  /// field off.
+  /// Called with the selected day, or null when it is cleared; null disables
+  /// it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -760,7 +751,7 @@ class PixelDatePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while nothing is chosen.
@@ -769,37 +760,33 @@ class PixelDatePicker extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a day is required: a star after the label, and said.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether a Clear key stands under the calendar while a day is chosen.
+  /// Whether the calendar has a button that clears the day.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, over [PixelThemeData.datePickerStyle] (then
-  /// [PixelThemeData.textFieldStyle]): the well (`backgroundColor`,
-  /// `sideColor`), the words (`foregroundColor`, `textStyle`), the glyph
-  /// (`iconColor`), the room and size (`padding`, `minimumSize`) and the
-  /// cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.datePickerStyle], then
+  /// [PixelThemeData.textFieldStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `textStyle`, `padding`, `minimumSize` and
-  /// `mouseCursor`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `textStyle`, `padding`, `minimumSize`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
-  /// Overrides for the calendar it opens, as [PixelCalendar.style] reads
-  /// them; its window takes [PixelThemeData.popoverStyle].
+  /// The style of the calendar, as in [PixelCalendar.style].
   final PixelStyle? calendarStyle;
 
   @override
@@ -909,11 +896,8 @@ String _spanText(
   return '$first – $last';
 }
 
-/// A date-range field: its two ends as the app's locale writes them, a year
-/// they share once and this year's left off. It opens a range calendar (two
-/// months side by side where there is room); a first day and a last close it
-/// and give the span to [onChanged]. With [clearable], while a span is chosen
-/// a Clear key stands under the calendar and calls [onChanged] with null.
+/// A field for a range of days. Choosing a start and an end closes the calendar
+/// and calls [onChanged].
 ///
 /// ```dart
 /// PixelDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => away = r))
@@ -921,7 +905,7 @@ String _spanText(
 ///
 /// {@category Forms}
 class PixelDateRangePicker extends StatefulWidget {
-  /// A date-range field at [value].
+  /// A date-range field with [value].
   const PixelDateRangePicker({
     super.key,
     required this.value,
@@ -941,11 +925,11 @@ class PixelDateRangePicker extends StatefulWidget {
     this.calendarStyle,
   });
 
-  /// The chosen span; null shows [hintText].
+  /// The chosen range; null shows [hintText].
   final PixelDateRange? value;
 
-  /// Called with the span chosen, or null when it is cleared; null turns
-  /// the field off.
+  /// Called with the range when both ends are chosen, or with null when it is
+  /// cleared; null disables it.
   final ValueChanged<PixelDateRange?>? onChanged;
 
   /// The first day that can be chosen.
@@ -954,7 +938,7 @@ class PixelDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while nothing is chosen.
@@ -963,31 +947,30 @@ class PixelDateRangePicker extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a span is required: a star after the label, and said.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a Clear key stands under the calendar while a span is chosen.
+  /// Whether the calendar has a button that clears the range.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, as [PixelDatePicker.style] reads them.
+  /// Its style, as in [PixelDatePicker.style].
   final PixelStyle? style;
 
-  /// Overrides for the calendar it opens, as [PixelCalendar.style] reads
-  /// them; its window takes [PixelThemeData.popoverStyle].
+  /// The style of the calendar, as in [PixelCalendar.style].
   final PixelStyle? calendarStyle;
 
   @override
@@ -1205,10 +1188,8 @@ Widget _timeLiteral(BuildContext context, String literal, bool enabled) {
   );
 }
 
-/// A time typed in a well: the hour, the minute (and the half of the day
-/// where the locale's clock has one) as segments, written as the reader's
-/// clock writes them. The segment the keys are on is washed in the
-/// selection colour; Up and Down step it; typing fills it and moves on.
+/// A field to type a time into. The up and down arrow keys change the hour or
+/// the minute.
 ///
 /// ```dart
 /// PixelTimeField(labelText: 'Remind me at', value: const PixelTime(hour: 20, minute: 30), onChanged: (t) => setState(() => at = t))
@@ -1216,7 +1197,7 @@ Widget _timeLiteral(BuildContext context, String literal, bool enabled) {
 ///
 /// {@category Forms}
 class PixelTimeField extends StatelessWidget {
-  /// A time field at [value].
+  /// A field at [value].
   const PixelTimeField({
     super.key,
     required this.value,
@@ -1230,37 +1211,36 @@ class PixelTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null is empty.
+  /// The time; null while the field is empty.
   final PixelTime? value;
 
-  /// Called with the new time; null turns it off.
+  /// Called with the new time; null disables it.
   final ValueChanged<PixelTime?>? onChanged;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a time is required: a star after the label, and said.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it shows 24 hours instead of AM and PM; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.timeFieldStyle] (then
-  /// [PixelThemeData.textFieldStyle]): the well (`backgroundColor`,
-  /// `sideColor`), the figures (`foregroundColor`, `textStyle`) and the
-  /// room and size (`padding`, `minimumSize`).
+  /// Its style, over [PixelThemeData.timeFieldStyle], then
+  /// [PixelThemeData.textFieldStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle`, `padding` and `minimumSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`,
+  /// `padding`, `minimumSize` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1304,11 +1284,11 @@ class PixelTimeField extends StatelessWidget {
   }
 }
 
-/// A date-time field: a well showing a day and a time as the app's locale
-/// writes them, a calendar glyph at its end. Pressed, it opens a window with
-/// a calendar, a time field and Cancel and OK keys; the day and the time
-/// are a draft until OK (or Enter in the time field) gives them to
-/// [onChanged] as one [DateTime]. Escape or Cancel drops the draft.
+/// A field for a day and a time. It opens a calendar with a time field below
+/// it.
+///
+/// The choice counts when the user presses OK; Cancel and Escape close it
+/// without a change.
 ///
 /// ```dart
 /// PixelDateTimePicker(labelText: 'Starts', value: at, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (t) => setState(() => at = t))
@@ -1316,7 +1296,7 @@ class PixelTimeField extends StatelessWidget {
 ///
 /// {@category Forms}
 class PixelDateTimePicker extends StatefulWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const PixelDateTimePicker({
     super.key,
     required this.value,
@@ -1336,10 +1316,11 @@ class PixelDateTimePicker extends StatefulWidget {
     this.calendarStyle,
   });
 
-  /// The chosen moment; null shows [hintText].
+  /// The day and the time; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the moment committed; null turns the field off.
+  /// Called with the day and the time when the user presses OK; null disables
+  /// it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -1357,30 +1338,29 @@ class PixelDateTimePicker extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a moment is required: a star after the label, and said.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it shows 24 hours instead of AM and PM; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field and the time, as [PixelDatePicker.style] reads
-  /// them, over [PixelThemeData.datePickerStyle].
+  /// Its style, as in [PixelDatePicker.style].
   final PixelStyle? style;
 
-  /// Overrides for the calendar, as [PixelCalendar.style] reads them; its
-  /// window takes [PixelThemeData.popoverStyle].
+  /// The style of the calendar, as in [PixelCalendar.style].
   final PixelStyle? calendarStyle;
 
   @override

@@ -15,23 +15,21 @@ import 'swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one. It
-/// is an enamel plate in a metal rim, its name behind three speed lines and a
-/// copy button beside it. A line that a change adds is tinted behind a `+`, one
-/// it takes away behind a `−`.
+/// Code to read and to copy: a command, a file, or a change to one. It stands
+/// on a card with an optional [label] and a copy button. A line that a change
+/// adds is tinted behind a `+`, a removed one behind a `−`.
 ///
-/// It is set in Courier Prime, a monospaced typeface that Streamline brings
-/// along: the web has none. [style] and the theme's slot set another. Long
-/// lines scroll sideways together, by the arrow keys as well, or [wrap]. A
-/// screen reader hears which lines a change adds and takes away. The copy
-/// leaves out the numbers, the signs and the lines taken away. Colouring the
-/// language is the app's, through [RawCodeLine.span].
+/// It uses Courier Prime, which comes with the package, unless its [style] or
+/// the theme's sets another typeface. Long lines scroll sideways together, also
+/// with the arrow keys, or [wrap]. A screen reader says which lines are added
+/// and removed. The copy leaves out the numbers, the signs and the removed
+/// lines. To colour the syntax, give each line a [RawCodeLine.span].
 ///
 /// ```dart
 /// StreamlineCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class StreamlineCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// Shows [code] as it is.
   StreamlineCodeBlock(
     String code, {
     super.key,
@@ -46,7 +44,7 @@ class StreamlineCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// Shows [lines], for a change or for coloured syntax.
   const StreamlineCodeBlock.lines(
     this.lines, {
     super.key,
@@ -64,37 +62,36 @@ class StreamlineCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, as its language or the name of a file.
   final String? label;
 
   /// Whether the lines are numbered.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether a long line wraps instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. A changed
-  /// text that is no code takes its own.
+  /// The direction of the lines. Null is from left to right, as code runs; set
+  /// it for text that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a copy button.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code is copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null uses
+  /// `RawWidgetsLocalizations.copyButtonLabel`, in the user's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
+  /// The label of the copy button for a moment after copying; null uses
   /// `RawWidgetsLocalizations.copiedLabel`.
   final String? copiedLabel;
 
-  /// This part's style, over [StreamlineThemeData.codeBlockStyle]: the plate's,
-  /// `textStyle` and `foreground` the code's.
-  ///
-  /// Reads only `foreground`, `textStyle` and [StreamlineFinishStyle.asStyle].
+  /// Its style, over [StreamlineThemeData.codeBlockStyle]. Uses
+  /// `foregroundColor` and `textStyle` for the code, and its effects
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

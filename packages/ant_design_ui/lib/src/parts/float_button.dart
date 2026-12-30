@@ -8,8 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A round button that floats over a page's corner, for what is done most; on a
-/// phone it is blue and larger.
+/// A round button that floats over the corner of a page, for its main action.
 ///
 /// ```dart
 /// AntFloatButton(
@@ -21,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class AntFloatButton extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const AntFloatButton({
     super.key,
     required this.icon,
@@ -38,16 +37,16 @@ class AntFloatButton extends StatelessWidget {
          'an icon alone needs a semanticLabel',
        );
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Small words under the icon.
+  /// A short text below the icon.
   final String? label;
 
-  /// Whether it is blue; on a phone it always is.
+  /// Whether it has the main colour, as it always has on a phone.
   final bool primary;
 
   /// Whether it is a rounded square.
@@ -59,11 +58,10 @@ class AntFloatButton extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.floatButtonStyle]: the face, the icon, the
-  /// words, the corner and the least size.
+  /// Its style, over [AntThemeData.floatButtonStyle].
   final AntStyle? style;
 
   @override

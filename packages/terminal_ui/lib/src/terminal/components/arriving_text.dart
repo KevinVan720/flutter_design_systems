@@ -8,22 +8,17 @@ import '../primitives/typed.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again.
-/// The cursor
-/// types new words cell by cell and waits after the last one. What has
-/// arrived never moves; the last word waits until it is whole. Under Reduce
-/// Motion new words stand there at once.
+/// Text that is still being written, such as an answer or live captions: new
+/// words are typed in.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// Give it all the text so far each time. For a long text, use one for each
+/// paragraph. Tell a screen reader yourself when it begins and ends.
 ///
 /// ```dart
 /// TermArrivingText('The first train leaves at ', done: false)
 /// ```
 class TermArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// All of [text] so far.
   TermArrivingText(
     String text, {
     super.key,
@@ -33,8 +28,7 @@ class TermArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets
-  /// in the line.
+  /// All of [span] so far, for text in several styles.
   const TermArrivingText.rich(
     this.span, {
     super.key,
@@ -47,20 +41,19 @@ class TermArrivingText extends StatelessWidget {
   /// All the text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of
-  /// a text that is still being written.
+  /// Whether its beginning is typed in too, as in the next paragraph of such a
+  /// text.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over the theme's
-  /// [TermComponentThemes.arrivingText].
+  /// Its style, over [TermComponentThemes.arrivingText].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final TermStyle? style;
 
   @override

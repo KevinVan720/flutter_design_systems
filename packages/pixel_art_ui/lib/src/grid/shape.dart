@@ -2,13 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-/// A shape of whole art pixels, row by row: on row `y` it covers the art
-/// pixels from `starts[y]` up to (not including) `ends[y]`.
+/// A shape in art pixels: row `y` is filled from `starts[y]` up to, but not
+/// including, `ends[y]`.
 ///
-/// Pixel's shapes are symmetric: [PixelShape.box] steps every corner alike.
-/// A shape gives the runs a painter draws: its [fill], its [outline], each
-/// edge, the shape inside its outline ([erode]) and the light and shade of a
-/// bevel lit from the top start ([bevel]).
+/// Draw its [fill], its [outline] or its [bevel] on a [PixelCanvas].
 ///
 /// ```dart
 /// final key = PixelShape.box(40, 16, PixelCorners.medium);
@@ -19,16 +16,18 @@ import 'package:flutter/foundation.dart';
 /// {@category Grid}
 @immutable
 class PixelShape {
-  /// A shape [width] by [height] art pixels covering [starts] to [ends] on
-  /// each row.
+  /// A shape [width] by [height] art pixels large, filled from [starts] to
+  /// [ends] in each row.
   PixelShape(this.width, this.height, List<int> starts, List<int> ends)
     : assert(starts.length == height && ends.length == height),
       starts = List.unmodifiable(starts),
       ends = List.unmodifiable(ends);
 
-  /// A box [width] by [height] art pixels whose corners step in by [corner]:
-  /// the first rows' insets from the top, the same at all four corners.
-  /// `[2, 1]` cuts two pixels from the top row and one from the second.
+  /// A box [width] by [height] art pixels large, with four equal corners.
+  ///
+  /// [corner] says how many pixels are left out at the ends of the first rows:
+  /// `[2, 1]` leaves out two in the first row and one in the second.
+  /// [PixelCorners] has the ones Pixel uses.
   factory PixelShape.box(int width, int height, [List<int> corner = const []]) {
     final h = math.max(height, 0), w = math.max(width, 0);
     final a = List<int>.filled(h, 0);
@@ -44,25 +43,25 @@ class PixelShape {
     return PixelShape(w, h, a, b);
   }
 
-  /// Its width in art pixels.
+  /// The width in art pixels.
   final int width;
 
-  /// Its height in art pixels.
+  /// The height in art pixels.
   final int height;
 
-  /// Where each row starts.
+  /// The first pixel of each row.
   final List<int> starts;
 
-  /// Where each row ends (exclusive).
+  /// The end of each row: one after its last pixel.
   final List<int> ends;
 
-  /// Whether the art pixel at [x], [y] is inside.
+  /// Whether the pixel at [x], [y] is inside.
   bool contains(int x, int y) =>
       y >= 0 && y < height && x >= starts[y] && x < ends[y];
 
   bool _empty(int y) => y < 0 || y >= height || starts[y] >= ends[y];
 
-  /// The shape inside its outline: every pixel whose four neighbours are in.
+  /// The shape without the pixels at its edge.
   PixelShape erode() {
     final a = List<int>.filled(height, 1), b = List<int>.filled(height, 0);
     for (var y = 1; y < height - 1; y++) {
@@ -72,7 +71,7 @@ class PixelShape {
     return PixelShape(width, height, a, b);
   }
 
-  /// The shape [n] outlines in.
+  /// The shape made smaller by [n] pixels on every side.
   PixelShape inset(int n) {
     var s = this;
     for (var i = 0; i < n; i++) {
@@ -81,7 +80,7 @@ class PixelShape {
     return s;
   }
 
-  /// The rows from [from] up to [to] alone.
+  /// Only the rows from [from] up to, but not including, [to].
   PixelShape rows(int from, int to) => PixelShape(
     width,
     height,
@@ -89,7 +88,7 @@ class PixelShape {
     [for (var y = 0; y < height; y++) y >= from && y < to ? ends[y] : 0],
   );
 
-  /// Every pixel inside.
+  /// All its pixels.
   PixelRuns fill() {
     final r = PixelRuns(height);
     for (var y = 0; y < height; y++) {
@@ -98,7 +97,7 @@ class PixelShape {
     return r;
   }
 
-  /// The pixels whose neighbour above is outside.
+  /// The pixels with none above them.
   PixelRuns top() {
     final r = PixelRuns(height);
     for (var y = 0; y < height; y++) {
@@ -114,7 +113,7 @@ class PixelShape {
     return r;
   }
 
-  /// The pixels whose neighbour below is outside.
+  /// The pixels with none below them.
   PixelRuns bottom() {
     final r = PixelRuns(height);
     for (var y = 0; y < height; y++) {
@@ -148,15 +147,14 @@ class PixelShape {
     return r;
   }
 
-  /// The pixels on its edge.
+  /// The pixels at its edge.
   PixelRuns outline() => top()
     ..addAll(bottom())
     ..addAll(left())
     ..addAll(right());
 
-  /// A bevel lit from the top start: the light on the top and start edges,
-  /// the shade on the bottom and end edges (the start is the right when
-  /// [rtl]).
+  /// The edges that make a surface look raised: the light ones at the top and
+  /// the start, the dark ones at the bottom and the end.
   (PixelRuns light, PixelRuns shade) bevel({required bool rtl}) {
     final light = top()..addAll(rtl ? right() : left());
     final shade = bottom()..addAll(rtl ? left() : right());
@@ -164,18 +162,18 @@ class PixelShape {
   }
 }
 
-/// Runs of art pixels per row, drawn as rectangles merged down the rows.
+/// Rows of filled pixels, which [PixelCanvas.runs] draws.
 ///
 /// {@category Grid}
 class PixelRuns {
-  /// Empty runs over [height] rows.
+  /// No pixels yet, in [height] rows.
   PixelRuns(this.height) : _rows = List.generate(height, (_) => <int>[]);
 
-  /// The rows it spans.
+  /// The number of rows.
   final int height;
   final List<List<int>> _rows;
 
-  /// Adds the pixels from [start] up to [end] on row [y].
+  /// Adds the pixels from [start] up to, but not including, [end] in row [y].
   void add(int y, int start, int end) {
     if (y < 0 || y >= height || end <= start) return;
     _rows[y]
@@ -183,7 +181,7 @@ class PixelRuns {
       ..add(end);
   }
 
-  /// Adds every run of [other].
+  /// Adds the pixels of [other].
   void addAll(PixelRuns other) {
     for (var y = 0; y < math.min(height, other.height); y++) {
       _rows[y].addAll(other._rows[y]);
@@ -207,7 +205,7 @@ class PixelRuns {
     return out;
   }
 
-  /// These runs less [other]'s.
+  /// These pixels without those of [other].
   PixelRuns subtract(PixelRuns other) {
     final r = PixelRuns(height);
     for (var y = 0; y < height; y++) {
@@ -236,8 +234,7 @@ class PixelRuns {
     return r;
   }
 
-  /// The runs as rectangles (x, y, width, height) in art pixels, a run that
-  /// repeats down the rows merged into one.
+  /// The pixels as rectangles: x, y, width and height.
   List<(int, int, int, int)> rects() {
     final out = <(int, int, int, int)>[];
     List<int>? previous;
@@ -263,23 +260,23 @@ class PixelRuns {
   }
 }
 
-/// Pixel's corner steps: every corner of a shape cut alike.
+/// The corners Pixel uses, for [PixelShape.box].
 ///
 /// {@category Grid}
 abstract final class PixelCorners {
-  /// None: a square corner.
+  /// A square corner.
   static const List<int> none = [];
 
-  /// One pixel: chips, small keys, check boxes.
+  /// One step, for chips, small buttons and checkboxes.
   static const List<int> small = [1];
 
-  /// Two then one: buttons, fields, tabs.
+  /// Two steps, for buttons, fields and tabs.
   static const List<int> medium = [2, 1];
 
-  /// Three, one, one: windows, cards, dialogs, round controls.
+  /// Three steps, for cards, dialogs and round controls.
   static const List<int> large = [3, 1, 1];
 
-  /// A circle of [size] art pixels: the insets of its first rows.
+  /// The corners of a circle [size] art pixels wide.
   static List<int> circle(int size) {
     final r = size / 2;
     final out = <int>[];

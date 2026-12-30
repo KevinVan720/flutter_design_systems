@@ -16,10 +16,10 @@ A split button joins an action with a menu of its variants.
 - `required String label`: The main action's label.
 - `required VoidCallback? onPressed`: The main action; null turns the main key off (the menu key stays).
 - `required List<RawSplitAction> actions`: The menu's actions.
-- `Widget? icon`: A glyph before the words: usually a `PixelIcon`.
+- `Widget? icon`: An icon before the label.
 - `String? menuLabel`: What a screen reader calls the menu key.
 
-`PixelSplitButton.primary(…)`: The screen's main action, in the fill colour.
+`PixelSplitButton.primary(…)`: A split button in the main colour, for the main action of a page.
 
 Used with it: [`PixelGapY`](page.md).
 

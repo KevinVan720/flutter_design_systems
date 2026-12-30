@@ -1,11 +1,9 @@
-/// Terminal-style Flutter controls on a monospace character grid.
+/// Terminal, a design system that looks like a text terminal: one monospace font, and everything on a grid of
+/// characters.
 ///
-/// Load the bundled fonts with [termLoadFonts] and run your application in
-/// [TermApp], or mount [TermHost] in another app's `builder`. The painters
-/// and surfaces the parts are drawn with, for a part of your own, are in
-/// `terminal_parts.dart`.
-/// [TermThemeData.fromPalette] builds the theme from a palette of your own. [TermPane], [TermButton] and [TermScaffold]
-/// share box-drawn frames, inverse selection and keyboard navigation.
+/// Begin with [TermApp], or put a [TermHost] into the `builder` of another app. [TermThemeData] is the theme, and
+/// [TermThemeData.fromPalette] makes one with a palette of your own. For components of your own, import
+/// `terminal_parts.dart` too.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

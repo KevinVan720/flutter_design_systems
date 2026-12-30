@@ -29,10 +29,10 @@ Tabs switch between the sections of one page.
 
 `AntTab(…)`
 
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `Widget? badge`: What stands after them, usually how many things are under it.
-- `bool enabled = true`: Whether it can be chosen.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `Widget? badge`: What is after the label, such as a number.
+- `bool enabled = true`: Whether it can be selected.
 
 `AntTabsType`: `line`, `card`
 

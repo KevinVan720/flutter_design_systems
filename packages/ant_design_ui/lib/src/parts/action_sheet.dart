@@ -10,12 +10,12 @@ import 'common.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// One choice of an [AntActionSheet].
+/// An action of an [AntActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class AntAction {
-  /// A choice that reads [label] and does [onPressed].
+  /// An action with [label].
   const AntAction(
     this.label, {
     required this.onPressed,
@@ -24,31 +24,32 @@ class AntAction {
     this.chosen = false,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it does, once the sheet has closed; null turns it off.
+  /// Called when the action is pressed, after the sheet has closed; null
+  /// disables it.
   final VoidCallback? onPressed;
 
-  /// A line under its words.
+  /// A second line below the label.
   final String? description;
 
-  /// Whether it destroys something: its words are red.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool danger;
 
-  /// Whether it is what holds now: its words are strong.
+  /// Whether it is the current choice. It is then bold.
   final bool chosen;
 }
 
-/// A short list of things to do with one thing, at a phone's foot, with Cancel
-/// apart under it. [showAntActionSheet] shows one.
+/// A sheet at the bottom of a phone with actions for one thing and a Cancel
+/// button. [showAntActionSheet] opens one.
 ///
-/// Beside a button on a wide window take an [AntDropdown], which brings this up
-/// on a phone by itself.
+/// At a button, an [AntDropdown] is better: it opens a menu, and on a phone
+/// this sheet.
 ///
 /// {@category Overlays}
 class AntActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const AntActionSheet({
     super.key,
     required this.actions,
@@ -58,20 +59,23 @@ class AntActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions.
   final List<AntAction> actions;
 
-  /// Closes it without a choice.
+  /// Called when Cancel is pressed.
   final VoidCallback onCancel;
 
-  /// What the choices are about, over them.
+  /// What the actions are for, shown above them.
   final Widget? extra;
 
-  /// The words on Cancel; the reader's language's when null.
+  /// The label of the Cancel button; "Cancel" in the app's language when null.
   final Widget? cancelLabel;
 
-  /// Its look over [AntThemeData.actionSheetStyle]: the sheet, the words and the
-  /// corner.
+  /// Its style, over [AntThemeData.actionSheetStyle]. `foregroundColor` and
+  /// `textStyle` are for the actions; `backgroundColor` is seen only behind
+  /// [extra].
+  ///
+  /// Uses only these, the border, `borderRadius`, `shadows` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -237,9 +241,9 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows an [AntActionSheet] of [actions] at a phone's foot, and in the middle of
-/// a window [dialogFrom] wide (null: at the foot there too). The one chosen is
-/// done once the sheet has closed.
+/// Opens an [AntActionSheet] with [actions] at the bottom of the screen. In a
+/// window of [dialogFrom] or wider it is a dialog in the middle; null keeps it
+/// at the bottom.
 ///
 /// ```dart
 /// showAntActionSheet(

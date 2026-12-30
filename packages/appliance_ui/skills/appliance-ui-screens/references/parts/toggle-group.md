@@ -17,18 +17,18 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<ApplianceToggleOption<T>> options`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `bool multiSelectionEnabled = false`: Whether any number of keys may stay down.
-- `bool emptySelectionAllowed = false`: Whether every key may come up.
+- `bool multiSelectionEnabled = false`: Whether several can be chosen at once.
+- `bool emptySelectionAllowed = false`: Whether the last chosen one can be deselected.
 - `String? semanticLabel`: Names the group.
 
 ## Its pieces
 
 `ApplianceToggleOption<T>(…)`
 
-- `required T value`: What choosing it means.
-- `required Widget label`: Its name, printed on the key: a `Text` in Appliance's lettering (its words said to a screen reader), or any widget as given.
-- `Widget? icon`: A glyph on the key.
-- `bool showLabel = true`: Whether the key prints `label` (false: the glyph alone, the label said only to a screen reader).
+- `required T value`: The value it stands for.
+- `required Widget label`: Its label: a `Text` or any widget.
+- `Widget? icon`: An icon before the label.
+- `bool showLabel = true`: Whether the label shows, and not only the icon.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a layout

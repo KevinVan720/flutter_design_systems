@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// How fast Streamline's keys answer a touch. With Reduce Motion every state
-/// comes at once.
+/// How fast a button goes down and comes back. With Reduce Motion it does so at
+/// once.
 ///
 /// ```dart
 /// // Heavy keys, slow to spring back.
@@ -19,10 +19,10 @@ class StreamlineMotion with Diagnosticable {
     this.release = const Duration(milliseconds: 240),
   });
 
-  /// How long a key takes down into its bezel.
+  /// How long a button takes to go down.
   final Duration press;
 
-  /// How long it takes to spring back.
+  /// How long it takes to come back.
   final Duration release;
 
   /// A copy with the given times replaced.

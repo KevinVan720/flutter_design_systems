@@ -3,9 +3,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds [builder] with a value that springs to [value].
+/// Rebuilds [builder] with a value that animates to [value].
 class CarbonSpringValue extends StatefulWidget {
-  /// Springs to [value].
+  /// Animates to [value].
   const CarbonSpringValue({
     super.key,
     required this.value,
@@ -14,17 +14,17 @@ class CarbonSpringValue extends StatefulWidget {
     this.child,
   });
 
-  /// Where the value goes.
+  /// The value to animate to.
   final double value;
 
-  /// The spring it runs on.
+  /// The spring of the animation.
   final ({double dampingRatio, double stiffness}) spring;
 
-  /// Builds with the value as it moves.
+  /// Builds the widget from the current value.
   final Widget Function(BuildContext context, double value, Widget? child)
   builder;
 
-  /// What [builder] is given, built once.
+  /// A widget for [builder] that doesn't change with the value.
   final Widget? child;
 
   @override

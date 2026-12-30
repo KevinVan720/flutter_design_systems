@@ -17,12 +17,12 @@ import 'route_theme.dart';
 import 'select.dart';
 import 'search_field.dart';
 
-/// One thing a [WeCommandPalette] can do.
+/// A command of a [WeCommandPalette].
 ///
 /// {@category Navigation}
 @immutable
 class WeCommand {
-  /// A command that reads [label] and does [onPressed].
+  /// A command with [label].
   const WeCommand({
     required this.label,
     required this.onPressed,
@@ -32,22 +32,22 @@ class WeCommand {
     this.shortcut,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it does; null turns it off.
+  /// Called when the command is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The heading it stands under.
+  /// The heading above it, shared by the commands of a group.
   final String? group;
 
   /// Other words that find it.
   final List<String> keywords;
 
-  /// The keys that do the same, shown at the row's end.
+  /// The keyboard shortcut to show at the end. It doesn't create the shortcut.
   final String? shortcut;
 
   RawCommand get _raw => RawCommand(
@@ -61,15 +61,14 @@ class WeCommand {
   );
 }
 
-/// Everything an app can do in one list that is searched by typing.
+/// A list of an app's commands that is searched by typing.
 ///
-/// [showWeCommandPalette] opens one over the page; put it behind a
-/// shortcut and a button. The arrow keys go through the list and Enter does
-/// what is marked.
+/// To open it over the page, call [showWeCommandPalette] from a button and a
+/// keyboard shortcut.
 ///
 /// {@category Navigation}
 class WeCommandPalette extends StatefulWidget {
-  /// A list of [commands] with a field over it.
+  /// A list of [commands] with a search field.
   const WeCommandPalette({
     super.key,
     required this.commands,
@@ -78,19 +77,19 @@ class WeCommandPalette extends StatefulWidget {
     this.style,
   });
 
-  /// What can be done.
+  /// The commands, in order.
   final List<WeCommand> commands;
 
-  /// The words in the empty field; "Search" in the reader's language when
-  /// null.
+  /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// Called with the command chosen, in place of its
-  /// [WeCommand.onPressed].
+  /// Called with the chosen command, instead of its [WeCommand.onPressed].
   final ValueChanged<WeCommand>? onSelected;
 
-  /// Its look over [WeThemeData.commandPaletteStyle]: the ground, the
-  /// rows' words, the corner and the padding.
+  /// Its style, over [WeThemeData.commandPaletteStyle].
+  ///
+  /// Uses only `side`, `shadows`, `padding`, and `foregroundColor`,
+  /// `textStyle`, `iconColor` and `iconSize` for the rows.
   final WeStyle? style;
 
   @override
@@ -291,8 +290,9 @@ class _OpenPalette extends InheritedWidget {
   bool updateShouldNotify(_OpenPalette old) => animation != old.animation;
 }
 
-/// Opens a [WeCommandPalette] over the page, above the on-screen keyboard: over
-/// all of it on a phone. The command chosen is done once it has closed.
+/// Opens a [WeCommandPalette] over the page; on a phone it fills the screen.
+///
+/// The chosen command is called after it has closed.
 ///
 /// ```dart
 /// showWeCommandPalette(
@@ -358,8 +358,7 @@ Future<void> showWeCommandPalette(
   chosen?.onPressed?.call();
 }
 
-/// Where an open command list stands: in the middle across, 96 from the top,
-/// or less where it has no room.
+/// Puts an open [WeCommandPalette] near the top of the window.
 class _PalettePlace extends SingleChildRenderObjectWidget {
   const _PalettePlace({required Widget super.child});
 

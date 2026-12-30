@@ -21,7 +21,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `DateTime? time`: When it was sent, under the last of a run.
 - `PixelChatStatus? status`: What became of yours (PixelChatStatus): sending, sent, delivered, read or failed.
 - `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
-- `bool? alwaysUse24HourFormat`: Whether the time reads on a 24-hour clock; the reader's setting when null.
+- `bool? alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md), [`PixelIconButton`](icon-button.md), [`PixelText`](drawn-in-pixels.md).
 

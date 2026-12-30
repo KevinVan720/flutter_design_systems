@@ -1,6 +1,5 @@
-/// A part's own corners in Appliance: the radii a style's `shape` names,
-/// and the corners a style gives a part made of several keys (a toolbar
-/// strip, a toggle group, a selector, a split key) on its outer frame only.
+/// The corners of components: from the shape in a style, and for the buttons in
+/// a group.
 library;
 
 import 'dart:math' as math;
@@ -14,10 +13,8 @@ import '../material.dart';
 import '../merge.dart';
 import '../theme.dart';
 
-/// The radii [shape] gives a surface: a rounded rectangle's, a stadium's or a
-/// circle's (half the shorter side, a corner border's at most its
-/// [RawCornerBorder.maxRadius]); null for any other border, which a surface
-/// is moulded along ([ApplianceSurfaceDecoration.shape]).
+/// The radii of [shape], when it is a rounded rectangle, a stadium or a circle;
+/// null for any other, as a bevelled one.
 BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
   StadiumBorder() || CircleBorder() => _full,
   // A rounded corner border; a bevelled or notched one is moulded along its
@@ -42,17 +39,14 @@ BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
 
 const _full = BorderRadius.all(Radius.circular(double.infinity));
 
-/// The corner of what is [own] round because it is small (a link's light, a
-/// table's row, the plate of words to come): no rounder than a small key's.
+/// The radius of a small surface, as a row of a table: [own], but no larger
+/// than that of a small button.
 double applianceTightCorner(ApplianceThemeData theme, double own) =>
     math.min(own, theme.radiusSmallKey);
 
-/// The outer corners [frame] gives a part made of several keys whose own
-/// corner is [radius], start and end as it reads in [direction], or null
-/// when it gives none and the part keeps its own.
-///
-/// A `shape` wins as given; else `corners` name a step per corner, drawn in
-/// [theme]'s scale.
+/// The outer corners that [frame] gives a component made of several buttons, or
+/// null when it gives none. Its `shape` comes before `borderRadius` and
+/// `corners`.
 BorderRadiusDirectional? applianceOuterCorners(
   ApplianceThemeData theme,
   RawStyleOf frame,
@@ -72,11 +66,9 @@ BorderRadiusDirectional? applianceOuterCorners(
   return _directional(face.borderRadius!, direction);
 }
 
-/// The corners of a fill nested in a part whose outer corners are [outer]
-/// (a segment's block, a key in a toggle group's strip, a switch's cap, a
-/// list group's row): each of [outer]'s drawn [inset] further in, so the
-/// fill stands concentric with the part on every side (family rule 8). A
-/// square corner stays square; each is held to [most] when given.
+/// The corners of a surface that stands [inset] inside another with the corners
+/// [outer], so that both curves run in parallel. No radius is larger than
+/// [most].
 BorderRadiusDirectional applianceNestedCorners(
   BorderRadiusDirectional outer, {
   required double inset,
@@ -95,9 +87,7 @@ BorderRadiusDirectional applianceNestedCorners(
   );
 }
 
-/// The fills a group nests: a list group's rows, a menu plate's rows, a
-/// toolbar's keys. A fill reads only the group of its own kind, so a key in a
-/// list group's row, or a menu opened from inside a group, keeps its own.
+/// The kinds of components whose corners follow those of their group.
 enum ApplianceNested {
   /// [ApplianceListTile]s in an [ApplianceListGroup].
   listRow,
@@ -105,17 +95,16 @@ enum ApplianceNested {
   /// [ApplianceMenuRow]s on an [ApplianceMenuPlate].
   menuRow,
 
-  /// Buttons in an [ApplianceToolbar]'s strip.
+  /// Buttons in an [ApplianceToolbar].
   key,
 }
 
-/// The outer corners a group's style gives it, for the [fills] nested in
-/// it. A fill inside draws its corners concentric with the group's
-/// ([applianceNestedDecoration]) unless its own `style:` gives it a shape.
+/// Tells the rows or buttons in a group its outer corners, so that theirs
+/// follow them. Appliance's groups do it by themselves; use it for a group of
+/// your own.
 ///
-/// Read it with [maybeOf]. An app's own group publishes itself with one round
-/// its fills, and they keep concentric with its corners as in an
-/// [ApplianceListGroup]:
+/// A component with a `shape` or corners in its own `style` keeps those, and
+/// [ApplianceMerge] can turn it off.
 ///
 /// ```dart
 /// ApplianceNest(
@@ -124,11 +113,9 @@ enum ApplianceNested {
 ///   child: ApplianceListTile(title: const Text('Timer'), onTap: () {}),
 /// )
 /// ```
-///
-/// A fill chooses whether to keep to it ([ApplianceMerge],
-/// [ApplianceMergeScope], [ApplianceThemeData.merges]).
 class ApplianceNest extends InheritedWidget {
-  /// The group's [outer] corners, its [fills] [inset] in from its edge.
+  /// A group with the corners [outer], whose components stand [inset] inside
+  /// its edge.
   const ApplianceNest({
     super.key,
     required this.fills,
@@ -137,17 +124,17 @@ class ApplianceNest extends InheritedWidget {
     required super.child,
   });
 
-  /// The kind of fill the group nests.
+  /// The kind of component in the group.
   final ApplianceNested fills;
 
-  /// The group's outer corners when a style gives them; null: the theme's,
-  /// with which the fills' own stand concentric already.
+  /// The outer corners of the group, when a style gives them; null for those of
+  /// the theme.
   final BorderRadiusDirectional? outer;
 
-  /// How far in from the group's edge its fills stand.
+  /// The space between the edge of the group and its components.
   final double inset;
 
-  /// The nearest group round [context] that nests [fills], or null.
+  /// The nearest group round [context] for [fills]; null when there is none.
   static ApplianceNest? maybeOf(BuildContext context, ApplianceNested fills) {
     final nest = context.dependOnInheritedWidgetOfExactType<ApplianceNest>();
     return nest?.fills == fills ? nest : null;
@@ -175,13 +162,10 @@ class ApplianceNest extends InheritedWidget {
   }
 }
 
-/// [decoration] in [layered]'s colours, border and relief for a [fill] nested in a
-/// group: inside an [ApplianceNest] of its kind its corners are the group's
-/// outer corners drawn [inset] further in than the group's fills, concentric,
-/// unless [own] (the row's own `style:`) gives a `shape`, `borderRadius`
-/// or `corners`; a shape from the theme's row style gives way to the
-/// group's. Outside a group, or when a part of [kind] stands separate from
-/// it ([ApplianceMerge]), [layered]'s corners as given.
+/// [decoration] with the values of [layered], and in a group of the kind [fill]
+/// with corners that follow those of the group. Corners in [own], the `style`
+/// of the component itself, come before them, and [ApplianceMerge.separate]
+/// keeps those of [layered].
 ApplianceSurfaceDecoration applianceNestedDecoration(
   BuildContext context,
   ApplianceNested fill,
@@ -214,10 +198,8 @@ ApplianceSurfaceDecoration applianceNestedDecoration(
         );
 }
 
-/// The clip of what a well holds [inset] in from its edge (a picture, a
-/// carousel's slides, a colour area) when an app gave the well [outer]:
-/// concentric with them, [inner] standing for the well's own; null when it
-/// gave none, and the part clips at its own [inner].
+/// Clips what stands [inset] inside a surface, as an image in a frame, to
+/// corners that follow [outer]; null when an app gave no corners of its own.
 CustomClipper<RRect>? applianceWindowClip(
   BorderRadiusDirectional? outer,
   double inner, {
@@ -230,9 +212,7 @@ CustomClipper<RRect>? applianceWindowClip(
         direction,
       );
 
-/// [decoration] with [look]'s corners: the steps its `corners` name, or the
-/// radii its `shape` gives. A part whose style colours the surface its own
-/// way takes only the corners from it.
+/// [decoration] with only the corners of [look].
 ApplianceSurfaceDecoration applianceCornersOn(
   ApplianceSurfaceDecoration decoration,
   RawStyleOf look,
@@ -241,9 +221,8 @@ ApplianceSurfaceDecoration applianceCornersOn(
   borderRadius: applianceRadiiOf(look.shape) ?? look.borderRadius,
 );
 
-/// [radii] as a surface draws them: a corner past half the shorter side stands
-/// at the half. A part's shadow, cast by the corners an app gave it, and its
-/// [side] (a tag's rule) drawn round them.
+/// A rounded rectangle with [radii], none of which is larger than half of the
+/// shorter side, and a border.
 class ApplianceCornerShape extends ShapeBorder {
   /// A shape with [radii].
   const ApplianceCornerShape(this.radii, {this.side = BorderSide.none});
@@ -251,7 +230,7 @@ class ApplianceCornerShape extends ShapeBorder {
   /// The corners.
   final BorderRadiusGeometry radii;
 
-  /// The line drawn round it, inside its edge; none by default.
+  /// The border, inside the edge; none by default.
   final BorderSide side;
 
   @override
@@ -288,8 +267,7 @@ class ApplianceCornerShape extends ShapeBorder {
   int get hashCode => Object.hash(radii, side);
 }
 
-/// [rect] with [radii] laid in [direction], each corner at most half the
-/// shorter side.
+/// [rect] with [radii], each at most half of the shorter side.
 RRect applianceCornerRect(
   Rect rect,
   BorderRadiusGeometry radii,
@@ -308,8 +286,7 @@ RRect applianceCornerRect(
   );
 }
 
-/// A part's shadow (and [color]) under its corners: [own], or [radii] when
-/// an app gave the part its own.
+/// A shadow and a [color] with the corners [radii], or [own] when that is null.
 Decoration applianceShadowed({
   required BorderRadiusGeometry? radii,
   required BorderRadiusGeometry own,
@@ -323,17 +300,15 @@ Decoration applianceShadowed({
         shadows: shadows,
       );
 
-/// Clips to [radii] as a surface is drawn with them: a corner past half the
-/// shorter side stands at the half. What a part holds (a dialog's body, a
-/// list on its glass) stays inside the corners an app gave it.
+/// Clips the content of a component to the corners [radii].
 class ApplianceCornerClipper extends CustomClipper<RRect> {
-  /// A clip to [radii], laid in [direction].
+  /// A clip to [radii].
   ApplianceCornerClipper(this.radii, this.direction);
 
   /// The corners.
   final BorderRadiusGeometry radii;
 
-  /// Which way the part reads.
+  /// The direction of the text.
   final TextDirection direction;
 
   @override

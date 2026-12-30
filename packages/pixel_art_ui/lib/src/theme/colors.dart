@@ -20,15 +20,14 @@ Color _shift(
       .toColor();
 }
 
-/// How far [a] stands from [b], as WCAG measures it: 1 to 21.
+/// The contrast between [a] and [b], from 1 to 21.
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
   return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }
 
-/// One material's colours, as a pixel artist ramps them: a [light] and a
-/// [shade] either side of the [face], the darker [band] a key stands on, the
-/// [edge] that outlines it and the [onFace] colour drawn on it.
+/// The colours of one kind of surface: the surface itself ([face]), lighter and
+/// darker ones for its edges, its outline, and the text on it ([onFace]).
 ///
 /// ```dart
 /// final berry = PixelRamp.shaded(const Color(0xFFC8287A), onFace: const Color(0xFFFFFFFF));
@@ -37,7 +36,7 @@ double _contrast(Color a, Color b) {
 /// {@category Colour}
 @immutable
 class PixelRamp with Diagnosticable {
-  /// A ramp of the given colours.
+  /// Colours with every value given.
   const PixelRamp({
     required this.light,
     required this.face,
@@ -47,9 +46,10 @@ class PixelRamp with Diagnosticable {
     required this.onFace,
   });
 
-  /// A hue-shifted ramp from [face]: the light warms toward yellow, the shade
-  /// and band cool toward blue, as pixel artists shade. [spread] widens or
-  /// narrows the steps; [edge] defaults to a deep shade of the face.
+  /// Colours made from [face].
+  ///
+  /// [spread] makes the steps between them larger or smaller. When [edge] is
+  /// null, the outline is a dark shade of [face].
   factory PixelRamp.shaded(
     Color face, {
     required Color onFace,
@@ -87,25 +87,25 @@ class PixelRamp with Diagnosticable {
     );
   }
 
-  /// The lit step: a bevel's top and start, a hover.
+  /// The light edges at the top and the start.
   final Color light;
 
-  /// The material's own colour.
+  /// The surface.
   final Color face;
 
-  /// The shaded step: a bevel's bottom and end, a press.
+  /// The dark edges at the bottom and the end, and the surface when pressed.
   final Color shade;
 
-  /// The front a key stands on, darker than the shade.
+  /// The front of a raised button, below its surface.
   final Color band;
 
   /// The outline.
   final Color edge;
 
-  /// Words and glyphs on the face.
+  /// The text and icons on the surface.
   final Color onFace;
 
-  /// A copy with the given colours.
+  /// A copy with the given colours replaced.
   PixelRamp copyWith({
     Color? light,
     Color? face,
@@ -122,8 +122,7 @@ class PixelRamp with Diagnosticable {
     onFace: onFace ?? this.onFace,
   );
 
-  /// [a] until half way, then [b]: a palette changes in one step, never
-  /// through blends.
+  /// [a] up to the middle, then [b]; the colours are never mixed.
   static PixelRamp lerp(PixelRamp a, PixelRamp b, double t) => t < 0.5 ? a : b;
 
   @override
@@ -152,13 +151,10 @@ class PixelRamp with Diagnosticable {
   }
 }
 
-/// Pixel's palette: a ground, words in three strengths, the ink of every
-/// outline, a hard shadow, the focus cursor, and a ramp for each material
-/// (windows, wells, keys, the fill of the main action, the four statuses).
+/// Pixel's colours by role: the page, the text, the outlines, and a [PixelRamp]
+/// for each kind of surface.
 ///
-/// A palette is a set of colours, never a blend: a hover, a tint, a scrim or
-/// a disabled part steps to another colour of its ramp or dithers two of
-/// them.
+/// Make some from a few colours of your own with [PixelColors.from].
 ///
 /// ```dart
 /// final colors = PixelColors.from(brightness: Brightness.light, fill: const Color(0xFF2F8F4E));
@@ -167,7 +163,7 @@ class PixelRamp with Diagnosticable {
 /// {@category Colour}
 @immutable
 class PixelColors with Diagnosticable {
-  /// A palette of the given colours.
+  /// Colours with every value given.
   const PixelColors({
     required this.brightness,
     required this.background,
@@ -188,7 +184,8 @@ class PixelColors with Diagnosticable {
     required this.info,
   });
 
-  /// Pixel's palette in light mode: indigo ink on parchment, a blue fill.
+  /// Light mode: a cream page with dark purple text, and blue as the main
+  /// colour.
   factory PixelColors.light() => PixelColors.from(
     brightness: Brightness.light,
     background: const Color(0xFFEFE6CF),
@@ -201,7 +198,7 @@ class PixelColors with Diagnosticable {
     focus: const Color(0xFFE8452C),
   );
 
-  /// Pixel's palette in dark mode: a deep blue night, pale ink, a gold fill.
+  /// Dark mode: a dark blue page with light text, and gold as the main colour.
   factory PixelColors.dark() => PixelColors.from(
     brightness: Brightness.dark,
     background: const Color(0xFF0E1030),
@@ -226,9 +223,10 @@ class PixelColors with Diagnosticable {
   )
   factory PixelColors.night() = PixelColors.dark;
 
-  /// A palette from a few colours: [fill] for the main action, and the
-  /// ground, windows, ink and words when given (else Pixel's own for
-  /// [brightness]). Each material's ramp is shaded from its face.
+  /// Colours for [brightness] from a few of your own.
+  ///
+  /// [fill] is the main colour. The others can be left out: they are then
+  /// Pixel's own, or made from those you give.
   factory PixelColors.from({
     required Brightness brightness,
     required Color fill,
@@ -342,48 +340,48 @@ class PixelColors with Diagnosticable {
     );
   }
 
-  /// Whether the palette is a light or a dark one.
+  /// Light or dark.
   final Brightness brightness;
 
-  /// The ground under everything.
+  /// The page background.
   final Color background;
 
-  /// Words.
+  /// The text.
   final Color text;
 
-  /// Secondary words: help, captions, placeholders.
+  /// Secondary text, such as a caption or a hint.
   final Color textMuted;
 
-  /// The faintest words: disabled labels.
+  /// The text and the outline of something disabled.
   final Color textFaint;
 
-  /// The ink every outline is drawn in.
+  /// The outlines.
   final Color edge;
 
-  /// The hard shadow under windows, and the dither of a scrim.
+  /// Shadows, and the dots over the page behind a dialog.
   final Color shadow;
 
-  /// The focus cursor: the corner brackets round the focused part.
+  /// The marks around what has the focus.
   final Color focus;
 
-  /// The wash under chosen things that are not keys: words marked in a field,
-  /// a calendar's span, a wheel's band, a time field's part. The words on it
-  /// are [text].
+  /// The background of selected text, a range of dates and the chosen row of a
+  /// picker. The text on it is [text].
   final Color selection;
 
-  /// Windows: cards, dialogs, menus, toasts.
+  /// Cards, dialogs, menus and toasts.
   final PixelRamp surface;
 
-  /// Sunken wells: fields, tracks, unchecked boxes.
+  /// Fields, tracks and empty checkboxes.
   final PixelRamp well;
 
-  /// Raised keys: secondary buttons, icon buttons.
+  /// Secondary buttons and icon buttons.
   final PixelRamp key;
 
-  /// The main action's fill: primary buttons, checks, the slider's run.
+  /// The main colour: primary buttons, checked boxes and the filled part of a
+  /// slider.
   final PixelRamp fill;
 
-  /// Errors and loss.
+  /// Errors and destructive actions.
   final PixelRamp danger;
 
   /// Success.
@@ -395,11 +393,11 @@ class PixelColors with Diagnosticable {
   /// Information.
   final PixelRamp info;
 
-  /// Whether it is a dark palette.
+  /// Whether these are the colours of dark mode.
   bool get isDark => brightness == Brightness.dark;
 
-  /// Danger's words on the ground and on a key: its shade in light mode; in dark
-  /// mode its face, only as much lighter as a key needs.
+  /// The text of an error or a destructive action, on the page or on a
+  /// secondary button.
   Color get dangerText {
     if (!isDark) return danger.shade;
     // The reddest tone that reads on a key.
@@ -410,10 +408,10 @@ class PixelColors with Diagnosticable {
     return danger.light;
   }
 
-  /// A link's words on the ground.
+  /// The text of a link, on the page.
   Color get linkText => isDark ? fill.face : fill.shade;
 
-  /// A copy with the given colours.
+  /// A copy with the given colours replaced.
   PixelColors copyWith({
     Brightness? brightness,
     Color? background,
@@ -452,7 +450,7 @@ class PixelColors with Diagnosticable {
     info: info ?? this.info,
   );
 
-  /// [a] until half way, then [b]: palettes change in one step.
+  /// [a] up to the middle, then [b]; the colours are never mixed.
   static PixelColors lerp(PixelColors a, PixelColors b, double t) =>
       t < 0.5 ? a : b;
 
@@ -511,22 +509,21 @@ class PixelColors with Diagnosticable {
   }
 }
 
-/// How much of Pixel's decoration shows. The art grid, the stepped corners
-/// and the pixel type are the look itself and stay at every setting.
+/// How much decoration Pixel shows, in three steps.
 ///
-/// Each is a [PixelRelief]; for the band, the bevels and the light each on
-/// their own, give the theme a [PixelRelief] ([PixelThemeData.relief]).
+/// Each is a [PixelRelief]. To set its values one by one, give your own to
+/// [PixelThemeData.relief].
 ///
 /// {@category Theme}
 enum PixelEffects implements PixelRelief {
-  /// Everything: keys on their bands, bevels, the light falling in windows,
-  /// the windows' drop.
+  /// Raised buttons with light and dark edges, and cards with light and a
+  /// shadow.
   full,
 
-  /// Keys on their bands and bevels; windows flat.
+  /// Raised buttons with light and dark edges, and flat cards.
   quiet,
 
-  /// Flat faces and outlines: no bands, bevels or light.
+  /// Flat surfaces with an outline.
   plain;
 
   @override
@@ -545,12 +542,9 @@ enum PixelEffects implements PixelRelief {
   PixelStyle asStyle() => _reliefStyle(this);
 }
 
-/// How far Pixel's parts stand out, piece by piece: the [band] under a key,
-/// the [bevels] round a face, the [light] falling in a window and the [drop]
-/// under it.
+/// How far Pixel's components stand out.
 ///
-/// On the theme it is for the whole app; in a part's style it is for that
-/// part alone:
+/// Give it to the theme for the whole app, or to the style of one component:
 ///
 /// ```dart
 /// PixelThemeData(relief: const PixelRelief(band: 3, light: false))
@@ -561,31 +555,30 @@ enum PixelEffects implements PixelRelief {
 /// {@category Theme}
 @immutable
 abstract interface class PixelRelief {
-  /// A relief of the given pieces; Pixel's own ([PixelEffects.full]) where
-  /// one is left out.
+  /// A relief with these values; those you leave out are as in
+  /// [PixelEffects.full].
   const factory PixelRelief({int band, bool bevels, bool light, int drop}) =
       _PixelRelief;
 
-  /// How high a key stands on its front, in art pixels: 0 lies flat.
+  /// The height of a button in art pixels; 0 is flat.
   int get band;
 
-  /// Whether a face is lit along its top start and shaded along its bottom
-  /// end.
+  /// Whether surfaces have light and dark edges.
   bool get bevels;
 
-  /// Whether the light falls in from a window's top, in dots.
+  /// Whether cards, menus and dialogs have light at the top.
   bool get light;
 
-  /// How far a window (a card, a menu, a dialog) stands off the page, in art
-  /// pixels: 0 lies flat.
+  /// The height of cards, menus and dialogs above the page, in art pixels; 0 is
+  /// flat.
   int get drop;
 
-  /// This relief for one part ([PixelButton.style]) or one kind of part
-  /// ([PixelThemeData.buttonStyle]).
+  /// The style that gives it to one component, as [PixelButton.style], or to
+  /// one kind, as [PixelThemeData.buttonStyle].
   PixelStyle asStyle();
 
-  /// Between [a] and [b]: whole art pixels, and a bevel or a light that
-  /// changes halfway.
+  /// Between [a] and [b], in whole art pixels. [bevels] and [light] change in
+  /// the middle.
   static PixelRelief lerp(PixelRelief a, PixelRelief b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;

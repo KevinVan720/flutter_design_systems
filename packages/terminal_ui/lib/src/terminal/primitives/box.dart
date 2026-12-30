@@ -1,8 +1,4 @@
-/// Box drawing, painted on the grid: the frames, brackets, shades, braille
-/// and blocks a terminal draws with its line-drawing characters. Painted
-/// rather than set as glyphs, so the lines join exactly, a single line can
-/// split into a double one as focus arrives, and a screen reader never reads
-/// them.
+/// Paints the lines, brackets, blocks and dots of the components.
 library;
 
 import 'dart:math' as math;
@@ -20,23 +16,18 @@ import '../grid.dart';
 import 'frame_edge.dart';
 import 'style_slots.dart';
 
-/// A gap cut into a frame's top or bottom line, where its title or its
-/// note stands: from `start` to `end`, in pixels from the frame's left.
+/// A gap in the line of a frame for a text, in pixels from the left.
 typedef TermGap = ({double start, double end});
 
-/// How far apart the two lines of a double line stand at [grid]: about a
-/// third of a cell, as a font's `═` draws them.
+/// The distance between the two lines of a double line.
 double termDoubleGap(TermGrid grid, double stroke) =>
     math.max(stroke * 2 + 1, grid.cellWidth / 3);
 
-/// The radius of a rounded frame's corner on [grid], through the middle of
-/// its line: half a cell across, as a terminal draws `╭`.
+/// The radius of a rounded corner.
 double termFrameRadius(TermGrid grid) =>
     math.min(grid.cellWidth, grid.lineHeight) / 2;
 
-/// A background in [color] out to a frame's outer edge, [inset] in from the
-/// frame's box at its sides: square, or for a [rounded] frame on [grid]
-/// with its corners following the arcs.
+/// The background of a frame, as far as its line.
 Widget termFrameBackground(
   Color color, {
   required bool rounded,
@@ -61,11 +52,9 @@ Widget termFrameBackground(
       )
     : ColoredBox(color: color);
 
-/// Paints a frame through the middle of the outer cells of [size]: a
-/// single line, splitting into a double one as [doubled] goes from 0 to 1,
-/// with [topGaps] and [bottomGaps] cut out for the text in its borders.
+/// Paints a frame with gaps for its texts. Its line is single or double.
 class TermFramePainter extends CustomPainter {
-  /// A frame in [color] on [grid].
+  /// A frame in [color].
   const TermFramePainter({
     required this.grid,
     required this.color,
@@ -87,79 +76,63 @@ class TermFramePainter extends CustomPainter {
     this.shadows,
   });
 
-  /// The box drawing it is drawn in: doubled lines stand doubled at rest,
-  /// dashed lines are broken, a set of glyphs is set cell by cell in place
-  /// of the lines, rounded corners are arcs. Its weight is in [stroke].
+  /// How its lines are drawn.
   final TermBoxSet box;
 
-  /// The text a set of [TermBoxSet.glyphs] is set in (its colour is
-  /// [color]); null, the grid's size in the platform's monospace.
+  /// The text style for lines of characters; null takes the device's monospaced
+  /// font.
   final TextStyle? glyphStyle;
 
-  /// Whether its corners are arcs (`╭`, [termFrameRadius]) rather than
-  /// square.
+  /// Whether its corners are round.
   bool get rounded => box.isRounded;
 
-  /// Which edge the gaps are measured from: the start edge.
+  /// The text direction.
   final TextDirection textDirection;
 
-  /// The grid the frame is drawn on.
+  /// The grid.
   final TermGrid grid;
 
-  /// The line's colour.
+  /// The colour of the line.
   final Color color;
 
-  /// One line's width.
+  /// The width of the line.
   final double stroke;
 
-  /// 0: a single line; 1: a double one; between, the line splitting.
+  /// 0 for a single line, 1 for a double one.
   final double doubled;
 
-  /// Where the top line breaks for the title, measured from the start edge.
+  /// The gaps at the top, from the start.
   final List<TermGap> topGaps;
 
-  /// How near the end edge [topGaps] may reach, or null: a title cut to
-  /// the space it has (with an ellipsis) breaks the line only that far.
+  /// How near [topGaps] may come to the end; null has no limit.
   final double? topGapsEndInset;
 
-  /// Where the top line breaks for text at its end, measured from the end
-  /// edge.
+  /// The gaps at the top, from the end.
   final List<TermGap> topEndGaps;
 
-  /// Where the bottom line breaks for a note, measured from the start edge.
+  /// The gaps at the bottom, from the start.
   final List<TermGap> bottomGaps;
 
-  /// How near the end edge [bottomGaps] may reach, or null.
+  /// How near [bottomGaps] may come to the end; null has no limit.
   final double? bottomGapsEndInset;
 
-  /// Where the bottom line breaks for text at its end, measured from the
-  /// end edge.
+  /// The gaps at the bottom, from the end.
   final List<TermGap> bottomEndGaps;
 
-  /// The inside of the frame, out to its outer line, and the cells of the
-  /// text in its borders, filled before the line, or null.
+  /// The colour inside the frame; null for none.
   final Color? fill;
 
-  /// The background beside the frame (the page's), under the text's cells past
-  /// the frame's outer line, or null: [fill] stands under the whole cell.
-  ///
-  /// With it, the text blank what is under them as a terminal's cells do,
-  /// and no tab of [fill] stands out past the line.
+  /// The colour behind the texts in the line, outside the frame; null takes
+  /// [fill].
   final Color? textBackground;
 
-  /// A shade one cell right and half a line down, as a raised window casts
-  /// in a text-mode program, or null.
+  /// The colour of the shadow; null for none.
   final Color? shadow;
 
-  /// The outline an app gives the frame (its style's `shape`,
-  /// `borderRadius` or `corners`): drawn through the middle of the outer
-  /// cells in place of [box]'s lines and corners, its fill and shade
-  /// following it, a double line's two lines concentric. Null: [box]'s
-  /// frame.
+  /// The outline that the style gives, in place of [box]; null for none.
   final ShapeBorder? outline;
 
-  /// Shadows an app gives the frame (its style's `shadows`), under its
-  /// outer edge in place of [shadow]'s cells. Null: [shadow].
+  /// The shadows that the style gives, in place of [shadow].
   final List<BoxShadow>? shadows;
 
   @override
@@ -345,9 +318,7 @@ class TermFramePainter extends CustomPainter {
     }
   }
 
-  /// The frame along [outline]: the word backgrounds, the shade or [shadows],
-  /// the fill out to the line's outer edge, then the line (two concentric
-  /// lines at [half] either side when doubled), cut at the gaps.
+  /// Paints the frame along [outline].
   void _outline(
     Canvas canvas,
     Size size,
@@ -528,11 +499,9 @@ class TermFramePainter extends CustomPainter {
   }
 }
 
-/// Paints a rule through the middle of a line, from one end to the other
-/// ([axis] horizontal), or down the middle of a column ([axis] vertical),
-/// with [gaps] cut out, in [box]'s drawing.
+/// Paints a horizontal or a vertical line, with [gaps].
 class TermRulePainter extends CustomPainter {
-  /// A rule in [color].
+  /// A line in [color].
   const TermRulePainter({
     required this.color,
     required this.stroke,
@@ -545,33 +514,31 @@ class TermRulePainter extends CustomPainter {
     this.axis = Axis.horizontal,
   });
 
-  /// The line's colour.
+  /// The colour of the line.
   final Color color;
 
-  /// The line's width.
+  /// The width of the line.
   final double stroke;
 
-  /// Where it breaks.
+  /// The gaps in it.
   final List<TermGap> gaps;
 
-  /// 0 single, 1 double.
+  /// 0 for a single line, 1 for a double one.
   final double doubled;
 
-  /// The distance between the two lines of a double rule.
+  /// The distance between the two lines of a double line.
   final double gap;
 
-  /// The box drawing it is drawn in: doubled stands doubled at rest, dashed
-  /// is broken, a set of glyphs is set cell by cell (with [grid]).
+  /// How the line is drawn.
   final TermBoxSet box;
 
-  /// The grid a set of glyphs is set on, and a dash measured by; null, the
-  /// rule is drawn in lines.
+  /// The grid for lines of characters and for dashes.
   final TermGrid? grid;
 
-  /// The text a set of glyphs is set in (its colour is [color]).
+  /// The text style for lines of characters.
   final TextStyle? glyphStyle;
 
-  /// Which way it runs.
+  /// Its direction.
   final Axis axis;
 
   @override
@@ -648,16 +615,14 @@ class TermRulePainter extends CustomPainter {
       !TermFramePainter._sameGaps(old.gaps, gaps);
 }
 
-/// The text a set of box glyphs is set in on [grid] when none is given:
-/// the grid's size and line, in the platform's monospace.
+/// The text style for characters on [grid], in the device's monospaced font.
 TextStyle termGlyphStyle(TermGrid grid) => TextStyle(
   fontFamily: 'monospace',
   fontSize: grid.fontSize,
   height: grid.heightFactor,
 );
 
-/// [style] at the size of [grid]'s cells, which grow with the reader's text, for
-/// signs painted on a canvas: a [TextStyle] by itself stays there as it is.
+/// [style] at the size of [grid], which grows with the device's text size.
 TextStyle termGridStyle(TextStyle? style, TermGrid grid) => style == null
     ? termGlyphStyle(grid)
     : style.copyWith(fontSize: grid.fontSize, height: grid.heightFactor);
@@ -720,7 +685,7 @@ void _paintLine(
   }
 }
 
-/// [path] broken into dashes on [grid]: two to a cell, as `╌` draws them.
+/// [path] as a dashed line.
 Path termDashed(Path path, TermGrid grid) {
   final out = Path();
   for (final metric in path.computeMetrics()) {
@@ -731,10 +696,7 @@ Path termDashed(Path path, TermGrid grid) {
   return out;
 }
 
-/// Sets [glyphs] round the outer cells of [size] on [grid], cell by cell:
-/// a corner glyph in each corner cell, the horizontal one along the top and
-/// the bottom (none where [top] and [bottom] cut the line for text), the
-/// vertical one down the sides.
+/// Paints a frame of characters.
 void termPaintBoxGlyphs(
   Canvas canvas,
   Size size,
@@ -788,17 +750,9 @@ void termPaintBoxGlyphs(
   down.dispose();
 }
 
-/// Paints a bracket in the first cell and its pair in the last cell of
-/// [size], each a single line splitting into a double one as [doubled]
-/// goes from 0 to 1. Between them, [fill] covers the inner cells: a press,
-/// a selection or a filled button, in inverse video.
-///
-/// The keyboard's focus is the [cursor]: a block of [cursorColor] over
-/// every cell, the brackets taken in and cut out of it in [knockout]. On a
-/// part already filled ([hollow]: chosen, or a filled button) the cursor
-/// turns it hollow instead: the bracket cells go solid, the fill clears.
+/// Paints the brackets around a control, with its background and its focus.
 class TermBracketPainter extends CustomPainter {
-  /// Brackets in [color] round the cells of [size].
+  /// Brackets in [color].
   const TermBracketPainter({
     required this.grid,
     required this.color,
@@ -819,66 +773,57 @@ class TermBracketPainter extends CustomPainter {
     this.textDirection = TextDirection.ltr,
   });
 
-  /// The outline an app gives the surface (its style's `shape`,
-  /// `borderRadius` or `corners`): drawn round the surface in place of the
-  /// brackets, the press's fill inside it. Null: [brackets].
+  /// The outline that the style gives, in place of the brackets; null for none.
   final ShapeBorder? outline;
 
-  /// Which way [outline]'s start and end corners fall.
+  /// The text direction.
   final TextDirection textDirection;
 
-  /// Where each bracket's stem stands in its cell, as a share of the cell
-  /// from the outer edge. A band whose cells fill beside its brackets (a
-  /// toggle group's chosen end) stands it further out, as a `[` glyph
-  /// does, so the fill keeps clear of its arms.
+  /// Where the bracket's vertical line is in its cell, from 0 to 1.
   final double stemAt;
 
-  /// Whether the brackets, the fill and the cursor run the whole height
-  /// painted, in whole lines (a label on more than one line), rather than
-  /// one line about its middle.
+  /// Whether everything is as high as the control, and not one line high.
   final bool spansHeight;
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double cursor;
 
-  /// The cursor's colour (the accent); null draws none.
+  /// The colour of the focus; null paints none.
   final Color? cursorColor;
 
-  /// The brackets' colour on the cursor (the text colour text takes on the accent).
+  /// The colour of the brackets on [cursorColor].
   final Color? knockout;
 
-  /// Whether the cursor hollows a filled part rather than covering it.
+  /// Whether the focus is only drawn in the first and the last cell, for a
+  /// control that has a background.
   final bool hollow;
 
   /// The grid.
   final TermGrid grid;
 
-  /// The brackets' colour.
+  /// The colour of the brackets.
   final Color color;
 
-  /// One line's width.
+  /// The width of the line.
   final double stroke;
 
-  /// 0 single, 1 double.
+  /// 0 for a single line, 1 for a double one.
   final double doubled;
 
-  /// The inverse fill between the brackets, or null.
+  /// The background between the brackets; null for none.
   final Color? fill;
 
-  /// How much of the fill shows (0 to 1): it grows from the middle line
-  /// out to the full line, as a press arrives.
+  /// How much of [fill] is shown, from 0 to 1.
   final double fillAmount;
 
-  /// The pair drawn: square, round, angle, none or characters.
+  /// The kind of brackets.
   final TermBrackets brackets;
 
-  /// How the cursor marks the part: a block over its cells (the brackets cut
-  /// out of it), or a bar, a line under it or its outline in [cursorColor]
-  /// (the brackets in [cursorColor] too).
+  /// How the focus is drawn.
   final TermCursorShape cursorShape;
 
-  /// The text a pair of [TermBrackets.glyphs] is set in (its colour is the
-  /// brackets'); null, the grid's size in the platform's monospace.
+  /// The text style for brackets that are characters; null takes the device's
+  /// monospaced font.
   final TextStyle? glyphStyle;
 
   @override
@@ -1013,11 +958,10 @@ class TermBracketPainter extends CustomPainter {
     }
   }
 
-  /// The background kept between a bracket's colour and the text's cells (where a
-  /// fill runs), in logical pixels.
+  /// The distance between a bracket and the background.
   static const double _clear = 0.75;
 
-  /// The half-width of a round bracket's ellipse for arms of [arm].
+  /// How wide a round bracket is.
   static double _roundWidth(double arm) => arm * 2.2;
 
   void _pair(
@@ -1111,9 +1055,7 @@ class TermBracketPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The cursor over [band]: a block of [color] over every cell, [amount] of
-/// the way in; [hollow], the band's first and last [cellWidth] only, as the
-/// cursor stands on a part already in inverse video.
+/// Paints the focus over [band].
 void termPaintCursor(
   Canvas canvas,
   Rect band,
@@ -1146,13 +1088,9 @@ void termPaintCursor(
     );
 }
 
-/// The cursor on a part with no brackets of its own (a row, a tab, a
-/// choice in a group): the block of [termPaintCursor] over [size], and in
-/// its first and last cells a pair of brackets one line tall cut out of it
-/// in [knockout], the cursor's own edges, so the block never reads as a
-/// chosen part's inverse video.
+/// Paints the focus on a control without brackets, such as a row or a tab.
 class TermCursorPainter extends CustomPainter {
-  /// The cursor over a part [amount] focused.
+  /// The focus on a control.
   const TermCursorPainter({
     required this.grid,
     required this.amount,
@@ -1165,33 +1103,31 @@ class TermCursorPainter extends CustomPainter {
     this.shape = TermCursorShape.block,
   });
 
-  /// How it marks the cells: a block (the brackets cut out of it), a bar, a
-  /// line under them or their outline (the brackets in [color]).
+  /// How the focus is drawn.
   final TermCursorShape shape;
 
-  /// The brackets cut out of the cursor's end cells.
+  /// The kind of brackets.
   final TermBrackets brackets;
 
-  /// The text a pair of [TermBrackets.glyphs] is set in.
+  /// The text style for brackets that are characters.
   final TextStyle? glyphStyle;
 
   /// The grid.
   final TermGrid grid;
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double amount;
 
-  /// The cursor's colour (the accent).
+  /// The colour of the focus.
   final Color color;
 
-  /// The brackets cut out of it.
+  /// The colour of the brackets on it.
   final Color knockout;
 
-  /// One line's width.
+  /// The width of the line.
   final double stroke;
 
-  /// Whether the part is in inverse video already: a block stands on its end
-  /// cells only, any other cursor just inside its fill.
+  /// Whether the control has a background already.
   final bool hollow;
 
   @override
@@ -1240,9 +1176,7 @@ class TermCursorPainter extends CustomPainter {
       old.shape != shape;
 }
 
-/// Paints [glyph] in the cell [cell] in [color]: a braille glyph (U+2800 to
-/// U+28FF) as its dots, the same on every platform; any other set in [style]
-/// (null: the grid's size in the platform's monospace), centred in the cell.
+/// Paints a character in the middle of a cell.
 void termPaintGlyphCell(
   Canvas canvas,
   Rect cell,
@@ -1277,10 +1211,9 @@ void termPaintGlyphCell(
   text.dispose();
 }
 
-/// Paints one braille cell: the eight dots, those in [bits] in [color] and
-/// the rest not at all.
+/// Paints a cell of braille dots.
 class TermBraillePainter extends CustomPainter {
-  /// A braille cell lit by [bits].
+  /// The dots in [bits].
   const TermBraillePainter({
     required this.grid,
     required this.bits,
@@ -1290,11 +1223,10 @@ class TermBraillePainter extends CustomPainter {
   /// The grid.
   final TermGrid grid;
 
-  /// Which of the eight dots show (Unicode's order: dots 1, 2, 3 down the
-  /// left, 4, 5, 6 down the right, then 7 and 8 at the foot).
+  /// Which of the eight dots are shown, in the order of Unicode.
   final int bits;
 
-  /// The dots' colour.
+  /// The colour of the dots.
   final Color color;
 
   @override
@@ -1334,13 +1266,9 @@ class TermBraillePainter extends CustomPainter {
       old.bits != bits || old.color != color || old.grid != grid;
 }
 
-/// Paints a bar of block elements across [size]: [value] of it in whole
-/// eighths of a cell (`█▉▊▋▌▍▎▏`) in [color], each empty cell after it a
-/// dot (`·`) in [track], so the cells left can be counted, as a terminal
-/// draws a progress bar. The dots follow the blocks at the cells' pitch, the
-/// first as far from the blocks' end as one dot from the next.
+/// Paints a progress bar of blocks.
 class TermBlocksPainter extends CustomPainter {
-  /// A bar [value] full.
+  /// A bar filled to [value].
   const TermBlocksPainter({
     required this.grid,
     required this.value,
@@ -1351,27 +1279,26 @@ class TermBlocksPainter extends CustomPainter {
     this.glyphStyle,
   });
 
-  /// What it is drawn in: painted blocks, or glyphs cell by cell.
+  /// How the bar is drawn.
   final TermBarGlyphs glyphs;
 
-  /// The text glyphs are set in (their colour is the bar's); null, the
-  /// grid's size in the platform's monospace.
+  /// The text style for a bar of characters; null takes the device's monospaced
+  /// font.
   final TextStyle? glyphStyle;
 
   /// The grid.
   final TermGrid grid;
 
-  /// How full, 0 to 1; drawn to the nearest eighth of a cell, or for glyphs
-  /// to the nearest of their partials.
+  /// How full it is, from 0 to 1.
   final double value;
 
-  /// The blocks' colour.
+  /// The colour of what is filled.
   final Color color;
 
-  /// The shade's colour.
+  /// The colour of the rest.
   final Color track;
 
-  /// Which way it fills.
+  /// The text direction.
   final TextDirection textDirection;
 
   @override
@@ -1445,10 +1372,8 @@ class TermBlocksPainter extends CustomPainter {
       old.glyphStyle != glyphStyle;
 }
 
-/// Paints a bar of [glyphs] across [size], cell by cell: [value] of the cells
-/// in [TermBarGlyphs.full] (to the nearest of its partials) in [color], the
-/// cells left in [TermBarGlyphs.empty] in [track]. [lit], when given, lights
-/// those cells instead (an indeterminate bar's moving block).
+/// Paints a progress bar of characters. If [lit] is given, those cells are
+/// filled.
 void termPaintBarGlyphs(
   Canvas canvas,
   Size size,

@@ -19,7 +19,7 @@ import 'glyph_slot.dart';
 // CivicSideNavigation stand their own pressable places in, and what
 // CivicAppShell gives ui_core's RawAdaptiveShell to paint with.
 
-/// A bar place's name, as [CivicBarPlace] sets it.
+/// The text style of an item in the navigation.
 TextStyle civicPlaceNameStyle(
   BuildContext context,
   List<CivicStyle?> styles, {
@@ -33,9 +33,10 @@ TextStyle civicPlaceNameStyle(
       fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
     );
 
-/// Bottom navigation that wraps destinations when their labels need more space.
+/// The navigation at the bottom of the screen. When the labels don't fit, the
+/// items go to more rows.
 class CivicPlacesBand extends StatelessWidget {
-  /// The band of [places], named [labels].
+  /// The navigation with [places].
   const CivicPlacesBand({
     super.key,
     required this.styles,
@@ -45,20 +46,19 @@ class CivicPlacesBand extends StatelessWidget {
     this.trailing,
   });
 
-  /// The places' styles, the nearest first.
+  /// The styles, the first one wins.
   final List<CivicStyle?> styles;
 
-  /// The places' names.
+  /// The labels of the items.
   final List<String> labels;
 
-  /// The places, pressable.
+  /// The items.
   final List<Widget> places;
 
-  /// Round the places' row alone (ui_core's shell's tab bar, the act
-  /// outside it), when given.
+  /// Puts a widget around the items, without [trailing].
   final Widget Function(Widget places)? group;
 
-  /// An action alongside the navigation, outside the group of destinations.
+  /// A button after the items.
   final Widget? trailing;
 
   @override
@@ -144,10 +144,10 @@ class CivicPlacesBand extends StatelessWidget {
   }
 }
 
-/// The rail down a tablet's start, on the card's surface beside a hairline:
-/// [lead] (an app's one act) over [places].
+/// The narrow navigation at the side, in a window between a phone's and a
+/// computer's.
 class CivicPlacesRail extends StatelessWidget {
-  /// The rail of [places], named [labels].
+  /// The navigation with [places].
   const CivicPlacesRail({
     super.key,
     required this.styles,
@@ -156,16 +156,16 @@ class CivicPlacesRail extends StatelessWidget {
     this.lead,
   });
 
-  /// The places' styles, the nearest first.
+  /// The styles, the first one wins.
   final List<CivicStyle?> styles;
 
-  /// The places' names.
+  /// The labels of the items.
   final List<String> labels;
 
-  /// The places, pressable.
+  /// The items.
   final List<Widget> places;
 
-  /// What stands over the places.
+  /// Shown above the items.
   final Widget? lead;
 
   @override
@@ -230,13 +230,9 @@ class CivicPlacesRail extends StatelessWidget {
   }
 }
 
-/// The site's side navigation down the start of the page on its background:
-/// [header] over [places] over [footer]. It is 240 wide, or as wide as its
-/// words need at the reader's text size, to a third of the window: every
-/// word of a place and of the header whole (they wrap by words), and the
-/// footer (the app's act) on one line.
+/// The navigation at the side, for a wide window.
 class CivicPlacesSide extends StatelessWidget {
-  /// The side navigation of [places].
+  /// The navigation with [places].
   const CivicPlacesSide({
     super.key,
     required this.styles,
@@ -246,19 +242,19 @@ class CivicPlacesSide extends StatelessWidget {
     this.headerInset = CivicSpacing.s24,
   });
 
-  /// The places' styles, the nearest first.
+  /// The styles, the first one wins.
   final List<CivicStyle?> styles;
 
-  /// The places, pressable.
+  /// The items.
   final List<Widget> places;
 
-  /// Space above the header.
+  /// The space above [header].
   final double headerInset;
 
-  /// What stands above the places.
+  /// Shown above the items.
   final Widget? header;
 
-  /// What stands below them.
+  /// Shown below the items.
   final Widget? footer;
 
   @override
@@ -405,16 +401,10 @@ class _RenderWholeLine extends RenderProxyBox {
       child?.getMaxIntrinsicWidth(height) ?? 0;
 }
 
-/// A place's typeface in the band or the rail ([rail]): its glyph over its
-/// name, the current one in bold text colour over (in the rail, beside) a bar in
-/// the action colour; a press greys it, a keyboard focus lays it on the
-/// yellow plate. Labels use the reader's text size.
-///
-/// In the band the bar stands at the place's foot, under its name: at its
-/// top it stood on the band's rule, against the page, and read as an
-/// underline on whatever scrolled behind it.
+/// An item of the navigation at the bottom or of the narrow one at the side,
+/// without the pressing.
 class CivicBarPlace extends StatelessWidget {
-  /// The surface of the place [label].
+  /// An item with [label].
   const CivicBarPlace({
     super.key,
     required this.styles,
@@ -427,28 +417,28 @@ class CivicBarPlace extends StatelessWidget {
     this.rail = false,
   });
 
-  /// The place's styles, the nearest first.
+  /// The styles, the first one wins.
   final List<CivicStyle?> styles;
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while it is the current place.
+  /// The icon while it is the current page; [icon] when null.
   final Widget? selectedIcon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words; null shows [label].
+  /// Shown instead of [label].
   final Widget? labelWidget;
 
-  /// Its pressable states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// Whether it is the current place.
+  /// Whether it is the current page.
   final bool selected;
 
-  /// Whether it stands in the rail: its bar at its start, not under it.
+  /// Whether it is in the narrow navigation at the side.
   final bool rail;
 
   @override
@@ -556,8 +546,7 @@ class CivicBarPlace extends StatelessWidget {
   }
 }
 
-/// The current place's bar: across the top of a place in the bottom bar,
-/// down the [start] of one in the rail.
+/// The bar that marks the current page.
 class _PlaceBar extends CustomPainter {
   _PlaceBar({required this.amount, required this.color, this.start});
 
@@ -597,13 +586,9 @@ class _PlaceBar extends CustomPainter {
       old.amount != amount || old.color != color || old.start != start;
 }
 
-/// A place's surface in the side navigation: a row of words in the text colour, the
-/// current one bold on a white surface (in dark mode, slate) with the inset rule
-/// in the action colour at its start; a pointer over a place lays a paler
-/// surface under it, a press the whole surface, a keyboard focus the yellow
-/// plate.
+/// An item of the navigation at the side, without the pressing.
 class CivicSidePlace extends StatelessWidget {
-  /// The surface of the place [label].
+  /// An item with [label].
   const CivicSidePlace({
     super.key,
     required this.styles,
@@ -613,19 +598,19 @@ class CivicSidePlace extends StatelessWidget {
     required this.selected,
   });
 
-  /// The place's styles, the nearest first.
+  /// The styles, the first one wins.
   final List<CivicStyle?> styles;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words; null shows [label].
+  /// Shown instead of [label].
   final Widget? labelWidget;
 
-  /// Its pressable states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// Whether it is the current place.
+  /// Whether it is the current page.
   final bool selected;
 
   @override

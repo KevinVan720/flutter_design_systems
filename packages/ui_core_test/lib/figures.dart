@@ -1,10 +1,8 @@
-/// A test a design system runs on its parts that write a figure of their own: a
-/// share, a scale, a range, a count, a time.
+/// A test for a design system's components that write a number: in a language
+/// with digits of its own, such as Arabic, they must use those.
 ///
-/// In a language with digits of its own, such as Arabic, a part writes them as
-/// [RawWidgetsLocalizations] does ([RawWidgetsLocalizations.formatDecimal],
-/// [RawWidgetsLocalizations.formatPercent]), on the screen and for a screen
-/// reader. A text or a format an app gives is the app's.
+/// [RawWidgetsLocalizations.formatDecimal] and
+/// [RawWidgetsLocalizations.formatPercent] write them.
 ///
 /// ```dart
 /// testFigures(
@@ -28,20 +26,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Tests that each of [parts] writes its figures in the reader's digits.
+/// Tests that each of [parts] writes its numbers in Arabic digits, on the
+/// screen and for a screen reader, also while it is hovered, pressed and
+/// dragged.
 ///
-/// Each is shown in Arabic in [app], then with a mouse on its middle, pressed
-/// there and dragged: no digit from 0 to 9 may be drawn or said, and at least
-/// one figure is there. Text a part draws itself, on a canvas, is read too. So
-/// give the parts words without a digit and no format of their own.
+/// Each must show a number. Give it no text with a digit from 0 to 9 and no
+/// number format. If it has a text field, 42 is typed into it in Arabic digits,
+/// and must be accepted.
 ///
-/// Into a part that is typed in (a number field, a one-time code), 42 is typed
-/// in Arabic digits: it is taken, and stands in them.
-///
-/// A progress bar's value for the platform ([SemanticsRole.progressBar]) is a
-/// plain number in every language, and is left out.
-///
-/// [loadFonts] loads the design system's own fonts first.
+/// [app] puts a widget in the design system's app, in a brightness and a
+/// language. [loadFonts] loads the design system's fonts.
 void testFigures({
   required Widget Function(
     Widget child, {

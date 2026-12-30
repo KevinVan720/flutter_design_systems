@@ -1,5 +1,5 @@
-/// Tests a design system runs on its page route: with less motion a page is
-/// there, and gone, within 100 ms.
+/// A test for a design system's page route: with reduced motion, a page must
+/// open and close within 100 ms.
 ///
 /// ```dart
 /// testPageTime(
@@ -15,18 +15,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that a page of the design system comes and goes in a short fade, in
-/// its place, for a reader who asks for less motion.
+/// Tests that a page opens and closes within 100 ms if the user asks for less
+/// motion.
 ///
-/// [app] is the constructor of the design system's app, [route] makes its page
-/// route.
+/// [app] is the constructor of the design system's app, and [route] creates its
+/// page route.
 ///
-/// The setting is an iPhone's, which Flutter tells apart from the others and
-/// which leaves every time as it is; under Android's and the web's, Flutter
-/// itself shortens what a controller runs. The page is watched as a picture, on
-/// an iPhone and on Android: 100 ms after it was pushed, and after it was
-/// popped, nothing on the screen changes any more. A design system's
-/// `PageRoute` has it by `RawPageRouteTimes` of ui_core.
+/// It uses the setting of an iPhone, which Flutter doesn't apply to animations
+/// by itself, and tests as iOS and as Android. A `PageRoute` can use ui_core's
+/// `RawPageRouteTimes` for this.
 void testPageTime({
   required Widget Function({
     GlobalKey<NavigatorState>? navigatorKey,

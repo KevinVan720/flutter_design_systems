@@ -1,20 +1,14 @@
-/// Where Civic's typefaces come from. The `civic_ui` package bundles Atkinson
-/// Hyperlegible Next and Mono, Noto Sans Arabic and Fraunces (a serif for
-/// headings an app may choose), and sets
-/// [civicFontPackage] to its own name; a host app that bundles the typefaces
-/// itself leaves it null.
+/// The fonts of Civic.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Civic's typefaces, or null when the app does. Every
-/// Civic text style passes it as `TextStyle.package`.
+/// The package with Civic's fonts; null when the app brings them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? civicFontPackage = 'civic_ui';
 
-/// [family] under the name Flutter registers it by: `AtkinsonNext` when the
-/// app bundles it, `packages/civic_ui/AtkinsonNext` from the package. A test
-/// that loads the typefaces itself loads them under this name.
+/// The name under which Flutter knows [family], such as
+/// `packages/civic_ui/AtkinsonNext`.
 ///
 /// ```dart
 /// final loader = FontLoader(civicFontFamily('AtkinsonNext'))..addFont(bytes);
@@ -23,8 +17,7 @@ const String? civicFontPackage = 'civic_ui';
 String civicFontFamily(String family) =>
     civicFontPackage == null ? family : 'packages/$civicFontPackage/$family';
 
-/// The typefaces Civic bundles, by family, each file's name under
-/// `assets/fonts/`.
+/// The fonts and their files.
 const Map<String, List<String>> _faces = {
   'AtkinsonNext': [
     'AtkinsonNext-400',
@@ -36,19 +29,18 @@ const Map<String, List<String>> _faces = {
   'Fraunces': ['Fraunces-600', 'Fraunces-700'],
 };
 
-/// Loads the typefaces Civic bundles and the Lucide icon font its parts draw their
-/// glyphs in into a widget test.
+/// Loads Civic's fonts and icons in a widget test. An app doesn't need it:
+/// Flutter loads a package's fonts itself.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// `flutter_test` draws text in its own test font until a test loads others, as
+/// one with goldens does:
 ///
 /// ```dart
 /// setUpAll(civicLoadFonts);
 /// ```
 ///
 /// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// load.
 Future<void> civicLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     civicFontFamily(family): [

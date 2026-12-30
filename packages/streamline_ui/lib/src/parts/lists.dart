@@ -14,8 +14,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A list row: a flush enamel plate. Pressed, it sinks; chosen
-/// ([selected]), it stays latched in; keyboard focus lights it from below.
+/// A row of a list, with a title and widgets before and after it. A [selected]
+/// one stays down, tinted in the accent colour.
 ///
 /// ```dart
 /// StreamlineListTile(
@@ -28,7 +28,7 @@ import 'common.dart';
 ///
 /// {@category Lists}
 class StreamlineListTile extends StatelessWidget {
-  /// A row showing [title].
+  /// A row with [title].
   const StreamlineListTile({
     super.key,
     required this.title,
@@ -41,32 +41,33 @@ class StreamlineListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's main words.
+  /// The main text of the row.
   final Widget title;
 
   /// A line under the title.
   final Widget? subtitle;
 
-  /// A widget before the words, such as a [StreamlineSocket].
+  /// A widget before the text, as a [StreamlineSocket].
   final Widget? leading;
 
-  /// A widget after the words, such as a value or a switch, or under them
-  /// where it leaves the title no room for its longest word.
+  /// A widget after the text, as a value or a switch. It moves below the text
+  /// when the title has too little space beside it.
   final Widget? trailing;
 
-  /// Called when the row is pressed; null for a row that takes no press.
+  /// Called when the row is pressed; null for a row that can't be.
   final VoidCallback? onTap;
 
-  /// Whether the row is the chosen one: its plate stays latched in.
+  /// Whether the row is the chosen one.
   final bool selected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [StreamlineThemeData.listRowStyle]: `backgroundColor` (the
-  /// tint of its plate when chosen), `foregroundColor` and `textStyle` (its
-  /// words), `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its
-  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.listRowStyle]. Uses `backgroundColor`
+  /// for the tint of a chosen one, `foregroundColor`, `textStyle`,
+  /// `borderRadius`, `padding`, `minimumSize` for the height, `mouseCursor` and
+  /// its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -172,17 +173,17 @@ class StreamlineListTile extends StatelessWidget {
   }
 }
 
-/// A small seat in the enamel holding an icon: a list row's leading mark.
+/// An icon in a small round recess, for the start of a list row.
 ///
 /// {@category Lists}
 class StreamlineSocket extends StatelessWidget {
-  /// A socket holding [icon].
+  /// A recess with [icon].
   const StreamlineSocket(this.icon, {super.key, this.color});
 
   /// The icon, usually a [StreamlineIcon].
   final Widget icon;
 
-  /// The icon's colour; the ink when null.
+  /// The icon's colour; null uses the text colour.
   final Color? color;
 
   @override
@@ -216,11 +217,12 @@ class _SocketPainter extends CustomPainter {
   bool shouldRepaint(_SocketPainter old) => old.m != m;
 }
 
-/// A divider: a line engraved in the enamel.
+/// A line between rows or sections.
 ///
 /// {@category Lists}
 class StreamlineDivider extends StatelessWidget {
-  /// A divider, [indent] in from the start and [endIndent] from the end.
+  /// A line that begins [indent] after the start and ends [endIndent] before
+  /// the end.
   const StreamlineDivider({
     super.key,
     this.indent = 0,
@@ -228,13 +230,13 @@ class StreamlineDivider extends StatelessWidget {
     this.style,
   });
 
-  /// Room before the line.
+  /// The space before the line.
   final double indent;
 
-  /// Room after the line.
+  /// The space after the line.
   final double endIndent;
 
-  /// Its style over [StreamlineThemeData.dividerStyle]: its own light
+  /// Its style, over [StreamlineThemeData.dividerStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -266,11 +268,9 @@ class _GroovePainter extends CustomPainter {
   bool shouldRepaint(_GroovePainter old) => old.m != m;
 }
 
-/// A list whose rows can be put in another order: each row a flush enamel
-/// plate with a catalin grip at its end, ribbed for the finger. Drag the
-/// grip (or long-press the row) and the row slides along the list's rail;
-/// with focus on the grip, a screen reader's actions or Alt and the arrow
-/// keys move it.
+/// A list whose rows can be moved. Drag a row by the handle at its end, or
+/// anywhere after a long press. With the focus on the handle, Alt and the arrow
+/// keys move it, and a screen reader offers it as an action.
 ///
 /// ```dart
 /// StreamlineReorderableList<String>(
@@ -282,7 +282,7 @@ class _GroovePainter extends CustomPainter {
 ///
 /// {@category Lists}
 class StreamlineReorderableList<T extends Object> extends StatelessWidget {
-  /// A list of [items] in their order.
+  /// A list of [items].
   const StreamlineReorderableList({
     super.key,
     required this.items,
@@ -296,32 +296,32 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows' items, in order.
+  /// The items, in order.
   final List<T> items;
 
   /// Called to move the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
 
-  /// An item's name, for the row and for a screen reader.
+  /// The name of an item, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds a row's content; its name in body type when null.
+  /// Builds the content of a row; null shows its name.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// A key for each item; the item itself when null.
+  /// A key for each item; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Whether a long press anywhere on a row picks it up.
+  /// Whether a long press anywhere on a row lifts it.
   final bool longPressToDrag;
 
-  /// Whether the list is as tall as its rows.
+  /// Whether the list is only as high as its rows.
   final bool shrinkWrap;
 
-  /// Its scroll controller.
+  /// The scroll controller.
   final ScrollController? controller;
 
-  /// Its style over [StreamlineThemeData.reorderableListStyle]:
-  /// `foregroundColor` and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.reorderableListStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -480,15 +480,13 @@ class _HeldRowPainter extends CustomPainter {
 /// {@category Lists}
 typedef StreamlineSwipeAction = RawSwipeAction;
 
-/// Opens, shuts and reads a [StreamlineSwipeActions].
+/// Opens and closes a [StreamlineSwipeActions] and tells whether it is open.
 ///
 /// {@category Lists}
 typedef StreamlineSwipeActionsController = RawSwipeActionsController;
 
-/// A row with actions behind it: swipe the row along its rail and catalin
-/// keys seated in the rail come into view, a destructive one as the stop
-/// key. A full swipe runs the outermost action. A screen reader offers the
-/// actions as the row's own.
+/// A row with actions behind it, which a swipe shows. A swipe all the way does
+/// the outermost one. A screen reader offers them as actions of the row.
 ///
 /// ```dart
 /// StreamlineSwipeActions(
@@ -521,25 +519,25 @@ class StreamlineSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// Actions shown by a swipe toward the end edge.
+  /// The actions that a swipe toward the end shows.
   final List<StreamlineSwipeAction> startActions;
 
-  /// Actions shown by a swipe toward the start edge.
+  /// The actions that a swipe toward the start shows.
   final List<StreamlineSwipeAction> endActions;
 
-  /// Whether a full swipe runs the outermost action.
+  /// Whether a swipe all the way does the outermost action.
   final bool fullSwipe;
 
-  /// Opens and shuts it.
+  /// Opens and closes it.
   final StreamlineSwipeActionsController? controller;
 
-  /// Called as the actions show or hide.
+  /// Called when the actions show or hide.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its style over [StreamlineThemeData.swipeActionsStyle]: `backgroundColor`
-  /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.swipeActionsStyle]. Uses
+  /// `backgroundColor` and `foregroundColor` for the buttons, `textStyle` and
+  /// its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -661,8 +659,8 @@ class StreamlineSwipeActions extends StatelessWidget {
   }
 }
 
-/// A section's heading over a group of rows: its name engraved in small
-/// capitals, with an optional action at its end.
+/// The heading of a section, in small capitals, with an optional action at its
+/// end.
 ///
 /// ```dart
 /// StreamlineSectionHeader(
@@ -673,7 +671,7 @@ class StreamlineSwipeActions extends StatelessWidget {
 ///
 /// {@category Lists}
 class StreamlineSectionHeader extends StatelessWidget {
-  /// A heading named [title].
+  /// A heading with [title].
   const StreamlineSectionHeader({
     super.key,
     required this.title,
@@ -681,14 +679,14 @@ class StreamlineSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The section's name.
+  /// The heading.
   final String title;
 
-  /// An action at its end, such as a [StreamlineLink].
+  /// A widget at its end, as a [StreamlineLink].
   final Widget? trailing;
 
-  /// Its style over [StreamlineThemeData.sectionHeaderStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.sectionHeaderStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -740,8 +738,8 @@ class StreamlineSectionHeader extends StatelessWidget {
   }
 }
 
-/// Rows grouped on one enamel panel in a chrome frame, an engraved groove
-/// between each, with a [StreamlineSectionHeader] above and a note below.
+/// Rows on one card with lines between them, with a heading above and a note
+/// below.
 ///
 /// ```dart
 /// StreamlineListGroup(
@@ -755,7 +753,7 @@ class StreamlineSectionHeader extends StatelessWidget {
 ///
 /// {@category Lists}
 class StreamlineListGroup extends StatelessWidget {
-  /// A group of [children] rows.
+  /// A group of [children].
   const StreamlineListGroup({
     super.key,
     required this.children,
@@ -767,16 +765,16 @@ class StreamlineListGroup extends StatelessWidget {
   /// The rows, usually [StreamlineListTile]s.
   final List<Widget> children;
 
-  /// Above the panel, usually a [StreamlineSectionHeader].
+  /// What stands above the card, usually a [StreamlineSectionHeader].
   final Widget? header;
 
-  /// A note below the panel.
+  /// A note below the card.
   final Widget? footer;
 
-  /// Its style over [StreamlineThemeData.listGroupStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.listGroupStyle]. Uses
+  /// `backgroundColor` for the surface, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -852,13 +850,12 @@ class _GroupPainter extends CustomPainter {
   bool shouldRepaint(_GroupPainter old) => old.m != m || old.radius != radius;
 }
 
-/// A [StreamlineTree]'s nodes and which are open and selected.
+/// The nodes of a [StreamlineTree], and which are open and selected.
 typedef StreamlineTreeController<T extends Object> = RawTreeController<T>;
 
-/// A tree view: each node a flush row on the panel, indented by its depth,
-/// a chevron at its start that turns to open it, the selected row held in
-/// like the current place of a rail. Arrows walk it, Right opens and Left
-/// closes, Enter activates.
+/// A tree: rows that open to show the rows inside them. The arrow keys move
+/// through it, right opens a row and left closes it, and Enter calls
+/// [onActivate].
 ///
 /// ```dart
 /// final tree = StreamlineTreeController<String>(
@@ -871,7 +868,7 @@ typedef StreamlineTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Lists}
 class StreamlineTree<T extends Object> extends StatelessWidget {
-  /// A tree view of [controller].
+  /// A tree of the nodes of [controller].
   const StreamlineTree({
     super.key,
     required this.controller,
@@ -882,24 +879,25 @@ class StreamlineTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, and which are open and selected. The caller makes it, keeps
-  /// it across rebuilds and disposes it.
+  /// The nodes, and which are open and selected. You create it, keep it between
+  /// builds and dispose it.
   final StreamlineTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of a node.
   final String Function(T node) labelOf;
 
-  /// A node's icon, usually a [StreamlineIcon]; null for none.
+  /// The icon of a node, usually a [StreamlineIcon]; null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// A row's Enter, or a press on a leaf.
+  /// Called when a row without others inside is pressed, and with Enter on any
+  /// row.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.treeViewStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.treeViewStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

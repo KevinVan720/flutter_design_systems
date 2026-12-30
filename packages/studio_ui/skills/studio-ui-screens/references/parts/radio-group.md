@@ -20,7 +20,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `String? semanticLabel`: Spoken name of this option.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool isError = false`: Whether the choice is wrong: the key takes the danger light on its edge, as a checkbox's `isError` lights its box, and a screen reader hears it as invalid.
+- `bool isError = false`: Whether it shows an error.
 
 ## Choose a delivery method
 

@@ -17,12 +17,12 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<T> options`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `required String Function(T) labelOf`: Each key's legend (its name, when it shows a glyph).
-- `Widget Function(BuildContext, T)? labelBuilder`: Each key's legend as a widget, in place of `labelOf`'s text (which stay its name): a `Text` is drawn in the key's lettering, its own style merged over it.
-- `Widget Function(T)? iconOf`: Each key's glyph; null shows legends.
+- `required String Function(T) labelOf`: The label of a button, or its name for a screen reader when it shows an icon.
+- `Widget Function(BuildContext, T)? labelBuilder`: Builds the label of a button, in place of the text of `labelOf`, which stays its name.
+- `Widget Function(T)? iconOf`: The icon of a button; null shows labels.
 - `bool multiSelectionEnabled = true`: Allows a single layout when false.
 - `bool emptySelectionAllowed = true`: Keeps one layout selected when false.
-- `bool Function(T)? isEnabled`: Whether `value`'s key may be pressed.
+- `bool Function(T)? isEnabled`: Whether the button of a value can be pressed; null allows all.
 - `String? semanticLabel`: Names the group.
 
 ## Choose a layout

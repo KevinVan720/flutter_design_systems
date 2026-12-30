@@ -9,21 +9,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what a [SpectrumWorkMark] shows.
+/// The state of a task, for a [SpectrumWorkMark].
 ///
 /// {@category Feedback}
 typedef SpectrumWorkState = RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. A plain ring waits; at work a blue arc runs round it; two bars in
-/// it are a pause, a check is done, a cross in a red ring is failed, and a full
-/// disc with a question mark needs its reader.
-///
-/// When [state] changes one sign is drawn as the other goes. Under Reduce
-/// Motion nothing turns and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const SpectrumWorkMark(state: SpectrumWorkState.working)
@@ -31,7 +23,7 @@ typedef SpectrumWorkState = RawWorkState;
 ///
 /// {@category Feedback}
 class SpectrumWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// An icon for [state].
   const SpectrumWorkMark({
     super.key,
     required this.state,
@@ -40,18 +32,21 @@ class SpectrumWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final SpectrumWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.workMarkStyle]:
-  /// [RawStyle.backgroundColor] the arc and the full disc,
-  /// [RawStyle.foregroundColor] the ring and the sign in it.
+  /// Its style, over [SpectrumThemeData.workMarkStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour while the task is running or waits
+  /// for the user, `foregroundColor`, that of the pause and the check mark, and
+  /// `motion`.
   final SpectrumStyle? style;
 
   @override

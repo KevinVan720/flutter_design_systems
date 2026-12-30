@@ -1,6 +1,5 @@
-/// Confirmations nobody gives by accident: a knob slid to the end of its track
-/// ([RawSlideToConfirm]) and a button held until it is full
-/// ([RawHoldToConfirm]).
+/// Two ways to confirm something that must not happen by accident: slide a knob
+/// to the end, or hold a button.
 library;
 
 import 'dart:async';
@@ -19,23 +18,24 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'work_mark.dart' show RawWorkState;
 
-/// What a [RawSlideToConfirm] or a [RawHoldToConfirm] does once it is
-/// confirmed; a [Future] is waited for.
+/// Called when the user has confirmed. When it returns a [Future], the widget
+/// shows that it is working until that completes.
 ///
 /// {@category Controls}
 typedef RawConfirmCallback = FutureOr<void> Function();
 
-/// Hears what a confirmation failed with.
+/// Called with the error when a [RawConfirmCallback] fails.
 ///
 /// {@category Controls}
 typedef RawConfirmErrorCallback = void Function(Object error, StackTrace stack);
 
-/// What a [RawSlideToConfirm] or a [RawHoldToConfirm] is drawn from.
+/// What the builder of a [RawSlideToConfirm] or a [RawHoldToConfirm] gets to
+/// draw it.
 ///
 /// {@category Controls}
 @immutable
 class RawConfirmDetails {
-  /// A confirmation's details; the widget makes them.
+  /// Made by the widget.
   const RawConfirmDetails({
     required this.state,
     required this.label,
@@ -44,31 +44,27 @@ class RawConfirmDetails {
     required this.states,
   });
 
-  /// Where it stands: [RawWorkState.waiting] for its reader,
-  /// [RawWorkState.working] while what it started runs, then
-  /// [RawWorkState.done], or for a moment [RawWorkState.failed]. The other
-  /// states do not come.
+  /// Whether it waits for the user, works, is done or has failed. It is only
+  /// ever [RawWorkState.waiting], [RawWorkState.working], [RawWorkState.done]
+  /// or, for 3 seconds, [RawWorkState.failed].
   final RawWorkState state;
 
-  /// The words to show now: its label, a word of help for a moment ("Keep
-  /// holding"), or what [state] says.
+  /// The text to show now: the label, a hint such as "Keep holding", or what is
+  /// happening.
   final String label;
 
-  /// How far it is: the knob's place along its track, or how full the button
-  /// is, 0 to 1.
+  /// How far the knob is, or how full the button is, from 0 to 1.
   final double progress;
 
-  /// Whether a press on the place at its end confirms it now: the knob was
-  /// pressed, not slid. Show the place while this is true.
+  /// Whether a press at the end confirms now. This is a second way for those
+  /// who can't slide or hold: draw a button there while it is true.
   final bool isArmed;
 
-  /// Its states: [WidgetState.pressed] while it is held,
-  /// [WidgetState.focused] while its focus shows, [WidgetState.hovered],
-  /// [WidgetState.disabled].
+  /// The states: hovered, focused (by the keyboard), pressed and disabled.
   final Set<WidgetState> states;
 }
 
-/// Draws a [RawSlideToConfirm] or a [RawHoldToConfirm].
+/// Builds a [RawSlideToConfirm] or a [RawHoldToConfirm].
 ///
 /// {@category Controls}
 typedef RawConfirmBuilder = Widget Function(
@@ -119,7 +115,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
 
   bool get enabled => onConfirm != null;
 
-  /// Whether it can be moved, held or pressed now.
+  /// Whether the user can confirm now.
   bool get waits =>
       enabled && (work == RawWorkState.waiting || work == RawWorkState.failed);
 
@@ -153,15 +149,15 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
     super.dispose();
   }
 
-  /// A new try: a failure is no longer said.
+  /// Starts a new try and removes the text of a failure.
   void begin() {
     _helpTimer?.cancel();
     _help = null;
     if (work == RawWorkState.failed) work = RawWorkState.waiting;
   }
 
-  /// Shows and says [text] in the place of the label, for [time] or until
-  /// something else happens.
+  /// Shows [text] in place of the label for [time], or until something else
+  /// happens.
   void help(String text, {Duration? time}) {
     _helpTimer?.cancel();
     setState(() => _help = text);
@@ -170,8 +166,8 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
     _helpTimer = Timer(time, () => setState(() => _help = null));
   }
 
-  /// Offers the press on the place at the end; [byReader], to a screen reader,
-  /// which goes there and is given its own time.
+  /// Lets a press at the end confirm. With [byReader], for a screen reader, it
+  /// doesn't end after a time.
   void arm({required bool byReader}) {
     begin();
     _armedTimer?.cancel();
@@ -260,8 +256,8 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
     },
   );
 
-  /// [face] and the [controls] over it as one button, with the place at the
-  /// end, [endExtent] long, while it is [armed].
+  /// Puts the [controls] over what is drawn in [face], and the button to
+  /// confirm at the end, [endExtent] wide.
   Widget frame({
     required Widget face,
     required Widget controls,
@@ -329,38 +325,16 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
   }
 }
 
-/// A knob slid to the end of its track to confirm something that should not
-/// happen by accident: a payment, an order.
+/// A knob that the user slides to the end to confirm something that must not
+/// happen by accident, such as a payment.
 ///
-/// ## Anatomy
+/// After that [onConfirm] runs, and [builder] shows that it works and when it
+/// is done. When it fails, the knob goes back. To use it again, give the widget
+/// a new key.
 ///
-/// [builder] draws the track, the words ([RawConfirmDetails.label]) and the
-/// knob, [thumbExtent] wide with the room round it, at
-/// [RawConfirmDetails.progress] of its way. The track takes the width it is
-/// given, or 320 where nothing limits it, as in a [Row].
-///
-/// ## Confirming
-///
-/// The knob goes with the finger or the mouse and runs back when it is let go
-/// too early; let go at the end, or thrown past the middle, it confirms.
-/// [onConfirm] runs then; while its [Future] does, the state is
-/// [RawWorkState.working], then [RawWorkState.done], which stays. When it
-/// throws, the knob goes back and [onError] hears why. To begin again, give
-/// the widget a new key.
-///
-/// A press on the track beside the knob confirms nothing: the knob shows where
-/// to take hold, pressed for a moment and a step out of its place.
-///
-/// ## Without sliding
-///
-/// A press on the knob takes a step forward and offers a place at the end of
-/// the track ([RawConfirmDetails.isArmed]); a press there confirms, and after
-/// 5 seconds without one the knob goes back. A screen reader does the same:
-/// the button first, then a button that says Confirm. With the keyboard the
-/// arrow keys move the knob, End takes it to the end and Home back, and there
-/// Enter or Space confirms. No single key or press does.
-///
-/// Its direction is the reader's.
+/// Those who can't slide press the knob, and then the button that appears at
+/// the end ([RawConfirmDetails.isArmed]). With a keyboard, the arrow keys move
+/// the knob and Enter confirms.
 ///
 /// ```dart
 /// RawSlideToConfirm(
@@ -384,7 +358,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
 ///
 /// {@category Controls}
 class RawSlideToConfirm extends StatefulWidget {
-  /// A knob to slide, which says [label].
+  /// A knob to slide, with the text [label].
   const RawSlideToConfirm({
     super.key,
     required this.label,
@@ -399,36 +373,37 @@ class RawSlideToConfirm extends StatefulWidget {
     this.motion = const RawMotion.spring(dampingRatio: .8, stiffness: 500),
   });
 
-  /// What it does, in words ("Slide to pay $48.00").
+  /// The text, such as "Slide to pay $48.00".
   final String label;
 
-  /// Runs once it is confirmed; null: it is disabled.
+  /// Called when the user has confirmed; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// How wide the knob is along the track, with the room round it.
+  /// The width of the knob, with the space round it.
   final double thumbExtent;
 
-  /// Draws it.
+  /// Builds it.
   final RawConfirmBuilder builder;
 
-  /// The words while [onConfirm] runs; null:
-  /// [RawWidgetsLocalizations]' "Working".
+  /// The text while [onConfirm] works; null uses
+  /// [RawWidgetsLocalizations.workStateLabel].
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null uses
+  /// [RawWidgetsLocalizations.workStateLabel].
   final String? doneLabel;
 
-  /// Hears what [onConfirm] threw; null: Flutter's error report does.
+  /// Called when [onConfirm] fails; null reports the error to Flutter.
   final RawConfirmErrorCallback? onError;
 
-  /// The focus node; null creates one.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How the knob goes where no finger takes it; with less motion it is there
-  /// at once.
+  /// How the knob moves when nobody drags it. With Reduce Motion it moves at
+  /// once.
   final RawMotion motion;
 
   @override
@@ -731,27 +706,15 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
   bool _dragging = false;
 }
 
-/// A button held until it is full to confirm something that should not happen
-/// by accident: deleting, leaving.
+/// A button that the user holds to confirm something that must not happen by
+/// accident, such as deleting.
 ///
-/// ## Anatomy
+/// It fills while it is held, and when it is full [onConfirm] runs. Released
+/// too early, it empties and says to keep holding. What follows is as in a
+/// [RawSlideToConfirm].
 ///
-/// [builder] draws the button, its words ([RawConfirmDetails.label]) and how
-/// full it is ([RawConfirmDetails.progress]).
-///
-/// ## Confirming
-///
-/// While a finger, a mouse, Enter or Space holds it, it fills in [duration];
-/// full, it confirms. Let go before, it runs back and says to keep holding.
-/// [onConfirm] and what follows are as in a [RawSlideToConfirm].
-///
-/// ## Screen reader
-///
-/// A button. Pressed, it offers a second one that says Confirm
-/// ([RawConfirmDetails.isArmed]); that one confirms.
-///
-/// The filling is how far the hold has come, not decoration: it runs at the
-/// same speed under Reduce Motion.
+/// With a screen reader, a press shows a second button that confirms
+/// ([RawConfirmDetails.isArmed]).
 ///
 /// ```dart
 /// RawHoldToConfirm(
@@ -766,7 +729,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
 ///
 /// {@category Controls}
 class RawHoldToConfirm extends StatefulWidget {
-  /// A button to hold, which says [label].
+  /// A button to hold, with the text [label].
   const RawHoldToConfirm({
     super.key,
     required this.label,
@@ -784,35 +747,37 @@ class RawHoldToConfirm extends StatefulWidget {
     ),
   });
 
-  /// What it does, in words ("Hold to delete").
+  /// The text, such as "Hold to delete".
   final String label;
 
-  /// Runs once it is confirmed; null: it is disabled.
+  /// Called when the user has confirmed; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// Draws it.
+  /// Builds it.
   final RawConfirmBuilder builder;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm] runs; null:
-  /// [RawWidgetsLocalizations]' "Working".
+  /// The text while [onConfirm] works; null uses
+  /// [RawWidgetsLocalizations.workStateLabel].
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null uses
+  /// [RawWidgetsLocalizations.workStateLabel].
   final String? doneLabel;
 
-  /// Hears what [onConfirm] threw; null: Flutter's error report does.
+  /// Called when [onConfirm] fails; null reports the error to Flutter.
   final RawConfirmErrorCallback? onError;
 
-  /// The focus node; null creates one.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How it runs back; with less motion it is back at once.
+  /// How it empties when it is released too early. With Reduce Motion it does
+  /// so at once.
   final RawMotion motion;
 
   @override

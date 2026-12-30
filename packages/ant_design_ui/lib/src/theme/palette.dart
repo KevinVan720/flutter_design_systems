@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// The twelve colours of Ant Design, each the sixth step of a palette of ten.
-///
-/// Any of them can be an app's main colour:
+/// The twelve colours of Ant Design. Any of them can be the main colour of an
+/// app:
 ///
 /// ```dart
 /// AntThemeData.light(primary: AntHue.purple.color)
@@ -37,7 +36,7 @@ enum AntHue {
   /// Cyan.
   cyan(Color(0xFF13C2C2)),
 
-  /// Daybreak blue, the usual main colour.
+  /// Daybreak blue, the main colour by default.
   blue(Color(0xFF1677FF)),
 
   /// Geek blue.
@@ -51,15 +50,14 @@ enum AntHue {
 
   const AntHue(this.color);
 
-  /// The colour itself, on a light page.
+  /// The colour in light mode.
   final Color color;
 }
 
-/// Ten steps of one colour, by Ant Design's own rule: from 1, a pale ground,
-/// over 6, the colour itself, to 10, the darkest.
+/// Ten steps of one colour, by Ant Design's rule: 1 is the palest, 6 the colour
+/// itself and 10 the darkest.
 ///
-/// On a dark page the steps run the other way, from a deep ground to a pale
-/// tone.
+/// In dark mode 1 is the darkest and 10 the palest.
 ///
 /// ```dart
 /// final green = AntPalette.of(AntHue.green);
@@ -71,8 +69,8 @@ enum AntHue {
 class AntPalette {
   const AntPalette._(this._steps);
 
-  /// The steps of [color], on a dark page when [dark], whose cards are
-  /// [background].
+  /// The steps of [color]. For dark mode, set [dark] and the [background] of
+  /// the cards.
   factory AntPalette.from(
     Color color, {
     bool dark = false,
@@ -93,7 +91,7 @@ class AntPalette {
     );
   }
 
-  /// The steps of [hue], on a dark page when [dark].
+  /// The steps of [hue], or with [dark] those for dark mode.
   factory AntPalette.of(AntHue hue, {bool dark = false}) =>
       _known[(hue, dark)] ??= AntPalette.from(hue.color, dark: dark);
 
@@ -113,8 +111,8 @@ class AntPalette {
     (1, 0.98),
   ];
 
-  /// These steps for someone who asks for more contrast: the two grounds stay,
-  /// and the rest can be read on them. Not for an app.
+  /// These steps for high contrast: all but the first two are strong enough to
+  /// read on those.
   @internal
   AntPalette strong({required bool dark}) {
     final tone = antDeep(this[6], dark: dark);
@@ -123,13 +121,13 @@ class AntPalette {
 
   final List<Color> _steps;
 
-  /// The step [step], 1 to 10.
+  /// The colour of [step], from 1 to 10.
   Color operator [](int step) {
     RangeError.checkValueInInterval(step, 1, 10, 'step');
     return _steps[step - 1];
   }
 
-  /// The colour itself: step 6.
+  /// The colour of step 6.
   Color get base => this[6];
 
   @override
@@ -142,8 +140,8 @@ class AntPalette {
 
 int _byte(double channel) => (channel * 255).round();
 
-/// [color] deep enough to be read easily on a light page, or pale enough for a
-/// [dark] one. Not exported.
+/// [color] made dark enough to read on a light page, or light enough for a
+/// [dark] one.
 Color antDeep(Color color, {required bool dark}) {
   final end = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
   for (var i = 0; ; i++) {
@@ -153,7 +151,7 @@ Color antDeep(Color color, {required bool dark}) {
   }
 }
 
-/// [from] with [share] of [to] in it, in whole steps of 255. Not exported.
+/// [from] mixed with a [share] of [to].
 Color antMix(Color from, Color to, double share) {
   int at(double a, double b) =>
       ((_byte(b) - _byte(a)) * share + _byte(a) + 1e-9).round();
@@ -165,7 +163,7 @@ Color antMix(Color from, Color to, double share) {
   );
 }
 
-/// The clearest colour that looks like [color] on [ground]. Not exported.
+/// The most transparent colour that looks like [color] on [ground].
 Color antClear(Color color, Color ground) {
   final front = [_byte(color.r), _byte(color.g), _byte(color.b)];
   final back = [_byte(ground.r), _byte(ground.g), _byte(ground.b)];

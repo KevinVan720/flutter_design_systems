@@ -6,8 +6,8 @@ import 'surface/face.dart';
 
 // Not exported.
 
-/// What the web draws once ahead, unseen: a dialog on its way in over a dimmed
-/// page. Without it the first menu, dialog or page would open late.
+/// What the web version draws once at the start, invisible, so that the first
+/// menu, dialog or page opens without a delay.
 final List<WidgetBuilder> weDrawnAhead = [(_) => const _Dialog()];
 
 class _Dialog extends StatelessWidget {

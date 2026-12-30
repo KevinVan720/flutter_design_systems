@@ -3,19 +3,23 @@
 //
 // Three things are counted, for each frame that is drawn:
 //
-// - Passes: how often the engine goes over to another surface and draws there. A blur of what lies behind takes several,
-//   a soft shadow that isn't a plain rounded box's too, and a phone's graphics card hands its whole picture over each
-//   time.
+// - Passes: how often the engine goes over to another surface and draws there. A blur of what lies behind takes
+//   several, a soft shadow that isn't a plain rounded box's too, and a phone's graphics card hands its whole picture
+//   over each time.
 // - Screens: the area it draws into in these passes, as a multiple of the window's.
-// - Pictures, for each step of a wheel: without WebAssembly the engine works a plain round box out on the graphics card.
-//   Any other outline it clips to, fills or blurs (a cut or an eased corner, an outline with a hole) it first draws on
-//   the processor and hands over as a picture, again for every place a scroll takes it to: a slow scroll, and memory that
-//   fills.
+// - Pictures, for each step of a wheel: without WebAssembly the engine works a plain round box out on the graphics
+//   card. Any other outline it clips to, fills or blurs (a cut or an eased corner, an outline with a hole) it first
+//   draws on the processor and hands over as a picture, again for every place a scroll takes it to: a slow scroll, and
+//   memory that fills.
 //
-// The page is scrolled through a first time before anything is counted, and every step is drawn before the next is
-// turned. The graphics card's own work is left out: a machine without one takes seconds for a frame, and nothing here is
-// a speed. The page's clocks stand still for the same reason: an agent of Stint that finishes its work 24 seconds after
-// the app opened did so in the middle of the scroll on one machine and after it on another.
+// Once for each look, as it comes, the programs are counted that the engine has the graphics card's driver build for
+// the first pictures of a page and for a first scroll, and that read a texture. Each stops an iPhone for 150 to 200 ms,
+// any other for 7 to 40.
+//
+// The page is scrolled through a first time before a frame's cost is counted, and every step is drawn before the next
+// is turned. The graphics card's own work is left out: a machine without one takes seconds for a frame, and nothing
+// here is a speed. The page's clocks stand still for the same reason: an agent of Stint that finishes its work 24
+// seconds after the app opened did so in the middle of the scroll on one machine and after it on another.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh`:
 //
@@ -85,6 +89,45 @@ const MOST = {
   // 3.4 to 5.3 are counted, fewer on a slow machine.
   studio: [8, 8],
 };
+// The most programs that read a texture, by look: [to open Today, to open and scroll it]. One more than each took when
+// this was written: a run ends with the lines that can come down. Five to open and one more for the scroll are the aim.
+const PROGRAMS = {
+  ant: [4, 4],
+  appliance: [9, 13],
+  brutal: [3, 3],
+  carbon: [3, 5],
+  civic: [2, 3],
+  clay: [21, 23],
+  comic: [7, 11],
+  cupertino: [10, 10],
+  cyberdeck: [4, 5],
+  fluent2: [3, 3],
+  frosted: [27, 36],
+  gloss: [14, 17],
+  hologram: [4, 4],
+  hyper: [24, 42],
+  keycap: [8, 10],
+  lacquer: [5, 6],
+  ledger: [6, 6],
+  // It draws ahead by a clock of its own, which no finger stops: 11 to 19 and 23 to 30 are counted, four at a time.
+  liquid_glass: [24, 35],
+  material: [3, 3],
+  material_expressive: [12, 12],
+  minimal: [3, 4],
+  neumorphism: [9, 10],
+  northern_lights: [12, 12],
+  nothing: [9, 14],
+  one_ui: [5, 6],
+  pixel_art: [3, 3],
+  polariscope: [7, 7],
+  retro_desktop: [4, 7],
+  sketch: [5, 5],
+  spectrum: [4, 4],
+  streamline: [5, 6],
+  studio: [13, 14],
+  terminal: [3, 4],
+  weui: [4, 5],
+};
 const LOAD_MS = 90000;
 // How long a step of the wheel or a letter may take to be drawn. None is, at the page's end.
 const STEP_MS = 3000;
@@ -96,10 +139,12 @@ const address = (look, page) =>
   `${base}${lookData[look].wasm ? 'examples-wasm' : 'examples'}/?stint=${look}&page=${page}&theme=day`;
 
 // Stint in [look] on [page] in a window of its own, with what it draws counted in window.drawing.
-async function open(look, size, page) {
+// With [held], nothing is drawn ahead until window.drawing.letGo is called.
+async function open(look, size, page, held = false) {
   const tab = await browser.newPage(WINDOWS[size]);
-  await tab.addInitScript(() => {
-    const seen = window.drawing = {pictures: 0, frames: 0, passes: 0, area: 0, at: 0, still: false};
+  await tab.addInitScript(held => {
+    const seen = window.drawing = {pictures: 0, frames: 0, passes: 0, area: 0, at: 0, still: false, programs: 0,
+      builtAt: 0};
     // Dart's periodic timers are the browser's.
     const every = window.setInterval;
     window.setInterval = (call, ...rest) => every((...values) => {
@@ -121,6 +166,20 @@ async function open(look, size, page) {
         return upload.apply(this, values);
       };
     }
+    const reading = new WeakSet();
+    const source = gl.shaderSource;
+    gl.shaderSource = function (shader, text) {
+      if (/\btexture(Lod|Proj|Grad)?\s*\(/.test(text)) reading.add(shader);
+      return source.call(this, shader, text);
+    };
+    const link = gl.linkProgram;
+    gl.linkProgram = function (program) {
+      if (this.getAttachedShaders(program).some(shader => reading.has(shader))) {
+        seen.programs++;
+        seen.builtAt = performance.now();
+      }
+      return link.call(this, program);
+    };
     // What is drawn into, on each canvas: the whole surface, or the part a scissor leaves of it.
     const canvases = new Map();
     const stateOf = canvas => {
@@ -176,7 +235,33 @@ async function open(look, size, page) {
         }
       };
     }
-  });
+    if (!held) return;
+    // A finger stirs in the app's corner from the first frame on. While one does, RawDrawAhead builds none of the
+    // programs a first touch would wait for: how many it gets to depends on the machine.
+    addEventListener('flutter-first-frame', () => {
+      let y = 1;
+      const touch = type => (document.elementFromPoint(1, y) ?? document.body).dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true, clientX: 1, clientY: y,
+        pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'pointerdown' ? 0 : -1, buttons: 1,
+      }));
+      touch('pointerdown');
+      let frames = 0;
+      let stirring = true;
+      seen.letGo = () => {
+        if (stirring) touch('pointercancel');
+        stirring = false;
+      };
+      const next = () => {
+        if (!stirring) return;
+        if (++frames % 20 === 0) {
+          y = 3 - y;
+          touch('pointermove');
+        }
+        requestAnimationFrame(next);
+      };
+      next();
+    });
+  }, held);
   await tab.goto(address(look, page));
   await tab.waitForFunction(() => window.drawing.frames > 3, null, {timeout: LOAD_MS});
   await tab.waitForTimeout(3000);
@@ -214,18 +299,21 @@ async function perFrame(tab, size) {
 async function change(tab, preset, theme) {
   await tab.evaluate(params => postMessage({type: 'stint-options', params}, location.origin), {preset, theme});
   await tab.waitForTimeout(500);
-  await tab.waitForFunction(() => performance.now() - window.drawing.at > 400, null, {timeout: STEP_MS}).catch(() => {});
+  await tab.waitForFunction(() => performance.now() - window.drawing.at > 400, null, {timeout: STEP_MS})
+    .catch(() => {});
 }
 
-// Scrolls Today with a finger on the phone and a wheel on the desktop, the page's clocks held or [running]: as [deep] and
-// as fast as a finger goes in one sweep, for what a frame takes, or a few times down and back in steps no two of which end
-// at the same place, for the pictures.
-// No two sweeps take the same steps: the engine keeps a shadow it has blurred, and would find it again where it has been.
+// How far a sweep goes at a step. No two sweeps take the same: the engine keeps a shadow it has blurred, and would find
+// it again where it has been.
 let sweeps = 0;
-async function scroll(tab, size, deep, running) {
+const nextSweep = () => 11.6 + 0.0713 * (sweeps++ % 13);
+
+// Scrolls Today with a finger on the phone and a wheel on the desktop, the page's clocks held or [running]: as [deep]
+// and as fast as a finger goes in one sweep, for what a frame takes, or a few times down and back in steps no two of
+// which end at the same place, for the pictures.
+async function scroll(tab, size, deep, running, sweep = nextSweep()) {
   const {width, height} = WINDOWS[size].viewport;
   const x = width * 0.6;
-  const sweep = 11.6 + 0.0713 * (sweeps++ % 13);
   let by;
   let finger;
   if (size === 'phone') {
@@ -270,8 +358,8 @@ async function scroll(tab, size, deep, running) {
   }
 }
 
-// Where a finger finds the field of a chat, by what a screen reader is told. In a visit of its own: the one whose frames
-// are counted is a plain one.
+// Where a finger finds the field of a chat, by what a screen reader is told. In a visit of its own: the one whose
+// frames are counted is a plain one.
 async function chatField(look) {
   const tab = await browser.newPage({...WINDOWS.phone, deviceScaleFactor: 1});
   try {
@@ -311,8 +399,9 @@ function tell(look, size, preset, doing, found, limits, notes) {
   const over = Object.keys(limits).filter(what => found[what] > limits[what]);
   if (over.length) failed++;
   const name = preset === 'default' ? look : `${look}/${preset}`;
-  const counts = Object.entries(limits).map(([what, most]) => `${found[what].toFixed(1)} ${what}, at most ${most}`);
-  console.log(`${over.length ? 'FAIL' : 'ok  '} ${name} ${size}, ${doing}: ${counts.join('; ')}${[...notes].map(note => ` (${note})`).join('')}`);
+  const counts = Object.entries(limits).map(([what, most]) => `${+found[what].toFixed(1)} ${what}, at most ${most}`);
+  const words = [...notes].map(note => ` (${note})`).join('');
+  console.log(`${over.length ? 'FAIL' : 'ok  '} ${name} ${size}, ${doing}: ${counts.join('; ')}${words}`);
   all.push({look, preset, size, doing, ...found, notes: [...notes]});
 }
 function lost(look, size, doing, error) {
@@ -320,8 +409,8 @@ function lost(look, size, doing, error) {
   console.log(`FAIL ${look} ${size}, ${doing}: ${error.message.split('\n')[0]}`);
 }
 
-// Now and then a page, which isn't really drawn here, takes a step or a letter and draws no more until a clock ticks. One
-// that stops is counted again with its clocks running. What [count] finds, and a word on how.
+// Now and then a page, which isn't really drawn here, takes a step or a letter and draws no more until a clock ticks.
+// One that stops is counted again with its clocks running. What [count] finds, and a word on how.
 async function steadily(tab, count) {
   try {
     return [await count(false), ''];
@@ -335,8 +424,9 @@ async function steadily(tab, count) {
 }
 
 // What [count] finds in a look on the phone: as it comes and, when asked for, in every preset, the dearer of day and
-// night. A page that has just opened or changed may first make pictures of what it will draw again and again (glass over
-// what stands still), one at a time while nothing moves: what is over its limit is counted again once it has rested.
+// night. A page that has just opened or changed may first make pictures of what it will draw again and again (glass
+// over what stands still), one at a time while nothing moves: what is over its limit is counted again once it has
+// rested.
 async function onPhone(tab, look, doing, limits, count) {
   const presets = args.presets ? Object.keys(lookData[look].styles ?? {}) : [];
   for (const preset of new Set(['default', ...presets])) {
@@ -360,9 +450,35 @@ async function onPhone(tab, look, doing, limits, count) {
   }
 }
 
+// The lines of PROGRAMS that can come down.
+const lower = [];
+
+// The programs that read a texture: those the first pictures of Today take in [look], and those with a first scroll.
+async function programs(tab, look) {
+  const built = async rest => {
+    await tab.waitForTimeout(rest);
+    await tab.waitForFunction(rest => performance.now() - window.drawing.builtAt > rest, rest, {timeout: LOAD_MS});
+    return tab.evaluate(() => window.drawing.programs);
+  };
+  const opened = await built(1500);
+  const [, note] = await steadily(tab, running => scroll(tab, 'phone', true, running, 12.09));
+  // Glass that has moved makes a picture of what lies behind it after five seconds of rest, with programs of its own.
+  const scrolled = await built(6000);
+  await tab.evaluate(() => window.drawing.letGo());
+  const most = PROGRAMS[look] ?? [6, 7];
+  const next = [opened + 1, scrolled + 1];
+  if (next.some((n, i) => n < most[i] - 1)) {
+    lower.push(`  ${look}: [${next.map((n, i) => Math.min(n, most[i])).join(', ')}],`);
+  }
+  tell(look, 'phone', 'default', 'opened and scrolled for the first time',
+    {'programs to open': opened, 'with the scroll': scrolled},
+    {'programs to open': most[0], 'with the scroll': most[1]}, note ? [note] : []);
+}
+
 async function today(look, size) {
-  const tab = await open(look, size, 'today');
+  const tab = await open(look, size, 'today', size === 'phone');
   try {
+    if (size === 'phone') await programs(tab, look);
     if (!lookData[look].wasm) {
       const [found, note] = await steadily(tab, running => scroll(tab, size, false, running));
       const most = MOST[look]?.[Object.keys(WINDOWS).indexOf(size)] ?? 1;
@@ -397,5 +513,6 @@ await Promise.all(Array.from({length: Number(args.jobs)}, async () => {
 }));
 await browser.close();
 if (args.out) fs.writeFileSync(args.out, JSON.stringify(all, null, 1));
+if (lower.length) console.log(`Well under their lines in PROGRAMS, which can come down to these if it stays so:\n${lower.sort().join('\n')}`);
 console.log(failed ? `${failed} counts are past their limit` : 'every look draws within its limit');
 process.exitCode = failed ? 1 : 0;

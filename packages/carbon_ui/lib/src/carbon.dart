@@ -1,7 +1,5 @@
-/// Carbon: a quiet, square product look on a strict grid. Flat planes of
-/// grey stand in for shadows, every field sits on a rule, and a rule marks
-/// where you are: the chosen tab, the chosen place, the focused part. Type
-/// carries the hierarchy, in one neutral grotesk (Instrument Sans).
+/// IBM's Carbon Design System for Flutter. This library has the theme, the app
+/// shell and every component.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

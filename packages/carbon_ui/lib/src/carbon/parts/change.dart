@@ -1,11 +1,11 @@
-/// How the parts for change move in Carbon: a short fade in place, no travel.
+/// How one content changes to another.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// [child] seen only in the second half of its [presence], so of two pieces
-/// changing places the old one is gone before the new one shows.
+/// [child] that only shows in the second half of [presence], so that the old
+/// content is gone before the new one appears.
 Widget carbonFadeThrough(Animation<double> presence, Widget child) =>
     AnimatedBuilder(
       animation: presence,
@@ -16,8 +16,8 @@ Widget carbonFadeThrough(Animation<double> presence, Widget child) =>
       ),
     );
 
-/// A digit moving out of its place and the next one in behind it: from below
-/// as the number grows, from above as it falls.
+/// A digit that rolls up or down to the next one, by whether the number goes
+/// [isUp].
 Widget carbonRoll(RawSwapDetails details, bool isUp, Widget child) {
   final from = isUp == details.isLeaving ? -1.0 : 1.0;
   return ClipRect(

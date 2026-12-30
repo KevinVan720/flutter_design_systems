@@ -1,30 +1,28 @@
-/// Appliance's own words, the few that ui_core's RawWidgetsLocalizations has
-/// no entry for. English by default; an app in another language gives its
-/// own through Flutter's localizations.
+/// The texts of Appliance's components that ui_core's `RawWidgetsLocalizations`
+/// doesn't have.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings Appliance's parts speak that ui_core's
-/// `RawWidgetsLocalizations` does not carry.
+/// The few texts of Appliance's own, mostly for a screen reader. They are in
+/// English. For another language, extend this class and give it to the app with
+/// a `LocalizationsDelegate<ApplianceLocalizations>` in
+/// `localizationsDelegates`.
 ///
-/// The class is English. An app in another language subclasses it and gives
-/// it to [Localizations] with a `LocalizationsDelegate<ApplianceLocalizations>`
-/// in its `localizationsDelegates`. With none, Appliance speaks English, and in
-/// another language says ui_core's words for what ui_core has a word for: a
-/// step's or a page's place (Schritt 2 von 5, 2 von 4 in German).
+/// All other texts, and here [stepOf] and [pageOf], come from ui_core's
+/// `RawWidgetsLocalizations` in the user's language.
 ///
 /// ```dart
 /// Text(ApplianceLocalizations.of(context).totalLabel)
 /// ```
 @immutable
 class ApplianceLocalizations {
-  /// English.
+  /// The texts in English.
   const ApplianceLocalizations();
 
-  /// The app's [ApplianceLocalizations] for [context]'s locale, else English,
-  /// with ui_core's words where it has them in another language.
+  /// The texts for [context]: those that your app gives, or else the English
+  /// ones, with ui_core's where it has them in the user's language.
   static ApplianceLocalizations of(BuildContext context) =>
       Localizations.of<ApplianceLocalizations>(
         context,
@@ -34,51 +32,47 @@ class ApplianceLocalizations {
           ? const ApplianceLocalizations()
           : _ApplianceLocalizationsShared(RawWidgetsLocalizations.of(context)));
 
-  /// A drop zone's key, when the app gives none (English: Choose a file).
+  /// The label of the button of a file drop: "Choose a file".
   String get chooseFileLabel => 'Choose a file';
 
-  /// A password field's label, when the app gives none (English: Password).
+  /// The label of a password field: "Password".
   String get passwordLabel => 'Password';
 
-  /// What a screen reader calls a breadcrumb's path as a whole (English:
-  /// Breadcrumb).
+  /// The name of a breadcrumb for a screen reader: "Breadcrumb".
   String get breadcrumbLabel => 'Breadcrumb';
 
-  /// What a screen reader calls a pagination's keys as a whole (English:
-  /// Pages).
+  /// The name of a pagination for a screen reader: "Pages".
   String get paginationLabel => 'Pages';
 
-  /// A data table's box that selects every row on the page (English: Select
-  /// every row on the page).
+  /// The name of the checkbox that selects all rows of a page: "Select every
+  /// row on the page".
   String get selectPageLabel => 'Select every row on the page';
 
-  /// A data table row's box: [row] is the row's name, or null (English:
-  /// Select row, Select Basil).
+  /// The name of a row's checkbox: "Select row", or "Select Basil" with the
+  /// name of the [row].
   String selectRowLabel(String? row) =>
       row == null ? 'Select row' : 'Select $row';
 
-  /// What a donut chart's window reads under the whole (English: Total).
+  /// The text below the sum in a donut chart: "Total".
   String get totalLabel => 'Total';
 
-  /// A time column's key that steps [what] up or down (English: More hours,
-  /// Fewer hours).
+  /// The name of a button that changes the time: "More hours" or "Fewer hours".
   String stepLabel(String what, {required bool up}) =>
       '${up ? 'More' : 'Fewer'} $what';
 
-  /// Where a step progress is, counted from 1 (English: Step 2 of 4).
+  /// The place in a series of steps, from 1: "Step 2 of 4".
   String stepOf(int step, int count) => 'Step $step of $count';
 
-  /// Which page a row of page dots shows, counted from 1 (English: Page 2 of
-  /// 4).
+  /// The place of a page, from 1: "Page 2 of 4".
   String pageOf(int page, int count) => 'Page $page of $count';
 
-  /// A timeline entry that is done (English: done).
+  /// The state of a timeline entry that is done: "done".
   String get doneLabel => 'done';
 
-  /// A timeline entry under way (English: under way).
+  /// The state of the current timeline entry: "under way".
   String get underWayLabel => 'under way';
 
-  /// A timeline entry still to come (English: to come).
+  /// The state of a timeline entry that is still to come: "to come".
   String get toComeLabel => 'to come';
 }
 

@@ -25,10 +25,10 @@ Step progress shows the steps of a task and which one people are at.
 
 `AntStep(…)`
 
-- `required String title`: Its name.
-- `String? description`: A line about it.
-- `Widget? icon`: A sign in place of its number.
-- `AntStepStatus? status`: How far it has come; by its place before or after the current one when null.
+- `required String title`: The title.
+- `String? description`: A text below the title.
+- `Widget? icon`: The icon, instead of the number.
+- `AntStepStatus? status`: The status.
 
 Used with it: [`AntButton`](icon-button.md).
 

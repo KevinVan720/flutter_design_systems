@@ -1,27 +1,23 @@
-/// Where Studio's surfaces come from: the `studio_ui` package bundles them and
-/// names itself in [studioFontPackage]. A part copied out of the package sets
-/// its text in them through these names, as Studio's theme and charts do.
+/// The names of Studio's fonts.
 library;
 
-/// The package that bundles Studio's surface, or null when the app does. Every
-/// Studio text style passes it as `TextStyle.package`.
+/// The package that holds the fonts, for `TextStyle.package`; null when the app
+/// holds them.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? studioFontPackage = 'studio_ui';
 
-/// Studio's primary typeface: Barlow, the plain grotesque of instrument
-/// legends, in four weights (400 to 700), with tabular figures for readouts.
+/// The font of all text: Barlow, in the weights 400 to 700.
 const String studioFontFamily = 'Barlow';
 
-/// Barlow's capitals as a fraction of its size (its OS/2 cap height, 700,
-/// over its 1000 units per em): what `RawCapCenter` centres a label by.
+/// The height of Barlow's capitals, as a part of the font size. Labels are
+/// centred by it.
 const double studioCapHeightFactor = 0.7;
 
-/// The typeface of code, every letter as wide as the next: Overpass Mono, from road signs, as Barlow is, in one weight (400). It holds
-/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Studio text.
+/// The font of code: Overpass Mono, in the weight 400. All its letters have
+/// equal width.
 const String studioCodeFontFamily = 'OverpassMono';
 
-/// [family] under the name Flutter registers it by: `Barlow` when the app
-/// bundles it, `packages/studio_ui/Barlow` from the package. A test that
-/// loads the typeface itself loads it under this name.
+/// The name by which Flutter knows [family], for a test that loads the font
+/// itself.
 String studioRegisteredFamily(String family) =>
     studioFontPackage == null ? family : 'packages/$studioFontPackage/$family';

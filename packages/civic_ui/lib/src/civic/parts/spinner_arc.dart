@@ -3,13 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The turning arc of a wait: a square-ended quarter and a bit, turning
-/// once a second on a hairline ring, [size] across. Under Reduce Motion it
-/// stands still at its start; it says nothing (its part says the text).
-/// With [filled] it stands still, that share of the ring drawn from twelve
-/// o'clock (a pull on its way to a refresh).
+/// A turning spinner. With reduced motion it stands still.
 class CivicSpinnerArc extends StatefulWidget {
-  /// An arc in [color] on a [ring].
+  /// A spinner in [color].
   const CivicSpinnerArc({
     super.key,
     required this.size,
@@ -18,16 +14,17 @@ class CivicSpinnerArc extends StatefulWidget {
     this.filled,
   });
 
-  /// The share of the ring drawn, 0 to 1, still; null: it turns.
+  /// How much of the ring is filled, from 0 to 1, without turning; when null it
+  /// turns.
   final double? filled;
 
-  /// Across.
+  /// The size.
   final double size;
 
-  /// The arc.
+  /// The colour.
   final Color color;
 
-  /// The ring under it.
+  /// The colour of the ring behind it.
   final Color ring;
 
   @override

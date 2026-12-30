@@ -16,7 +16,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - `required ApplianceStatus status`: Chooses the error presentation.
 - `required Widget title`: Heading that describes the failure.
-- `Widget? message`: What happened.
+- `Widget? message`: A text below the title, as what happened.
 - `List<Widget> actions = const []`: Controls offered below the explanation.
 
 ## Its pieces

@@ -1,32 +1,14 @@
 part of '../checks.dart';
 
-/// Whether every blur a screen draws is one its renderer draws quickly: none is
-/// of half a pixel or less.
+/// Finds blurs that are slow to draw on a phone: a [MaskFilter.blur] with a sigma of 0.5 or less. Use 0.51; you can't
+/// see a difference.
 ///
-/// Impeller, which draws a Flutter app on a phone, has a short way to blur a
-/// box, a round box or a circle, unless the blur's sigma is 0.5 or less. It
-/// takes that for no blur, and then blurs the shape the long way, in passes of
-/// its own, in every frame. One such shadow under each of seven keys took
-/// longer than all the rest of their page. A sigma of 0.51 looks the same and
-/// takes the short way.
+/// With [mostOnWeb] it also counts every blur, for a browser. The first blur of a visit can stop the page for a second,
+/// and a blur of any shape but a box, a circle or a large rounded box is done again in every frame. ui_core's
+/// `paintSoftShadow`, `paintInnerShadow`, `paintSoftBorder`, `RawBoxDecoration` and `RawShapeDecoration` look the same
+/// without a blur. It then also finds `Vertices` that are made again whenever a widget moves.
 ///
-/// In a browser every blur costs more, and with [mostOnWeb] the check counts them all.
-/// The engine has that short way for fewer there: a box or a circle, and a round box
-/// whose sides are longer than twice its corner's radius and three sigmas. The shadow
-/// of a pill, of a key or of any other outline takes it some seven passes, again in
-/// every frame, also while a page only scrolls: on a phone a screen with a dozen of
-/// them no longer keeps up. The shadow of a large round box it blurs once. But for
-/// the first one it compiles some seven programs, and the page stands still until
-/// they are done: a plain page's first menu took a second in Safari's engine on a
-/// computer. `paintSoftShadow`, `paintInnerShadow`, `paintSoftBorder`,
-/// `RawBoxDecoration` and `RawShapeDecoration` of ui_core look the same and need no
-/// blur. It then also names what makes a net of points (`Vertices`) anew when it only
-/// moves, as a row does in every frame while its list scrolls: that costs a phone more
-/// than drawing it.
-///
-/// It finds a `MaskFilter.blur` in anything that paints: a painter, a
-/// decoration, a render object. A [BoxShadow] with a [BoxShadow.blurRadius]
-/// always has a sigma over 0.5, so one is never named.
+/// It finds only what is on the screen, so press or focus a control that draws a blur in that state.
 ///
 /// ```dart
 /// const DesignBlurCheck(label: 'Mine')
@@ -34,28 +16,22 @@ part of '../checks.dart';
 ///     .verify();
 /// ```
 ///
-/// Where the screen is meant for a browser as well:
+/// For a screen that also runs in a browser:
 ///
 /// ```dart
 /// const DesignBlurCheck(label: 'Mine', mostOnWeb: 0)
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
-///
-/// It reads what is painted by painting it once more, on a canvas that only
-/// listens. A state that draws a blur of its own (a press, a focus) has to be
-/// on the screen. Flutter tells a blur's sigma to one decimal place, so one
-/// between two hundredths, 0.475, can go unnoticed.
 @immutable
 class DesignBlurCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignBlurCheck({this.label = '', this.mostOnWeb});
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// How many blurs may be on the screen in a browser; null: they aren't counted.
+  /// How many blurs can be on the screen in a browser; null doesn't count them.
   final int? mostOnWeb;
 
   @override
@@ -78,9 +54,8 @@ class DesignBlurCheck implements DesignCheck {
     return report;
   }
 
-  /// Checks everything painted under [context]. A screen that paints by the
-  /// frame's time can only be read in a frame, as [DesignChecks.runDesignCheck]
-  /// does it.
+  /// Checks what is painted under [context]. If something is painted by the time of the frame, use
+  /// [DesignChecks.runDesignCheck], which checks inside a frame.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root is! RenderBox || !root.hasSize) {
@@ -205,16 +180,16 @@ class _BlurContext extends TestRecordingPaintingContext {
 class _BlurCanvas implements Canvas {
   RenderObject? painting;
 
-  /// The boxes that draw one, each with its sigma.
+  /// The boxes that draw a blur that is slow on a phone, with its sigma.
   final Set<(RenderBox, String)> fine = {};
 
-  /// All that a browser blurs, each with what it is and what that costs.
+  /// Every blur in a browser, with what is blurred and what it costs.
   final List<(RenderBox, String)> onWeb = [];
 
-  /// The nets of points, each with what draws it.
+  /// The `Vertices`, with what draws them.
   final Map<ui.Vertices, RenderObject?> nets = Map.identity();
 
-  /// The boxes that draw a net which [before] did not draw.
+  /// The boxes that draw `Vertices` which [before] doesn't have.
   Set<RenderBox> madeSince(_BlurCanvas before) => {
     for (final MapEntry(key: net, value: from) in nets.entries)
       if (!before.nets.containsKey(net)) ?_boxOf(from),

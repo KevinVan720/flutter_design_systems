@@ -1,5 +1,4 @@
-/// A small piece that changes where it stands: a word, an icon, a line. The
-/// old one leaves, the new one comes, and the width and the height follow.
+/// Changes a text or an icon with an animation, and its size with it.
 library;
 
 import 'dart:math' as math;
@@ -16,7 +15,7 @@ import 'motion.dart';
 /// {@category Motion & haptics}
 typedef RawSwapBuilder<T> = Widget Function(BuildContext context, T value);
 
-/// Draws [child] on its way in or out of a [RawSwap].
+/// Builds the way [child] comes into a [RawSwap] or leaves it.
 ///
 /// {@category Motion & haptics}
 typedef RawSwapTransitionBuilder = Widget Function(
@@ -25,12 +24,12 @@ typedef RawSwapTransitionBuilder = Widget Function(
   Widget child,
 );
 
-/// One piece of a [RawSwap] on its way, as a transition draws it.
+/// What [RawSwap.transitionBuilder] gets to draw a child that comes or leaves.
 ///
 /// {@category Motion & haptics}
 @immutable
 class RawSwapDetails {
-  /// A piece's details; the swap makes them.
+  /// Made by the [RawSwap].
   const RawSwapDetails({
     required this.value,
     required this.presence,
@@ -40,65 +39,41 @@ class RawSwapDetails {
     required this._room,
   });
 
-  /// The [RawSwap.value] the piece was built for: the old one while it leaves.
+  /// The value the child was built for: the old one while it leaves.
   final Object? value;
 
-  /// How far it is there: from 0 to 1 as it comes, back to 0 as it leaves,
-  /// turned round where it is when the value goes back. On a spring it may
-  /// pass 1 for a moment.
+  /// From 0 to 1 as the child comes, and back to 0 as it leaves. A spring can
+  /// go past 1 for a moment.
   final Animation<double> presence;
 
-  /// Whether the piece is on its way out.
+  /// Whether the child leaves.
   final bool isLeaving;
 
-  /// Whether its way in or out is ahead, where new pieces come from, or
-  /// behind, where old ones go. A piece turned round half way keeps its side,
-  /// so a slide drawn from this goes back the way it came.
+  /// Which side to move it on, for a slide: true for the side that new children
+  /// come from, false for the one that old ones leave to.
   final bool isAhead;
 
   final ValueGetter<double> _covered;
   final ValueGetter<Size> _room;
 
-  /// How far a newer piece coming from ahead is there over this one, 0 to 1:
-  /// where a wipe hides the old piece as the new one is written over it. It
-  /// changes with every frame, so read it while painting.
+  /// How much of this child a newer one covers, from 0 to 1, for one that wipes
+  /// over it. Read it while painting, not while building.
   double get covered => _covered();
 
-  /// The largest width and height among the pieces shown: what a wipe across
-  /// the old and the new piece runs along. Known once they are laid out, so
-  /// read it while painting (a clipper, a painter), not while building.
+  /// The largest width and height of the children shown, for one that wipes
+  /// over the other. Read it while painting, not while building.
   Size get room => _room();
 }
 
-/// Shows [builder]'s piece for [value], and changes it in place when [value]
-/// changes: "Send" to "Stop", "Copy" to "Copied", a spinner to a check, a
-/// skeleton to the text it stood for.
+/// Shows a child for [value], and changes it with an animation when the value
+/// changes, such as "Copy" to "Copied".
 ///
-/// ## Moving
+/// [transitionBuilder] draws how the old child leaves and the new one comes,
+/// and the size changes with them. Unlike in an `AnimatedSwitcher`, the old
+/// child can't be used any more while it leaves.
 ///
-/// The old piece leaves and the new one comes, each drawn on its way by
-/// [transitionBuilder] from its [RawSwapDetails.presence]. The box moves from
-/// the size it has to the new piece's on [sizeMotion], so what stands beside
-/// it follows instead of jumping, and its baseline is the new piece's.
-/// Changed half way, everything goes on from where it is; changed back, the
-/// same piece turns round, its state kept.
-///
-/// A piece that only grows or is told something new while [value] stays the
-/// same is no change: the box takes its size at once.
-///
-/// Under Reduce Motion the box takes the new size at once, the pieces fade
-/// for a moment in place, and [transitionBuilder] isn't asked.
-///
-/// ## Focus and screen reader
-///
-/// A piece on its way out takes no taps and no focus and isn't read. If it
-/// held the focus, the first control of the new piece takes it. The change
-/// isn't announced: put a `Semantics(liveRegion: true)` round a change a
-/// reader must hear at once.
-///
-/// Flutter's nearest is `AnimatedSwitcher`, which tells pieces apart by key
-/// or type, keeps the old one in reach, and takes the largest one's size
-/// until all are gone.
+/// A screen reader isn't told of the change; put a live region round it if it
+/// must be. With Reduce Motion the two only fade.
 ///
 /// ```dart
 /// RawSwap<bool>(
@@ -111,7 +86,7 @@ class RawSwapDetails {
 ///
 /// {@category Motion & haptics}
 class RawSwap<T> extends StatefulWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] returns for [value].
   const RawSwap({
     super.key,
     required this.value,
@@ -124,36 +99,30 @@ class RawSwap<T> extends StatefulWidget {
     this.clipBehavior = Clip.hardEdge,
   });
 
-  /// What is shown. A value unlike the last (`==`) is a change.
+  /// What is shown. When it changes, so does the child.
   final T value;
 
-  /// Builds the piece for a value. It is asked again for an old value while
-  /// its piece leaves.
+  /// Builds the child for a value, also for the old one while it leaves.
   final RawSwapBuilder<T> builder;
 
-  /// Draws a piece on its way in or out. A piece at rest stands as built.
+  /// Builds a child on its way in or out.
   final RawSwapTransitionBuilder transitionBuilder;
 
-  /// How a piece comes and leaves.
+  /// How a child comes and leaves.
   final RawMotion motion;
 
-  /// How the box moves to its new size, on a spring
-  /// ([RawMotionPolicy.springOf]); null: as [motion].
+  /// How the size changes; null uses [motion]. A timed motion runs as a spring.
   final RawMotion? sizeMotion;
 
-  /// Where the pieces stand in the box while it moves; null: where the old
-  /// one stood. A box that grows from its middle, such as a word in a button
-  /// with room to spare, then holds them in its middle, one at the end of a
-  /// row at its end, any other at its start; up and down in the middle, and at
-  /// the top where the box moves in steps ([sizeStep]).
+  /// Where the children are while the size changes; null keeps them where the
+  /// old one was, such as in the middle of a button.
   final AlignmentGeometry? alignment;
 
-  /// The steps the box moves in, for a design system on a grid of cells: a
-  /// moving width and height are rounded up to whole steps. A side of 0
-  /// moves smoothly.
+  /// The steps in which the size changes, for a design on a grid; 0 changes it
+  /// smoothly.
   final Size sizeStep;
 
-  /// Whether a piece wider or higher than the moving box is cut at that edge.
+  /// Whether a child larger than the space is cut at its edge.
   final Clip clipBehavior;
 
   @override
@@ -470,7 +439,7 @@ class _SwapBox extends MultiChildRenderObjectWidget {
   final AnimationController height;
   final _Room room;
 
-  /// The spring the size runs on; null: the size is taken at once.
+  /// The spring for the size; null changes it at once.
   final SpringDescription? spring;
   final AlignmentGeometry? alignment;
   final TextDirection? textDirection;

@@ -1,4 +1,4 @@
-/// The corners a shaped part of Ledger draws, as a box's radius.
+/// The corners of a component.
 library;
 
 import 'dart:math' as math;
@@ -9,10 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'styled.dart';
 
-/// [step] on every corner of [t]'s scale, as a box's radius: a part that
-/// takes no style of its own (a grabber, an option's paper). [RawCorner.full]
-/// is round at any height, at most the scale's `fullMaxRadius` when it gives
-/// one.
+/// The radius of a [step] in [t], for all four corners.
 ///
 /// ```dart
 /// ledgerStep(context.ledgerTheme, RawCorner.medium)
@@ -26,14 +23,10 @@ BorderRadius ledgerStep(LedgerThemeData t, RawCorner step) {
   );
 }
 
-/// The corners of a part whose own corners take [step], as a box's radius:
-/// its style's `shape` when it gives one (that outline's corners, drawn as
-/// given), else its style's `borderRadius`, else its style's `corners`
-/// over [step] on every corner, on [t]'s scale, as given. Start and end follow the
-/// text direction. An app's corners reach the start corners only with
-/// [start], the end ones only with [end] and the bottom ones only with
-/// [bottom]: a surface joined to another at one side (a split button's halves,
-/// a sheet's foot on the screen's edge) keeps its joined corners its own.
+/// The corners of a component: those of its style, or else [step].
+///
+/// With [start], [end] or [bottom] false the style doesn't change that side,
+/// for a surface that is joined to another one there.
 ///
 /// ```dart
 /// ledgerRadius(t, LedgerStyleOf([style, t.components.slip], states), RawCorner.medium)
@@ -54,8 +47,7 @@ BorderRadiusGeometry ledgerRadius(
   bottom: bottom,
 );
 
-/// As [ledgerRadius], for a part whose own corners are [base] (a receipt's
-/// top two, say).
+/// As [ledgerRadius], for corners that aren't all the same.
 BorderRadiusGeometry ledgerRadiusOf(
   LedgerThemeData t,
   RawStyleOf so,
@@ -100,10 +92,7 @@ BorderRadiusGeometry ledgerRadiusOf(
   );
 }
 
-/// [own] unless [so] gives corners of its own (a `shape`, a
-/// `borderRadius` or `corners`), then [ledgerRadius] over [step]: a part
-/// whose default corners are its own (a disc's half height) rather than a
-/// step of the scale.
+/// As [ledgerRadius], but with the radius [own] where the style gives none.
 ///
 /// ```dart
 /// ledgerOwnRadius(t, LedgerStyleOf([style], const {}), RawCorner.full, BorderRadius.circular(9))
@@ -115,14 +104,11 @@ BorderRadiusGeometry ledgerOwnRadius(
   BorderRadiusGeometry own,
 ) => ledgerGivesCorners(so) ? ledgerRadius(t, so, step) : own;
 
-/// Whether [so] gives corners of its own: a `shape`, a `borderRadius` or
-/// `corners`.
+/// Whether a style sets `shape`, `borderRadius` or `corners`.
 bool ledgerGivesCorners(RawStyleOf so) =>
     so.shape != null || so.borderRadius != null || so.corners != null;
 
-/// [radius] in [direction] less [by] on every corner, never below 0: the
-/// surface [by] inside another, its corners concentric with the outer's (a
-/// field's inner well, a split button's halves inside its rule).
+/// [radius] for a surface that is [by] inside the first one.
 ///
 /// ```dart
 /// ledgerInset(BorderRadius.circular(999), 3, TextDirection.ltr)
@@ -143,10 +129,8 @@ BorderRadius ledgerInset(
   );
 }
 
-/// The corners of a fill standing [inset] inside a surface whose corners are
-/// [outer]: concentric with it, the outer's less the inset on every
-/// corner, never below 0. Only a shape on the nested part's own style
-/// ([own], the style given to that part itself) draws instead.
+/// The corners of a surface that is [inset] inside one with the corners
+/// [outer]; [own] replaces them.
 ///
 /// ```dart
 /// ledgerNested(BorderRadius.circular(12), 2, TextDirection.ltr)
