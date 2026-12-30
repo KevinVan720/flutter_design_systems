@@ -22,7 +22,7 @@ export 'package:ui_core/ui_core.dart'
 
 /// Points on two number scales (weight by height, time by distance), drawn
 /// as Brutal draws a line chart's markers: each a square block in its
-/// series' colour (blue, pink, violet, the lead block's), ruled in the text
+/// series' colour (blue, pink, the lead block's, violet), ruled in the text
 /// colour, over a dashed muted grid with heavy text-colour axes at the
 /// theme's rule width. The x scale is rounded out so no block sits on the
 /// edge; the y scale fits the data (it need not reach zero). A legend names
