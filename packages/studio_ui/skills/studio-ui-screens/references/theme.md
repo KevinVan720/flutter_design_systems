@@ -63,7 +63,7 @@
 - `onReadout`: Text on a readout window's glass: warm white on the dark glass; on the lit glass a near-black in the glass's own hue (warm on the look's amber pane).
 - `onReadoutMuted`: Supporting text on a readout window's glass (a drum's figures round the chosen one): the colour given, else the look's muted text colour in the glass's hue.
 - `readoutLit`: A readout's lit figures and segments: the colour given, else `indicator` glowing on the dark glass, on the lit glass the indicator half-way to the pane's colour (as a backlit LCD's figures are dark), under a white light the pane's own near-black (`onReadout`).
-- `readoutDim`: A dimmer light on a readout (a third trace): the colour given, else `readoutLit` a little under half-way to the glass, and at least 3:1 on it.
+- `readoutDim`: A dimmer light on a readout (a third trace): the colour given, else `readoutLit` a little under half-way to the glass, but never so near it that a line is lost on it.
 - `scrim`: The dimming over a page under a dialog or a sheet.
 
 ## `StudioSpacing`: `StudioSpacing.regular`

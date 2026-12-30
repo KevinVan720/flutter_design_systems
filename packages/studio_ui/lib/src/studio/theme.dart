@@ -639,7 +639,7 @@ class StudioColors with Diagnosticable {
           : indicator);
 
   /// A dimmer light on a readout (a third trace): the colour given, else [readoutLit] a little under half-way to the
-  /// glass, and at least 3:1 on it.
+  /// glass, but never so near it that a line is lost on it.
   Color get readoutDim =>
       _readoutDim ??
       RawPalette.readableTone(
