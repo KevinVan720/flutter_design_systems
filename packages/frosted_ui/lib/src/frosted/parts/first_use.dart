@@ -64,14 +64,23 @@ class FrostedFirstUse extends StatelessWidget {
         _Scene(oval: oval, child: _OnCard(thing)),
         _Scene(oval: oval, child: _OnCard(thing, cut: true)),
       ],
-    for (final oval in [false, true]) ...[
+    for (final face in [FrostedCardVariant.rim, FrostedCardVariant.record])
+      for (final oval in [false, true]) ...[
+        _Scene(
+          oval: oval,
+          over: _nothing,
+          child: _OnCard(_nothing, face: face),
+        ),
+        _Scene(
+          oval: oval,
+          child: _OnCard(_nothing, face: face),
+        ),
+      ],
+    for (final oval in [false, true])
       _Scene(
         oval: oval,
-        over: _nothing,
-        child: const _OnCard(_nothing, rim: true),
+        child: const _OnCard(_Field(), face: FrostedCardVariant.record),
       ),
-      _Scene(oval: oval, child: const _OnCard(_nothing, rim: true)),
-    ],
     const _Scene(over: _Glass(FrostedMaterial.well, round: 14)),
     // The wider a blur, the longer its program: a sheet's grows as it comes in.
     for (final formed in [1.0, .6, .35, .2, .1, .05])
@@ -179,12 +188,17 @@ class _Glass extends StatelessWidget {
 }
 
 // [child] in a card's corner and again free of it, the card whole or [cut] by the
-// edge of what scrolls. [rim] is the card with the spectrum along its top.
+// edge of what scrolls.
 class _OnCard extends StatelessWidget {
-  const _OnCard(this.child, {this.cut = false, this.rim = false});
+  const _OnCard(
+    this.child, {
+    this.cut = false,
+    this.face = FrostedCardVariant.plain,
+  });
 
   final Widget child;
-  final bool cut, rim;
+  final bool cut;
+  final FrostedCardVariant face;
 
   @override
   Widget build(BuildContext context) {
@@ -197,9 +211,18 @@ class _OnCard extends StatelessWidget {
     );
     final card = SizedBox(
       width: 320,
-      child: rim
-          ? FrostedCard.rim(padding: EdgeInsets.zero, child: things)
-          : FrostedCard(padding: EdgeInsets.zero, child: things),
+      child: switch (face) {
+        FrostedCardVariant.rim => FrostedCard.rim(
+          padding: EdgeInsets.zero,
+          child: things,
+        ),
+        FrostedCardVariant.record => FrostedCard.record(
+          hue: context.frostedTheme.hue(0),
+          padding: EdgeInsets.zero,
+          child: things,
+        ),
+        _ => FrostedCard(padding: EdgeInsets.zero, child: things),
+      },
     );
     return Center(
       child: cut
@@ -213,6 +236,27 @@ class _OnCard extends StatelessWidget {
           : card,
     );
   }
+}
+
+// A sunken field with a dot in a hue's colours.
+class _Field extends StatelessWidget {
+  const _Field();
+
+  @override
+  Widget build(BuildContext context) => FrostedSurface(
+    material: FrostedMaterial.well,
+    borderRadius: BorderRadius.circular(14),
+    padding: const EdgeInsets.all(12),
+    child: SizedBox.square(
+      dimension: 12,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const CircleBorder(),
+          gradient: context.frostedTheme.hue(0).band,
+        ),
+      ),
+    ),
+  );
 }
 
 enum _Kind { ink, glass, disc, toggle, faint }
