@@ -16,6 +16,8 @@
   filled.
 - `GlossScatter` and `GlossHeatmap` take the app's own gel, as the other charts do. They kept four gels of their own,
   so a series had one colour in a bar chart and another in a scatter chart.
+- A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
+  name.
 
 ## 5.8.1
 
