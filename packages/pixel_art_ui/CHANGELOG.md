@@ -9,6 +9,10 @@
 - On a phone a `PixelTimeField` is as high as a `PixelTextField`. It was two pixels higher.
 - An arrow key goes on from the value in the list of a `PixelSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
+- The lists of a `PixelCombobox` and a `PixelTagInput` mark their rows as a `PixelSelect`'s: one row is lit at a time.
+  The value was lit as the list opened and stayed so beside the row under the pointer.
+- The list of a `PixelSelect` stands clear of the brackets round a select that has the focus, and a list that opens
+  upwards keeps the same gap.
 
 ## 5.7.2
 

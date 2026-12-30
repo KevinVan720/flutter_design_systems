@@ -824,6 +824,9 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
         onSelected: widget.onSelected,
         displayStringForOption: widget.displayStringForOption,
         requireSelection: widget.requireSelection,
+        // One row is lit, the pointer's or the keys'; none as it opens.
+        highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         focusNode: _focus,
         semanticLabel: widget.labelText,
         fieldBuilder: (context, field) => PixelTextField(
@@ -843,9 +846,9 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
           chosen: option == widget.value,
           style: widget.menuStyle,
         ),
-        // Two art pixels under the well, clear of its focus brackets.
+        // Two art pixels off the well, clear of its focus brackets.
         surfaceBuilder: (context, list) => Padding(
-          padding: EdgeInsets.only(top: grid.art(2)),
+          padding: EdgeInsets.symmetric(vertical: grid.art(2)),
           child: PixelMenuWindow(
             style: widget.menuStyle,
             child: Padding(

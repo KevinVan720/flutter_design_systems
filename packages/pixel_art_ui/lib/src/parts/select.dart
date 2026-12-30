@@ -148,7 +148,8 @@ class PixelSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((i) => i.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: theme.motion.travel(3),
-        placement: RawPopoverPlacement(gap: grid.art(1)),
+        // Two art pixels off the well, clear of its focus brackets.
+        placement: RawPopoverPlacement(gap: grid.art(2)),
         surfaceBuilder: (context, info, menu) => PixelMenuWindow(
           animation: info.animation,
           style: menuStyle,

@@ -137,6 +137,8 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
         maxTags: widget.maxTags,
         separators: widget.separators,
         controller: widget.controller,
+        highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         focusNode: _focus,
         semanticLabel: widget.labelText,
         fieldBuilder: (context, field) => PixelTextField._bare(
@@ -158,9 +160,9 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
           states: states,
           style: widget.menuStyle,
         ),
-        // Two art pixels under the well, clear of its focus brackets.
+        // Two art pixels off the well, clear of its focus brackets.
         surfaceBuilder: (context, list) => Padding(
-          padding: EdgeInsets.only(top: grid.art(2)),
+          padding: EdgeInsets.symmetric(vertical: grid.art(2)),
           child: PixelMenuWindow(
             style: widget.menuStyle,
             child: Padding(
