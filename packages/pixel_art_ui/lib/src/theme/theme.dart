@@ -1664,7 +1664,7 @@ class PixelTheme extends StatelessWidget {
   /// guideline round its app:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: PixelApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: PixelApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
 
