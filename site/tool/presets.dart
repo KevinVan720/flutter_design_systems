@@ -60,6 +60,12 @@ class Preset {
   late final file = '${look}_$style.dart'.replaceAll('-', '_');
   late final code = '${wholePresets['$look/$style']!}\n';
 
+  /// How its [code] gets into an app that has an [app] widget already.
+  String useIn(String app) =>
+      RegExp(r'^class App extends', multiLine: true).hasMatch(code)
+      ? 'copy everything but `main`, `App` and `Home`, and give your `$app` the themes as they do.'
+      : 'copy everything but `main`, and give your `$app` the settings that `main` gives it.';
+
   /// What it changes: a setting's name, its value in the look, and here.
   late final List<List<String>> changes = [
     for (final line in ((_changes[look] as Json?)?[style] as List?) ?? const [])
@@ -150,7 +156,7 @@ String presetTile(Preset preset, String root, {bool named = false}) {
   return '<a class="preset-tile" href="$root${preset.path}/" data-find="${escape([preset.name, preset.lookName, ?after].join(' '))}">'
       '<span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="${source(day)}"'
       '${preset.only == null ? ' data-day="${source('day')}" data-night="${source('night')}"' : ''}></span>'
-      '<strong>${escape(named ? preset.lookName : preset.name)}</strong>${after == null ? '' : '<span>after ${escape(after)}</span>'}</a>';
+      '<strong>${escape(named ? preset.lookName : preset.name)}</strong>${after == null ? '' : '<span>based on ${escape(after)}</span>'}</a>';
 }
 
 String _lightSwitch(String id) =>
@@ -186,7 +192,7 @@ void renderPresets() {
   String chip(String id, String name, int count) =>
       '<button type="button" class="filter" data-group="$id" aria-pressed="${id == 'all'}">${escape(name)} <span style="min-width:${'$count'.length}ch">$count</span></button>';
   const intro =
-      'A preset is a finished style of a design system: its colours, corners, type and depth. Try one in Stint, copy its code, and change what you like.';
+      'A preset gives a design system another style: its own colours, corners, text and depth. It is Dart code to copy into your app and change as you like. The pictures show Stint, a sample app for planning a team’s work. Default is how a package looks without a preset.';
   pageFile(
     'presets/index.html',
     root: '../',
@@ -202,7 +208,7 @@ void renderPresets() {
         ${_lightSwitch('presets-light')}
         <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="find-preset" autocomplete="off" placeholder="Find a preset" aria-label="Find a preset or design system"></label></div>
       <p class="sr-only" role="status" id="preset-count"></p>
-      <p id="no-preset" hidden>No preset has that name. Try a design system, such as Minimal, or what a preset is after, such as HeroUI.</p>
+      <p id="no-preset" hidden>No preset has that name. Try a design system, such as Minimal, or what a preset is based on, such as HeroUI.</p>
       ${[for (final MapEntry(key: group, value: looks) in pictured.entries) _presetGroup(group, looks)].join('\n')}''',
   );
   textFile(textPath('presets'), [
@@ -213,7 +219,7 @@ void renderPresets() {
       [
         for (final look in looks)
           for (final preset in look)
-            '- ${textLink('${preset.name}, ${preset.lookName}', '${preset.path}.md')}${preset.credit == null || preset.line.startsWith('After ') ? '' : ', after ${preset.credit!['after']}'}: ${preset.line}',
+            '- ${textLink('${preset.name}, ${preset.lookName}', '${preset.path}.md')}${preset.credit == null || preset.line.startsWith('Based on ') ? '' : ', based on ${preset.credit!['after']}'}: ${preset.line}',
       ].join('\n'),
     ],
   ]);
@@ -316,9 +322,9 @@ void _presetPage(Preset preset, List<Preset> others) {
         </div>
         <div class="preset-about">
           ${adjusts ? adjustSection(heading: 'h2') : ''}
-          <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
+          <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>Based on</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
           ${changes.isEmpty ? '' : '<section><h2>What it changes</h2><dl>${changes.join()}</dl></section>'}
-          <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p>${preset.note == null ? '' : '<p>${escape(preset.note!)}</p>'}</section>
+          <section><h2>Use it</h2><p>The code below is a small app that runs as it is. To use it in your own, add <code>$package</code>, ${inlineCode(preset.useIn(app))} You can change every value in it.</p>${preset.note == null ? '' : '<p>${escape(preset.note!)}</p>'}</section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">${escape(preset.file)}</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code>${code.toHtml()}</code></pre></div>
@@ -330,7 +336,7 @@ void _presetPage(Preset preset, List<Preset> others) {
     [
       '- Design system: ${textLink(preset.lookName, textPath('looks', preset.look))}',
       if (credit != null)
-        '- After: [${credit['after']}](${credit['url']}), ${credit['licence']}',
+        '- Based on: [${credit['after']}](${credit['url']}), ${credit['licence']}',
       '- Package: [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`',
     ].join('\n'),
     if (preset.changes.isNotEmpty) ...[
@@ -339,7 +345,7 @@ void _presetPage(Preset preset, List<Preset> others) {
           .join('\n'),
     ],
     '## Its code',
-    'It runs as it is; in an app of your own, give the same settings to `$app`.${preset.note == null ? '' : ' ${preset.note}'}',
+    'It is a small app that runs as it is. To use it in your own, ${preset.useIn(app)}${preset.note == null ? '' : ' ${preset.note}'}',
     codeBlock(preset.code),
   ]);
 }

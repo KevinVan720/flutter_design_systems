@@ -35,6 +35,18 @@ String? lookLine(String look) {
   return quoted?[2] ?? line;
 }
 
+/// The Flutter version a look's package needs and the platforms it runs on, as its README says.
+String? lookNeeds(String look) {
+  final root = packageRoots[looks[look]!['package']];
+  if (root == null) return null;
+  final readme = File.fromUri(root.resolve('README.md'));
+  if (!readme.existsSync()) return null;
+  return RegExp(r'^It needs Flutter (?:.+\n)+', multiLine: true)
+      .firstMatch('${readme.readAsStringSync()}\n')?[0]
+      ?.trim()
+      .replaceAll('\n', ' ');
+}
+
 /// When to use a part, and what to use in its place, each a link to that part's text in the same [look].
 String useText(PageWords words, String? look) => [
   '**${words.useIt}** ${words.use}',
@@ -164,6 +176,7 @@ void lookText(String id) {
     ].join('\n'),
     '## Add the package',
     codeBlock('flutter pub add $package', 'sh'),
+    lookNeeds(id),
     ...skillText(id),
     '## First app',
     lookSetups[id] == null
@@ -183,7 +196,7 @@ void lookText(String id) {
       if (look['styleCredits'] case final Json credits)
         [
           for (final MapEntry(key: style, value: credit) in credits.entries)
-            '- ${styles[style]}, after [${credit['after']}](${credit['url']}) (${credit['licence']})',
+            '- ${styles[style]}, based on [${credit['after']}](${credit['url']}) (${credit['licence']})',
         ].join('\n'),
       if (look['styleFonts'] case final Json fonts)
         [
