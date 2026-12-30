@@ -104,7 +104,12 @@ class BrutalMentions extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: EdgeInsets.all(theme.borderWidth),
-                  child: list,
+                  child: BrutalRowsIn(
+                    shape: panel.outlineIn(theme) ?? theme.shape,
+                    rule: theme.borderWidth,
+                    within: true,
+                    child: list,
+                  ),
                 ),
               ),
             ),
@@ -183,8 +188,8 @@ class _Line extends StatelessWidget {
         states.contains(WidgetState.selected) ||
         states.contains(WidgetState.hovered);
     final ink = pressed ? c.paper : so.foregroundColor ?? c.foreground;
-    return CustomPaint(
-      foregroundPainter: here ? BrutalKeyedRowPainter(ink) : null,
+    return BrutalKeyedRow(
+      color: here ? ink : null,
       child: ColoredBox(
         color: pressed ? c.foreground : c.foreground.withValues(alpha: 0),
         child: ConstrainedBox(
