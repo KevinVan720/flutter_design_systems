@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
+import 'in_field.dart';
 import 'shared/corners.dart';
 import 'popovers.dart' show ClayTooltip;
 import 'surface.dart';
@@ -321,6 +322,7 @@ class ClayButtonSurface extends StatelessWidget {
           ),
           least: 4,
         );
+    final height = ClayInField.heightOf(context, theme.controlHeight);
     return clayTapTarget(
       context,
       layered,
@@ -328,11 +330,8 @@ class ClayButtonSurface extends StatelessWidget {
         constraints: clayBox(
           layered,
           Size(
-            layered.minimumSize?.width ?? theme.controlHeight,
-            clayGrownHeight(
-              context,
-              layered.minimumSize?.height ?? theme.controlHeight,
-            ),
+            layered.minimumSize?.width ?? height,
+            clayGrownHeight(context, layered.minimumSize?.height ?? height),
           ),
         ),
         child: AnimatedClaySurface(
@@ -665,7 +664,9 @@ class ClayIconButton extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final focused = states.contains(WidgetState.focused);
         final on = isSelected ?? false;
-        final side = layered.minimumSize?.height ?? theme.controlHeight - 4;
+        final side =
+            layered.minimumSize?.height ??
+            ClayInField.heightOf(context, theme.controlHeight - 4);
         final round = clayRoundEnd(theme, side / 2);
         final glyph = layered.iconSize ?? 20;
         if (_kind == _IconKind.plain) {
