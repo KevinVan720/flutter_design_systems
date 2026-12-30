@@ -11,6 +11,7 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 
 ## 1.2.0
+- A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
 
 ### Added
 
