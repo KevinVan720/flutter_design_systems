@@ -12,32 +12,15 @@ import 'style_slots.dart';
 /// One segment of a typed date or time (the day, the hour): its figures,
 /// or its placeholder in the hint's grey, and, while it takes the typing,
 /// the yellow plate behind it, as a selection. Every segment stands the
-/// same gap from the text either side of it, the gap that brings one
-/// figure to a finger's target, so a one-figure day spaces as a two-figure
-/// month does ("11 / 9 / 2026" evenly). Plumbing of the date and time
-/// inputs.
+/// same gap from the text either side of it, so a one-figure day spaces as a
+/// two-figure month does ("11 / 9 / 2026" evenly). Plumbing of the date and
+/// time inputs.
 class CivicDateSegment extends StatelessWidget {
   /// A segment.
   const CivicDateSegment({super.key, required this.details});
 
   /// What the field gives the segment.
   final RawDateSegmentDetails details;
-
-  /// The space either side of a segment's figures in [style]: what brings one
-  /// figure up to the minimum tap target's width, and never less than 4.
-  static double gapFor(BuildContext context, TextStyle style) {
-    final floor = RawTapTargets.of(context).sizeOn().width;
-    final zero = RawWidgetsLocalizations.of(context).formatDecimal(0);
-    final painter = TextPainter(
-      text: TextSpan(text: zero, style: style),
-      textScaler: MediaQuery.textScalerOf(context),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout();
-    final one = painter.width;
-    painter.dispose();
-    return math.max(4, (floor - one) / 2).ceilToDouble();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,10 +36,9 @@ class CivicDateSegment extends StatelessWidget {
     final style = text.body.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final gap = gapFor(context, style);
     return RawTapTargetPadding(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: gap - 2),
+        padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s2),
         child: CivicSpringValue(
           value: focused ? 1 : 0,
           role: CivicMotionRole.focus,
@@ -133,11 +115,11 @@ Widget civicSegmentWell(
         focused: states.contains(WidgetState.focused),
         // A text field's measures: 48 high with its edge, the figures 12 in.
         child: Padding(
-          // The first and last segments bring their own gap.
+          // The first and last segments bring 4 of them.
           padding: _clearOf(
             so.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(
-                  horizontal: CivicMetrics.edge + CivicSpacing.s4,
+                  horizontal: CivicMetrics.edge + CivicSpacing.s8,
                   vertical: CivicMetrics.edge,
                 ),
             endRoom,
