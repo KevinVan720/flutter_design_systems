@@ -17,6 +17,9 @@
   `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
 - A `OneIconButton` in a `OneTextField` takes the field's height under a pointer, 36, and so does a tag in a
   `OneTagInput`. They made the field 40.
+- A `OneIconButton` or a `OneButton` in a `OneTextField` leaves 4 px over and under it. It was as high as the field
+  under a pointer.
+- At 200 % text size a `OneNumberField` and a `OneTagInput` are as high as a `OneTextField`, 60. They were 48 to 68.
 - The part of an `OneSlider` past `warnFrom` is a quiet red in dark mode. It was the pale pink of light mode, the
   brightest thing on the bar. It also fades with a slider that is off.
 - The documentation of `OneTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with a
