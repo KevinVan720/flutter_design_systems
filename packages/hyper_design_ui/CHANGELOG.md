@@ -9,6 +9,12 @@
 
 ### Fixed
 
+- A page opened from a place shows nothing of the bar of places, which has gone there. The bar's shadow, and in the
+  compact style the blue glow of the button beside it, still lay on the page's foot.
+- A page that scrolls takes far less of a phone's browser. Each bar, button and veil of glass blurred the page by itself, in
+  every frame, also while only a caret blinked, and the strips in which a page on a picture goes out under its bars were
+  worked out over the whole window. Now a page is blurred from a small drawing, and not at all while it stands still
+  (`RawBackdropScope` of ui_core 3.22.0).
 - On the black page of the dark look what is under a pointer is seen: the numbers of a `HyperPagination`, a place of a
   navigation drawer, a row that stands on no card. They were as good as black.
 - A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a
@@ -25,6 +31,10 @@
   and were gone for some 140 ms.
 - The documentation of `HyperTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with
   a cross for what went wrong.
+- The shadow of what floats, a toast or a menu, and the shadows a style gives cost a phone's browser less: the engine
+  blurred each in passes of its own, again in every frame, also while a page only scrolled, and drew the piece in a
+  layer to take the shadow out from under it. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and
+  look the same.
 
 ## 1.0.2
 

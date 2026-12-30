@@ -80,7 +80,7 @@ class LacquerPanel extends StatelessWidget {
       foot: foot,
     );
     return DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         shape: outline.copyWith(side: BorderSide.none),
         shadows: lacquerShadows(layered, [
           BoxShadow(
@@ -1267,7 +1267,7 @@ class _Toast extends StatelessWidget {
             ),
           ),
           child: DecoratedBox(
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color: layered.backgroundColor ?? c.raised,
               shape: shape,
               shadows: lacquerShadows(layered, [

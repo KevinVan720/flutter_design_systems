@@ -517,7 +517,11 @@ void main() {
       width: 160,
       height: 90,
       child: HyperSurface(
-        face: HyperFace(fill: Color(0x80FFFFFF), lift: HyperLift.low),
+        face: HyperFace(
+          fill: Color(0x80FFFFFF),
+          lift: HyperLift.low,
+          smooth: HyperFace.soft,
+        ),
       ),
     );
     Future<List<Color>> across() async {

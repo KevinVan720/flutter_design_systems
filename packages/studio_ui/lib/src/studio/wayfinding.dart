@@ -380,7 +380,7 @@ class StudioStepProgress extends StatelessWidget {
                         widthFactor: (currentStep / (n - 1)).clamp(0.0, 1.0),
                         child: Container(
                           height: 2,
-                          decoration: BoxDecoration(
+                          decoration: RawBoxDecoration(
                             color: c.indicator,
                             boxShadow: [
                               BoxShadow(
@@ -590,7 +590,7 @@ class _DotGlow extends StatelessWidget {
         ? Duration.zero
         : const Duration(milliseconds: 140),
     builder: (context, lit, child) => DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         shape: BoxShape.circle,
         boxShadow: lit == null || lit.a == 0
             ? null

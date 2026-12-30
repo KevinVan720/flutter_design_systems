@@ -17,6 +17,9 @@
 - What a pointer and a press bring on a half of a `SketchSplitButton`, in a `SketchButtonGroup` and in a
   `SketchSegmentedButton` keeps to the `shape` a style gives them. It filled the corners outside it.
 - The number of a step in a `SketchStepProgress` can be read as the step is reached, while its circle fills.
+- A theme with a see-through pen (`SketchPen.marker`, `ballpoint`, `chalk`, `charcoal`) scrolls faster in a phone's
+  browser: each stroke was drawn in a layer of its own, again in every frame, 34 of them on a page of cards. The strokes
+  look the same.
 
 ## 5.8.1
 

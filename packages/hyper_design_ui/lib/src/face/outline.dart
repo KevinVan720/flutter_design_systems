@@ -1,8 +1,8 @@
 import 'dart:collection';
 import 'dart:math' as math;
-import 'dart:ui';
 
-import 'package:ui_core/ui_core.dart' show RawCornerBorder;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCornerBorder, paintSoftShadow;
 
 // The outline of a piece: straight sides and corners that are quarter circles
 // or run into the sides more smoothly. Not exported.
@@ -167,4 +167,74 @@ enum HyperRoundedCorners {
 
   /// Whether each one is.
   final bool topLeft, topRight, bottomLeft, bottomRight;
+}
+
+/// [outline] as a border, for the shadows that ui_core draws without a blur. Not
+/// exported.
+@immutable
+class HyperOutlineShape extends ShapeBorder {
+  /// The outline round any box, as [outline] is round its own.
+  const HyperOutlineShape(this.outline);
+
+  /// Its corners are the ones meant.
+  final HyperOutline outline;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => HyperOutline(
+    rect,
+    outline.radius,
+    smooth: outline.smooth,
+    corners: outline.corners,
+  ).toPath();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HyperOutlineShape &&
+      other.outline.radius == outline.radius &&
+      other.outline.smooth == outline.smooth &&
+      other.outline.corners == outline.corners;
+
+  @override
+  int get hashCode =>
+      Object.hash(outline.radius, outline.smooth, outline.corners);
+}
+
+/// Paints [shadow], one a style gives [outline], [shown] as far. Not exported.
+void hyperPaintOwnShadow(
+  Canvas canvas,
+  HyperOutline outline,
+  BoxShadow shadow,
+  double shown,
+) {
+  final color = shadow.color.withValues(alpha: shadow.color.a * shown);
+  final cast = outline.deflate(-shadow.spreadRadius);
+  if (shadow.blurStyle == BlurStyle.normal) {
+    paintSoftShadow(
+      canvas,
+      cast.toRRect(),
+      color: color,
+      sigma: shadow.blurSigma,
+      offset: shadow.offset,
+      shape: cast.smooth < 0.01 ? null : HyperOutlineShape(cast),
+    );
+    return;
+  }
+  canvas
+    ..save()
+    ..translate(shadow.offset.dx, shadow.offset.dy);
+  cast.draw(canvas, shadow.toPaint()..color = color);
+  canvas.restore();
 }

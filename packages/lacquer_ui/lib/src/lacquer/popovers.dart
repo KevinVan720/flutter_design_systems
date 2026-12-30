@@ -990,7 +990,7 @@ class _Tip extends StatelessWidget {
     return ConstrainedBox(
       constraints: lacquerConstraints(layered, maxWidth: 260),
       child: DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           color: layered.backgroundColor ?? c.raised,
           shape: lacquerShape(
             theme,

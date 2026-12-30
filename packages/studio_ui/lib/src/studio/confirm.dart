@@ -670,7 +670,7 @@ class _Light extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: RawBoxDecoration(
       borderRadius: BorderRadius.circular(radius),
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -702,7 +702,7 @@ class _Seat extends StatelessWidget {
     duration: const Duration(milliseconds: 160),
     builder: (context, shown, child) => Opacity(opacity: shown, child: child),
     child: DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         color: light.withValues(alpha: 0.16),
         border: Border.all(color: light, width: 1.5),
@@ -821,11 +821,11 @@ class _Lamps extends CustomPainter {
         const Radius.circular(1.5),
       );
       if (i < on) {
-        canvas.drawRRect(
+        paintSoftShadow(
+          canvas,
           lamp,
-          Paint()
-            ..color = light.withValues(alpha: 0.6)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+          color: light.withValues(alpha: 0.6),
+          sigma: 2,
         );
       }
       canvas.drawRRect(lamp, Paint()..color = i < on ? light : off);

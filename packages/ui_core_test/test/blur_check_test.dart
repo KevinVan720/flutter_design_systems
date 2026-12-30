@@ -2,9 +2,13 @@
 // painted, and nothing else is.
 library;
 
+import 'dart:ui' show Vertices;
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawShapeDecoration, paintSoftShadow;
 import 'package:ui_core_test/ui_core_test.dart';
 
 class _Key extends CustomPainter {
@@ -58,14 +62,33 @@ Widget _key(MaskFilter? blur) => CustomPaint(
   ),
 );
 
-Future<DesignReport> _check(WidgetTester tester, Widget child) async {
+const _ink = Color(0xFF000000);
+
+class _Paints extends CustomPainter {
+  const _Paints(this.draw);
+  final void Function(Canvas canvas) draw;
+
+  @override
+  void paint(Canvas canvas, Size size) => draw(canvas);
+
+  @override
+  bool shouldRepaint(_Paints old) => true;
+}
+
+Future<DesignReport> _check(
+  WidgetTester tester,
+  Widget child, {
+  int? mostOnWeb,
+}) async {
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
       child: Center(child: child),
     ),
   );
-  return tester.runDesignCheck(const DesignBlurCheck(label: 'Test'));
+  return tester.runDesignCheck(
+    DesignBlurCheck(label: 'Test', mostOnWeb: mostOnWeb),
+  );
 }
 
 void main() {
@@ -100,6 +123,140 @@ void main() {
     ]) {
       expect(await _check(tester, _key(blur)), hasNoDesignProblems);
     }
+  });
+
+  testWidgets('what a browser blurs the long way is counted when asked', (
+    tester,
+  ) async {
+    const soft = MaskFilter.blur(BlurStyle.normal, 3);
+    Widget drawn(void Function(Canvas canvas) paint) =>
+        CustomPaint(painter: _Paints(paint), size: const Size(80, 60));
+    RRect box(double width, double height, double radius) =>
+        RRect.fromRectXY(Rect.fromLTWH(0, 0, width, height), radius, radius);
+    final paint = Paint()..maskFilter = soft;
+    for (final (what, quick) in <(void Function(Canvas), bool)>[
+      (
+        (canvas) => canvas.drawRect(const Rect.fromLTWH(0, 0, 4, 4), paint),
+        true,
+      ),
+      ((canvas) => canvas.drawCircle(const Offset(9, 9), 4, paint), true),
+      ((canvas) => canvas.drawRRect(box(20, 20, 10), paint), true),
+      ((canvas) => canvas.drawRRect(box(80, 60, 8), paint), true),
+      ((canvas) => canvas.drawRRect(box(80, 60, 8), Paint()), true),
+      (
+        (canvas) =>
+            paintSoftShadow(canvas, box(60, 20, 10), color: _ink, sigma: 3),
+        true,
+      ),
+      // A pill, a key, corners that differ, a line, any other outline.
+      ((canvas) => canvas.drawRRect(box(60, 20, 10), paint), false),
+      ((canvas) => canvas.drawRRect(box(24, 24, 6), paint), false),
+      (
+        (canvas) => canvas.drawRRect(
+          RRect.fromLTRBAndCorners(
+            0,
+            0,
+            80,
+            60,
+            topLeft: const Radius.circular(8),
+          ),
+          paint,
+        ),
+        false,
+      ),
+      (
+        (canvas) => canvas.drawRRect(
+          box(80, 60, 8),
+          Paint()
+            ..maskFilter = soft
+            ..style = PaintingStyle.stroke,
+        ),
+        false,
+      ),
+      (
+        (canvas) => canvas.drawPath(
+          Path()..addRect(Offset.zero & const Size(80, 60)),
+          paint,
+        ),
+        false,
+      ),
+    ]) {
+      expect(await _check(tester, drawn(what)), hasNoDesignProblems);
+      final report = await _check(tester, drawn(what), mostOnWeb: 0);
+      expect(report.problems, hasLength(quick ? 0 : 1));
+      if (!quick) {
+        expect(report.problems.single, contains('paintSoftShadow'));
+        expect(
+          await _check(tester, drawn(what), mostOnWeb: 1),
+          hasNoDesignProblems,
+        );
+      }
+    }
+  });
+
+  testWidgets('the shadow of a shape is counted', (tester) async {
+    Widget cast(Decoration decoration) => DecoratedBox(
+      decoration: decoration,
+      child: const SizedBox(width: 80, height: 60),
+    );
+    const shape = BeveledRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    );
+    const shadows = [BoxShadow(blurRadius: 18)];
+    final report = await _check(
+      tester,
+      cast(const ShapeDecoration(shape: shape, shadows: shadows)),
+      mostOnWeb: 0,
+    );
+    expect(report.problems.single, contains('an outline that is no round box'));
+    expect(
+      await _check(
+        tester,
+        cast(const RawShapeDecoration(shape: shape, shadows: shadows)),
+        mostOnWeb: 0,
+      ),
+      hasNoDesignProblems,
+    );
+  });
+
+  testWidgets('a net of points made again wherever it is painted is named', (
+    tester,
+  ) async {
+    Widget list(Widget child) => Padding(
+      padding: const EdgeInsets.only(top: 60),
+      child: SizedBox(width: 60, height: 40, child: child),
+    );
+    expect(
+      await _check(
+        tester,
+        list(
+          const DecoratedBox(
+            decoration: RawBoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+              boxShadow: [BoxShadow(blurRadius: 7)],
+            ),
+          ),
+        ),
+        mostOnWeb: 0,
+      ),
+      hasNoDesignProblems,
+    );
+    final made = list(
+      CustomPaint(
+        painter: _Paints((canvas) {
+          final net = Vertices(VertexMode.triangles, const [
+            Offset.zero,
+            Offset(9, 0),
+            Offset(0, 9),
+          ]);
+          canvas.drawVertices(net, BlendMode.dst, Paint());
+          net.dispose();
+        }),
+      ),
+    );
+    final report = await _check(tester, made, mostOnWeb: 3);
+    expect(report.problems.single, contains('a net of points anew'));
+    expect(await _check(tester, made), hasNoDesignProblems);
   });
 
   testWidgets('a box shadow is never one, however slight', (tester) async {

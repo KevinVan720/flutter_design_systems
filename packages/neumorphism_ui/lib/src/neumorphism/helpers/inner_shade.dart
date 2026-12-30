@@ -1,11 +1,21 @@
 // The light and the shade inside a sunken shape. Each is a colour everywhere outside the shape moved a little, its edge
 // soft, on a canvas clipped to the shape.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'kept_shades.dart';
 
+import 'package:ui_core/ui_core.dart'
+    show RawCornerBorder, paintInnerShadow, paintSoftShadow;
+
 // The round box an outline was made from: a path does not say what was put into it.
 final _boxes = Expando<RRect>('the round box of an outline');
+
+// And the shape on its box, for an outline that is none.
+final _shapes = Expando<(ShapeBorder, Rect, TextDirection?)>(
+  'the shape of an outline',
+);
 
 /// The outline of [box], which [neumorphicPaintInside] still knows as a round box. Nothing is added to it afterwards.
 Path neumorphicRound(RRect box) {
@@ -26,18 +36,54 @@ Path neumorphicOval(Rect box) {
   return path;
 }
 
-/// What [paint] draws round [shape], within [reach] of it, and never over it.
+/// The outline of a border on a box, whose shades then need no blur: an app's own border's, too.
+extension NeumorphicOutline on ShapeBorder {
+  /// [getOuterPath], for what is painted with [neumorphicPaintInside] and [neumorphicPaintSoft].
+  Path neumorphicPath(Rect rect, {TextDirection? textDirection}) {
+    final path = getOuterPath(rect, textDirection: textDirection);
+    if (_boxes[path] != null) return path;
+    final round = RawCornerBorder.maybeRRect(
+      this,
+      rect,
+      textDirection: textDirection,
+    );
+    if (round != null) return neumorphicRound(round);
+    _shapes[path] = (this, rect, textDirection);
+    return path;
+  }
+}
+
+/// Draws the shadows [shape] casts round it, never over it: each moved by an offset, in a colour, softened by a blur.
 ///
-/// The shape is taken out of a layer. A canvas clipped to an outline with a hole costs the web's engine a picture of
-/// that outline for everything drawn, in every frame.
+/// Round a round box ([neumorphicRound]) that needs no layer ([paintSoftShadow]). Any other shape is taken out of one: a
+/// canvas clipped to an outline with a hole costs the web's engine a picture of that outline for everything drawn, in
+/// every frame.
 void neumorphicPaintAround(
   Canvas canvas,
   Path shape,
-  double reach,
-  VoidCallback paint,
+  List<(Offset by, Color color, double blur)> shadows,
 ) {
+  if (_boxes[shape] case final box?) {
+    for (final (by, color, blur) in shadows) {
+      paintSoftShadow(
+        canvas,
+        box,
+        color: color,
+        sigma: blur,
+        offset: by,
+        outside: true,
+      );
+    }
+    return;
+  }
+  var reach = 0.0;
+  for (final (by, _, blur) in shadows) {
+    reach = math.max(reach, by.distance + 3 * blur + 1);
+  }
   canvas.saveLayer(shape.getBounds().inflate(reach), Paint());
-  paint();
+  for (final (by, color, blur) in shadows) {
+    neumorphicPaintSoft(canvas, shape, by, color, blur: blur);
+  }
   canvas
     ..drawPath(
       shape,
@@ -51,9 +97,8 @@ void neumorphicPaintAround(
 /// Lays [color] inside [shape] everywhere but over [shape] moved [by], its edge softened by [blur]. [canvas] is clipped
 /// to [shape]; [pad] is how far outside it the colour has to start for the soft edge to be full there.
 ///
-/// In a round box ([neumorphicRound]) the colour is laid over the shape and a soft box taken out of it. Blurred as one
-/// outline with a hole, the web's engine draws a picture of it for every place a scroll takes it to, and keeps them all.
-/// Any other shape, and a box whose corners differ, is still drawn so. [kept], where given, blurs it once for all round
+/// In a round box ([neumorphicRound]) or a border's outline ([NeumorphicOutline.neumorphicPath]) nothing is blurred
+/// ([paintInnerShadow]); any other path is, as an outline with a hole. [kept], where given, draws it once for all round
 /// boxes of its size.
 void neumorphicPaintInside(
   Canvas canvas,
@@ -64,42 +109,34 @@ void neumorphicPaintInside(
   required double pad,
   NeumorphicKeptShades? kept,
 }) {
-  final soft = MaskFilter.blur(BlurStyle.normal, blur);
   final box = _boxes[shape];
-  if (box != null && _oneCorner(box)) {
-    if (kept != null) {
+  if (box != null) {
+    void draw(Canvas canvas, Color color) =>
+        paintInnerShadow(canvas, box, color: color, sigma: blur, offset: by);
+    if (kept != null && _oneCorner(box)) {
       kept.paint(
         canvas,
         box,
         (by, blur),
         color,
         reach: 1,
-        draw: (canvas) => canvas
-          ..drawColor(const Color(0xFFFFFFFF), BlendMode.srcOver)
-          ..drawRRect(
-            box.shift(by),
-            Paint()
-              ..blendMode = BlendMode.dstOut
-              ..maskFilter = soft,
-          ),
+        draw: (canvas) => draw(canvas, const Color(0xFFFFFFFF)),
       );
-      return;
+    } else {
+      draw(canvas, color);
     }
-    // The colour is laid down opaque and thinned with the whole layer: thinned
-    // first, its soft edge would be rounded twice and step.
-    canvas
-      ..saveLayer(
-        box.outerRect,
-        Paint()..color = Color.from(alpha: color.a, red: 0, green: 0, blue: 0),
-      )
-      ..drawColor(color.withValues(alpha: 1), BlendMode.srcOver)
-      ..drawRRect(
-        box.shift(by),
-        Paint()
-          ..blendMode = BlendMode.dstOut
-          ..maskFilter = soft,
-      )
-      ..restore();
+    return;
+  }
+  if (_shapes[shape] case (final border, final rect, final direction)?) {
+    paintInnerShadow(
+      canvas,
+      RRect.fromRectXY(rect, 0, 0),
+      color: color,
+      sigma: blur,
+      offset: by,
+      shape: border,
+      textDirection: direction,
+    );
     return;
   }
   canvas.drawPath(
@@ -110,12 +147,11 @@ void neumorphicPaintInside(
     Paint()
       ..isAntiAlias = true
       ..color = color
-      ..maskFilter = soft,
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
   );
 }
 
-// Whether [box] has one round corner all four ways: the only kind whose soft
-// edge the engine works out without a picture.
+// Whether [box] has one round corner all four ways, by which its picture is known.
 bool _oneCorner(RRect box) {
   final r = box.tlRadius;
   return r.x == r.y &&
@@ -124,8 +160,8 @@ bool _oneCorner(RRect box) {
       r == box.blRadius;
 }
 
-/// Draws the shadow [shape] casts, moved [by] and softened by [blur], in [color]. [kept], where given, blurs it once for
-/// all round boxes ([neumorphicRound]) of its size.
+/// Draws the shadow [shape] casts, moved [by] and softened by [blur], in [color]: that of a round box or a border's outline
+/// without a blur ([paintSoftShadow]). [kept], where given, draws it once for all round boxes of its size.
 void neumorphicPaintSoft(
   Canvas canvas,
   Path shape,
@@ -134,12 +170,33 @@ void neumorphicPaintSoft(
   required double blur,
   NeumorphicKeptShades? kept,
 }) {
-  final soft = Paint()
-    ..isAntiAlias = true
-    ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
   final box = _boxes[shape];
-  if (kept == null || box == null || !_oneCorner(box)) {
-    canvas.drawPath(shape.shift(by), soft..color = color);
+  if (box == null) {
+    if (_shapes[shape] case (final border, final rect, final direction)?) {
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(rect, 0, 0),
+        color: color,
+        sigma: blur,
+        offset: by,
+        shape: border,
+        textDirection: direction,
+      );
+      return;
+    }
+    canvas.drawPath(
+      shape.shift(by),
+      Paint()
+        ..isAntiAlias = true
+        ..color = color
+        ..maskFilter = blur > 0
+            ? MaskFilter.blur(BlurStyle.normal, blur)
+            : null,
+    );
+    return;
+  }
+  if (kept == null || !_oneCorner(box)) {
+    paintSoftShadow(canvas, box, color: color, sigma: blur, offset: by);
     return;
   }
   final moved = box.shift(by);
@@ -149,7 +206,11 @@ void neumorphicPaintSoft(
     (null, blur),
     color,
     reach: 3 * blur + 1,
-    draw: (canvas) =>
-        canvas.drawRRect(moved, soft..color = const Color(0xFFFFFFFF)),
+    draw: (canvas) => paintSoftShadow(
+      canvas,
+      moved,
+      color: const Color(0xFFFFFFFF),
+      sigma: blur,
+    ),
   );
 }

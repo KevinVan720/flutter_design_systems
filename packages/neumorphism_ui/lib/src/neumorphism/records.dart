@@ -28,6 +28,7 @@ import 'component_themes.dart';
 import 'helpers/moulded.dart';
 import 'helpers/corners.dart';
 import 'styled.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 /// One stop of a [NeumorphicTimeline]: when, what, a line more, and whether it is behind, current or ahead.
 ///
@@ -925,7 +926,7 @@ class _FloorPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final shape = border.getOuterPath(box);
+    final shape = border.neumorphicPath(box);
     final start = from * size.width + (from > 0 ? 1 : 0);
     // A part of next to nothing still shows.
     final end = math.max(
@@ -997,7 +998,7 @@ class _MeterPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final shape = border.getOuterPath(box.deflate(.75));
+    final shape = border.neumorphicPath(box.deflate(.75));
     neumorphicPaintPressed(
       canvas,
       shape,

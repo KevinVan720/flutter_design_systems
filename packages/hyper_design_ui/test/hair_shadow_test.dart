@@ -1,10 +1,11 @@
-// The hair of shadow round a raised piece is one a phone draws quickly.
+// The shadows of a raised piece are drawn without a blur and without a layer: both cost
+// a phone's browser passes of their own, in every frame.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 void main() {
-  testWidgets('the hair of shadow round a raised piece is not too fine', (
+  testWidgets('a raised piece blurs nothing and lays nothing apart', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -24,15 +25,18 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(
       find.byType(HyperSurface),
-      paints..something((method, arguments) => _blur(arguments) != null),
+      paints..something((method, _) => method == #drawVertices),
     );
     expect(
-      await tester.runDesignCheck(const DesignBlurCheck(label: 'HyperOS')),
+      find.byType(HyperSurface),
+      isNot(paints..something((method, _) => method == #saveLayer)),
+    );
+    expect(
+      await tester.runDesignCheck(
+        const DesignBlurCheck(label: 'HyperOS', mostOnWeb: 0),
+      ),
       hasNoDesignProblems,
     );
     await tester.pumpWidget(const SizedBox());
   });
 }
-
-MaskFilter? _blur(List<dynamic> arguments) =>
-    arguments.whereType<Paint>().firstOrNull?.maskFilter;

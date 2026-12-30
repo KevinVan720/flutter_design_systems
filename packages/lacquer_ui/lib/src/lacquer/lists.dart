@@ -1009,7 +1009,7 @@ class LacquerCard extends StatelessWidget {
       final lifted = shadows.isEmpty
           ? card
           : DecoratedBox(
-              decoration: ShapeDecoration(
+              decoration: RawShapeDecoration(
                 shape: outline.copyWith(side: BorderSide.none),
                 shadows: shadows,
               ),

@@ -10,12 +10,31 @@ part of '../checks.dart';
 /// longer than all the rest of their page. A sigma of 0.51 looks the same and
 /// takes the short way.
 ///
+/// In a browser the engine has that short way for fewer: a box or a circle, and a
+/// round box whose sides are longer than twice its corner's radius and three
+/// sigmas. The shadow of a pill, of a key or of any other outline takes it some
+/// seven passes, again in every frame, also while a page only scrolls: on a phone a
+/// screen with a dozen of them no longer keeps up. With [mostOnWeb] the check counts
+/// those too. `paintSoftShadow`, `paintInnerShadow`, `paintSoftBorder`,
+/// `RawBoxDecoration` and `RawShapeDecoration` of ui_core look the same and need no
+/// blur. It then also names what makes a net of points (`Vertices`) anew when it only
+/// moves, as a row does in every frame while its list scrolls: that costs a phone more
+/// than drawing it.
+///
 /// It finds a `MaskFilter.blur` in anything that paints: a painter, a
 /// decoration, a render object. A [BoxShadow] with a [BoxShadow.blurRadius]
 /// always has a sigma over 0.5, so one is never named.
 ///
 /// ```dart
 /// const DesignBlurCheck(label: 'Mine')
+///     .check(tester.element(find.byType(SettingsScreen)))
+///     .verify();
+/// ```
+///
+/// Where the screen is meant for a browser as well:
+///
+/// ```dart
+/// const DesignBlurCheck(label: 'Mine', mostOnWeb: 0)
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -27,11 +46,15 @@ part of '../checks.dart';
 @immutable
 class DesignBlurCheck implements DesignCheck {
   /// A check whose messages name [label].
-  const DesignBlurCheck({this.label = ''});
+  const DesignBlurCheck({this.label = '', this.mostOnWeb});
 
   /// What the check's messages call what it checks: the design system, the
   /// screen or the part.
   final String label;
+
+  /// How many blurs that a browser draws the long way may be on the screen; null:
+  /// they aren't counted.
+  final int? mostOnWeb;
 
   @override
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async {
@@ -61,22 +84,44 @@ class DesignBlurCheck implements DesignCheck {
     if (root is! RenderBox || !root.hasSize) {
       return DesignReport(label, const []);
     }
+    // Once further up, as while a page scrolls, and then where it is: some render
+    // objects keep the place they were painted at last.
+    final moved = mostOnWeb == null
+        ? null
+        : _heard(root, const Offset(0, -37.3));
+    final heard = _heard(root, Offset.zero);
+    return DesignReport(label, [
+      for (final (box, sigma) in heard.fine)
+        '${_casterName(box)} draws a blur of $sigma, which a phone blurs the '
+            'long way in every frame: 0.51 looks the same and is drawn quickly',
+      if (mostOnWeb case final most? when heard.long.length > most)
+        for (final (box, what) in heard.long)
+          '${_casterName(box)} blurs $what, which a browser does in several '
+              'passes in every frame (${heard.long.length} such blurs, $most '
+              'allowed): paintSoftShadow of ui_core needs none',
+      if (moved != null)
+        for (final box in heard.madeSince(moved))
+          '${_casterName(box)} makes a net of points anew when it only moves, as in '
+              'every frame while a page scrolls, which costs a phone more than '
+              'drawing it: keep the Vertices and move the canvas',
+    ]);
+  }
+
+  // What [root] paints [by] away from its place.
+  static _BlurCanvas _heard(RenderBox root, Offset by) {
     final heard = _BlurCanvas();
     final painting = _BlurContext(heard);
     // A test draws box shadows hard; an app doesn't.
     final hard = debugDisableShadows;
     debugDisableShadows = false;
     try {
-      painting.paintChild(root, _offsetInLayer(root));
+      heard.painting = root;
+      root.paint(painting, _offsetInLayer(root) + by);
     } finally {
       debugDisableShadows = hard;
       painting.dispose();
     }
-    return DesignReport(label, [
-      for (final (box, sigma) in heard.fine)
-        '${_casterName(box)} draws a blur of $sigma, which a phone blurs the '
-            'long way in every frame: 0.51 looks the same and is drawn quickly',
-    ]);
+    return heard;
   }
 
   // Where [box] is painted in its layer, so that painting it once more leaves
@@ -110,7 +155,16 @@ class _BlurContext extends TestRecordingPaintingContext {
   void paintChild(RenderObject child, Offset offset) {
     final outer = ear.painting;
     ear.painting = child;
-    child.paint(this, child.isRepaintBoundary ? Offset.zero : offset);
+    final at = child.isRepaintBoundary ? Offset.zero : offset;
+    child.paint(this, at);
+    // The painter of a shape keeps the hard shadows a test's own frames draw: only
+    // one made now draws them soft.
+    if (child case RenderDecoratedBox(:final ShapeDecoration decoration)
+        when decoration.shadows?.isNotEmpty ?? false) {
+      decoration.createBoxPainter(() {})
+        ..paint(ear, at, child.configuration.copyWith(size: child.size))
+        ..dispose();
+    }
     ear.painting = outer;
   }
 
@@ -146,27 +200,87 @@ class _BlurContext extends TestRecordingPaintingContext {
   }
 }
 
-// A canvas that draws nothing and listens for blurs that are too fine.
+// A canvas that draws nothing and listens for blurs drawn the long way.
 class _BlurCanvas implements Canvas {
   RenderObject? painting;
 
   /// The boxes that draw one, each with its sigma.
   final Set<(RenderBox, String)> fine = {};
 
+  /// Those a browser draws the long way, each with what it blurs.
+  final List<(RenderBox, String)> long = [];
+
+  /// The nets of points, each with what draws it.
+  final Map<ui.Vertices, RenderObject?> nets = Map.identity();
+
+  /// The boxes that draw a net which [before] did not draw.
+  Set<RenderBox> madeSince(_BlurCanvas before) => {
+    for (final MapEntry(key: net, value: from) in nets.entries)
+      if (!before.nets.containsKey(net)) ?_boxOf(from),
+  };
+
+  static RenderBox? _boxOf(RenderObject? from) {
+    RenderObject? box = from;
+    while (box != null && box is! RenderBox) {
+      box = box.parent;
+    }
+    return box as RenderBox?;
+  }
+
   @override
   void noSuchMethod(Invocation call) {
+    if (call.positionalArguments case [final ui.Vertices net, ...]) {
+      nets[net] = painting;
+    }
     for (final paint in call.positionalArguments.whereType<Paint>()) {
       final sigma = switch (paint.maskFilter) {
         final filter? => _fineSigma(filter),
         null => null,
       };
-      if (sigma == null) continue;
-      RenderObject? box = painting;
-      while (box != null && box is! RenderBox) {
-        box = box.parent;
-      }
-      if (box is RenderBox) fine.add((box, sigma));
+      final what = switch (paint.maskFilter) {
+        final filter? => _longOnWeb(call, paint, filter),
+        null => null,
+      };
+      if (sigma == null && what == null) continue;
+      final box = _boxOf(painting);
+      if (box == null) continue;
+      if (sigma != null) fine.add((box, sigma));
+      if (what != null) long.add((box, what));
     }
+  }
+
+  // What [call] blurs with [filter], where a browser has no short way for it.
+  static String? _longOnWeb(Invocation call, Paint paint, MaskFilter filter) {
+    final told = RegExp(r', (\d+\.\d)\)$').firstMatch('$filter')?[1];
+    final sigma = told == null ? 0.0 : double.parse(told);
+    if (sigma == 0) return null;
+    final box = paint.style == PaintingStyle.stroke
+        ? null
+        : switch ((call.memberName, call.positionalArguments)) {
+            (#drawRect || #drawCircle, _) => RRect.zero,
+            (#drawOval, [final Rect rect, _]) => RRect.fromRectXY(
+              rect,
+              rect.width / 2,
+              rect.height / 2,
+            ),
+            (#drawRRect, [final RRect box, _]) => box.scaleRadii(),
+            _ => null,
+          };
+    if (box == null) return 'an outline that is no round box';
+    final r = box.tlRadius;
+    final even =
+        r.x == r.y && {r, box.trRadius, box.brRadius, box.blRadius}.length == 1;
+    final least = 2 * (r.x + 3 * sigma);
+    if (even &&
+        (r.x == 0 ||
+            box.width > least && box.height > least ||
+            box.width == box.height && r.x >= box.width / 2)) {
+      return null;
+    }
+    return even
+        ? 'a box of ${box.width.toStringAsFixed(0)} by '
+              '${box.height.toStringAsFixed(0)}, too small for its corners'
+        : 'a box whose corners differ';
   }
 
   @override

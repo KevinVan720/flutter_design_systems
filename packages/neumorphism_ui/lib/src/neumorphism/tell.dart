@@ -23,6 +23,7 @@ import 'helpers/error_mark.dart' show NeumorphicBeadPainter;
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
 import 'helpers/icon_slot.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 /// A message on a soft well, with its tone's own mark and optional next action.
 ///
@@ -616,7 +617,7 @@ class _LineProgressPainter extends CustomPainter {
   final NeumorphicReliefDepth elevation;
   @override
   void paint(Canvas canvas, Size size) {
-    final shape = border.getOuterPath((Offset.zero & size).deflate(.75));
+    final shape = border.neumorphicPath((Offset.zero & size).deflate(.75));
     // The groove, then the pigment poured into it, then the groove's own shading again over the pigment, so the fill
     // lies in the groove and does not sit on it.
     const light = (Offset(-1.5, -1.5), 3.0), dark = (Offset(1.5, 1.5), 3.0);
@@ -675,7 +676,7 @@ class _LineProgressPainter extends CustomPainter {
         size.height,
       );
     }
-    final pour = border.getOuterPath(fill.deflate(.75));
+    final pour = border.neumorphicPath(fill.deflate(.75));
     canvas.save();
     canvas.clipPath(shape);
     canvas.clipPath(pour);
@@ -899,7 +900,7 @@ class _SkeletonPainter extends CustomPainter {
         : r;
     void bone(Rect rect, double radius) => neumorphicPaintPressed(
       canvas,
-      (cut ?? shapes.corner(radius)).getOuterPath(start(rect)),
+      (cut ?? shapes.corner(radius)).neumorphicPath(start(rect)),
       colors,
       light: (const Offset(-2, -2) * k, 4 * k),
       dark: (const Offset(2, 2) * k, 4 * k),

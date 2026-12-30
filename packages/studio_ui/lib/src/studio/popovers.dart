@@ -438,7 +438,7 @@ class _SidePanel extends StatelessWidget {
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.all(StudioSpacing.large);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         boxShadow: [
           BoxShadow(
             color: c.shadow.withValues(alpha: night ? 0.6 : 0.3),

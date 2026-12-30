@@ -360,6 +360,7 @@ const List<Type> rawTypes = [
   RawSelectRoute,
   RawSelectRouteBuilder,
   RawSelectSurfaceBuilder,
+  RawShapeDecoration,
   RawShapeRanges,
   RawShapeScheme,
   RawSheetEdge,

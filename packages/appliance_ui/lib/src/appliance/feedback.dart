@@ -460,7 +460,7 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
           child: Container(
             width: widget.width ?? double.infinity,
             height: widget.height,
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               color: Color.lerp(
                 plate,
                 c.well,

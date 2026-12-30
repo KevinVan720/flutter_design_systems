@@ -115,11 +115,6 @@ class NeumorphicFlatScope extends InheritedWidget {
   }
 }
 
-Paint _blurred(Color color, double blur) => Paint()
-  ..color = color
-  ..isAntiAlias = true
-  ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
-
 Paint _facePaint(Color ground, Shader? face) {
   final paint = Paint()..isAntiAlias = true;
   if (face == null) {
@@ -594,35 +589,30 @@ void neumorphicPaintFocusLift(
       box.shortestSide >= 40 &&
       box.longestSide >= 1.5 * box.shortestSide;
   final rim = large ? 5 * lift : near * .9;
-  neumorphicPaintAround(canvas, shape, 40 * d + 16, () {
+  neumorphicPaintAround(canvas, shape, [
     // The wide pair.
-    canvas.drawPath(
-      shape.shift(c.lit(const Offset(9, 9)) * d),
-      _blurred(
-        shade.withValues(alpha: math.min(1, shade.a * 1.5) * amount),
-        18 * d,
-      ),
-    );
-    canvas.drawPath(
-      shape.shift(c.lit(const Offset(-7, -7)) * d),
-      _blurred(
-        lit.withValues(alpha: (large ? .12 : (c.dark ? .28 : 1)) * amount),
-        16 * d,
-      ),
-    );
+    (
+      c.lit(const Offset(9, 9)) * d,
+      shade.withValues(alpha: math.min(1, shade.a * 1.5) * amount),
+      9 * d,
+    ),
+    (
+      c.lit(const Offset(-7, -7)) * d,
+      lit.withValues(alpha: (large ? .12 : (c.dark ? .28 : 1)) * amount),
+      8 * d,
+    ),
     // The near pair, crisp under the edge.
-    canvas.drawPath(
-      shape.shift(c.lit(Offset(near, near))),
-      _blurred(
-        shade.withValues(alpha: math.min(1, shade.a * 2.1) * amount),
-        near * .55,
-      ),
-    );
-    canvas.drawPath(
-      shape.shift(c.lit(Offset(-rim, -rim))),
-      _blurred(lit.withValues(alpha: (c.dark ? .95 : 1) * amount), near * .55),
-    );
-  });
+    (
+      c.lit(Offset(near, near)),
+      shade.withValues(alpha: math.min(1, shade.a * 2.1) * amount),
+      near * .275,
+    ),
+    (
+      c.lit(Offset(-rim, -rim)),
+      lit.withValues(alpha: (c.dark ? .95 : 1) * amount),
+      near * .275,
+    ),
+  ]);
 }
 
 /// How far toward the wall's light a socket's lip lifts at rest in dark mode (1 is the light as given): a box or a
@@ -770,7 +760,7 @@ class _CastPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
     final shape =
-        border?.getOuterPath(box) ??
+        border?.neumorphicPath(box) ??
         neumorphicRound(
           RRect.fromRectAndRadius(
             box,

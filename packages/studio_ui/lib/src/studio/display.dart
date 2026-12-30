@@ -683,7 +683,7 @@ class StudioTimeline extends StatelessWidget {
                               margin: const EdgeInsets.symmetric(
                                 vertical: StudioSpacing.hair,
                               ),
-                              decoration: BoxDecoration(
+                              decoration: RawBoxDecoration(
                                 color: e.done && entries[i + 1].done
                                     ? c.indicator
                                     : c.groove,

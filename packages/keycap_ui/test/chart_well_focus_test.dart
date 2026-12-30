@@ -28,6 +28,12 @@ Color _focusLight(WidgetTester tester) => keycapFocusLight(
   KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors,
 ).withValues(alpha: 0.75);
 
+// A soft shape in [color].
+PaintPatternPredicate _soft(Color color) =>
+    (method, arguments) =>
+        method == #drawVertices &&
+        isSameColorAs(color).matches((arguments.last as Paint).color, {});
+
 const _line = KeycapLineChart(
   labels: ['1', '2', '3', '4'],
   series: [
@@ -57,9 +63,9 @@ void main() {
         tester.renderObject(_under()),
         paints
           // The look's one foot light (KeycapFootLight): a faint spill, then the
-          // deeper light along the front.
-          ..path(color: light.withValues(alpha: light.a * 0.4))
-          ..path(color: light),
+          // deeper light along the front, each drawn as a net of points.
+          ..something(_soft(light.withValues(alpha: light.a * 0.4)))
+          ..something(_soft(light)),
       );
       // The well keeps its own edge: no band lights inside it.
       expect(

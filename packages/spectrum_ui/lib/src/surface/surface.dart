@@ -340,11 +340,11 @@ class RenderSpectrumSurface extends RenderProxyBox {
       }
       for (final (y, sigma, alpha) in _shadows) {
         if (alpha <= 0) continue;
-        canvas.drawRRect(
+        paintSoftShadow(
+          canvas,
           box.shift(Offset(0, y)),
-          Paint()
-            ..color = Color.fromRGBO(0, 0, 0, alpha * strength)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+          color: Color.fromRGBO(0, 0, 0, alpha * strength),
+          sigma: sigma,
         );
       }
       for (final shadow in own) {

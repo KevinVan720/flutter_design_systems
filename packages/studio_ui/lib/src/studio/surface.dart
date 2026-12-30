@@ -716,6 +716,14 @@ class StudioGroundScope extends InheritedWidget {
 
 // A face's outline: an [RRect] for round corners (Flutter's fast path, the look's own), else any [ShapeBorder]'s path
 // over a box. Moved, grown or shrunk as the painter needs; a shape's grown outline is its path over the grown box.
+// As much of a shader's colours as they are opaque.
+const _whole = Color(0xFFFFFFFF);
+
+// Three colours, one below the other, for the light along an edge.
+typedef _Fade = ({double top, double foot, List<Color> colors});
+
+const _fadeStops = [0.0, 0.55, 1.0];
+
 @immutable
 class _Outline {
   const _Outline.rrect(RRect this.rrect)
@@ -775,14 +783,17 @@ class _Outline {
 
   Path get path => rrect != null ? (Path()..addRRect(rrect!)) : _shapePath;
 
-  Path get _shapePath {
-    final corners = out == 0 ? null : RawCornerBorder.maybeFrom(shape);
-    return corners == null
-        ? shape!.getOuterPath(outerRect, textDirection: direction)
-        : corners
-              .outset(EdgeInsets.all(out))
-              .getOuterPath(outerRect, textDirection: direction);
-  }
+  Path get _shapePath =>
+      _drawnShape!.getOuterPath(outerRect, textDirection: direction);
+
+  // [shape] as it is that far outside; null for a rounded rectangle.
+  ShapeBorder? get _drawnShape =>
+      (out == 0 ? null : RawCornerBorder.maybeFrom(shape))?.outset(
+        EdgeInsets.all(out),
+      ) ??
+      shape;
+
+  RRect get _soft => rrect ?? RRect.fromRectXY(outerRect, 0, 0);
 
   void draw(Canvas canvas, Paint paint) => rrect != null
       ? canvas.drawRRect(rrect!, paint)
@@ -790,6 +801,67 @@ class _Outline {
 
   void clip(Canvas canvas) =>
       rrect != null ? canvas.clipRRect(rrect!) : canvas.clipPath(path);
+
+  // Its shadow in [color], or in [fade]'s colours, as soft as [sigma].
+  void cast(Canvas canvas, Color color, double sigma, {_Fade? fade}) => _faded(
+    canvas,
+    fade,
+    (box, shader) => paintSoftShadow(
+      canvas,
+      box,
+      color: color,
+      sigma: sigma,
+      shape: _drawnShape,
+      textDirection: direction,
+      shader: shader,
+    ),
+  );
+
+  // A soft line [width] wide along it.
+  void glow(
+    Canvas canvas,
+    Color color,
+    double width,
+    double sigma, {
+    _Fade? fade,
+  }) => _faded(
+    canvas,
+    fade,
+    (box, shader) => paintSoftBorder(
+      canvas,
+      box,
+      color: color,
+      width: width,
+      sigma: sigma,
+      shape: _drawnShape,
+      textDirection: direction,
+      shader: shader,
+    ),
+  );
+
+  // With a [fade], [draw] has the box at the canvas's own corner: a page that scrolls
+  // then draws the same points again.
+  void _faded(
+    Canvas canvas,
+    _Fade? fade,
+    void Function(RRect box, Shader? shader) draw,
+  ) {
+    if (fade == null) return draw(_soft, null);
+    final at = _soft.outerRect.topLeft;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy);
+    draw(
+      _soft.shift(-at),
+      ui.Gradient.linear(
+        Offset(0, fade.top - at.dy),
+        Offset(0, fade.foot - at.dy),
+        fade.colors,
+        _fadeStops,
+      ),
+    );
+    canvas.restore();
+  }
 
   // Whether every corner is a full round end (a circle or a stadium): what is
   // set into the face (a mechanical cap's dish) follows the round.
@@ -834,7 +906,16 @@ _Outline _outline(
   RawCornerStyle style,
 ) {
   final shape = face.shape;
-  if (shape != null) return _Outline.shape(shape, rect, direction);
+  if (shape != null) {
+    final round = RawCornerBorder.maybeRRect(
+      shape,
+      rect,
+      textDirection: direction,
+    );
+    return round != null
+        ? _Outline.rrect(round)
+        : _Outline.shape(shape, rect, direction);
+  }
   final radii = face.borderRadius;
   final RRect rounded;
   if (radii == null) {
@@ -1074,34 +1155,36 @@ void _gapLight(
     // Faint along the top lip and the sides' upper run, full along the
     // foot: light from under the key's front, not a line round it.
     final cut = rest.outerRect.inflate(_socketGap + 1.4);
-    const stops = [0.0, 0.55, 1.0];
     final lip = rest.shift(const Offset(0, 7.5)).inflate(_socketGap - 0.6);
-    lip.draw(
+    lip.cast(
       canvas,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          cut.topCenter,
-          lip.outerRect.bottomCenter,
-          [
-            seam.withValues(alpha: 0),
-            seam.withValues(alpha: seam.a * 0.25),
-            seam,
-          ],
-          stops,
-        )
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+      _whole,
+      1.8,
+      fade: (
+        top: cut.top,
+        foot: lip.outerRect.bottom,
+        colors: [
+          seam.withValues(alpha: 0),
+          seam.withValues(alpha: seam.a * 0.25),
+          seam,
+        ],
+      ),
     );
     rest
         .inflate(_socketGap + 1.4)
-        .draw(
+        .cast(
           canvas,
-          Paint()
-            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+          _whole,
+          1.2,
+          fade: (
+            top: cut.top,
+            foot: cut.bottom,
+            colors: [
               seam.withValues(alpha: 0),
               seam.withValues(alpha: seam.a * 0.1),
               seam.withValues(alpha: seam.a * 0.9),
-            ], stops)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+            ],
+          ),
         );
     rest
         .inflate(_socketGap)
@@ -1112,49 +1195,33 @@ void _gapLight(
               color.withValues(alpha: 0),
               color.withValues(alpha: color.a * 0.12),
               color,
-            ], stops),
+            ], _fadeStops),
         );
     return;
   }
-  rest
-      .inflate(2.5)
-      .draw(
-        canvas,
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.5)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
-      );
+  rest.inflate(2.5).cast(canvas, color.withValues(alpha: color.a * 0.5), 4.5);
   // The seam itself: faint along the top, where the part hides it, and
   // full along the foot, so the light never closes into a line round the
   // part.
   final box = rest.outerRect.inflate(2.3);
   rest
       .inflate(2.3)
-      .draw(
+      .cast(
         canvas,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            box.topCenter,
-            box.bottomCenter,
-            [
-              seam.withValues(alpha: seam.a * 0.08),
-              seam.withValues(alpha: seam.a * 0.3),
-              seam.withValues(alpha: seam.a * 0.95),
-            ],
-            const [0, 0.55, 1],
-          )
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+        _whole,
+        1.4,
+        fade: (
+          top: box.top,
+          foot: box.bottom,
+          colors: [
+            seam.withValues(alpha: seam.a * 0.08),
+            seam.withValues(alpha: seam.a * 0.3),
+            seam.withValues(alpha: seam.a * 0.95),
+          ],
+        ),
       );
   // The most along the foot, where the part stands off what it is set in.
-  rest
-      .shift(const Offset(0, 5.2))
-      .inflate(1.6)
-      .draw(
-        canvas,
-        Paint()
-          ..color = seam
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
-      );
+  rest.shift(const Offset(0, 5.2)).inflate(1.6).cast(canvas, seam, 1.5);
 }
 
 // Light from inside a recess: brightest against its walls, falling off
@@ -1167,29 +1234,27 @@ void _recessLight(
   bool foot = false,
 }) {
   final box = body.outerRect;
-  final paint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = reach
-    ..maskFilter = MaskFilter.blur(BlurStyle.normal, reach * 0.55);
-  if (foot) {
-    // The keyboard's light comes up along the recess's foot and is faint
-    // against its upper walls: light, not a frame inside the recess.
-    paint.shader = ui.Gradient.linear(
-      box.topCenter,
-      box.bottomCenter,
-      [
-        color.withValues(alpha: color.a * 0.1),
-        color.withValues(alpha: color.a * 0.3),
-        color.withValues(alpha: color.a * 0.9),
-      ],
-      const [0, 0.55, 1],
-    );
-  } else {
-    paint.color = color.withValues(alpha: color.a * 0.85);
-  }
   canvas.save();
   body.clip(canvas);
-  body.draw(canvas, paint);
+  body.glow(
+    canvas,
+    foot ? _whole : color.withValues(alpha: color.a * 0.85),
+    reach,
+    reach * 0.55,
+    // The keyboard's light comes up along the recess's foot and is faint
+    // against its upper walls: light, not a frame inside the recess.
+    fade: foot
+        ? (
+            top: box.top,
+            foot: box.bottom,
+            colors: [
+              color.withValues(alpha: color.a * 0.1),
+              color.withValues(alpha: color.a * 0.3),
+              color.withValues(alpha: color.a * 0.9),
+            ],
+          )
+        : null,
+  );
   canvas.restore();
 }
 
@@ -1279,14 +1344,7 @@ void _paintBody(
   final s = light.stroke;
 
   if (face.glow.a > 0) {
-    body
-        .inflate(1)
-        .draw(
-          canvas,
-          Paint()
-            ..color = face.glow
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-        );
+    body.inflate(1).cast(canvas, face.glow, 5);
   }
 
   // A style's own shadows, as given, in place of the cast shadow.
@@ -1316,16 +1374,10 @@ void _paintBody(
       if (given == null && lift > 0 && h > 0) {
         rest
             .shift(Offset(0, (1 + 1.5 * lift) * h))
-            .draw(
+            .cast(
               canvas,
-              Paint()
-                ..color = shadow.withValues(
-                  alpha: light.castStrength * 0.8 * lift,
-                )
-                ..maskFilter = MaskFilter.blur(
-                  BlurStyle.normal,
-                  (0.5 + 2.5 * lift) * h,
-                ),
+              shadow.withValues(alpha: light.castStrength * 0.8 * lift),
+              (0.5 + 2.5 * lift) * h,
             );
       }
       var top = Color.lerp(face.fill, face.fillLow, 0.55 * face.travel)!;
@@ -1383,11 +1435,10 @@ void _paintBody(
             );
         rest
             .shift(Offset(0, 2 * d))
-            .draw(
+            .cast(
               canvas,
-              Paint()
-                ..color = shadow.withValues(alpha: light.castStrength * 0.45)
-                ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * d),
+              shadow.withValues(alpha: light.castStrength * 0.45),
+              3 * d,
             );
       }
       _fill(canvas, body, face.fill, face.fillLow);
@@ -1631,14 +1682,8 @@ void _dome(
   canvas.save();
   body.clip(canvas);
   // The rim rolls away: a soft shade inside the whole edge.
-  canvas.drawPath(
-    body.path,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = box.shortestSide * 0.22
-      ..color = shadow.withValues(alpha: light.castStrength * 0.75 * amount)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, box.shortestSide * 0.1),
-  );
+  final shade = shadow.withValues(alpha: light.castStrength * 0.75 * amount);
+  body.glow(canvas, shade, box.shortestSide * 0.22, box.shortestSide * 0.1);
   // The crown catches the light: a soft sheen across its upper half.
   final crown = Rect.fromLTRB(
     box.left + box.width * 0.18,
@@ -1651,11 +1696,11 @@ void _dome(
     canvas.restore();
     return;
   }
-  canvas.drawRRect(
+  paintSoftShadow(
+    canvas,
     RRect.fromRectAndRadius(crown, Radius.circular(crown.height / 2)),
-    Paint()
-      ..color = edge.withValues(alpha: edge.a * 0.85 * amount * sheen)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, crown.height * 0.3),
+    color: edge.withValues(alpha: edge.a * 0.85 * amount * sheen),
+    sigma: crown.height * 0.3,
   );
   canvas.restore();
 }
@@ -1701,10 +1746,7 @@ void _edgeLine(
   canvas.restore();
 }
 
-// A shadow falling inside [body] from its top edge: laid over the body, and a
-// soft box taken out of it. Blurred as one outline with a hole, the web's engine
-// draws a picture of it for every place a scroll takes it to, and keeps them
-// all; a body that is no plain round box is still drawn so.
+// A shadow falling inside [body] from its top edge.
 void _innerShadow(
   Canvas canvas,
   _Outline body,
@@ -1712,48 +1754,18 @@ void _innerShadow(
   required double drop,
   required double blur,
 }) {
-  final soft = MaskFilter.blur(BlurStyle.normal, blur);
-  final lit = body.shift(Offset(0, drop));
   canvas.save();
   body.clip(canvas);
-  if (lit.rrect case final box? when _oneCorner(box)) {
-    // The colour is laid down opaque and thinned with the whole layer: thinned
-    // first, its soft edge would be rounded twice and step.
-    canvas
-      ..saveLayer(
-        body.outerRect,
-        Paint()..color = Color.from(alpha: color.a, red: 0, green: 0, blue: 0),
-      )
-      ..drawColor(color.withValues(alpha: 1), BlendMode.srcOver)
-      ..drawRRect(
-        box,
-        Paint()
-          ..blendMode = BlendMode.dstOut
-          ..maskFilter = soft,
-      )
-      ..restore();
-  } else {
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(body.outerRect.inflate(blur * 4 + drop))
-        ..addPath(lit.path, Offset.zero),
-      Paint()
-        ..color = color
-        ..maskFilter = soft,
-    );
-  }
+  paintInnerShadow(
+    canvas,
+    body._soft,
+    color: color,
+    sigma: blur,
+    offset: Offset(0, drop),
+    shape: body._drawnShape,
+    textDirection: body.direction,
+  );
   canvas.restore();
-}
-
-// Whether [box] has one round corner all four ways: the only kind whose soft
-// edge the engine works out without a picture.
-bool _oneCorner(RRect box) {
-  final r = box.tlRadius;
-  return r.x == r.y &&
-      r == box.trRadius &&
-      r == box.brRadius &&
-      r == box.blRadius;
 }
 
 /// [StudioSurface] that moves to each new [decoration] on a critically damped
@@ -2441,32 +2453,26 @@ class _LampPainter extends CustomPainter {
 
   // A square, a bar or a ring: the same dimple, glass and light on the form's outline.
   void _paintShaped(Canvas canvas, double t, Offset c, double r) {
-    final Path outline;
-    switch (form.shape) {
-      case StudioLampShape.square:
-        outline = Path()
-          ..addRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromCircle(center: c, radius: r),
-              Radius.circular(r * 0.22),
-            ),
-          );
-      case StudioLampShape.bar:
-        outline = Path()
-          ..addRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromCenter(center: c, width: 2 * r, height: 0.9 * r),
-              Radius.circular(r * 0.2),
-            ),
-          );
-      case StudioLampShape.ring:
-        outline = Path()
-          ..fillType = PathFillType.evenOdd
-          ..addOval(Rect.fromCircle(center: c, radius: r))
-          ..addOval(Rect.fromCircle(center: c, radius: r * 0.48));
-      case StudioLampShape.round:
-        outline = Path()..addOval(Rect.fromCircle(center: c, radius: r));
-    }
+    // How wide a ring's band is; as wide as the lamp where it has no hole.
+    final band = form.shape == StudioLampShape.ring ? r * 0.52 : r;
+    final whole = switch (form.shape) {
+      StudioLampShape.square => RRect.fromRectAndRadius(
+        Rect.fromCircle(center: c, radius: r),
+        Radius.circular(r * 0.22),
+      ),
+      StudioLampShape.bar => RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: 2 * r, height: 0.9 * r),
+        Radius.circular(r * 0.2),
+      ),
+      StudioLampShape.ring || StudioLampShape.round => RRect.fromRectAndRadius(
+        Rect.fromCircle(center: c, radius: r),
+        Radius.circular(r),
+      ),
+    };
+    final outline = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRRect(whole);
+    if (band < r) outline.addRRect(whole.deflate(band));
     final box = outline.getBounds();
     canvas.drawPath(
       outline.shift(const Offset(0, 0.75)),
@@ -2501,14 +2507,21 @@ class _LampPainter extends CustomPainter {
     if (form.faceted) _facets(canvas, c, r, t);
     if (t == 0) return;
     if (form.glow > 0) {
-      canvas.drawPath(
-        outline,
-        Paint()
-          ..color = light.withValues(
-            alpha: ((night ? 0.45 : 0.32) * t * form.glow).clamp(0.0, 1.0),
-          )
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9 * form.glow),
+      final color = light.withValues(
+        alpha: ((night ? 0.45 : 0.32) * t * form.glow).clamp(0.0, 1.0),
       );
+      final soft = r * 0.9 * form.glow;
+      if (band < r) {
+        paintSoftBorder(
+          canvas,
+          whole.deflate(band / 2),
+          color: color,
+          width: band,
+          sigma: soft,
+        );
+      } else {
+        paintSoftShadow(canvas, whole, color: color, sigma: soft);
+      }
     }
     final hot = Color.lerp(light, const Color(0xFFFFFFFF), 0.75)!;
     final deep = Color.lerp(light, const Color(0xFF000000), 0.25)!;

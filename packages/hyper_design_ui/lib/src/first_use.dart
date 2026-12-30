@@ -188,16 +188,7 @@ class _Blur extends StatelessWidget {
       alignment: Alignment.topCenter,
       child: SizedBox(
         height: MediaQuery.paddingOf(context).top + 56 + HyperBarVeil.past,
-        child: ClipRect(
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(
-              sigmaX: by,
-              sigmaY: by,
-              tileMode: TileMode.mirror,
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ),
+        child: RawBackdropBlur(sigma: by),
       ),
     );
   }

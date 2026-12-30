@@ -38,6 +38,7 @@ import 'helpers/moulded.dart';
 import 'helpers/page_motion.dart' show neumorphicRouteStiffness;
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 class _WordsDelegate extends LocalizationsDelegate<NeumorphicLocalizations> {
   const _WordsDelegate(this.words);
@@ -1463,7 +1464,7 @@ class _MenuRowRelief extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final shape = border.getOuterPath(box);
+    final shape = border.neumorphicPath(box);
     final tint =
         fill ??
         Color.alphaBlend(

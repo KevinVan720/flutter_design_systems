@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'soft_shapes.dart';
 import 'sprites.dart';
 
 /// The soft glow a focused piece of clay catches, in [color] at [t]. Outside
@@ -56,48 +57,46 @@ void clayPaintFocusGlow(
       );
   } else if (inside) {
     final reach = math.min(6.0, short * 0.2);
-    final glow = Paint()
-      ..isAntiAlias = true
-      ..color = color.withValues(alpha: color.a * 0.75 * t)
-      ..maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        math.max(1.0, math.min(4.5, short * 0.14)),
-      );
-    canvas
-      ..clipPath(face)
-      ..drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(rect.inflate(24))
-          ..addPath(shapeAt(rect.deflate(reach), radius - reach), Offset.zero),
-        glow,
-      );
+    canvas.clipPath(face);
+    paintInnerShadow(
+      canvas,
+      RRect.fromRectXY(rect, 0, 0),
+      color: color.withValues(alpha: color.a * 0.75 * t),
+      sigma: math.max(1.0, math.min(4.5, short * 0.14)),
+      shape: ClayPartShape(
+        math.max(0, radius - reach),
+        given: outline,
+        inset: reach,
+      ),
+      textDirection: textDirection,
+    );
   } else {
     final dark = color.computeLuminance() < 0.3;
     // A light spreads wide and soft, a haze rather than a band; a dark glow
     // stays close, a shadow.
     final reach = dark ? 4.0 : 6.0;
-    final glow = Paint()
-      ..isAntiAlias = true
-      ..color = color.withValues(alpha: color.a * (dark ? 0.95 : 0.75) * t)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, dark ? 3 : 5);
     final box = rect.inflate(reach).shift(Offset(0, dark ? 2 * t : 0));
     // It has the face's corners as far out as it reaches, square ones round a
     // square face.
     final round = RawCornerBorder.maybeFrom(outline)
         ?.outset(EdgeInsets.all(reach));
-    canvas
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(rect.inflate(24))
-          ..addPath(face, Offset.zero),
-      )
-      ..drawPath(
-        round?.getOuterPath(box, textDirection: textDirection) ??
-            shapeAt(box, RawCornerBorder.outsetRadius(radius, reach)),
-        glow,
-      );
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(rect.inflate(24))
+        ..addPath(face, Offset.zero),
+    );
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectXY(box, 0, 0),
+      color: color.withValues(alpha: color.a * (dark ? 0.95 : 0.75) * t),
+      sigma: dark ? 3 : 5,
+      shape: ClayPartShape(
+        RawCornerBorder.outsetRadius(radius, reach),
+        given: round ?? outline,
+      ),
+      textDirection: textDirection,
+    );
   }
   canvas.restore();
 }

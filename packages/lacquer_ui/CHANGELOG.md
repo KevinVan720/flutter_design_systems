@@ -15,6 +15,9 @@
   bar's menu, the part of a date that is typed and the navigation's places. In light mode they faded with it and were
   gone half way.
 - The README gives `LacquerThemeData.from` its `background`. It said `ground`, which does not exist.
+- The shadow of a card, a menu, a sheet or a dialog, and the pool of polish round a focused key, cost a phone's
+  browser less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled.
+  They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 
 ## 5.10.1
 

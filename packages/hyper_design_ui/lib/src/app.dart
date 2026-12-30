@@ -449,9 +449,9 @@ class _HyperHostState extends State<HyperHost> {
       behavior: widget.scrollBehavior,
       child: HyperTheme(
         data: data,
-        child: HyperFirstUse(
-          child: ColoredBox(
-            color: data.colors.page,
+        child: RawBackdropScope(
+          color: data.colors.page,
+          child: HyperFirstUse(
             child: HyperLightScope(
               child: HyperToaster(
                 child: FocusTraversalGroup(policy: _order, child: widget.child),

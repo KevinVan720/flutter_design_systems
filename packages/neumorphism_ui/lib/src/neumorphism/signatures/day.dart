@@ -24,6 +24,7 @@ import '../helpers/cap_label.dart';
 import '../helpers/cell_bank.dart' show NeumorphicChosenBand;
 import '../helpers/corners.dart' show neumorphicHeldKey;
 import '../shapes.dart' show NeumorphicShapes;
+import '../helpers/inner_shade.dart' show NeumorphicOutline;
 
 double? _minutes(String hhmm) {
   final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(hhmm.trim());
@@ -112,7 +113,7 @@ class _RailPainter extends CustomPainter {
     final box = Offset.zero & s;
     neumorphicPaintRaised(
       canvas,
-      border.getOuterPath(box),
+      border.neumorphicPath(box),
       c,
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(4, 3), 9),
@@ -177,7 +178,7 @@ class _NowWash extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     canvas.save();
-    canvas.clipPath(border.getOuterPath(Offset.zero & s));
+    canvas.clipPath(border.neumorphicPath(Offset.zero & s));
     canvas.drawRect(
       Rect.fromLTWH(0, 0, s.width, s.height * to),
       neumorphicFillPaint(c.wash),

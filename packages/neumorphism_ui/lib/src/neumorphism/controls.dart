@@ -898,7 +898,7 @@ class _HoverSwell extends CustomPainter {
     final face = _faceBox(size, inset, faceSize, outset, place);
     neumorphicPaintHoverSwell(
       canvas,
-      border?.getOuterPath(face) ??
+      border?.neumorphicPath(face) ??
           (Path()..addRRect(
             RRect.fromRectAndRadius(
               face,
@@ -956,7 +956,7 @@ class _FocusLift extends CustomPainter {
     final face = _faceBox(size, inset, faceSize, outset, place);
     neumorphicPaintFocusLift(
       canvas,
-      border?.getOuterPath(face) ??
+      border?.neumorphicPath(face) ??
           (Path()..addRRect(
             RRect.fromRectAndRadius(
               face,
@@ -1015,7 +1015,7 @@ Path _faceOutline(
   Alignment place = Alignment.center,
 ]) {
   final box = _faceBox(size, inset, faceSize, outset, place);
-  return border?.getOuterPath(box) ??
+  return border?.neumorphicPath(box) ??
       neumorphicRound(
         RRect.fromRectAndRadius(
           box,
@@ -1253,7 +1253,7 @@ class _ActPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final box = Offset.zero & s;
     final shape =
-        border?.getOuterPath(box) ??
+        border?.neumorphicPath(box) ??
         neumorphicRound(RRect.fromRectAndRadius(box, Radius.circular(radius)));
     // One depth, as every part's: the raised pair shrinks to nothing by the middle of a press, then the pigment face
     // takes its pressed pair. A release runs back from wherever it is.
@@ -3126,7 +3126,7 @@ class _KeyBeadPainter extends CustomPainter {
       end: -c.light,
       colors: [c.surfaceStart, c.surfaceEnd],
     ).createShader(box);
-    final path = border.getOuterPath(box);
+    final path = border.neumorphicPath(box);
     if (!under) {
       canvas.drawPath(path, Paint()..shader = face);
       return;
@@ -4723,7 +4723,7 @@ class _TakeKeyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final path = shape.getOuterPath(box);
+    final path = shape.neumorphicPath(box);
     neumorphicPaintRaised(
       canvas,
       path,
@@ -5890,7 +5890,7 @@ class _SwitchPainter extends CustomPainter {
     );
     final outline = border ?? NeumorphicRoundedBorder(radius: size.height / 2);
     final direction = rtl ? TextDirection.rtl : TextDirection.ltr;
-    final shape = outline.getOuterPath(slot, textDirection: direction);
+    final shape = outline.neumorphicPath(slot, textDirection: direction);
     neumorphicPaintPressed(
       canvas,
       shape,
@@ -5940,8 +5940,8 @@ class _SwitchPainter extends CustomPainter {
       radius: size.height * .375,
     );
     final knobShape =
-        knobBorder?.getOuterPath(knob, textDirection: direction) ??
-        (Path()..addOval(knob));
+        knobBorder?.neumorphicPath(knob, textDirection: direction) ??
+        neumorphicOval(knob);
     neumorphicPaintRaised(
       canvas,
       knobShape,
@@ -6479,7 +6479,7 @@ class _SliderPainter extends CustomPainter {
     // the quiet ink, so the reach past the thumb still shows.
     final floor = Color.lerp(c.background, c.textTertiary, .22)!;
     final groove =
-        border?.getOuterPath(track) ??
+        border?.neumorphicPath(track) ??
         neumorphicRound(RRect.fromRectAndRadius(track, r));
     neumorphicPaintPressed(
       canvas,
@@ -6525,7 +6525,7 @@ class _SliderPainter extends CustomPainter {
     final knob = knobRect(s, at, thumb, rtl);
     neumorphicPaintRaised(
       canvas,
-      knobBorder?.getOuterPath(knob) ?? (Path()..addOval(knob)),
+      knobBorder?.neumorphicPath(knob) ?? neumorphicOval(knob),
       c,
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(3, 3), 7),
@@ -6600,7 +6600,7 @@ class _ThumbLift extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final knob = border.getOuterPath(
+    final knob = border.neumorphicPath(
       _SliderPainter.knobRect(size, at, thumb, rtl),
     );
     if (pointer) {
@@ -6630,7 +6630,7 @@ class _ThumbLift extends CustomPainter {
     );
     neumorphicPaintHollowFocus(
       canvas,
-      trackBorder?.getOuterPath(groove) ??
+      trackBorder?.neumorphicPath(groove) ??
           neumorphicRound(
             RRect.fromRectAndRadius(groove, Radius.circular(track / 2)),
           ),

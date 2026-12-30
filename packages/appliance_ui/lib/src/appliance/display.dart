@@ -407,7 +407,7 @@ class ApplianceTag extends StatelessWidget {
             theme.radiusSmallKey / 2,
             Directionality.of(context),
           )) {
-            null => BoxDecoration(
+            null => RawBoxDecoration(
               color: layered.backgroundColor ?? c.well,
               borderRadius: BorderRadius.circular(theme.radiusSmallKey / 2),
               border: Border.fromBorderSide(rule),

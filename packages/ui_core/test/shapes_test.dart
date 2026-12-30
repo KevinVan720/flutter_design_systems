@@ -1012,7 +1012,55 @@ void main() {
         ),
         RRect.fromRectAndCorners(rect, topRight: const Radius.circular(8)),
       );
+      // An app's own, however it makes its outline.
+      for (final own in [
+        RRect.fromRectAndRadius(rect, const Radius.circular(20)),
+        RRect.fromRectAndRadius(rect, const Radius.circular(3)),
+        RRect.fromRectAndCorners(
+          rect,
+          topLeft: const Radius.circular(12),
+          bottomRight: const Radius.circular(5),
+        ),
+        RRect.fromRectAndRadius(rect.deflate(4), Radius.zero),
+      ]) {
+        final found = of(
+          _Outline(
+            (rect) =>
+                Path()
+                  ..addRRect(own.shift(rect.topLeft - const Offset(10, 10))),
+          ),
+        )!;
+        expect(found.outerRect, rectMoreOrLessEquals(own.outerRect));
+        for (final (a, b) in [
+          (found.tlRadiusX, own.tlRadiusX),
+          (found.trRadiusX, own.trRadiusX),
+          (found.brRadiusY, own.brRadiusY),
+          (found.blRadiusY, own.blRadiusY),
+        ]) {
+          expect(a, moreOrLessEquals(b, epsilon: 0.05));
+        }
+      }
       for (final other in <ShapeBorder?>[
+        _Outline(
+          (rect) => Path()
+            ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(6)))
+            ..addOval(Rect.fromCircle(center: rect.topCenter, radius: 5)),
+        ),
+        _Outline(
+          (rect) => Path.combine(
+            PathOperation.difference,
+            Path()..addRect(rect),
+            Path()
+              ..addOval(Rect.fromCircle(center: rect.centerLeft, radius: 6)),
+          ),
+        ),
+        _Outline(
+          (rect) => Path()
+            ..addRSuperellipse(
+              RSuperellipse.fromRectAndRadius(rect, const Radius.circular(12)),
+            ),
+        ),
+        _Outline((rect) => Path()),
         const CircleBorder(eccentricity: 0.5),
         const RoundedSuperellipseBorder(),
         const BeveledRectangleBorder(),
@@ -1036,4 +1084,26 @@ void main() {
       expect(path.contains(const Offset(3 + 1, 3 + 1)), isFalse);
     });
   });
+}
+
+/// A border of an app's own, whose class says nothing of its outline.
+class _Outline extends ShapeBorder {
+  const _Outline(this.draw);
+
+  final Path Function(Rect rect) draw;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => draw(rect);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => draw(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
 }

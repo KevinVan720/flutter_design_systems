@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../theme/colors.dart';
 import '../theme/style.dart';
@@ -275,7 +276,7 @@ class SpectrumTableFrame extends StatelessWidget {
     final shadows = part.look.shadows;
     if (shadows == null) return box;
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: corners, boxShadow: shadows),
+      decoration: RawBoxDecoration(borderRadius: corners, boxShadow: shadows),
       child: box,
     );
   }

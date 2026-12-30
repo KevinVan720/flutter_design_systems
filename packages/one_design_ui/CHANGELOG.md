@@ -19,6 +19,9 @@
   brightest thing on the bar. It also fades with a slider that is off.
 - The documentation of `OneTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with a
   cross for what went wrong.
+- The shadows a style gives cost a phone's browser less: the engine blurred each in passes of its own, again in every
+  frame, also while a page only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look
+  the same.
 
 ## 1.0.2
 

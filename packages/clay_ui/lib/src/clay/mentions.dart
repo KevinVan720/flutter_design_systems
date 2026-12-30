@@ -85,7 +85,7 @@ class ClayMentions extends StatelessWidget {
         fontWeight: FontWeight.w600,
         fontVariations: clayWeight(FontWeight.w600),
       ),
-      pieceDecoration: (mention) => BoxDecoration(
+      pieceDecoration: (mention) => RawBoxDecoration(
         color: dab(mention),
         borderRadius: BorderRadius.circular(clayCornerBetween(theme, 8)),
         boxShadow: [

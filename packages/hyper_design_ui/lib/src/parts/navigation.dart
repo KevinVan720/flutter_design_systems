@@ -917,12 +917,10 @@ class _BranchState extends State<_Branch> {
           child: HyperFootVeil(
             isFirst: false,
             isPlain: widget.isPlain(_place),
-            child: RepaintBoundary(
-              child: HyperPlaceScope(
-                navigator: widget.navigators[_place],
-                onPage: (page, isOpen) => widget.onPage(_place, page, isOpen),
-                child: widget.child,
-              ),
+            child: HyperPlaceScope(
+              navigator: widget.navigators[_place],
+              onPage: (page, isOpen) => widget.onPage(_place, page, isOpen),
+              child: widget.child,
             ),
           ),
         ),
