@@ -32,6 +32,8 @@
 - What a `SpectrumDatePicker` with `showTime` opens is as wide as its month. It was as wide as the window.
 - The focus ring round the first card of a `SpectrumBoard`'s column is whole while the column scrolls. Its top was cut.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A page scrolls with a growing message until the whole `SpectrumPromptField` is in sight. Near a window's foot its send
+  button stayed out of sight under the words.
 
 ## 1.1.0
 
