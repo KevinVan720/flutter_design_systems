@@ -6,11 +6,9 @@ import '../theme.dart';
 import 'menu.dart';
 import 'menu_marks.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by their name.
 class TermNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] beside or above [calendar].
   const TermNamedRanges({
     super.key,
     required this.controller,
@@ -21,16 +19,16 @@ class TermNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// What the calendar shows and what is chosen.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The least width of the months.
   final double width;
 
   /// Called with the range that is pressed.
@@ -39,7 +37,7 @@ class TermNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static double roomOf(BuildContext context) => context.termGrid.cols(20);
 
   @override

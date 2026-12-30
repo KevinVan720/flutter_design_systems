@@ -16,9 +16,9 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `Widget? title`: Heading inside the terminal panel.
 - `required Widget child`: Contents of the panel.
-- `List<Widget> actions = const []`: Its buttons, the strongest last.
+- `List<Widget> actions = const []`: Its buttons, the main one last.
 - `Widget? footer = const TermCloseHint()`: Keyboard hint along the lower edge.
-- `int cols = 64`: The most cells across it takes on a wide screen.
+- `int cols = 64`: Its greatest width, in cells.
 
 Used with it: [`TermButton`](button.md).
 

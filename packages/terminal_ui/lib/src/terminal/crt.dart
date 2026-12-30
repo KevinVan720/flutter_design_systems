@@ -1,4 +1,4 @@
-/// A cathode-ray screen's look over the app: [TermCrt] (`TermCrtScreen` draws it).
+/// The effects of an old screen.
 library;
 
 import 'dart:ui' as ui;
@@ -6,11 +6,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How a cathode-ray screen shows the app: light bleeding round bright text ([glow], [glowRadius]), dark lines
-/// across it ([scanlines], every [scanlinePitch] pixels), a phosphor's colour over it ([tint]) and corners in shade
-/// ([vignette]). [TermHost] and [TermApp] draw the theme's over the whole app; `TermCrtScreen` draws one over any
-/// part. Off by default: the glow redraws the screen behind it every frame. On a light theme the glow is left out
-/// and the lines are half as dark: a bright background blooming into dark text would thin them.
+/// The effects of an old screen over the whole app, such as a glow and dark lines; it is [TermThemeData.crt].
+///
+/// They are off by default: the glow costs time on every frame. A light theme has no glow and lighter lines. For one
+/// widget, use a `TermCrtScreen`.
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(crt: TermCrt.phosphor);
@@ -18,7 +17,7 @@ import 'package:flutter/widgets.dart';
 /// ```
 @immutable
 class TermCrt with Diagnosticable {
-  /// A screen of your own; each effect 0 is off.
+  /// Effects of your own; 0 turns one off.
   const TermCrt({
     this.glow = 0,
     this.glowRadius = 3,
@@ -28,13 +27,13 @@ class TermCrt with Diagnosticable {
     this.vignette = 0,
   });
 
-  /// No effect: Terminal's own.
+  /// No effects.
   static const off = TermCrt();
 
-  /// A little glow and faint lines, the app's colours kept.
+  /// A weak glow and light lines, in the app's own colours.
   static const subtle = TermCrt(glow: 0.25, scanlines: 0.1, vignette: 0.12);
 
-  /// A green phosphor's screen.
+  /// A green screen.
   static const phosphor = TermCrt(
     glow: 0.3,
     scanlines: 0.15,
@@ -42,7 +41,7 @@ class TermCrt with Diagnosticable {
     vignette: 0.3,
   );
 
-  /// An amber phosphor's screen.
+  /// An amber screen.
   static const amber = TermCrt(
     glow: 0.3,
     scanlines: 0.15,
@@ -50,31 +49,30 @@ class TermCrt with Diagnosticable {
     vignette: 0.3,
   );
 
-  /// How strongly bright text and fills bleed light round them, 0 to 1. The light falls on dark words on a bright
-  /// fill as well: past 0.3 those on a filled button fade.
+  /// How strong the glow of light text and backgrounds is, from 0 to 1. Above 0.3 the label of a filled button gets
+  /// hard to read.
   final double glow;
 
-  /// How far the glow reaches, in logical pixels.
+  /// How far the glow reaches.
   final double glowRadius;
 
-  /// How dark the lines across the screen are, 0 to 1.
+  /// How dark the lines across the screen are, from 0 to 1.
   final double scanlines;
 
-  /// The lines' pitch, in logical pixels: one line every this many.
+  /// The distance from one line to the next.
   final double scanlinePitch;
 
-  /// The phosphor's colour: the screen turns to its shades, each colour as bright as it was; null keeps the app's
-  /// colours.
+  /// The one colour of the screen, in shades; null keeps the app's colours.
   final Color? tint;
 
-  /// How much the corners fall into shade, 0 to 1.
+  /// How dark the corners of the screen are, from 0 to 1.
   final double vignette;
 
-  /// Whether nothing is drawn.
+  /// Whether there are no effects.
   bool get isOff =>
       glow <= 0 && scanlines <= 0 && tint == null && vignette <= 0;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   TermCrt copyWith({
     double? glow,
     double? glowRadius,

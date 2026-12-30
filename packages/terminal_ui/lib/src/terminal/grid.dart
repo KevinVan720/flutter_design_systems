@@ -1,4 +1,4 @@
-/// The cell grid: the one lattice every Terminal part is sized and placed on.
+/// The grid of characters.
 library;
 
 import 'dart:math' as math;
@@ -9,14 +9,11 @@ import 'package:flutter/widgets.dart';
 
 import 'fonts.dart';
 
-/// One cell of the character grid, and the arithmetic of whole cells.
+/// The grid that everything is laid out on. A cell is as wide as one character
+/// and as high as a line.
 ///
-/// A cell is one character wide (the font's advance: 600/1000 em for
-/// JetBrains Mono, so 9 px at 15 px) and one line tall (24 px). Every
-/// Terminal part takes a whole number of cells across ([cols]) and a whole
-/// number of lines down ([lines]), so every part lines up with every other
-/// on one lattice, at any text size: `context.termGrid` is the theme's grid
-/// grown by the reader's text scale.
+/// Take it from `context.termGrid`: there it has grown with the device's text
+/// size.
 ///
 /// ```dart
 /// final grid = context.termGrid;
@@ -24,10 +21,7 @@ import 'fonts.dart';
 /// ```
 @immutable
 class TermGrid with Diagnosticable {
-  /// A grid of [fontSize] text on lines [lineHeight] tall, in Terminal's
-  /// font (its advance, 0.6 em). The cell's width is the font's: a theme
-  /// with another font gives its grid that font's advance
-  /// ([TermGrid.forFont]), so the advance is never set on its own.
+  /// A grid for text of [fontSize] on lines of [lineHeight].
   const TermGrid({this.fontSize = 15, this.lineHeight = 24})
     : assert(fontSize > 0),
       advance = 0.6,
@@ -35,8 +29,7 @@ class TermGrid with Diagnosticable {
 
   const TermGrid._(this.fontSize, this.lineHeight, this.advance, this._face);
 
-  /// This grid set in [face]: its cell as wide as the font's advance, and
-  /// the text [widthOf] measures set in the font and its fallbacks.
+  /// This grid with the character width of [face].
   TermGrid forFont(TermFont face) => face == _face
       ? this
       : TermGrid._(fontSize, lineHeight, face.advance, face);
@@ -44,65 +37,60 @@ class TermGrid with Diagnosticable {
   // The face [forFont] set, or null for Terminal's own.
   final TermFont? _face;
 
-  /// The size of every word, in logical pixels.
+  /// The font size of all text.
   final double fontSize;
 
-  /// The height of one line, in logical pixels.
+  /// The height of a line.
   final double lineHeight;
 
-  /// The font's advance, as a fraction of [fontSize]: one character's width.
+  /// The width of a character, as a share of [fontSize].
   final double advance;
 
-  /// One cell's width: one character.
+  /// The width of a cell, which is one character.
   double get cellWidth => fontSize * advance;
 
-  /// One cell's size.
+  /// The size of a cell.
   Size get cell => Size(cellWidth, lineHeight);
 
-  /// The line height as a multiple of the font size: what a [TextStyle]'s
-  /// `height` takes so a line of text is exactly one line of the grid.
+  /// The `height` of a [TextStyle] whose lines are as high as the grid's.
   double get heightFactor => lineHeight / fontSize;
 
-  /// [n] cells across, in logical pixels.
+  /// The width of [n] cells.
   double cols(num n) => n * cellWidth;
 
-  /// [n] lines down, in logical pixels.
+  /// The height of [n] lines.
   double lines(num n) => n * lineHeight;
 
-  /// Space of [horizontal] cells at the start and the end and [vertical]
-  /// lines at the top and the bottom: a padding that keeps what it holds on
-  /// the grid (`TermPane(padding: grid.cells(2))`).
+  /// Padding of [horizontal] cells at the sides, and [vertical] lines above and
+  /// below.
   EdgeInsetsDirectional cells(num horizontal, [num vertical = 0]) =>
       EdgeInsetsDirectional.symmetric(
         horizontal: cols(horizontal),
         vertical: lines(vertical),
       );
 
-  /// How many whole cells fit in [width].
+  /// How many whole cells fit into [width].
   int colsIn(double width) => (width / cellWidth + 1e-6).floor();
 
-  /// How many whole lines fit in [height].
+  /// How many whole lines fit into [height].
   int linesIn(double height) => (height / lineHeight + 1e-6).floor();
 
-  /// [width] rounded up to whole cells.
+  /// [width], rounded up to whole cells.
   double ceilToCols(double width) =>
       cols(math.max(0, (width / cellWidth - 1e-6).ceil()));
 
-  /// [height] rounded up to whole lines.
+  /// [height], rounded up to whole lines.
   double ceilToLines(double height) =>
       lines(math.max(0, (height / lineHeight - 1e-6).ceil()));
 
-  /// [size] rounded up to whole cells and whole lines.
+  /// [size], rounded up to whole cells and lines.
   Size ceil(Size size) =>
       Size(ceilToCols(size.width), ceilToLines(size.height));
 
-  /// The width of [text] set in this grid's font, rounded up to whole
-  /// cells: each character the font draws is a cell (a direction mark or
-  /// isolate none), and a run of letters no Terminal font draws (Chinese,
-  /// Japanese and Korean, Arabic, the Indic scripts, Thai, ...: the platform
-  /// draws them in a font of its own) is measured as it is drawn now. Where that font
-  /// arrives late (the web fetches it once a word needs it), [TermTheme]
-  /// builds what reads its grid again, and this measures the font that came.
+  /// The width of [text], rounded up to whole cells.
+  ///
+  /// Letters that Terminal's fonts don't have, such as Chinese or Arabic ones,
+  /// are measured in the device's font.
   double widthOf(String text) {
     var count = 0;
     var drawn = 0.0;
@@ -167,9 +155,7 @@ class TermGrid with Diagnosticable {
       (rune >= 0xFB50 && rune <= 0xFDFF) ||
       (rune >= 0xFE70 && rune <= 0xFEFC);
 
-  /// [text] whole where it fits in [width] (or [width] is unbounded), else
-  /// cut to the whole characters that fit and an ellipsis (`…`), as a
-  /// border's title or a window's name is cut when the line runs out.
+  /// [text], cut with `…` where it is wider than [width].
   String fit(String text, double width) {
     if (!width.isFinite || widthOf(text) <= width) return text;
     final characters = text.characters.toList();
@@ -187,8 +173,7 @@ class TermGrid with Diagnosticable {
       (rune >= 0x2060 && rune <= 0x2069) ||
       rune == 0xFEFF;
 
-  /// Whether [rune] is a sign as wide as it is high, Chinese, Japanese or
-  /// Korean, or an emoji: a line may break on either side of it.
+  /// Whether [rune] is a wide character, such as a Chinese one or an emoji.
   @internal
   static bool isWideRune(int rune) =>
       (rune >= 0x1100 && rune <= 0x115F) ||
@@ -200,21 +185,19 @@ class TermGrid with Diagnosticable {
       (rune >= 0xFFE0 && rune <= 0xFFE6) ||
       (rune >= 0x1F300 && rune <= 0x1FAFF);
 
-  /// This grid grown by [factor]: the text, the cell and the line together.
+  /// This grid, [factor] times as large.
   TermGrid scaled(double factor) => factor == 1
       ? this
       : TermGrid._(fontSize * factor, lineHeight * factor, advance, _face);
 
-  /// The theme's grid at [context], grown by the text scale the reader
-  /// chose: every cell and line grows with the text, so layouts reflow by
-  /// whole cells.
+  /// [base] at the device's text size.
   static TermGrid of(BuildContext context, TermGrid base) {
     final factor =
         MediaQuery.textScalerOf(context).scale(base.fontSize) / base.fontSize;
     return base.scaled(factor);
   }
 
-  /// This grid with the given fields changed.
+  /// A copy with the given values replaced.
   TermGrid copyWith({double? fontSize, double? lineHeight}) => TermGrid._(
     fontSize ?? this.fontSize,
     lineHeight ?? this.lineHeight,
@@ -222,7 +205,7 @@ class TermGrid with Diagnosticable {
     _face,
   );
 
-  /// The grid [t] of the way from [a] to [b].
+  /// Between [a] and [b] at [t].
   static TermGrid lerp(TermGrid a, TermGrid b, double t) {
     if (identical(a, b)) return a;
     return TermGrid._(

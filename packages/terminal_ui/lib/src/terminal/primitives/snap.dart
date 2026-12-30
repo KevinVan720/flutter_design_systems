@@ -1,6 +1,4 @@
-/// Holds a part to whole cells: its child is offered whole cells and whole
-/// lines, and it takes whole cells and whole lines whatever the child
-/// takes, so the next part starts on the lattice too.
+/// Keeps a widget on whole cells of the grid.
 library;
 
 import 'dart:math' as math;
@@ -10,12 +8,9 @@ import 'package:flutter/widgets.dart';
 
 import '../grid.dart';
 
-/// Snaps [child] to the [grid]: offered at most whole cells and lines, and
-/// as big as the whole cells and lines it covers, its start-top corner on
-/// the lattice. With [fill], it takes all the whole cells across that its
-/// constraints allow.
+/// Gives [child] whole cells and lines of [grid].
 class TermSnap extends SingleChildRenderObjectWidget {
-  /// [child] on whole cells of [grid].
+  /// Keeps [child] on [grid].
   const TermSnap({
     super.key,
     required this.grid,
@@ -23,10 +18,10 @@ class TermSnap extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// The lattice.
+  /// The grid.
   final TermGrid grid;
 
-  /// Whether it takes every whole cell across that it may.
+  /// Whether it takes the whole width.
   final bool fill;
 
   @override

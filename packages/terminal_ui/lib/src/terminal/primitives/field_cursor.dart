@@ -1,7 +1,4 @@
-/// The keyboard's cursor on a field that opens a choice rather than taking
-/// typing (a select, a date field): its frame doubles, as every field's
-/// does, and its value line stands under the cursor, as a choice's line in
-/// a terminal's form does.
+/// The focus on a field that opens a list.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,25 +7,18 @@ import 'control.dart';
 import '../cursor.dart';
 import '../theme.dart';
 
-/// [child], a field's value line, under the cursor by [focus]: a block of
-/// the accent behind it, half a cell past it into the frame's padding. The
-/// value's text takes their colour from [textColorOf].
-///
-/// Over a whole frame (the input laid over it, its words on the middle
-/// lines), the block covers the value's lines alone: the label in the top
-/// line and the help or error in the bottom one stay drawn on the frame.
+/// Shows the focus on the value of a field.
 class TermFieldCursor extends StatelessWidget {
-  /// [child] under the cursor by [focus].
+  /// Shows the focus on [child].
   const TermFieldCursor({super.key, required this.focus, required this.child});
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
 
-  /// The value line.
+  /// The value.
   final Widget child;
 
-  /// The colour of text at [rest] inside the value line, under the cursor
-  /// as far as it has come at [context].
+  /// The colour of a text that is [rest] without the focus.
   static Color textColorOf(BuildContext context, Color rest) {
     final scope = context.dependOnInheritedWidgetOfExactType<_Scope>();
     return termCursorTextColor(TermTheme.of(context), rest, scope?.focus ?? 0);

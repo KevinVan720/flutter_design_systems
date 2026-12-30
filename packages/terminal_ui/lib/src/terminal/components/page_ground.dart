@@ -1,4 +1,4 @@
-/// The page's ground, with the bars printed on it.
+/// The background of a page.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,19 +9,18 @@ import 'package:flutter/widgets.dart';
 import '../page_pattern.dart';
 import '../theme.dart';
 
-/// What a page stands on: the theme's background, and its bars where it has some ([TermThemeData.pagePattern]). The
-/// bars are printed on the page: each list or page in [child] that scrolls up and down moves those under it, and what
-/// has a ground of its own covers them. [TermHost], [TermApp], [TermPageRoute] and [TermScaffold] draw it; a page of
-/// your own takes it in place of a `ColoredBox` of the theme's background.
+/// The background of a page, with the bars of [TermThemeData.pagePattern] if the theme has some.
+///
+/// [TermHost], [TermApp], [TermPageRoute] and [TermScaffold] have it already.
 ///
 /// ```dart
 /// TermPageGround(child: ListView(children: rows))
 /// ```
 class TermPageGround extends StatefulWidget {
-  /// [child] on the page's ground.
+  /// Puts the background behind [child].
   const TermPageGround({required this.child, super.key});
 
-  /// What stands on the page.
+  /// What is on the page.
   final Widget child;
 
   @override
@@ -79,7 +78,7 @@ class _TermPageGroundState extends State<TermPageGround> {
   }
 }
 
-/// The lists and pages that scroll on a ground.
+/// The lists that scroll on the page.
 class _Scrolled extends ChangeNotifier {
   final Map<ScrollableState, ({RenderBox box, List<ScrollableState> around})>
   _areas = {};
@@ -118,10 +117,7 @@ class _Scrolled extends ChangeNotifier {
   bool _watching = false;
   bool _gone = false;
 
-  /// Where each shows on [ground] now that it has moved its content, and how
-  /// far down; the ground paints them next. One taken away, or moved by what
-  /// stands beside it, says nothing: as long as there are some, each frame is
-  /// looked at for that.
+  /// Where each list is and how far it has scrolled.
   List<(Rect, double)> paintOn(RenderObject ground) {
     _painted = _shownOn(ground);
     _watch(ground);
@@ -215,7 +211,7 @@ class _GroundPainter extends CustomPainter {
   final double top;
   final _Scrolled scrolled;
 
-  /// The ground's own place in the tree.
+  /// The context of the background.
   final BuildContext page;
 
   @override

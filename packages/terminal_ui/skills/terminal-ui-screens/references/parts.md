@@ -6,42 +6,42 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [screen.md](parts/screen.md).
 
-- `TermApp`: The app itself: the look in light and dark mode, screen change, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
-- `TermScreen`: One screen: its title line and its scrolling body. Needs `title`, `body`. Takes `subtitle`, `leading`, `automaticallyImplyLeading`, `actions`, `maxCols`, `alignment`.
-- `TermPageRoute`: Pushes a screen. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`.
-- `TermNavigationDestination`: One place of the app shell, with the key that goes there. Needs `label`. Takes `glyph`, `shortcut`, `badge`.
-- `TermStatusLine`: The line at the foot: where you are, what counts, which keys work. Takes `mode`, `segments`, `keys`.
-- `TermStatusSegment`: One stretch of the status line. First `text`, without its name. Takes `color`.
-- `TermGrid`: The size of a cell, for every distance. Takes `fontSize`, `lineHeight`.
+- `TermApp`: The app itself: light and dark theme, page transitions, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `TermScreen`: Every page: its top bar and its scrolling body. Needs `title`, `body`. Takes `subtitle`, `leading`, `automaticallyImplyLeading`, `actions`, `maxCols`, `alignment`.
+- `TermPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`.
+- `TermNavigationDestination`: A page of the app in a TermScaffold, with its shortcut. Needs `label`. Takes `glyph`, `shortcut`, `badge`.
+- `TermStatusLine`: The line at the bottom: what is going on, and the shortcuts. Takes `mode`, `segments`, `keys`.
+- `TermStatusSegment`: A text in the status line. First `text`, without its name. Takes `color`.
+- `TermGrid`: The size of a cell, for all widths and heights. Takes `fontSize`, `lineHeight`.
 
 ## Rows and forms
 
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
-- `TermFieldset`: Controls that answer one question, under one label. Needs `children`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `direction`.
-- `TermTimeField`: A time typed in its parts. Needs `value`, `onChanged`. Takes `labelText`, `helperText`, `label`, `helper`, `step`, `errorText`.
-- `TermHoldToConfirm`: A button that fills cell by cell while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `TermFieldset`: Controls that belong together, under one label. Needs `children`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `direction`.
+- `TermTimeField`: A field to type a time. Needs `value`, `onChanged`. Takes `labelText`, `helperText`, `label`, `helper`, `step`, `errorText`.
+- `TermHoldToConfirm`: A button that has to be held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
-## Over the screen
+## Over the page
 
-All in [over-the-screen.md](parts/over-the-screen.md).
+All in [over-the-page.md](parts/over-the-page.md).
 
-- `showTermConfirmDialog`: Asks a y/N question and waits for the answer. Needs `context`, `title`, `message`, `confirmLabel`. Takes `cancelLabel`, `isDestructiveAction`, `typedConfirmation`, `sheet`.
+- `showTermConfirmDialog`: Asks a yes or no question and waits for the answer. Needs `context`, `title`, `message`, `confirmLabel`. Takes `cancelLabel`, `isDestructiveAction`, `typedConfirmation`, `sheet`.
 - `showTermDialog`: Opens a dialog of your own. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`, `useRootNavigator`.
-- `showTermSheet`: Opens a sheet at the foot. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`, `useRootNavigator`, `dialogFrom`.
-- `showTermActionSheet`: A short list of commands on one thing. Needs `context`, `actions`. Takes `title`, `message`, `cancelLabel`, `dialogFrom`.
-- `TermContextMenu`: Commands on a right click or a long press. Needs `menuChildren`, `child`. Takes `regionLabel`, `mergeSemantics`.
+- `showTermSheet`: Opens a sheet at the bottom. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`, `useRootNavigator`, `dialogFrom`.
+- `showTermActionSheet`: A few actions for one thing. Needs `context`, `actions`. Takes `title`, `message`, `cancelLabel`, `dialogFrom`.
+- `TermContextMenu`: A menu on a right click or a long press. Needs `menuChildren`, `child`. Takes `regionLabel`, `mergeSemantics`.
 
 ## Drawing
 
 All in [drawing.md](parts/drawing.md).
 
-- `TermBracketSet`: The brackets round buttons, boxes and chips, for the whole app. Takes `button`, `checkbox`, `radio`, `chip`, `toggle`, `cell`.
-- `TermSpinnerFrames`: The signs a wait runs through. First `frames`, without its name. Takes `interval`.
-- `TermBarGlyphs`: What bars are drawn in. Needs `full`, `empty`. Takes `partials`.
-- `TermCrt`: A tube's glow and lines over the screen; off by itself. Takes `glow`, `glowRadius`, `scanlines`, `scanlinePitch`, `tint`, `vignette`.
-- `TermPagePattern`: Bars printed across the page, under what stands on it; none by itself. Needs `color`. Takes `lines`, `gap`.
-- `TermPageGround`: The page's ground with its bars, for a page of your own that is no screen or scaffold. Needs `child`.
+- `TermBracketSet`: The brackets around buttons, checkboxes and chips, for the whole app. Takes `button`, `checkbox`, `radio`, `chip`, `toggle`, `cell`.
+- `TermSpinnerFrames`: The characters of the loading animation. First `frames`, without its name. Takes `interval`.
+- `TermBarGlyphs`: The characters of progress bars and meters. Needs `full`, `empty`. Takes `partials`.
+- `TermCrt`: The effects of an old screen; none by default. Takes `glow`, `glowRadius`, `scanlines`, `scanlinePitch`, `tint`, `vignette`.
+- `TermPagePattern`: Bars across the background of the page; none by default. Needs `color`. Takes `lines`, `gap`.
+- `TermPageGround`: The background of a page with its bars, for a page that is no TermScreen or TermScaffold. Needs `child`.
 
 ## Actions
 

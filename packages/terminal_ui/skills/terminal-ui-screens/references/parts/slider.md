@@ -19,7 +19,7 @@ A slider sets a value by moving a handle along a track.
 - `required String semanticLabel`: Names the volume control.
 - `double min = 0`: The least value.
 - `double max = 1`: Highest volume the thumb can reach.
-- `double? step`: How far an arrow moves it; null: a hundredth of the range.
+- `double? step`: How far an arrow key moves it; null is a hundredth of the range.
 - `int? divisions`: Number of equal intervals on the track.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says the value is; null: a percentage.
 - `FocusNode? focusNode`

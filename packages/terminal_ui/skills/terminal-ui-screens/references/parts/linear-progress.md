@@ -17,7 +17,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `required double? value`: Completed files divided by the total.
 - `int cols = 20`: Width of the progress track in character cells.
 - `bool showPercent = true`: Prints the completed percentage beside the track.
-- `Color? color`: The bar's colour; null: the accent.
+- `Color? color`: The colour of the bar; null takes the accent colour.
 - `String? semanticLabel`: Names the task the bar measures.
 
 Used with it: [`TermButton`](button.md).

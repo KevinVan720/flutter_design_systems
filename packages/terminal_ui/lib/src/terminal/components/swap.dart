@@ -6,22 +6,17 @@ import '../primitives/typed.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of
-/// text. When [value] changes, the cursor types the new piece over
-/// the old one cell by cell, and the width follows in whole cells.
-/// Changed back half way, it goes back the way it came. Under Reduce Motion
-/// the new piece stands there at once.
+/// Changes a small widget, such as an icon or a word, with a short animation.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that
-/// held the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// A screen reader isn't told of the change: add a `Semantics(liveRegion:
+/// true)` where it must be.
 ///
 /// ```dart
 /// TermSwap<bool>(value: copied, builder: (context, copied) => Text(copied ?
 /// 'copied' : 'copy'))
 /// ```
 class TermSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] makes of [value].
   const TermSwap({
     super.key,
     required this.value,
@@ -30,22 +25,19 @@ class TermSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// What is shown; another value starts the animation.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: at the top, where the
-  /// lines of the old and the new piece meet and the cursor writes the one
-  /// over the other line for line, and in the columns where the old one stood,
-  /// so in a button with room to spare the word keeps its place.
+  /// Where the widgets are while the size changes; null keeps the place of the
+  /// old one.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over the theme's
-  /// [TermComponentThemes.swap].
+  /// Its style, over [TermComponentThemes.swap].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final TermStyle? style;
 
   @override

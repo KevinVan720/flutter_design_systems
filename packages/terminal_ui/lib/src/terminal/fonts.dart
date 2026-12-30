@@ -1,34 +1,23 @@
-/// Where Terminal's font comes from. The `terminal_ui` package bundles
-/// JetBrains Mono NL (and Liberation Mono, its fallback for Hebrew):
-/// [TermFont.jetBrainsMono], loaded by [termLoadFonts]. [TermFont] names an
-/// app's own monospace.
+/// Terminal's fonts.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Terminal's fonts, or null when the app does.
-/// Every Terminal text style names its family under it, as Flutter registers
-/// it.
+/// The package that has the fonts.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? _termFontPackage = 'terminal_ui';
 
-/// The family every word is set in: JetBrains Mono NL, a monospace whose
-/// advance (600/1000 em) is the width of one cell of the grid.
+/// The font family of all text.
 const String _termFontFamily = 'JetBrainsMono';
 
-/// The family a script JetBrains Mono lacks falls back to: Liberation Mono,
-/// whose Hebrew keeps the same 600/1000 em advance, so a right-to-left word
-/// takes the same cells.
+/// The font family for Hebrew, which the other one doesn't have.
 const String _termFallbackFontFamily = 'LiberationMono';
 
-/// A monospace font and its advance, which travel together: the advance
-/// (one character's width, as a fraction of the font size) is the width of
-/// a cell of the grid, so a font can only be set with its own.
+/// A monospace font and the width of its characters.
 ///
-/// [TermFont.jetBrainsMono] is Terminal's (bundled). An app with a brand
-/// monospace bundles it and names it here; a proportional font can't be
-/// one, since its text would not stand in cells.
+/// Give one of your own to a theme's `font`. It must be monospace, or text
+/// doesn't fit the grid.
 ///
 /// ```dart
 /// const plex = TermFont(family: 'IBMPlexMono', advance: 0.6);
@@ -36,7 +25,8 @@ const String _termFallbackFontFamily = 'LiberationMono';
 /// ```
 @immutable
 class TermFont with Diagnosticable {
-  /// The monospace [family], each character [advance] em wide.
+  /// The font [family], whose characters are [advance] times the font size
+  /// wide.
   const TermFont({
     required this.family,
     required this.advance,
@@ -44,8 +34,8 @@ class TermFont with Diagnosticable {
     this.fallback = const [],
   }) : assert(advance > 0, "A TermFont's advance is a width: above 0.");
 
-  /// JetBrains Mono NL, Terminal's own (600/1000 em), with Liberation Mono
-  /// for the Hebrew it lacks; the `terminal_ui` package bundles both.
+  /// JetBrains Mono, which comes with the package, with Liberation Mono for
+  /// Hebrew.
   static const jetBrainsMono = TermFont(
     family: _termFontFamily,
     advance: 0.6,
@@ -53,17 +43,17 @@ class TermFont with Diagnosticable {
     fallback: [_termFallbackFontFamily],
   );
 
-  /// The family, as the app registers it.
+  /// The name of the font family in the app.
   final String family;
 
-  /// One character's width, as a fraction of the font size.
+  /// The width of a character, as a share of the font size.
   final double advance;
 
-  /// The package that bundles it, or null when the app does.
+  /// The package that has the font; null for one of the app's own.
   final String? package;
 
-  /// Families a character the font lacks falls back to, in order: each
-  /// should share its advance.
+  /// The font families for characters it doesn't have. Their characters should
+  /// be as wide.
   final List<String> fallback;
 
   @override
@@ -89,30 +79,24 @@ class TermFont with Diagnosticable {
   }
 }
 
-/// [family] under the name Flutter registers it by: `JetBrainsMono` when the
-/// app bundles it, `packages/terminal_ui/JetBrainsMono` from the package.
+/// The name Flutter knows [family] by.
 String _termRegisteredFamily(String family) =>
     _termFontPackage == null ? family : 'packages/$_termFontPackage/$family';
 
-/// The fonts Terminal bundles, by family, each file's name under
-/// `assets/fonts/`.
+/// The files of the fonts.
 const Map<String, List<String>> _faces = {
   _termFontFamily: ['JetBrainsMonoNL-Regular', 'JetBrainsMonoNL-Bold'],
   _termFallbackFontFamily: ['LiberationMono-Regular', 'LiberationMono-Bold'],
 };
 
-/// Loads the fonts Terminal bundles into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// Loads Terminal's fonts in a widget test, where Flutter doesn't. An app needs
+/// no call.
 ///
 /// ```dart
 /// setUpAll(termLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// A file that can't be loaded is reported, and the others still load.
 Future<void> termLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     _termRegisteredFamily(family): [

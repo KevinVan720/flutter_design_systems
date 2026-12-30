@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a knob slid along a line of cells,
-/// and a button held until its cells are full.
+/// Controls for an action that must not happen by accident.
 library;
 
 import 'dart:math' as math;
@@ -25,18 +24,11 @@ export 'package:ui_core/ui_core.dart'
 // The knob's cells: a bracket, a space, its glyph, a space, a bracket.
 const int _knob = 5;
 
-/// Slide to confirm: a bracketed knob on a line of empty cells, for a step that
-/// should never happen by accident, like paying. The knob goes with the finger
-/// or the mouse from cell to cell and fills the cells behind it. At the end it
-/// confirms; let go before, it runs back.
+/// A knob that is slid to the end of a line to confirm, such as a payment.
 ///
-/// [onConfirm] may return a Future: the spinner turns in the knob, then a `✓`
-/// with the line in green, or the knob goes back when it fails. Done stays done;
-/// to start again, give it a new key.
-///
-/// Without sliding: press the knob, then the place that lights up at the end of
-/// the line. With the keyboard, the arrow keys and End move the knob and Enter
-/// confirms at the end. In a right-to-left page it runs to the left.
+/// It shows that it is working while the Future of [onConfirm] runs, and then
+/// that it is done. To use it again, give it a new key. The keyboard and a
+/// screen reader can confirm without sliding.
 ///
 /// ```dart
 /// TermSlideToConfirm(
@@ -46,7 +38,7 @@ const int _knob = 5;
 /// )
 /// ```
 class TermSlideToConfirm extends StatelessWidget {
-  /// A line of cells that says [label] and calls [onConfirm] at its end.
+  /// A line that says [label].
   const TermSlideToConfirm({
     super.key,
     required this.label,
@@ -61,26 +53,25 @@ class TermSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the line: what sliding does.
+  /// What sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end of the line; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "working".
+  /// The label while [onConfirm] runs; null takes one in the app's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "done".
+  /// The label when it is done; null takes one in the app's language.
   final String? doneLabel;
 
-  /// The glyph in the knob; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: the cells fill in the danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro term.focusNode}
@@ -89,8 +80,8 @@ class TermSlideToConfirm extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.confirm]: `fill` the
-  /// cells behind the knob, `foreground` the words, `edge` the frame.
+  /// Its style, over [TermComponentThemes.confirm]. `backgroundColor` is that
+  /// of the cells behind the knob.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `mouseCursor`.
@@ -363,15 +354,11 @@ class TermSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button whose cells fill one by one while it is held, for a
-/// step that should never happen by accident, like deleting. Full, it confirms;
-/// let go before, it empties and says to keep holding.
+/// A button that must be held to confirm, such as to delete something.
 ///
-/// [onConfirm] may return a Future: the button shows the spinner, then a `✓`, or
-/// a `✗` when it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// It shows that it is working while the Future of [onConfirm] runs, and then
+/// that it is done or failed. To use it again when it is done, give it a new
+/// key. A screen reader confirms in two steps instead.
 ///
 /// ```dart
 /// TermHoldToConfirm(
@@ -381,7 +368,7 @@ class TermSlideToConfirm extends StatelessWidget {
 /// )
 /// ```
 class TermHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button that says [label].
   const TermHoldToConfirm({
     super.key,
     required this.label,
@@ -397,29 +384,29 @@ class TermHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the brackets: what holding does.
+  /// What holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it was held long enough; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "working".
+  /// The label while [onConfirm] runs; null takes one in the app's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "done".
+  /// The label when it is done; null takes one in the app's language.
   final String? doneLabel;
 
-  /// The glyph before the words; null: none, or the danger's `✗`.
+  /// The icon before the label; null shows none, or a "✗" if
+  /// [isDestructiveAction] is true.
   final Widget? icon;
 
-  /// Whether it deletes something: in the danger colour, `✗` before the words.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro term.focusNode}
@@ -428,8 +415,8 @@ class TermHoldToConfirm extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.confirm]: `fill` the
-  /// cells filled, `foreground` the glyph and the words, `edge` the brackets.
+  /// Its style, over [TermComponentThemes.confirm]. `backgroundColor` is that
+  /// of the cells that are filled, `sideColor` that of the brackets.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `mouseCursor`.

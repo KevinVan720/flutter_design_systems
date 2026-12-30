@@ -1,5 +1,4 @@
-/// Buttons: a label in brackets, `[ Deploy ]`, pressed in inverse video and
-/// focused under the cursor.
+/// Buttons.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,20 +16,10 @@ import '../style.dart';
 import '../theme.dart';
 import 'key_hint.dart';
 
-/// A button, as a terminal program draws one: its [label] in brackets,
-/// `[ Deploy ]`, one line tall and as many cells wide as the label and its
-/// brackets take, with the key that works it written after it.
+/// A button with a label in brackets.
 ///
-/// A press fills the cells between the brackets in inverse video; the
-/// keyboard's focus is the cursor, a block of the accent over every cell
-/// with the brackets cut out of it (on a filled button, hollow: the bracket
-/// cells in the accent, the fill cleared); under the pointer its brackets
-/// take the accent (a filled one's, the text colour), the rest as it was.
-/// [onPressed] null disables it.
-///
-/// [TermButton.filled] is a screen's one primary action, filled in the
-/// accent; [isDestructiveAction] draws either in the danger colour, the
-/// danger's `✗` before its text: `[ ✗ delete ]`.
+/// [TermButton.filled] is the main action of a page. Set [isDestructiveAction]
+/// for one that deletes something.
 ///
 /// ```dart
 /// TermButton(
@@ -39,11 +28,8 @@ import 'key_hint.dart';
 ///   onPressed: () {},
 /// )
 /// ```
-///
-/// Reads [TermStyle]'s `fill` (between the brackets), `foreground` (the
-/// label), `edge` (the brackets) and `textStyle`.
 class TermButton extends StatelessWidget {
-  /// A bracketed button.
+  /// A button in brackets.
   const TermButton({
     super.key,
     required this.label,
@@ -55,8 +41,7 @@ class TermButton extends StatelessWidget {
     this.style,
   }) : filled = false;
 
-  /// The screen's primary button: the cells between its brackets filled in
-  /// the accent (or, destructive, the danger colour).
+  /// A filled button, for the main action of a page.
   const TermButton.filled({
     super.key,
     required this.label,
@@ -68,24 +53,20 @@ class TermButton extends StatelessWidget {
     this.style,
   }) : filled = true;
 
-  /// The text in the brackets.
-  /// What it says: a [Text] in Terminal's text, or any widget (an icon and
-  /// text in a row), snapped to whole cells.
+  /// Its label.
   final Widget label;
 
-  /// Called on a press, Return or Space; null disables the button.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key that works this action, written after the button. The app
-  /// binds it (with `Shortcuts` or `CallbackShortcuts`); the button shows
-  /// it.
+  /// A shortcut that is shown after the button. It only shows it: set it up
+  /// yourself, such as with [CallbackShortcuts].
   final SingleActivator? shortcut;
 
-  /// Whether the action destroys something: drawn in the danger colour, `✗`
-  /// before the text (a screen reader hears the text alone).
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Whether the button is filled (the primary action).
+  /// Whether it is filled.
   final bool filled;
 
   /// {@template term.focusNode}
@@ -98,10 +79,10 @@ class TermButton extends StatelessWidget {
   /// {@endtemplate}
   final bool autofocus;
 
-  /// Overrides for the fill, the label, the brackets and the text's style,
-  /// by state.
+  /// Its style, over [TermComponentThemes.button]. `sideColor` is the colour of
+  /// the brackets. A filled one is over [TermComponentThemes.filledButton]
   ///
-  /// Also uses `iconSize` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`. instead.
   final TermStyle? style;
 
   @override
@@ -331,18 +312,13 @@ class TermButton extends StatelessWidget {
   }
 }
 
-/// A one-glyph button: [glyph] in brackets, `[?]`, three cells wide,
-/// read to a screen reader as [semanticLabel]. Under the pointer its
-/// brackets take the accent.
+/// A button with only an icon in brackets, one character wide.
 ///
 /// ```dart
 /// TermIconButton(glyph: Text('?'), semanticLabel: 'Help', onPressed: () {})
 /// ```
-///
-/// Reads [TermStyle]'s `fill`, `foreground`, `edge` and `textStyle`, as
-/// [TermButton] does.
 class TermIconButton extends StatelessWidget {
-  /// A bracketed glyph.
+  /// A button that shows [glyph].
   const TermIconButton({
     super.key,
     required this.glyph,
@@ -354,19 +330,16 @@ class TermIconButton extends StatelessWidget {
     this.style,
   });
 
-  /// The one character in the brackets (`?`, `≡`, `×`, `/`).
-  /// The glyph: a [Text] of one character, or any widget (an [Icon] is a
-  /// line's size), in the button's colour.
+  /// Its icon: a [Text] of one character, or an [Icon].
   final Widget glyph;
 
-  /// What a screen reader says it does.
+  /// What the button does, as its name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is a toggle that is on (drawn in inverse video); null for an
-  /// ordinary button.
+  /// Whether a button that switches something is on; null when it isn't one.
   final bool? selected;
 
   /// {@macro term.focusNode}
@@ -375,7 +348,8 @@ class TermIconButton extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides for the fill, the glyph, the brackets and the text's style.
+  /// Its style, over [TermComponentThemes.iconButton]. `sideColor` is the
+  /// colour of the brackets.
   ///
   /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
   /// `tapTargetSize`.

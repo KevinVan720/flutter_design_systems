@@ -15,20 +15,20 @@ An area chart is a line chart with the space below the line filled.
 
 - `required List<TermSeries> series`: Named measurements in chronological order.
 - `int lines = 8`: Number of text rows in the plot.
-- `double? min`: The value at the foot; null: 0.
-- `double? max`: The value at the top; null: the most.
+- `double? min`: The value at the bottom; null takes 0.
+- `double? max`: The value at the top; null takes the greatest one.
 - `(String, String)? xLabels`: Labels at the beginning and end of the plot.
 - `String? semanticLabel`: Names the series and period.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
+- `String? labelHeader`: The heading of the first column of that table; null shows none.
 
 ## Its pieces
 
 `TermSeries(…)`
 
-- `required String label`: Its name, in the key.
-- `required List<double> values`: Its values, evenly spaced, oldest first.
-- `Color? color`: Its text colour; null: the next of the palette's colours, the accent first.
+- `required String label`: Its name in the legend.
+- `required List<double> values`: Its values, the oldest first.
+- `Color? color`: Its colour; null takes the next one of the palette.
 
 Used with it: [`TermButton`](button.md).
 

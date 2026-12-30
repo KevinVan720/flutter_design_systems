@@ -15,13 +15,13 @@ Resizable panels are two panes with an edge between them that people can move.
 
 - `required Widget first`: The pane on the reading-start side.
 - `required Widget second`: The pane beyond the divider.
-- `Axis axis = Axis.horizontal`: Side by side, or stacked.
+- `Axis axis = Axis.horizontal`: Whether they are side by side or below each other.
 - `double? fraction`: Controls the fraction of the extent given to the first pane.
 - `double initialFraction = 0.5`: Sets the first pane’s starting fraction when uncontrolled.
 - `ValueChanged<double>? onChanged`: Receives the new split fraction.
 - `double minFirst = 0`: The minimum extent of the first pane.
 - `double minSecond = 0`: The minimum extent of the second pane.
-- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticLabel`: The name of the line for a screen reader.
 
 ## Resize the panes
 

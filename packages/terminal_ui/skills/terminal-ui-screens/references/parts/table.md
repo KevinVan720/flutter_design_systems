@@ -23,8 +23,8 @@ A table sets the same facts of several items side by side.
 `TermColumn(…)`
 
 - `required String label`: Its heading.
-- `int? cols`: Its width in cells, or null for an equal share of the rest.
-- `bool numeric = false`: Whether it holds numbers.
+- `int? cols`: Its width in cells; null shares what is left.
+- `bool numeric = false`: Whether it has numbers, which are aligned at the end.
 
 Used with it: [`TermButton`](button.md).
 

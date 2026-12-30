@@ -1,6 +1,4 @@
-/// What a screen says about itself: a banner over its content (the
-/// connection dropped, a run failed) and the empty state in place of a
-/// list with nothing in it.
+/// A message at the top of a page, and what is shown in place of an empty list.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -15,10 +13,9 @@ import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
 
-/// A banner: a line in [tone] across the top of what it is about, its
-/// glyph and a bar in the tone's colour at the start, [message], and an
-/// [action] at the end (a `TermButton`: retry, open). A screen reader
-/// hears it as it appears.
+/// A message above what it is about, such as that the connection is lost.
+///
+/// It stays until you remove it. For a short message, use [showTermToast].
 ///
 /// ```dart
 /// TermBanner(
@@ -28,7 +25,7 @@ import 'feedback.dart';
 /// )
 /// ```
 class TermBanner extends StatelessWidget {
-  /// A banner saying [message].
+  /// A message that says [message].
   const TermBanner({
     super.key,
     required this.message,
@@ -38,25 +35,21 @@ class TermBanner extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.banner]: `fill` (the
-  /// background) and `edge` (the bar at the start).
+  /// Its style, over [TermComponentThemes.banner]. `sideColor` is the colour of the bar at the start.
   ///
-  /// `mouseCursor` doesn't apply: a banner takes no press; its actions are buttons, each with
-  /// its own.
-  ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final TermStyle? style;
 
   /// What it says.
   final Widget message;
 
-  /// How it says it: its glyph and its colour.
+  /// What it means, which sets its colour and its character.
   final TermTone tone;
 
-  /// A word before the message, in bold: `offline`, `failed`.
+  /// A bold word before the message.
   final Widget? title;
 
-  /// What can be done about it, at the end of the line.
+  /// A button at its end, usually a [TermButton].
   final Widget? action;
 
   @override
@@ -175,9 +168,7 @@ class TermBanner extends StatelessWidget {
   }
 }
 
-/// What stands in place of a list with nothing in it: a dim [glyph],
-/// [title], what to try in [message], and an [action], on the list's own
-/// start edge, as a terminal prints it.
+/// What is shown in place of an empty list.
 ///
 /// ```dart
 /// TermEmptyState(
@@ -187,7 +178,7 @@ class TermBanner extends StatelessWidget {
 /// )
 /// ```
 class TermEmptyState extends StatelessWidget {
-  /// An empty state saying [title].
+  /// An empty list that says [title].
   const TermEmptyState({
     super.key,
     required this.title,
@@ -197,23 +188,21 @@ class TermEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.emptyState]:
-  /// `foreground` (the title) and `edge` (the glyph).
+  /// Its style, over [TermComponentThemes.emptyState]. `sideColor` is the colour of [glyph].
   ///
-  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius`, `corners` and `mouseCursor`.
   final TermStyle? style;
 
   /// What is empty.
   final Widget title;
 
-  /// What to try.
+  /// What one can do about it.
   final Widget? message;
 
-  /// The dim mark before the title.
+  /// The icon before the title.
   final Widget glyph;
 
-  /// What to do about it.
+  /// A button below the text.
   final Widget? action;
 
   @override
@@ -316,10 +305,7 @@ class _BarPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A banner's line and its action: the action ends the line, the two
-/// centred on each other, while the text fits beside it on one line;
-/// otherwise the text takes the whole width and the action stands under
-/// them at the end.
+/// Puts the button beside the text, or below it where there isn't room.
 class _BesideOrUnder extends MultiChildRenderObjectWidget {
   _BesideOrUnder({
     required this.gap,
@@ -374,7 +360,7 @@ class _RenderBesideOrUnder extends RenderBox
     if (child.parentData is! _Slot) child.parentData = _Slot();
   }
 
-  /// Whether the text fits on one line beside an action [action] wide.
+  /// Whether the text fits on one line beside a button that is [action] wide.
   bool _beside(double width, double action) =>
       !width.isFinite ||
       _lead.getMaxIntrinsicWidth(double.infinity) + _gap + action <= width;

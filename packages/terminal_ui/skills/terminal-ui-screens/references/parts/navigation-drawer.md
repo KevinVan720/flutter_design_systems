@@ -14,11 +14,11 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `TermSideBar(…)`
 
-- `Widget? title`: The pane's title.
+- `Widget? title`: The title in the frame.
 - `required List<TermNavigationDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `List<Widget> children = const []`: More rows under the destinations.
+- `List<Widget> children = const []`: What is below the pages, such as a list of projects.
 
 Used with it: [`TermNavigationDestination`](screen.md).
 
