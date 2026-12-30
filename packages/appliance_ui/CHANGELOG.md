@@ -16,6 +16,8 @@
   drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
 - The lists of an `ApplianceCombobox` and an `ApplianceTagInput` are an `ApplianceSelect`'s: rows as high, the lamp as
   bright, and the value's row not held down as the list opens.
+- An `ApplianceTagInput` and an `ApplianceDateTimePicker` are as high as an `ApplianceTextField` under a pointer, 40.
+  They were 44.
 
 ## 5.9.2
 

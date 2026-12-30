@@ -684,7 +684,7 @@ class _ApplianceTagInputState<T extends Object>
 double _tagRow(BuildContext context, ApplianceThemeData theme) => math.max(
   applianceGrownHeight(context, theme.controlHeight) -
       2 * ApplianceSpacing.nudge,
-  RawTapTargets.of(context).touch.height,
+  RawTapTargets.of(context).sizeOn().height,
 );
 
 /// A choice latched into a tag input's well: a small key with its text and

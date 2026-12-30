@@ -1,5 +1,7 @@
 // The words of every field stand in its middle, and what stands beside them on the same line does too.
+import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -52,4 +54,93 @@ void main() {
       ),
     },
   );
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'appliance_ui'),
+    app: (child) => ApplianceApp(home: child),
+    fields: {
+      'text field': () => ApplianceTextField(controller: _words('')),
+      'text field with a sign': () =>
+          ApplianceTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button': () => ApplianceTextField(
+        controller: _words('Hall'),
+        trailing: ApplianceIconButton(
+          icon: _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'message field': () => ApplianceTextField(
+        controller: _words('Hall'),
+        minLines: 1,
+        maxLines: 6,
+      ),
+      'message field with a button': () => ApplianceTextField(
+        controller: _words('Hall'),
+        minLines: 1,
+        maxLines: 6,
+        trailing: ApplianceIconButton(
+          icon: _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'search field': () => ApplianceSearchField(controller: _words('')),
+      'search field with words': () =>
+          ApplianceSearchField(controller: _words('Hall')),
+      'input group': () => ApplianceInputGroup(controller: _words('Hall')),
+      'date field': () => ApplianceDateField(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date picker': () => ApplianceDatePicker(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date range picker': () => ApplianceDateRangePicker(
+        value: null,
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date and time field': () => ApplianceDateTimePicker(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'tag input': () =>
+          ApplianceTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input with a tag': () =>
+          ApplianceTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
+      'combobox': () => ApplianceCombobox<String>(
+        options: const ['Hall'],
+        onSelected: (_) {},
+      ),
+      'combobox with a value': () => ApplianceCombobox<String>(
+        options: const ['Hall'],
+        value: 'Hall',
+        onSelected: (_) {},
+      ),
+      'select': () => ApplianceSelect<String>(
+        items: [
+          for (final o in ['Hall'])
+            ApplianceSelectItem(value: o, label: Text(o)),
+        ],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+    },
+  );
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);
