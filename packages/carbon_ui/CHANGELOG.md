@@ -11,6 +11,8 @@
 - What stands in a `CarbonTextField` takes the field's height. A `CarbonIconButton`, or the cross of a
   `CarbonSearchField`, made a field of 40 one of 48. So are a `CarbonDateTimePicker` and a
   `CarbonTagInput` in a line of 40.
+- The gap round a picked point in a line or area chart, and between the slices of a pie chart, shows the card or the
+  colour the chart stands on, where it had the page's colour.
 
 ## 5.9.1
 

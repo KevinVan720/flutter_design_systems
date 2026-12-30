@@ -253,6 +253,22 @@ abstract class _AxesPainter extends CustomPainter {
       old.direction != direction;
 }
 
+// The points between one gap and the next.
+List<List<RawChartPoint>> _runs(List<RawChartPoint> points) {
+  final runs = <List<RawChartPoint>>[[]];
+  for (final p in points) {
+    if (p.y != null) {
+      runs.last.add(p);
+    } else if (runs.last.isNotEmpty) {
+      runs.add([]);
+    }
+  }
+  return [
+    for (final run in runs)
+      if (run.isNotEmpty) run,
+  ];
+}
+
 /// Lines (and areas) over the grid: straight runs between the points, an
 /// overlay under each in an area chart, the picked x a brass hairline with a
 /// lozenge on each line.
@@ -272,26 +288,46 @@ class _LinePainter extends _AxesPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
     final base = this.base;
+    // Each run of points between gaps.
+    final lines = [
+      for (final s in d.series)
+        [
+          for (final run in _runs(s.points))
+            [for (final p in run) Offset(d.x.map(p.x), d.y.map(p.y!))],
+        ],
+    ];
+    final a = lit;
+    final picked = [
+      if (a != null)
+        for (final (i, s) in d.series.indexed)
+          if (a.index < s.points.length)
+            if (s.points[a.index] case RawChartPoint(:final x, y: final y?))
+              (i, Offset(d.x.map(x), d.y.map(y))),
+    ];
     // A lozenge at each point when the points stand apart enough to show
     // them.
     final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
     final dotted = n > 1 && plot.width / (n - 1) >= 18;
-    for (final (i, s) in d.series.indexed) {
+    final dots = {
+      for (final runs in lines)
+        for (final run in runs)
+          if (run.length == 1 || dotted) ...run,
+    }..removeAll(picked.map((point) => point.$2));
+    // The lozenges are cut free of the lines, on the page, a panel or a colour of
+    // the app's own.
+    canvas.save();
+    clipOut(canvas, Offset.zero & size, [
+      for (final o in dots) lacquerLozengePath(o, const Size.square(9)),
+      for (final (_, at) in picked)
+        lacquerLozengePath(at, const Size.square(13)),
+    ]);
+    paintAxes(canvas);
+    for (final (i, runs) in lines.indexed) {
       final color = palette[i % palette.length];
-      // Each run of points between gaps.
-      final runs = <List<Offset>>[[]];
-      for (final p in s.points) {
-        if (p.y == null) {
-          if (runs.last.isNotEmpty) runs.add([]);
-          continue;
-        }
-        runs.last.add(Offset(d.x.map(p.x), d.y.map(p.y!)));
-      }
-      for (final run in runs.where((r) => r.isNotEmpty)) {
+      for (final run in runs) {
         final path = Path()..moveTo(run.first.dx, run.first.dy);
         for (final o in run.skip(1)) {
           path.lineTo(o.dx, o.dy);
@@ -313,23 +349,9 @@ class _LinePainter extends _AxesPainter {
             ..strokeCap = StrokeCap.round
             ..color = color,
         );
-        if (run.length == 1 || dotted) {
-          for (final o in run) {
-            canvas
-              ..drawPath(
-                lacquerLozengePath(o, const Size.square(9)),
-                Paint()..color = colors.background,
-              )
-              ..drawPath(
-                lacquerLozengePath(o, const Size.square(7)),
-                Paint()..color = colors.metal,
-              );
-          }
-        }
       }
     }
     paintBase(canvas);
-    final a = lit;
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
       canvas.drawLine(
@@ -339,11 +361,7 @@ class _LinePainter extends _AxesPainter {
           ..color = colors.metal.withValues(alpha: 0.7)
           ..strokeWidth = stroke,
       );
-      for (final (i, s) in d.series.indexed) {
-        if (a.index >= s.points.length) continue;
-        final p = s.points[a.index];
-        if (p.y == null) continue;
-        final at = Offset(d.x.map(p.x), d.y.map(p.y!));
+      for (final (i, at) in picked) {
         if (focused && i == a.series) {
           // The keys' focus on a point, a small part: a soft wash of
           // polished brass in its own shape under it, never a line round it.
@@ -352,16 +370,20 @@ class _LinePainter extends _AxesPainter {
             Paint()..color = colors.metal.withValues(alpha: 0.38),
           );
         }
-        canvas
-          ..drawPath(
-            lacquerLozengePath(at, const Size.square(13)),
-            Paint()..color = colors.background,
-          )
-          ..drawPath(
-            lacquerLozengePath(at, const Size.square(9)),
-            Paint()..color = palette[i % palette.length],
-          );
       }
+    }
+    canvas.restore();
+    for (final o in dots) {
+      canvas.drawPath(
+        lacquerLozengePath(o, const Size.square(7)),
+        Paint()..color = colors.metal,
+      );
+    }
+    for (final (i, at) in picked) {
+      canvas.drawPath(
+        lacquerLozengePath(at, const Size.square(9)),
+        Paint()..color = palette[i % palette.length],
+      );
     }
   }
 
@@ -1318,7 +1340,6 @@ class LacquerPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
-                  ground: c.background,
                   metal: look.sideColor ?? c.metal,
                   stroke: theme.stroke,
                 ),
@@ -1518,14 +1539,12 @@ class _PiePainter extends CustomPainter {
   const _PiePainter({
     required this.details,
     required this.palette,
-    required this.ground,
     required this.metal,
     required this.stroke,
   });
 
   final RawPieChartDetails details;
   final List<Color> palette;
-  final Color ground;
   final Color metal;
   final double stroke;
 
@@ -1538,27 +1557,14 @@ class _PiePainter extends CustomPainter {
     for (final (i, s) in d.slices.indexed) {
       if (s.sweepAngle.abs() < 0.001) continue;
       final push = lit == i ? 5.0 : 0.0;
-      final centre =
-          d.centre + Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * push;
-      final outer = Rect.fromCircle(center: centre, radius: d.radius);
-      final path = Path()..arcTo(outer, s.startAngle, s.sweepAngle, true);
-      if (d.holeRadius > 0) {
-        final inner = Rect.fromCircle(center: centre, radius: d.holeRadius);
-        path.arcTo(inner, s.startAngle + s.sweepAngle, -s.sweepAngle, false);
-      } else {
-        path.lineTo(centre.dx, centre.dy);
-      }
-      path.close();
+      final centre = d.centre + Offset.fromDirection(s.midAngle, push);
+      final path = d.slicePath(s, out: push);
       canvas
-        ..drawPath(path, Paint()..color = palette[i % palette.length])
         // Each share parted from the next by a gilt hairline inlaid in a
-        // fine channel of the ground.
+        // fine channel, which is open down to the ground.
         ..drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3
-            ..color = ground,
+          d.slicePath(s, gap: 3, out: push),
+          Paint()..color = palette[i % palette.length],
         )
         ..drawPath(
           path,
@@ -1605,7 +1611,6 @@ class _PiePainter extends CustomPainter {
   bool shouldRepaint(_PiePainter old) =>
       old.details != details ||
       old.palette != palette ||
-      old.ground != ground ||
       old.metal != metal ||
       old.stroke != stroke;
 }
@@ -1672,7 +1677,6 @@ class LacquerSparkline extends StatelessWidget {
               painter: _SparkPainter(
                 values: values,
                 line: look.sideColor ?? lacquerSeriesColor(c, 0),
-                ground: c.background,
                 direction: Directionality.of(context),
               ),
             ),
@@ -1695,13 +1699,11 @@ class _SparkPainter extends CustomPainter {
   const _SparkPainter({
     required this.values,
     required this.line,
-    required this.ground,
     required this.direction,
   });
 
   final List<double> values;
   final Color line;
-  final Color ground;
   final TextDirection direction;
 
   @override
@@ -1726,6 +1728,12 @@ class _SparkPainter extends CustomPainter {
     for (var i = 1; i < values.length; i++) {
       path.lineTo(at(i).dx, at(i).dy);
     }
+    final end = at(values.length - 1);
+    canvas.save();
+    // The lozenge is cut free of the line, on whatever the words stand on.
+    clipOut(canvas, Offset.zero & size, [
+      lacquerLozengePath(end, const Size.square(10)),
+    ]);
     canvas.drawPath(
       path,
       Paint()
@@ -1735,12 +1743,8 @@ class _SparkPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = line,
     );
-    final end = at(values.length - 1);
     canvas
-      ..drawPath(
-        lacquerLozengePath(end, const Size.square(10)),
-        Paint()..color = ground,
-      )
+      ..restore()
       ..drawPath(
         lacquerLozengePath(end, const Size.square(7)),
         Paint()..color = line,
@@ -1751,6 +1755,5 @@ class _SparkPainter extends CustomPainter {
   bool shouldRepaint(_SparkPainter old) =>
       !listEquals(old.values, values) ||
       old.line != line ||
-      old.ground != ground ||
       old.direction != direction;
 }

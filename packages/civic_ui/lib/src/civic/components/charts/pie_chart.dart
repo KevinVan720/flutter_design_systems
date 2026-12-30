@@ -341,7 +341,6 @@ class _PiePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final centre = pie.centre;
     // The keys' place before their first arrow is the first slice.
     final focused = pie.states.contains(WidgetState.focused);
     final picked = pie.active ?? (focused ? 0 : null);
@@ -350,28 +349,14 @@ class _PiePainter extends CustomPainter {
       if (s.sweepAngle.abs() < 0.0001) continue;
       // The picked slice stands out from the rest along its middle.
       final out = picked == i ? 6.0 : 0.0;
-      final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
-      final c = centre + shift;
-      final box = Rect.fromCircle(center: c, radius: pie.radius);
-      final path = Path()
-        ..moveTo(c.dx, c.dy)
-        ..arcTo(box, s.startAngle, s.sweepAngle, false)
-        ..close();
+      // The gaps between the slices, and the stripes, show what the chart stands on.
       civicFillHatched(
         canvas,
-        path,
+        pie.slicePath(s, gap: 2, out: out),
         looks[i].color,
         looks[i].hatch,
-        t.background,
       );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = t.background,
-      );
-      if (focused && picked == i) ringed = path;
+      if (focused && picked == i) ringed = pie.slicePath(s, out: out);
     }
     // The keys' focus on the slice they are on: the ink edge and the yellow
     // ring outside it.

@@ -24,6 +24,8 @@
   the list opens, the keys' row has the ring, and the rows and their words stand in the same place.
 - The words of a row in a context menu, a `MinimalMenuBar` and the menu of a `MinimalSplitButton` stand in the middle of
   the row by their capitals, as in a `MinimalMenu`. They were 1.5 px higher.
+- A picked point in a line or area chart is open, and so are the gaps of a pie chart: they show the card or the colour
+  the chart stands on, where they had the card's colour of the theme. `fill` in the chart's style still sets one.
 
 ## 5.8.1
 

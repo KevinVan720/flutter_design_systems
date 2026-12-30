@@ -25,6 +25,8 @@
 - A press on the arrow of a `SketchCombobox` opens its list. It did nothing.
 - A `SketchTagInput` is as high as a `SketchTextField`, with a tag as without one: 48 under a finger, 40 under a
   pointer. It was 6 px higher.
+- The rings of a line or area chart are open, and the hatching of a pie chart lies on what the chart stands on: a card
+  or a colour of your own shows there, where they were filled with the page's paper.
 
 ## 5.8.1
 

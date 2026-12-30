@@ -2190,6 +2190,25 @@ final Map<String, DocExample> _examples = {
     ),
     child: SizedBox(width: 120, height: 48),
   ),
+  'clipOut': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      final line = Path()
+        ..moveTo(0, size.height)
+        ..lineTo(size.width, 0);
+      final stroke = Paint()..style = PaintingStyle.stroke;
+      final point = size.center(Offset.zero);
+      final dot = Paint();
+      canvas.save();
+      clipOut(canvas, Offset.zero & size, [
+        Path()..addOval(Rect.fromCircle(center: point, radius: 6)),
+      ]);
+      canvas
+        ..drawPath(line, stroke)
+        ..restore()
+        ..drawCircle(point, 4, dot);
+    }),
+    size: const Size(80, 40),
+  ),
 };
 
 /// A look's own pressable on a bare [FocusableActionDetector], as

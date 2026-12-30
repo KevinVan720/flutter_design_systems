@@ -31,7 +31,7 @@ class LedgerShare {
 
 /// Shares of a whole (October's spending by category): a ring cut into its
 /// shares, each in one of Ledger's colours (the text colour, the green, the vermilion,
-/// the secondary text colour, the light rule), parted by a hair of the paper, the
+/// the secondary text colour, the light rule), parted by a hair, the
 /// whole in the serif in its middle; beside or under it a key, each share's
 /// swatch, its text, its amount in the mono and its part of the whole.
 /// Five shares at most; fold the rest into one ("Other"). A screen reader
@@ -177,7 +177,6 @@ class LedgerPieChart extends StatelessWidget {
                 pie: pie,
                 inks: inks,
                 ink: t.textPrimary,
-                paper: t.background,
                 lit: at,
                 focused: focused,
               ),
@@ -327,7 +326,7 @@ class LedgerPieChart extends StatelessWidget {
 }
 
 /// The ring as ui_core lays it out: each share an arc in its ink from twelve
-/// o'clock, a hair of the paper between shares; the [lit] share's arc
+/// o'clock, a hair left open between shares; the [lit] share's arc
 /// wider, out past the ring; while the keys' focus shows, Ledger's double
 /// rule in ink along its edge.
 class _Ring extends CustomPainter {
@@ -335,7 +334,6 @@ class _Ring extends CustomPainter {
     required this.pie,
     required this.inks,
     required this.ink,
-    required this.paper,
     required this.lit,
     required this.focused,
   });
@@ -343,7 +341,6 @@ class _Ring extends CustomPainter {
   final RawPieChartDetails pie;
   final List<Color> inks;
   final Color ink;
-  final Color paper;
   final int? lit;
   final bool focused;
 
@@ -355,6 +352,14 @@ class _Ring extends CustomPainter {
     final inner = pie.holeRadius;
     final band = outer - inner;
     final rect = Rect.fromCircle(center: c, radius: inner + band / 2);
+    // A hair between shares, open to what the ring stands on.
+    canvas.save();
+    if (pie.slices.where((s) => s.sweepAngle != 0).length > 1) {
+      clipOut(canvas, (Offset.zero & size).inflate(_room), [
+        for (final s in pie.slices)
+          if (s.sweepAngle != 0) _hair(c, s.startAngle, inner, outer),
+      ]);
+    }
     for (final (i, s) in pie.slices.indexed) {
       if (s.sweepAngle == 0) continue;
       final picked = i == lit;
@@ -371,21 +376,7 @@ class _Ring extends CustomPainter {
           ..strokeWidth = picked ? band + _grow : band,
       );
     }
-    // A hair of the paper between shares.
-    final drawn = pie.slices.where((s) => s.sweepAngle != 0).length;
-    if (drawn > 1) {
-      for (final s in pie.slices) {
-        if (s.sweepAngle == 0) continue;
-        final p = Offset(math.cos(s.startAngle), math.sin(s.startAngle));
-        canvas.drawLine(
-          c + p * (inner - 1),
-          c + p * (outer + _grow + 1),
-          Paint()
-            ..color = paper
-            ..strokeWidth = 2,
-        );
-      }
-    }
+    canvas.restore();
     if (focused && lit != null && lit! < pie.slices.length) {
       final s = pie.slices[lit!];
       final rule = Paint()
@@ -404,6 +395,15 @@ class _Ring extends CustomPainter {
     }
   }
 
+  // The hair at [angle], 2 px wide from the hole to past the picked arc.
+  static Path _hair(Offset c, double angle, double inner, double outer) {
+    final out = Offset(math.cos(angle), math.sin(angle));
+    final side = Offset(-out.dy, out.dx);
+    final from = c + out * (inner - 1), to = c + out * (outer + _grow + 1);
+    return Path()
+      ..addPolygon([from + side, to + side, to - side, from - side], true);
+  }
+
   static const double _thick = 18;
 
   // How far the picked share's arc stands out past the ring.
@@ -417,7 +417,6 @@ class _Ring extends CustomPainter {
       old.pie != pie ||
       !listEquals(old.inks, inks) ||
       old.ink != ink ||
-      old.paper != paper ||
       old.lit != lit ||
       old.focused != focused;
 }

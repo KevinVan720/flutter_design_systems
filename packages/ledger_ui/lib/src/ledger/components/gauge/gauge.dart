@@ -326,6 +326,15 @@ class _GaugePainter extends CustomPainter {
     final at = g.budgetAt * LedgerGauge._w;
     final xs = at * g.ratio;
     final page = t.textPrimary;
+    final pace = g.pace;
+    // The pace's line stands clear of the hatching, 3 px wide, on any ground.
+    canvas.save();
+    if (pace != null) {
+      clipOut(canvas, const Rect.fromLTRB(-2, -2, LedgerGauge._w + 2, h + 2), [
+        Path()
+          ..addRect(Rect.fromLTRB(at * pace - 1.5, -1, at * pace + 1.5, h + 1)),
+      ]);
+    }
     final ink = g.tone == LedgerGaugeTone.accent ? t.pace : page;
     final red = t.over;
     canvas.drawRect(
@@ -354,7 +363,7 @@ class _GaugePainter extends CustomPainter {
           ledgerHatchRect(at, b0, xs, b1, 3.3 * .8),
           ledgerStroke(red, .85),
         );
-    } else if (g.pace == null || (at * g.pace! - xs).abs() >= _clear) {
+    } else if (pace == null || (at * pace - xs).abs() >= _clear) {
       // The spent part's edge, unless the pace's line stands on it: one
       // mark to a place, never a stub beside the green.
       canvas.drawLine(
@@ -370,11 +379,10 @@ class _GaugePainter extends CustomPainter {
         ledgerStroke(page, 1),
       );
     }
-    if (g.pace case final pace?) {
+    canvas.restore();
+    if (pace != null) {
       final px = at * pace;
-      canvas
-        ..drawLine(Offset(px, 0), Offset(px, h), ledgerStroke(t.background, 3))
-        ..drawLine(Offset(px, 0), Offset(px, h), ledgerStroke(t.pace, 1.3));
+      canvas.drawLine(Offset(px, 0), Offset(px, h), ledgerStroke(t.pace, 1.3));
     }
     canvas.restore();
   }

@@ -17,7 +17,8 @@ import 'package:ui_core/ui_core.dart'
         RawPieChartDetails,
         RawPieSlice,
         RawChartTable,
-        RawChartTableCellDetails;
+        RawChartTableCellDetails,
+        clipOut;
 
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
 import '../motion.dart';
@@ -1044,7 +1045,6 @@ class ExpressiveChart extends StatelessWidget {
                       bar: _restTone(accent, colors.surface),
                       accent: accent,
                       area: colors.primaryContainer,
-                      ground: colors.surface,
                       baseline: colors.outlineVariant,
                       zero: colors.outline,
                       ruleWidth: 1,
@@ -1859,7 +1859,6 @@ class _ChartPainter extends CustomPainter {
     required this.bar,
     required this.accent,
     required this.area,
-    required this.ground,
     required this.baseline,
     required this.zero,
     required this.ruleWidth,
@@ -1881,7 +1880,6 @@ class _ChartPainter extends CustomPainter {
   /// The highlighted (or picked) bar, and a line.
   final Color accent;
   final Color area;
-  final Color ground;
   final Color baseline;
 
   /// A zero's stub: a small pill on the baseline.
@@ -1991,6 +1989,17 @@ class _ChartPainter extends CustomPainter {
           ..lineTo(centre(count - 1), size.height)
           ..lineTo(centre(0), size.height)
           ..close();
+        final at = highlight;
+        final point = at != null && at >= 0 && at < count
+            ? Offset(centre(at), size.height - height(values[at]))
+            : null;
+        // The marker: a dot of twice the stroke's width, cut free of the line and
+        // its area so it reads over them, whatever the chart stands on.
+        canvas.save();
+        clipOut(canvas, (Offset.zero & size).inflate(stroke), [
+          if (point != null)
+            Path()..addOval(Rect.fromCircle(center: point, radius: stroke * 2)),
+        ]);
         canvas
           ..drawPath(fill, Paint()..color = area)
           ..drawPath(
@@ -2001,15 +2010,10 @@ class _ChartPainter extends CustomPainter {
               ..strokeWidth = stroke
               ..strokeCap = StrokeCap.round
               ..strokeJoin = StrokeJoin.round,
-          );
-        final at = highlight;
-        if (at != null && at >= 0 && at < count) {
-          final point = Offset(centre(at), size.height - height(values[at]));
-          // The marker: a dot of twice the stroke's width, ringed in the
-          // background so it reads over the line.
-          canvas
-            ..drawCircle(point, stroke * 2, Paint()..color = ground)
-            ..drawCircle(point, stroke * 1.5, Paint()..color = accent);
+          )
+          ..restore();
+        if (point != null) {
+          canvas.drawCircle(point, stroke * 1.5, Paint()..color = accent);
           marked = Rect.fromCircle(center: point, radius: stroke * 1.5);
         }
     }
@@ -2045,7 +2049,6 @@ class _ChartPainter extends CustomPainter {
       old.bar != bar ||
       old.accent != accent ||
       old.area != area ||
-      old.ground != ground ||
       old.baseline != baseline ||
       old.zero != zero ||
       old.ruleWidth != ruleWidth ||

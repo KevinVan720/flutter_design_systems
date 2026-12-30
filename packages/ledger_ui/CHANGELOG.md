@@ -13,6 +13,8 @@
   under the words, had them out of sight near a window's foot.
 - The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
 - At 200 % text size a `LedgerMultiSelect` with a tag is as high as the other fields. It was 4 px higher.
+- The hair between the shares of a `LedgerPieChart` and beside the pace of a `LedgerGauge` shows what the chart stands
+  on, where it had the page's colour.
 
 ## 5.8.1
 

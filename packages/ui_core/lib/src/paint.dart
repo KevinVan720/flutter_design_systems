@@ -1,6 +1,6 @@
-/// Paint design systems share: an edge lit from one side ([RawLitEdge]), and a
+/// Paint design systems share: an edge lit from one side ([RawLitEdge]), a
 /// pattern of lines, a crosshatch or dots over any shape ([RawPattern],
-/// [RawPatternDecoration]).
+/// [RawPatternDecoration]), and marks cut free of what is under them ([clipOut]).
 library;
 
 import 'dart:math' as math;
@@ -9,6 +9,51 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+
+/// Leaves [holes] out of all that is painted on [canvas] from here to its next
+/// [Canvas.restore]: what the canvas stands on shows in them.
+///
+/// For a mark that is cut free of a line, the point picked in a chart say: a ring in
+/// the page's colour would show as such on a card or a colour of an app's own.
+/// Rubbed out of the line instead ([BlendMode.clear]) it needs a layer
+/// ([Canvas.saveLayer]), which a phone's browser draws in passes of its own in every
+/// frame.
+///
+/// ```dart
+/// canvas.save();
+/// clipOut(canvas, Offset.zero & size, [
+///   Path()..addOval(Rect.fromCircle(center: point, radius: 6)),
+/// ]);
+/// canvas
+///   ..drawPath(line, stroke)
+///   ..restore()
+///   ..drawCircle(point, 4, dot);
+/// ```
+///
+/// [within] is what is painted on: nothing shows outside it.
+///
+/// {@category Shapes & painting}
+void clipOut(Canvas canvas, Rect within, Iterable<Path> holes) {
+  // Filled even-odd, a hole that lies on another one would fill it again: each clip
+  // takes the holes that stand apart, most often one takes all.
+  final clips = <(Path, List<Rect>)>[];
+  for (final hole in holes) {
+    final bounds = hole.getBounds();
+    if (bounds.isEmpty || !bounds.overlaps(within)) continue;
+    var clip = clips.where((clip) => !clip.$2.any(bounds.overlaps)).firstOrNull;
+    if (clip == null) {
+      clip = (Path()..fillType = PathFillType.evenOdd, []);
+      clips.add(clip);
+    }
+    clip.$1.addPath(hole, Offset.zero);
+    clip.$2.add(bounds);
+  }
+  for (final (clip, taken) in clips) {
+    canvas.clipPath(
+      clip..addRect(taken.fold(within, (all, b) => all.expandToInclude(b))),
+    );
+  }
+}
 
 /// A highlight and a shade along the edge of any [ShapeBorder], lit from
 /// [light]: the half of the edge toward the light takes [highlight],

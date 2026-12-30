@@ -25,6 +25,8 @@
   several lines 62. A `PolariscopeNumberField` is 46 high, too; it was 48.
 - At 200 % text size a `PolariscopeSelect`, a `PolariscopeTagInput` and a `PolariscopeDateField` are as high as a
   `PolariscopeTextField`, 68. They were 46 to 70.
+- The gap round a point in a line, area or scatter chart, and round the end of a sparkline, shows the plate or the
+  colour the chart stands on, where it had the page's colour.
 
 ## 5.8.0
 

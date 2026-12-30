@@ -15,6 +15,8 @@
   density. It was 8 px higher.
 - At 200 % text size an `ExpressiveInputGroup` and an `ExpressiveMultiSelect` grow as an `ExpressiveTextField` does, to
   80. They stayed 56.
+- The gap round a picked point or cell in an area chart, a scatter chart and a heatmap shows the card or the colour
+  the chart stands on, where it had the page's colour.
 
 ## 5.6.3
 
