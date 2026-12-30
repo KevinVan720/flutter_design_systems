@@ -491,7 +491,9 @@ class _Switch extends StatelessWidget {
                   ? null
                   : WidgetStatePropertyAll(
                       corners
-                          .copyWith(medium: math.max(0, corners.medium - _inset))
+                          .copyWith(
+                            medium: math.max(0, corners.medium - _inset),
+                          )
                           .border(RawCorner.medium),
                     ),
               maximumSize: WidgetStatePropertyAll(
