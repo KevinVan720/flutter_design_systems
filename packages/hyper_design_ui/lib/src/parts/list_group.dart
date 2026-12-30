@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../face/face.dart';
 import '../face/ground.dart';
@@ -166,7 +167,7 @@ class HyperSliverListGroup extends StatelessWidget {
     ], const {});
     final face = part.face(HyperFace(fill: part.ground.cardColor(part.colors)));
     return DecoratedSliver(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: face.fill,
         borderRadius: BorderRadius.circular(face.radius),
         border: switch ((face.rim, face.edge)) {
