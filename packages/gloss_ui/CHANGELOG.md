@@ -19,6 +19,8 @@
   filled.
 - `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They kept four of their own, so
   a series had one colour in a bar chart and another in a scatter chart.
+- In dark mode the first colour of a chart, the app's own, is as light as the others. The first line, the end of a
+  `GlossSparkline`, a small slice and their marks in the legend were hard to see, most with a dark accent colour.
 - A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
   name.
 - The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
