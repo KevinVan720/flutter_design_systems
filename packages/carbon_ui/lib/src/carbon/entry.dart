@@ -1136,7 +1136,11 @@ class CarbonSelect<T> extends StatelessWidget {
             child: CarbonPickerBox(
               styles: [style, theme.selectStyle, theme.textFieldStyle],
               onPressed: change == null ? null : anchor.toggle,
-              icon: carbonGlyph(context, RawGlyph.dropdown),
+              icon: carbonListArrow(
+                context,
+                open: anchor.isOpen,
+                child: carbonGlyph(context, RawGlyph.dropdown),
+              ),
               text: chosen?.label,
               hint: hintText,
               hintWidget: hint,
@@ -1419,13 +1423,17 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
                       ),
                       const SizedBox(width: CarbonSpacing.spacing03),
                     ],
-                    carbonGlyph(
+                    carbonListArrow(
                       context,
-                      CarbonGlyph.combobox,
-                      size: rest.iconSize ?? 18,
-                      color: widget.enabled
-                          ? rest.iconColor ?? c.textSecondary
-                          : c.textDisabled,
+                      open: field.isOpen,
+                      child: carbonGlyph(
+                        context,
+                        CarbonGlyph.combobox,
+                        size: rest.iconSize ?? 18,
+                        color: widget.enabled
+                            ? rest.iconColor ?? c.textSecondary
+                            : c.textDisabled,
+                      ),
                     ),
                   ],
                 ),

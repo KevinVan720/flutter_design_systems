@@ -187,6 +187,20 @@ CarbonDecoration carbonFieldDecoration(
   );
 }
 
+/// [child], the arrow of what opens a list: down, and up while it is [open]
+/// (`.cds--list-box__menu-icon--open`). Plumbing of the parts that open one.
+Widget carbonListArrow(
+  BuildContext context, {
+  required bool open,
+  required Widget child,
+}) => AnimatedRotation(
+  turns: open ? 0.5 : 0,
+  duration: rawReduceMotionOf(context)
+      ? Duration.zero
+      : const Duration(milliseconds: 110),
+  child: child,
+);
+
 /// A field that opens a choice when pressed (a select, a date): its text
 /// or a lighter [hint], a glyph at its end, in a [CarbonFieldBox]. A
 /// screen reader hears a button named [semanticLabel] with [text] as its

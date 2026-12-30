@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'icons.dart';
+import 'parts/field_box.dart';
 import 'parts/words.dart';
 import 'parts/hand_clip.dart';
 import 'parts/menu.dart';
@@ -449,11 +450,9 @@ class CarbonSplitButton extends StatelessWidget {
                         ),
                       )
                     : Center(
-                        child: AnimatedRotation(
-                          turns: open ? 0.5 : 0,
-                          duration: rawReduceMotionOf(context)
-                              ? Duration.zero
-                              : const Duration(milliseconds: 110),
+                        child: carbonListArrow(
+                          context,
+                          open: open,
                           child: carbonGlyph(
                             context,
                             RawGlyph.dropdown,

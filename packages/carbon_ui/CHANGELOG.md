@@ -20,6 +20,7 @@
 - In a low window the calendar of a date field, and of a `CarbonDateTimePicker`, stays whole, over its field where it
   has to. It shrank and scrolled, and the keys at its foot were cut off.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The arrow of a `CarbonSelect` and a `CarbonCombobox` points up while its list is open, as IBM's do. It stayed down.
 
 ## 5.9.0
 
