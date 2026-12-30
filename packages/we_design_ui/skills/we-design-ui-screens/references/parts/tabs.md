@@ -24,11 +24,11 @@ Tabs switch between the sections of one page.
 
 `WeTab(…)`
 
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `String? badge`: A short count or word after them.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `String? badge`: A short count or text after the label.
 - `String? badgeLabel`: What a screen reader says for `badge`, such as "2 unread"; the badge itself when null.
-- `bool enabled = true`: Whether it can be chosen.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Switch sections
 

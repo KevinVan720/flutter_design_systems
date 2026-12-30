@@ -12,9 +12,8 @@ import 'parts/toast.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// An app in WeUI: a [WidgetsApp] with the look's light and dark
-/// themes, its pages, its toasts and ui_core's words in the reader's
-/// language.
+/// An app with the WeUI theme: a [WidgetsApp] with light and dark mode, page
+/// transitions and toasts.
 ///
 /// ```dart
 /// void main() => runApp(
@@ -24,7 +23,7 @@ import 'theme/theme.dart';
 ///
 /// {@category App}
 class WeApp extends StatefulWidget {
-  /// An app that opens on [home].
+  /// An app that starts with [home].
   const WeApp({
     super.key,
     this.navigatorKey,
@@ -61,8 +60,8 @@ class WeApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a router chooses: [routerConfig], or a
-  /// [routerDelegate] with what it needs.
+  /// An app whose pages come from a router: give [routerConfig], or
+  /// [routerDelegate] and what it needs.
   const WeApp.router({
     super.key,
     this.routerConfig,
@@ -109,7 +108,7 @@ class WeApp extends StatefulWidget {
   /// The first page.
   final Widget? home;
 
-  /// The pages by name.
+  /// The pages by their name.
   final Map<String, WidgetBuilder> routes;
 
   /// The name of the first page.
@@ -146,16 +145,16 @@ class WeApp extends StatefulWidget {
   /// As [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// Builds what stands round every page, inside the theme.
+  /// Builds something around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name, for the system.
+  /// The name of the app, for the system.
   final String title;
 
-  /// The app's name in the reader's language, in place of [title].
+  /// The name of the app in its language, instead of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour for the system; the light page's when null.
+  /// The app's colour for the system; white when null.
   final Color? color;
 
   /// The light theme; [WeThemeData.light] when null.
@@ -164,13 +163,13 @@ class WeApp extends StatefulWidget {
   /// The dark theme; [WeThemeData.dark] when null.
   final WeThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// The language; the system's when null.
+  /// The language; the device's when null.
   final Locale? locale;
 
-  /// The app's own words, before ui_core's.
+  /// The app's own translations, used before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// As [WidgetsApp.localeListResolutionCallback].
@@ -179,7 +178,7 @@ class WeApp extends StatefulWidget {
   /// As [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app has.
+  /// The languages of the app.
   final Iterable<Locale> supportedLocales;
 
   /// As [WidgetsApp.showPerformanceOverlay].
@@ -200,7 +199,7 @@ class WeApp extends StatefulWidget {
   /// As [WidgetsApp.restorationScopeId].
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll.
+  /// How the scroll views in the app scroll.
   final ScrollBehavior scrollBehavior;
 
   @override
@@ -307,11 +306,10 @@ class _WeAppState extends State<WeApp> {
   }
 }
 
-/// Gives an app that stands on another app widget all that a [WeApp]
-/// gives its pages: the theme, the grey page, the toasts, the thin scroll
-/// bar, and the keyboard's focus kept in view.
+/// Gives an app that isn't a [WeApp] what it needs for these components: the
+/// theme, the background, toasts and the scroll bar.
 ///
-/// One goes round every page, in the app's builder:
+/// Put it around every page, in the app's `builder`.
 ///
 /// ```dart
 /// WidgetsApp(
@@ -324,12 +322,12 @@ class _WeAppState extends State<WeApp> {
 /// )
 /// ```
 ///
-/// The parts speak the reader's language when the app has
-/// [RawWidgetsLocalizations.delegates] among its own, and English otherwise.
+/// The texts in components are in the app's language when the app has
+/// [RawWidgetsLocalizations.delegates], and English without it.
 ///
 /// {@category App}
 class WeHost extends StatefulWidget {
-  /// Nothing round [child].
+  /// Gives [child] what the components need.
   const WeHost({
     super.key,
     required this.child,
@@ -348,10 +346,10 @@ class WeHost extends StatefulWidget {
   /// The dark theme; [WeThemeData.dark] when null.
   final WeThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// How the scroll views in it scroll.
+  /// How the scroll views in the app scroll.
   final ScrollBehavior scrollBehavior;
 
   @override

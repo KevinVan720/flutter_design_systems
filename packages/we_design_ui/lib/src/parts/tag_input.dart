@@ -17,10 +17,10 @@ import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
 
-/// A field that holds several choices as tags, found by typing.
+/// A text field for several values, each shown as a tag.
 ///
-/// Backspace in the empty field takes the last tag away; the arrow keys go
-/// back into the tags.
+/// Backspace in the empty field removes the last tag, and the arrow keys move
+/// to the tags.
 ///
 /// ```dart
 /// WeTagInput<String>(
@@ -34,7 +34,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class WeTagInput<T extends Object> extends StatefulWidget {
-  /// A field that holds [values].
+  /// A field with [values].
   const WeTagInput({
     super.key,
     required this.values,
@@ -59,43 +59,42 @@ class WeTagInput<T extends Object> extends StatefulWidget {
     this.menuStyle,
   });
 
-  /// What it holds.
+  /// The values.
   final List<T> values;
 
-  /// Called with what it holds as a tag comes or goes.
+  /// Called with all the values when a tag is added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What typing suggests.
+  /// The options that are suggested while the user types.
   final Iterable<T> options;
 
-  /// Finds the suggestions for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long it waits after a key before it calls [search]; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// The words of a choice; typing is matched with them.
+  /// The label of a value, which is also what the typed text is compared with.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a choice of what was typed, or null to refuse it; without it only
-  /// [options] can be taken.
+  /// Makes a value from the typed text; null when the text isn't good. Without
+  /// it only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// The most tags it takes; null: any number.
+  /// The most tags; null for any number.
   final int? maxTags;
 
-  /// The letters that end a tag, besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, before what is in it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -104,23 +103,25 @@ class WeTagInput<T extends Object> extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its look over [WeThemeData.textFieldStyle]: the ground,
-  /// its edge, the words, the corner and the padding.
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
-  /// The tags' look over [WeThemeData.chipStyle]: the grounds and the words.
+  /// The style of the tags, over [WeThemeData.chipStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `iconColor`.
   final WeStyle? tagStyle;
 
-  /// The list's look over [WeThemeData.menuStyle].
+  /// The style of the list, over [WeThemeData.menuStyle].
   final WeStyle? menuStyle;
 
   static String _words(Object value) => value.toString();

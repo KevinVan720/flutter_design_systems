@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showWeBottomSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on a `WeSheet` that comes up over the page's foot.
+`showWeBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the screen, or in the middle of a wide window.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the sheet's content.

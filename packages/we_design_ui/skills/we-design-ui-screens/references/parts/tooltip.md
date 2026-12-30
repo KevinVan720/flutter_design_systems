@@ -15,7 +15,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 - `String? message`: The words; a screen reader reads them too.
 - `Widget? richMessage`: What is shown in place of `message`: words in several styles, a key.
-- `WeSide side = WeSide.below`: Where it stands: under its `child`, or beside it for a button in a bar at the side, whose next button it would cover.
+- `WeSide side = WeSide.below`: The side of `child` on which it opens.
 - `required Widget child`: What it is about.
 
 Used with it: [`WeButton`](button.md).

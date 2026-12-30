@@ -9,12 +9,12 @@ import 'common.dart';
 import 'equal_row.dart';
 import 'ground.dart';
 
-/// One tab of a [WeTabBar].
+/// A tab of a [WeTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class WeTab {
-  /// A tab shown as [label].
+  /// A tab with [label].
   const WeTab({
     required this.label,
     this.icon,
@@ -23,28 +23,28 @@ class WeTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A short count or word after them.
+  /// A short count or text after the label.
   final String? badge;
 
-  /// What a screen reader says for [badge], such as "2 unread"; the badge itself
-  /// when null.
+  /// What a screen reader says for [badge], such as "2 unread"; the badge
+  /// itself when null.
   final String? badgeLabel;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// Tabs over a page, each as wide as the next, with thin lines between them; the
-/// chosen one is grey.
+/// Tabs to switch between the contents of a page.
 ///
-/// Where the tabs are wider than the page they scroll, and the chosen one is
-/// brought into view.
+/// It has only the tabs: build the content for [selectedIndex] yourself.
+///
+/// They scroll when they don't fit.
 ///
 /// ```dart
 /// WeTabBar(
@@ -56,7 +56,7 @@ class WeTab {
 ///
 /// {@category Navigation}
 class WeTabBar extends StatelessWidget {
-  /// The [tabs], at [selectedIndex].
+  /// A bar with [tabs].
   const WeTabBar({
     super.key,
     required this.tabs,
@@ -70,21 +70,23 @@ class WeTabBar extends StatelessWidget {
   /// The tabs, in order.
   final List<WeTab> tabs;
 
-  /// Which is chosen.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether they share the page's width; else each is as wide as the widest.
+  /// Whether they share the width; otherwise each is as wide as the widest.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [WeThemeData.tabStyle]: the ground, the words,
-  /// the icons, the padding and the cursor, in [WidgetState.selected] those of
-  /// the chosen tab; [WeStyle.sideColor] is the lines.
+  /// Its style, over [WeThemeData.tabStyle]. `sideColor` is for the lines
+  /// between the tabs. `backgroundColor` replaces the grey of the selected tab
+  /// too, unless it differs for [WidgetState.selected].
+  ///
+  /// Doesn't use `side`, `shadows` and `minimumSize`.
   final WeStyle? style;
 
   @override

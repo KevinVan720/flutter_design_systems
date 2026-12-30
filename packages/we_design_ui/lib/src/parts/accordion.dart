@@ -9,10 +9,10 @@ import 'disclosure.dart';
 import 'kit.dart';
 import 'list_group.dart';
 
-/// Rows that open, on one white ground, with a thin line between them.
+/// Several [WeDisclosure]s below each other, each with its own
+/// [WeDisclosure.value].
 ///
-/// Its children are [WeDisclosure]s, each with a [WeDisclosure.value]
-/// of its own. The arrow keys, Home and End go from one to the next.
+/// The arrow keys, Home and End move between them.
 ///
 /// ```dart
 /// WeAccordion<String>(
@@ -35,7 +35,7 @@ import 'list_group.dart';
 ///
 /// {@category Containers}
 class WeAccordion<T> extends StatelessWidget {
-  /// [children] on one ground.
+  /// A list of [children].
   const WeAccordion({
     super.key,
     required this.children,
@@ -48,30 +48,31 @@ class WeAccordion<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The rows, in order, usually [WeDisclosure]s.
   final List<Widget> children;
 
-  /// Which are open; its own state when null.
+  /// The values of the open rows. When null, it keeps them itself.
   final Set<T>? expanded;
 
-  /// Which are open at first, while it keeps its own state.
+  /// The values of the rows that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with those that are open once a press opens or closes one.
+  /// Called with the values of the open rows after one is opened or closed.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
   /// Whether more than one can be open.
   final bool multiple;
 
-  /// Whether the one open can be closed, where only one can be.
+  /// Whether the open row can be closed, when only one can be open.
   final bool collapsible;
 
-  /// Whether its rows have a ground; without one they stand on what is round
-  /// them, with a line between two.
+  /// Whether it has a background. Without one, there is only a line between the
+  /// rows.
   final bool framed;
 
-  /// Its look over [WeThemeData.listGroupStyle]: the ground and
-  /// the corners.
+  /// Its style, over [WeThemeData.listGroupStyle], when it is [framed].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius` and `shadows`.
   final WeStyle? style;
 
   @override

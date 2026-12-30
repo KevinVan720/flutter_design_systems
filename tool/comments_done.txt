@@ -8,3 +8,4 @@ spectrum_ui
 streamline_ui
 studio_ui
 ui_core
+we_design_ui

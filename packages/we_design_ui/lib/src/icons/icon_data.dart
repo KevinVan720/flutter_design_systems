@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// An icon in one colour, on a square of 24.
+/// The shape of an icon, in one colour.
 ///
 /// ```dart
 /// const plus = WeIconData.lines('M12 5v14M5 12h14');
@@ -9,12 +9,11 @@ import 'package:flutter/foundation.dart';
 /// {@category Icons}
 @immutable
 class WeIconData {
-  /// The shape of the SVG path data [path], filled. A shape inside another cuts
-  /// a hole in it.
+  /// An icon with the SVG path data [path], filled. A shape inside another one
+  /// is a hole.
   const WeIconData(this.path, {this.directional = false}) : isLines = false;
 
-  /// The SVG path data [path], drawn as lines as thin as those of WeUI's
-  /// outlined icons.
+  /// An icon with the SVG path data [path], drawn as thin lines.
   const WeIconData.lines(this.path, {this.directional = false})
     : isLines = true;
 
@@ -25,7 +24,7 @@ class WeIconData {
   /// right to left.
   final bool directional;
 
-  /// Whether [path] is drawn as lines rather than filled.
+  /// Whether [path] is drawn as lines instead of filled.
   final bool isLines;
 
   @override
@@ -39,11 +38,12 @@ class WeIconData {
   int get hashCode => Object.hash(path, directional, isLines);
 }
 
-/// WeUI's icons, under the names it gives them, each outlined and filled: a
-/// filled one marks what is chosen or on. Those WeUI has none for (arrows,
-/// chevrons, a calendar) are drawn here in lines of the same width.
+/// The icons of WeUI with their own names, outlined and filled, and a few more,
+/// such as arrows and a calendar.
 ///
-/// Only the ones an app names end up in it.
+/// Use the filled one for something that is selected or on.
+///
+/// Only the icons that an app uses are included in it.
 ///
 /// {@category Icons}
 abstract final class WeIcons {
@@ -1908,7 +1908,7 @@ abstract final class WeIcons {
     'M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z',
   );
 
-  /// Two lines, to hold a row by.
+  /// Two lines, as a handle to drag a row by.
   static const dragHandle = WeIconData.lines('M5 9.5L19 9.5M5 14.5L19 14.5');
 
   /// Three lines, each shorter.

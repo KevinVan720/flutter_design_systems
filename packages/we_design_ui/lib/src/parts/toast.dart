@@ -10,21 +10,19 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// The place toasts show in: round an app's pages. [WeApp] brings one.
-///
-/// A toast shows in the middle, a little over it; one with an action stands at
-/// the page's foot, where it covers less while it waits.
+/// Shows the messages of [showWeToast] over the app. A [WeApp] has one already.
 ///
 /// {@category Feedback}
 class WeToaster extends StatefulWidget {
-  /// Shows toasts over [child].
+  /// A place for messages over [child].
   const WeToaster({super.key, required this.child, this.style});
 
-  /// The app's pages.
+  /// The app.
   final Widget child;
 
-  /// Each toast's look over [WeThemeData.toastStyle]: the ground, the words,
-  /// the icon, the corner and the padding.
+  /// The style of the messages, over [WeThemeData.toastStyle].
+  ///
+  /// Doesn't use `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override
@@ -246,15 +244,14 @@ class _Toast extends StatelessWidget {
   );
 }
 
-/// Shows [message] for a moment on a dark square over the page, and says it to a
-/// screen reader.
+/// Shows a short message over the page, such as that something is saved. A
+/// screen reader reads it.
 ///
-/// With an [icon] it is WeUI's sign that something is done. It goes after two
-/// seconds, without one after three, or ten with an action; with [persist] it
-/// stays until it is closed, as one with a [WeSpinner] does while work goes on.
+/// It disappears after 3 seconds, with an [icon] after 2, and with an action
+/// after 10. With [persist] it stays until it is closed.
 ///
-/// What went wrong is said in a [WeDialog] or beside the field, not here: a
-/// reader may miss it.
+/// For an error use a [WeDialog] or the error of a field, because not everybody
+/// sees a message in time.
 ///
 /// ```dart
 /// showWeToast(

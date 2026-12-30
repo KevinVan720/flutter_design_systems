@@ -10,11 +10,8 @@ const RawTypeface _dejaVu = RawTypeface(
   capHeight: 0.729,
 );
 
-/// Loads the typeface of code that comes with WeUI into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the font for code in a widget test, which otherwise draws text in a
+/// test font. An app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(weLoadFonts);
@@ -33,12 +30,10 @@ Future<void> weLoadFonts() => rawLoadFonts({
     family: const ['packages/we_design_ui/assets/fonts/DejaVuSansMono.ttf'],
 });
 
-/// WeUI's type: 17 for almost every word, 14 for what explains it, and medium
-/// weight in place of larger sizes.
+/// The text styles of a theme.
 ///
-/// It uses the reader's own system typeface, as WeUI does, unless the theme is
-/// given another. For code in a browser, which has none to give, it brings
-/// DejaVu Sans Mono.
+/// Unless you give another font, text is in the font of the device. So is code,
+/// but in a browser it is in DejaVu Sans Mono, which comes with the package.
 ///
 /// ```dart
 /// Text('Harbour film', style: WeTheme.of(context).textTheme.title)
@@ -47,7 +42,7 @@ Future<void> weLoadFonts() => rawLoadFonts({
 /// {@category Theme}
 @immutable
 class WeTextTheme with Diagnosticable {
-  /// Every style given.
+  /// Text styles with every value given.
   const WeTextTheme({
     required this.figure,
     required this.headline,
@@ -65,10 +60,11 @@ class WeTextTheme with Diagnosticable {
     this.codeTypeface = systemTypeface,
   });
 
-  /// The typeface of the reader's system.
+  /// The font of the device.
   static const RawTypeface systemTypeface = RawTypeface();
 
-  /// The type in the tones of [colors].
+  /// The text styles in [colors], with [typeface] for text and [codeTypeface]
+  /// for code.
   factory WeTextTheme.from(
     WeColors colors, {
     RawTypeface typeface = systemTypeface,
@@ -123,49 +119,49 @@ class WeTextTheme with Diagnosticable {
     );
   }
 
-  /// The face the words are set in.
+  /// The font for text.
   final RawTypeface typeface;
 
-  /// The face code is set in.
+  /// The font for code.
   final RawTypeface codeTypeface;
 
-  /// A figure shown large, such as a sum: 27.
+  /// A large number, such as a price: 27.
   final TextStyle figure;
 
-  /// The name of a form or of a result: 22, medium.
+  /// The title of a form or a result: 22.
   final TextStyle headline;
 
-  /// The name of a page in its bar, a dialog's title: 17, medium.
+  /// The title of a page or a dialog: 17.
   final TextStyle title;
 
-  /// The title of a sheet or of a panel: 15, medium.
+  /// The title of a sheet or a panel: 15.
   final TextStyle heading;
 
-  /// Words in a row, a field, a dialog: 17.
+  /// The text of rows, fields and dialogs: 17.
   final TextStyle body;
 
-  /// Longer text: 17, its lines further apart.
+  /// Longer text to read, with more space between its lines: 17.
   final TextStyle reading;
 
-  /// What explains a row, the name of a group, a hint: 14.
+  /// Less important text, such as the second line of a row or a hint: 14.
   final TextStyle secondary;
 
-  /// The words of a button: 17, medium.
+  /// The label of a button: 17.
   final TextStyle label;
 
-  /// The words of a small button: 14, medium.
+  /// The label of a small button: 14.
   final TextStyle smallLabel;
 
-  /// The smallest text: a note at a page's foot, a badge: 12.
+  /// Small text, such as a note or a badge: 12.
   final TextStyle caption;
 
-  /// The name under an icon of the tab bar: 10.
+  /// The label below an icon of a tab bar: 10.
   final TextStyle micro;
 
   /// Code: 14.
   final TextStyle code;
 
-  /// A copy with the styles given changed.
+  /// A copy with the values you give.
   WeTextTheme copyWith({
     RawTypeface? typeface,
     RawTypeface? codeTypeface,
@@ -198,8 +194,7 @@ class WeTextTheme with Diagnosticable {
     code: code ?? this.code,
   );
 
-  /// These styles with the system's own typefaces named as [platform] knows
-  /// them.
+  /// These styles with the system fonts of [platform].
   WeTextTheme on(TargetPlatform platform) {
     if (typeface.fontFamily != null && codeTypeface.fontFamily != null) {
       return this;

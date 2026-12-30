@@ -10,12 +10,12 @@ import 'common.dart';
 import 'equal_row.dart';
 import 'held_width.dart';
 
-/// One choice of a [WeSegmentedButton].
+/// An option of a [WeSegmentedButton].
 ///
 /// {@category Inputs}
 @immutable
 class WeSegment<T> {
-  /// The choice [value], shown as [label].
+  /// An option with [value] and [label].
   const WeSegment({
     required this.value,
     required this.label,
@@ -24,26 +24,25 @@ class WeSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
   /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A few choices side by side on one grey block, of which one holds: it is a
-/// darker grey.
+/// A few options beside each other, of which one is selected.
 ///
-/// Where a row has no room for a whole word they stand under each other.
+/// For more than one, use a [WeToggleGroup]; for many options, a [WeSelect].
 ///
 /// ```dart
 /// WeSegmentedButton<int>(
@@ -59,7 +58,7 @@ class WeSegment<T> {
 ///
 /// {@category Inputs}
 class WeSegmentedButton<T> extends StatelessWidget {
-  /// The choices [segments], at [value].
+  /// A button with [segments].
   const WeSegmentedButton({
     super.key,
     required this.segments,
@@ -70,24 +69,25 @@ class WeSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<WeSegment<T>> segments;
 
-  /// The one chosen; null for none yet.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it is as wide as its place, and as high as a button of a form.
+  /// Whether it fills the width. It is then higher too.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.segmentedStyle]: the grounds, the words,
-  /// the lines and the cursor, in [WidgetState.selected] those of the chosen
-  /// one.
+  /// Its style, over [WeThemeData.segmentedStyle]. It can differ for
+  /// [WidgetState.selected].
+  ///
+  /// Uses all but `minimumSize`.
   final WeStyle? style;
 
   @override
@@ -140,7 +140,7 @@ class WeSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// The grey block that choices or buttons share. Not exported.
+/// The box behind several options or buttons.
 Widget weTray(
   BuildContext context,
   WePart part, {
@@ -179,8 +179,7 @@ Widget weTray(
   );
 }
 
-/// One piece of that block: its words, its icon or both. A button of its own
-/// [acts], and a pointer over it shows. Not exported.
+/// An option or a button in that box, with [label], [icon] or both.
 Widget weTrayPiece(
   WePart part, {
   required bool on,

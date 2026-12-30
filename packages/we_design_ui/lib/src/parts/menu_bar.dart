@@ -9,11 +9,10 @@ import 'common.dart';
 import 'opening.dart';
 import 'select.dart';
 
-/// The menus of a desktop app in a row: File, Edit, View. The one that is open
-/// has a grey ground.
+/// The menu bar of a desktop app, such as File, Edit and View.
 ///
-/// Each entry holds its own menu in `RawMenuEntry.children`; a menu can open
-/// another. The arrow keys go from one to the next.
+/// The entries of a menu are its [RawMenuEntry.children], and they can have
+/// children too. The arrow keys move between the menus.
 ///
 /// ```dart
 /// WeMenuBar(
@@ -27,7 +26,7 @@ import 'select.dart';
 ///
 /// {@category Navigation}
 class WeMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const WeMenuBar({
     super.key,
     required this.menus,
@@ -35,14 +34,14 @@ class WeMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The menus, each an entry with entries of its own.
+  /// The menus, in order.
   final List<WeMenuEntry> menus;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.menuStyle]: the menus' ground and
-  /// words, the corner and the padding.
+  /// The style of the menus, over [WeThemeData.menuStyle]. The labels in the
+  /// bar use its `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override
@@ -117,11 +116,10 @@ class WeMenuBar extends StatelessWidget {
   }
 }
 
-/// A menu for [child]: a right click opens it where the pointer is, a long
-/// press under the finger, and the keyboard's menu key beside what has the
-/// focus.
+/// A menu for [child] that opens with a right click, a long press or the menu
+/// key.
 ///
-/// Nobody sees that it is there, so put what it holds somewhere else too.
+/// Not everybody finds it, so put its actions in another place too.
 ///
 /// ```dart
 /// WeContextMenu(
@@ -139,7 +137,7 @@ class WeMenuBar extends StatelessWidget {
 ///
 /// {@category Overlays}
 class WeContextMenu extends StatelessWidget {
-  /// A menu of [entries] for [child].
+  /// A menu with [entries] for [child].
   const WeContextMenu({
     super.key,
     required this.entries,
@@ -148,17 +146,16 @@ class WeContextMenu extends StatelessWidget {
     required this.child,
   });
 
-  /// The menu's rows.
+  /// The rows, in order.
   final List<WeMenuEntry> entries;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.menuStyle]: the ground, the rows' words and
-  /// icons, the corner and the padding.
+  /// Its style, over [WeThemeData.menuStyle].
   final WeStyle? style;
 
-  /// What it is for.
+  /// The widget that the menu is for.
   final Widget child;
 
   @override

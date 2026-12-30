@@ -10,11 +10,9 @@ import 'field.dart';
 import 'list_group.dart';
 import 'row_place.dart';
 
-/// Rows with a round tick under one name, with a line of help or what is wrong
-/// under them.
+/// A question with several checkboxes.
 ///
-/// With a [selectAllLabel] a row over them turns all on or off; a bar says that
-/// some are.
+/// With [selectAllLabel], a checkbox above them checks all of them.
 ///
 /// ```dart
 /// WeCheckboxGroup<String>(
@@ -28,7 +26,7 @@ import 'row_place.dart';
 ///
 /// {@category Inputs}
 class WeCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox for each of [options].
+  /// A group with a checkbox for each of [options].
   const WeCheckboxGroup({
     super.key,
     required this.options,
@@ -45,40 +43,42 @@ class WeCheckboxGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<T> options;
 
-  /// The words of a choice.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What is on.
+  /// The checked options.
   final Set<T> value;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether a choice can be used; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// Under each other, or in lines.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
-  /// The group's name.
+  /// The label.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether at least one has to be on.
+  /// Whether at least one must be checked. The label then has a mark.
   final bool required;
 
-  /// The words of a checkbox over the others that turns all on or off.
+  /// The label of a checkbox above the options that checks all of them; null
+  /// shows none.
   final String? selectAllLabel;
 
-  /// Its checkboxes' look over [WeThemeData.checkboxStyle].
+  /// The style of the checkboxes, over [WeThemeData.checkboxStyle].
   final WeStyle? style;
 
   @override

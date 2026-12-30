@@ -11,9 +11,9 @@ import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// A field that is typed in and shows the choices that match under it.
+/// A text field that finds one option of a long list while the user types.
 ///
-/// For a few choices take a [WeSelect].
+/// For a few options, use a [WeSelect].
 ///
 /// ```dart
 /// WeCombobox<City>(
@@ -27,7 +27,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class WeCombobox<T extends Object> extends StatelessWidget {
-  /// A field that finds one of [options], or one that [search] finds.
+  /// A field with [options], or with those that [search] finds.
   const WeCombobox({
     super.key,
     this.options = const [],
@@ -50,27 +50,26 @@ class WeCombobox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices.
+  /// The options, in order.
   final Iterable<T> options;
 
-  /// Finds the choices for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long it waits after a key before it calls [search]; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// The words of a choice; typing is matched with them.
+  /// The label of a value, which is also what the typed text is compared with.
   final String Function(T option) displayStringForOption;
 
-  /// Called with the choice made; null turns the list off.
+  /// Called with the selected option; when null, none can be selected.
   final ValueChanged<T>? onSelected;
 
-  /// The choice that holds.
+  /// The selected option; null for none.
   final T? value;
 
-  /// Its name, before what is in it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -79,33 +78,33 @@ class WeCombobox<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether text that is no choice goes back to the last one when the field
-  /// loses the focus.
+  /// Whether a text that isn't an option is replaced by the last selected one
+  /// when the field loses the focus.
   final bool requireSelection;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [WeThemeData.textFieldStyle]: the ground,
-  /// its edge, the words, the corner and the padding.
+  /// The style of the field, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
-  /// The list's look over [WeThemeData.menuStyle].
+  /// The style of the list, over [WeThemeData.menuStyle].
   final WeStyle? menuStyle;
 
   static String _words(Object? value) => value.toString();

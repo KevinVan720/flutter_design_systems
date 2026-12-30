@@ -20,7 +20,7 @@ A split button joins an action with a menu of its variants.
 - `String? menuLabel`: What a screen reader says for the arrow.
 - `WeStyle? menuStyle`: The menu's look over `WeThemeData.menuStyle`.
 
-`WeSplitButton.primary(…)`: The main action, on green.
+`WeSplitButton.primary(…)`: A green button, for the main action of a page.
 
 ## Choose how to save
 

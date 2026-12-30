@@ -8,18 +8,15 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// The side of a part on which words about it stand: under it, over it, before
-/// it or after it in reading order.
+/// The side of a widget on which something opens.
 ///
 /// {@category Overlays}
 typedef WeSide = RawPopoverSide;
 
-/// Words about [child] on a small dark piece under it: they come after a pointer has
-/// rested on it for half a second, on a long press, and while it has keyboard
-/// focus.
+/// A short text about a control, shown when the pointer stays on it, on a long
+/// press or when it gets the keyboard's focus.
 ///
-/// A [WeIconButton] says what it does to a screen reader by itself; a
-/// tooltip says it to everybody else.
+/// Don't put anything important in it: not everybody gets to see it.
 ///
 /// ```dart
 /// WeTooltip(
@@ -34,7 +31,7 @@ typedef WeSide = RawPopoverSide;
 ///
 /// {@category Overlays}
 class WeTooltip extends StatelessWidget {
-  /// [child] with [message], or [richMessage].
+  /// A tooltip for [child].
   const WeTooltip({
     super.key,
     this.message,
@@ -47,22 +44,22 @@ class WeTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader reads them too.
+  /// The text.
   final String? message;
 
-  /// What is shown in place of [message]: words in several styles, a key.
+  /// Shown instead of [message], such as a text with a key.
   final Widget? richMessage;
 
-  /// Where it stands: under its [child], or beside it for a button in a bar at
-  /// the side, whose next button it would cover. Where there is no room it
-  /// stands on the other side.
+  /// The side of [child] on which it opens. Without space there, it opens on
+  /// the other side.
   final WeSide side;
 
-  /// Its look over [WeThemeData.tooltipStyle]: the ground, the words, the
-  /// corner and the padding.
+  /// Its style, over [WeThemeData.tooltipStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
-  /// What it is about.
+  /// The widget that it explains.
   final Widget child;
 
   @override

@@ -3,15 +3,15 @@ import 'package:flutter/widgets.dart';
 
 // Not exported.
 
-/// What scrolls sideways in [child] fades out at an edge it goes on past.
+/// Fades the edges of [child] behind which more can be scrolled to, sideways.
 class WeEdgeFade extends StatefulWidget {
-  /// Fades [child]'s edges.
+  /// Fades the edges of [child].
   const WeEdgeFade({super.key, this.enabled = true, required this.child});
 
-  /// Whether [child] scrolls at all now.
+  /// Whether the edges can fade.
   final bool enabled;
 
-  /// What holds the scroll view.
+  /// The widget with the scroll view.
   final Widget child;
 
   @override

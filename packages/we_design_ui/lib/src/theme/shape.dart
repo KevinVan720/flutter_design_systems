@@ -2,7 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 
-/// The corners of WeUI's parts.
+/// The radius of the corners of each kind of component.
 ///
 /// ```dart
 /// // Everything square but the switches and the knobs.
@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 /// {@category Theme}
 @immutable
 class WeCorners with Diagnosticable {
-  /// WeUI's own corners, those given changed.
+  /// The default corners, with the ones you give.
   const WeCorners({
     this.control = 8,
     this.small = 6,
@@ -24,7 +24,7 @@ class WeCorners with Diagnosticable {
     this.toast = 8,
   });
 
-  /// [radius] for every part.
+  /// The same [radius] for all components.
   const WeCorners.all(double radius)
     : control = radius,
       small = radius,
@@ -35,28 +35,29 @@ class WeCorners with Diagnosticable {
       menu = radius,
       toast = radius;
 
-  /// A button, the block behind a chosen row.
+  /// Buttons, and the background of a selected row.
   final double control;
 
-  /// A small button, a search field.
+  /// Small buttons and search fields.
   final double small;
 
-  /// A tag, a picture beside a name, the smallest button.
+  /// Tags, pictures beside a name and the smallest buttons.
   final double tag;
 
-  /// A block of rows that does not reach the window's edges.
+  /// Groups of rows that don't touch the edges of the window.
   final double card;
 
-  /// A dialog.
+  /// Dialogs.
   final double dialog;
 
-  /// The upper corners of a sheet, all four of one in the middle.
+  /// The upper corners of a sheet, or all of them when it is in the middle of
+  /// the window.
   final double sheet;
 
-  /// A menu.
+  /// Menus.
   final double menu;
 
-  /// A toast and a tooltip.
+  /// Toasts and tooltips.
   final double toast;
 
   List<double> get _all => [

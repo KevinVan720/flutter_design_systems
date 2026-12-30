@@ -21,20 +21,18 @@ import 'row_place.dart';
 /// {@category Containers}
 typedef WeDataColumn<R> = RawDataColumn<R>;
 
-/// The rows and columns of a [WeDataTable], how they are sorted, which
-/// page shows and which rows are chosen.
+/// The rows and columns of a [WeDataTable], and how they are sorted, which page
+/// is shown and which rows are selected.
 ///
 /// {@category Containers}
 typedef WeDataTableController<R> = RawDataTableController<R>;
 
-/// A table that sorts by its headings and whose rows can be chosen.
+/// A table whose rows can be sorted, selected and shown in pages.
 ///
-/// A row that is chosen is grey, and its box is ticked. A row with something
-/// inside ([detailBuilder]) opens below it. Where the columns have no room, the
-/// table goes sideways.
+/// The arrow keys move between the rows and Space selects one. With
+/// [detailBuilder] a row can open to show more.
 ///
-/// It has no ground of its own: put it on a [WeCard] without padding, or on a
-/// page in the colour of cards.
+/// For a table without all this, use a [WeTable].
 ///
 /// ```dart
 /// WeDataTable<Item>(
@@ -48,7 +46,7 @@ typedef WeDataTableController<R> = RawDataTableController<R>;
 ///
 /// {@category Containers}
 class WeDataTable<R> extends StatelessWidget {
-  /// The page [controller] shows, each cell from [cellBuilder].
+  /// A table with the rows of [controller].
   const WeDataTable({
     super.key,
     required this.controller,
@@ -61,33 +59,34 @@ class WeDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, the columns and the table's view of them.
+  /// The rows and columns, and what is sorted, shown and selected.
   final WeDataTableController<R> controller;
 
-  /// What stands in a cell.
+  /// Builds a cell.
   final Widget Function(BuildContext context, R row, WeDataColumn<R> column)
   cellBuilder;
 
-  /// Whether rows can be chosen, with a box before each.
+  /// Whether rows can be selected, with a checkbox in each.
   final bool selectable;
 
-  /// Called with a row that is opened: by Enter, or a double tap.
+  /// Called with a row on Enter or a double tap.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. The arrow at the
-  /// row's start, or the right and left arrow keys, open it below the row. The
-  /// [controller] knows which rows are open.
+  /// Builds more about a row, which an arrow opens below it; null for a row
+  /// without more.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; 1 for each when null.
+  /// The share of the width that a column gets; 1 for each when null.
   final int Function(WeDataColumn<R> column)? flexOf;
 
-  /// What a screen reader calls the box that chooses the page's rows; the
-  /// localized "Select all" when null.
+  /// The name of the checkbox in the header for a screen reader; "Select all"
+  /// in the app's language when null.
   final String? selectAllLabel;
 
-  /// Its look over [WeThemeData.dataTableStyle]: the rows' ground,
-  /// the cells' words and padding, the least height and the cursor.
+  /// Its style, over [WeThemeData.dataTableStyle]. `padding` is that of a cell,
+  /// and the height of `minimumSize` that of a row.
+  ///
+  /// Doesn't use `side`, `shadows`, `iconColor` and `iconSize`.
   final WeStyle? style;
 
   static const double _box = 56, _arrow = 40;

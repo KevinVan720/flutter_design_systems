@@ -8,10 +8,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A place that scrolls, with a thin grey bar on its end that can be dragged.
+/// A scroll view with a scroll bar that can be dragged.
 ///
-/// The keyboard reaches it: the arrows, Page Up and Page Down, Home and End
-/// scroll it.
+/// The arrow keys, Page Up, Page Down, Home and End scroll it while it has the
+/// focus.
 ///
 /// ```dart
 /// WeScrollArea(
@@ -22,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class WeScrollArea extends StatelessWidget {
-  /// A bar beside [child], a scroll view on [controller].
+  /// A scroll bar for [child].
   const WeScrollArea({
     super.key,
     required this.controller,
@@ -34,26 +34,28 @@ class WeScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// What [child] scrolls on; give it the same one.
+  /// The controller of [child]. Give it the same one.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// Whether it scrolls up and down or sideways.
   final Axis axis;
 
-  /// Whether the bar shows at rest too.
+  /// Whether the bar is always shown, not only while it scrolls.
   final bool alwaysShown;
 
-  /// Whether the keyboard reaches the area itself.
+  /// Whether it can get the keyboard's focus.
   final bool focusable;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.scrollAreaStyle]: the bar's grey, and the
-  /// corner of the line round the area while the keyboard is on it.
+  /// Its style, over [WeThemeData.scrollAreaStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the bar, and `borderRadius`,
+  /// for the focus ring.
   final WeStyle? style;
 
   @override
@@ -122,10 +124,9 @@ class WeScrollArea extends StatelessWidget {
   }
 }
 
-/// The line round a place the keyboard is on that has no face of its own: a
-/// scroll area, a carousel, a chart. Not exported.
+/// The focus ring around something without a background, such as a carousel.
 class WeFocusFrame extends StatelessWidget {
-  /// [child] with a line round it while [part] has the focus.
+  /// A ring around [child] while [part] has the focus.
   const WeFocusFrame({
     super.key,
     required this.part,
@@ -134,16 +135,16 @@ class WeFocusFrame extends StatelessWidget {
     required this.child,
   });
 
-  /// The part, with its states.
+  /// The states and the style.
   final WePart part;
 
-  /// The corner of the line, where the part's look sets none.
+  /// The radius of the corners, when the style has none.
   final double radius;
 
-  /// How far outside [child] the line stands; 0 for one on its edge.
+  /// The space between [child] and the ring.
   final double gap;
 
-  /// What it stands round.
+  /// The content.
   final Widget child;
 
   @override

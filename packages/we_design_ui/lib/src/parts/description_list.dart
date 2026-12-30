@@ -6,25 +6,22 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One line of a [WeDescriptionList]: what it is, and what it says.
+/// A row of a [WeDescriptionList], with a name and a value.
 ///
 /// {@category Containers}
 @immutable
 class WeDescription {
-  /// [details] about [term].
+  /// A row with [term] and [details].
   const WeDescription({required this.term, required this.details});
 
-  /// What it is about.
+  /// The name, such as "Order number".
   final Widget term;
 
-  /// What there is to say.
+  /// The value.
   final Widget details;
 }
 
-/// Names and what belongs to them, a line each: a booking, a file, an order. The
-/// names stand at the start, and what is said at the end.
-///
-/// It goes under its name where the two have no room beside each other.
+/// Names with their values, one row each, such as the details of an order.
 ///
 /// ```dart
 /// const WeDescriptionList(
@@ -45,14 +42,17 @@ class WeDescriptionList extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, from the top.
+  /// The rows, in order.
   final List<WeDescription> items;
 
-  /// Whether what is said always goes under its name.
+  /// Whether the values are always below the names. Otherwise only those are
+  /// that don't fit beside them.
   final bool stacked;
 
-  /// Its look over [WeThemeData.descriptionListStyle]: the words that are
-  /// said, and the padding of a line.
+  /// Its style, over [WeThemeData.descriptionListStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`, those of the values, and
+  /// `padding`, that of a row.
   final WeStyle? style;
 
   @override
