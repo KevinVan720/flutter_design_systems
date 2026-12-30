@@ -34,7 +34,7 @@ Widget lacquerMenuFrame(
     child: lacquerSized(
       layered,
       DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           color: layered.backgroundColor ?? c.raised,
           shape: shape,
           shadows: lacquerShadows(layered, [
