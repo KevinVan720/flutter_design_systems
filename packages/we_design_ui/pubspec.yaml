@@ -1,7 +1,7 @@
 name: we_design_ui
 description: >-
-  An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light
-  and dark. Not affiliated with or endorsed by Tencent.
+  WeUI, the open-source design system of WeChat's mini programs, for Flutter: white rows on pale grey and one green
+  button. Not affiliated with or endorsed by Tencent.
 version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/weui/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/
@@ -14,13 +14,13 @@ topics:
   - theme
   - components
 screenshots:
-  - description: "Today on a light phone: white cards on pale grey, each question with its two answers at its foot, and the running timer over a bar of five places."
+  - description: "WeUI on a 402 × 874 phone in light mode: questions from agents on white cards, each with its two answers, and the running timer over the bar."
     path: screenshots/phone_light.webp
-  - description: "A project's talk on a light desktop: white bubbles on pale grey, with a rail of places and the list of projects at its side."
+  - description: "WeUI on a 1024 × 768 desktop in light mode: a project's chat in white bubbles on pale grey, beside the list of projects."
     path: screenshots/desktop_light.webp
-  - description: "The same talk on a dark phone, a question with its answers in a card, and the field for a message at the foot."
+  - description: "WeUI on a 402 × 874 phone in dark mode: a project's chat, a question with its answers on a card, and the message field at the bottom."
     path: screenshots/phone_dark.webp
-  - description: "The board of tasks on a dark desktop: four columns of near-black cards and one green button."
+  - description: "WeUI on a 1024 × 768 desktop in dark mode: a board of tasks in four columns of near-black cards, and one green button."
     path: screenshots/desktop_dark.webp
 
 environment:

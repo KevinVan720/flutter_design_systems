@@ -1,32 +1,46 @@
 # retro_desktop_ui
 
-Retro Desktop is a design system for Flutter that draws an app as a desktop from the pixel era: square windows with
-striped title bars, one-pixel bevels lit from the top left, a pixel font for the chrome and a clear one for the
-reading, across a full set of navigation, forms, lists, menus and charts, in two appearances, in light and dark mode, in
-its own colours or your brand's.
+A design system for Flutter that looks like a desktop of the late 1990s: grey windows, striped title bars, thin bevels
+and a pixel typeface. The pixel typeface is for titles and buttons, and a clear one is for what people read. It suits a
+tool with several things open side by side, or an app that remembers old computers.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="71.9%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: a chat with an agent in its own window over the Today window, under a menu bar with the timer.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="26%" alt="Retro Desktop on a 402 × 874 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="26%" alt="Retro Desktop on a 402 × 874 phone in light mode: the running timer in pixel numbers, and questions from agents in boxes with double borders.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of places, and the Today window with the timer in pixel figures.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of main pages, and the Today window with the timer in pixel numbers.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_dark.webp" width="26%" alt="Retro Desktop on a 402 × 874 phone in dark mode: projects as folders with bars for the hours used.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop) · [API
-reference](https://pub.dev/documentation/retro_desktop_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop) · [API reference](https://pub.dev/documentation/retro_desktop_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=retro_desktop&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add retro_desktop_ui
+flutter pub add retro_desktop_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Retro
-Desktop: `dart run skills@ get --skill retro-desktop-ui-screens` puts it in your app. In an app with no folder of your
-agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill retro-desktop-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -37,139 +51,39 @@ void main() => runApp(
   const RetroDesktopApp(
     home: RetroDesktopScaffold(
       appBar: RetroDesktopAppBar(title: Text('Books')),
-      body: RetroDesktopListTile(title: Text('Stoner')),
+      body: RetroDesktopListTile(title: Text('Middlemarch')),
     ),
   ),
 );
 ```
 
-`RetroDesktopApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `RetroDesktopApp.router` for a router, `locale`,
-`builder` and the rest, as `CupertinoApp` does) and Retro Desktop's own: `theme`, `darkTheme`, `palette`, `brightness`
-(null follows the device), `density` and `duration`.
+`RetroDesktopApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `RetroDesktopHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
-each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
-dialog answered, and settings with the appearance and Retro Desktop's palette beside two of the app's own.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| App and shell | app, host, theme, animated retro desktop theme, scroll behavior, app shell, scaffold, app bar, back button, page route and more |
-| The desk | desktop, window, window scope, window shade, toolbar, tool rule, tool note, desk strip, desk icon, folder grid and more |
-| Forms | button, icon button, split button, button group, toggle group, popup button, link, form field, text field, text area, mentions, slide to confirm, hold to confirm, checkbox group, date-time picker, date range field, ruler picker, dial picker and more |
-| Lists and data | list section, list tile, list, task row, checklist, reorderable list view, table, data table, list table, description list, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Words and figures | headline, eyebrow, section header, part head, label, text, kbd, amount, big figure, stats and more |
-| Overlays | dialog, bottom sheet, sheet, action sheet, menu, menu anchor, popover, tooltip, tour |
-| Feedback | snack bar, toaster, banner, alert, tag, badge, flag, linear progress indicator, circular progress indicator, skeleton, work mark, swap, counter, arriving text and more |
-| Charts | chart, line chart, bar chart, area chart, pie chart, sparkline, scale bar, span bar, hatch bars, day bars, scatter chart, heatmap, gauge, stat and more |
-| Colour | theme data, default palette, colors, palette swatch |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `RetroDesktopDesktop` and `RetroDesktopWindow`, for pages made of windows.
 
-Retro Desktop ships one palette, Classic, in light and dark mode: grey windows on a muted indigo desk with an indigo
-highlight, and graphite with a bright indigo in dark mode (`RetroDesktopThemeData.classic(brightness)`).
+## Documentation
 
-- **Your brand's highlight.** `RetroDesktopThemeData.from(primary:, surface:, brightness:)` derives a whole palette
-  from one brand colour.
-- **Every colour your own.** Start from `RetroDesktopThemeData.classic(brightness).colors` and `copyWith` the desk,
-  the paper, the text and the highlight; `RetroDesktopThemeData(colors:)` wears them.
+- [Retro Desktop's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/retro_desktop_ui/latest/)
 
-```dart
-final app = RetroDesktopApp(
-  theme: RetroDesktopThemeData.from(
-    primary: const Color(0xFF00626F),
-    brightness: Brightness.light,
-  ),
-  darkTheme: RetroDesktopThemeData.from(
-    primary: const Color(0xFF5FD3E0),
-    brightness: Brightness.dark,
-  ),
-  home: const RetroDesktopScaffold(body: Text('Shelf')),
-);
-```
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-## Make it yours
+## Licence
 
-Everything the look draws is a setting with the look's own as its default: an app changes what it likes and keeps the
-rest.
-
-- **Light and dark.** `RetroDesktopApp(brightness:)` left null follows the device; `Brightness.light` or
-  `Brightness.dark` pins it.
-- **Appearance.** `RetroDesktopAppearance.platinum` (the default: rounded push buttons, a dark outline and a soft
-  bevel, a pinstriped title bar with the title centred, a ring in the accent for focus, the wristwatch while busy) or
-  `.chisel` (square, a two-step bevel that turns in when pressed, a solid title band with its buttons at the end, a
-  dotted rectangle for focus, the hourglass while busy).
-- **Signature options.** On the theme, each over the appearance's: `desktop` (`RetroDesktopPattern.dither`,
-  `.solid()`, `.checker`, `.bricks`, `.weave`, a `.bitmap` of your own rows or a tiled `.image`), `titleBar`
-  (pinstripes, band, gradient, dither or plain; the title centred or at the start; boxes or buttons; a band's or a
-  gradient's own colour on the window in use and on one behind it), `bevel` (depth,
-  hard or soft, in on press), `busy` (wristwatch or hourglass), `scrollArrows` (split, together or none), `strokes`
-  (the line widths), `focus` (any width, gap and colour, outside or inside, dotted) and `shapes`.
-- **Type.** A theme's `typeface` sets other typefaces for a brand or a script the bundled ones lack, each a
-  `RawTypeface` (`RawTypeface(family: 'Brand', capHeight: .7)`; its `fallback` reaching every style).
-- **One part, or one subtree.** Each part has a theme on `RetroDesktopThemeData` (`buttonTheme`, `textFieldTheme`,
-  `tableTheme`, `treeTheme`, `scrollThumbTheme` and the rest, through `copyWith`) and a `style:` of its own, both a
-  `RetroDesktopStyle`.
-- **Copying a part.** To change a part beyond its style, copy its file from `lib/src/retro_desktop/` into your app,
-  rename its class and import `package:retro_desktop_ui/retro_desktop_parts.dart`, the shared helpers, in place of its
-  sibling imports.
-
-## Surfaces
-
-A part can read what holds it. `RetroDesktopWindowScope.maybeOf(context)` gives the window it stands in (active,
-compact), null outside one; `RetroDesktopInnerOutline.maybeOf(context)` the inner outline of the surface it sits
-flush in; `RetroDesktopRowGround.maybeOf(context)` the paper a list box's rows stand on, null on the window's face.
-A window inside another window's body is drawn inactive, rows take their group's inner corners on its first and last
-rows, and bare media meets a card's top corners. That is a choice, `RetroDesktopMerge`: `separate` stands a part as
-it does alone. Choose it for a subtree or one part (`RetroDesktopMergeScope`), or by kind in the theme. An app's own
-host publishes itself with the same widgets, and the parts inside keep to it as to the look's own:
-
-```dart
-RetroDesktopThemeData.classic().copyWith(
-  merges: const RetroDesktopMerges(byKind: {RetroDesktopWindow: RetroDesktopMerge.separate}),
-);
-
-RetroDesktopInnerOutline(
-  outline: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
-  child: RetroDesktopListTile(title: const Text('Inbox')),
-)
-```
-
-## Good to know
-
-- **Imports.** `package:retro_desktop_ui/retro_desktop_ui.dart` holds every part and re-exports Flutter's widgets and
-  the ui_core types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:retro_desktop_ui/retro_desktop_parts.dart` carries what a
-  part is built from, for parts of your own.
-- **The app and the host.** `RetroDesktopApp` is the one mount: `RetroDesktopHost` (the light and dark themes, the
-  palette, the desk's colour under the pages and the notices, which stand over the app above its bars), Retro
-  Desktop's page change, its scroll bar (`RetroDesktopScrollBehavior`: one bar to a scroll view, the theme's, and no
-  glow or stretch), ui_core's localizations, the direction of the app's language and the Material and Cupertino
-  localizations a text field's menu reads.
-- **The shell.** `RetroDesktopAppShell` puts its destinations in a strip at a phone's foot and, from 1024 wide, in the
-  menu bar across the top with the app's `brand` at its start.
-- **Pages and rows.** A `RetroDesktopScaffold` is an app bar and a body that stands in a window on the desktop from
-  1024 wide and fills the screen under the bar on a phone.
-- **Forms.** Retro Desktop has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on
-  submit, as Flutter's `Form` does.
-- **Dialogs and notices.** A `RetroDesktopDialog` is a modal window that stands in place as it opens.
-- **Touch and motion.** Every control takes at least 40 by 40 under a finger (ui_core's minimum, or the app's
-  `RawTapTargetScope`), and the desk's rows and buttons stand at least 40 tall under a pointer.
-- **Languages and right to left.** In a right-to-left locale every part mirrors, digits keeping their order. Give
-  `RetroDesktopApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it loads the labels every look shares
-  (Cancel, Close, Today) in ui_core's 30 languages, Retro Desktop's own (a pager's name, a stepper's More and Less)
-  with its dates and numbers in the app's locale, and the direction of the app's language, so no
-  `flutter_localizations` is needed; an app's own `localizationsDelegates` come first and win.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.18.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
-as the 5.0.0 changelog shows.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Jersey 15, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono use
-the SIL Open Font License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT
-license. Full notices are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Jersey 15, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono come with the package under the SIL
+Open Font License 1.1, and the icons are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

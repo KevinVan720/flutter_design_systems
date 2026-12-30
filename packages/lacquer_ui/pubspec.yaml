@@ -1,6 +1,7 @@
 name: lacquer_ui
 description: >-
-  Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
+  An Art Deco design system for Flutter: black lacquer, thin brass lines, stepped corners and letters like those over
+  a grand hotel.
 version: 5.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/lacquer/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/

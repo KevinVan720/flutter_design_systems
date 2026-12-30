@@ -1,6 +1,7 @@
 name: retro_desktop_ui
 description: >-
-  Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours.
+  A design system for Flutter that looks like a desktop of the late 1990s: grey windows, striped title bars, thin
+  bevels and a pixel typeface.
 version: 5.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/retro_desktop/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/
@@ -15,9 +16,9 @@ topics:
 screenshots:
   - description: "Retro Desktop on a 1024 × 768 desktop in light mode: a chat with an agent in its own window over the Today window, under a menu bar with the timer."
     path: screenshots/desktop_light.webp
-  - description: "Retro Desktop on a 402 × 874 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders."
+  - description: "Retro Desktop on a 402 × 874 phone in light mode: the running timer in pixel numbers, and questions from agents in boxes with double borders."
     path: screenshots/phone_light.webp
-  - description: "Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of places, and the Today window with the timer in pixel figures."
+  - description: "Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of main pages, and the Today window with the timer in pixel numbers."
     path: screenshots/desktop_dark.webp
   - description: "Retro Desktop on a 402 × 874 phone in dark mode: projects as folders with bars for the hours used."
     path: screenshots/phone_dark.webp

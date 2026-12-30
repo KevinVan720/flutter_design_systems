@@ -1,6 +1,7 @@
 name: studio_ui
 description: >-
-  Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
+  A design system for Flutter that looks like recording gear: brushed metal, lit buttons, faders, knobs, level meters
+  and numbers behind glass.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/studio/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/
@@ -15,11 +16,11 @@ topics:
 screenshots:
   - description: "Studio on a 1024 × 768 desktop in light mode: a week's hours as blocks on an amber window set in brushed silver, a meter for the weekly target under it."
     path: screenshots/desktop_light.webp
-  - description: "Studio on a 402 × 874 phone in light mode: the running timer on an amber display, over keys to stop and switch, and a bank of keys for the places."
+  - description: "Studio on a 402 × 874 phone in light mode: the running timer on an amber display, over buttons to stop and switch, and a row of them for the main pages."
     path: screenshots/phone_light.webp
   - description: "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display."
     path: screenshots/desktop_dark.webp
-  - description: "Studio on a 402 × 874 phone in dark mode: a project's talk on graphite metal, with three pictures to choose from and a lit Send now key."
+  - description: "Studio on a 402 × 874 phone in dark mode: a project's chat on graphite metal, with three pictures to choose from and a lit Send now button."
     path: screenshots/phone_dark.webp
 
 environment:

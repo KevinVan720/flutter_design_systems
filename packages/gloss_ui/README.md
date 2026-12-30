@@ -1,21 +1,39 @@
 # gloss_ui
 
-Gloss is a skeuomorphic design system for Flutter: glossy buttons, recessed panels and sunken fields on glazed
-off-white porcelain, across navigation, forms, lists, overlays and charts, in Gloss's own jade or your colour, in light
-and dark mode.
+A skeuomorphic design system for Flutter: glossy buttons and recessed panels, with navigation, forms, lists, overlays
+and charts in light and dark mode. Buttons stand up from the page and lists and fields are pressed into it, so people
+see at once what can be used. It suits apps with one clear action on a page and values that are good to look at: a
+tracker, a player, a recipe book.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_light.webp" width="71.9%" alt="Gloss on a 1024 × 768 desktop in light mode: three projects as glossy green folders with glass tubes for their hours, under a bar of round buttons.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_light.webp" width="26%" alt="Gloss on a 402 × 874 phone in light mode: the running timer in large green figures over a glass tube, and a glossy green Stop button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_light.webp" width="26%" alt="Gloss on a 402 × 874 phone in light mode: the running timer in large green numbers over a glass tube, and a glossy green Stop button.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Gloss on a 1024 × 768 desktop in dark mode: the running timer on a dark card, a glossy green Stop button, and questions from agents under it.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_dark.webp" width="26%" alt="Gloss on a 402 × 874 phone in dark mode: the week's hours as glass tubes filled with green, over the entries of each day.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss) · [API
-reference](https://pub.dev/documentation/gloss_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss) · [API reference](https://pub.dev/documentation/gloss_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=gloss&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
@@ -23,9 +41,7 @@ reference](https://pub.dev/documentation/gloss_ui/latest/)
 flutter pub add gloss_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Gloss:
-`dart run skills@ get --skill gloss-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill gloss-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -35,104 +51,40 @@ import 'package:gloss_ui/gloss_ui.dart';
 void main() => runApp(
   const GlossApp(
     home: GlossScreen(
-      topBar: GlossTopBar(title: Text('Books'), large: true),
+      topBar: GlossTopBar(title: Text('Books')),
       body: GlossWell(children: [GlossListTile(title: Text('Middlemarch'))]),
     ),
   ),
 );
 ```
 
-In the example, `lib/main.dart` is Shelf, a reading list, and `lib/gallery.dart` is Simmer, a week
-of dinners with every part on its page.
+`GlossApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `GlossHost` in the `builder:`.
 
-## What's inside
+## Components
 
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, adaptive shell with a main action key, screen, top bar (large and sliver), tabs, navigation bar, rail and sidebar, breadcrumb, pagination, page dots, steps, menu bar, command palette |
-| Forms | buttons, icon and split buttons, button groups, toggles, links, text, password, search and number fields, one-time code, tag input, selects, combobox, radios, checkboxes, switches, segmented buttons, chips, sliders, stepper, rating, colour picker, file drop, date, time and wheel pickers, calendar, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions |
-| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail |
-| Overlays | dialogs, bottom, side and action sheets, menus, popovers, hover cards, tooltips, tour, image viewer |
-| Feedback | toasts, tags, badges, banners, skeletons, spinners, progress bars, meters, timeline, work mark, swap, counter, arriving text |
-| Charts | line, area, bar and pie charts, sparklines, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `GlossWell`, a recessed panel for rows or something of your own.
 
-Jade is the default: a deep green gel on porcelain in light mode and the same objects in low light in dark mode
-(`GlossThemeData.light()`, `.dark()` or `.jade(brightness)`). `GlossThemeData.from(gel:, finish:, brightness:)`
-builds a whole theme from your gel colour, which the middle of a filled key shows exactly; `finish` tints the
-porcelain. Success stays green in every theme, so it never reads as the gel.
+## Documentation
 
-```dart
-GlossApp(
-  theme: GlossThemeData.from(gel: const Color(0xFF7A3E8E)),
-  darkTheme: GlossThemeData.from(
-    gel: const Color(0xFF7A3E8E),
-    brightness: Brightness.dark,
-  ),
-  home: const GlossScreen(body: Text('Shelf')),
-)
-```
+- [Gloss's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/gloss_ui/latest/)
 
-A palette picker is a `GlossRadioGroup<RawNamedPalette>` with `trailingOf: (palette) => GlossPaletteSwatch(palette)`,
-as the example's settings do. The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/)
-has five more gels to copy: sapphire, amethyst, amber, rose and teal.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-## Make it yours
+## Licence
 
-Each of these is a theme value, set with `copyWith`.
-
-- **The material.** `glaze` (`GlossGlaze.glossy`, `candy`, `satin` or `matte`), `pageTexture` (plain, brushed,
-  linen, pinstripes, or an image through `GlossPageTexture.decoration`) and `wellDepth`.
-- **Size and corners.** `controlHeight`, and `shapeScheme`'s corners (`corners.scaled(...)`).
-- **Type and icons.** `typeface` takes a ui_core `RawTypeface` with its cap height; `glyphs` maps ui_core's
-  `RawGlyph` roles to your own icons.
-- **Motion.** `GlossMotion.none` settles every control at once; dialogs, sheets and toasts follow the platform's
-  reduced motion.
-- **One part.** Every part takes a `style` (`GlossButton.styleFrom(...)`, `GlossCheckbox.styleFrom(...)`), read
-  before its part theme (`buttonStyle`, `checkboxStyle`, `textFieldStyle`) and then Gloss's default.
-- **Editions.** `example/lib/presets/porcelain.dart` builds five from the public API: Parlour, Toybox, Instrument,
-  Tidepool and Matte.
-- **Copying a part.** Copy a component into your app, rename it and import `package:gloss_ui/gloss_parts.dart`: it
-  exports the drawing helpers and the tables a component reads.
-
-## Good to know
-
-- **The app.** `GlossApp` (and `.router`) is a `WidgetsApp` with Gloss installed: its theme in light and dark mode,
-  the porcelain page, toasts, page motion with iOS's swipe back, and ui_core's words. An app that keeps
-  `MaterialApp` or `CupertinoApp` puts `GlossHost` in its `builder:`. Its typefaces come with the package and
-  need no setup; a widget test that draws text in them (a golden, say) calls `setUpAll(glossLoadFonts)`. Name
-  icons from `package:lucide_icons_flutter/lucide_icons.dart`.
-- **Pointer and keyboard, said in light.** A pointer over a part lights its glaze a little from the foot and
-  catches a soft reflection; while the keyboard holds it the light is stronger and climbs the face, and the
-  reflection is sharp. A pale part lights in the focus colour and a gel in its own; a part with no face of its own
-  (a plain icon, a place in the bar, a row's grip) lights the surface under it. Held down, a key travels and a flat
-  part sinks into its surface. No ring stands round anything.
-- **The shell.** `GlossAppShell` puts its destinations in a bottom bar on a phone, a rail from 600 wide and a sidebar
-  from 1024; `branches` keeps a navigator for each, and `GlossAppShell.router` takes go_router's
-  `StatefulShellRoute`. The main action is a `GlossActKey`.
-- **Pages and rows.** A `GlossScreen` is a top bar, a body up to 1080 wide and a `footer`; rows stand in a
-  `GlossWell`. `GlossListTile` shows a chevron when it has `onTap` and no `trailing`. Give a row's actions a
-  trailing `GlossMenu` and, for touch, a `GlossSwipeRow` with the same actions: a pointer can't see that a row
-  slides.
-- **Forms.** `GlossTextFormField` is a Flutter `FormField` in a `Form` (`GlossForm`). Selects, date pickers,
-  switches, checkboxes, radio groups, segmented buttons and sliders keep their own `value` and `onChanged`: check
-  them on save. `GlossDatePicker` and `GlossFormat.mediumDate` write dates in the reader's language.
-- **Dialogs and toasts.** `showGlossDialog` completes with what its `GlossDialogAction` pops;
-  `showGlossToast(context, message, actionLabel:, onAction:)` offers an undo.
-- **Accessibility.** Name a control that draws no words with `semanticLabel`, an icon button with `tooltip`.
-  Tab and the arrow keys reach every control, F6 moves between the navigation and the page. Controls take at least
-  40 by 40 for touch; `RawTapTargetScope` raises it. Gloss follows the text scale; for an in-app setting, put a
-  `MediaQuery` text scaler in `GlossApp(builder:)`.
-- **Languages.** Set `supportedLocales: RawWidgetsLocalizations.supportedLocales` for ui_core's 30 languages, Arabic
-  and Hebrew right to left; the light and its shadows mirror too.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0 and
-lucide_icons_flutter.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Plus Jakarta Sans and Red Hat Mono use the SIL Open Font License 1.1.
-Lucide icons use the ISC and MIT licenses. Full notices are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Plus Jakarta Sans and Red Hat Mono come with the package under the SIL Open Font License 1.1, and the
+icons are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

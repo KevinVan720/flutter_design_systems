@@ -49,13 +49,9 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 void main() => runApp(
   const NeumorphicApp(
-    title: 'Books',
     home: NeumorphicScaffold(
       topBar: NeumorphicAppBar(title: Text('Books')),
-      body: NeumorphicListTile(
-        title: Text('Stoner'),
-        subtitle: Text('John Williams'),
-      ),
+      body: NeumorphicListTile(title: Text('Middlemarch')),
     ),
   ),
 );

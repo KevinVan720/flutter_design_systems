@@ -1,22 +1,38 @@
 # keycap_ui
 
-Keycap is a design system for Flutter that draws an app's controls as keycaps on a mechanical keyboard: sculpted keys
-that travel down when pressed, choices that latch, and lists and fields in wells cut into the case, across a full set
-of navigation, forms, lists, overlays and charts, in Keycap's classic colourway or one of your own, in light and dark
-mode.
+A design system for Flutter that looks like a mechanical keyboard: keys that go down when pressed, in a case with
+recesses for lists and fields. One key has another colour, as Enter has on a keyboard, and it is the one to press. It
+suits an app with a few actions that people repeat, such as a counter, a calculator or a remote control.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="26%" alt="Keycap on a 402 × 874 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="26%" alt="Keycap on a 402 × 874 phone in light mode: the running timer in a recess, a wide Stop key lit in blue, and questions from agents.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a recess, and a key for each answer.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="26%" alt="Keycap on a 402 × 874 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap) · [API
-reference](https://pub.dev/documentation/keycap_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap) · [API reference](https://pub.dev/documentation/keycap_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=keycap&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
@@ -24,9 +40,7 @@ reference](https://pub.dev/documentation/keycap_ui/latest/)
 flutter pub add keycap_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Keycap:
-`dart run skills@ get --skill keycap-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill keycap-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -37,131 +51,39 @@ void main() => runApp(
   const KeycapApp(
     home: KeycapScreen(
       topBar: KeycapAppBar(title: Text('Books')),
-      body: KeycapListGroup(children: [KeycapListTile(title: Text('Stoner'))]),
+      body: KeycapListGroup(children: [KeycapListTile(title: Text('Middlemarch'))]),
     ),
   ),
 );
 ```
 
-`KeycapApp` is the whole app: Keycap's theme in light and dark mode, its case, its toasts, its page motion (the iOS swipe
-back included), its localized strings and each language's reading direction, with no other import.
+`KeycapApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `KeycapHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, page route, page, scaffold, destination, screen, app bar, page title, section header, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, toolbar and more |
-| Forms | button, icon button, shortcut, split button, link, legend key, field, field label, field message, text field, password field, search field, otp field, input group, combobox, tag input, checkbox group, mentions, slide to confirm, hold to confirm, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list group, list tile, swipe actions, reorderable list, table, data table, description list, tree, card, well, panel, cap, animated keycap cap, disclosure, divider, media, board, thumbnail, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
-| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, tour |
-| Feedback | toaster, tag, badge, banner, status view, empty state, progress bar, spinner, skeleton, meter, timeline, work mark, swap, counter, arriving text |
-| Charts | line chart, bar chart, area chart, donut chart, sparkline, scatter chart, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `KeycapCap`, a key for something of your own.
 
-Keycap's own colours are the default: Classic, cool grey alphas (the letter keys), slate modifiers and a cobalt key on
-a pale case in light mode and the same keyboard in low light in dark mode (`KeycapThemeData.light()` and
-`KeycapThemeData.dark()`, or `KeycapThemeData.of(brightness)`), which `KeycapApp` and `KeycapHost` use when you give
-no theme.
+## Documentation
 
-```dart
-KeycapApp(
-  theme: KeycapThemeData.from(
-    brightness: Brightness.light,
-    accent: const Color(0xFF0E7C86),
-    alpha: const Color(0xFFE6F1F3),
-  ),
-  darkTheme: KeycapThemeData.from(
-    brightness: Brightness.dark,
-    accent: const Color(0xFF0E7C86),
-    alpha: const Color(0xFFE6F1F3),
-  ),
-  home: const KeycapScreen(
-    topBar: KeycapAppBar(title: Text('Books')),
-    body: KeycapListGroup(children: [KeycapListTile(title: Text('Stoner'))]),
-  ),
-)
-```
+- [Keycap's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/keycap_ui/latest/)
 
-## Make it yours
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-Every value Keycap draws is open.
+## Licence
 
-- **Light and dark.** `KeycapApp(brightness:)` left null follows the platform; `Brightness.light` or `Brightness.dark`
-  pins it.
-- **Density.** `RawDensity.standard` (48 px keys), `.comfortable` (44) and `.compact` (40); `KeycapDensity` is the
-  same type under Keycap's name.
-- **Profile.** `profile:` sets every cap's walls and top.
-- **Strength.** `strength:` sets how much of a key shows: `KeycapStrength.full` (the default), `.half` (shallower, in the
-  colour of what it stands on) or `.low` (the flattest, for rows of small keys). Set it for the whole app, for one kind
-  of key or for one key. Keys side by side share the strongest one's: Keycap's own rows do, and `KeycapKeyLine` does it
-  for a row of yours.
-- **Legends.** `legend:` prints a key button's text `KeycapLegendPlacement.centred` (the default), `.topStart` (as a
-  keyboard's letters are) or `.bottomStart` (as its modifiers are).
-- **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
-  grain), `.abs` (a gloss across the top) or any `KeycapFinish(sheen:, grain:)`.
-- **Wells.** `wellDepth:` sets how deep the fields, the cards and the slots are cut into the case, 2 px by default.
-- **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot in dark mode, the default), `.off`,
-  `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
-  `strength`. With `mainOnly:` it lights the foot of the main action and of what is chosen, and no other.
-- **Tabs.** `tabTray:` lays tabs and segmented buttons in one tray, the chosen one a key and the others words. `tray:` on
-  the row sets it for one.
-- **Cards and forms.** With `sockets: false` a key lies on a card, not in a socket cut into it. `well:` on a select or a
-  date or time picker draws it as the form's text fields are.
-- **Corners.** `shapeScheme:` gives every cap, well and panel its corners.
-- **Your own typeface.** `KeycapThemeData.from(typeface: RawTypeface(family:, package:, capHeight:, fallback:))` sets
-  the type in an app's typeface (`KeycapTextTheme.rubik` is Keycap's own).
-- **Glyphs.** Every glyph a part draws (the chevrons, a check, a close, a search, an empty state's mark) is drawn by
-  role from `glyphs:`, ui_core's `RawGlyphs`.
-- **Motion.** `motion: KeycapMotion(press:, release:, latch:, colour:, panel:, sheet:, theme:)` sets each token as
-  ui_core's `RawMotion`, a spring or a time on a curve.
-- **One part, or one subtree.** Every part has a part theme (`buttonStyle`, `selectStyle`, `wellStyle`, `treeStyle`
-  and the rest) and takes a `KeycapStyle` of its own.
-- **Words and pictures.** Every label, title and message takes a widget.
-- **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
-  `package:keycap_ui/keycap_parts.dart`, the shared helpers; use `keycap_ui.dart` everywhere else.
-- **Presets.** `example/lib/presets/keycap_presets.dart` builds six from the public API, as code to copy: Studio,
-  Arcade, Console, Retro, Low profile and Typewriter.
-
-## Good to know
-
-- **Imports.** `package:keycap_ui/keycap_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:keycap_ui/keycap_parts.dart` carries what a part is built
-  from, for parts of your own.
-- **The app and the host.** `KeycapApp` is a `WidgetsApp` with Keycap installed, as `CupertinoApp` is Cupertino's.
-- **The shell.** `KeycapScaffold` puts its destinations (`KeycapDestination`s) in a row of keys at a phone's foot, in
-  a rail down the start from 600 wide and in a side column from 1024, with the app's `header` at its head
-  (`KeycapScaffold.modeFor` says which).
-- **Pages and rows.** A `KeycapScreen` is a top bar, a body in the page's margins and an optional `footer` of keys, on
-  one column as wide as `maxWidth` at most, in the middle of a wide window; `alignment` stands it elsewhere.
-- **Keys.** `KeycapButton` is a light key for a neutral action, `.modifier` a darker key for a secondary one,
-  `.accent` the coloured key for the screen's main action, `.text` a label printed on the case with no key under them,
-  and `KeycapIconButton` a square key that latches when `isSelected`.
-- **Forms.** Keycap has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on submit, as
-  Flutter's `Form` does with `TextFormField`.
-- **Dialogs and toasts.** A `KeycapDialog` is a panel over the keyboard, its keys at its foot with the main one last.
-- **Keyboard and focus.** Keyboard focus is the keyboard's own backlight: a band of light round a focused key's foot,
-  and a lit band inside a field's well.
-- **Pointer.** A key shows no hover: a real key does not answer a finger resting over it, so a key is pressed or it is
-  not. The pointer says what presses by turning to a hand. Only the rows of an open menu, select or list light under
-  the pointer, as the highlight moves through them.
-- **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum).
-- **Languages and right to left.** In a right-to-left locale keys, menus, charts and the side column read from the
-  right. `KeycapApp` carries ui_core's localized strings and Flutter's widgets words: give it `supportedLocales:
-  RawWidgetsLocalizations.supportedLocales` for the controls' own strings (a pager's "next page", a tag's "remove", a
-  search's "no results") in ui_core's 30 languages, Arabic and Hebrew right to left, and your own delegates in
-  `localizationsDelegates`.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0
-and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the
-5.0.0 changelog shows.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Rubik and Sono use the SIL Open Font License 1.1. Lucide icons use the ISC
-license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Rubik and Sono come with the package under the SIL Open Font License 1.1, and the icons are Lucide's
+(ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

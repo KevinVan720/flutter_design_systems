@@ -1,8 +1,8 @@
 # clay_ui
 
-Claymorphism is a design system for Flutter made of soft, inflated controls of matte clay that float a little above a
-pale background, lit from the top and shaded below, with one accent, across a full set of navigation, forms, lists,
-overlays and charts, in light and dark mode, in Claymorphism's own colours or your brand's.
+A claymorphic design system for Flutter: soft, round controls that look like clay on a pale background, with one accent
+colour. What can be pressed stands up from the page, and what is filled in is pressed into it. It suits a friendly app
+for every day, such as habits, plants, food or something for children.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="71.9%" alt="Claymorphism on a 1024 × 768 desktop in light mode: projects on soft blue, green and yellow clay cards with bars for their hours.">
@@ -13,19 +13,34 @@ overlays and charts, in light and dark mode, in Claymorphism's own colours or yo
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="26%" alt="Claymorphism on a 402 × 874 phone in dark mode: the week's hours as clay bars in pressed-in channels, over the entries of each day.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay) · [API
-reference](https://pub.dev/documentation/clay_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay) · [API reference](https://pub.dev/documentation/clay_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add clay_ui
+flutter pub add clay_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Claymorphism:
-`dart run skills@ get --skill clay-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill clay-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,138 +51,39 @@ void main() => runApp(
   const ClayApp(
     home: ClayScreen(
       topBar: ClayTopBar(title: Text('Books')),
-      body: ClayGroup(children: [ClayListTile(title: Text('Stoner'))]),
+      body: ClayGroup(children: [ClayListTile(title: Text('Middlemarch'))]),
     ),
   ),
 );
 ```
 
-`ClayApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `ClayApp.router` for a router, `locale`, `builder` and the
-rest, as `CupertinoApp` does) and Claymorphism's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the
-device) and `density`.
+`ClayApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `ClayHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
-each book beside it on a wide window and on its own page on a phone, a form that checks its answers and takes a date,
-a dialog answered, and settings with Claymorphism's palette and two of the app's own.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, page route, scaffold, screen, top bar, destination, navigation bar, navigation rail, sidebar, tab bar, split view, menu bar, breadcrumb, pagination, page dots and more |
-| Forms | button, icon button, button group, toggle, toggle group, split button, link, form, form field, text field, text area, password field, search field, number field, otp field, input group, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | group, list tile, section header, groove, card, icon tile, description list, disclosure, disclosure group, swipe row, reorderable list, pull to refresh, tree, timeline, carousel, data table, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, sheet page, menu, context menu, popover, hover card, tooltip, tour, image viewer |
-| Feedback | banner, state view, tag, badge, skeleton, progress bar, progress ring, spinner, meter, work mark, swap, counter, arriving text |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `ClaySurface` and `ClayWell`, to raise or press in something of your own.
 
-Claymorphism ships one palette, its own, in light and dark mode: white clay on a pale lilac background with a coral key
-(`ClayColors.light`, `ClayColors.dark`, `ClayThemeData.clay(brightness)`).
+## Documentation
 
-- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds the look round one colour.
-- **Every colour your own.** Start from `ClayColors.light()` or `ClayColors.dark()` (Claymorphism's danger, success and
-  pastels) and `copyWith` the background, the clay, the well, the text colours and the key; `ClayThemeData(colors:)`
-  wears them.
-- **A palette menu.** `ClayThemeData.defaultPalette` is Claymorphism's own as a `RawNamedPalette` (an `id` to store, a
-  `label` to show, `swatchesFor(brightness)`, its key first).
+- [Claymorphism's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/clay_ui/latest/)
 
-```dart
-final app = ClayApp(
-  theme: ClayThemeData.from(
-    accent: const Color(0xFF2F9E8F),
-    brightness: Brightness.light,
-  ),
-  darkTheme: ClayThemeData.from(
-    accent: const Color(0xFF3FB8A6),
-    brightness: Brightness.dark,
-  ),
-  home: const ClayScreen(body: Text('Shelf')),
-);
-```
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-## Make it yours
+## Licence
 
-Every value Claymorphism draws is open.
-
-- **Light and dark.** `ClayApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
-  pins it.
-- **Density.** `ClayDensity.standard` (the look's own, the tallest controls), `.comfortable` (one step in) and
-  `.compact` (two steps in).
-- **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Claymorphism's corners and relief, drawn as
-  given.
-- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Claymorphism's own (1);
-  `edgeSoftness:` sets the light and the shade inside the edges apart from the shadow, 0 for a crisp seam.
-- **Sheen.** `sheen: ClaySheen.satin` (Claymorphism's soft light, the default), `.matte` (chalky: the light spreads wide
-  and dim) or `.gloss` (glazed: a bright streak across the lit side; `ClaySheen(kind:, strength:)` sets how bright).
-- **Light.** `light: ClayLight.topStart` (the default, mirrored right to left), `.top` (straight down: the lit band
-  runs along the top) or `.topEnd`.
-- **Press.** `press: ClayPress.sink` (a pressed part sinks into the background and dents, the default), `.squash` (it
-  shrinks a little where it stands) or `.none` (only its colours answer).
-- **Typeface.** `typeface:` on `ClayThemeData` (and `ClayThemeData.from`, `.clay`, `.light` and `.dark`) takes
-  ui_core's `RawTypeface(family:, package:, fallback:, capHeight:)`; `ClayThemeData.rubik` is the look's own.
-- **Motion.** `motion: ClayMotion(press:, lift:, slide:, color:, panel:)`: how a press, a lift, a thumb or selection,
-  a change of colour and a panel move, each a `RawMotion` (`RawMotion.spring`, `.timed` or `.none`).
-- **One part, or one subtree.** Every part takes a `style:` (`ClayStyle`) over its part theme in `ClayThemeData`;
-  `ClayTheme.of(context)` reads the theme in scope.
-- **Presets.** `example/lib/presets/clay_presets.dart` builds six from the public API, as code to copy: Matte stone,
-  Puffy toy, Studio lavender, Glossy candy, Paper cut and Cushion.
-
-## Surfaces
-
-A group's slab tells the rows on it where they stand: `ClaySlabCorner.maybeOf(context)` gives its corner (`radius`) and
-its outline (`shape`, when a style gives one), null off a slab. A row's plate and an open swipe row's actions keep
-concentric with it, and a disclosure in a `ClayDisclosureGroup` stands on the group's slab. That is a choice,
-`ClayMerge`: `separate` stands a part as it does on the background, in Claymorphism's own corners or on a slab of its
-own. Choose it for a subtree or one part (`ClayMergeScope`), or by kind of part in the theme. An app's own container
-wraps its content in a `ClaySlabCorner`, and the rows inside keep to it as they do on a group's slab:
-
-```dart
-ClayThemeData.clay(Brightness.light).copyWith(
-  merges: const ClayMerges(byKind: {ClayDisclosure: ClayMerge.separate}),
-);
-
-ClaySlabCorner(
-  radius: 28,
-  child: Column(children: [ClayListTile(title: const Text('Wi-Fi'), onTap: () {})]),
-)
-```
-
-## Good to know
-
-- **Imports.** `package:clay_ui/clay_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core types
-  the parts take, so a page needs no other import; name icons from `package:lucide_icons_flutter/lucide_icons.dart`.
-  `package:clay_ui/clay_parts.dart` carries what a part is built from, for parts of your own.
-- **The app and the host.** `ClayApp` is the one mount: `ClayHost` (the theme for the brightness in force, the layer
-  toasts show in, which `showClayToast` needs, and the background), Claymorphism's page change, Claymorphism's thin
-  scroll bar on a desktop (`ClayScrollBehavior`), the default text style, ui_core's words and Flutter's widget words in
-  the reader's language. Material or Cupertino widgets of your own under it read their own words: give `ClayApp` their
-  localization delegates.
-- **The shell.** `ClayScaffold` puts its destinations (`ClayDestination`s) in a floating dock along a phone's foot, a
-  rail from 600 wide (`ClayMetrics.railBreakpoint`) and a sidebar from 1024.
-- **Pages and rows.** A `ClayScreen` holds its body, its top bar and its `footer` to `maxWidth` from the start of the
-  page's column (`ClayMetrics.readingWidth`, 640, for a form or a record), so the bar's actions end where the fields
-  do.
-- **Forms.** `ClayForm` is ui_core's `RawForm`. On a page with no text field, such as Settings, give each
-  `ClayFormField` `inset: false`, so its label starts at its control's edge rather than where a field's words would.
-- **Dialogs and toasts.** `showClayDialog` returns what each `ClayDialogAction` pops with; Escape, a tap beside it or
-  system back give null.
-- **Keyboard and focus.** Keyboard focus brings a 2 px rim of the focus colour up inside a part's own edge.
-- **Touch and motion.** Every target is at least 40 dp, ui_core's minimum, for a finger and a pointer.
-- **Contrast and text size.** Words read clearly on every surface in light and dark mode, and scale with the platform's
-  text size.
-- **Languages and right to left.** The light falls from the top start corner in either direction.
-- **Dates.** A `ClayDatePicker` with a null `value` is an optional date; a chosen day prints in the app's locale (Oct
-  2, 2026 in English, 2 Oct 2026 with `Locale('en', 'GB')` in `supportedLocales`), as
-  `RawWidgetsLocalizations.of(context).formatMediumDate(day)` writes it elsewhere on the page.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0 and
-lucide_icons_flutter.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Rubik and Sono use the SIL Open Font License 1.1. Lucide icons use the ISC
-license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Rubik and Sono come with the package under the SIL Open Font License 1.1, and the icons are Lucide's
+(ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

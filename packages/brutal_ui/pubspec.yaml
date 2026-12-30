@@ -1,6 +1,7 @@
 name: brutal_ui
 description: >-
-  Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
+  A neo-brutalist design system for Flutter: heavy black lines, square corners, large bold text and a hard shadow
+  under what can be pressed.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/brutal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/
@@ -15,11 +16,11 @@ topics:
 screenshots:
   - description: "Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows."
     path: screenshots/desktop_light.webp
-  - description: "Brutalism on a 402 × 874 phone in light mode: the week's hours in large figures, and square bars with today's filled black."
+  - description: "Brutalism on a 402 × 874 phone in light mode: the week's hours in large numbers, and square bars with today's filled black."
     path: screenshots/phone_light.webp
   - description: "Brutalism on a 1024 × 768 desktop in dark mode: three projects in ruled boxes, the one that waits for an answer on a block of colour."
     path: screenshots/desktop_dark.webp
-  - description: "Brutalism on a 402 × 874 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour."
+  - description: "Brutalism on a 402 × 874 phone in dark mode: the running timer in large numbers, over questions from agents on a block of colour."
     path: screenshots/phone_dark.webp
 
 environment:

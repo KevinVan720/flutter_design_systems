@@ -21,7 +21,7 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
+  - description: "Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field."
     path: screenshots/desktop_light.webp
   - description: "Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
     path: screenshots/phone_light.webp

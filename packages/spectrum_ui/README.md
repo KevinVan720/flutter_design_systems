@@ -5,7 +5,7 @@ buttons. Colour is kept for what people make and for the one button that a page 
 create or manage things, such as an editor or a library of pictures.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents.">
 </p>
 <p>
@@ -50,22 +50,12 @@ For a coding agent, the package has a skill: `dart run skills@ get --skill spect
 import 'package:spectrum_ui/spectrum_ui.dart';
 
 void main() => runApp(
-  SpectrumApp(
-    title: 'Hello',
-    theme: SpectrumThemeData.light(),
-    darkTheme: SpectrumThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: SpectrumButton(
-          variant: SpectrumButtonVariant.accent,
-          onPressed: () => showSpectrumToast(
-            context,
-            const Text('Saved'),
-            variant: SpectrumToastVariant.positive,
-          ),
-          child: const Text('Save'),
-        ),
-      ),
+  const SpectrumApp(
+    home: Column(
+      children: [
+        SpectrumAppBar(title: Text('Books')),
+        SpectrumListTile(title: Text('Middlemarch')),
+      ],
     ),
   ),
 );

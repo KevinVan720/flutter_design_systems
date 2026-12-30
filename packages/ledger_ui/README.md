@@ -1,31 +1,46 @@
 # ledger_ui
 
-Ledger is a design system for Flutter written on warm paper, like an account book: ruled rows and tables, tabular
-amounts, a serif for heads and figures, across a full set of navigation, forms, money, lists, overlays and charts, in
-light and dark mode, in Ledger's own colours or yours.
+A design system for Flutter that looks like an account book: warm paper, thin lines in place of boxes, serif headings
+and amounts in columns. One large number is what a page is about, and dots lead from a name to its amount. It suits an
+app with money or records, such as a budget, invoices or a reading list.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="71.9%" alt="Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_light.webp" width="26%" alt="Ledger on a 402 × 874 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="71.9%" alt="Ledger on a 1024 × 768 desktop in light mode: a week as an open book, the hours of each day on one page and the entries on the other.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_light.webp" width="26%" alt="Ledger on a 402 × 874 phone in light mode: a running timer in large serif numbers on ruled paper, the hours in columns, a question in blue ink.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="26%" alt="Ledger on a 402 × 874 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="26%" alt="Ledger on a 402 × 874 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif numbers, then who worked on what.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger) · [API
-reference](https://pub.dev/documentation/ledger_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger) · [API reference](https://pub.dev/documentation/ledger_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add ledger_ui
+flutter pub add ledger_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Ledger:
-`dart run skills@ get --skill ledger-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill ledger-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -37,91 +52,39 @@ void main() => runApp(
     currency: 'USD',
     home: LedgerScreen(
       topBar: LedgerTopBar(title: Text('Books')),
-      body: LedgerRows(children: [LedgerRow(title: Text('Stoner'))]),
+      body: LedgerRows(children: [LedgerRow(title: Text('Middlemarch'))]),
     ),
   ),
 );
 ```
 
-`LedgerApp` is a `WidgetsApp` with Ledger over it: the theme in light or dark mode, the paper, the body type, the page
-motion, the scroll bars and the toasts.
+`LedgerApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `LedgerHost` in the `builder:`.
 
-## What's inside
+## Components
 
-| Group | Parts |
+| Group | Components |
 |---|---|
-| App and navigation | app, host, app shell, nav item, shell action, screen, top bar, back, nav bar, side bar, brand mark, wordmark, account marks, breadcrumb, tabs, pagination, toolbar and more |
-| Buttons and choices | button, button row, icon button, bell, split button, action bar, quick actions, radio, checkbox, check, switch, segmented control, toggle group, chip, chip row, filters, checkbox group, slide to confirm, hold to confirm and more |
-| Fields | text field, text area, password field, search field, search entry, code field, input group, field, select, combobox, multi select, stepper, counter, slider, range slider, date picker, date-time picker, date range field, ruler picker, dial picker, mentions and more |
-| Rows and records | section, head, more link, rows, row, key value, facts, notes, record head, month rule, flag, setting row, toggle row, note row, swipe actions, reorderable list, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
-| Money | amount, figure, delta, leader line, statement total, allocation row, before row, format |
-| Paper | slip, slip head, slip band, stub, receipt, memo, memo slip, date tab, dashed frame, perforation, guilloche, guilloche band, watermark, card chip |
-| Overlays | dialog, dialog lead, sheet, sheet shell, sheet head, sheet card, side sheet, action sheet, popover, tooltip, toast, tour, image viewer |
-| Feedback | banner, effect, effects, empty state, loading state, error state, done head, tag, pill, badge, seal, glyph, skeleton, gauge, stack bar, progress bar, work mark, swap, arriving text and more |
-| Charts | pie chart, sparkline, month bars, day bars, month line, step total, cumulative chart, net worth chart, goal chart, chart key, scatter chart, heatmap, stat |
-| Theme | theme data, theme, animated ledger theme, component themes, style, marks, typeface, density, spacing, layout, motion, localizations, palette swatch |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `LedgerFigure`, `LedgerAmount` and `LedgerLeader` for money, `LedgerMonthRule` and `LedgerSeal`.
 
-Ledger's own book, Quire, is a green seal on warm paper in light mode and cream writing on a dark paper in dark mode
-(`LedgerThemeData.light()` and `.dark()`, the default).
+## Documentation
 
-## Make it yours
+- [Ledger's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/ledger_ui/latest/)
 
-Every value Ledger draws is open; an app that sets nothing draws Ledger's own book.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-- **Light and dark.** `LedgerApp(brightness:)` (or `LedgerHost`'s) left null follows the device; `Brightness.light` or
-  `Brightness.dark` pins it.
-- **Your own settings.** `theme` and `darkTheme` are used as given, Ledger's own book where one is left out, and
-  `density` stands over both.
-- **Your own colours.** `LedgerThemeData.from(paper:, text:, accent:, brightness:)` derives the rest from your paper,
-  text colour and accent, each drawn as given.
-- **Your own typefaces.** `typeface: LedgerTypeface(sans:, serif:, mono:)`, on `from` or `copyWith`, sets every text
-  style again in the app's typefaces.
-- **The book's marks.** `LedgerThemeData.marks` sets what makes the paper a ledger.
-- **Sizes.** `density` takes any `RawDensity`: `.standard` is the touch size (a 48 button, a 52 row), `.comfortable` 4
-  off each and `.compact` 8, and the default is compact under a pointer and standard on touch.
-- **Corners.** Ledger's steps are 3, 6, 6, 6 and 12, and what the hand holds (a button, a chip, a field, a search) is
-  round at any height.
-- **Depth.** Ledger's paper lies nearly flat: an edge and a soft drop under a slip or an overlay.
-- **One part, or one subtree.** Every part takes a `style:` (a `LedgerStyle`), which wins over its theme in
-  `LedgerThemeData.components`, which wins over Ledger's own, for everything it draws.
-- **Glyphs, motion and your own values.** `glyphs` (`RawGlyphs`) swaps any of Ledger's glyphs; `motion`
-  (`LedgerMotion`, `LedgerMotion.off` for none) times every change and follows Reduce Motion and `RawMotionScope`.
-- **Copying a part.** Copy a component's file from `lib/src/ledger/`, rename its class and replace its `src/` imports
-  with `package:ledger_ui/ledger_parts.dart`, which exports what the components are drawn with (`LedgerStyled`,
-  `ledgerNested`) and keeps to the package's version as the main library does.
+## Licence
 
-## Good to know
-
-- **Imports.** `package:ledger_ui/ledger_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:ledger_ui/ledger_parts.dart` carries what a part is built
-  from, for parts of your own.
-- **The app.** `LedgerApp` (`LedgerApp.router` for a go_router) is the one mount.
-- **The shell.** `LedgerAppShell` puts its destinations (`LedgerNavItem(const Icon(LucideIcons.house), 'Home')`) in a
-  tab bar along a phone's foot, a rail from 600 wide and a side bar from 1024, with the app's `brand`.
-- **Pages and rows.** A `LedgerSection` is a `LedgerHead` over `LedgerRows`, each `LedgerRow` pushing its page with
-  Flutter's own route.
-- **Forms.** Put a form on a `LedgerScreen.form`, whose column spans up to `LedgerLayout.formMeasure` (640) and gives
-  every field its width, with `LedgerSpacing.s24` between them.
-- **Money.** Every amount prints in the app's currency, the ISO 4217 code `LedgerHost(currency:)` takes ('USD', 'EUR',
-  'JPY').
-- **Dialogs and toasts.** `LedgerDialog.show` returns the reader's answer: true for the confirm, false for Cancel,
-  null when dismissed (Escape, the scrim, system back).
-- **Labels and keyboard.** A control without text of its own takes a `semanticLabel`.
-- **Touch and text size.** Every target stays at least 40 by 40 (ui_core's minimum) at every density.
-- **Languages and right to left.** The layout follows `Directionality`; money, masked account numbers and step counts
-  keep their order right to left, and charts keep their left-to-right time axis.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.5.0, lucide_icons_flutter and intl. An app with Material or Cupertino widgets of its own gives their words
-itself, as the 5.0.0 changelog shows.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Instrument Serif, Inter Tight and IBM Plex Mono use the SIL Open Font
-License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full
-notices are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Instrument Serif, Inter Tight and IBM Plex Mono come with the package under the SIL Open Font License
+1.1, and the icons are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

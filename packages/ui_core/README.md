@@ -1,12 +1,10 @@
 # ui_core
 
-Headless widgets plus the shape, colour and motion primitives Flutter design systems share. ui_core handles input,
-keyboard navigation, focus, semantics and motion; your builders draw every state in your design system's shapes,
-colours and type. It depends on Flutter alone and needs neither Material nor Cupertino.
+Widgets without a design, for a Flutter design system of your own. ui_core handles taps, the keyboard, focus, screen
+readers and movement, and you draw every state. It depends on Flutter alone and needs neither Material nor Cupertino.
 
-Design system packages built on it (`comic_ui`, `fluent2_design_ui`, `frosted_ui`, `neumorphism_ui` and others)
-re-export it, so an app built on one of them rarely imports ui_core itself. Add it to build a design system of your
-own.
+The [design systems in this repository](https://github.com/wenkaifan0720/flutter_design_systems) are built on it and
+export it, so an app that uses one of them doesn't have to add it.
 
 ## Install
 
@@ -14,14 +12,14 @@ own.
 flutter pub add ui_core
 ```
 
-```dart
-import 'package:ui_core/ui_core.dart';
-```
+For a coding agent there is a
+[skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system) for building a
+design system on it.
 
 ## A first widget
 
-`RawButton` takes the press, the keyboard, focus, hover and what a screen reader hears; its builder draws each
-state. Every control in ui_core works this way.
+`RawButton` handles the tap, the keyboard, focus, hover and what a screen reader says. Its builder draws each state. All
+widgets in ui_core work this way.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -59,145 +57,41 @@ class SaveButton extends StatelessWidget {
 }
 ```
 
-Host the app in Flutter's `WidgetsApp` with `RawWidgetsLocalizations.delegates`, which give ui_core's own text and
-Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) builds a whole app from an empty project.
+In the app, give Flutter's `WidgetsApp` the `RawWidgetsLocalizations.delegates`, which bring ui_core's own texts in 30
+languages.
 
-## The behaviours
+## Widgets
 
-| Behaviour | Class | Flutter's nearest |
-|---|---|---|
-| Anchored overlay (popover, menu surface) | `RawPopover` | `RawMenuAnchor` |
-| A list or a route opened from inside a popover, which leaves it open | `RawPopoverTapRegion`, `RawPopover.stayOpenWhile` | `TapRegion` |
-| Calendar | `RawCalendarDatePicker`, `RawCalendarController` | `CalendarDatePicker` |
-| Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
-| Chat message (runs of one sender, its status in words, a retry) | `RawChatMessage` | (none) |
-| Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
-| Combobox | `RawCombobox` | `RawAutocomplete` |
-| Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
-| Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
-| Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
-| Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
-| Checkbox group (a fieldset's checkboxes, a parent that checks them all) | `RawCheckboxGroup` | (none) |
-| Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
-| Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
-| A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |
-| Input group | `RawInputGroup` | |
-| Menu bar | `RawMenuBar` | `MenuBar` |
-| One-time code | `RawOtpField` | |
-| Pagination (page keys, the ways back and on, gaps) | `RawPagination`, `RawPageWindow` | (none) |
-| Password reveal | `RawPasswordReveal` | |
-| Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
-| Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
-| Stat (a figure, its move in words, good or bad news; its units and footnote, a row lined up on the figures, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
-| Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
-| Range slider | `RawRangeSlider` | `RangeSlider` |
-| Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
-| Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keys) | `RawRulerPicker`, `RawDialPicker` | (none) |
-| Reorderable list | `RawReorderableList` | `ReorderableListView` |
-| A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
-| A row's words with a value or a control at their end, or under them where it has no room | `RawBesideOrUnder` | `OverflowBar` |
-| A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |
-| Scroll area | `RawScrollArea` | `RawScrollbar` |
-| Side sheet | `RawSideSheetRoute` | |
-| Split button | `RawSplitButton` | |
-| Split view | `RawSplitView` | |
-| Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
-| Tag input | `RawTagInput` | `InputChip` |
-| Toasts | `RawToaster` | `ScaffoldMessenger` |
-| A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
-| Toggle group | `RawSegmentedButton` | `SegmentedButton` |
-| Toolbar (one tab stop, the arrows between its controls, a "More" for what does not fit, by rank or from the end) | `RawToolbar`, `RawToolbarOverflow` | (none) |
-| Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
-| Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
-| Blurs and shadows drawn once ahead, so that the first touch doesn't wait for them (on the web) | `RawDrawAhead` | `ShaderWarmUp` |
-| Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
-| A theme whose parts measure their words again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
-| The platform the parts behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
-| A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
-| Overlay padding (a design system's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
-| An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
-| Context menu | `RawContextMenu` | `ContextMenuController` |
-| A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
-| Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
-| Shortcut label (a menu row's keys) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
-| Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
-| Full-screen sheet | `RawSheetRoute` | `PageRoute` |
-| Dialog and alert | `RawModalDialogRoute`, `RawAlertDialog` | `DialogRoute`, `AlertDialog` |
-| Over the on-screen keyboard | `RawAboveKeyboard` | `Dialog`'s `insetPadding` |
-| A panel whose top stays as its list gets shorter | `RawSteadyAlign` | `Align` |
-| A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
-| Swipe actions, from outside | `RawSwipeActionsController` | |
-| Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
-| A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
-| Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
-| Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
-| List and detail | `RawListDetail` | |
-| Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
-| Dialog and sheet actions | `RawActionBar` | `OverflowBar` |
-| Date and time fields | `RawDateField`, `RawTimeField`, `RawTimeOfDay` | `InputDatePickerFormField`, `TimeOfDay` |
-| Date-time picker (a day and a time, one commit) and field | `RawDateTimePicker`, `RawDateTimeField` | (none) |
-| Tour (a spotlight and a card per step over a screen; focus, Escape, step n of m) | `RawTour`, `RawTourStep`, `RawTourBarrier` | (none) |
-| Number field | `RawNumberField` | `TextField` with `keyboardType: number` |
-| Rating | `RawRating` | (none) |
-| Charts (picked by pointer and keys, across or down as bars in rows; `RawChartInteraction` leaves a card's taps to the card) | `RawChart`, `RawPieChart`, `RawChartTable`, `RawChartBounds`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
-| Heatmap (a grid of values as colour, picked by pointer and keys) | `RawHeatmap` | (none) |
-| A piece that changes where it stands, its width following (a word, an icon) | `RawSwap` | `AnimatedSwitcher` |
-| Rows that come, go and move over | `RawAnimatedRows` | `AnimatedList` |
-| A number that rolls to the next | `RawCounter` | (none) |
-| Text that comes in pieces, what is there never moving | `RawArrivingText`, `RawArrivalPainter` | (none) |
-| A list that stays at its newest row until the reader scrolls away | `RawFollowEnd` | (none) |
-| A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
-| Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
-| A recording as bars, played or made | `RawSoundBars` | (none) |
-| A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
-| Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
-| Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |
-| A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
-| A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
-| A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
-| A meter with several colours | `RawPartsMeter` | (none) |
-| Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
-| A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
-| A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |
+| Group | Widgets |
+|---|---|
+| Actions | button, split button, toggle group, toolbar, slide or hold to confirm |
+| Inputs | text field, number field, password field, one-time code, combobox, select, tag input, mentions, checkbox group, radio group, slider, range slider, rating, color picker, calendar, date and time fields, wheel, ruler and dial pickers, form |
+| Navigation | adaptive shell, tabs, pagination, command palette, menu bar, tour |
+| Containers | list row, disclosure, accordion, data table, tree, carousel, reorderable list, board, split view, swipe actions, pull to refresh, scroll area, chat message, code block |
+| Overlays | popover, menu, context menu, tooltip, dialog, bottom sheet, side sheet, toast, image viewer |
+| Feedback | progress, meter, gauge, counter, work mark, sound bars |
+| Charts | line, bar, area, scatter and pie chart, heatmap, stat |
 
-They are built from `RawButton` (a press, focus, hover and semantics on any widget) and `RawValueHandle` (a value
-dragged or stepped with the keyboard). Each class's documentation has an example.
+[Every widget](doc/widgets.md) lists them with their classes, beside Flutter's nearest one. There are also themes and
+styles, palettes, corner shapes, motion and haptics.
 
-## Guides
+## Documentation
 
-- [Start an app](doc/app_setup.md): `WidgetsApp`, localizations, a theme and a first screen, and the conventions
-  every widget follows.
-- [Styles and themes](doc/styles.md): `RawStyle`, a part's style beside `ButtonStyle`, and a design system's theme.
-- [Motion and haptics](doc/motion.md): `RawMotion` tokens, Reduce Motion, page transitions and haptics.
-- [Shapes and corners](doc/shapes.md): `RawShapeScheme`, corner styles and a part's own corners.
-- [Colour and palettes](doc/colour.md): `RawPalette`, readable tones and named palettes.
-- [Forms and fields](doc/forms.md): one column of fields, labels, errors and sliders.
-- [App shell](doc/shell.md): `RawAdaptiveShell`, from a phone's bar to a desktop's sidebar.
-- [Overlays and routes](doc/overlays.md): popovers, menus, dialogs, sheets and toasts.
-- [Localization](doc/localization.md): ui_core's own text and a design system's.
-- [Accessibility and tap targets](doc/accessibility.md): focus, semantics, tap targets and density.
-- [Testing a design system](doc/testing.md): ui_core_test's checks and lining controls up.
-- [Recipes](doc/recipes.md): thirteen controls most designs need, built from ui_core's parts.
-- [Migrating](doc/migrating.md) between versions, and the [release policy](doc/release_policy.md).
+- [Start an app](doc/app_setup.md), from an empty project.
+- [Recipes](doc/recipes.md): thirteen controls that most designs need.
+- [Styles and themes](doc/styles.md), [colour](doc/colour.md), [shapes](doc/shapes.md) and [motion](doc/motion.md).
+- [Forms](doc/forms.md), [overlays](doc/overlays.md) and the [app shell](doc/shell.md).
+- [Accessibility](doc/accessibility.md), [languages](doc/localization.md) and [testing](doc/testing.md) with
+  [ui_core_test](https://pub.dev/packages/ui_core_test).
+- [Moving to a new version](doc/migrating.md), and [what a release may change](doc/release_policy.md).
+- [API reference](https://pub.dev/documentation/ui_core/latest/)
 
-The API reference on pub.dev groups every class by the same topics.
+The [example](example) is a small app built on ui_core alone. The
+[components of the design systems](https://wenkaifan0720.github.io/flutter_design_systems/docs/) show each widget drawn
+in many ways.
 
-## Example
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-The [example](example) is a small app built on ui_core alone: a report form with toasts and a menu, the routes (an
-alert, a bottom sheet, tabs, swipe rows, an adaptive shell), value fields and charts, and a print proof, each with
-the tests that check it.
+## Licence
 
-## Related
-
-- [ui_core_test](https://pub.dev/packages/ui_core_test): checks a rendered screen for what is wrong in any design
-  (roles and names, tap targets, contrast, clipped text, labels off centre).
-- [The component docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/) show each behaviour drawn by
-  the design systems built on ui_core.
-- To build your own design system with an AI coding agent, give it the
-  [ui_core_design_system skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system).
-
-## Requirements
-
-ui_core needs Flutter 3.47 or later (Dart 3.13) and follows semantic versioning; the
-[release policy](doc/release_policy.md) says what each kind of release may change.
+BSD 3-Clause.

@@ -1,7 +1,7 @@
 name: polariscope_ui
 description: >-
-  Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under
-  each press, on a dark field or a light one.
+  A design system for Flutter made of clear plastic with bands of rainbow colour in it, which bend and grow when it is
+  pressed.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/polariscope/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/

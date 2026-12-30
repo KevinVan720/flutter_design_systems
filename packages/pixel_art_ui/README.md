@@ -1,8 +1,8 @@
 # pixel_art_ui
 
-Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels,
-dithered light, pixel fonts and icons, in Pixel's palette or yours. Every art pixel lands on whole device pixels at
-any density, text included, so nothing blurs: not on a 2.625× phone, not at 200% text, not while it scrolls.
+A pixel art design system for Flutter: every line, corner, letter and icon on one coarse grid, with hard edges and no
+blur on any screen. Things move in steps, and nothing is round or faded. It suits a game, or an app that should look
+like one, such as a timer or a pet to care for.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_light.webp" width="71.9%" alt="Pixel on a 1024 × 768 desktop in light mode: questions from agents with pixel faces, the three agents and the running timer on a strip below.">
@@ -13,9 +13,26 @@ any density, text included, so nothing blurs: not on a 2.625× phone, not at 200
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_dark.webp" width="26%" alt="Pixel on a 402 × 874 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art) · [API
-reference](https://pub.dev/documentation/pixel_art_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art) · [API reference](https://pub.dev/documentation/pixel_art_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
@@ -23,11 +40,7 @@ reference](https://pub.dev/documentation/pixel_art_ui/latest/)
 flutter pub add pixel_art_ui
 ```
 
-The pixel faces and icons come with the package.
-
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Pixel:
-`dart run skills@ get --skill pixel-art-ui-screens` puts it in your app. In an app with no folder of your agent yet,
-add `--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill pixel-art-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -35,104 +48,42 @@ add `--agent claude`, `cursor`, `codex` or another the command lists.
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 void main() => runApp(
-  PixelApp(
-    title: 'Hello',
-    theme: PixelThemeData.light(),
-    darkTheme: PixelThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: PixelButton(
-          onPressed: () => showPixelToast(context, const Text('Saved')),
-          child: const Text('Save'),
-        ),
-      ),
+  const PixelApp(
+    home: Column(
+      children: [
+        PixelAppBar(title: Text('Books')),
+        PixelListTile(title: Text('Middlemarch')),
+      ],
     ),
   ),
 );
 ```
 
-The pictures are Stint's Today screen in the example, `example/lib/stint/today.dart`.
+`PixelApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `PixelHost` in the `builder:`.
 
-## Settings
+## Components
 
-One pixel is 2 logical pixels large. `pixelSize` changes it, and the lines, corners, icons, letters and gaps change with
-it, so everything stays on one grid: 1.5 is fine, 3 is chunky, 4 is for a title screen or a kiosk. A phone holds about 20
-letters across at 3, so set number tiles and buttons in fewer columns there.
-
-```dart
-PixelThemeData(
-  pixelSize: 3,
-  relief: const PixelRelief(band: 3, light: false), // the band under a key, the bevels, the light, a window's drop
-  density: const PixelDensity(horizontal: 1, vertical: 1), // a pixel more room on every side of a control's words
-)
-```
-
-`PixelEffects.full`, `quiet` and `plain` are three ready reliefs. A relief can also be for one kind of part or for one
-part alone, in its style:
-
-```dart
-theme.copyWith(cardStyle: PixelEffects.plain.asStyle());
-
-PixelButton(style: const PixelRelief(band: 4).asStyle(), onPressed: start, child: const Text('Start'))
-```
-
-`example/lib/presets/pixel_presets.dart` builds five presets from these settings, as code to copy: Quiet, Plain, Chunky
-(a pixel of 3), Handheld (the four greens of a handheld console's screen) and One ink (a receipt printer's one ink on
-bare paper).
-
-## Tap targets
-
-A finger's tap reaches 32 by 32 at the least, the height of Pixel's menu, navigation and menu bar rows, and a pointer's
-24 by 24 (`PixelTheme.tapTargets`). A control drawn smaller (a checkbox's box, a page dot, a field's key) takes a tap
-over that much round its face; the rest keep their drawn size and spacing. For a platform's guideline put ui_core's
-`RawTapTargetScope` round the app, and Pixel keeps it:
-
-```dart
-RawTapTargetScope(
-  targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: PixelApp(theme: PixelThemeData.light(), home: const Today()),
-)
-```
-
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
-| Forms | button, icon button, button group, toggle group, split button, link, text field, search field, password field, select, combobox, checkbox, checkbox group, radio group, switch, slider, date-time picker, ruler picker, dial picker, colour picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, popover, hover card, tooltip, tour, menu, toaster |
-| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter, work mark, swap, counter, arriving text |
-| Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Scripts
+## Documentation
 
-Pixel's faces draw Latin, Greek, Cyrillic and Vietnamese (Pixel Art 10 and 12, from Fusion Pixel), and combining marks,
-Hebrew, Arabic and Thai (Pixel Art Unifont, from GNU Unifont), on the same grid. Code has a face of its own (Pixel Art
-Mono 10, Latin alone). Other scripts, Chinese, Japanese, Korean and Devanagari among them, fall back to the platform's
-fonts, which are smooth beside the pixel faces.
+- [Pixel's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/pixel_art_ui/latest/)
 
-To set them in a face of your own, such as a pixel CJK face the app bundles, declare its family in the app's
-`pubspec.yaml` and give it to Pixel's type as a fallback. A pixel face falls back to its own Unifont grid first, then
-to yours, at every text size:
-
-```dart
-final type = PixelTextTheme.standard().apply(
-  fontFamilyFallback: const ['My Pixel CJK'],
-);
-
-PixelApp(
-  theme: PixelThemeData.light().copyWith(textTheme: type),
-  darkTheme: PixelThemeData.dark().copyWith(textTheme: type),
-  home: const Home(),
-)
-```
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. The fonts (SIL Open Font License 1.1) and the icons (MIT) carry their own licences; see
-[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+BSD 3-Clause. The typefaces come with the package under the SIL Open Font License 1.1, and the icons under the MIT
+License. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
