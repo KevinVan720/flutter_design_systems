@@ -586,8 +586,8 @@ abstract class RawWidgetsLocalizations {
   /// and macOS, "Select all" on other platforms).
   String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
 
-  /// The label of a menu item that looks up the selected text in a dictionary,
-  /// on iOS ("Look Up").
+  /// The label of a menu item that shows a dictionary's entry for the selected
+  /// text, on iOS ("Look Up").
   String get lookUpButtonLabel => 'Look Up';
 
   /// The label of a menu item that searches the web for the selected text, on

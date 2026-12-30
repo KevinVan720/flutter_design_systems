@@ -7,9 +7,8 @@ import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
 
-/// The keys of [shortcut] as one text each, in the order and with the symbols
-/// of the platform: ⌃ ⌥ ⇧ ⌘ on macOS and iOS, "Ctrl", "Shift" and so on
-/// elsewhere.
+/// Each key of [shortcut] as a text, in the order and with the symbols of the
+/// platform: ⌃ ⌥ ⇧ ⌘ on macOS and iOS, "Ctrl", "Shift" and so on elsewhere.
 ///
 /// Set [appleSymbols] to false to get "Command" and so on for a font without
 /// these symbols. [platform] is the current one if null. For a single text use
