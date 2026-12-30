@@ -1217,6 +1217,8 @@ class _ButtonState extends State<_Button>
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  // A letter is narrower than its place.
+                  mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 6,
                   children: [
                     ?icon,
