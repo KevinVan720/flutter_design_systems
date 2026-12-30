@@ -11,6 +11,9 @@ void main() => checkPages(
     for (final at in [32.5, 128.5, 989])
       'marks have their middle at $at ("Print':
           'the shade a box that is pressed in throws is measured as part of it',
+    for (final at in [33, 170, 473])
+      'marks have their middle at $at ("Quill")':
+          'the light beside a raised disc is measured as part of it',
     '("Dismiss") and 4':
         'the key that closes a notice is as small as the notice',
     'NeumorphicChip with a sign is':
