@@ -2,10 +2,13 @@
 // painted, and nothing else is.
 library;
 
+import 'dart:ui' show Vertices;
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawShapeDecoration, paintSoftShadow;
 import 'package:ui_core_test/ui_core_test.dart';
 
 class _Key extends CustomPainter {
@@ -189,6 +192,71 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('the shadow of a shape is counted', (tester) async {
+    Widget cast(Decoration decoration) => DecoratedBox(
+      decoration: decoration,
+      child: const SizedBox(width: 80, height: 60),
+    );
+    const shape = BeveledRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    );
+    const shadows = [BoxShadow(blurRadius: 18)];
+    final report = await _check(
+      tester,
+      cast(const ShapeDecoration(shape: shape, shadows: shadows)),
+      mostOnWeb: 0,
+    );
+    expect(report.problems.single, contains('an outline that is no round box'));
+    expect(
+      await _check(
+        tester,
+        cast(const RawShapeDecoration(shape: shape, shadows: shadows)),
+        mostOnWeb: 0,
+      ),
+      hasNoDesignProblems,
+    );
+  });
+
+  testWidgets('a net of points made again wherever it is painted is named', (
+    tester,
+  ) async {
+    Widget list(Widget child) => Padding(
+      padding: const EdgeInsets.only(top: 60),
+      child: SizedBox(width: 60, height: 40, child: child),
+    );
+    expect(
+      await _check(
+        tester,
+        list(
+          const DecoratedBox(
+            decoration: RawBoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+              boxShadow: [BoxShadow(blurRadius: 7)],
+            ),
+          ),
+        ),
+        mostOnWeb: 0,
+      ),
+      hasNoDesignProblems,
+    );
+    final made = list(
+      CustomPaint(
+        painter: _Paints((canvas) {
+          final net = Vertices(VertexMode.triangles, const [
+            Offset.zero,
+            Offset(9, 0),
+            Offset(0, 9),
+          ]);
+          canvas.drawVertices(net, BlendMode.dst, Paint());
+          net.dispose();
+        }),
+      ),
+    );
+    final report = await _check(tester, made, mostOnWeb: 3);
+    expect(report.problems.single, contains('a net of points anew'));
+    expect(await _check(tester, made), hasNoDesignProblems);
   });
 
   testWidgets('a box shadow is never one, however slight', (tester) async {

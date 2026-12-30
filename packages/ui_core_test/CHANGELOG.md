@@ -19,7 +19,8 @@
   click, with Return or with Space.
 - `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen that a browser draws in several passes, again in
   every frame: the shadow of a pill, a key or any outline that is no large round box. Not counted unless it is given.
-  `paintSoftShadow` and `RawBoxDecoration` of ui_core 3.22.0 draw the same without.
+  `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
+  names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
 
 ### Changed
 
