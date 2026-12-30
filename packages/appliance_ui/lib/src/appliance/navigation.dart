@@ -1675,52 +1675,54 @@ class ApplianceScreen extends StatelessWidget {
             child: column,
           )
         : column;
-    return ApplianceHousing(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (bar != null)
-              _PageMeasure(maxWidth: fullBleed ? null : maxWidth, child: bar),
-            Expanded(child: content),
-            if (foot != null)
-              _PageMeasure(
-                maxWidth: fullBleed ? null : maxWidth,
-                // Toasts stand above the footer's band (and above a key
-                // strip under it), as over the strip itself.
-                child: RawToasterKeepClear(
-                  child: Builder(
-                    builder: (context) => ApplianceHousing(
-                      seam: AxisDirection.up,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          margin,
-                          ApplianceSpacing.regular,
-                          margin,
-                          ApplianceSpacing.regular + media.padding.bottom,
-                        ),
-                        // At the end of the body's measure, not the window's.
-                        child: media.size.width >= 600
-                            ? _onMeasure(
-                                context,
-                                Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 400,
+    return RawStatusBarScrollToTop(
+      child: ApplianceHousing(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (bar != null)
+                _PageMeasure(maxWidth: fullBleed ? null : maxWidth, child: bar),
+              Expanded(child: content),
+              if (foot != null)
+                _PageMeasure(
+                  maxWidth: fullBleed ? null : maxWidth,
+                  // Toasts stand above the footer's band (and above a key
+                  // strip under it), as over the strip itself.
+                  child: RawToasterKeepClear(
+                    child: Builder(
+                      builder: (context) => ApplianceHousing(
+                        seam: AxisDirection.up,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            margin,
+                            ApplianceSpacing.regular,
+                            margin,
+                            ApplianceSpacing.regular + media.padding.bottom,
+                          ),
+                          // At the end of the body's measure, not the window's.
+                          child: media.size.width >= 600
+                              ? _onMeasure(
+                                  context,
+                                  Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 400,
+                                      ),
+                                      child: foot,
                                     ),
-                                    child: foot,
                                   ),
-                                ),
-                              )
-                            : foot,
+                                )
+                              : foot,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

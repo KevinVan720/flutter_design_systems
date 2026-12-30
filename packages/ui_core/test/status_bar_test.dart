@@ -263,6 +263,151 @@ void main() {
     await tester.pumpAndSettle();
     expect(list.position.pixels, 0);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets("the first page of a shell's branch answers it, and only the "
+      'branch in front', (tester) async {
+    var place = 0;
+    Widget list(BuildContext context) =>
+        ListView(children: const [SizedBox(height: 3000)]);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, _) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(padding: const EdgeInsets.only(top: 25)),
+          child: Overlay.wrap(
+            child: StatefulBuilder(
+              builder: (context, setState) => RawAdaptiveShell.branches(
+                mode: RawNavigationMode.bar,
+                destinations: const [
+                  RawNavigationDestination(label: 'Today', icon: SizedBox()),
+                  RawNavigationDestination(label: 'Tasks', icon: SizedBox()),
+                ],
+                selectedIndex: place,
+                onDestinationSelected: (chosen) =>
+                    setState(() => place = chosen),
+                destinationBuilder: (context, destination, _) =>
+                    SizedBox(height: 40, child: Text(destination.label)),
+                navigationBuilder: (context, details) =>
+                    Row(children: details.destinations),
+                branches: [list, list],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final today = _lists(tester).single.position..jumpTo(500);
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+    final tasks = _lists(
+      tester,
+    ).map((list) => list.position).firstWhere((at) => at != today)..jumpTo(500);
+    tester.simulateStatusBarTap();
+    await tester.pumpAndSettle();
+    expect(tasks.pixels, 0);
+    expect(today.pixels, 500);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  const phones = TargetPlatformVariant(<TargetPlatform>{
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  });
+
+  for (final given in [true, false]) {
+    testWidgets('with a sheet open it leads the list in the sheet to its top, '
+        "${given ? "by the sheet's controller" : 'by the primary one'}", (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        RawBottomSheetRoute<void>(
+          builder: (context, details) => SizedBox(
+            height: 300,
+            child: ListView(
+              controller: given ? details.scrollController : null,
+              children: const [SizedBox(height: 2000)],
+            ),
+          ),
+        ),
+      );
+      final [page, sheet] = _lists(tester);
+      sheet.position.jumpTo(400);
+      await tester.pump();
+      tester.simulateStatusBarTap();
+      await tester.pumpAndSettle();
+      final phone = defaultTargetPlatform;
+      expect(sheet.position.pixels, phone == TargetPlatform.iOS ? 0 : 400);
+      expect(page.position.pixels, 1000);
+    }, variant: phones);
+  }
+
+  testWidgets('so it leads a RawScrollingBody in the sheet', (tester) async {
+    await _open(
+      tester,
+      RawBottomSheetRoute<void>(
+        builder: (context, details) => const SizedBox(
+          height: 300,
+          child: RawScrollingBody(
+            minChildHeight: 100,
+            childMayScroll: true,
+            child: SizedBox(height: 2000, child: Text('Form')),
+          ),
+        ),
+      ),
+    );
+    final form = Scrollable.of(tester.element(find.text('Form'))).position
+      ..jumpTo(400);
+    await tester.pump();
+    tester.simulateStatusBarTap();
+    await tester.pumpAndSettle();
+    expect(form.pixels, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a press under the status bar beside a sheet closes it', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      RawBottomSheetRoute<void>(
+        builder: (context, details) =>
+            const SizedBox(height: 300, child: Text('Sheet')),
+      ),
+    );
+    await tester.tapAt(const Offset(200, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheet'), findsNothing);
+  }, variant: phones);
+
+  testWidgets('a sheet under another is left', (tester) async {
+    Route<void> sheet() => RawBottomSheetRoute<void>(
+      builder: (context, details) => SizedBox(
+        height: 300,
+        child: ListView(
+          controller: details.scrollController,
+          children: const [SizedBox(height: 2000)],
+        ),
+      ),
+    );
+    await _open(tester, sheet());
+    Navigator.of(tester.element(find.text('Title'))).push(sheet());
+    await tester.pumpAndSettle();
+    final [_, under, over] = _lists(tester);
+    under.position.jumpTo(400);
+    over.position.jumpTo(400);
+    await tester.pump();
+    tester.simulateStatusBarTap();
+    await tester.pumpAndSettle();
+    expect(under.position.pixels, 400);
+    expect(over.position.pixels, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+}
+
+/// A page whose list is 1000 down, and [route] over it.
+Future<void> _open(WidgetTester tester, Route<void> route) async {
+  await tester.pumpWidget(_app());
+  Navigator.of(tester.element(find.text('Title'))).push(route);
+  await tester.pumpAndSettle();
 }
 
 class _Counter extends StatefulWidget {

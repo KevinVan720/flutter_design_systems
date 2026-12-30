@@ -365,7 +365,7 @@ class PixelPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
     Animation<double> secondaryAnimation,
   ) => ColoredBox(
     color: PixelTheme.of(context).colors.background,
-    child: builder(context),
+    child: RawStatusBarScrollToTop(child: builder(context)),
   );
 
   // An iPhone's swipe back from the start edge round it.

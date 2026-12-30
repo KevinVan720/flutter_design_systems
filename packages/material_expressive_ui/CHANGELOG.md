@@ -7,6 +7,7 @@
 - The focus ring keeps its distance along a cut corner, as it does round a round one.
 - In a low window what an `ExpressiveDateTimePicker` opens stays whole, over its field where it has to. It shrank and
   scrolled, and Cancel and OK were cut off.
+- A tap on an iPhone's status bar leads the page, or what is in an open sheet, to its top, as in the phone's own apps.
 
 ## 5.6.2
 

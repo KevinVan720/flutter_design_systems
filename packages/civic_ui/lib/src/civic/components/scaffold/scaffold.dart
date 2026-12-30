@@ -185,29 +185,31 @@ class _CivicScaffoldState extends State<CivicScaffold> {
         ],
       ),
     );
-    return ColoredBox(
-      color: t.scaffoldBackground,
-      child: DefaultTextStyle(
-        style: context.civicText.body,
-        child: skip == null
-            ? column
-            : Stack(
-                children: [
-                  // The skip link comes first in reading and focus order,
-                  // and stands over the bar only while it has the focus.
-                  Positioned.fill(child: column),
-                  PositionedDirectional(
-                    top: MediaQuery.paddingOf(context).top,
-                    start: 0,
-                    child: _SkipLink(
-                      label: skip,
-                      onPressed: () {
-                        _main.requestFocus();
-                      },
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: t.scaffoldBackground,
+        child: DefaultTextStyle(
+          style: context.civicText.body,
+          child: skip == null
+              ? column
+              : Stack(
+                  children: [
+                    // The skip link comes first in reading and focus order,
+                    // and stands over the bar only while it has the focus.
+                    Positioned.fill(child: column),
+                    PositionedDirectional(
+                      top: MediaQuery.paddingOf(context).top,
+                      start: 0,
+                      child: _SkipLink(
+                        label: skip,
+                        onPressed: () {
+                          _main.requestFocus();
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }

@@ -1167,63 +1167,65 @@ class LacquerScreen extends StatelessWidget {
             child: column,
           )
         : column;
-    return ColoredBox(
-      color: theme.colors.background,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The bar spans the pane, its band clean to both edges; its
-            // words keep to the column.
-            if (bar != null)
-              fullBleed
-                  ? bar
-                  : _ScreenColumn(
-                      maxWidth: maxWidth,
-                      alignment: alignment,
-                      child: bar,
-                    ),
-            Expanded(child: content),
-            if (foot != null)
-              RawToasterKeepClear(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: theme.colors.background,
-                    border: Border(
-                      top: BorderSide(
-                        color: theme.colors.line,
-                        width: theme.stroke,
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: theme.colors.background,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The bar spans the pane, its band clean to both edges; its
+              // words keep to the column.
+              if (bar != null)
+                fullBleed
+                    ? bar
+                    : _ScreenColumn(
+                        maxWidth: maxWidth,
+                        alignment: alignment,
+                        child: bar,
                       ),
-                    ),
-                  ),
-                  child: Align(
-                    alignment: alignment,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: fullBleed
-                            ? double.infinity
-                            : maxWidth + 2 * margin,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          margin,
-                          LacquerSpacing.medium,
-                          margin,
-                          LacquerSpacing.medium + media.padding.bottom,
+              Expanded(child: content),
+              if (foot != null)
+                RawToasterKeepClear(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: theme.colors.background,
+                      border: Border(
+                        top: BorderSide(
+                          color: theme.colors.line,
+                          width: theme.stroke,
                         ),
-                        child: media.size.width >= 600
-                            ? Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: foot,
-                              )
-                            : SizedBox(width: double.infinity, child: foot),
+                      ),
+                    ),
+                    child: Align(
+                      alignment: alignment,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: fullBleed
+                              ? double.infinity
+                              : maxWidth + 2 * margin,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            margin,
+                            LacquerSpacing.medium,
+                            margin,
+                            LacquerSpacing.medium + media.padding.bottom,
+                          ),
+                          child: media.size.width >= 600
+                              ? Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: foot,
+                                )
+                              : SizedBox(width: double.infinity, child: foot),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -6,6 +6,7 @@
   `fullMaxRadius`. They kept their own cut, whatever the scale.
 - With smaller medium corners than the look's own a `LacquerWorkMark` is cut less, as a card is, and the tight corners of
   a `LacquerMessageBubble` in a run are never rounder than its others.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.10.0
 

@@ -1,5 +1,7 @@
 /// Tests a design system runs on its app: the signs of the phone's status bar
-/// (the time, the battery) stand out from the page under them.
+/// (the time, the battery) stand out from the page under them
+/// ([testStatusBar]), and a tap on an iPhone's leads the page to its top
+/// ([testStatusBarTap]).
 ///
 /// A phone doesn't look at the page: it draws the signs light or dark as the app
 /// last told it. An app in dark on a phone in light needs light signs.
@@ -97,6 +99,72 @@ void testStatusBar({
       );
     }
   }, variant: phones);
+}
+
+/// Tests that a tap on an iPhone's status bar leads a page to its top, and that
+/// nothing else does: Android has no such tap, and a computer no such bar.
+///
+/// [app] makes the design system's app, light or dark, with a home. Each of
+/// [pages] has something to scroll, 300 or more: the design system's screen with
+/// a long body, or a list under its top bar.
+///
+/// ```dart
+/// testStatusBarTap(
+///   app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+///   pages: {
+///     'a page': (context) => const PlannerPage(
+///       topBar: PlannerTopBar(title: Text('Today')),
+///       body: SizedBox(height: 2000),
+///     ),
+///   },
+/// );
+/// ```
+void testStatusBarTap({
+  required Widget Function(Brightness brightness, Widget home) app,
+  required Map<String, WidgetBuilder> pages,
+}) {
+  for (final MapEntry(key: name, value: page) in pages.entries) {
+    testWidgets("a tap on an iPhone's status bar leads $name to its top", (
+      tester,
+    ) async {
+      final platform = defaultTargetPlatform;
+      final phone =
+          platform == TargetPlatform.iOS || platform == TargetPlatform.android;
+      final bar = FakeViewPadding(top: phone ? _barHeight : 0);
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(390, 844)
+        ..padding = bar
+        ..viewPadding = bar;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(Brightness.light, Builder(builder: page)));
+      await tester.pump(const Duration(seconds: 1));
+
+      final list = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .map((list) => list.position)
+          .where((at) => at.axis == Axis.vertical && at.maxScrollExtent >= 300)
+          .firstOrNull;
+      expect(list, isNotNull, reason: 'Nothing on the page scrolls by 300.');
+      list!.jumpTo(300);
+      await tester.pump();
+      tester.simulateStatusBarTap();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1500));
+      if (platform == TargetPlatform.iOS) {
+        expect(
+          list.pixels,
+          0,
+          reason:
+              'The page stays where it is. ui_core has RawStatusBarScrollToTop '
+              "for a design system's screen, and what scrolls goes by the "
+              'PrimaryScrollController.',
+        );
+      } else {
+        expect(list.pixels, 300, reason: 'There is no such tap here.');
+      }
+    }, variant: TargetPlatformVariant.all());
+  }
 }
 
 const double _barHeight = 48;

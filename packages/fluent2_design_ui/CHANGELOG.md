@@ -11,6 +11,7 @@
   whatever the scale.
 - In a low window the calendar of a `Fluent2DatePicker` and a `Fluent2DateTimePicker` stays whole, over its field where it
   has to. It shrank and scrolled, and the buttons at its foot were cut off.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1
 

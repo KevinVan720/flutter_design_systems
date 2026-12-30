@@ -28,6 +28,7 @@
   tip, a message, a picture. They stayed round in a square theme.
 - A letter in place of an icon takes the icon's colour in a button that is on. It was black on black.
 - The red cross of failed work is seen in the dark. It was dim on its grey disc.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1
 

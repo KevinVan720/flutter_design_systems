@@ -7,6 +7,7 @@
   sides. They had the part's own radius further out, so they came closer at the corners.
 - The buttons and chips of the example's preset Pop sticker name the full corner step instead of a `StadiumBorder`: with
   a `fullMaxRadius` in `BrutalThemeData.cornerScale` they are no rounder than that.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.8.0
 

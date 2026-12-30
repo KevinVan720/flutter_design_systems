@@ -21,6 +21,9 @@
 - `DesignEdgeShapeCheck` goes through a page with Tab and names a line or a fill at a control's edge that hasn't the
   control's own corners: its focus ring, an error's line, what a pointer or a finger brings. Outside a corner the right
   radius is `RawCornerBorder.outsetRadius`. It needs ui_core 3.21.0.
+- `testStatusBarTap` in `status_bar.dart`: a tap on an iPhone's status bar leads a design system's page to its top, and
+  nothing does so on Android or on a computer. `testSheetPlace` holds that it leads what is in a sheet to its top. It
+  needs ui_core 3.21.0.
 
 ## 2.11.0
 

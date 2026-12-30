@@ -111,7 +111,7 @@ class HyperPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: builder(context),
+    child: RawStatusBarScrollToTop(child: builder(context)),
   );
 
   @override

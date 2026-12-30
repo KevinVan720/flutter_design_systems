@@ -570,6 +570,6 @@ class _Ground extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: AuroraTheme.of(context).colors.ground,
-    child: AuroraSight(child: child),
+    child: AuroraSight(child: RawStatusBarScrollToTop(child: child)),
   );
 }

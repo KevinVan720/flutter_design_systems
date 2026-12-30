@@ -4,6 +4,7 @@
 
 - A card in a `SketchBoard` shows that the keyboard is on it by its line, gone over in the accent as a field's is. It had a
   short squiggle under one corner, in the gap to the next card.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.8.0
 

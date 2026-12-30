@@ -24,7 +24,9 @@ class SpectrumPageRoute<T> extends RawPageRoute<T> {
     super.allowSnapshotting,
     super.requestFocus,
   }) : super(
-         builder: (context) => SpectrumSight(child: builder(context)),
+         builder: (context) => SpectrumSight(
+           child: RawStatusBarScrollToTop(child: builder(context)),
+         ),
          transitionsBuilder: const SpectrumPageTransitionsBuilder(),
        );
 }
@@ -59,7 +61,8 @@ class SpectrumPage<T> extends RawPage<T> {
   }) : super(transitionsBuilder: const SpectrumPageTransitionsBuilder());
 
   @override
-  Widget get child => SpectrumSight(child: super.child);
+  Widget get child =>
+      SpectrumSight(child: RawStatusBarScrollToTop(child: super.child));
 }
 
 /// The transition of a [SpectrumPageRoute], for a page a router makes

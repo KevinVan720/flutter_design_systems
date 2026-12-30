@@ -23,7 +23,9 @@ class NothingPageRoute<T> extends RawPageRoute<T> {
     super.allowSnapshotting,
     super.requestFocus,
   }) : super(
-         builder: (context) => NothingSight(child: builder(context)),
+         builder: (context) => NothingSight(
+           child: RawStatusBarScrollToTop(child: builder(context)),
+         ),
          transitionsBuilder: const NothingPageTransitionsBuilder(),
        );
 }
@@ -58,7 +60,8 @@ class NothingPage<T> extends RawPage<T> {
   }) : super(transitionsBuilder: const NothingPageTransitionsBuilder());
 
   @override
-  Widget get child => NothingSight(child: super.child);
+  Widget get child =>
+      NothingSight(child: RawStatusBarScrollToTop(child: super.child));
 }
 
 /// The transition of a [NothingPageRoute], for a page a router makes

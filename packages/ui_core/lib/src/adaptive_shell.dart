@@ -24,6 +24,7 @@ import 'list_detail.dart' show RawListDetail;
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
+import 'status_bar.dart';
 import 'toast.dart';
 
 /// Material's window size classes, by width in logical pixels.
@@ -1272,7 +1273,10 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
             settings: RouteSettings(name: name),
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,
-            pageBuilder: (context, _, _) => widget.branches![i](context),
+            // A design system may have no screen of its own that answers a tap on
+            // the status bar.
+            pageBuilder: (context, _, _) =>
+                RawStatusBarScrollToTop(child: widget.branches![i](context)),
           ),
         ],
       ),

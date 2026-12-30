@@ -1,3 +1,9 @@
+## 5.7.1
+
+### Fixed
+
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+
 ## 5.7.0
 
 ### Added

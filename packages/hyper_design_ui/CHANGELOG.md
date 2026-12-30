@@ -36,6 +36,7 @@
 - The words of a toast without a button stand in its middle. They stood 2 to the right.
 - The names of a `HyperNavigationRail` stand clear of the edge of their piece.
 - A press on the empty line of a `HyperTagInput` no longer fails an assertion in a debug build.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1
 
