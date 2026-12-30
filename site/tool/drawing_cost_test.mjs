@@ -144,7 +144,7 @@ async function open(look, size, page, held = false) {
   const tab = await browser.newPage(WINDOWS[size]);
   await tab.addInitScript(held => {
     const seen = window.drawing = {pictures: 0, frames: 0, passes: 0, area: 0, at: 0, still: false, programs: 0,
-      builtAt: 0};
+      builtAt: 0, quiet: 0};
     // Dart's periodic timers are the browser's.
     const every = window.setInterval;
     window.setInterval = (call, ...rest) => every((...values) => {
@@ -154,6 +154,7 @@ async function open(look, size, page, held = false) {
     let frame = true, pass = true;
     const tick = () => {
       frame = true;
+      seen.quiet++;
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -216,6 +217,7 @@ async function open(look, size, page, held = false) {
       gl[name] = function () {
         if (frame) {
           seen.frames++;
+          seen.quiet = 0;
           seen.at = performance.now();
           pass = true;
           frame = false;
@@ -263,7 +265,10 @@ async function open(look, size, page, held = false) {
     });
   }, held);
   await tab.goto(address(look, page));
-  await tab.waitForFunction(() => window.drawing.frames > 3, null, {timeout: LOAD_MS});
+  // A page may stand after three frames, and on a slow machine after two: then it is there once it has drawn none for
+  // three seconds in which it could.
+  await tab.waitForFunction(() => window.drawing.frames > 3 || window.drawing.frames > 0 && window.drawing.quiet > 180,
+    null, {timeout: LOAD_MS});
   await tab.waitForTimeout(3000);
   // From here on Stint's day stands still, whatever is asked of the page and however long it takes.
   await tab.evaluate(() => {
@@ -373,8 +378,12 @@ async function chatField(look) {
 
 // Ten letters in a chat, whose [field] is there, the page's clocks held or [running].
 async function write(tab, field, running) {
-  await tab.touchscreen.tap(...field);
-  await tab.waitForTimeout(800);
+  // Again where a slow page took no touch yet.
+  for (let presses = 0; presses < 5; presses++) {
+    await tab.touchscreen.tap(...field);
+    await tab.waitForTimeout(800);
+    if (await tab.evaluate(() => document.activeElement?.matches('input, textarea'))) break;
+  }
   if (running) await letClocksRun(tab);
   await tab.keyboard.type('T');
   await tab.waitForTimeout(300);
