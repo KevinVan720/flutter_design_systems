@@ -1,4 +1,5 @@
-import 'package:flutter/semantics.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
@@ -22,11 +23,13 @@ void main() {
             ),
           ),
         );
-        showPixelDialog<void>(
-          context: page,
-          builder: (context) => PixelDialog(
-            title: const Text('Delete book?'),
-            semanticLabel: name,
+        unawaited(
+          showPixelDialog<void>(
+            context: page,
+            builder: (context) => PixelDialog(
+              title: const Text('Delete book?'),
+              semanticLabel: name,
+            ),
           ),
         );
         await tester.pumpAndSettle();
