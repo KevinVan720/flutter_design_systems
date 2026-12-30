@@ -6,6 +6,8 @@
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
 - **New: `RawStatGroup`** round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its own tile, so the
   longer figure was the smaller one.
+- **New: the skill has a page on painting a widget of your own**, a chart or a dial say, that looks like the package's:
+  `liquid-glass-design-ui-screens`.
 - **On a sheet a `GlassList` has the sheet's ground.** On a grouped one short of its full height the glass shows between the cards, and in the
   dark the list was black on the sheet's grey.
 - **A `GlassSheet` that all but reaches its full height is as at that**, opaque and as wide as the screen, as an iPhone's, by itself or raised by the

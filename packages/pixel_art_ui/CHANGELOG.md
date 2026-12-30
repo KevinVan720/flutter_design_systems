@@ -1,5 +1,10 @@
 ## 5.7.3
 
+### Added
+
+- The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
+
 ### Fixed
 
 - The arrows of a `PixelBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the

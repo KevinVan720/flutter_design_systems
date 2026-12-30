@@ -4,6 +4,8 @@
 
 - `StreamlineStatGroup` round `StreamlineStat`s that stand beside each other draws their figures in one size. Each
   shrank to its own tile, so the longer figure was the smaller one.
+- The skill `streamline-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Changed
 

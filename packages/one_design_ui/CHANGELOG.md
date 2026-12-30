@@ -6,6 +6,8 @@
   tile, so the longer figure was the smaller one.
 - `OneSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
   that goes from light to dark: they change on the way, when both colours can be read.
+- The skill `one-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Fixed
 
