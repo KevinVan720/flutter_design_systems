@@ -21,6 +21,7 @@
   couldn't be read on the accent. A sign in a colour of your own follows where it reads `TermTheme.of` in the row.
 - The cursor on a row whose `padding` leaves no cell before its words has no brackets. They ran through the first letter.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The rows of a `TermCommandPalette` draw a command's `leading`, as a menu's do. It was left out.
 
 ## 5.10.1
 
