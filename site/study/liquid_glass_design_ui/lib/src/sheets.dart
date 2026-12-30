@@ -130,16 +130,21 @@ class _SheetBodyState extends State<_SheetBody> {
       children: [
         _bar(context),
         Flexible(
-          child: _OnUnderKeyboard(
-            child: _Measured(
-              onSize: (size) {
-                if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height + (GlassSizes.isDesktopOf(context) ? _footHigh : 0));
-              },
-              child: Padding(
-                padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
-                child: Builder(builder: _parts),
+          child: GlassList(
+            background: false,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            children: [
+              _Measured(
+                onSize: (size) {
+                  if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height + (GlassSizes.isDesktopOf(context) ? _footHigh : 0));
+                },
+                child: Padding(
+                  padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
+                  child: Builder(builder: _parts),
+                ),
               ),
-            ),
+            ],
           ),
         ),
         if (GlassSizes.isDesktopOf(context)) _foot(context),
@@ -316,35 +321,3 @@ Future<T?> _ask<T>(BuildContext context, {required String title, String? message
           ],
         )
         as T?;
-
-/// What scrolls and ends at a phone's keyboard, where a field in it is brought to. It is drawn on under the keyboard: a browser's floats over the
-/// page and leaves some of it to see.
-class _OnUnderKeyboard extends StatelessWidget {
-  const _OnUnderKeyboard({super.key, this.controller, this.padding, required this.child});
-
-  final ScrollController? controller;
-  final EdgeInsets? padding;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final view = View.of(context);
-    MediaQuery.viewInsetsOf(context);
-    return ClipRect(
-      clipper: _DownBy(view.viewInsets.bottom / view.devicePixelRatio),
-      child: SingleChildScrollView(controller: controller, padding: padding, clipBehavior: Clip.none, child: child),
-    );
-  }
-}
-
-class _DownBy extends CustomClipper<Rect> {
-  const _DownBy(this.keyboard);
-
-  final double keyboard;
-
-  @override
-  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width, size.height + keyboard);
-
-  @override
-  bool shouldReclip(_DownBy old) => keyboard != old.keyboard;
-}

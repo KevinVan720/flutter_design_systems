@@ -223,17 +223,24 @@ class _PagePosition extends ScrollPositionWithSingleContext {
   bool changed = false;
   bool _wasAtEnd = false;
 
+  // What is in it is laid out before this in a [SingleChildScrollView], and after
+  // it in a [ListView]: whether that [changed] is known at the end alone.
   @override
   bool applyViewportDimension(double viewportDimension) {
-    _wasAtEnd = keepsEnd && !changed && _isAtEnd(this);
-    changed = false;
+    _wasAtEnd = keepsEnd && _isAtEnd(this);
     return super.applyViewportDimension(viewportDimension);
   }
 
   @override
   bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
-    if (_wasAtEnd && !_isPastAnEnd) correctPixels(maxScrollExtent);
-    _wasAtEnd = false;
+    final stays = _wasAtEnd && !changed && !_isPastAnEnd;
+    _wasAtEnd = changed = false;
+    // A list lays its rows out again where it stands now.
+    if (stays && pixels != maxScrollExtent) {
+      correctPixels(maxScrollExtent);
+      super.applyContentDimensions(minScrollExtent, maxScrollExtent);
+      return false;
+    }
     // It is laid out for the first time, at the place that was kept.
     if (!haveDimensions && pixels > maxScrollExtent) {
       correctPixels(maxScrollExtent);

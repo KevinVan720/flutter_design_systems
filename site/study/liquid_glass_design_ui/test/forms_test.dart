@@ -51,7 +51,7 @@ void main() {
         await studio.open(tester, 'page=$page&lang=${language.name}', width: _mac.width, height: _mac.height);
         await press(tester, starting(key));
         Finder on(String words) => find.descendant(of: find.byType(GlassSheet), matching: find.text(words));
-        final inSheet = find.descendant(of: find.byType(GlassSheet), matching: find.byType(SingleChildScrollView)).first;
+        final inSheet = find.descendant(of: find.byType(GlassSheet), matching: find.byType(GlassList)).first;
         final body = tester.getRect(inSheet), cancel = tester.getRect(on(w.cancel)), keep = tester.getRect(on(main).last);
         expect(find.descendant(of: find.byType(GlassSheet), matching: find.byIcon(CupertinoIcons.xmark)), findsNothing, reason: page);
         expect(cancel.top, greaterThan(body.bottom), reason: page);

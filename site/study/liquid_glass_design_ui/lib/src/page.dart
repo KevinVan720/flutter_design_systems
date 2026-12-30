@@ -209,13 +209,16 @@ class _PageState extends State<_Page> {
         padding: EdgeInsets.only(bottom: keys),
         child: under(
           foot: foot,
-          _OnUnderKeyboard(
+          GlassList(
             key: context.scrollKey,
+            background: false,
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, (keys > 0 ? 0 : foot) + covered + 24),
-            child: InsidePage(
-              child: head.isEmpty ? page.body : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...head, page.body]),
-            ),
+            children: [
+              InsidePage(
+                child: head.isEmpty ? page.body : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...head, page.body]),
+              ),
+            ],
           ),
         ),
       );
