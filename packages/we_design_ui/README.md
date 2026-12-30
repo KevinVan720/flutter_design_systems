@@ -4,12 +4,12 @@ A design system for Flutter based on WeUI, that of WeChat's mini programs: white
 Text is large, and the main button is green. It suits a short task on a phone, such as a booking, a payment or a form.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="WeUI on a 1024 × 768 desktop in light mode: a project's chat in white bubbles on pale grey, beside the list of projects.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="WeUI on a 1024 × 768 desktop in light mode: a chat with an agent in white bubbles on pale grey, beside the list of chats.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_light.webp" width="26%" alt="WeUI on a 402 × 874 phone in light mode: questions from agents on white cards, each with its two answers, and the running timer over the bar.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="WeUI on a 1024 × 768 desktop in dark mode: a board of tasks in four columns of near-black cards, and one green button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_dark.webp" width="26%" alt="WeUI on a 402 × 874 phone in dark mode: a project's chat, a question with its answers on a card, and the message field at the bottom.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_dark.webp" width="26%" alt="WeUI on a 402 × 874 phone in dark mode: projects on near-black cards, each with a coloured icon, a line for its hours, and its people and agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=weui) · [API reference](https://pub.dev/documentation/we_design_ui/latest/)

@@ -18,9 +18,9 @@ screenshots:
     path: screenshots/desktop_light.webp
   - description: "Studio on a 402 × 874 phone in light mode: the running timer on an amber display, over buttons to stop and switch, and a row of them for the main pages."
     path: screenshots/phone_light.webp
-  - description: "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display."
+  - description: "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp on the main button of each, the running timer on a display."
     path: screenshots/desktop_dark.webp
-  - description: "Studio on a 402 × 874 phone in dark mode: a project's chat on graphite metal, with three pictures to choose from and a lit Send now button."
+  - description: "Studio on a 402 × 874 phone in dark mode: a chat with an agent on graphite metal, its question on a card with a lit Save both button."
     path: screenshots/phone_dark.webp
 
 environment:

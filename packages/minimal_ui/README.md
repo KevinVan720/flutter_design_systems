@@ -5,7 +5,7 @@ one accent colour. It suits an app that people work in for hours, with lists, ta
 what matters most, not frames or colours.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in light mode: a project's chat with three pictures to choose a cover from, and a card that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in light mode: a chat with an agent on plain white, its question on a card with thin lines and one blue button.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="26%" alt="Minimal on a 402 × 874 phone in light mode: the running timer between thin lines, and questions from agents with one blue button each.">
 </p>
 <p>

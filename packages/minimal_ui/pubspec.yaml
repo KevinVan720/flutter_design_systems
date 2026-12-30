@@ -14,7 +14,7 @@ topics:
   - theme
   - minimalism
 screenshots:
-  - description: "Minimal on a 1024 × 768 desktop in light mode: a project's chat with three pictures to choose a cover from, and a card that asks before it sends."
+  - description: "Minimal on a 1024 × 768 desktop in light mode: a chat with an agent on plain white, its question on a card with thin lines and one blue button."
     path: screenshots/desktop_light.webp
   - description: "Minimal on a 402 × 874 phone in light mode: the running timer between thin lines, and questions from agents with one blue button each."
     path: screenshots/phone_light.webp

@@ -19,7 +19,7 @@ screenshots:
     path: screenshots/tablet_light.webp
   - description: "HyperOS on a 402 × 874 phone in light mode: the running timer on a blue sky, over clear cards and a floating bar."
     path: screenshots/phone_light.webp
-  - description: "HyperOS on a 1024 × 768 tablet in dark mode: a project's chat on black, with its stages and hours on dark cards at the side."
+  - description: "HyperOS on a 1024 × 768 tablet in dark mode: the days of a week as lines with blocks of work, on dark cards on black."
     path: screenshots/tablet_dark.webp
   - description: "HyperOS on a 402 × 874 phone in dark mode: projects with coloured signs and bars for their hours on dark cards, over a floating bar."
     path: screenshots/phone_dark.webp

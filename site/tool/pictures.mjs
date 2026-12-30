@@ -42,12 +42,21 @@ const body = 'data:image/svg+xml;base64,' + fs.readFileSync(new URL('assets/phon
 
 export async function camera({reducedMotion = 'reduce'} = {}) {
   const browser = await chromium.launch({channel: 'chromium', args: ['--enable-gpu', '--use-angle=default']});
-  const canvas = await (await browser.newContext()).newPage();
+  const desk = await browser.newContext(), idle = [];
 
   // [shot] drawn [width] × [height] large as WebP, and its colours on a coarse grid, to compare two by. A [quality] of 1
-  // keeps every pixel. [inPhone], the shot is the screen of the drawn phone, on a clear ground.
-  const drawn = (shot, {width, height, quality = .8, type = 'png', inPhone = false}) => canvas.evaluate(
-    async ([shot, width, height, quality, type, body]) => {
+  // keeps every pixel. [inPhone], the shot is the screen of the drawn phone, on a clear ground. Each picture at a time has
+  // a canvas of its own; on one they would wait for each other.
+  const drawn = async (shot, options) => {
+    const canvas = idle.pop() ?? await desk.newPage();
+    try {
+      return await drawnOnto(canvas, shot, options);
+    } finally {
+      idle.push(canvas);
+    }
+  };
+  const drawnOnto = async (canvas, shot, {width, height, quality = .8, type = 'png', inPhone = false}) => {
+    const {webp, seen} = await canvas.evaluate(async ([shot, width, height, quality, type, body]) => {
       const load = async source => {
         const image = Object.assign(new Image(), {src: source});
         await image.decode();
@@ -72,10 +81,13 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
         draw.drawImage(image, 0, 0, width, height);
       }
       const {data} = draw.getImageData(0, 0, width, height);
-      const seen = [];
-      for (let at = 0; at < data.length; at += 4 * 7) seen.push(data[at], data[at + 1], data[at + 2]);
-      return {webp: sheet.toDataURL('image/webp', quality).split(',')[1], seen};
+      // One string of bytes: a list of so many numbers takes a second to hand over.
+      let seen = '';
+      for (let at = 0; at < data.length; at += 4 * 7) seen += String.fromCharCode(data[at], data[at + 1], data[at + 2]);
+      return {webp: sheet.toDataURL('image/webp', quality).split(',')[1], seen: btoa(seen)};
     }, [shot, width, height, quality, type, inPhone && body]);
+    return {webp, seen: Buffer.from(seen, 'base64')};
+  };
 
   // The page at [url] in a window [width] × [height] large, at two pixels a point, once it is drawn and stands still:
   // its fonts are in and its parts have arrived. The timer's figures go on, unless it is [held]: then the app's clocks
@@ -160,5 +172,5 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
     }
   }
 
-  return {still, drawn, canvas, close: () => browser.close()};
+  return {still, drawn, close: () => browser.close()};
 }
