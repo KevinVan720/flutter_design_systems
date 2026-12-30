@@ -14,6 +14,7 @@ import 'package:web/web.dart' as web;
 
 import 'in_turn.dart';
 import 'modal_focus.dart';
+import 'page_ground_web.dart';
 import 'preview_look.dart';
 import 'preview_page.dart';
 import 'preview_platform.dart';
@@ -45,7 +46,7 @@ void runPreview(Map<String, Future<PreviewLook> Function()> lookLoaders) {
   // own menu, as it does in an app, instead of the browser's.
   if (kIsWeb) BrowserContextMenu.disableContextMenu().ignore();
   answerModalFocus();
-  runApp(Preview(lookLoaders: lookLoaders));
+  runApp(onPage(Preview(lookLoaders: lookLoaders)));
 }
 
 class Preview extends StatefulWidget {

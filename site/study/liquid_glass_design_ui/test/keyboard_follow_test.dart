@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -38,6 +39,38 @@ void main() {
         expect(between(), moreOrLessEquals(rest, epsilon: .5), reason: 'the keyboard $high high');
         expect(field(), greaterThanOrEqualTo(foot), reason: 'the field dips, the keyboard $high high');
       }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+
+  for (final (page, act) in const [('detail', null), ('tasks', 'New task')]) {
+    testWidgets('What scrolls is drawn on under the keyboard, $page', (tester) async {
+      tester.view
+        ..physicalSize = const Size(402, 780)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final launch = StintLaunch.fromUri(Uri.parse('https://stint.example/?page=$page'));
+      await tester.pumpWidget(stintPlain(launch, launch.createRepository()..latency = Duration.zero));
+      Future<void> wait() async {
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+      }
+
+      await wait();
+      if (act != null) {
+        await tester.tap(find.bySemanticsLabel(act).last);
+        await wait();
+      }
+      await tester.tapAt(tester.getTopLeft(find.byType(EditableText).last) + const Offset(20, 8));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 330);
+      await wait();
+      final scroll = find.ancestor(of: find.byType(EditableText).last, matching: find.byType(SingleChildScrollView)).last;
+      final box = tester.getRect(scroll);
+      expect(box.bottom, moreOrLessEquals(450, epsilon: 5), reason: 'it ends at the keyboard, so that a field is brought over it');
+      final clip = tester.renderObject<RenderClipRect>(find.ancestor(of: scroll, matching: find.byType(ClipRect)).first);
+      expect(clip.clipper!.getClip(box.size).bottom + box.top, greaterThanOrEqualTo(780));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
     });

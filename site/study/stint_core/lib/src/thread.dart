@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,7 +12,8 @@ import 'models.dart';
 /// A task's comments, oldest first, each in the look's own [bubble] and the
 /// first of a day under its [day] line. Opened, it starts at its first day's
 /// line and leaves the page where it stands (the page above it may hold the
-/// tabs that opened it); one that joins the end is brought into view.
+/// tabs that opened it); one that joins the end is brought into view. As a
+/// phone's keyboard comes and goes, what stood over the field stays over it.
 class TaskThread extends StatefulWidget {
   const TaskThread({
     super.key,
@@ -39,8 +42,11 @@ class TaskThread extends StatefulWidget {
   State<TaskThread> createState() => _TaskThreadState();
 }
 
-class _TaskThreadState extends State<TaskThread> {
+class _TaskThreadState extends State<TaskThread> with WidgetsBindingObserver {
   final _latest = GlobalKey();
+
+  /// How far the keyboard had come up when it was last heard of.
+  double _keyboard = 0;
 
   /// The comments shown so far; counted as the thread opens, so the first
   /// that joins is seen to join.
@@ -52,7 +58,39 @@ class _TaskThreadState extends State<TaskThread> {
   void initState() {
     super.initState();
     _count = _thread.length;
+    WidgetsBinding.instance.addObserver(this);
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    final keyboard = View.of(context).viewInsets.bottom, was = _keyboard;
+    _keyboard = keyboard;
+    final page = Scrollable.maybeOf(context)?.position;
+    if (page == null || !page.hasContentDimensions) return;
+    if (was == 0 && keyboard > 0) {
+      _keep(page, page.pixels, page.maxScrollExtent - page.pixels);
+    }
+  }
+
+  /// Keeps what stood over the field over it with each frame, as the page makes
+  /// room for the keyboard in steps and the field grows, until the keyboard has
+  /// gone: [under] is how much of the page was hidden there when it was [at].
+  void _keep(ScrollPosition page, double at, double under) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !page.hasContentDimensions) return;
+        final end = page.maxScrollExtent;
+        // The reader scrolled.
+        if ((page.pixels - at).abs() > .5) under = end - page.pixels;
+        final to = math.max(page.minScrollExtent, end - under);
+        if ((page.pixels - to).abs() > .5) page.jumpTo(to);
+        if (_keyboard > 0) _keep(page, page.pixels, under);
+      });
 
   @override
   void didUpdateWidget(TaskThread old) {

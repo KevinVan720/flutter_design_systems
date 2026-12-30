@@ -14,6 +14,7 @@ import 'package:web/web.dart' as web;
 
 import 'generated/studies.dart' as studies;
 import 'modal_focus.dart';
+import 'page_ground_web.dart';
 import 'phone.dart';
 import 'preview_platform.dart';
 
@@ -34,11 +35,13 @@ void runStudy(String look) {
   runWidget(
     View(
       view: phone.view,
-      child: _Study(
-        look: look,
-        launch: launch,
-        host: _Host(asked, android: studies.android.contains(look)),
-        phone: phone,
+      child: onPage(
+        _Study(
+          look: look,
+          launch: launch,
+          host: _Host(asked, android: studies.android.contains(look)),
+          phone: phone,
+        ),
       ),
     ),
   );
@@ -435,7 +438,7 @@ class _StudyState extends State<_Study> {
           child: Center(
             child: Text(
               'Opening Stint…',
-              style: TextStyle(color: Color(0xff53565b), fontSize: 16),
+              style: TextStyle(color: Color(0xff808488), fontSize: 16),
             ),
           ),
         );
