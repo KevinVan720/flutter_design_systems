@@ -123,7 +123,7 @@ class RetroDesktopMenuBar extends StatelessWidget {
         : 0.0;
     return RawMenuBar(
       menus: menus,
-      // One row lit, the keys' or the pointer's, whichever moved last (retroDesktopMenuRowLit,
+      // One row lit, the keys' or the pointer's, whichever moved last (retroDesktopMenuRowHighlighted,
       // RetroDesktopPointerFocus): ui_core's own highlight also hands the keys to a row that comes to stand under a
       // resting pointer, so a menu opened from the keys would light the row under the mouse, not its first; the
       // period's menus (and a desktop's today) wait for the pointer to move.
@@ -217,7 +217,7 @@ class RetroDesktopMenuBar extends StatelessWidget {
       itemBuilder: (context, entry, level, states) {
         final enabled = !states.contains(WidgetState.disabled);
         // In a menu one row is lit, the keyboard's or the pointer's, whichever moved last
-        // (retroDesktopMenuRowLit): opened by a click, the focus ui_core puts on the first row lit it before the
+        // (retroDesktopMenuRowHighlighted): opened by a click, the focus ui_core puts on the first row lit it before the
         // pointer came near, and it read as chosen; and the pointer resting on one row while the keys moved to
         // another lit both.
         final lit =
