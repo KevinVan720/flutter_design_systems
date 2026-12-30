@@ -22,7 +22,7 @@ A switch turns one setting on or off, at once.
 - `String? semanticLabel`: What a screen reader calls it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 

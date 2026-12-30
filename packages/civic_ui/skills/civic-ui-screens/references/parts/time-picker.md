@@ -17,7 +17,7 @@ A time picker takes a time of day.
 - `required ValueChanged<RawTimeOfDay?>? onChanged`: Receives the time typed.
 - `String? labelText`: Asks for the time.
 - `String? helperText`: Gives an example (“For example, 9:30 AM”).
-- `String? errorText`: What to fix; null while the time is fine.
+- `String? errorText`: The error text; null when there is no error.
 - `bool? alwaysUse24HourFormat`: Asks for the hour from 0 to 23, with no AM or PM.
 - `bool autofocus = false`
 

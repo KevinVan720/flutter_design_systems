@@ -1,6 +1,5 @@
-/// Studio's two containers: [StudioPanel], a module of brushed metal set in
-/// the chassis (chrome), and [StudioDisplay], a recessed pane of glass that
-/// content is read on.
+/// The two surfaces: [StudioPanel] for controls and [StudioDisplay] for
+/// content.
 library;
 
 import 'dart:math' as math;
@@ -12,26 +11,21 @@ import 'package:ui_core/ui_core.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A surface for controls.
-/// A panel: a module of brushed anodised metal, flush with the chassis, its
-/// top edge catching the light. Controls and legends stand on it; what
-/// people read goes on a [StudioDisplay] set into it.
-///
-/// Reads [style]'s `fill`, `foreground` and `padding`, then
-/// [StudioComponentThemes.panel].
+/// A surface for controls, of brushed metal. Text and lists to read stand
+/// better on a [StudioDisplay].
 ///
 /// ```dart
 /// StudioPanel(child: Row(children: [StudioButton(Text('Mark'), onPressed: mark)]))
 /// ```
 class StudioPanel extends StatelessWidget {
-  /// A panel round [child].
+  /// A panel with [child].
   const StudioPanel({super.key, required this.child, this.padding, this.style});
 
-  /// What stands on it.
+  /// The content.
   final Widget child;
 
-  /// Round [child]; 16 on every side when null. With [EdgeInsets.zero] a
-  /// picture or rows fill the panel and take its corners.
+  /// The space round [child]; null is 16 on all sides. With [EdgeInsets.zero] a
+  /// picture or rows reach the edge and take the panel's corners.
   final EdgeInsetsGeometry? padding;
 
   /// Its style, over [StudioComponentThemes.panel].
@@ -161,23 +155,14 @@ class _Cheeks extends CustomPainter {
       old.shadow != shadow;
 }
 
-/// A card for content.
-/// A display: a pane of glass set into the metal, shadow falling inside it
-/// from its top edge. Content is read on it: an episode, a list, notes. Pale
-/// in light mode and dark in dark mode; [readout] makes it a readout window's glass,
-/// lit in the indicator's hue from behind in light mode and dark in dark mode.
-///
-/// With [onTap] it is pressable as a whole (a card): held, or with the
-/// keyboard on it, the pane glows from inside its recess.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge` (the edge) and `padding`,
-/// then [StudioComponentThemes.display].
+/// A card for content to read. With [onTap] it can be pressed as a whole.
+/// [readout] gives it the coloured surface of a number display.
 ///
 /// ```dart
 /// StudioDisplay(child: Text(episode.notes))
 /// ```
 class StudioDisplay extends StatelessWidget {
-  /// A pane round [child].
+  /// A card with [child].
   const StudioDisplay({
     super.key,
     required this.child,
@@ -188,22 +173,22 @@ class StudioDisplay extends StatelessWidget {
     this.style,
   });
 
-  /// What is read on it.
+  /// The content.
   final Widget child;
 
-  /// Round [child]; 16 all round when null. A pane of rows passes its own
-  /// (the rows bring their padding). With [EdgeInsets.zero] a picture or rows
-  /// fill the pane and take its corners.
+  /// The space round [child]; null is 16 on all sides. With [EdgeInsets.zero] a
+  /// picture or rows reach the edge and take the card's corners.
   final EdgeInsetsGeometry? padding;
 
-  /// What a press does, when it is a card.
+  /// Called when pressed; null makes a card that can't be.
   final VoidCallback? onTap;
 
-  /// Whether it is a readout window's glass: lit from behind in light mode, dark in
-  /// dark mode.
+  /// Whether it has the surface of a number display, in a tint of the accent
+  /// colour in light mode and dark in dark mode.
   final bool readout;
 
-  /// What a screen reader calls it when it is pressable.
+  /// The name for a screen reader, which reads it in place of the content when
+  /// the card can be pressed.
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.display].

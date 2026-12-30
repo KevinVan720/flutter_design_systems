@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`LedgerSheet.show<T>(context, …)` gives `Future<T?>`: Raises a transient sheet over the whole app (the app's root navigator, `LedgerHost.navigatorOf`): an `LedgerSheetShell` headed by `title`, holding `builder`'s parts and `foot`'s actions.
+`LedgerSheet.show<T>(context, …)` gives `Future<T?>`: Shows a sheet with `title`, the content of `builder` and the buttons of `foot`.
 
 - `BuildContext context`
 - `required String title`: Heading at the top of the panel.

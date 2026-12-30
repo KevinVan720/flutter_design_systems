@@ -8,15 +8,12 @@ import 'glyphs.dart';
 import 'parts/relight.dart';
 import 'theme.dart';
 
-/// Keeps a list at its end while rows come in there (a chat, a log, a live
-/// feed), and leaves it alone once its reader looks elsewhere; a raised key
-/// over its foot then goes back to the newest row, with the count of those that
-/// came since. The reader lets go with the wheel, a finger, a key, the scroll
-/// bar or by dragging over the text with a mouse. Under Reduce Motion the list
-/// stands at its new end at once.
+/// Keeps a list at its end while new rows come in, as in a chat or a log. When
+/// the user scrolls away it stops, and a button goes back to the end and tells
+/// how many rows are new.
 ///
-/// In a chat, [keepInView] lets a long answer be read from its start: the list
-/// stands still once the question is at the top.
+/// In a chat, [keepInView] keeps the last question on the page while a long
+/// answer comes in.
 ///
 /// ```dart
 /// StudioFollowEnd(
@@ -26,7 +23,7 @@ import 'theme.dart';
 /// )
 /// ```
 class StudioFollowEnd extends StatelessWidget {
-  /// Follows the end of [child], scrolled by [controller].
+  /// Keeps [child] at its end, which scrolls with [controller].
   const StudioFollowEnd({
     super.key,
     required this.controller,
@@ -40,41 +37,40 @@ class StudioFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The controller [child] scrolls on.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// The list, with the newest row last.
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat; the next question's key follows anew. Null: the list
-  /// always follows its end, as a log or a feed does.
+  /// The key of a row that stays on the page, as the last question of a chat;
+  /// the list then stops when that row is at the top. Null always follows the
+  /// end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list, as far from every edge. At
-  /// [AlignmentDirectional.bottomEnd] it leaves the middle free, for rows with
-  /// buttons of their own.
+  /// Where the button stands over the list. [AlignmentDirectional.bottomEnd]
+  /// keeps the middle free.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// How many rows came since the user scrolled away; 0 shows no number.
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called with false when the user scrolls away from the end, and with true
+  /// when the list follows it again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader; null says it in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
-  /// `RawWidgetsLocalizations.newCountLabel`.
+  /// The label of the button for a number of new rows; null says it in the
+  /// user's language.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over [StudioComponentThemes.followEnd].
+  /// Its style, over [StudioComponentThemes.followEnd].
   ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Uses only `motion` and `padding`, which is the distance of the button from
+  /// the edges.
   final StudioStyle? style;
 
   @override

@@ -22,14 +22,14 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.
 - `WidgetStatesController? statesController`: Observes or updates the control’s widget states.
-- `bool busy = false`: Whether its press is being sent: it shows `busyLabel` by a turning arc and takes no press.
-- `String? busyLabel`: The text while `busy` ("Sending"); null: "Loading" in the reader's language.
+- `bool busy = false`: Whether its action is running.
+- `String? busyLabel`: The label while `busy`; "Loading" in the app's language when null.
 
-`CivicButton.label(…)`: The page's action from its text alone: `CivicButton.label('Continue', onPressed: ...)` is `CivicButton(child: Text('Continue'), ...)`. Also takes `String label`. Without `child`.
+`CivicButton.label(…)`: The main action of a page, with a text as its label. Also takes `String label`. Without `child`.
 
-`CivicButton.secondary(…)`: An action beside the page's one: Save and come back later, Cancel.
+`CivicButton.secondary(…)`: Another action, such as "Save and come back later".
 
-`CivicButton.start(…)`: The start of a service, larger, with an arrow: Start now. Without `isDestructiveAction`.
+`CivicButton.start(…)`: A larger button with an arrow that starts a service, such as "Start now". Without `isDestructiveAction`.
 
 ## Save a draft
 

@@ -11,16 +11,9 @@ import 'paint.dart';
 import 'spring.dart';
 import 'style_slots.dart';
 
-/// The surface a choice wears (a toggle, a segment, a chip, a day): Civic's
-/// button material with its state read from [states]. Chosen, it is solid
-/// in the action colour with its text in the surface's own colour and a
-/// tick before them, so the choice reads without colour; not chosen, the
-/// action's tint with its text in the action colour. A pointer over it
-/// deepens it, a press sinks it onto its solid edge (or, with no edge,
-/// deepens it a step more), a keyboard focus floods it yellow over the text colour
-/// bar; a surface that cannot be used greys. Plumbing of the choice parts.
+/// The surface of something that can be selected, such as a toggle or a chip.
 class CivicChoiceSurface extends StatelessWidget {
-  /// A choice's surface.
+  /// A surface for [child].
   const CivicChoiceSurface({
     super.key,
     required this.states,
@@ -38,54 +31,44 @@ class CivicChoiceSurface extends StatelessWidget {
     this.alignment = AlignmentDirectional.center,
   });
 
-  /// The surface's states: selected, hovered, pressed, focused, disabled.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// The text.
+  /// The label.
   final Widget child;
 
-  /// The styles it reads, first first; fill, foreground and edge by state,
-  /// side, depth (the solid edge under it), shadows, shape, borderRadius and
-  /// corners, fixedSize, minimumSize and maximumSize, padding, textStyle and
-  /// iconSize (the tick and the glyph).
+  /// The styles, the first one wins.
   final List<RawStyle?> styles;
 
-  /// Whether it stands on a solid edge a press sinks onto (a toggle's, a
-  /// segment's); a chip's and a day's surfaces have none.
+  /// Whether it has a solid edge at the bottom.
   final bool edge;
 
-  /// Whether a chosen surface shows a tick before its text.
+  /// Whether it shows a check mark when selected.
   final bool tick;
 
-  /// Whether a surface not chosen measures as wide as it would with its tick,
-  /// so a band of surfaces stands the same whatever is chosen (a segmented
-  /// control's, a toggle group's): it neither stacks nor moves its surfaces as
-  /// a choice changes. The text stands centred in the space.
+  /// Whether it keeps space for the check mark, so that its width doesn't
+  /// change.
   final bool reserveTickSpace;
 
-  /// Its own corners' step, an app's `corners` over it; null, square (a
-  /// segment inside its band).
+  /// The corners when the styles set none; square when null.
   final RawCorner? corner;
 
-  /// Whether it stands in a frame that clips it (a segment in its band): the
-  /// frame's corners are its corners, concentric, and its styles' outline
-  /// is not drawn on it.
+  /// Whether it is inside a frame that sets the corners.
   final bool nested;
 
-  /// Space round the text; null: 16 across, 8 over and under.
+  /// The space around the label.
   final EdgeInsetsGeometry? padding;
 
-  /// Its least height, the edge included; null: the theme's
-  /// [CivicThemeData.controlHeight].
+  /// The least height; [CivicThemeData.controlHeight] when null.
   final double? minHeight;
 
-  /// Its text's style; null: the button's.
+  /// The style of the label; the one of a button when null.
   final TextStyle? textStyle;
 
-  /// A glyph before the text (after the tick).
+  /// An icon before the label.
   final Widget? leading;
 
-  /// Where the text stands on the surface.
+  /// Where the label is.
   final AlignmentGeometry alignment;
 
   @override
@@ -234,8 +217,7 @@ class CivicChoiceSurface extends StatelessWidget {
   }
 }
 
-/// [child], measured [extra] wider than it is (its intrinsic widths), laid
-/// out and painted as it is: space kept for what another state adds.
+/// Reports a width that is [extra] larger, to keep space for a check mark.
 class _WiderBy extends SingleChildRenderObjectWidget {
   const _WiderBy({required this.extra, required Widget super.child});
 

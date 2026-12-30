@@ -10,11 +10,11 @@ A file upload takes a file from someone’s device.
 
 - `required Widget label`: Identifies the attachment field.
 - `required VoidCallback? onPressed`: Opens the browser’s file chooser.
-- `String? buttonLabel`: The key's legend; null says `ApplianceLocalizations.chooseFileLabel` ("Choose a file").
-- `Widget? hint`: What it takes ("PNG or JPG, up to 10 MB").
-- `Widget? icon`: The glyph beside the lamp, over the text; null: the upload glyph.
-- `bool active = false`: Whether a file is being dragged over it.
-- `String? errorText`: What is wrong with the file, under the zone beside a red lamp, as a text field shows it; the zone's key says it is invalid.
+- `String? buttonLabel`: The label of the button; null uses `ApplianceLocalizations.chooseFileLabel`, "Choose a file".
+- `Widget? hint`: A text below the label, as "PNG or JPG, up to 10 MB".
+- `Widget? icon`: The icon above the label; null shows one for an upload.
+- `bool active = false`: Whether a file is held over it; its light is then on.
+- `String? errorText`: The error text under it.
 
 ## Attach a file
 

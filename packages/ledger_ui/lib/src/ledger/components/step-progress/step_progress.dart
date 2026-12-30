@@ -1,4 +1,4 @@
-/// How far through a form a person is, in Ledger's hand.
+/// The steps of a form.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,21 +17,15 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// How far through a run of steps a person is (Payee, Amount, Review): each
-/// step a numbered mark on one rule, a step done a disc of the text colour with its
-/// tick, the step at hand ringed in the text colour round its figure, the steps to
-/// come ringed in the light rule round theirs; the rule darkened up to the
-/// step at hand. Each step's name in the mono capitals under its mark (the
-/// one at hand in the text colour). A screen reader hears it as one line: "Step 2
-/// of 3, Amount". The marks move in Ledger's one motion as [currentStep]
-/// changes. Where the names have no room, on a phone with many steps or with
-/// long words, they give way to the step at hand's name alone.
+/// The steps of a form, and which one is open.
+///
+/// Where the names don't fit, only the open step's is shown.
 ///
 /// ```dart
 /// LedgerStepProgress(steps: const [Text('Payee'), Text('Amount'), Text('Review')], currentStep: 1)
 /// ```
 class LedgerStepProgress extends StatelessWidget {
-  /// [steps], [currentStep] the one at hand (from 0).
+  /// The [steps], open at [currentStep].
   const LedgerStepProgress({
     required this.steps,
     required this.currentStep,
@@ -39,13 +33,13 @@ class LedgerStepProgress extends StatelessWidget {
     super.key,
   }) : assert(currentStep >= 0);
 
-  /// The steps' names.
+  /// The names of the steps; at least two.
   final List<Widget> steps;
 
-  /// The step at hand, from 0.
+  /// The open step, from 0.
   final int currentStep;
 
-  /// Its look, over `components.progress`.
+  /// Its style, over [LedgerComponentThemes.progress].
   ///
   /// Doesn't use `padding`.
   final LedgerStyle? style;
@@ -61,8 +55,7 @@ class LedgerStepProgress extends StatelessWidget {
     );
   }
 
-  /// Whether each name's words stand whole in a room [each] wide, with some of
-  /// it left between two names.
+  /// Whether the names fit when each has [each] of width.
   bool _wordsFit(BuildContext context, double each, TextStyle face) {
     final locale = Localizations.maybeLocaleOf(context);
     final painter = TextPainter(
@@ -198,7 +191,7 @@ class LedgerStepProgress extends StatelessWidget {
   static const double _named = 72;
 }
 
-/// One step's mark: done (at < 0), at hand (0) or to come (at > 0).
+/// The number or the check mark of a step.
 class _Mark extends StatelessWidget {
   const _Mark({
     required this.n,

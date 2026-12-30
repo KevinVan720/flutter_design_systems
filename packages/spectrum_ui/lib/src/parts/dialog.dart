@@ -16,33 +16,32 @@ import 'common.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// How wide a [SpectrumDialog] is.
+/// The width of a [SpectrumDialog].
 ///
 /// {@category Overlays}
 enum SpectrumDialogSize {
-  /// 400.
+  /// 400 wide.
   s(400),
 
-  /// 480.
+  /// 480 wide.
   m(480),
 
-  /// 640.
+  /// 640 wide.
   l(640),
 
-  /// 960.
+  /// 960 wide.
   xl(960);
 
   const SpectrumDialogSize(this.width);
 
-  /// Its width, nine tenths of the window at most.
+  /// The width. A dialog is never wider than nine tenths of the window.
   final double width;
 }
 
-/// A panel over the page: a title, what it says or a form, and its buttons at
-/// the end of its foot, the main one last.
+/// A window over the page with a title, a content and buttons. Open it with
+/// [showSpectrumDialog].
 ///
-/// One that [isDismissible] has a cross at its top instead of buttons, for
-/// something to look at. Open it with [showSpectrumDialog].
+/// For a short question use a [SpectrumAlertDialog].
 ///
 /// ```dart
 /// SpectrumDialog(
@@ -65,7 +64,7 @@ enum SpectrumDialogSize {
 ///
 /// {@category Overlays}
 class SpectrumDialog extends StatelessWidget {
-  /// A dialog named [title].
+  /// A dialog with [title].
   const SpectrumDialog({
     super.key,
     required this.title,
@@ -79,32 +78,36 @@ class SpectrumDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it is about.
+  /// The title.
   final Widget title;
 
-  /// Words at the end of the title's line.
+  /// A text at the end of the title's line, below the title on a phone.
   final Widget? header;
 
-  /// A picture over the whole width at its top.
+  /// A picture at the top, as wide as the dialog.
   final Widget? image;
 
-  /// What it says, or the form.
+  /// The content, which scrolls when it is too long.
   final Widget? content;
 
-  /// What stands before the buttons: a check box, a note.
+  /// Something before the buttons, such as a checkbox or a note.
   final Widget? footer;
 
-  /// Its buttons, the main one last.
+  /// The buttons, with the main one last. They aren't shown when it
+  /// [isDismissible].
   final List<Widget> actions;
 
-  /// How wide it is.
+  /// The width.
   final SpectrumDialogSize size;
 
-  /// Whether a cross closes it, in place of the [actions].
+  /// Whether it has a button to close it, instead of the [actions].
   final bool isDismissible;
 
-  /// Its look over [SpectrumThemeData.dialogStyle]: the panel, the title's
-  /// words, the corner, the padding and the largest size.
+  /// Its style, over [SpectrumThemeData.dialogStyle]. `foregroundColor` and
+  /// `textStyle` change only the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`. Also uses
+  /// `maximumSize`, for the width.
   final SpectrumStyle? style;
 
   @override
@@ -286,36 +289,35 @@ class _Foot extends StatelessWidget {
   }
 }
 
-/// What an alert is about.
+/// The kind of a [SpectrumAlertDialog].
 ///
 /// {@category Overlays}
 enum SpectrumAlertVariant {
-  /// Something the reader is about to do: the button is in the accent.
+  /// Something that the user is about to do. The main button has the accent
+  /// colour.
   confirmation,
 
-  /// Something to know: the button is black.
+  /// Something to know. The main button is black.
   information,
 
-  /// Something that cannot be undone: the button is red.
+  /// Something that can't be undone. The main button is red.
   destructive,
 
-  /// Something that needs care: an orange sign before the title.
+  /// Something that needs care, with an orange icon.
   warning,
 
-  /// Something that went wrong: a red sign before the title.
+  /// Something that went wrong, with a red icon.
   error,
 }
 
-/// A question that has to be answered before anything else: two or three
-/// buttons, the main one last.
+/// A short question that must be answered before anything else, with up to
+/// three buttons. Open it with [showSpectrumAlert].
 ///
-/// Every button closes it with what it stands for: [showSpectrumAlert] gives
-/// true for the main one, false for the others, null where the reader went
-/// back.
+/// The buttons close it: the main one returns true, the others false.
 ///
 /// {@category Overlays}
 class SpectrumAlertDialog extends StatelessWidget {
-  /// The question [title].
+  /// An alert with [title].
   const SpectrumAlertDialog({
     super.key,
     required this.title,
@@ -329,31 +331,31 @@ class SpectrumAlertDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it asks.
+  /// The title, usually a question.
   final Widget title;
 
-  /// What follows from it.
+  /// A text that says what happens then.
   final Widget content;
 
-  /// The words of the main button.
+  /// The label of the main button.
   final String actionLabel;
 
-  /// The words of the button that changes nothing; none when null.
+  /// The label of the button to cancel; null for none.
   final String? cancelLabel;
 
-  /// The words of another way out; none when null.
+  /// The label of a third button; null for none.
   final String? secondaryLabel;
 
-  /// Called by that one, after the alert has closed.
+  /// Called when the third button is pressed, which also closes the alert.
   final VoidCallback? onSecondary;
 
-  /// What it is about.
+  /// The kind, which sets the icon and the colour of the main button.
   final SpectrumAlertVariant variant;
 
-  /// How wide it is.
+  /// The width.
   final SpectrumDialogSize size;
 
-  /// Its look over [SpectrumThemeData.dialogStyle].
+  /// Its style, over [SpectrumThemeData.dialogStyle].
   final SpectrumStyle? style;
 
   @override
@@ -438,11 +440,10 @@ class _DialogScope extends InheritedWidget {
   bool updateShouldNotify(_DialogScope old) => route != old.route;
 }
 
-/// Opens the [SpectrumDialog] that [builder] builds over a darkened page, and
-/// gives what it is closed with.
+/// Opens a dialog and returns what it is closed with; null when the user closes
+/// it another way.
 ///
-/// Escape closes it; a press beside it only where [barrierDismissible] says
-/// so.
+/// A press beside it closes it only with [barrierDismissible].
 ///
 /// ```dart
 /// final shared = await showSpectrumDialog<bool>(
@@ -465,8 +466,8 @@ Future<T?> showSpectrumDialog<T>({
   semanticLabel: semanticLabel,
 );
 
-/// Opens the [SpectrumAlertDialog] that [builder] builds: true once its main
-/// button is pressed, false for another, null where the reader went back.
+/// Opens an alert and returns true when its main button is pressed, false for
+/// another button, and null when the user closes it another way.
 ///
 /// ```dart
 /// final sure = await showSpectrumAlert(

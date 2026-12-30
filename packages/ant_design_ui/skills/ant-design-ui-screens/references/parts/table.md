@@ -26,9 +26,9 @@ A table sets the same facts of several items side by side.
 
 `AntTableColumn(…)`
 
-- `required Widget title`: Its name.
-- `bool numeric = false`: Whether it holds numbers: they stand at its end, one under another.
-- `double? width`: How wide it is; by what is in it when null.
+- `required Widget title`: The title.
+- `bool numeric = false`: Whether it has numbers, which are aligned at the end.
+- `double? width`: The width; when null, it depends on the content.
 
 Used with it: [`AntButton`](icon-button.md).
 

@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showApplianceToast(context, message, …)` gives `RawToastController`: Shows a toast saying `message` from the nearest `ApplianceToaster`: what just happened, with an optional `actionLabel` and `onAction` (Undo).
+`showApplianceToast(context, message, …)` gives `RawToastController`: Shows a toast with `message`, and a button when `actionLabel` and `onAction` are given, as "Undo".
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.

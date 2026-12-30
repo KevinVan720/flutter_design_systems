@@ -9,32 +9,19 @@ import '../theme.dart';
 import 'host.dart';
 import 'route_motion.dart';
 
-/// A Ledger app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
-/// Ledger mounted over its navigator, so an app depends on Ledger alone.
+/// A whole Ledger app: the theme, the pages, toasts and the texts of the
+/// components in 30 languages.
 ///
-/// It mounts a [LedgerHost] (the theme in light and dark mode, the paper
-/// background, the toasts, the status bar's colour, the app's [currency]) above the
-/// app's navigator or router, and through it Ledger's scroll behaviour
-/// ([LedgerScrollBehavior]: the margin rule for a bar on a desktop) and its
-/// body style for text that sets none. A page the navigator pushes for [routes], [onGenerateRoute] or
-/// [Navigator.push] is laid down in Ledger's page motion
-/// ([LedgerPageRoute]), and a [Hero] flies between pages. ui_core's text
-/// for Ledger's parts come in the language in force
-/// ([RawWidgetsLocalizations], 30 languages), with Flutter's widgets words
-/// in the same languages, and a right-to-left language lays the app out right
-/// to left. An app with Material or Cupertino widgets of its own gives their
-/// words itself.
-///
-/// [LedgerApp.router] takes a [Router]'s config (a go_router) for the
-/// navigator. An app on `MaterialApp`, `CupertinoApp` or `WidgetsApp`
-/// mounts Ledger in its `builder:` with a [LedgerHost] instead.
+/// [LedgerApp.router] is for an app with a router. In an app that has a
+/// `MaterialApp`, `CupertinoApp` or `WidgetsApp`, put a [LedgerHost] into its
+/// `builder` instead.
 ///
 /// ```dart
 /// const LedgerApp(currency: 'EUR', title: 'Quill', home: HomePage())
 /// ```
 class LedgerApp extends StatefulWidget {
-  /// An app whose pages a [Navigator] holds: [home], [routes] and the
-  /// route factories.
+  /// An app with a [Navigator]: [home], [routes] and the functions that build
+  /// routes.
   const LedgerApp({
     required this.currency,
     super.key,
@@ -74,7 +61,7 @@ class LedgerApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a [Router] holds: [routerConfig] (a go_router), or
+  /// An app with a router, such as go_router: [routerConfig], or
   /// [routerDelegate] with its parser and provider.
   ///
   /// ```dart
@@ -123,128 +110,120 @@ class LedgerApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = null;
 
-  /// The app's currency, as an ISO 4217 code ('EUR', 'USD', 'JPY'): every
-  /// amount Ledger prints is in it ([LedgerHost.currency]).
+  /// The currency of every amount, as an ISO 4217 code such as 'EUR'.
   final String currency;
 
-  /// The key of the app's navigator, to push from outside the tree.
+  /// The key of the app's navigator.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The app's first page, at `/`.
+  /// The first page.
   final Widget? home;
 
-  /// The app's named pages, each pushed in Ledger's page motion.
+  /// The pages by name.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The first route the navigator shows.
+  /// The name of the first page to show.
   final String? initialRoute;
 
-  /// Builds a route [routes] does not name.
+  /// Builds a route that isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
   /// Builds the first routes from [initialRoute].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Builds the route for a name nothing else built.
+  /// Builds the route for a name that nothing else knows.
   final RouteFactory? onUnknownRoute;
 
-  /// Observers of the app's navigator.
+  /// What is told about every change of page.
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Where the router reads the route from (the browser's address).
+  /// Where the router reads the address from.
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Turns route information into the app's state.
+  /// Turns an address into the state of the app.
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the app's navigator from its state.
+  /// Builds the pages from the state of the app.
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the system back button to the router.
+  /// Hands the system's back button to the router.
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's four parts in one (a go_router's).
+  /// A router in one object, as go_router gives it.
   final RouterConfig<Object>? routerConfig;
 
-  /// What stands between Ledger and the app's navigator or router (a bloc's
-  /// provider, an account scope): it is built under the host, so it reads
-  /// Ledger.
+  /// Builds what goes around all pages, such as a provider; it can read the
+  /// theme.
   final TransitionBuilder? builder;
 
-  /// The app's one-line name for the task switcher; [onGenerateTitle] gives
-  /// it in the reader's language.
+  /// The name of the app for the task switcher and the browser's tab.
+  /// [onGenerateTitle] gives it in the app's language.
   final String? title;
 
-  /// The title in the language in force, built under the localizations.
+  /// The name of the app in its language, in place of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// What happens when a navigator under the app says whether it can pop,
-  /// as `WidgetsApp.onNavigationNotification`.
+  /// As `WidgetsApp.onNavigationNotification`.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the light theme's accent.
+  /// The app's colour in the task switcher; null takes the light theme's accent
+  /// colour.
   final Color? color;
 
-  /// The theme in light mode; null is Ledger's own book, [LedgerThemeData.light]
-  /// (an app's own colours: [LedgerThemeData.from]).
+  /// The light theme; null takes [LedgerThemeData.light].
   final LedgerThemeData? theme;
 
-  /// The theme in dark mode; null is Ledger's own dark book,
-  /// [LedgerThemeData.dark].
+  /// The dark theme; null takes [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows, as [LedgerHost.platform];
-  /// null follows the device's.
+  /// The platform the app behaves like; null takes the device's.
   final TargetPlatform? platform;
 
-  /// How tightly controls and rows are set, in light and dark mode; null keeps
-  /// each theme's own (compact on a desktop).
+  /// How high buttons, fields and rows are, in both themes; null takes each
+  /// theme's own.
   final LedgerDensity? density;
 
-  /// The language the app is in; null follows the device, as resolved
-  /// against [supportedLocales].
+  /// The language; null follows the device.
   final Locale? locale;
 
-  /// The app's own text and the languages it adds (its
-  /// [LedgerLocalizations], Flutter's own translations). ui_core's text
-  /// for Ledger's parts come after them.
+  /// The texts of the app and of other packages. Those of ui_core are added to
+  /// them.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Picks the language from the device's list, as
-  /// `WidgetsApp.localeListResolutionCallback`.
+  /// As `WidgetsApp.localeListResolutionCallback`.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the language from the device's first, as
-  /// `WidgetsApp.localeResolutionCallback`.
+  /// As `WidgetsApp.localeResolutionCallback`.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app is in, the first the fallback.
+  /// The languages of the app; the first is used when the device's isn't among
+  /// them.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows Flutter's performance overlay.
+  /// Whether to show Flutter's performance overlay.
   final bool showPerformanceOverlay;
 
-  /// Shows what a screen reader reads, over the app.
+  /// Whether to show what a screen reader reads.
   final bool showSemanticsDebugger;
 
-  /// Shows the DEBUG banner in a debug build.
+  /// Whether to show the banner of a debug build.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's key presses over the defaults, as `WidgetsApp.shortcuts`.
+  /// As `WidgetsApp.shortcuts`.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions over the defaults, as `WidgetsApp.actions`.
+  /// As `WidgetsApp.actions`.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The id of the app's restoration scope; null restores nothing.
+  /// The id under which the state of the app is restored; null restores
+  /// nothing.
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll and show their bars; null is
-  /// Ledger's ([LedgerScrollBehavior]).
+  /// How the app scrolls; null takes [LedgerScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -559,18 +538,15 @@ class _LedgerAppState extends State<LedgerApp> {
   }
 }
 
-/// A page pushed in Ledger's page motion, as `MaterialPageRoute` is
-/// Material's: the leaf laid down ([ledgerPageTransitions], with iOS's edge
-/// swipe back), whatever theme stands above, standing on the
-/// theme's paper, for [Navigator.push] in any app under a [LedgerHost].
-/// [LedgerApp] builds its named routes with it too.
+/// A route with Ledger's page transition ([ledgerPageTransitions]), for
+/// [Navigator.push].
 ///
 /// ```dart
 /// Navigator.of(context).push(LedgerPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
 class LedgerPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, LedgerRouteMotion<T> {
-  /// A route showing what [builder] builds.
+  /// A route to the page that [builder] builds.
   LedgerPageRoute({
     required this.builder,
     super.settings,

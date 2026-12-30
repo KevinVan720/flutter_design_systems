@@ -11,9 +11,10 @@ import 'common.dart';
 import 'page.dart';
 import 'page_order.dart';
 
-/// The bar of a page that scrolls: a large title, which goes up under the bar
-/// and stands small in it from then on. The first sliver of a
-/// `CustomScrollView`.
+/// The bar at the top of a page, with a large title that gets small when the
+/// page scrolls.
+///
+/// Use it as the first sliver of a [CustomScrollView].
 ///
 /// ```dart
 /// CustomScrollView(
@@ -26,7 +27,7 @@ import 'page_order.dart';
 ///
 /// {@category Navigation}
 class SpectrumSliverAppBar extends StatelessWidget {
-  /// A bar with the large [title].
+  /// A bar with [title].
   const SpectrumSliverAppBar({
     super.key,
     required this.title,
@@ -37,23 +38,25 @@ class SpectrumSliverAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final String title;
 
-  /// What stands before it, in place of the button back.
+  /// Something before the title, instead of the back button.
   final Widget? leading;
 
-  /// Buttons at the bar's end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button when there is a page to go back to.
   final bool automaticallyImplyLeading;
 
-  /// How far the name and the buttons stand apart at most: as wide as what the
-  /// page holds.
+  /// The greatest width of its content, which should be that of the page.
+  /// [double.infinity] uses the whole bar.
   final double maxWidth;
 
-  /// Its look over [SpectrumThemeData.appBarStyle]: the ground and the name.
+  /// Its style, over [SpectrumThemeData.appBarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `textStyle` and `padding`.
   final SpectrumStyle? style;
 
   @override

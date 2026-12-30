@@ -17,19 +17,19 @@ An accordion is a stack of headings that each open their own text.
 - `Set<int>? expanded`: The open sections' indexes, when the caller keeps them.
 - `ValueChanged<Set<int>>? onExpandedChanged`: Called with the open sections' indexes after a press.
 - `Set<int> initiallyExpanded = const {}`: The indexes of the sections open at first.
-- `String? showAllLabel`: The text over the sections while any is shut.
-- `String? hideAllLabel`: The text over the sections while all are open.
-- `String? showLabel`: A shut section's words.
-- `String? hideLabel`: An open section's words.
+- `String? showAllLabel`: The label above the sections; `CivicLocalizations.showAllSectionsLabel` when null.
+- `String? hideAllLabel`: The label above the sections while all are open; `CivicLocalizations.hideAllSectionsLabel` when null.
+- `String? showLabel`: The label of a closed section's button; "Show" when null, or "Expand" in the app's language.
+- `String? hideLabel`: The label of an open section's button; "Hide" when null, or "Collapse" in the app's language.
 - `int? headingLevel`: Each heading's level to a screen reader.
 
 ## Its pieces
 
 `CivicAccordionSection(…)`
 
-- `required String title`: What the section is about, as a heading.
-- `required Widget child`: What it shows when open.
-- `String? summary`: A line under the title saying what it holds, open or shut.
+- `required String title`: The title.
+- `required Widget child`: The content, shown while it is open.
+- `String? summary`: A line below the title that says what is in the section.
 
 ## Read delivery questions
 

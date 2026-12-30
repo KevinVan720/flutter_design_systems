@@ -6,12 +6,9 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'content.dart';
 
-/// One label of a plot, placed in the plot's own units: its box's start at
-/// [left] (or its end at [right] from the plot's end), its top at [top],
-/// then moved by [shift] of its own size (CSS's `translate(-100%, -50%)` is
-/// `Offset(-1, -.5)`). Plumbing of the engravings.
+/// A label in a [LedgerPlot].
 class LedgerPlotLabel {
-  /// A label holding [child], placed at [left] or [right] and [top].
+  /// A label at [top], and at [left] or [right].
   const LedgerPlotLabel({
     required this.top,
     required this.child,
@@ -20,38 +17,32 @@ class LedgerPlotLabel {
     this.shift = Offset.zero,
   }) : assert((left == null) != (right == null), 'left or right');
 
-  /// Where the label's start stands, in the plot's units.
+  /// Where its start is.
   final double? left;
 
-  /// Where the label's end stands from the plot's end, when [left] is null.
+  /// Where its end is, from the end of the drawing; for a label without [left].
   final double? right;
 
-  /// Where the label's top stands, in the plot's units.
+  /// Where its top is.
   final double top;
 
-  /// How far the label moves by its own size (`Offset(-1, -.5)` is CSS's
-  /// `translate(-100%, -50%)`).
+  /// How far it is moved, in multiples of its own size.
   final Offset shift;
 
-  /// The label's text.
+  /// The label.
   final Widget child;
 }
 
-/// A drawn plot: its engraving and the labels over it.
+/// A drawing with its labels.
 typedef LedgerPlotParts = ({
   CustomPainter painter,
   List<LedgerPlotLabel> labels,
 });
 
-/// A plot sized by its constraints: as wide as it may be, as tall as
-/// [height] or Ledger's aspect for its width class ([phoneAspect] up to
-/// 1024, [deskAspect] from it), its engraving drawn by [draw] at that size
-/// in Ledger's own units (one unit a pixel), and its labels over it. In a
-/// right-to-left page ([textDirection]) the engraving and its labels'
-/// places are mirrored, time running from the right as the page reads;
-/// each label's words keep their own order. Plumbing of the engravings.
+/// A drawing with labels, as wide as its parent. It is mirrored from right to
+/// left.
 class LedgerPlot extends StatelessWidget {
-  /// A plot drawn by [draw], sized by [height] or its aspects.
+  /// A drawing by [draw].
   const LedgerPlot({
     required this.phoneAspect,
     required this.deskAspect,
@@ -61,21 +52,19 @@ class LedgerPlot extends StatelessWidget {
     super.key,
   });
 
-  /// The way the plot reads: [TextDirection.rtl] mirrors the engraving
-  /// [draw] gives (drawn left to right) and its labels' places. Null takes
-  /// the page's.
+  /// The direction it is read in; null takes the page's.
   final TextDirection? textDirection;
 
-  /// Height over width, as Ledger's phone and desktop plots stand.
+  /// Its height divided by its width on a phone.
   final double phoneAspect;
 
-  /// Height over width from 1024.
+  /// Its height divided by its width from 1024 wide.
   final double deskAspect;
 
-  /// The plot's height; null takes the aspect's.
+  /// Its height; null takes it from the width.
   final double? height;
 
-  /// Draws the engraving and its labels at the plot's size.
+  /// Draws it at a size, from left to right.
   final LedgerPlotParts Function(Size size, bool wide) draw;
 
   @override
@@ -147,16 +136,13 @@ class LedgerPlot extends StatelessWidget {
     );
   }
 
-  /// The most a label in the plot grows with the reader's text (130%): it
-  /// stands where the engraving puts it, and past this it would lie over the
-  /// line and its neighbours. The chart's keys and rulers grow to the page's
-  /// 200%, and a screen reader reads the chart whole.
+  /// How much a label grows at most with the device's text size.
   static const double labelTextScale = 1.3;
 
   static const double _fallbackWidth = 342;
 }
 
-/// [painter]'s engraving mirrored across the plot's middle.
+/// Mirrors a drawing.
 class _Mirrored extends CustomPainter {
   _Mirrored(this.painter);
 
@@ -181,7 +167,7 @@ class _LabelLayout extends MultiChildLayoutDelegate {
 
   final List<LedgerPlotLabel> labels;
 
-  /// Whether each label's box stands mirrored across the plot's middle.
+  /// Whether the labels are mirrored.
   final bool mirror;
 
   @override
@@ -208,34 +194,30 @@ class _LabelLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_LabelLayout old) => true;
 }
 
-/// The labels' type, as Ledger sets each kind over its plots. Plumbing
-/// of the engravings.
+/// The text styles in the charts.
 extension LedgerPlotType on LedgerThemeData {
-  /// `.ylab`: 400 10 on 12 in the mono, the tertiary text colour (11 from 1024).
+  /// The numbers of the scale.
   TextStyle plotScale(bool wide) =>
       meta.sized(wide ? 11 : 10).line(12).tracked(0).colored(textTertiary);
 
-  /// `.ptlab`: 500 11 on 14, green.
+  /// The value of a point.
   TextStyle get plotPoint =>
       meta.medium.sized(11).line(14).tracked(0).colored(pace);
 
-  /// `.mark`: 500 10 on 12, green.
+  /// A mark in the chart.
   TextStyle get plotMark =>
       meta.medium.sized(11).line(12).tracked(0).colored(pace);
 
-  /// `.anno`: 400 11 on 13, the secondary text colour.
+  /// A note in the chart.
   TextStyle get plotNote =>
       meta.sized(11).line(13).tracked(0).colored(textSecondary);
 
-  /// A plot's caption: 11 on 12, the secondary text colour.
+  /// The caption.
   TextStyle get plotCaption =>
       meta.sized(11).line(12).tracked(0).colored(textSecondary);
 }
 
-/// [text] with its `**strong**` runs at 500 in the text colour, as a plot's labels
-/// set their `<b>`: a Text's text so marked, under its own style over
-/// [style]; any other widget laid out as given under [style]. Plumbing of
-/// the engravings.
+/// A label of a chart; what is between `**` is bold.
 Widget ledgerPlotText(
   Widget text,
   TextStyle style,
@@ -267,25 +249,23 @@ Widget ledgerPlotText(
   );
 }
 
-/// One label of a day ruler under a month's plot: its text, the
-/// x it stands centred on, and whether it is the first (set from the
-/// start, unshifted) or today's (in the text colour, medium).
+/// A label below a chart of days: its text, its place, and whether it is the
+/// first or today's.
 typedef LedgerRulerMark = ({String text, double x, bool first, bool today});
 
-/// The day ruler under a month's plot: 4 under it, 14 tall,
-/// each label centred on its day. Plumbing of the engravings.
+/// The labels below a chart of days.
 class LedgerDayRulerLabels extends StatelessWidget {
-  /// The day ruler's [marks] across [width].
+  /// The [marks] over [width].
   const LedgerDayRulerLabels({
     required this.marks,
     required this.width,
     super.key,
   });
 
-  /// The days labelled, in order.
+  /// The labels.
   final List<LedgerRulerMark> marks;
 
-  /// The plot's width the days are spread over.
+  /// The width of the chart.
   final double width;
 
   @override
@@ -399,12 +379,9 @@ class LedgerDayRulerLabels extends StatelessWidget {
   static const double _fallbackSize = 10;
 }
 
-/// The keys under a plot of months: 8 under it, one per month
-/// centred in its column, a [gutter] at the end left empty (the scale's
-/// column); the [now] month green, the [end] month in the text colour. Plumbing of
-/// the engravings.
+/// The names of the months below a chart.
 class LedgerMonthKeys extends StatelessWidget {
-  /// The month [keys] under a plot.
+  /// The names in [keys].
   const LedgerMonthKeys({
     required this.keys,
     this.gutter = 0,
@@ -413,16 +390,16 @@ class LedgerMonthKeys extends StatelessWidget {
     super.key,
   });
 
-  /// One key per month, in order.
+  /// The names.
   final List<String> keys;
 
-  /// The space left empty at the end (the scale's column).
+  /// The space at the end that is left empty for the scale.
   final double gutter;
 
-  /// The index of the key that is now, in the green.
+  /// The index of this month, which is green; null for none.
   final int? now;
 
-  /// The index of the key that ends the plot, in the text colour.
+  /// The index of the month at the end, which is dark; null for none.
   final int? end;
 
   @override
@@ -469,9 +446,7 @@ class LedgerMonthKeys extends StatelessWidget {
   static const double _top = 8;
 }
 
-/// The names under a plot, each centred in its column on one line: every one,
-/// or every second, third... when they are wider than their columns, held
-/// inside the row's sides, so none is cut or runs into the next.
+/// The names below a chart, only every second or third where they don't fit.
 class _FootNames extends StatelessWidget {
   const _FootNames({
     required this.names,
@@ -483,13 +458,13 @@ class _FootNames extends StatelessWidget {
   final List<String> names;
   final TextStyle Function(int index) styleOf;
 
-  /// The widest of the names' styles, which sets how many stand.
+  /// The text style that is measured.
   final TextStyle measure;
 
-  /// The space between two names, and at a lone name's sides.
+  /// The space between two names.
   static const double gap = LedgerSpacing.s4;
 
-  /// The name that always stands: the thinning counts from it.
+  /// The index of the name that is always shown.
   final int keep;
 
   @override

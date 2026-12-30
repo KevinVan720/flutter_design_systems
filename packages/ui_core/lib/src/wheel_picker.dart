@@ -1,15 +1,4 @@
-/// A wheel picker, headless: one or more columns of rows that turn past a
-/// centre line (iOS's picker); the design system paints the rows and the lens.
-///
-/// [RawPicker] keeps a selection, one row per column. Its columns are a
-/// function of that selection, so a pick in one refills the others (a
-/// month's day count, a minimum date's months): when a column comes to
-/// rest, every other column moves to its nearest live row and
-/// [RawPicker.onChanged] gets the whole, valid selection once. Disabled
-/// rows, and rows outside a column's least and greatest, show disabled; a
-/// wheel that comes to rest on one turns on to the nearest live row. Each
-/// column is one tab stop and one adjustable node for a screen reader; the
-/// keyboard steps it, and typing jumps to a row.
+/// A picker with one or more wheels, as on iOS.
 library;
 
 import 'dart:async';
@@ -29,8 +18,7 @@ import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'motion.dart';
 
-/// One column of a [RawPicker]: its rows, their names and which of
-/// them can be chosen.
+/// A column of a [RawPicker]: its rows, and which of them can be selected.
 ///
 /// ```dart
 /// RawPickerColumn(
@@ -43,7 +31,7 @@ import 'motion.dart';
 /// {@category Forms & fields}
 @immutable
 class RawPickerColumn {
-  /// A column of [itemCount] rows, each named by [itemLabel].
+  /// A column with [itemCount] rows.
   const RawPickerColumn({
     required this.itemCount,
     required this.itemLabel,
@@ -58,42 +46,38 @@ class RawPickerColumn {
          maxIndex == null || (maxIndex >= minIndex && maxIndex < itemCount),
        );
 
-  /// How many rows the column has.
+  /// The number of rows.
   final int itemCount;
 
-  /// A row's name: what a screen reader says for it and what typing
-  /// matches.
+  /// The name of a row, for a screen reader and for typing.
   final String Function(int index) itemLabel;
 
-  /// The column's name, said before its row ("Month"); null: none.
+  /// The column's name for a screen reader, such as "Month".
   final String? semanticLabel;
 
-  /// The least row that can be chosen; the rows before it show disabled,
-  /// as iOS's picker shows dates before its minimum. Defaults to the first.
+  /// The first row that can be selected. The rows before it are disabled.
   final int minIndex;
 
-  /// The greatest row that can be chosen; null: the last.
+  /// The last row that can be selected; null is the last row of the column.
   final int? maxIndex;
 
-  /// Whether a row between [minIndex] and [maxIndex] can be chosen (a
-  /// booked time); null: every one. The wheel turns past a row it refuses.
+  /// Whether a row between [minIndex] and [maxIndex] can be selected; null
+  /// allows all.
   final bool Function(int index)? isItemEnabled;
 
-  /// Whether the rows repeat past the ends (minutes, hours). Defaults to
-  /// false.
+  /// Whether the rows start again after the last one, as for minutes.
   final bool looping;
 
-  /// Whether row [index] can be chosen: between [minIndex] and [maxIndex],
-  /// and allowed by [isItemEnabled].
+  /// Whether row [index] can be selected.
   bool isEnabled(int index) =>
       index >= minIndex &&
       index <= (maxIndex ?? itemCount - 1) &&
       (isItemEnabled?.call(index) ?? true);
 
-  /// The live row nearest [index] (clamped to the column), [index] itself
-  /// when it is live. [forward] picks which way to look first: true, the
-  /// rows after; false, before; null, the nearer (before on a tie). A looping
-  /// column counts its distances round the ends. Null when no row is live.
+  /// The enabled row nearest to [index], or null when there is none.
+  ///
+  /// With [forward] true it looks at the rows after [index] first, and with
+  /// false at those before it.
   int? nearestEnabled(int index, {bool? forward}) {
     final from = index.clamp(0, itemCount - 1);
     if (isEnabled(from)) return from;
@@ -124,9 +108,9 @@ class RawPickerColumn {
     return distance(after) < distance(before) ? after : before;
   }
 
-  /// The next live row [count] rows on from [index] ([count] negative:
-  /// back), wrapping when [looping], else stopping at the last live row
-  /// that way; [index] when none is live that way.
+  /// The enabled row [count] rows after [index], or before it when [count] is
+  /// negative. It stops at the last enabled row, unless the column is
+  /// [looping].
   int stepFrom(int index, int count) {
     var at = index;
     final sign = count.sign;
@@ -150,19 +134,19 @@ class RawPickerColumn {
     return at;
   }
 
-  /// The first live row, or null when none is.
+  /// The first enabled row; null when there is none.
   int? get firstEnabled => nearestEnabled(0, forward: true);
 
-  /// The last live row, or null when none is.
+  /// The last enabled row; null when there is none.
   int? get lastEnabled => nearestEnabled(itemCount - 1, forward: false);
 }
 
-/// One row of a [RawPicker], as [RawPicker.itemBuilder] paints it.
+/// What [RawPicker.itemBuilder] gets to draw a row.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawPickerItemDetails {
-  /// A row's details.
+  /// Made by the picker.
   const RawPickerItemDetails({
     required this.column,
     required this.index,
@@ -171,52 +155,47 @@ class RawPickerItemDetails {
     required this.enabled,
   });
 
-  /// The column it is in.
+  /// The column, from 0.
   final int column;
 
-  /// Its index in the column.
+  /// The row, from 0.
   final int index;
 
-  /// Its name ([RawPickerColumn.itemLabel]).
+  /// The name of the row ([RawPickerColumn.itemLabel]).
   final String label;
 
-  /// Whether it is at the wheel's centre now, as the wheel turns.
+  /// Whether it is in the middle of the wheel now, also while the wheel turns.
   final bool selected;
 
-  /// Whether it can be chosen ([RawPickerColumn.isEnabled]) in a picker
-  /// that takes input.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// One column of a [RawPicker], as [RawPicker.columnBuilder] frames it: its
-/// lens, a band behind the centre row, a focus ring.
+/// What [RawPicker.columnBuilder] gets to draw what is round a wheel.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawPickerColumnDetails {
-  /// A column's details.
+  /// Made by the picker.
   const RawPickerColumnDetails({
     required this.column,
     required this.states,
     required this.itemExtent,
   });
 
-  /// The column's index.
+  /// The column, from 0.
   final int column;
 
-  /// Its states: [WidgetState.focused] while the keyboard is on it,
-  /// [WidgetState.hovered], [WidgetState.dragged] (and
-  /// [WidgetState.pressed]) while a finger or a pointer turns it,
-  /// [WidgetState.disabled] when the picker takes no input,
-  /// [WidgetState.error] while a field round the picker is in error
-  /// ([RawInputDecorator.isErrorOf]).
+  /// The column's states: focused (by the keyboard), hovered, pressed and
+  /// dragged while it is turned, disabled, and error while a
+  /// [RawInputDecorator] round the picker has an error.
   final Set<WidgetState> states;
 
-  /// The height of one row, for a band behind the centre row.
+  /// The height of a row, for a band behind the middle one.
   final double itemExtent;
 }
 
-/// Builds one row of a [RawPicker].
+/// Builds a row of a [RawPicker].
 ///
 /// {@category Forms & fields}
 typedef RawPickerItemBuilder = Widget Function(
@@ -224,7 +203,7 @@ typedef RawPickerItemBuilder = Widget Function(
   RawPickerItemDetails details,
 );
 
-/// Frames one column of a [RawPicker] round its [wheel].
+/// Builds what is round a [wheel], such as a band behind the middle row.
 ///
 /// {@category Forms & fields}
 typedef RawPickerColumnBuilder = Widget Function(
@@ -233,25 +212,15 @@ typedef RawPickerColumnBuilder = Widget Function(
   Widget wheel,
 );
 
-/// A wheel picker of linked columns: [selection] holds a row per column,
-/// [columns] gives the columns for a selection, and [onChanged] gets every
-/// pick as a whole, valid selection.
+/// Wheels that the user turns to select a row in each, as in the iOS picker.
 ///
-/// Each column turns on a `ListWheelScrollView` of the design system's shape
-/// ([diameterRatio], [perspective], [offAxisFraction], [squeeze],
-/// [useMagnifier], [magnification], [overAndUnderCenterOpacity]: its names,
-/// `CupertinoPicker`'s defaults). A fling settles on its rows; a key, a tap
-/// on a row, a screen reader's step and a parent's new [selection] turn the
-/// wheel on [motion], a spring by default, critically damped under
-/// Reduce Motion. A row crossing the centre plays
-/// [RawHaptics.selectionChanged], at most once a frame (a fast turn's
-/// rows would blur into one anyway).
+/// [selection] holds the row of each column. [columns] returns the columns for
+/// a selection, so that one can depend on another, such as the days on the
+/// month. When the selected row of a column gets disabled, the column moves to
+/// the nearest enabled one.
 ///
-/// Keyboard, each column one tab stop: Down and Up the next and previous live
-/// row (wrapping when the column loops), Page Down and Page Up five rows,
-/// Home and End the first and last live row, letters and digits the next
-/// row whose name starts with what was typed in the last second, Left and
-/// Right the column before and after as drawn (mirrored right to left).
+/// With the keyboard, Up and Down turn a wheel, Left and Right go to another,
+/// and typing finds a row.
 ///
 /// ```dart
 /// RawPicker(
@@ -272,7 +241,7 @@ typedef RawPickerColumnBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawPicker extends StatefulWidget {
-  /// A picker showing [selection] in the [columns] it gives.
+  /// A picker with the rows in [selection] selected.
   const RawPicker({
     super.key,
     required this.columns,
@@ -306,19 +275,19 @@ class RawPicker extends StatefulWidget {
        assert(visibleItemCount > 0),
        assert(dampingRatio > 0 && stiffness > 0);
 
-  /// The columns for a selection: called with the selection a pick makes,
-  /// so a column's rows can follow the others' (a month's days).
+  /// Returns the columns for a selection. It is called again for each new one,
+  /// so that the rows of a column can depend on the others.
   final List<RawPickerColumn> Function(List<int> selection) columns;
 
-  /// The cursor over a column (disabled, hovered, dragged); a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a grab cursor, grabbing while it turns, the basic one while it is off.
+  /// The mouse cursor over a column; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses a grabbing hand.
   final MouseCursor? mouseCursor;
 
-  /// The row chosen in each column, one per column.
+  /// The selected row of each column.
   final List<int> selection;
 
-  /// Called with the whole selection when a column comes to rest on a new
-  /// row, after every other column has moved to a live row.
+  /// Called with the new selection when a wheel stops at another row, or a row
+  /// is pressed.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<List<int>>? onChanged;
@@ -326,66 +295,63 @@ class RawPicker extends StatefulWidget {
   /// The height of a row.
   final double itemExtent;
 
-  /// Paints a row.
+  /// Builds a row.
   final RawPickerItemBuilder itemBuilder;
 
-  /// Frames a column round its wheel; null: the wheel alone.
+  /// Builds what is round each wheel; null for nothing.
   final RawPickerColumnBuilder? columnBuilder;
 
-  /// Lays the framed columns out; null: a [Row] with each column
-  /// [Expanded].
+  /// Lays out the columns; null puts them side by side with equal widths.
   final Widget Function(BuildContext context, List<Widget> columns)?
   layoutBuilder;
 
-  /// How many rows tall a column is. Defaults to 5.
+  /// The height of a column, in rows.
   final int visibleItemCount;
 
-  /// `ListWheelScrollView.diameterRatio`: the wheel's diameter over its
-  /// height. Defaults to `CupertinoPicker`'s, 1.07; a large ratio flattens
-  /// it.
+  /// The diameter of the wheel compared with its height
+  /// (`ListWheelScrollView.diameterRatio`). A large number makes it flat.
   final double diameterRatio;
 
-  /// `ListWheelScrollView.perspective`. Defaults to 0.003.
+  /// How strong the perspective is (`ListWheelScrollView.perspective`).
   final double perspective;
 
-  /// `ListWheelScrollView.offAxisFraction`: how far the wheel's axis leans
-  /// off the centre. Defaults to 0.
+  /// How far the wheel is turned to a side
+  /// (`ListWheelScrollView.offAxisFraction`).
   final double offAxisFraction;
 
-  /// `ListWheelScrollView.squeeze`: how close the rows stand. Defaults to
-  /// `CupertinoPicker`'s, 1.45.
+  /// How close the rows are to each other (`ListWheelScrollView.squeeze`).
   final double squeeze;
 
-  /// `ListWheelScrollView.useMagnifier`. Defaults to false.
+  /// Whether the middle row is magnified (`ListWheelScrollView.useMagnifier`).
   final bool useMagnifier;
 
-  /// `ListWheelScrollView.magnification`. Defaults to 1.
+  /// How much the middle row is magnified
+  /// (`ListWheelScrollView.magnification`).
   final double magnification;
 
-  /// `ListWheelScrollView.overAndUnderCenterOpacity`. Defaults to 1.
+  /// The opacity of the rows above and below the middle
+  /// (`ListWheelScrollView.overAndUnderCenterOpacity`).
   final double overAndUnderCenterOpacity;
 
-  /// What a screen reader calls the whole picker ("Date"); null: nothing.
+  /// The picker's name for a screen reader, such as "Date".
   final String? semanticLabel;
 
-  /// Whether the first column takes focus when it first shows.
+  /// Whether the first column takes the focus when the picker first appears.
   final bool autofocus;
 
-  /// How a wheel turns to a row: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How a wheel turns to a row. Null is `RawMotion.spring(dampingRatio: 1,
+  /// stiffness: 700)`, or the old [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration.
   final RawMotion? motion;
 
-  /// The turning spring's damping ratio (ζ). Defaults to 1.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The turning spring's stiffness (k). Defaults to 700.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )

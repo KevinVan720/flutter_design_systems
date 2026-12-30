@@ -15,15 +15,15 @@ A wheel picker turns through a list of values, one step at a time.
 
 - `required DateTime? value`: Selected date.
 - `required ValueChanged<DateTime>? onChanged`: Receives the date after an adjustment.
-- `String? labelText`: What the picker is of: the compact line's text, its pills' and its wheels' spoken names and its sheet's title.
-- `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it sets the day, the time or both.
+- `String? labelText`: The label, and the title of the sheet; null takes `LedgerLocalizations.date`.
+- `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it picks a day, a time or both.
 - `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Shows the wheel.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: The day the calendar rings; none when null.
-- `bool use24hFormat = false`: Whether the clock is read on the twenty-four hour face, as it is anyway where the reader's language reads one (German's 21:05).
-- `VoidCallback? onClear`: Called when the reader clears a chosen date (an optional one): its sheet then offers Clear beside Done once a date is chosen.
-- `String? errorText`: What is wrong, under the picker in the danger ink, as a field writes its error: the pills' rims, or the calendar's closing rule, in the danger red, and the picker heard as invalid, the error as its hint.
+- `DateTime? currentDate`: The day marked as today; null marks none.
+- `bool use24hFormat = false`: Whether to use the 24-hour clock where the app's language doesn't.
+- `VoidCallback? onClear`: Called when the date is cleared; null shows no button for it.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 

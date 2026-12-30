@@ -1,8 +1,7 @@
-/// Appliance's material: moulded plastic lit from the top, at three depths
-/// ([ApplianceDepth]), joined at parting lines; the grained housing every
-/// bar and panel surround is moulded in; the lamp; the focus backlight. Every
-/// part paints with these, so a key, a field and a faceplate are one
-/// material in one light.
+/// The surfaces of Appliance, for widgets of your own that should look as its
+/// components: [ApplianceSurface] with an [ApplianceSurfaceDecoration],
+/// [ApplianceHousing] for a page's background and [ApplianceLamp] for a small
+/// light.
 library;
 
 import 'dart:math' as math;
@@ -20,18 +19,17 @@ import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
 
-/// A part's surface decoration, for a widget of your own that should look
-/// moulded.
+/// How a surface looks: its colours from [top] to [bottom], how high or low it
+/// is ([lift]), how far it is pressed ([travel]), its corners and its light
+/// when it has the keyboard focus. Two of them can be mixed with [lerp], which
+/// is how a button goes down.
 ///
-/// How one moulded part looks at one moment: its plastic (a gradient from
-/// [top] to [bottom]), how far it stands out of or sinks into the panel
-/// ([lift], 1 raised, 0 level, -1 sunken), whether it is seated at a parting
-/// line ([seam]), how far a press has carried it in ([travel]), its corners
-/// and its focus backlight. Every value lerps, so a press, a latch or a focus
-/// moves continuously from one surface to the next.
+/// Use the constructors for the usual surfaces:
+/// [ApplianceSurfaceDecoration.key], [ApplianceSurfaceDecoration.keyDown],
+/// [ApplianceSurfaceDecoration.well] and [ApplianceSurfaceDecoration.plate].
 @immutable
 class ApplianceSurfaceDecoration with Diagnosticable {
-  /// A surface.
+  /// A surface from [top] to [bottom].
   const ApplianceSurfaceDecoration({
     required this.top,
     required this.bottom,
@@ -56,7 +54,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     this.shadows,
   });
 
-  /// A raised key's surface in [colors]: the key plastic, standing out.
+  /// The surface of a button in [colors].
   factory ApplianceSurfaceDecoration.key(
     ApplianceColors colors, {
     double radius = 10,
@@ -70,7 +68,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     foreground: colors.text,
   );
 
-  /// The same key held or latched down: in shade, sunk into the panel.
+  /// The surface of a button that is pressed or stays down.
   factory ApplianceSurfaceDecoration.keyDown(
     ApplianceColors colors, {
     double radius = 10,
@@ -85,7 +83,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     foreground: colors.text,
   );
 
-  /// A sunken well in [colors]: a field, a display window.
+  /// A surface lower than the panel, as of a text field or a display.
   factory ApplianceSurfaceDecoration.well(
     ApplianceColors colors, {
     double radius = 10,
@@ -98,7 +96,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     foreground: colors.text,
   );
 
-  /// A faceplate seated in the housing at a parting line, flush.
+  /// The surface of a panel.
   factory ApplianceSurfaceDecoration.plate(
     ApplianceColors colors, {
     double radius = 14,
@@ -110,87 +108,70 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     foreground: colors.text,
   );
 
-  /// The plastic at the top.
+  /// The colour at the top.
   final Color top;
 
-  /// The plastic at the bottom.
+  /// The colour at the bottom.
   final Color bottom;
 
-  /// 1 raised (a highlight on the top edge, a shade under), 0 level, -1
-  /// sunken (a shade along the top inside edge, a highlighted lip under).
+  /// How high it is: 1 for higher, as a button, 0 for level and -1 for lower,
+  /// as a text field.
   final double lift;
 
-  /// 1 when the surface is seated at a parting line (a faceplate), 0 when not.
+  /// How much of the line round a panel shows, from 0 to 1.
   final double seam;
 
-  /// How far a press has carried the surface (and its legend) into the panel,
-  /// 0 to 1 of [ApplianceMoulding.travel].
+  /// How far it is pressed, from 0 to 1 of [ApplianceMoulding.travel].
   final double travel;
 
-  /// The corners Appliance draws the surface with: the theme's step for the
-  /// part ([ApplianceThemeData.radiusKey] and the rest).
+  /// The corners, as [ApplianceThemeData.radiusKey]. [borderRadius] and
+  /// [corners] come before it.
   final BorderRadius radius;
 
-  /// The step each corner takes when a part's style names its own
-  /// (`RawStyle.corners`), drawn at the theme's [ApplianceThemeData.shapeScheme] where the surface is
-  /// drawn ([resolveCorners]); a corner left null keeps [radius]'s. Null:
-  /// every corner [radius]'s.
+  /// The corners as steps of the theme's [ApplianceThemeData.shapeScheme]; one
+  /// that is null keeps that of [radius]. Null uses [radius] for all.
   final RawCorners? corners;
 
-  /// Each corner's own radius, outside Appliance's bands: what a part's
-  /// style's `shape` gives (as Material's `ButtonStyle.shape` takes any
-  /// border), or what [corners] resolve to. It wins over [corners] and
-  /// [radius]; a radius past half the surface's shorter side stands at that
-  /// half, so a corner of `double.infinity` is a full round end. A [circle]
-  /// stays round.
+  /// The corners as radii, which come before [corners] and [radius].
+  /// `double.infinity` makes a round end. Has no effect on a [circle].
   final BorderRadiusGeometry? borderRadius;
 
-  /// Whether the surface is round (a radio key, a knob): [radius] is ignored.
+  /// Whether it is a circle, as a radio button.
   final bool circle;
 
-  /// The legend's colour on this surface.
+  /// The colour of the text and icons on it.
   final Color foreground;
 
-  /// The light a focused part's border is highlighted with from inside; clear when
-  /// unfocused. The bezel carries the color of its emitter.
+  /// The colour of the light for the keyboard focus; transparent without it.
   final Color focus;
 
-  /// Has no effect: focus lights no plate round a part. A raised part's light
-  /// leaks from under it, a window lights its backlight and a printed part
-  /// (a legend, a link) a lamp beside it, each crossing no letter.
+  /// Has no effect. A component without a surface, as a link, shows a small
+  /// light beside it when it has the focus.
   @Deprecated(
     'Focus lights no plate round a part: a printed part lights a lamp '
     'beside it. This has no effect.',
   )
   final double focusReach;
 
-  /// A fine edge drawn over the surface's border (an error, high contrast); clear
-  /// by default.
+  /// The colour of a border, as for an error; transparent for none.
   final Color edge;
 
-  /// [edge]'s width, inside the surface's outline: 1.5 unless a style's `side`
-  /// gives its own.
+  /// The width of the border in [edge]; 1.5 by default.
   final double edgeWidth;
 
-  /// Width of the moulded border when a disabled part receives an app side.
-  /// A null width retains the material's ordinary relief and placement.
+  /// The width of the line round a disabled component with a border of its own;
+  /// null uses the usual one.
   final double? borderWidth;
 
-  /// An outline of the app's own the surface is moulded to (a bevelled, notched
-  /// or star border), its light and shade, border, edge and focus light all
-  /// following the border's path; it wins over [radius] and [borderRadius].
-  /// A [circle] stays round. Null: the rounded corners Appliance draws.
+  /// A shape of your own, as a [BeveledRectangleBorder], which comes before the
+  /// corners. Has no effect on a [circle]. Null uses the corners.
   final OutlinedBorder? shape;
 
-  /// Shadows an app casts under the surface in place of a raised part's
-  /// moulded shade; null keeps the moulded one.
+  /// Shadows in place of the usual one of a raised surface; null keeps that.
   final List<BoxShadow>? shadows;
 
-  /// The same part out of use: level with its panel and matte, seated at a
-  /// faint parting line, its legend [ApplianceColors.textDisabled]: nothing
-  /// left to press. Its plastic is the darker of a key's middle tone and the
-  /// faceplate's, so it never stands brighter than a key in use (a brighter
-  /// flat surface read as an outlined key, lit).
+  /// This surface for a disabled component: level with the panel, and with
+  /// [ApplianceColors.textDisabled].
   ApplianceSurfaceDecoration asDisabled(ApplianceColors colors) {
     final mid = Color.lerp(colors.keyTop, colors.keyBottom, .5)!;
     final matte = mid.computeLuminance() < colors.surface.computeLuminance()
@@ -276,11 +257,8 @@ class ApplianceSurfaceDecoration with Diagnosticable {
 
   static const double _roundEnd = 1000;
 
-  /// This surface with its [corners] drawn at [theme]'s, laid in [direction]:
-  /// each step set at [ApplianceThemeData.shapeScheme]'s radius, as
-  /// [borderRadius]. A surface with no [corners], or one whose
-  /// [borderRadius] is given, is itself. [ApplianceSurface] calls it, so a
-  /// part only names the steps.
+  /// This surface with its [corners] as radii, from
+  /// [ApplianceThemeData.shapeScheme]. [ApplianceSurface] does this by itself.
   ApplianceSurfaceDecoration resolveCorners(
     ApplianceThemeData theme, [
     TextDirection direction = TextDirection.ltr,
@@ -337,7 +315,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
         shadows: shadows,
       );
 
-  /// Between [a] and [b] by [t].
+  /// The step between [a] and [b] at [t].
   static ApplianceSurfaceDecoration lerp(
     ApplianceSurfaceDecoration a,
     ApplianceSurfaceDecoration b,
@@ -449,35 +427,32 @@ class ApplianceSurfaceDecoration with Diagnosticable {
   }
 }
 
-/// What an Appliance part stands on ([ApplianceGroundScope]): parts are
-/// moulded from their host. On the housing a key stands proud and casts its
-/// shade; on a panel, a card or a lid it sits in a recess moulded into that
-/// panel, its parting line round it and no shade of its own; in a well it
-/// rests on the well's floor.
+/// What a component stands on. On a panel a button stands in a recess and has
+/// no shadow; on the page's background it has one.
 enum ApplianceGround {
-  /// The housing, the default: a key casts its shade on it.
+  /// The page's background, which is the default.
   housing,
 
-  /// A faceplate, a card, a dialog's or a sheet's lid.
+  /// A panel, a dialog or a sheet.
   panel,
 
-  /// A well moulded into its host: a field, a display, a group's tray.
+  /// A lower surface, as a text field, a display or the background of a group
+  /// of buttons.
   well,
 }
 
-/// Tells the Appliance parts below what they stand on. Appliance's panels,
-/// dialogs and sheets set [ApplianceGround.panel] for what they hold and
-/// every sunken surface sets [ApplianceGround.well]; put one round a host of
-/// your own. With none above, a part stands on the housing, at no cost.
-/// Read it with [maybeOf] or [of]; a key chooses whether to sit in a recess
-/// on a panel ([ApplianceMerge], [ApplianceMergeScope],
-/// [ApplianceThemeData.merges]).
+/// Tells the components in it what they stand on. Panels, dialogs, sheets and
+/// lower surfaces of Appliance do it by themselves; use it for a surface of
+/// your own.
+///
+/// Whether a button on a panel stands in a recess can be set with
+/// [ApplianceMerge].
 ///
 /// ```dart
 /// ApplianceGroundScope(ground: ApplianceGround.panel, child: ApplianceButton(onPressed: () {}, child: const Text('Start')))
 /// ```
 class ApplianceGroundScope extends InheritedWidget {
-  /// [child] standing on [ground].
+  /// Says that [child] stands on [ground].
   const ApplianceGroundScope({
     super.key,
     required this.ground,
@@ -487,8 +462,8 @@ class ApplianceGroundScope extends InheritedWidget {
   /// What [child] stands on.
   final ApplianceGround ground;
 
-  /// The scope round [context], or null with none above: the part stands on
-  /// the housing.
+  /// The scope above [context]; null when there is none, on the page's
+  /// background.
   ///
   /// ```dart
   /// final onPanel = ApplianceGroundScope.maybeOf(context)?.ground == ApplianceGround.panel;
@@ -496,8 +471,7 @@ class ApplianceGroundScope extends InheritedWidget {
   static ApplianceGroundScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ApplianceGroundScope>();
 
-  /// The ground [context] stands on: [ApplianceGround.housing] with no scope
-  /// above.
+  /// What [context] stands on: [ApplianceGround.housing] without a scope.
   static ApplianceGround of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<ApplianceGroundScope>()
@@ -515,16 +489,14 @@ class ApplianceGroundScope extends InheritedWidget {
   }
 }
 
-/// A box that draws [child] on a part's surface, [decoration].
-///
-/// [child] on a moulded [decoration]: the plastic, its depth's light and shade,
-/// its parting line, its focus backlight. The legend moves with a press.
+/// A surface with [decoration], as that of a button or a panel, for a widget of
+/// your own. The content goes down with a press.
 ///
 /// ```dart
 /// ApplianceSurface(decoration: ApplianceSurfaceDecoration.key(colors), child: const Text('Start'))
 /// ```
 class ApplianceSurface extends StatelessWidget {
-  /// [child] on [decoration].
+  /// [child] on a surface with [decoration].
   const ApplianceSurface({
     super.key,
     required this.decoration,
@@ -532,16 +504,14 @@ class ApplianceSurface extends StatelessWidget {
     this.merge,
   });
 
-  /// How the part looks now.
+  /// How the surface looks.
   final ApplianceSurfaceDecoration decoration;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
-  /// Whether a key on a panel sits in a recess moulded into it
-  /// ([ApplianceMerge.merge]) or stands proud with its own shade
-  /// ([ApplianceMerge.separate]); null: the nearest [ApplianceMergeScope]'s,
-  /// else the theme's for [ApplianceSurface] ([ApplianceThemeData.merges]).
+  /// Whether a raised surface on a panel stands in a recess. Null uses the
+  /// nearest [ApplianceMergeScope], and then [ApplianceThemeData.merges].
   ///
   /// ```dart
   /// ApplianceSurface(decoration: ApplianceSurfaceDecoration.key(colors), merge: ApplianceMerge.separate)
@@ -728,17 +698,13 @@ class _FacePainter extends CustomPainter {
       old.moulding != moulding;
 }
 
-/// How soft the shade right under a raised part is, just over a half: Flutter's
-/// renderer takes half a pixel or less for no blur and then blurs it the long
-/// way, in passes of its own for every frame.
+/// The blur of the shadow right below a button. Flutter draws a smaller one
+/// much slower.
 const double _crisp = 0.51;
 
-/// Paints [decoration] filling [rect] on [canvas] in [colors]: what
-/// [ApplianceSurface] draws, for a part that paints its own (a switch's cap,
-/// a selector's block). Under high [contrast] the edges darken. A surface's own
-/// corners ([ApplianceSurfaceDecoration.borderRadius]) are laid in [textDirection]: a
-/// start corner is the left one in left-to-right text. [moulding] sets how
-/// strongly its light and shade read and how wide a focused border is.
+/// Draws [decoration] in [rect], as [ApplianceSurface] does, for a widget that
+/// paints by itself. With high [contrast] the edges are darker. [moulding] sets
+/// how strong light and shadow are.
 void paintApplianceSurface(
   Canvas canvas,
   Rect rect,
@@ -1156,10 +1122,9 @@ void _paintShapedFace(
   }
 }
 
-/// [decoration] in [theme]'s corner style ([RawShapeScheme.corners]' `style`): a
-/// rounded surface as it is; a bevelled, notched or other style moulds the surface
-/// along that border at the surface's own radii. A round surface, or one with an
-/// app's [ApplianceSurfaceDecoration.shape], keeps its own.
+/// [decoration] with the shape of the corners in [theme], as bevelled ones;
+/// round ones change nothing. A circle, or a surface with a
+/// [ApplianceSurfaceDecoration.shape], stays as it is.
 ApplianceSurfaceDecoration applianceCornerStyled(
   ApplianceSurfaceDecoration decoration,
   ApplianceThemeData theme,
@@ -1178,9 +1143,8 @@ ApplianceSurfaceDecoration applianceCornerStyled(
   );
 }
 
-/// The emitted light over a surface running from [fill] to [bottom].
-/// When the surface or its legend [color] is already bright, the emitter catches
-/// a little more white light. The opacity of [focus] controls its intensity.
+/// The colour of the light for the keyboard focus on a surface from [fill] to
+/// [bottom]; it is lighter on a light surface or with a light text [color].
 Color applianceFocusLight(
   Color focus,
   Color fill, {
@@ -1236,11 +1200,8 @@ Color? _rimInk(
 Color _scaled(Color c, double by) =>
     c.withValues(alpha: c.a * by.clamp(0.0, 1.0));
 
-/// [ApplianceSurface] that moves to each new [decoration] on a spring, from
-/// wherever it stands: a key going down firmly ([ApplianceMotion.press]),
-/// coming back up with a little give ([ApplianceMotion.release]); a focus or
-/// a change of plastic on the lamp's spring. Under Reduce Motion every
-/// spring is critically damped.
+/// An [ApplianceSurface] that moves to a new [decoration], as a button that
+/// goes down and comes up. With Reduce Motion it doesn't bounce.
 ///
 /// ```dart
 /// AnimatedApplianceSurface(decoration: pressed ? ApplianceSurfaceDecoration.keyDown(colors) : ApplianceSurfaceDecoration.key(colors), child: const Text('Start'))
@@ -1254,13 +1215,13 @@ class AnimatedApplianceSurface extends StatefulWidget {
     this.merge,
   });
 
-  /// The surface to arrive at.
+  /// The surface to move to.
   final ApplianceSurfaceDecoration decoration;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
-  /// Whether a key on a panel sits in a recess moulded into it, as
+  /// Whether a raised surface on a panel stands in a recess, as
   /// [ApplianceSurface.merge].
   final ApplianceMerge? merge;
 
@@ -1360,35 +1321,24 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
   );
 }
 
-/// The page background every bar and page stands in.
-///
-/// The grained plastic every bar, panel surround and page is moulded in: a
-/// gradient from [ApplianceColors.housingTop] to
-/// [ApplianceColors.housingBottom] under a fine grain, painted once and
-/// tiled. Content never sits on it directly: it sits on a faceplate. The
-/// grain goes under the platform's high contrast and with
-/// [ApplianceThemeData.texture] off.
-///
-/// [seam] draws a parting line on that edge (a top bar's bottom, a bottom
-/// bar's top, a side panel's end).
+/// The background of a page or a bar: plastic from [ApplianceColors.housingTop]
+/// to [ApplianceColors.housingBottom] with the texture of the theme. With high
+/// contrast it has no texture.
 ///
 /// ```dart
 /// ApplianceHousing(seam: AxisDirection.down, child: bar)
 /// ```
 class ApplianceHousing extends StatefulWidget {
-  /// [child] on the housing.
+  /// [child] on the background.
   const ApplianceHousing({super.key, this.seam, this.color, this.child});
 
-  /// The edge a parting line runs along, if any.
+  /// The edge with a line, as the lower one of a bar at the top; null for none.
   final AxisDirection? seam;
 
-  /// The housing's plastic in one colour of the app's own (a bar's style's
-  /// `fill`); null: [ApplianceColors.housingTop] to
-  /// [ApplianceColors.housingBottom]. The texture and parting line stand over
-  /// it as ever.
+  /// One colour for the background; null uses those of the theme.
   final Color? color;
 
-  /// What stands on it.
+  /// The content.
   final Widget? child;
 
   @override
@@ -1729,16 +1679,14 @@ ui.Image _draw() {
   return image;
 }
 
-/// A small indicator lamp: lit in the signal colour (it glows, more so in
-/// dark mode) or out (a dark lens). It warms up and cools down on
-/// [ApplianceMotion.lamp]'s spring. A lamp says nothing to a screen reader:
-/// the part it belongs to says what it means.
+/// A small light that is on or off. A screen reader doesn't read it, so say
+/// what it means in the text beside it.
 ///
 /// ```dart
 /// ApplianceLamp(lit: unread)
 /// ```
 class ApplianceLamp extends StatefulWidget {
-  /// A lamp, [lit] or out.
+  /// A light that is on when [lit].
   const ApplianceLamp({
     super.key,
     required this.lit,
@@ -1750,14 +1698,14 @@ class ApplianceLamp extends StatefulWidget {
   /// Whether it is on.
   final bool lit;
 
-  /// A round lamp's diameter, a long one's height: [style]'s size, else the
-  /// theme's [ApplianceThemeData.lamp], when null.
+  /// The diameter, or the height of a long one; null uses that of [style] and
+  /// then that of the theme.
   final double? size;
 
-  /// Its light, the theme's signal when null.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// Its form, size and glow, over the theme's [ApplianceThemeData.lamp].
+  /// The form, size and glow; null uses [ApplianceThemeData.lamp].
   final ApplianceLampStyle? style;
 
   @override
@@ -1780,19 +1728,16 @@ class ApplianceLamp extends StatefulWidget {
   }
 }
 
-/// The box a lamp of [form] stands in at [size]: a round or square lamp a
-/// square, a pill twice as long as it is high, a bar three times.
+/// The size of a light of [form]: a pill is twice as long as high, and a bar
+/// three times.
 Size applianceLampBox(ApplianceLampForm form, double size) => switch (form) {
   ApplianceLampForm.pill => Size(size * 2, size),
   ApplianceLampForm.bar => Size(size * 3, size),
   _ => Size.square(size),
 };
 
-/// The size a lamp of [form] is drawn at to keep within [maxLength] along its
-/// length: [size] while it fits, else smaller in its own proportions. A part
-/// gives a pill or a bar the space it has (a corner short of its glyph, a
-/// key's lens, the space between a cap's ribs) so the lamp keeps clear of
-/// what is beside it; a round or square lamp is as long as it is high.
+/// The largest size up to [size] at which a light of [form] is no longer than
+/// [maxLength], so that a long one doesn't touch what is beside it.
 ///
 /// ```dart
 /// ApplianceLamp(lit: on, size: applianceLampFit(theme.lamp.form, 7, 12))
@@ -1802,8 +1747,7 @@ double applianceLampFit(ApplianceLampForm form, double size, double maxLength) {
   return length <= maxLength ? size : size * math.max(0.0, maxLength) / length;
 }
 
-/// The outline of a lamp of [form]: what its lens fills and its light
-/// brightens.
+/// The outline of a light of [form].
 ShapeBorder applianceLampShape(ApplianceLampForm form, double size) =>
     switch (form) {
       ApplianceLampForm.dot || ApplianceLampForm.ring => const CircleBorder(),
@@ -2002,10 +1946,8 @@ class _LampPainter extends CustomPainter {
       old.glow != glow;
 }
 
-/// A part's style layers put on an [ApplianceSurfaceDecoration]: the style's `fill` (the
-/// plastic, top and bottom), its `foreground` (the legend), its `edge` or
-/// its `side`'s colour (a fine edge over the border). The depth, the light and
-/// the corners stay the look's.
+/// Puts a style on an [ApplianceSurfaceDecoration]: its `backgroundColor`,
+/// `foregroundColor`, border, corners, depth and shadows.
 extension ApplianceStyleFace on RawStyleOf {
   // A plain colour keeps the error or disabled ink, including on a face
   // that normally has only moulded relief.
@@ -2035,17 +1977,9 @@ extension ApplianceStyleFace on RawStyleOf {
     return (_clear, width);
   }
 
-  /// [decoration] in these layers' colours. With [colors], its error or disabled
-  /// rule keeps the theme colour under a plain app side.
-  ///
-  /// A `corners` names each corner's step (drawn at the theme's scale where
-  /// the surface is drawn, [ApplianceSurfaceDecoration.resolveCorners]); a `shape` gives
-  /// the corners as they are and wins.
-  ///
-  /// A round surface (a radio key, a switch cap, an avatar) takes a style's
-  /// `shape`, `borderRadius` or `corners` as given. A key whose corners
-  /// mean something else (one inside a composite whose outer corners take
-  /// the style's) passes [corners] false.
+  /// [decoration] with the values of these styles. With [colors] an error or a
+  /// disabled component keeps the border of the theme. Without [corners] the
+  /// corners stay as they are, as for a button in a group.
   ApplianceSurfaceDecoration on(
     ApplianceSurfaceDecoration decoration, {
     bool corners = true,
@@ -2093,13 +2027,11 @@ extension ApplianceStyleFace on RawStyleOf {
     );
   }
 
-  /// [base] with these layers' `textStyle` over it.
+  /// [base] with the `textStyle` of these styles over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 
-  /// [decoration] with these layers' border and relief only: `side` (or `edge`),
-  /// `depth` and `shadows`; its colours and corners stay as they are. For a
-  /// key inside a part whose `fill` and corners mean the part's own (a
-  /// stepper's window, a toolbar's frame).
+  /// [decoration] with only the border, the depth and the shadows of these
+  /// styles, as for the buttons of a stepper.
   ApplianceSurfaceDecoration borderOn(
     ApplianceSurfaceDecoration decoration, {
     ApplianceColors? colors,
@@ -2120,9 +2052,8 @@ extension ApplianceStyleFace on RawStyleOf {
     );
   }
 
-  /// A part's [base] size as these layers set it, as Material's buttons do:
-  /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within
-  /// `minimumSize` and `maximumSize`. [base] itself when none is set.
+  /// The size of a component that is [base] by default, as these styles set it,
+  /// in the way of Material's buttons.
   Size sizeOf(Size base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -2141,23 +2072,21 @@ extension ApplianceStyleFace on RawStyleOf {
     );
   }
 
-  /// The constraints these layers' sizes give a part that has no size of
-  /// its own (a tag, a plate round its content); null when none is set.
+  /// The limits of these styles for the size of a component; null when they set
+  /// none.
   BoxConstraints? get sizeConstraints =>
       minimumSize == null && maximumSize == null && fixedSize == null
       ? null
       : boxOf(const BoxConstraints());
 
-  /// [child] held to these layers' sizes ([sizeConstraints]); [child]
-  /// itself when none is set.
+  /// [child] in [sizeConstraints], or as it is when there are none.
   Widget constrain(Widget child) => switch (sizeConstraints) {
     null => child,
     final box => ConstrainedBox(constraints: box, child: child),
   };
 
-  /// A square part's [base] side as these layers set it: the shorter finite
-  /// side of `fixedSize` (`Size.fromHeight(28)` gives 28), held within the
-  /// longer side of `minimumSize` and the shorter of `maximumSize`.
+  /// The side of a square component that is [base] by default, as these styles
+  /// set it.
   double squareOf(double base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -2174,11 +2103,8 @@ extension ApplianceStyleFace on RawStyleOf {
     return (asked.isFinite ? asked : base).clamp(lo, hi);
   }
 
-  /// A part's [base] constraints as these layers set them, as Material's
-  /// buttons do: `minimumSize` and `maximumSize` replace the least and
-  /// the most, and `fixedSize` fixes each side it gives as finite, held
-  /// within the style's own `minimumSize` and `maximumSize` (the part's
-  /// own least gives way to it). [base] itself when none is set.
+  /// The limits [base] with the sizes of these styles, in the way of Material's
+  /// buttons.
   BoxConstraints boxOf(BoxConstraints base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -2209,9 +2135,8 @@ extension ApplianceStyleFace on RawStyleOf {
   }
 }
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The height of a control that is [height] high at the normal text size, at
+/// the user's text size. A field and a button side by side grow equally.
 double applianceGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,
@@ -2219,9 +2144,9 @@ double applianceGrownHeight(BuildContext context, double height) =>
       ApplianceTheme.of(context).textTheme.body,
     );
 
-/// [child] in its tap target: the base for what reaches it (40 for a
-/// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
-/// that is larger. A style never takes it under the base.
+/// [child] with a target that a finger or the pointer can press: at least as
+/// large as the theme says, and larger when the `tapTargetSize` in [layered]
+/// is.
 Widget applianceTapTarget(
   BuildContext context,
   RawStyleOf? layered, {

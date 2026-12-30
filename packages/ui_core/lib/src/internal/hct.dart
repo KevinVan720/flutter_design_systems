@@ -12,14 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// Material's HCT colour space (hue, chroma, tone), as material_color_utilities
-/// 0.13.0 computes it: its math and colour utilities, CAM16 and its viewing
-/// conditions, the HCT solver, `Hct` and `Contrast`, copied unchanged but
-/// for their imports. What ui_core's palette maths stands on, so a tone it
-/// gives is the tone a Material scheme gives. Internal; not exported.
+/// Material's HCT colour space (hue, chroma, tone), copied from
+/// material_color_utilities 0.13.0 with only the imports changed. Internal; not
+/// exported.
 ///
-/// ui_core carries no dependency on material_color_utilities: Flutter pins
-/// it exactly, and a range here would stop resolving when Flutter moves.
+/// ui_core doesn't depend on that package, because Flutter pins its version.
+/// The license is in
 /// THIRD_PARTY_NOTICES/material_color_utilities-0.13.0-Apache-2.0.txt.
 library;
 

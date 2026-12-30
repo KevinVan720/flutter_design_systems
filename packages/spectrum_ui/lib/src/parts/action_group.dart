@@ -11,19 +11,18 @@ import 'button.dart';
 import 'common.dart';
 import 'joined.dart';
 
-/// How close the tools of a group stand.
+/// The space between the buttons of a group.
 ///
 /// {@category Actions}
 enum SpectrumGroupDensity {
-  /// Each tool a box of its own.
+  /// The buttons are apart.
   regular,
 
-  /// As one box, with a thin gap between its parts.
+  /// The buttons are joined, with a thin line of space between them.
   compact,
 }
 
-/// What a group tells the tools in it, and where one stands in it. Not
-/// exported.
+/// What a group tells its buttons.
 class SpectrumToolSpot extends InheritedWidget {
   /// The place of [child] in its group.
   const SpectrumToolSpot({
@@ -40,38 +39,39 @@ class SpectrumToolSpot extends InheritedWidget {
     required super.child,
   });
 
-  /// How large the tools are.
+  /// The size.
   final SpectrumSize size;
 
-  /// Their colour on a picture.
+  /// White or black, for buttons on a picture.
   final SpectrumStaticColor? staticColor;
 
-  /// Whether they show their boxes only while they are used.
+  /// Whether the buttons have a background only on hover.
   final bool quiet;
 
-  /// Whether what is on is in the accent.
+  /// Whether a button that is on has the accent colour instead of black.
   final bool emphasized;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether they stand as one box.
+  /// Whether the buttons are joined.
   final bool joined;
 
-  /// The way the group runs.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
-  /// Whether this tool is the first.
+  /// Whether this is the first button.
   final bool isFirst;
 
-  /// Whether this tool is the last.
+  /// Whether this is the last button.
   final bool isLast;
 
-  /// The spot [context] is in, or null outside a group.
+  /// The place of [context] in its group; null without a group.
   static SpectrumToolSpot? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SpectrumToolSpot>();
 
-  /// The tool's corners: [radius] where the group ends, none inside it.
+  /// The corners of the button: [radius] at the ends of the group, square
+  /// inside it.
   BorderRadius? cornersOf(double radius, TextDirection reading) {
     if (!joined) return null;
     final start = isFirst ? Radius.circular(radius) : Radius.zero;
@@ -104,8 +104,9 @@ double _gap(SpectrumGroupDensity density, SpectrumSize size) =>
     ? 4
     : 8;
 
-/// Tools that belong together: cut, copy and paste. The arrow keys go through
-/// them, and Tab leaves the group.
+/// Action buttons that belong together, such as cut, copy and paste.
+///
+/// The Tab key reaches the group once, and the arrow keys move inside it.
 ///
 /// ```dart
 /// SpectrumActionButtonGroup(
@@ -134,28 +135,28 @@ class SpectrumActionButtonGroup extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The tools; one that names no size or colour takes the group's.
+  /// The buttons. One without a size or a colour takes that of the group.
   final List<Widget> children;
 
-  /// How large they are.
+  /// The size.
   final SpectrumSize size;
 
-  /// How close they stand.
+  /// The space between the buttons.
   final SpectrumGroupDensity density;
 
-  /// Along the page, or down it.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
-  /// Whether they show their boxes only while they are used.
+  /// Whether the buttons have a background only on hover.
   final bool quiet;
 
-  /// Whether they share the whole width.
+  /// Whether the buttons share the whole width.
   final bool justified;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Their colour on a picture or a coloured ground.
+  /// White or black, for a button on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
   /// The name for a screen reader.
@@ -213,12 +214,12 @@ extension on Widget {
       direction == Axis.vertical ? IntrinsicWidth(child: this) : this;
 }
 
-/// One choice of a [SpectrumToggleButtonGroup].
+/// An option of a [SpectrumToggleButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class SpectrumToggleOption<T> {
-  /// The choice [value], which reads [label] and shows [icon] before it.
+  /// An option with [label].
   const SpectrumToggleOption({
     required this.value,
     required this.label,
@@ -226,24 +227,25 @@ class SpectrumToggleOption<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words; a screen reader's where only the icon shows.
+  /// The label. When only the icon is shown, it is the name for a screen
+  /// reader.
   final String label;
 
-  /// An icon before the words, or in their place.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// Tools that are on or off and belong together: bold, italic and underline.
-/// The arrow keys go through them.
+/// Action buttons that are on or off and belong together, such as bold, italic
+/// and underline.
 ///
-/// For one choice of several that is always made take a
-/// `SpectrumSegmentedControl`.
+/// The Tab key reaches the group once, and the arrow keys move inside it. When
+/// exactly one is always on, use a [SpectrumSegmentedControl].
 ///
 /// ```dart
 /// SpectrumToggleButtonGroup<Mark>(
@@ -259,7 +261,7 @@ class SpectrumToggleOption<T> {
 ///
 /// {@category Actions}
 class SpectrumToggleButtonGroup<T> extends StatelessWidget {
-  /// A group of [options] with [selected] on.
+  /// A group of [options].
   const SpectrumToggleButtonGroup({
     super.key,
     required this.options,
@@ -279,50 +281,51 @@ class SpectrumToggleButtonGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<SpectrumToggleOption<T>> options;
 
-  /// What is on.
+  /// The values that are on.
   final Set<T> selected;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one can be on.
+  /// Whether several can be on.
   final bool multiSelectionEnabled;
 
-  /// Whether none can be on.
+  /// Whether all of them can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether an option with an icon shows that alone.
+  /// Whether options with an icon show only the icon.
   final bool iconsOnly;
 
-  /// How large they are.
+  /// The size.
   final SpectrumSize size;
 
-  /// How close they stand.
+  /// The space between the buttons.
   final SpectrumGroupDensity density;
 
-  /// Along the page, or down it.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
-  /// Whether one that is off shows its box only while it is used.
+  /// Whether a button that is off has a background only on hover.
   final bool quiet;
 
-  /// Whether what is on is in the accent.
+  /// Whether a button that is on has the accent colour instead of black.
   final bool emphasized;
 
-  /// Whether they share the whole width.
+  /// Whether the buttons share the whole width.
   final bool justified;
 
-  /// Their colour on a picture or a coloured ground.
+  /// White or black, for a button on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.toggleButtonStyle]: the faces, words and
-  /// icons of the options, the corner and the padding.
+  /// The style of the buttons, over [SpectrumThemeData.toggleButtonStyle].
+  ///
+  /// [quiet] buttons don't use `side` and `shadows`.
   final SpectrumStyle? style;
 
   @override
@@ -405,10 +408,10 @@ class SpectrumToggleButtonGroup<T> extends StatelessWidget {
   }
 }
 
-/// Buttons that answer one question, side by side; where the row has no room
-/// for all, they stand under each other.
+/// The buttons for one decision, such as those of a dialog. They are side by
+/// side, or below each other when they don't fit.
 ///
-/// The main one comes last where the group stands at the end of a dialog.
+/// At the end of a dialog, put the main button last.
 ///
 /// ```dart
 /// SpectrumButtonGroup(
@@ -430,7 +433,7 @@ class SpectrumToggleButtonGroup<T> extends StatelessWidget {
 ///
 /// {@category Actions}
 class SpectrumButtonGroup extends StatelessWidget {
-  /// A group of [children], mostly [SpectrumButton]s.
+  /// A group of [children], usually of [SpectrumButton]s.
   const SpectrumButtonGroup({
     super.key,
     required this.children,
@@ -443,13 +446,14 @@ class SpectrumButtonGroup extends StatelessWidget {
   /// The buttons.
   final List<Widget> children;
 
-  /// How large they are, which decides how far apart they stand.
+  /// The size of the buttons, which decides the space between them. It doesn't
+  /// change the buttons.
   final SpectrumSize size;
 
-  /// Where they stand in the room there is.
+  /// Where the buttons are in the available space.
   final MainAxisAlignment alignment;
 
-  /// Along the page, or always under each other.
+  /// Whether the buttons are side by side or always below each other.
   final Axis direction;
 
   /// The name for a screen reader.

@@ -11,19 +11,9 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
-/// A box to search with: a [CivicTextField] under its label with the search
-/// button joined at its end, square, in the action colour, a magnifier on
-/// it. The button and the keyboard's search key both search: [onSubmitted]
-/// is called with the text.
+/// A text field to search, with a button.
 ///
-/// The label says what is searched ("Search permits"); null says "Search"
-/// in the reader's language.
-///
-/// Its box reads [CivicStyle] as [CivicTextField] does: [style], then
-/// [CivicThemeData.textFieldStyle]. Its button reads fill and foreground
-/// by state (pressed, disabled): [buttonStyle], then
-/// [CivicThemeData.searchButtonStyle]; its size and the focus plate are
-/// the look's.
+/// The button and the search key of the keyboard both call [onSubmitted].
 ///
 /// ```dart
 /// CivicSearchField(
@@ -33,7 +23,7 @@ import '../text-field/text_field.dart';
 /// )
 /// ```
 class CivicSearchField extends StatefulWidget {
-  /// A search box.
+  /// A field to search.
   const CivicSearchField({
     super.key,
     this.controller,
@@ -50,22 +40,23 @@ class CivicSearchField extends StatefulWidget {
     this.buttonStyle,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// What is searched, above the box; null says "Search".
+  /// The label; "Search" in the app's language when null.
   final String? labelText;
 
-  /// What a search can find.
+  /// The help text under the label.
   final String? helperText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// What a screen reader says for the button; null says "Search".
+  /// The name of the button for a screen reader; "Search" in the app's language
+  /// when null.
   final String? buttonLabel;
 
   /// Whether it can be used.
@@ -74,17 +65,19 @@ class CivicSearchField extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Called as the text changes.
+  /// Called with the text while it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the button or the keyboard's search key
-  /// searches; null leaves the button off.
+  /// Called with the text to search for; null disables the button.
   final ValueChanged<String>? onSubmitted;
 
-  /// Overrides for the box's look.
+  /// The style of the field, over [CivicThemeData.textFieldStyle].
   final CivicStyle? style;
 
-  /// Overrides for the button's look.
+  /// The style of the button, over [CivicThemeData.searchButtonStyle].
+  ///
+  /// Uses only `fill`, `foreground`, `shape`, `borderRadius`, `corners` and
+  /// `iconSize`.
   final CivicStyle? buttonStyle;
 
   @override
@@ -174,10 +167,7 @@ class _CivicSearchFieldState extends State<CivicSearchField> {
   }
 }
 
-/// The search button: the action colour's square with a magnifier; a
-/// pointer over it deepens it halfway to the action's edge colour, a press
-/// sinks it the whole way, a keyboard focus floods it yellow with a text-coloured
-/// glyph over the text colour bar.
+/// The button of the field.
 class _SearchButton extends StatelessWidget {
   const _SearchButton({
     required this.label,
@@ -263,6 +253,6 @@ class _SearchButton extends StatelessWidget {
     );
   }
 
-  /// The magnifier's size.
+  /// The size of the icon.
   static const double _glyph = 24;
 }

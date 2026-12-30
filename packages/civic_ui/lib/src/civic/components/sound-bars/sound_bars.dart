@@ -7,20 +7,17 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/paint.dart' show CivicMetrics;
 import '../../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([CivicSoundBars.recording]). Square bars
-/// with a hard outline, full as far as they were heard.
+/// The bars of a sound, such as a voice message, filled up to where it is
+/// played.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It plays nothing itself: give it the [levels] and the [position] of your
+/// player. For a sound that is being recorded, use [CivicSoundBars.recording].
 ///
 /// ```dart
 /// CivicSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
 /// ```
 class CivicSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of a sound, filled up to [position].
   const CivicSoundBars({
     super.key,
     required this.levels,
@@ -31,8 +28,8 @@ class CivicSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars of a sound that is being recorded, with its [level] now, from 0
+  /// to 1.
   const CivicSoundBars.recording(
     double this.level, {
     super.key,
@@ -43,29 +40,30 @@ class CivicSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is over its whole length, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// Where it is played.
   final Duration position;
 
-  /// The whole length.
+  /// The length.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position when the user moves it; null when it can't be
+  /// moved.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, for a recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; a voice message or a recording, in the app's
+  /// language, when null.
   final String? semanticLabel;
 
-  /// This part's style, over [CivicThemeData.soundBarsStyle]: `backgroundColor` what was
-  /// heard, `sideColor` the rest.
+  /// Its style, over [CivicThemeData.soundBarsStyle]: `fill` is the played part
+  /// and `edge` the rest.
   ///
-  /// Reads only `backgroundColor` and `sideColor`.
+  /// Uses only `fill` and `edge`.
   final CivicStyle? style;
 
   @override

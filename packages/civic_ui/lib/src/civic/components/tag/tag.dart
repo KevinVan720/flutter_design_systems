@@ -7,21 +7,13 @@ import '../../parts/corners.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A status in words on its tone's tint: Not started, In progress,
-/// Approved, Refused. Square, bold, its text in the tone's text colour, plain to
-/// read, so the text carries the status and the tint only sorts it. A theme
-/// whose [CivicThemeData.tagForm] is [CivicTagForm.solid] turns the pair
-/// round: the tint's colour on the tone's text colour.
-///
-/// Reads [CivicStyle]'s fill (the tint), foreground (the text), padding,
-/// textStyle and corners (or shape): its `style:`, then [CivicThemeData.tagStyle], over its
-/// tone's. Keep the text plain to read on the tint: they carry the status.
+/// A small label for a status, such as "In progress" or "Approved".
 ///
 /// ```dart
 /// CivicTag(label: Text('In progress'), tone: CivicTone.info)
 /// ```
 class CivicTag extends StatelessWidget {
-  /// A tag saying [label] in [tone].
+  /// A tag with [label].
   const CivicTag({
     super.key,
     required this.label,
@@ -29,13 +21,13 @@ class CivicTag extends StatelessWidget {
     this.style,
   });
 
-  /// The text.
+  /// The label.
   final Widget label;
 
-  /// The tone.
+  /// What the colour means.
   final CivicTone tone;
 
-  /// Overrides for this tag's look.
+  /// Its style, over [CivicThemeData.tagStyle].
   ///
   /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;

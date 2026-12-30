@@ -1,4 +1,4 @@
-/// What stays in view inside something wider that scrolls sideways.
+/// Keeps a widget in view in something wider that scrolls sideways.
 library;
 
 import 'dart:math' as math;
@@ -6,17 +6,15 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lays [child] out [width] wide in the wider content of the nearest
-/// [Scrollable] that goes sideways, and keeps it in view as that scrolls. It is
-/// as wide as its place, and asks for no width itself.
+/// Keeps [child] in view while the wider content round it scrolls sideways.
 class InView extends StatelessWidget {
-  /// Keeps [child], [width] wide, in view.
+  /// Keeps [child] in view.
   const InView({super.key, required this.width, required this.child});
 
-  /// How wide the place is that is scrolled in.
+  /// The width of the visible area.
   final double width;
 
-  /// What stays in view.
+  /// The widget to keep in view.
   final Widget child;
 
   @override

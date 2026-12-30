@@ -5,9 +5,9 @@ import '../icons/icons.dart';
 import '../surface/face.dart';
 import 'common.dart';
 
-/// A small grey cross without a ground: it closes a note. Not exported.
+/// A small button that closes something, such as an alert.
 class AntCross extends StatelessWidget {
-  /// Calls [onPressed].
+  /// A button that calls [onPressed].
   const AntCross({
     super.key,
     this.size,
@@ -17,19 +17,19 @@ class AntCross extends StatelessWidget {
     required this.onPressed,
   });
 
-  /// How large it is; as the small signs of a control when null.
+  /// The size of the icon; that of small text when null.
   final double? size;
 
-  /// Its colour at rest; quiet when null.
+  /// The colour; grey when null.
   final Color? color;
 
-  /// The room before it, which takes its presses too.
+  /// The space before it, which can be pressed too.
   final double gap;
 
-  /// What a screen reader calls it; the localized "Close" when null.
+  /// The name for a screen reader; "Close" in the app's language when null.
   final String? label;
 
-  /// Closes the note.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
   @override

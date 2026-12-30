@@ -9,8 +9,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
 
-/// People who belong together: their avatars, one a little over the next, and
-/// how many more there are. A thin gap round each shows what lies behind them.
+/// The avatars of several people, partly on top of each other, with "+3" for
+/// the rest.
 ///
 /// ```dart
 /// WeAvatarGroup(
@@ -24,7 +24,7 @@ import 'kit.dart';
 ///
 /// {@category Containers}
 class WeAvatarGroup extends StatelessWidget {
-  /// [children] in a row.
+  /// A row of [children].
   const WeAvatarGroup({
     super.key,
     required this.children,
@@ -36,25 +36,25 @@ class WeAvatarGroup extends StatelessWidget {
   }) : assert(max == null || max > 0),
        assert(overlap == null || overlap >= 0 && overlap < size);
 
-  /// The avatars, each [size] wide.
+  /// The avatars. Give each of them the same size as [size].
   final List<Widget> children;
 
-  /// The most that are shown; the rest are counted in one more. All when
-  /// null.
+  /// The most that are shown. A last one shows how many more there are. All are
+  /// shown when null.
   final int? max;
 
-  /// How wide each is.
+  /// The width and height of an avatar.
   final double size;
 
-  /// How much of each lies under the one before it. When null a seventh of
-  /// [size], and less for all of them where that would cover the initials of a
-  /// [WeAvatar].
+  /// How much of each avatar is under the one before it. When null, a seventh
+  /// of [size], or less to keep the initials of a [WeAvatar] visible.
   final double? overlap;
 
-  /// Who they are, for a screen reader; each says its own when null.
+  /// Who they are, for a screen reader; when null, it reads the name of each.
   final String? semanticLabel;
 
-  /// The look of the one that counts the rest, as a [WeAvatar]'s.
+  /// The style of the last one, which shows how many more there are, over
+  /// [WeThemeData.avatarStyle].
   final WeStyle? style;
 
   @override

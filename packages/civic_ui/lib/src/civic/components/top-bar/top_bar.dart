@@ -29,23 +29,10 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// The band across the top of every page: the [title] in bold white on a
-/// deep band of the action's hue (a navy for Civic's blue), an [emblem]
-/// before it, [actions] at its end, the action colour's rule under it (in
-/// dark mode its deeper edge). On the site it says whose service this is and
-/// nothing more; the page's own heading says where the reader is. In an
-/// app ([CivicLayout.isApp]) it is the app's own bar: on an inner page the
-/// way back ([leading], [autoLeading]) and the page's place as its title,
-/// the large heading in the page.
+/// The bar at the top of a page, with the name of the service.
 ///
-/// [onTitlePressed] makes the title a link home. The band is as deep in
-/// light and dark, so the service reads as itself in both.
-///
-/// Reads [CivicStyle]'s fill (the band), foreground (the title and the
-/// glyphs on it), edge (the rule under it), side (the rule's width and
-/// colour: a light band's thin line) and textStyle (the title): its
-/// `style:`, then [CivicThemeData.topBarStyle]. Keep the title plain to read
-/// on the band.
+/// In an app, show the name of the page instead, with a back button from
+/// [autoLeading] as its [leading].
 ///
 /// ```dart
 /// CivicTopBar(
@@ -55,7 +42,7 @@ bool _reachesItsEdge(Widget key) => switch (key) {
 /// )
 /// ```
 class CivicTopBar extends StatelessWidget {
-  /// The band.
+  /// A bar with [title].
   const CivicTopBar({
     super.key,
     required this.title,
@@ -66,40 +53,35 @@ class CivicTopBar extends StatelessWidget {
     this.style,
   });
 
-  /// The service's name.
+  /// The name of the service or the page.
   final Widget title;
 
-  /// A mark before the title: the body's own, never a borrowed one.
+  /// A logo before the title.
   final Widget? emblem;
 
-  /// What stands before everything: the way back ([autoLeading]) or a menu
-  /// button. As a [CivicScaffold]'s band from [CivicLayout.expanded] wide it
-  /// hangs in the gutter before the text, at most the gutter wide, so the
-  /// words keep the page's column line as a page is pushed.
+  /// Shown before the title, such as the back button from [autoLeading] or a
+  /// menu button.
   final Widget? leading;
 
   /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Called by a press on the title; null leaves it words.
+  /// Called when the title is pressed, such as to go to the first page; null
+  /// makes it no link.
   final VoidCallback? onTitlePressed;
 
-  /// Minimum height of the band, excluding its bottom rule and the safe area.
+  /// The least height, without the line under it and the device's safe area.
   static const double height = CivicChromeMetrics.topBar;
 
-  /// Overrides for this bar's look.
+  /// Its style, over [CivicThemeData.topBarStyle].
   ///
-  /// `padding` doesn't apply: the band's space is the page's margins, so its
-  /// title stands on the page's column.
-  ///
-  /// Doesn't use `shape`, `borderRadius`, `corners` and `shadows`.
+  /// Doesn't use `padding`, `shape`, `borderRadius`, `corners` and `shadows`.
   final CivicStyle? style;
 
-  /// The rule under the band.
+  /// The height of the line under the bar.
   static const double ruleHeight = CivicChromeMetrics.topBarRule;
 
-  /// The band's colour in [t]: the action's hue, deep (a navy for Civic's
-  /// blue), in light and dark.
+  /// The background of the bar in the theme [t].
   static Color bandOf(CivicThemeData t) {
     final hsl = HSLColor.fromColor(t.isDark ? t.actionEdge : t.action);
     return hsl
@@ -108,15 +90,12 @@ class CivicTopBar extends StatelessWidget {
         .toColor();
   }
 
-  /// The text's colour on the band.
+  /// The colour of the text on the bar in the theme [t].
   static Color onBandOf(CivicThemeData t) =>
       t.isDark ? t.textPrimary : t.background;
 
-  /// The way out the route at [context] earns, for [leading]: back (a
-  /// chevron that points the way back in either reading direction) on a
-  /// page pushed over another, close on a task raised over the app
-  /// ([RawRoutePresentation.sheet]), nothing on an app's first page. Each says
-  /// its name in the reader's language; [key] goes on the control.
+  /// A back button on a pushed page, a close button on a [CivicSheetPage], and
+  /// null on the first page of an app. For [leading].
   ///
   /// ```dart
   /// CivicTopBar(title: Text('Your permit'), leading: CivicTopBar.autoLeading(context))
@@ -141,10 +120,8 @@ class CivicTopBar extends StatelessWidget {
     };
   }
 
-  /// The way back, for [leading] on an app's inner page whose way back is
-  /// not the navigator's (a page of a flow that goes to its step before): a
-  /// chevron pointing the way back in either reading direction, saying
-  /// "Back" in the reader's language; [onPressed] goes back.
+  /// A back button that calls [onPressed], for a page whose way back isn't the
+  /// navigator's, such as a step of a form. For [leading].
   ///
   /// ```dart
   /// CivicTopBar(
@@ -391,8 +368,7 @@ class CivicTopBar extends StatelessWidget {
   }
 }
 
-/// Pads [child] by the [insets] its own width gives: the window's, [window],
-/// while its width is unbounded, and to measure its least and most width.
+/// Gives [child] a padding that depends on its width.
 class _WidthPadding extends SingleChildRenderObjectWidget {
   const _WidthPadding({
     required this.window,

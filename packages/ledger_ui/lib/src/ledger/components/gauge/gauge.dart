@@ -15,33 +15,22 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../pressable/pressable.dart';
 
-/// How a [LedgerGauge] is coloured: the [ink] (money spent) or the [accent]
-/// (money saved toward a goal).
+/// The colour of a [LedgerGauge] or of a chart's bars.
 enum LedgerGaugeTone {
-  /// The text colour: money spent.
+  /// Dark, for money that was spent.
   ink,
 
-  /// The accent: money saved toward a goal.
+  /// The accent colour, for money that was saved.
   accent,
 }
 
-/// The hatched gauge (`art.gauge`), drawn on its 300 by 16 grid scaled to
-/// its width: a faint frame to the budget, the part spent hatched and
-/// edged in its text colour to its mark, past the budget vermilion on its overlay;
-/// the budget's [tick] across it; the month's [pace] as a green line on
-/// the paper. [budgetAt] places the budget along it (a category's stands
-/// at 250 of 300, space left for going over). Its [paceLabel] stands over
-/// the pace's line, its [startLabel] and [endLabel] under its ends, its
-/// [budgetLabel] under the budget. Spending past its end stops at its
-/// end, clipped to its box as Ledger's svg is. In right to left it runs
-/// from the right, its labels mirrored with it. Read as its label and the
-/// share spent.
+/// How much of a budget is spent, or of a goal saved, as a bar.
 ///
 /// ```dart
 /// LedgerGauge(ratio: 2486.12 / 2700, pace: 28 / 31, tick: false, paceLabel: Text('Pace · day 28'), startLabel: Text('\$0'), endLabel: Text('\$2,700'))
 /// ```
 class LedgerGauge extends StatelessWidget {
-  /// A gauge filled to [ratio], read as [semanticLabel].
+  /// A gauge filled to [ratio].
   const LedgerGauge({
     required this.ratio,
     this.pace,
@@ -57,41 +46,47 @@ class LedgerGauge extends StatelessWidget {
     super.key,
   }) : assert(ratio >= 0);
 
-  /// Spent over budget (or saved over target): 1 is the budget.
+  /// What is spent as a share of the budget: 1 is all of it, and more is over
+  /// it.
   final double ratio;
 
-  /// The share of the month gone, its line on the gauge.
+  /// How much of the month has passed, from 0 to 1, as a line on the bar; null
+  /// shows none.
   final double? pace;
 
-  /// Where the budget stands along the gauge, a share of its width.
+  /// Where the budget is on the bar, from 0 to 1. Below 1, what is over the
+  /// budget has room too.
   final double budgetAt;
 
-  /// Whether the budget's tick stands across the gauge.
+  /// Whether there is a line at the budget.
   final bool tick;
 
-  /// How the part spent or saved is coloured.
+  /// The colour of the bar.
   final LedgerGaugeTone tone;
 
-  /// Text over the pace's line (Today).
+  /// The text above the line of [pace].
   final Widget? paceLabel;
 
-  /// Text under the gauge's start.
+  /// The text below the start.
   final Widget? startLabel;
 
-  /// Text under the gauge's end.
+  /// The text below the end.
   final Widget? endLabel;
 
-  /// Text under the budget's tick.
+  /// The text below the line of the budget.
   final Widget? budgetLabel;
 
-  /// What a screen reader says the gauge is, before the share.
-  /// Null says `LedgerLocalizations.spent` ("Spent" in English).
+  /// The name for a screen reader, which adds the share; null takes
+  /// [LedgerLocalizations.spent].
   final String? semanticLabel;
 
   static const double _w = 300;
   static const double _h = 16;
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines.
+  ///
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
   @override
@@ -244,8 +239,7 @@ class _LabelRow extends StatelessWidget {
 
   final List<_Mark> marks;
 
-  /// Whether each mark stands as far from the right as [_Mark.x] says from
-  /// the left (right to left).
+  /// Whether it is laid out from right to left.
   final bool mirrored;
 
   // The label's 16 line, grown with the reader's text size.
@@ -390,33 +384,32 @@ class _GaugePainter extends CustomPainter {
   static const double _clear = 4;
 }
 
-/// How a part of a [LedgerStackBar] is hatched: close in the [ink], wider
-/// in the [accent], wide and faint ([pale]).
+/// The pattern of a share in a [LedgerStackBar].
 enum LedgerStackTone {
-  /// Hatched close in the text colour.
+  /// Close, dark lines.
   ink,
 
-  /// Hatched wider in the accent.
+  /// Lines in the accent colour.
   accent,
 
-  /// Hatched wide and faint.
+  /// Few, light lines.
   pale,
 }
 
-/// One part of a [LedgerStackBar]: its value and its hatch.
+/// One of the shares in a [LedgerStackBar].
 ///
 /// ```dart
 /// LedgerStackPart(39432.60, LedgerStackTone.ink)
 /// ```
 class LedgerStackPart {
-  /// A part worth [value], hatched in [tone].
+  /// A share of [value] with the pattern [tone].
   const LedgerStackPart(this.value, LedgerStackTone this.tone)
     : label = null,
       valueText = null,
       color = null;
 
-  /// A part called [label] worth [value], for a bar with a key under it. Each
-  /// takes the next of Ledger's hatches and chart colours.
+  /// A share called [label], for a bar with a legend; it gets the next pattern
+  /// and colour.
   ///
   /// ```dart
   /// LedgerStackPart.named('Photos', 84.2, valueText: '84.2 GB')
@@ -429,39 +422,36 @@ class LedgerStackPart {
     this.color,
   });
 
-  /// What the part holds; the parts share the bar by it.
+  /// Its value; the shares divide the bar by it.
   final double value;
 
-  /// How the part is hatched; null: the next hatch, by its place.
+  /// Its pattern; null takes the next one.
   final LedgerStackTone? tone;
 
-  /// The part's name in the key.
+  /// Its name in the legend.
   final String? label;
 
-  /// The value in words; null: the bar's [LedgerStackBar.formatValue].
+  /// Its value as text; null takes [LedgerStackBar.formatValue].
   final String? valueText;
 
-  /// The hatch's colour; null: the next chart colour, by its place.
+  /// Its colour; null takes the next one of the charts.
   final Color? color;
 }
 
-/// A ruled bar cut into its [parts] 3 apart (`art.stack_bar`), each
-/// hatched in its own way (the allocation): drawn on its 600 by 22 grid
-/// stretched across its width, 22 tall. Read as its label.
+/// A bar divided into shares, with a legend if they have names.
+///
+/// Shares made with [LedgerStackPart.named] can be picked with a mouse, a
+/// finger or the arrow keys.
 ///
 /// ```dart
 /// LedgerStackBar(parts: const [LedgerStackPart(80.6, LedgerStackTone.ink), LedgerStackPart(15, LedgerStackTone.accent), LedgerStackPart(4.4, LedgerStackTone.pale)])
 /// ```
 ///
-/// Named parts ([LedgerStackPart.named]) stand in a key under it, each with its
-/// own hatch as well as its own colour. The pointer, a tap or the arrow keys
-/// pick a part, and the others fade; [onActivePartChanged] hears which.
-///
 /// ```dart
 /// LedgerStackBar(semanticLabel: 'Storage', total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', parts: const [LedgerStackPart.named('Photos', 84.2), LedgerStackPart.named('Apps', 61.5)])
 /// ```
 class LedgerStackBar extends StatelessWidget {
-  /// A bar cut into [parts].
+  /// A bar divided into [parts].
   const LedgerStackBar({
     required this.parts,
     this.total,
@@ -474,32 +464,33 @@ class LedgerStackBar extends StatelessWidget {
     super.key,
   }) : assert(total == null || total > 0);
 
-  /// The parts, in order: all of them named, or none.
+  /// The shares: all with a name, or none.
   final List<LedgerStackPart> parts;
 
-  /// What the whole bar holds; null: the parts together. What is left stays
-  /// empty.
+  /// The whole; null is the sum of the [parts].
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty place.
+  /// The name of what is left of [total], such as "Free", which can then be
+  /// picked too; null for none.
   final String? freeLabel;
 
-  /// A named part's value in words ("84.2 GB"); null: the number.
+  /// Writes a value with its unit, such as "84.2 GB"; null writes only the
+  /// number.
   final String Function(double value)? formatValue;
 
-  /// Whether named parts stand in a key under the bar.
+  /// Whether shares with names are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the share that is picked, with the number of
+  /// [parts] for what is left, or with null when none is.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What a screen reader says the bar is.
-  /// Null says `LedgerLocalizations.allocation` ("Allocation" in English).
+  /// The name for a screen reader; null takes [LedgerLocalizations.allocation].
   final String? semanticLabel;
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart].
+  ///
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
   @override
@@ -686,13 +677,12 @@ class LedgerStackBar extends StatelessWidget {
   );
 }
 
-/// One hatch of a named part: its lines' slants, their distance and width, and
-/// its colour. The bar and the key's swatch draw the same one.
+/// The pattern of a share with a name.
 @immutable
 class _Hatching {
   const _Hatching(this.slants, this.period, this.width, this.color);
 
-  /// The hatch of [part], the [index]th of a bar.
+  /// The pattern of [part], the one at [index].
   factory _Hatching.of(LedgerThemeData t, LedgerStackPart part, int index) {
     final all = [
       _Hatching(const [120], 2.6, .7, t.textPrimary),
@@ -869,75 +859,76 @@ class _StackPainter extends CustomPainter {
   bool shouldRepaint(_StackPainter old) => true;
 }
 
-/// A key's swatch, as Ledger draws each in a chart's legend.
+/// The mark of a [LedgerKeyEntry], as the charts paint it.
 enum LedgerKeySwatch {
-  /// A dark line, 18 long.
+  /// A dark line.
   line,
 
-  /// The budget's pace, dashed green.
+  /// The dashed green line of an even spending.
   pace,
 
-  /// A hatched bar, 10 square (`swatch_bar`).
+  /// A bar.
   bar,
 
-  /// A payday's green ring, 8 round.
+  /// The green ring of a payday.
   payday,
 
-  /// The budget's colour tick.
+  /// The line of a budget.
   tick,
 
-  /// The suggestion's dashed green tick.
+  /// The dashed green line of a suggestion.
   suggestion,
 
-  /// The spent bar on its side, hatched.
+  /// What is spent on a gauge.
   spent,
 
-  /// The spent bar past its budget, in the vermilion.
+  /// What is over the budget on a gauge.
   spentOver,
 
-  /// A hatched bar in the green, 10 square: Savings' interest.
+  /// A green bar.
   barGreen,
 
-  /// An allocation's stocks, hatched in the text colour, 12 square.
+  /// [LedgerStackTone.ink].
   allocationInk,
 
-  /// An allocation's bonds, hatched the other way in the green.
+  /// [LedgerStackTone.accent].
   allocationGreen,
 
-  /// An allocation's cash, hatched sparse in the faint text colour.
+  /// [LedgerStackTone.pale].
   allocationPale,
 }
 
-/// One entry of a [LedgerChartKey]: its swatch and its text.
+/// An entry of a [LedgerChartKey].
 ///
 /// ```dart
 /// LedgerKeyEntry(LedgerKeySwatch.pace, 'Budget pace')
 /// ```
 class LedgerKeyEntry {
-  /// An entry: [swatch] beside [label].
+  /// An entry with [swatch] and [label].
   const LedgerKeyEntry(this.swatch, this.label);
 
-  /// The mark drawn before the text.
+  /// Its mark.
   final LedgerKeySwatch swatch;
 
   /// What the mark stands for.
   final String label;
 }
 
-/// A chart's key: each swatch 6 before its text in the tertiary
-/// text colour's mono, wrapping 16 apart (6 between lines).
+/// The legend of a chart.
 ///
 /// ```dart
 /// LedgerChartKey(entries: const [LedgerKeyEntry(LedgerKeySwatch.line, 'Spent, cumulative'), LedgerKeyEntry(LedgerKeySwatch.pace, 'Budget pace')])
 /// ```
 class LedgerChartKey extends StatelessWidget {
-  /// A key of [entries].
+  /// A legend with [entries].
   const LedgerChartKey({required this.entries, this.style, super.key});
 
-  /// The entries, in order.
+  /// The entries.
   final List<LedgerKeyEntry> entries;
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart].
+  ///
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
   @override
@@ -1078,11 +1069,7 @@ class _SwatchPainter extends CustomPainter {
     }
   }
 
-  /// A dashed border's dash and gap along [length], as Chrome draws a
-  /// border [width] thick at the captures' scale of 2 (its
-  /// `SelectBestDashGap`): dashes twice the width, a gap of the width
-  /// fitted so the dashes end flush with both ends, as many as leave the
-  /// gap nearest it.
+  /// The length of the dashes and the gaps that fit [length].
   static (double, double) _fittedDashes(double length, double width) {
     final dash = 2 * width;
     final gap = width;
@@ -1101,10 +1088,7 @@ class _SwatchPainter extends CustomPainter {
     return (dash, mostGap);
   }
 
-  /// CSS's repeating linear gradient over [box]
-  /// (`repeating-linear-gradient(deg, color 0 w, transparent w period)`):
-  /// stripes across the gradient's line, which runs from the corner behind it
-  /// through the box's centre.
+  /// Paints a pattern of parallel lines in [box].
   static void _stripes(
     Canvas canvas,
     Rect box,

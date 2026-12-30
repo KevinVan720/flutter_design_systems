@@ -7,12 +7,12 @@ import 'common.dart';
 import 'menu.dart';
 import 'sheet.dart';
 
-/// One row of [showSpectrumActionSheet].
+/// A row of [showSpectrumActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class SpectrumSheetAction {
-  /// An action called [label].
+  /// An action with [label].
   const SpectrumSheetAction(
     this.label, {
     required this.onPressed,
@@ -21,27 +21,27 @@ class SpectrumSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Called once the sheet is gone; null turns it off.
+  /// Called when pressed, after the sheet has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A line under them.
+  /// A second line below the label.
   final String? description;
 
-  /// Whether it can't be undone.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 }
 
-/// Opens a sheet at a phone's foot with a few [actions] on what is under it, and
-/// a modal in the middle of a window [dialogFrom] wide (null: at the foot there
-/// too).
+/// Opens a sheet at the bottom of the screen with [actions] for one thing. In a
+/// window of [dialogFrom] or wider it is a dialog in the middle; null keeps it
+/// at the bottom.
 ///
-/// In a window with room open a `SpectrumMenu` at the control instead.
+/// On a desktop, a [SpectrumMenu] at the button is better.
 ///
 /// ```dart
 /// await showSpectrumActionSheet(

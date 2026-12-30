@@ -8,18 +8,13 @@ import '../../localizations.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A person, round: their [image] when there is one, else the initials of
-/// their [name] in the text colour on a pale tint. A screen reader hears the name; put
-/// the name in words beside it too, where it matters who it is.
-///
-/// Reads [CivicStyle]'s fill (the tint), foreground (the initials) and
-/// textStyle: its `style:`, then [CivicThemeData.avatarStyle].
+/// A round picture of a person, or the initials of their [name].
 ///
 /// ```dart
 /// CivicAvatar(name: 'Ana Ruiz')
 /// ```
 class CivicAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// The avatar of [name].
   const CivicAvatar({
     super.key,
     required this.name,
@@ -28,23 +23,23 @@ class CivicAvatar extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Who it is: "Ana Ruiz". Its first and last words' first letters are
-  /// the initials.
+  /// The name, also for a screen reader. The initials are the first letters of
+  /// its first and last word.
   final String name;
 
-  /// Their picture; null, while it loads and when it fails: the initials.
+  /// The picture; the initials are shown when it is null, loading or can't be
+  /// loaded.
   final ImageProvider? image;
 
-  /// Its width and height.
+  /// The width and height.
   final double size;
 
-  /// Overrides for this avatar's look.
+  /// Its style, over [CivicThemeData.avatarStyle].
   ///
   /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
-  /// [name]'s initials: "Ana Ruiz" is "AR", "Ana" is "A"; capitals in
-  /// [locale]'s language ([upperCaseFor]).
+  /// The initials of [name]: "AR" for "Ana Ruiz".
   static String initialsOf(String name, {Locale? locale}) {
     final words = name.trim().split(RegExp(r'\s+'))
       ..removeWhere((w) => w.isEmpty);
@@ -141,18 +136,14 @@ class CivicAvatar extends StatelessWidget {
   }
 }
 
-/// People together, round and overlapping, each ringed in the page's
-/// colour: the first [max] of [names], then "+3" for the rest. A screen
-/// reader hears them in words: "Ana Ruiz, Ben Okafor and 3 others".
-///
-/// Reads [CivicThemeData.avatarStyle] as [CivicAvatar] does, and its
-/// `style:` for each avatar and the "+3".
+/// The avatars of several people, partly on top of each other, with "+3" for
+/// the rest.
 ///
 /// ```dart
 /// CivicAvatarGroup(names: ['Ana Ruiz', 'Ben Okafor', 'Chi Lee', 'Dev Rao'])
 /// ```
 class CivicAvatarGroup extends StatelessWidget {
-  /// [names] as a group.
+  /// The avatars of [names].
   const CivicAvatarGroup({
     super.key,
     required this.names,
@@ -164,27 +155,27 @@ class CivicAvatarGroup extends StatelessWidget {
     this.style,
   }) : assert(max > 0 && size > 0);
 
-  /// Who is in it, in order.
+  /// The names, in order.
   final List<String> names;
 
-  /// Pictures by name; a name without one shows its initials.
+  /// The pictures by name; a name without one shows its initials.
   final Map<String, ImageProvider> images;
 
-  /// How many avatars show before "+3".
+  /// How many avatars are shown before "+3".
   final int max;
 
-  /// How many people there are, when more than [names]; null:
-  /// [names]' length.
+  /// The number of people when it is more than [names]; the number of [names]
+  /// when null.
   final int? total;
 
-  /// Each avatar's width and height.
+  /// The width and height of an avatar.
   final double size;
 
-  /// What a screen reader hears, from the [names] shown and how many others
-  /// there are; null: "Ana Ruiz, Ben Okafor and 3 others".
+  /// The name for a screen reader, from the shown names and the number of
+  /// others; when null, such as "Ana Ruiz, Ben Okafor and 3 others".
   final String Function(List<String> shown, int others)? othersLabel;
 
-  /// Overrides for the avatars' look.
+  /// The style of the avatars, over [CivicThemeData.avatarStyle].
   ///
   /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;

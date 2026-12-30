@@ -1,60 +1,58 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Which of Ant Design's two sets of parts a window shows: the computer's
-/// (Ant Design) or the phone's (Ant Design Mobile). They differ in sizes,
-/// corners, colours and in how they answer a press.
+/// Which set of components a window shows: Ant Design for a desktop or Ant
+/// Design Mobile for a phone.
+///
+/// They differ in sizes, corners, colours and how they react to a press.
 ///
 /// {@category Theme}
 enum AntFormFactor {
-  /// The computer's: buttons 32 high, words of 14, answers to a pointer.
+  /// The set for a desktop: buttons 32 high, text of 14.
   desktop,
 
-  /// The phone's: buttons 40 high, rows with words of 17, answers to a
-  /// finger.
+  /// The set for a phone: buttons 40 high, rows with text of 17.
   mobile;
 
-  /// The width from which a window shows the computer's parts.
+  /// The window width from which the desktop set is used.
   static const double breakpoint = 600;
 
-  /// The set for the window round [context]: [mobile] under [breakpoint].
+  /// The set for the window of [context]: [mobile] below [breakpoint].
   static AntFormFactor of(BuildContext context) =>
       MediaQuery.sizeOf(context).width < breakpoint ? mobile : desktop;
 }
 
-/// How close together the computer's parts stand. The phone's know one
-/// density.
+/// How close together the desktop components are. A phone has only one density.
 ///
 /// {@category Theme}
 enum AntDensity {
-  /// Buttons 32 high, words of 14.
+  /// Buttons 32 high, text of 14.
   standard,
 
-  /// Buttons 28 high, words of 12, and less room everywhere: for tools that
-  /// show much at once.
+  /// Buttons 28 high, text of 12 and less space, for tools that show a lot.
   compact,
 }
 
-/// The three sizes of a button, a field and other controls.
+/// The sizes of a button, a field and other controls.
 ///
 /// {@category Theme}
 enum AntSize {
-  /// 24 high on a computer.
+  /// 24 high on a desktop.
   small,
 
-  /// 32 high on a computer: the usual one.
+  /// 32 high on a desktop; the default.
   middle,
 
-  /// 40 high on a computer.
+  /// 40 high on a desktop.
   large,
 }
 
-/// The heights of the controls and the steps of room between things.
+/// The heights of the controls and the spaces between things.
 ///
 /// {@category Theme}
 @immutable
 class AntMetrics with Diagnosticable {
-  /// Every value given.
+  /// Sizes with every value given.
   const AntMetrics({
     required this.controlHeight,
     required this.controlHeightSmall,
@@ -70,7 +68,7 @@ class AntMetrics with Diagnosticable {
     required this.xxl,
   });
 
-  /// The computer's, from the height of a control at [density]
+  /// The sizes of a desktop, from the height of a control at
   /// [AntDensity.standard].
   factory AntMetrics.desktop({
     double controlHeight = 32,
@@ -94,7 +92,7 @@ class AntMetrics with Diagnosticable {
     );
   }
 
-  /// The phone's.
+  /// The sizes of a phone.
   static const AntMetrics mobile = AntMetrics(
     controlHeight: 39.8,
     controlHeightSmall: 29,
@@ -110,43 +108,44 @@ class AntMetrics with Diagnosticable {
     xxl: 48,
   );
 
-  /// How high a control is.
+  /// The height of a control.
   final double controlHeight;
 
-  /// How high a small one is.
+  /// The height of a small control.
   final double controlHeightSmall;
 
-  /// How high a large one is.
+  /// The height of a large control.
   final double controlHeightLarge;
 
-  /// The room between a button's edge and its words: 16, compact 12.
+  /// The space between the edge of a button and its text: 16, or 12 when
+  /// compact.
   final double edge;
 
-  /// The least room: 4.
+  /// The smallest space: 4.
   final double xxs;
 
-  /// Between an icon and its words: 8, compact 4.
+  /// The space between an icon and its text: 8, or 4 when compact.
   final double xs;
 
-  /// 12, compact 8.
+  /// A space of 12, or 8 when compact.
   final double sm;
 
-  /// The usual room: 16, compact 8.
+  /// The usual space: 16, or 8 when compact.
   final double base;
 
-  /// 20, compact 16.
+  /// A space of 20, or 16 when compact.
   final double md;
 
-  /// The room inside a card: 24, compact 16.
+  /// The space inside a card: 24, or 16 when compact.
   final double lg;
 
-  /// 32.
+  /// A space of 32.
   final double xl;
 
-  /// 48.
+  /// A space of 48.
   final double xxl;
 
-  /// How high a control of [size] is.
+  /// The height of a control of [size].
   double height(AntSize size) => switch (size) {
     AntSize.small => controlHeightSmall,
     AntSize.middle => controlHeight,

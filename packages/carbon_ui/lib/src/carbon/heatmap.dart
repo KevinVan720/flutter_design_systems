@@ -1,4 +1,4 @@
-/// Carbon's heatmap: [CarbonHeatmap], values in a grid, as Carbon Charts' heatmap.
+/// A heatmap.
 library;
 
 import 'dart:math' as math;
@@ -15,33 +15,21 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// Values in a grid of rows by columns (hours by days, weeks by months), as
-/// Carbon Charts draws its heatmap: square cells a hairline apart, each in a
-/// step of the first categorical colour from the layer (a monochrome scale;
-/// on a scale that crosses zero, the values under it step toward the second
-/// colour). A missing value is the layer's accent. The rows' names stand at
-/// the start, the columns' under the grid, in Carbon's helper text; a legend
-/// of five steps sits under it.
+/// A heatmap: values in rows and columns, such as hours by days. The stronger
+/// the colour of a cell, the higher its value; with values below zero there are
+/// two colours.
 ///
-/// A mouse picks the cell under it, a finger scrubs, a tap holds; the
-/// picked cell takes a 2-pixel outline in the primary text colour round a
-/// hairline of the layer, and Carbon's tooltip reads it. The keyboard (one
-/// tab stop): the arrows move a cell at a time past empty ones, Home and
-/// End to a row's ends (with Control the grid's), Escape lets go; Carbon's
-/// 2-pixel focus line stands round the chart while the keys are on it. A
-/// screen reader hears [semanticLabel] and the grid in a sentence, or the
-/// picked cell; "Show data table" calls [onShowTable].
+/// Pressing a cell, moving the mouse over it or the arrow keys show its value.
+/// In a card that can be pressed, set [interaction] to
+/// [RawChartInteraction.dragOnly].
 ///
 /// {@category Charts}
-///
-/// In a card that opens on a tap, give [interaction]
-/// [RawChartInteraction.dragOnly] so the tap reaches the card.
 ///
 /// ```dart
 /// CarbonHeatmap(semanticLabel: 'Glasses by hour', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['8 AM', '12 PM', '4 PM'], values: const [[1, 3, 2], [0, 4, null]])
 /// ```
 class CarbonHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const CarbonHeatmap({
     super.key,
     required this.values,
@@ -60,42 +48,43 @@ class CarbonHeatmap extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values, a list for each row; null for an empty cell.
   final List<List<double?>> values;
 
-  /// Each row's name ("Mon").
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The names of the columns. When there is no room for all, some are left
+  /// out.
   final List<String> columnLabels;
 
-  /// Its name, said first ("Glasses by hour").
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The value of the lightest cell; null uses the lowest value.
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The value of the strongest cell; null uses the highest value.
   final double? max;
 
-  /// How a value is written in the readout, the legend and what a screen
-  /// reader hears.
+  /// How a value is written, such as with a unit; null writes only the number.
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of the counts.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Whether the legend of steps stands under the grid.
+  /// Whether the colours are explained below it.
   final bool showLegend;
 
-  /// Called with the cell picked, or null when none is.
+  /// Called with the cell that is picked, or with null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Which touches and clicks pick a cell.
+  /// Which touches pick a cell. The others go to what is around it, such as a
+  /// card that can be pressed.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when somebody asks a screen reader for the values as a table; null
+  /// doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -483,8 +472,7 @@ Widget _tip(CarbonThemeData theme, Widget child) => IgnorePointer(
   ),
 );
 
-/// Places the readout above the cell it reads (below when there is no
-/// room), clear of a finger, inside the heatmap.
+/// Places the value above its cell, or below when there is no room.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -514,7 +502,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked cell in words, in Carbon's tooltip.
+/// The value of the picked cell.
 class _Readout extends StatelessWidget {
   const _Readout({required this.words});
 

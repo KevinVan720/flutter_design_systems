@@ -4,13 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'backdrop_blur.dart' show RawPaintsNothing;
 import 'internal/steady_round.dart';
 
-/// A [ClipRRect] for what a page scrolls or moves.
+/// A [ClipRRect] that is faster in a browser, for anything that scrolls or moves.
 ///
-/// Flutter's web engine works the corners of a clip out from where they come to lie,
-/// and cuts by a circle at some places and by an oval at most others. For each it has
-/// a program of its own, once more for every kind of drawing in the clip, and the page
-/// stands still while a browser compiles it: in the first scroll of a visit, say. In
-/// this one it always cuts the same way. Everywhere else it is a [ClipRRect].
+/// Flutter's web engine compiles a shader program for each kind of thing it draws in a
+/// rounded clip, and a second one where the clip lies between two pixels. The page
+/// stops while it compiles. This clip needs only one. On other platforms it is a plain
+/// [ClipRRect].
 ///
 /// ```dart
 /// RawClipRRect(
@@ -29,8 +28,7 @@ class RawClipRRect extends ClipRRect {
     super.child,
   });
 
-  /// The outline [box] is cut to, for a painter that clips by itself with
-  /// [Canvas.clipRRect].
+  /// The outline to pass to [Canvas.clipRRect] in a painter of your own, for [box].
   static RRect outlineOf(RRect box) => steadyRound(box);
 
   @override

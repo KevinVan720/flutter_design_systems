@@ -19,18 +19,18 @@ A line chart shows how a value rises and falls over time.
 - `required String semanticLabel`: Names the chart and period.
 - `double height = 200`: Sets the plot height.
 - `String Function(double)? valueText`: Formats a value in the chart readout.
-- `bool loading = false`: Whether its readings are still coming: the ring turns in the window.
-- `String? emptyLabel`: What the window says when there are no readings; null reads the reader's word for empty ("Empty").
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool loading = false`: Whether the values are still loading.
+- `String? emptyLabel`: The text of a chart without values; null says "Empty" in the user's language.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, as "Month"; null has none.
 
 ## Its pieces
 
 `ApplianceChartSeries(label, values, …)`
 
-- `String label`: Its name, in the legend and the readout.
-- `List<double> values`: Its values, in the labels' order.
-- `Color? color`: Its trace's light; null takes the next of the display's.
+- `String label`: The name, below the chart and beside a picked value.
+- `List<double> values`: A value for each label of the chart.
+- `Color? color`: The colour; null uses the theme's, by the place in the list.
 
 Used with it: [`ApplianceButton`](button.md).
 

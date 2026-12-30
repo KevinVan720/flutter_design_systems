@@ -1,5 +1,4 @@
-/// Carbon's floating plane: the panel a menu, a select's list, a popover
-/// and a hover card stand on, on the one shadow, and a menu's row.
+/// The panel that a menu, a list and a popover share, and the row of a menu.
 library;
 
 import 'dart:math' as math;
@@ -14,26 +13,23 @@ import '../theme.dart';
 import 'styled.dart';
 import 'words.dart';
 
-/// The narrowest a menu stands: Carbon's overflow menu (`spacing-13`) and
-/// its Menu's least (10rem).
+/// The least width of a menu.
 const double carbonMenuMinWidth = 160;
 
-/// The widest a menu stands at 100 % text: Carbon's Menu's most (18rem,
-/// [carbonRem]).
+/// The greatest width of a menu at the normal text size.
 const double carbonMenuMaxWidth = 288;
 
-/// The tallest an open list stands in [available]: [menu]'s
-/// [RawStyle.maximumSize] height ([own] of its own), never under 120.
+/// The height an open list can have when [available] is free: at most the `maximumSize` of [menu], or [own] without
+/// one, and never less than 120.
 double carbonMenuHeight(
   RawStyleOf menu,
   double available, [
   double own = 360,
 ]) => math.max(120, math.min(available, menu.maximumSize?.height ?? own));
 
-/// A plane floating over the page: the one kind of part that casts a
-/// shadow, its [child] scrolling past [maxHeight].
+/// A panel with a shadow, over the page. When [child] is higher than [maxHeight] it scrolls.
 class CarbonPanel extends StatelessWidget {
-  /// A panel of [child].
+  /// A panel around [child].
   const CarbonPanel({
     super.key,
     required this.child,
@@ -44,20 +40,16 @@ class CarbonPanel extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// What it shows.
   final Widget child;
 
-  /// The tallest it stands before its [child] scrolls.
+  /// Its greatest height; null for no limit.
   final double? maxHeight;
 
-  /// The space inside its line.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// The part's style: the panel's fill ([RawStyle.backgroundColor]), its line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows]
-  /// and its size (an open list folds a [RawStyle.maximumSize] height into
-  /// [maxHeight] with [carbonMenuHeight]).
+  /// Its style, already resolved.
   final RawStyleOf? style;
 
   @override
@@ -93,10 +85,9 @@ class CarbonPanel extends StatelessWidget {
   }
 }
 
-/// A panel arriving: it fades in and settles the last few pixels toward
-/// what opened it ([below] it, or above).
+/// The animation of a panel that opens.
 class CarbonPanelReveal extends StatelessWidget {
-  /// [child] arriving on [animation].
+  /// [child] opening with [animation].
   const CarbonPanelReveal({
     super.key,
     required this.animation,
@@ -104,13 +95,13 @@ class CarbonPanelReveal extends StatelessWidget {
     this.below = true,
   });
 
-  /// The panel's presence, 0 to 1.
+  /// How far it is open, from 0 to 1.
   final Animation<double> animation;
 
-  /// What arrives.
+  /// What opens.
   final Widget child;
 
-  /// Whether it stands below what opened it.
+  /// Whether it is below what opened it, and not above.
   final bool below;
 
   @override
@@ -130,12 +121,9 @@ class CarbonPanelReveal extends StatelessWidget {
   );
 }
 
-/// A menu's row: a glyph, its text in print, a shortcut or a mark at its
-/// end. The row the keys or the pointer are on ([highlighted]) is washed, with the
-/// focus rule under it after a key ([focused]); a row that destroys reads
-/// in the danger text colour.
+/// A row of a menu or a list, with an icon, a text and something at its end.
 class CarbonMenuRow extends StatelessWidget {
-  /// A row reading [label].
+  /// A row labelled [label].
   const CarbonMenuRow({
     super.key,
     required this.label,
@@ -154,56 +142,46 @@ class CarbonMenuRow extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// Its text.
+  /// Its label.
   final String label;
 
-  /// What it shows in place of [label]'s words.
+  /// What it shows in place of [label].
   final Widget? content;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether the keys or the pointer are on it.
+  /// Whether it is the row that Enter or a press chooses.
   final bool highlighted;
 
-  /// Whether the pointer alone is on it, where the keys may stand on another
-  /// row (a command palette's): a lighter overlay than [highlighted]'s.
+  /// Whether only the mouse is over it while another row is [highlighted].
   final bool hovered;
 
-  /// Whether the keyboard's focus is on it: the focus rule under it.
+  /// Whether it has the focus of the keyboard.
   final bool focused;
 
-  /// Whether it is a row of a field's list: with the focus its words are in the
-  /// text-primary of Carbon's list box, where a menu's stay as they are.
+  /// Whether it is an option in the list of a field, and not an item of a menu.
   final bool isOption;
 
-  /// Whether it is the chosen one: a tick at its end.
+  /// Whether it is the chosen option: it has a checkmark at its end.
   final bool selected;
 
-  /// In a menu with choices, whether it is the one in force: a checkmark in a
-  /// column at its start, kept empty where it is not. Null: no column.
+  /// Whether it is checked, in a menu with choices; null in a menu without them.
   final bool? checked;
 
-  /// Whether it destroys something: under the pointer it fills with the
-  /// danger button's red, its text in text-on-color.
+  /// Whether it deletes something: it is red under the mouse.
   final bool isDestructiveAction;
 
-  /// Whether a 1 px `border-subtle` rule stands along its top, parting it
-  /// from the rows above (Carbon's `hasDivider`).
+  /// Whether there is a line above it.
   final bool divider;
 
-  /// A glyph before its text.
+  /// Something before the label, such as an icon.
   final Widget? leading;
 
-  /// A shortcut or a mark after its text.
+  /// Something after the label, such as a shortcut.
   final Widget? trailing;
 
-  /// The menu's style layers, first over last, for the row's state
-  /// (disabled, focused, hovered when [highlighted] or [hovered], selected): its
-  /// overlay ([RawStyle.overlayColor]) and its corners ([RawStyle.borderRadius]),
-  /// its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyphs
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its space
-  /// ([RawStyle.padding]) and its height ([RawStyle.minimumSize]).
+  /// The styles of the menu, the first over the last.
   final List<RawStyle?> styles;
 
   @override
@@ -358,14 +336,11 @@ class CarbonMenuRow extends StatelessWidget {
   }
 }
 
-/// What stands in the checkmark's column of [item]'s row in a menu of [items]:
-/// null where none of them is a choice, as the menu then has no such column.
+/// What to give [CarbonMenuRow.checked] for [item] in a menu of [items].
 bool? carbonMenuMark(List<CarbonMenuItem> items, CarbonMenuItem? item) =>
     items.any((other) => other.checked != null) ? item?.checked ?? false : null;
 
-/// A menu entry's row, for ui_core's menus: [entry]'s words, its glyph
-/// (a [CarbonMenuItem]'s), its shortcut and its checkmark among [items],
-/// highlighted for [states].
+/// The row of [entry] in a menu of [items].
 Widget carbonMenuEntryRow(
   RawMenuEntry entry,
   Set<WidgetState> states, {

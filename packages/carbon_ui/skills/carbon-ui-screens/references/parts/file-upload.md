@@ -19,7 +19,7 @@ A file upload takes a file from someone’s device.
 - `Widget? helper`: Help under it, in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
 - `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `bool dragging = false`: Whether a dragged file is over the box: it draws Carbon's 2 px focus border inside its edge until the file leaves or is let go.
+- `bool dragging = false`: Whether a file is being dragged over it, which gives it a focus border.
 
 ## Attach a file
 

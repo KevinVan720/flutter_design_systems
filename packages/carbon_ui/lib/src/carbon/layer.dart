@@ -1,8 +1,4 @@
-/// Carbon's planes: what every part stands on. A part is a flat plane of
-/// colour, one step from the plane under it, square unless the theme opens
-/// its radius; no shadow lifts it. A rule along one side says what a part
-/// is or where you are: a field's rule at its foot, the chosen tab's under
-/// it, the chosen place's at its start, the focused part's at its foot.
+/// The base that components are drawn on: a background with lines, and the layers that set its colour.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -13,26 +9,24 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// A side of a part's box, start and end following the reading direction.
+/// A side of a box.
 ///
 /// {@category Theme}
 enum CarbonSide {
-  /// The top edge.
+  /// The top.
   top,
 
-  /// The bottom edge.
+  /// The bottom.
   bottom,
 
-  /// The inline start: the left in a left-to-right page, the right in a
-  /// right-to-left one.
+  /// The side where text starts: the left in a left-to-right language.
   start,
 
-  /// The inline end.
+  /// The side where text ends.
   end,
 }
 
-/// A rule along one side of a part: [color], [width] thick, held [inset]
-/// in from the side's two ends and [offset] in from the side itself.
+/// A line along one side of a box, for a [CarbonDecoration].
 ///
 /// ```dart
 /// const CarbonLine(side: CarbonSide.bottom, color: Color(0xFF8A8A8A))
@@ -41,7 +35,7 @@ enum CarbonSide {
 /// {@category Theme}
 @immutable
 class CarbonLine {
-  /// A rule along [side].
+  /// A line along [side].
   const CarbonLine({
     required this.side,
     required this.color,
@@ -50,7 +44,7 @@ class CarbonLine {
     this.offset = 0,
   });
 
-  /// Which side it runs along.
+  /// The side it is on.
   final CarbonSide side;
 
   /// Its colour.
@@ -59,13 +53,13 @@ class CarbonLine {
   /// Its thickness.
   final double width;
 
-  /// How far in from each end of the side it stops.
+  /// How much shorter it is at each end.
   final double inset;
 
-  /// How far in from the side it runs.
+  /// How far inside the box it is.
   final double offset;
 
-  /// Between [a] and [b] at [t]; a rule on another side does not blend.
+  /// Between [a] and [b] at [t]. A line on another side changes at once, halfway.
   static CarbonLine lerp(CarbonLine a, CarbonLine b, double t) => CarbonLine(
     side: t < 0.5 ? a.side : b.side,
     color: Color.lerp(a.color, b.color, t)!,
@@ -74,7 +68,7 @@ class CarbonLine {
     offset: lerpDouble(a.offset, b.offset, t)!,
   );
 
-  /// The rule's rectangle in [rect], start and end read in [direction].
+  /// Where the line is in [rect].
   Rect rectIn(Rect rect, TextDirection direction) {
     final rtl = direction == TextDirection.rtl;
     final s = switch (side) {
@@ -124,12 +118,7 @@ class CarbonLine {
   int get hashCode => Object.hash(side, color, width, inset, offset);
 }
 
-/// What Carbon paints for a part: the plane ([fill]), a [overlayColor] over it (a
-/// pointer's, a finger's, a choice's), a frame round it in [edge] (a
-/// checkbox's box, an outlined key, a ruled surface), and [rules] along its
-/// sides. A [round] part is a circle or a pill; [radii] round a box's
-/// corners; a [shape] (any [ShapeBorder], a style's) stands in for the box.
-/// [shadows] are cast only by what floats: a menu, a toast.
+/// A background with a border, lines along its sides and shadows, for widgets of your own. A [CarbonFrame] draws it.
 ///
 /// ```dart
 /// CarbonDecoration(fill: colors.layer01, rules: [CarbonLine(side: CarbonSide.bottom, color: colors.borderStrong01)])
@@ -138,7 +127,7 @@ class CarbonLine {
 /// {@category Theme}
 @immutable
 class CarbonDecoration {
-  /// A part's plane.
+  /// A decoration; without values it draws nothing.
   const CarbonDecoration({
     this.fill,
     this.edge,
@@ -151,35 +140,34 @@ class CarbonDecoration {
     this.shadows,
   });
 
-  /// The plane's colour; null paints none.
+  /// The background colour; null for none.
   final Color? fill;
 
-  /// The frame's colour; null draws none.
+  /// The colour of the border; null for none.
   final Color? edge;
 
-  /// The frame's width.
+  /// The width of the border.
   final double stroke;
 
-  /// A state layer over the fill: a pointer's, a finger's, a choice's.
+  /// A colour over [fill], such as for hover.
   final Color? overlayColor;
 
-  /// Rules along the sides, drawn over the plane and its overlay, in order.
+  /// Lines along the sides, over the background.
   final List<CarbonLine> rules;
 
-  /// Whether the shape is a circle or a pill.
+  /// Whether it is a circle, or a pill when it isn't square.
   final bool round;
 
-  /// The corners' radii for a box.
+  /// The radius of each corner.
   final BorderRadiusGeometry radii;
 
-  /// The outline in place of the box (a style's shape). Null: the box,
-  /// rounded by [radii] (or [round]).
+  /// The shape; null uses a box with [radii], or [round].
   final ShapeBorder? shape;
 
-  /// Shadows under the plane, for what floats.
+  /// The shadows below it.
   final List<BoxShadow>? shadows;
 
-  /// This text colour with the given values replaced.
+  /// A copy with the given values replaced.
   CarbonDecoration copyWith({
     Color? fill,
     Color? edge,
@@ -202,8 +190,7 @@ class CarbonDecoration {
     shadows: shadows ?? this.shadows,
   );
 
-  /// Between [a] and [b] at [t]: a colour that one side lacks fades in or
-  /// out; a rule present on both sides moves, others fade.
+  /// Between [a] and [b] at [t]. A colour or line that only one of them has fades.
   static CarbonDecoration lerp(
     CarbonDecoration a,
     CarbonDecoration b,
@@ -287,8 +274,7 @@ class CarbonDecoration {
   );
 }
 
-/// The outline [decoration] fills in [rect]: its shape's, a circle or pill when
-/// round, else the box rounded by its radii read in [direction].
+/// The outline of [decoration] in [rect].
 ///
 /// {@category Theme}
 Path carbonDecorationOutline(
@@ -309,9 +295,8 @@ Path carbonDecorationOutline(
       : (Path()..addRRect(radii.toRRect(rect)));
 }
 
-/// The outline of a line that runs [by] outside [decoration]'s in [rect], or
-/// inside it below 0: its corners keep the distance too, and a square one stays
-/// square ([RawCornerBorder.outsetRadius]).
+/// The outline of [decoration] in [rect], made larger by [by] on every side, or smaller when that is negative. Its
+/// corners stay concentric.
 ///
 /// {@category Theme}
 Path carbonOutlineOutside(
@@ -335,7 +320,7 @@ Path carbonOutlineOutside(
           ..addRRect(RawCornerBorder.outsetRRect(radii.toRRect(rect), by)));
 }
 
-/// Paints a [CarbonDecoration] in its box.
+/// Paints a [CarbonDecoration].
 ///
 /// {@category Theme}
 class CarbonDecorationPainter extends CustomPainter {
@@ -345,11 +330,10 @@ class CarbonDecorationPainter extends CustomPainter {
     required this.textDirection,
   });
 
-  /// What to paint.
+  /// What it paints.
   final CarbonDecoration decoration;
 
-  /// Where the inline start is, for a rule at the start and directional
-  /// radii.
+  /// The reading direction, for lines and corners at the start and end.
   final TextDirection textDirection;
 
   @override
@@ -420,10 +404,7 @@ class CarbonDecorationPainter extends CustomPainter {
       old.decoration != decoration || old.textDirection != textDirection;
 }
 
-/// A part's plane: [child] on the plane [decoration] says. A new [decoration] (a press,
-/// a hover, a choice) moves on [spring] ([CarbonMotion.state] when null);
-/// at once under Reduce Motion, and at once when the theme moved with it (a
-/// new palette, light to dark), so the part keeps the page's timing.
+/// Draws a [CarbonDecoration] behind [child], and animates when it changes.
 ///
 /// ```dart
 /// CarbonFrame(decoration: CarbonDecoration(fill: colors.layer01), child: Padding(padding: const EdgeInsets.all(16), child: content))
@@ -431,7 +412,7 @@ class CarbonDecorationPainter extends CustomPainter {
 ///
 /// {@category Lists and data}
 class CarbonFrame extends StatefulWidget {
-  /// A plane under [child].
+  /// A frame around [child].
   const CarbonFrame({
     super.key,
     required this.decoration,
@@ -439,13 +420,13 @@ class CarbonFrame extends StatefulWidget {
     this.spring,
   });
 
-  /// What to paint.
+  /// What it draws.
   final CarbonDecoration decoration;
 
-  /// What stands on it.
+  /// What is inside.
   final Widget? child;
 
-  /// The spring a change of [decoration] runs on; [CarbonMotion.state] when null.
+  /// The spring of a change; null uses [CarbonMotion.state].
   final ({double dampingRatio, double stiffness})? spring;
 
   @override
@@ -513,8 +494,7 @@ class _CarbonFrameState extends State<CarbonFrame>
   }
 }
 
-/// A straight rule along one [side] of [child]'s box: a bar's foot, a
-/// side column's end, the rule over a section.
+/// A line along one side of [child].
 ///
 /// ```dart
 /// CarbonRule(color: colors.borderSubtle01, side: CarbonSide.bottom)
@@ -522,7 +502,7 @@ class _CarbonFrameState extends State<CarbonFrame>
 ///
 /// {@category Lists and data}
 class CarbonRule extends StatelessWidget {
-  /// A rule along [side] of [child]'s box.
+  /// A line along [side] of [child].
   const CarbonRule({
     super.key,
     required this.color,
@@ -531,16 +511,16 @@ class CarbonRule extends StatelessWidget {
     this.child,
   });
 
-  /// The rule's colour.
+  /// Its colour.
   final Color color;
 
-  /// Which side it runs along.
+  /// The side it is on.
   final CarbonSide side;
 
   /// Its thickness.
   final double width;
 
-  /// What it runs along.
+  /// What it is on.
   final Widget? child;
 
   @override
@@ -555,17 +535,8 @@ class CarbonRule extends StatelessWidget {
   );
 }
 
-/// Carbon's focus: a border [width] thick (2) in [color] (the theme's
-/// `focus`) just inside [child]'s box, Carbon's `focus-outline('outline')`
-/// (`outline: 2px solid $focus; outline-offset: -2px`), shown at once
-/// ([CarbonMotion.focus]) while [shown]. A filled part (a primary button, a
-/// chosen content switch) passes [filled]: a 1 px ring in the theme's
-/// `background` inside the border, as Carbon's buttons draw
-/// (`inset 0 0 0 2px $background`). [inset] moves the border in from the
-/// box (negative: out past it, as a link's ring).
-///
-/// It has the corners of the plane it lies on: those of [child], where that is a
-/// [CarbonFrame], else of [decoration].
+/// Carbon's focus border, just inside [child], while [shown]. It has the corners of [decoration], or of [child] when
+/// that is a [CarbonFrame].
 ///
 /// ```dart
 /// CarbonFocusBorder(shown: focused, child: box)
@@ -573,7 +544,7 @@ class CarbonRule extends StatelessWidget {
 ///
 /// {@category Theme}
 class CarbonFocusBorder extends StatelessWidget {
-  /// Carbon's focus border round [child] while [shown].
+  /// A focus border around [child].
   const CarbonFocusBorder({
     super.key,
     required this.shown,
@@ -585,26 +556,26 @@ class CarbonFocusBorder extends StatelessWidget {
     this.decoration,
   });
 
-  /// Whether the part shows its focus.
+  /// Whether the border shows.
   final bool shown;
 
-  /// The part.
+  /// What has the focus.
   final Widget child;
 
-  /// The border's colour; the theme's `focus` when null.
+  /// Its colour; null uses the theme's focus colour.
   final Color? color;
 
-  /// Its thickness: 2, or 1 for Carbon's `focus-outline('border')`.
+  /// Its width.
   final double width;
 
-  /// Whether a 1 px ring in the theme's `background` lies inside it.
+  /// Whether there is a thin line in the page's colour inside it. Set it for a widget with a strong colour, on which
+  /// the border alone would be hard to see.
   final bool filled;
 
-  /// How far in from [child]'s box it lies.
+  /// How far inside [child] it is; negative values put it outside.
   final EdgeInsets inset;
 
-  /// The plane under it, whose corners it has; [child]'s own when null and [child]
-  /// is a [CarbonFrame], else the box's.
+  /// What it takes its corners from; null uses [child] when that is a [CarbonFrame], and square corners otherwise.
   final CarbonDecoration? decoration;
 
   @override
@@ -696,9 +667,7 @@ class _FocusBorderPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// The text colour of a surface laid on the layer at [context] (a tile, a side
-/// panel): the next layer up. [overlayColor] lies over it; [radii] rounds it. Lay
-/// its content with [CarbonLayer.above].
+/// A background one layer above the one at [context], such as for a card. Put its content in [CarbonLayer.above].
 ///
 /// {@category Theme}
 CarbonDecoration carbonSurface(
@@ -711,11 +680,8 @@ CarbonDecoration carbonSurface(
   radii: radii,
 );
 
-/// Carbon's layering model (its `Layer`): how many layers up from the
-/// page's background [child] stands. A part reads it to take its fill one
-/// step up (a field on the background takes `field-01`, on a tile
-/// `field-02`), as Carbon's components do inside `<Layer>`. A part that
-/// lays a layer (a tile, a modal, a side panel) puts its children one up.
+/// Sets how many layers above the page [child] is, which gives backgrounds their colour: a field on a card has another
+/// grey than one on the page. A card, a dialog and a side panel set it for their content.
 ///
 /// ```dart
 /// CarbonLayer(level: CarbonLayer.levelOf(context) + 1, child: body)
@@ -723,26 +689,25 @@ CarbonDecoration carbonSurface(
 ///
 /// {@category Theme}
 class CarbonLayer extends InheritedWidget {
-  /// [child] at [level] layers up.
+  /// [child] on layer [level].
   const CarbonLayer({super.key, required this.level, required super.child});
 
   /// [child] one layer above the one at [context].
   static Widget above(BuildContext context, {required Widget child}) =>
       CarbonLayer(level: levelOf(context) + 1, child: child);
 
-  /// How many layers up from the background.
+  /// The number of layers above the page, which is 0.
   final int level;
 
-  /// The level at [context]: 0 (the background) when no layer is above it.
+  /// The layer at [context]; 0 is the page.
   static int levelOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CarbonLayer>()?.level ?? 0;
 
-  /// The colour of the layer at [context]: `background` at level 0.
+  /// The background colour of the layer at [context].
   static Color colorOf(BuildContext context) =>
       CarbonTheme.of(context).colors.layerAt(levelOf(context));
 
-  /// The colour a part laid on the layer at [context] takes: one step up
-  /// (`layer-01` on the background).
+  /// The background colour one layer above the one at [context].
   static Color nextOf(BuildContext context) =>
       CarbonTheme.of(context).colors.layerAt(levelOf(context) + 1);
 

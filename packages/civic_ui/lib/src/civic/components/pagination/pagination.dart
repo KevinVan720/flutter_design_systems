@@ -10,23 +10,8 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
-/// The way through a long list a page at a time: "Previous page" and "Next
-/// page" as links at either end, and the pages' numbers between them, each
-/// a square link; the page shown is a square in the action colour, the
-/// colour that marks where you are across the look, its number on it. Far pages fold into an ellipsis: the first and the last
-/// always show, with the page shown and its neighbours, so the next number
-/// is always there to press.
-/// The previous link is left out on the first page, the next on the last.
-///
-/// It wraps rather than shrinks, so at twice the text the numbers move to
-/// a line of their own. A screen reader hears each number as its place
-/// ("3 of 12"), the page shown as selected.
-///
-/// Reads [CivicStyle]'s fill (the page shown's square), foreground (a
-/// number, by state: selected, focused, disabled) and textStyle (the
-/// numbers): its `style:`, then [CivicThemeData.paginationStyle]. The
-/// previous and next links are [CivicLink]s and read
-/// [CivicThemeData.linkStyle]; the focus plate is the look's.
+/// Links to the pages of a long list: the previous and the next page, and the
+/// numbers between them.
 ///
 /// ```dart
 /// CivicPagination(
@@ -37,7 +22,7 @@ import '../link/link.dart';
 /// )
 /// ```
 class CivicPagination extends StatelessWidget {
-  /// Pages of a list.
+  /// Links to [pageCount] pages.
   const CivicPagination({
     super.key,
     required this.pageCount,
@@ -50,38 +35,36 @@ class CivicPagination extends StatelessWidget {
   }) : assert(pageCount > 0),
        assert(selectedIndex >= 0 && selectedIndex < pageCount);
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The page shown, from 0.
+  /// The index of the current page. The first is 0.
   final int selectedIndex;
 
-  /// Called with a page's index, from 0, as it is chosen; null disables
-  /// the pages.
+  /// Called with the index of the page to show; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// A page's address, by its index from 0 (`(i) =>
-  /// Uri.parse('/streets?page=${i + 1}')`): with it, Previous, Next and
-  /// the numbers are read as links to their pages ([CivicLink.url]);
-  /// without it, as buttons that change the page in place.
+  /// The address of a page, such as `(i) => Uri.parse('/streets?page=${i +
+  /// 1}')`. It makes the numbers links for the browser and a screen reader;
+  /// without it they are buttons.
   final Uri Function(int index)? urlOf;
 
-  /// The previous link's words; null says "Previous page" in the reader's
-  /// language.
+  /// The label of the link back; "Previous page" in the app's language when
+  /// null.
   final String? previousLabel;
 
-  /// The next link's words; null says "Next page" in the reader's
-  /// language.
+  /// The label of the link forward; "Next page" in the app's language when
+  /// null.
   final String? nextLabel;
 
-  /// Overrides for the numbers' look.
+  /// The style of the numbers, over [CivicThemeData.paginationStyle]. The other
+  /// two links use [CivicThemeData.linkStyle].
   ///
   /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
-  /// The pages to show, from 0, with null for a fold: the first, the last,
-  /// [selected] and [around] pages either side of it.
+  /// The pages to show; null for a gap.
   static List<int?> _pagesFor(int count, int selected, {int around = 1}) {
     final shown = <int>{
       0,
@@ -208,9 +191,7 @@ class CivicPagination extends StatelessWidget {
   }
 }
 
-/// One page's number: a square link in the action colour, underlined; the
-/// page shown is the text colour square, its number in the page's colour, and no
-/// link.
+/// The number of a page.
 class _PageNumber extends StatelessWidget {
   const _PageNumber({
     required this.number,

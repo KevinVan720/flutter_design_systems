@@ -1,4 +1,4 @@
-/// A heading's words and what stands at the end of their line.
+/// A title and what is at its end.
 library;
 
 import 'dart:math' as math;
@@ -6,12 +6,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A [title] with its [end] after it, [gap] between them, both centred on the
-/// line. The end keeps its own width while the title fits beside it, or while
-/// it takes no more than half the line; past that it is given the room the
-/// title leaves, and wraps or cuts its words there.
+/// A title with something after it, which wraps where there isn't room for
+/// both.
 class LedgerTitleLine extends StatelessWidget {
-  /// [title] with [end] after it.
+  /// A line with [title] and [end].
   const LedgerTitleLine({
     super.key,
     required this.gap,
@@ -19,13 +17,13 @@ class LedgerTitleLine extends StatelessWidget {
     required this.end,
   });
 
-  /// The room between the two.
+  /// The space between the two.
   final double gap;
 
-  /// The words the line starts with.
+  /// The title.
   final Widget title;
 
-  /// What stands at its end.
+  /// What is after it.
   final Widget end;
 
   @override

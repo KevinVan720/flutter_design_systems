@@ -12,7 +12,7 @@ import 'progress.dart' show SpectrumRunsInSight;
 
 // The coloured light of a prompt field. Not exported.
 
-/// How the light round a prompt field stands at one moment.
+/// The colours of the light around a [SpectrumPromptField].
 @immutable
 class SpectrumPromptLight {
   const SpectrumPromptLight._({
@@ -32,8 +32,7 @@ class SpectrumPromptLight {
     required this.veil,
   });
 
-  /// The light of a field in a state: [isBusy] while an answer is written,
-  /// [isFocused] with the cursor in it, [isHovered] under a pointer.
+  /// The colours for a state of the field.
   factory SpectrumPromptLight.of({
     required bool isDark,
     required bool isBusy,
@@ -50,46 +49,46 @@ class SpectrumPromptLight {
         : set.rest;
   }
 
-  /// The ring round the field, from its left to its right.
+  /// The colours of the ring, from left to right.
   final List<Color> ring;
 
-  /// The shadow under the ring.
+  /// The shadow of the ring.
   final Color ringShadow;
 
-  /// The glow under the ring.
+  /// The glow of the ring.
   final Color ringGlow;
 
-  /// The field's ground, in circles from its lower right corner.
+  /// The colours of the background, from its corner at the bottom right.
   final List<Color> ground;
 
-  /// The shadow at its foot.
+  /// The shadow at the bottom.
   final Color drop;
 
-  /// The soft shadow while it is written in.
+  /// The shadow while the field has the focus.
   final Color lift;
 
-  /// The light at its lower edge.
+  /// The light at the bottom edge.
   final Color under;
 
-  /// The light far round it.
+  /// The light far around the field.
   final Color spread;
 
-  /// The three clouds.
+  /// The colours of the three moving spots.
   final List<Color> clouds;
 
-  /// How strong the clouds are.
+  /// The opacity of the spots.
   final double strength;
 
-  /// The line on its edge.
+  /// The border.
   final Color line;
 
-  /// What shines in from the top.
+  /// The light inside, from the top.
   final Color shine;
 
-  /// What shines in from the foot.
+  /// The light inside, from the bottom.
   final Color inside;
 
-  /// The veil over the clouds, at the top and at the foot.
+  /// The colours over the spots, at the top and at the bottom.
   final (Color, Color) veil;
 
   /// Between [a] and [b].
@@ -297,10 +296,10 @@ class _LightTween extends Tween<SpectrumPromptLight> {
       SpectrumPromptLight.lerp(begin!, end!, t);
 }
 
-/// [child] on a field with the light [light]; the clouds in it drift while
+/// The background of a prompt field, with [light]. Its spots move while
 /// [isBusy].
 class SpectrumPromptGlow extends StatefulWidget {
-  /// The field.
+  /// A background for [child].
   const SpectrumPromptGlow({
     super.key,
     required this.light,
@@ -311,23 +310,22 @@ class SpectrumPromptGlow extends StatefulWidget {
     required this.child,
   });
 
-  /// The light it goes to.
+  /// The light, which fades to a new one.
   final SpectrumPromptLight light;
 
-  /// Whether the clouds drift.
+  /// Whether the spots move.
   final bool isBusy;
 
-  /// Whether a ring of 6 stands round it and it glows far out: the larger
-  /// field.
+  /// Whether it has a ring and a wide glow.
   final bool hasRing;
 
-  /// The field's corner; the ring round it and what glows under it follow.
+  /// The radius of the corners.
   final double radius;
 
-  /// The colour of a ring on its edge; null for none.
+  /// The colour of a line around it; null for none.
   final Color? outline;
 
-  /// What is on it.
+  /// The content.
   final Widget child;
 
   @override

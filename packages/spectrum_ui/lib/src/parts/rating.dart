@@ -8,8 +8,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Stars to give or to show: a press, a drag across them or a number key sets
-/// them.
+/// A rating with stars, to choose or only to show.
+///
+/// A press, a drag or a number key sets it.
 ///
 /// ```dart
 /// SpectrumRating(
@@ -21,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class SpectrumRating extends StatelessWidget {
-  /// [value] of [count] stars.
+  /// A rating with [count] stars.
   const SpectrumRating({
     super.key,
     required this.value,
@@ -36,26 +37,26 @@ class SpectrumRating extends StatelessWidget {
     this.style,
   }) : assert(value >= 0 && value <= count, 'value is between 0 and count');
 
-  /// How many stars are filled; a part of one shows too, as in an average.
+  /// The number of filled stars. A part of a star is shown too, such as for an
+  /// average.
   final double value;
 
-  /// Called with the new number; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars there are.
+  /// The number of stars.
   final int count;
 
-  /// Whether half a star can be given.
+  /// Whether half stars can be chosen.
   final bool allowHalf;
 
-  /// Whether it only shows [value], as an average does.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// How wide a star is.
+  /// The width of a star.
   final double size;
 
-  /// Its name for a screen reader; "Rating" in the reader's language when
-  /// null.
+  /// The name for a screen reader; "Rating" in the app's language when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -64,8 +65,11 @@ class SpectrumRating extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.ratingStyle]: the face under the star
-  /// being given and the stars' colour as [SpectrumStyle.iconColor].
+  /// Its style, over [SpectrumThemeData.ratingStyle]. `iconColor` is the colour
+  /// of the stars.
+  ///
+  /// Doesn't use `textStyle`, `iconSize`, `padding`, `minimumSize` and
+  /// `mouseCursor`. A [readOnly] rating uses only `iconColor`.
   final SpectrumStyle? style;
 
   @override

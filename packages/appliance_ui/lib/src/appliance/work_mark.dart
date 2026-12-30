@@ -9,22 +9,20 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A jewel lamp in a metal collar: unlit with three dots it waits,
-/// unlit with two bars it is paused, orange with a question mark it needs its
-/// reader, green with a check it is done and red with a cross it has failed. At
-/// work it is the light of [ApplianceProgressRing] in its slot.
+/// A small mark for the state of some work, as an upload or a step of a plan:
+/// three dots while it waits, two bars when it is paused, a question mark when
+/// it needs the user, a check mark when it is done, a cross when it failed and
+/// a light that turns while it runs.
 ///
-/// When [state] changes, the lamp fades over to its new light and the sign with
-/// it. Under Reduce Motion the light in the slot stands still. A screen reader
-/// hears the state in words, or [semanticLabel]; beside words that say it
-/// already, give an empty one and the mark is silent.
+/// A screen reader reads the state. When a text beside the mark says it
+/// already, give an empty [semanticLabel]. With Reduce Motion the light stands
+/// still.
 ///
 /// ```dart
 /// const ApplianceWorkMark(state: RawWorkState.working)
 /// ```
 class ApplianceWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const ApplianceWorkMark({
     super.key,
     required this.state,
@@ -33,21 +31,20 @@ class ApplianceWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state of the work.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size; it grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language,
+  /// and an empty one says nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [ApplianceThemeData.workMarkStyle]: `fill` the
-  /// unlit lens, `foreground` the signs on it, `iconColor` the light of work
-  /// under way.
+  /// Its style, over [ApplianceThemeData.workMarkStyle]; `iconColor` is for the
+  /// light while the work runs.
   ///
-  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor` and `motion`.
   final ApplianceStyle? style;
 
   @override

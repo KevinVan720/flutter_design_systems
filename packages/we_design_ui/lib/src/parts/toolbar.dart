@@ -8,12 +8,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'ground.dart';
 
-/// Tools in a row: buttons, toggles, a select. The arrow
-/// keys go through them, and Tab leaves the row.
+/// A group of buttons for one thing, such as the text of a document.
 ///
-/// Where the row has no room for all, it scrolls; with an [overflowBuilder]
-/// the last tools leave it and that builds what holds them, such as an
-/// [WeMenu].
+/// The Tab key reaches the group once, and the arrow keys move inside it.
+///
+/// Without space for all buttons it scrolls; with an [overflowBuilder] the last
+/// ones go into a menu that you build, such as a [WeMenu].
 ///
 /// ```dart
 /// WeToolbar(
@@ -36,7 +36,7 @@ import 'ground.dart';
 ///
 /// {@category Actions}
 class WeToolbar extends StatelessWidget {
-  /// A bar of [children].
+  /// A toolbar with [children].
   const WeToolbar({
     super.key,
     required this.children,
@@ -47,24 +47,26 @@ class WeToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// The tools.
+  /// The buttons and other controls, in order.
   final List<Widget> children;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along the page, or down it.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
-  /// Builds what holds the tools that have left the row, given their places
-  /// in [children].
+  /// Builds the menu for the buttons without space, given their indexes in
+  /// [children].
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether it stands on a block of its own, or on the page.
+  /// Whether it has a background.
   final bool framed;
 
-  /// Its look over [WeThemeData.toolbarStyle]: the ground, the corner
-  /// and the padding.
+  /// Its style, over [WeThemeData.toolbarStyle], for one that is [framed].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows` and
+  /// `padding`.
   final WeStyle? style;
 
   @override
@@ -131,14 +133,14 @@ class WeToolbar extends StatelessWidget {
   }
 }
 
-/// A line between two groups of a [WeToolbar]'s tools.
+/// A line between two groups of buttons in a [WeToolbar].
 ///
 /// {@category Actions}
 class WeToolbarDivider extends StatelessWidget {
-  /// A line across a bar that runs along [direction].
+  /// A line for a toolbar in [direction].
   const WeToolbarDivider({super.key, this.direction = Axis.horizontal});
 
-  /// The way the bar runs.
+  /// The direction of the toolbar, not that of the line.
   final Axis direction;
 
   @override

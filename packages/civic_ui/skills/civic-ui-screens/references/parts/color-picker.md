@@ -12,15 +12,15 @@ A colour picker takes a colour and shows its hex code.
 
 `CivicColorPicker(…)`
 
-- `Color? value`: The colour shown where no `controller` holds it; null starts at black.
-- `ValueChanged<Color>? onChanged`: Told each colour picked.
+- `Color? value`: The selected colour, when there is no `controller`; black at first when null.
+- `ValueChanged<Color>? onChanged`: Called with the new colour.
 - `RawColorController? controller`: Holds the colour chosen.
 - `List<CivicColorSwatch> swatches = const []`: Named colours to choose from, each read by its name.
 - `bool showCustom = true`: Shows the hue and shade controls and the hex code box.
 - `bool showAlpha = false`: Shows a control for how see-through it is.
 - `String? labelText`: Names the field.
-- `String? helperText`: How to choose.
-- `String? errorText`: What to fix; null while the colour is fine.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
 - `String? hexLabel`: Names the hex code box.
 
 ## Its pieces
@@ -28,7 +28,7 @@ A colour picker takes a colour and shows its hex code.
 `CivicColorSwatch(color, name)`
 
 - `Color color`: The colour.
-- `String name`: Its name: shown and said, since a colour alone says nothing to many.
+- `String name`: The name, shown beside it.
 
 ## Choose a colour
 

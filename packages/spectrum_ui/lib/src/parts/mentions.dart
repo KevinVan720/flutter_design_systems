@@ -15,16 +15,11 @@ import 'option_views.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Shows a list in a text field when the user types a sign such as "@" or "/",
+/// to insert a name or something else.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, a small one on a
-/// ground of its own: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the text field in [child] a [RawMentionsController]; its `mentions` has
+/// what was inserted. One Backspace deletes an inserted name.
 ///
 /// ```dart
 /// SpectrumMentions(
@@ -41,7 +36,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Inputs}
 class SpectrumMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Lists for the text field in [child].
   const SpectrumMentions({
     super.key,
     required this.triggers,
@@ -50,17 +45,16 @@ class SpectrumMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, each with its list.
   final List<RawMentionTrigger> triggers;
 
-  /// The hue of a piece, to tell people from commands; grey when null.
+  /// The colour of an inserted name; grey when null.
   final SpectrumHue? Function(RawMention mention)? hueOf;
 
-  /// The look of the list over [SpectrumThemeData.menuStyle]: the face, the
-  /// words and the icons.
+  /// The style of the list, over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? style;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
   // The list's width at the reader's normal text size.

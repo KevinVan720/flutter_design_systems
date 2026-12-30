@@ -4,19 +4,15 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Keeps an underline clear of the letters' feet without moving the label, at
-/// one depth along each line of words: right to left every line, for Arabic
-/// descenders; left to right a line as thick as the one under a pointer, which
-/// would cover the feet (a "pay" read as "pav"). A thin line crosses them, as
-/// the text draws it.
+/// Underlines a text without cutting through letters such as "y" and "p".
 class CivicUnderlined extends StatelessWidget {
-  /// Applies [style] to [child].
+  /// [child] in [style].
   const CivicUnderlined({super.key, required this.style, required this.child});
 
-  /// The label style and its decoration.
+  /// The text style with its underline.
   final TextStyle style;
 
-  /// A label, optionally accompanied by a glyph.
+  /// The text.
   final Widget child;
 
   @override
@@ -56,11 +52,10 @@ class CivicUnderlined extends StatelessWidget {
     );
   }
 
-  /// The thickest line the text draws itself, through the feet; one thicker by
-  /// 1 stands clear of them, one between is on its way there.
+  /// The thickness up to which the line crosses the letters.
   static const double _thin = 1.5;
 
-  /// How far over the clear line the text's own stands, a share of the type's
+  /// How far the normal line is above the lower one, as a fraction of the text
   /// size.
   static const double _drop = 0.24;
 }
@@ -73,11 +68,11 @@ class _Underline extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// The line's colour; null: the text draws its own.
+  /// The colour of the line; null when the text draws it itself.
   final Color? ink;
   final double thickness;
 
-  /// How far over its clear place the line stands.
+  /// How far the line is above its lower place.
   final double raised;
 
   @override
@@ -90,7 +85,7 @@ class _Underline extends SingleChildRenderObjectWidget {
   }
 }
 
-/// A run of anything but white space: a word, or a run of glyphs.
+/// A word.
 final _word = RegExp(r'\S+');
 
 class _RenderUnderline extends RenderProxyBox {
@@ -181,8 +176,7 @@ class _RenderUnderline extends RenderProxyBox {
   }
 }
 
-/// A line of words under construction: its top and foot, its ends, and
-/// how deep its deepest word's box reaches.
+/// A line of text, for the place of its underline.
 class _Line {
   _Line(this.top, this.foot);
 
@@ -199,6 +193,6 @@ class _Line {
 
   void reach(double bottom) => depth = math.max(depth, bottom);
 
-  /// Where the line is drawn: under its deepest word, or its foot.
+  /// The height at which the underline is drawn.
   double get at => depth.isFinite ? depth : foot;
 }

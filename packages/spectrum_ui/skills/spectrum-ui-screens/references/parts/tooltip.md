@@ -15,8 +15,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 - `String? message`: The text of the tooltip.
 - `Widget? richMessage`: Text with styles of its own, instead of `message`.
-- `SpectrumPlacement placement = SpectrumPlacement.top`: Where it stands; across the control where there is no room.
-- `Duration wait = const Duration(milliseconds: 1500)`: How long a pointer has to rest on the control.
+- `SpectrumPlacement placement = SpectrumPlacement.top`: The side of the control where it opens, or the other side without space there.
+- `Duration wait = const Duration(milliseconds: 1500)`: How long the pointer must stay on the control.
 - `required Widget child`: The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it.
 
 ## Its pieces

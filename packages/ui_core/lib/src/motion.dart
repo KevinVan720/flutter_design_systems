@@ -1,14 +1,5 @@
-/// Motion: a design system's motion tokens ([RawMotion]: a spring, a duration
-/// on a curve, or none), the one mapping from a spring token (damping ratio ζ,
-/// stiffness k) to Flutter's physics, the motion policy (the reader's Reduce
-/// Motion and an app's [RawMotionScope]), and controller helpers.
-///
-/// A design system's theme holds its tokens as [RawMotion] values, a part's
-/// `RawStyle.motion` overrides its own, and [RawMotion.drive] runs one on a
-/// controller under the mode in force ([RawMotionScope.of]). Springs stay the
-/// parts' own motion: (ζ, k) pairs, Material's from Compose's
-/// `ExpressiveMotionTokens` / `StandardMotionTokens`, run through [rawSpring],
-/// [RawMotionPolicy] and [RawSpringDrive.springTo].
+/// Motion: springs and timed animations as values ([RawMotion]), and how Reduce
+/// Motion changes them.
 library;
 
 import 'dart:math' as math;
@@ -19,16 +10,11 @@ import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
-/// Whether motion is reduced at [context]: the reader asked for it (Android's
-/// Remove animations or the web's prefers-reduced-motion
-/// ([MediaQuery.disableAnimationsOf]), or iOS's Reduce Motion (dart:ui's
-/// `AccessibilityFeatures.reduceMotion`, which MediaQuery does not carry)),
-/// or an app's [RawMotionScope] asks for reduced motion or none
-/// ([RawMotionScope.of] is not [RawMotionMode.full]).
+/// Whether motion is reduced or switched off: by the user's own setting (Reduce
+/// Motion, Remove animations or the browser's prefers-reduced-motion) or by a
+/// [RawMotionScope].
 ///
-/// [context] hears it when any of them changes, as it hears a change of the
-/// theme: a State in `didChangeDependencies`, where it starts and stops what
-/// turns, and then in `build`.
+/// [context] is rebuilt when that changes.
 ///
 /// ```dart
 /// rawReduceMotionOf(context)
@@ -48,32 +34,26 @@ bool _readerReducesMotion(BuildContext context) {
   return disabled || reduced;
 }
 
-/// How much a part moves: as its design, reduced, or not at all.
+/// How much things move.
 ///
 /// {@category Motion & haptics}
 enum RawMotionMode {
-  /// Every motion as its token says.
+  /// Everything moves as designed.
   full,
 
-  /// Reduced, as a reader's Reduce Motion asks: a spatial spring is
-  /// critically damped (nothing overshoots) and no slower, a timed one keeps
-  /// its time on a curve that does not overshoot, an effects motion (a fade, a
-  /// colour) ends within 100 ms; parts that hold still under Reduce Motion (a
-  /// carousel, a page transition) hold still.
+  /// As the user's Reduce Motion asks: nothing overshoots, and fades and colour
+  /// changes end within 100 ms.
   reduced,
 
-  /// None: every spring and timing lands at its end at once.
+  /// Everything changes at once.
   off,
 }
 
-/// The motion an app asks for below it: [RawMotionMode.off] turns every
-/// part's motion off (a test's screenshots, a kiosk, an app's own setting),
-/// [RawMotionMode.reduced] reduces it as a reader's Reduce Motion does.
+/// Sets how much the widgets below it move: [RawMotionMode.off] for screenshots
+/// in a test, for example.
 ///
-/// The reader's own setting still holds: [of] gives the stricter of the
-/// two, so a scope of [RawMotionMode.full] never undoes a reader's Reduce
-/// Motion. A scope inside another replaces it for its subtree, as a theme
-/// does.
+/// It can't give back motion that the user has reduced in their settings: [of]
+/// takes the stricter of the two. A scope inside another replaces it.
 ///
 /// ```dart
 /// const RawMotionScope(mode: RawMotionMode.off, child: Text('App'))
@@ -81,23 +61,22 @@ enum RawMotionMode {
 ///
 /// {@category Motion & haptics}
 class RawMotionScope extends InheritedTheme {
-  /// Asks for [mode] below it.
+  /// Sets [mode] for [child].
   const RawMotionScope({super.key, required this.mode, required super.child});
 
-  /// The motion the app asks for.
+  /// How much the widgets below move.
   final RawMotionMode mode;
 
-  /// The motion in force at [context]: the stricter of the nearest scope's
-  /// [mode] ([RawMotionMode.full] without one) and the reader's Reduce
-  /// Motion ([RawMotionMode.reduced] when they asked for it). [context]
-  /// builds again when either changes.
+  /// How much to move at [context]: the nearest scope's [mode] or the user's
+  /// Reduce Motion, whichever is stricter. [context] is rebuilt when either
+  /// changes.
   static RawMotionMode of(BuildContext context) => _stricter(
     context.dependOnInheritedWidgetOfExactType<RawMotionScope>()?.mode ??
         RawMotionMode.full,
     _readerReducesMotion(context) ? RawMotionMode.reduced : RawMotionMode.full,
   );
 
-  /// The stricter of [a] and [b]: off over reduced over full.
+  /// The stricter of [a] and [b].
   static RawMotionMode _stricter(RawMotionMode a, RawMotionMode b) =>
       a.index >= b.index ? a : b;
 
@@ -195,10 +174,8 @@ class _Marked implements Exception {
   const _Marked();
 }
 
-/// The Flutter spring for the token (ζ = [dampingRatio], k = [stiffness]):
-/// `SpringDescription.withDampingRatio(mass: 1, stiffness: k, ratio: ζ)`,
-/// so damping = 2ζ√k. Compose's `spring(dampingRatio, stiffness)` is
-/// written against unit mass, so the two run the same curve.
+/// Flutter's spring for a damping ratio and a stiffness, with a mass of 1. The
+/// numbers mean the same as in Compose's `spring(dampingRatio, stiffness)`.
 ///
 /// {@category Motion & haptics}
 SpringDescription rawSpring({
@@ -210,22 +187,12 @@ SpringDescription rawSpring({
   ratio: dampingRatio,
 );
 
-/// The motion policy: which spring a component actually runs, under the
-/// mode in force ([RawMotionScope.of]).
+/// Changes springs to follow a [RawMotionMode].
 ///
-/// Under reduced motion ([RawMotionMode.reduced]) every SPATIAL
-/// spring — one that moves, resizes or reshapes something — is critically
-/// damped: ζ = 1 at the token's stiffness, so nothing overshoots or
-/// bounces, or at a greater one where it would settle later than the token's
-/// own does: without its bounce a move never takes longer. EFFECTS springs
-/// (opacity, colour) become a short fade: critically damped at no less than
-/// [reducedEffectsStiffness], so a fade or a colour change settles within
-/// 100 ms and nothing lingers, without being cut to an instant change (an
-/// instant change reads as a flash). A token already faster keeps its
-/// stiffness. With motion off ([RawMotionMode.off]) both give a spring that
-/// lands at once: [rawSpringSimulation] (and so [RawSpringDrive.springTo])
-/// starts it at its target, and Flutter's own physics on it lands within a
-/// frame.
+/// Under [RawMotionMode.reduced] a spring that moves something ([spatial]) no
+/// longer overshoots and takes no longer than before, and one that fades
+/// something or changes its colour ([effects]) ends within 100 ms. Under
+/// [RawMotionMode.off] both end at once.
 ///
 /// ```dart
 /// controller.springTo(
@@ -237,25 +204,22 @@ SpringDescription rawSpring({
 /// {@category Motion & haptics}
 @immutable
 class RawMotionPolicy {
-  /// The policy for [mode].
+  /// The rules for [mode].
   const RawMotionPolicy({this.mode = RawMotionMode.full});
 
-  /// The policy in force at [context] ([RawMotionScope.of]: an app's scope
-  /// and the reader's Reduce Motion, the stricter); [context] builds again
-  /// when either changes.
+  /// The rules at [context], from [RawMotionScope.of]. [context] is rebuilt
+  /// when they change.
   factory RawMotionPolicy.of(BuildContext context) =>
       RawMotionPolicy(mode: RawMotionScope.of(context));
 
-  /// How much the parts move.
+  /// How much things move.
   final RawMotionMode mode;
 
-  /// Whether motion is reduced or off: [mode] is not [RawMotionMode.full].
+  /// Whether motion is reduced or off.
   bool get reduceMotion => mode != RawMotionMode.full;
 
-  /// The spring a spatial token (ζ, k) runs under this policy: the token's
-  /// own; under reduced motion critically damped (ζ = 1), at k or at what it
-  /// takes to settle no later than the token's own; or one that lands at once
-  /// with motion off.
+  /// The spring for something that moves, changes size or changes shape.
+  /// Reduced, it doesn't overshoot.
   SpringDescription spatial({
     required double dampingRatio,
     required double stiffness,
@@ -296,15 +260,11 @@ class RawMotionPolicy {
 
   static final Map<(double, double), double> _calm = {};
 
-  /// The least stiffness an effects spring runs at under reduced motion:
-  /// critically damped at k = 8600, a spring settles within
-  /// [rawSpringTolerance] in 100 ms.
+  /// The least stiffness of an [effects] spring under reduced motion; with it a
+  /// fade ends within 100 ms.
   static const double reducedEffectsStiffness = 8600;
 
-  /// The spring an effects token (ζ, k) runs under this policy: the token's
-  /// own, under reduced motion a short fade, critically damped (ζ = 1) at k
-  /// or [reducedEffectsStiffness], whichever is stiffer, or one that lands at
-  /// once with motion off.
+  /// The spring for a fade or a colour change. Reduced, it ends within 100 ms.
   SpringDescription effects({
     required double dampingRatio,
     required double stiffness,
@@ -320,18 +280,10 @@ class RawMotionPolicy {
     RawMotionMode.off => _landing,
   };
 
-  /// The spring a part that runs on a spring (one a drag, a fling or a new
-  /// target turns mid-way, keeping its speed) runs [motion] on under this
-  /// policy; [effects]: the motion is an effect (opacity, colour), not a
-  /// move.
+  /// The spring that runs [motion]; [effects] for a fade or a colour change.
   ///
-  /// A spring token runs as [spatial] (or, for an effect, [effects]) gives
-  /// it. A timed token runs as the critically damped spring that settles
-  /// within [rawSpringTolerance] in its duration, under this policy too; its
-  /// curve and its way back are a timed part's own ([RawMotion.drive]), or an
-  /// exact token's ([simulationOf]).
-  /// [RawMotion.none], a zero duration, or [RawMotionMode.off] lands at
-  /// once.
+  /// A [RawTimedMotion] becomes a spring that ends within its duration, without
+  /// its curve. [RawMotion.none] and a duration of zero end at once.
   SpringDescription springOf(RawMotion motion, {bool effects = false}) {
     final double dampingRatio;
     final double stiffness;
@@ -352,13 +304,12 @@ class RawMotionPolicy {
         : spatial(dampingRatio: dampingRatio, stiffness: stiffness);
   }
 
-  /// The simulation that opens or closes a part on [motion] under this policy:
-  /// its presence goes from [from] to [to], 0 for gone and 1 for there, and
-  /// starts at [velocity] a second.
+  /// The simulation that opens or closes something with [motion], from [from]
+  /// to [to], where 0 is closed and 1 is open. [velocity] is the speed at the
+  /// start, per second.
   ///
-  /// It runs on [springOf]'s spring. A timed token that is
-  /// [RawTimedMotion.exact] runs for its own time and on its own curve when it
-  /// goes the whole way from rest, and on the spring from anywhere else.
+  /// It runs on the spring of [springOf]. Only a [RawTimedMotion.exact] motion
+  /// that goes the whole way from a standstill keeps its own time and curve.
   Simulation simulationOf(
     RawMotion motion, {
     required double from,
@@ -445,27 +396,14 @@ const SpringDescription _landing = SpringDescription(
   damping: 2e6,
 );
 
-/// When a spring-driven controller counts as settled, in the controller's
-/// own units (a 0–1 progress, or dp for a position):
-///
-/// - distance 0.001 — within a thousandth of the target: under a pixel for
-///   any travel up to 1000 dp on a progress controller;
-/// - velocity 0.1 units/s — above ω₀ × 0.001 for every Material spring
-///   (ω₀ = √k ≤ 62 rad/s at k = 3800), so once a spring's swing is inside
-///   the distance bound the velocity bound already holds; it exists so an
-///   underdamped spring crossing the target at speed is not taken as
-///   settled.
-///
-/// On settling the controller lands exactly on the target
-/// ([SpringSimulation]'s `snapToEnd`).
+/// When a spring counts as finished: within 0.001 of its target and slower than
+/// 0.1 a second, in the controller's own units.
 ///
 /// {@category Motion & haptics}
 const Tolerance rawSpringTolerance = Tolerance(velocity: 0.1);
 
-/// The simulation of [spring] from [from] to [to], starting at [velocity]
-/// units per second, that settles at [tolerance] and lands exactly on [to].
-/// The spring [RawMotionPolicy] gives with motion off starts at [to], at
-/// rest: it has landed.
+/// The simulation of [spring] from [from] to [to], starting at [velocity] units
+/// a second. It ends exactly at [to].
 ///
 /// {@category Motion & haptics}
 SpringSimulation rawSpringSimulation(
@@ -485,18 +423,16 @@ SpringSimulation rawSpringSimulation(
         snapToEnd: true,
       );
 
-/// Runs an [AnimationController] on a spring instead of a duration.
+/// Runs an [AnimationController] on a spring.
 ///
 /// {@category Motion & haptics}
 extension RawSpringDrive on AnimationController {
-  /// Drives the controller from its current value to [target] on
-  /// [spring] (`animateWith(SpringSimulation)`), settling at [tolerance]
-  /// ([rawSpringTolerance]) exactly on [target]. [velocity] defaults to the
-  /// controller's own, so a spring retargeted mid-flight keeps its
-  /// momentum.
+  /// Moves the controller to [target] on [spring], ending exactly there.
+  /// [velocity] defaults to the controller's own, so it keeps its speed when
+  /// the target changes on the way.
   ///
-  /// Use an unbounded controller (`AnimationController.unbounded`) for an
-  /// underdamped spring: a bounded one clamps the overshoot at its bounds.
+  /// Use `AnimationController.unbounded` for a spring that overshoots; another
+  /// controller cuts it off at its bounds.
   TickerFuture springTo(
     double target,
     SpringDescription spring, {
@@ -513,14 +449,9 @@ extension RawSpringDrive on AnimationController {
   );
 }
 
-/// A motion token: how a part moves from one state to the next. A spring
-/// ([RawMotion.spring]: a damping ratio and a stiffness), a duration on a
-/// curve ([RawMotion.timed]), or none ([RawMotion.none], which lands at
-/// once).
-///
-/// A design system's theme holds its tokens as these; a part's
-/// `RawStyle.motion` overrides its own; [drive] runs one on a controller under
-/// the mode in force ([RawMotionScope.of]).
+/// How a component moves from one state to the next: on a spring
+/// ([RawMotion.spring]), for a time on a curve ([RawMotion.timed]) or at once
+/// ([RawMotion.none]).
 ///
 /// ```dart
 /// const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
@@ -535,18 +466,17 @@ extension RawSpringDrive on AnimationController {
 sealed class RawMotion with Diagnosticable {
   const RawMotion();
 
-  /// A spring token: damping ratio ζ ([RawSpringMotion.dampingRatio]) and
-  /// stiffness k ([RawSpringMotion.stiffness]), as [rawSpring] maps them.
+  /// A spring with a damping ratio and a stiffness.
   const factory RawMotion.spring({
     required double dampingRatio,
     required double stiffness,
   }) = RawSpringMotion;
 
-  /// A timed token: [duration] for a whole travel on [curve], and
-  /// [reverseDuration] / [reverseCurve] back (null: the same), as Flutter's
-  /// `AnimationStyle` holds them. [exact] ([RawTimedMotion.exact]): so in a
-  /// dialog, a popover, a sheet and a toast too, which run on a spring
-  /// otherwise.
+  /// A motion of [duration] on [curve]; [reverseDuration] and [reverseCurve]
+  /// are for the way back, the same when null.
+  ///
+  /// Dialogs, popovers, sheets and toasts use a spring of that duration in its
+  /// place, unless [exact] is true.
   const factory RawMotion.timed({
     required Duration duration,
     Curve curve,
@@ -555,12 +485,12 @@ sealed class RawMotion with Diagnosticable {
     bool exact,
   }) = RawTimedMotion;
 
-  /// No motion: the part lands at its end at once.
+  /// No motion: it changes at once.
   static const RawMotion none = RawNoMotion._();
 
-  /// Flutter's [AnimationStyle] as a token: `AnimationStyle.noAnimation` (a
-  /// zero duration) is [none]; any other a timed token, its duration 200 ms
-  /// and its curve [Curves.easeInOut] where the style leaves them unset.
+  /// A motion from Flutter's [AnimationStyle]. A duration that is null is 200
+  /// ms and a curve that is null is [Curves.easeInOut]; a duration of zero is
+  /// [none].
   factory RawMotion.fromAnimationStyle(AnimationStyle style) {
     final duration = style.duration;
     if (duration == Duration.zero) return none;
@@ -572,20 +502,13 @@ sealed class RawMotion with Diagnosticable {
     );
   }
 
-  /// Runs [controller] from where it is to [target] on this token under
-  /// [mode]; [effects]: the motion is an effect (opacity, colour), not a
-  /// move.
+  /// Moves [controller] to [target]. Set [effects] for a fade or a colour
+  /// change.
   ///
-  /// A spring runs as [RawMotionPolicy] gives it for [mode], keeping the
-  /// controller's velocity. A timed token takes its duration for a whole
-  /// travel across the controller's range and its share for part of one
-  /// (as `AnimationController.animateTo` does); reduced, a move keeps its
-  /// time on a curve that does not overshoot ([Curves.easeInOut] in place of
-  /// one that does) and an effect ends within 100 ms. [none], or [mode]
-  /// [RawMotionMode.off], sets the controller to [target] at once. A travel
-  /// down runs as `animateBack` does, so the controller ends dismissed at
-  /// its lower bound. A controller at rest on [target] stays there, its
-  /// status as it was.
+  /// A spring keeps the controller's speed. A timed motion takes its whole
+  /// duration for the controller's whole range and less for a shorter way.
+  /// Under [RawMotionMode.reduced] a curve that overshoots becomes
+  /// [Curves.easeInOut] and an effect ends within 100 ms.
   TickerFuture drive(
     AnimationController controller,
     double target, {
@@ -645,11 +568,8 @@ sealed class RawMotion with Diagnosticable {
     return false;
   }
 
-  /// Between [a] and [b], for a theme that lerps: two springs blend their
-  /// damping ratio and stiffness, two timed tokens their durations (their
-  /// curves step at half way); any other pair steps at half way. A value a
-  /// curve would take to 0 or under (past either end) stays at the smaller
-  /// of the two.
+  /// A motion between [a] and [b]. Two springs or two durations blend; anything
+  /// else, curves too, switches halfway.
   static RawMotion? lerp(RawMotion? a, RawMotion? b, double t) {
     if (identical(a, b)) return a;
     double between(double x, double y) {
@@ -683,18 +603,12 @@ sealed class RawMotion with Diagnosticable {
     };
   }
 
-  /// The time a part that animates by time (an `AnimatedContainer`, an
-  /// `AnimatedOpacity`, a transition's duration) runs [motion] for under
-  /// [mode]; [effects]: the motion is an effect (opacity, colour), not a
-  /// move. With [curveOf], such a part moves as [drive] moves a controller
-  /// through a whole travel.
+  /// How long [motion] takes, for widgets that animate by time, such as
+  /// `AnimatedContainer`. Use it together with [curveOf], and set [effects] for
+  /// a fade or a colour change.
   ///
-  /// A timed token gives its duration (reduced, an effect's is at most
-  /// 100 ms). A spring gives its settling time: how long [drive] runs it
-  /// from rest across a whole travel, under the spring [RawMotionPolicy]
-  /// gives for [mode], until it is within [rawSpringTolerance] of its end
-  /// (to a millisecond; at most a minute). [none], or [mode]
-  /// [RawMotionMode.off], is [Duration.zero].
+  /// A spring's duration is the time until it has come to rest, a minute at
+  /// most.
   ///
   /// ```dart
   /// AnimatedOpacity(
@@ -730,14 +644,12 @@ sealed class RawMotion with Diagnosticable {
     };
   }
 
-  /// The curve a part that animates by time runs [motion] on, for
-  /// [durationOf]'s time under [mode] ([effects]: an effect, not a move).
+  /// The curve of [motion], for widgets that animate by time. Use it together
+  /// with [durationOf].
   ///
-  /// A timed token gives its curve (reduced, a move whose curve overshoots
-  /// runs on [Curves.easeInOut]). A spring gives its own path from rest to
-  /// its end, overshoot and all, as [drive] runs it, so a part that animates
-  /// by time moves as one driven by the spring would. [none], or [mode]
-  /// [RawMotionMode.off], gives [Curves.linear]: the part lands at once.
+  /// A spring's curve follows its path, including the overshoot. Under
+  /// [RawMotionMode.reduced] a curve that overshoots becomes
+  /// [Curves.easeInOut]. With no motion it is [Curves.linear].
   ///
   /// ```dart
   /// AnimatedContainer(
@@ -825,21 +737,21 @@ class _SpringCurve extends Curve {
       '${spring.damping})';
 }
 
-/// A spring token ([RawMotion.spring]): ζ and k, run through [rawSpring].
+/// A motion on a spring ([RawMotion.spring]).
 ///
 /// {@category Motion & haptics}
 final class RawSpringMotion extends RawMotion {
-  /// The spring of ζ = [dampingRatio], k = [stiffness].
+  /// A spring with [dampingRatio] and [stiffness].
   const RawSpringMotion({required this.dampingRatio, required this.stiffness})
     : assert(dampingRatio > 0 && stiffness > 0);
 
-  /// The damping ratio ζ: 1 critically damped, under 1 overshooting.
+  /// The damping ratio: 1 doesn't overshoot, less than 1 does.
   final double dampingRatio;
 
-  /// The stiffness k, at unit mass.
+  /// The stiffness, for a mass of 1; higher is faster.
   final double stiffness;
 
-  /// The Flutter spring ([rawSpring]).
+  /// Flutter's spring for it.
   SpringDescription get spring =>
       rawSpring(dampingRatio: dampingRatio, stiffness: stiffness);
 
@@ -861,12 +773,12 @@ final class RawSpringMotion extends RawMotion {
   }
 }
 
-/// A timed token ([RawMotion.timed]): a duration on a curve.
+/// A motion with a duration and a curve ([RawMotion.timed]).
 ///
 /// {@category Motion & haptics}
 final class RawTimedMotion extends RawMotion {
-  /// [duration] for a whole travel on [curve]; back on [reverseDuration] and
-  /// [reverseCurve] (null: the same).
+  /// A motion of [duration] on [curve]; the way back is the same unless you set
+  /// [reverseDuration] or [reverseCurve].
   const RawTimedMotion({
     required this.duration,
     this.curve = Curves.easeInOut,
@@ -875,26 +787,25 @@ final class RawTimedMotion extends RawMotion {
     this.exact = false,
   });
 
-  /// How long a whole travel takes.
+  /// How long it takes.
   final Duration duration;
 
-  /// The curve it runs on.
+  /// Its curve.
   final Curve curve;
 
-  /// How long a whole travel back takes; null: [duration].
+  /// How long the way back takes; null uses [duration].
   final Duration? reverseDuration;
 
-  /// The curve back, as a `CurvedAnimation`'s reverse curve; null: [curve].
+  /// The curve of the way back, as a `CurvedAnimation`'s reverse curve; null
+  /// uses [curve].
   final Curve? reverseCurve;
 
-  /// Whether what opens and closes (a dialog, a popover, a menu, a sheet, a
-  /// toast) runs for this time and on this curve, there and back; false, it
-  /// runs on the spring that settles in [duration].
+  /// Whether dialogs, popovers, menus, sheets and toasts open and close with
+  /// exactly this duration and curve. When false, they use a spring that takes
+  /// [duration].
   ///
-  /// Set it to follow an original's curve. When a finger or a new target
-  /// turns the movement on its way, it goes on from there on the spring, at
-  /// the speed it has. Under Reduce Motion it runs as [drive] says: a fade ends
-  /// within 100 ms.
+  /// A movement that is caught by a finger or sent elsewhere on its way goes on
+  /// with the spring.
   final bool exact;
 
   // The time and the curve of a whole travel, there or [back], under [mode].
@@ -918,7 +829,7 @@ final class RawTimedMotion extends RawMotion {
     return (time, shape);
   }
 
-  /// As Flutter's [AnimationStyle], for a widget that takes one.
+  /// As Flutter's [AnimationStyle].
   AnimationStyle get style => AnimationStyle(
     duration: duration,
     curve: curve,
@@ -963,7 +874,7 @@ final class RawTimedMotion extends RawMotion {
   }
 }
 
-/// No motion ([RawMotion.none]): a part lands at its end at once.
+/// No motion ([RawMotion.none]).
 ///
 /// {@category Motion & haptics}
 final class RawNoMotion extends RawMotion {

@@ -16,11 +16,10 @@ import 'common.dart';
 import 'in_field.dart';
 import 'progress.dart';
 
-/// A tool: words, an icon or both on a grey box with small corners. Tools work
-/// on what is on the page; what decides is a [SpectrumButton].
+/// A button for a tool, with a text, an icon or both, such as in an editor. For
+/// the main actions of a page use a [SpectrumButton].
 ///
-/// One that is [quiet] shows its box only under a pointer or a press, as in a
-/// bar of many.
+/// A [quiet] one has a background only on hover.
 ///
 /// ```dart
 /// SpectrumActionButton.icon(
@@ -32,7 +31,7 @@ import 'progress.dart';
 ///
 /// {@category Actions}
 class SpectrumActionButton extends StatelessWidget {
-  /// A tool with words, and an [icon] before them if it has one.
+  /// A button with a text and an optional [icon].
   const SpectrumActionButton({
     super.key,
     required this.onPressed,
@@ -50,7 +49,7 @@ class SpectrumActionButton extends StatelessWidget {
     this.style,
   });
 
-  /// A tool that holds one icon.
+  /// A button with only an icon.
   const SpectrumActionButton.icon({
     super.key,
     required this.onPressed,
@@ -67,30 +66,32 @@ class SpectrumActionButton extends StatelessWidget {
     this.style,
   }) : child = null;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Called on a long press; a small triangle in the corner says that there is
-  /// more.
+  /// Called on a long press. A small triangle in the corner shows that there is
+  /// one.
   final VoidCallback? onLongPress;
 
-  /// The words; null for one that holds an icon alone.
+  /// The label; null for a button with only an icon.
   final Widget? child;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it shows its box only while it is used; its group's when null, and
-  /// false outside one.
+  /// Whether it has a background only on hover; when null, as in its group, or
+  /// false without one.
   final bool? quiet;
 
-  /// How large it is; its group's when null, and medium outside one.
+  /// The size; when null, that of its group, or medium without one.
   final SpectrumSize? size;
 
-  /// Its colour on a picture or a coloured ground; its group's when null.
+  /// White or black, for a button on a picture or a coloured background; when
+  /// null, as in its group.
   final SpectrumStaticColor? staticColor;
 
-  /// Whether its work goes on.
+  /// Whether its action is running. It then can't be pressed, and shows a
+  /// spinner after a second.
   final bool pending;
 
   /// The focus node; null creates one.
@@ -99,15 +100,15 @@ class SpectrumActionButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.actionButtonStyle]: the face, its edge,
-  /// the words, the icon, the corner, the padding, the least size and the
-  /// cursor.
+  /// Its style, over [SpectrumThemeData.actionButtonStyle].
+  ///
+  /// A [quiet] button doesn't use `side` and `shadows`.
   final SpectrumStyle? style;
 
   @override
@@ -141,8 +142,7 @@ class SpectrumActionButton extends StatelessWidget {
   }
 }
 
-/// A tool that is on or off: black while it is on, or in the accent where it is
-/// [emphasized].
+/// An action button that is on or off, such as for bold text.
 ///
 /// ```dart
 /// SpectrumToggleButton.icon(
@@ -155,7 +155,7 @@ class SpectrumActionButton extends StatelessWidget {
 ///
 /// {@category Actions}
 class SpectrumToggleButton extends StatelessWidget {
-  /// One with words, and an [icon] before them if it has one.
+  /// A button with a text and an optional [icon].
   const SpectrumToggleButton({
     super.key,
     required this.isSelected,
@@ -173,7 +173,7 @@ class SpectrumToggleButton extends StatelessWidget {
     this.style,
   });
 
-  /// One that holds an icon alone.
+  /// A button with only an icon.
   const SpectrumToggleButton.icon({
     super.key,
     required this.isSelected,
@@ -193,26 +193,28 @@ class SpectrumToggleButton extends StatelessWidget {
   /// Whether it is on.
   final bool isSelected;
 
-  /// Called with what it becomes; null turns it off for good.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The words; null for one that holds an icon alone.
+  /// The label; null for a button with only an icon.
   final Widget? child;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it shows its box only while it is on or used; its group's when
-  /// null.
+  /// Whether it has a background only on hover or while it is on; when null, as
+  /// in its group.
   final bool? quiet;
 
-  /// Whether it is in the accent while it is on; its group's when null.
+  /// Whether it has the accent colour while it is on, instead of black; when
+  /// null, as in its group.
   final bool? emphasized;
 
-  /// How large it is; its group's when null, and medium outside one.
+  /// The size; when null, that of its group, or medium without one.
   final SpectrumSize? size;
 
-  /// Its colour on a picture or a coloured ground; its group's when null.
+  /// White or black, for a button on a picture or a coloured background; when
+  /// null, as in its group.
   final SpectrumStaticColor? staticColor;
 
   /// The focus node; null creates one.
@@ -221,15 +223,15 @@ class SpectrumToggleButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.toggleButtonStyle]: the face, its edge,
-  /// the words, the icon, the corner, the padding, the least size and the
-  /// cursor.
+  /// Its style, over [SpectrumThemeData.toggleButtonStyle].
+  ///
+  /// A [quiet] button doesn't use `side` and `shadows`.
   final SpectrumStyle? style;
 
   @override
@@ -338,8 +340,8 @@ class _Tool extends StatelessWidget {
   }
 }
 
-/// The box of a tool with [icon] and [words], as high as its size or [high]. Not
-/// exported.
+/// The box of an action button with [icon] and [words]. It is as tall as its
+/// size, or [high].
 Widget spectrumToolBox(
   SpectrumPart part, {
   required Widget? icon,
@@ -442,11 +444,11 @@ Widget spectrumToolBox(
   return SpectrumRing.of(staticColor, box);
 }
 
-/// A round button with a cross that closes what it stands on.
+/// A round button with a cross, to close something.
 ///
 /// {@category Actions}
 class SpectrumCloseButton extends StatelessWidget {
-  /// A cross that calls [onPressed].
+  /// A close button.
   const SpectrumCloseButton({
     super.key,
     required this.onPressed,
@@ -457,23 +459,25 @@ class SpectrumCloseButton extends StatelessWidget {
     this.style,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for a button on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// What a screen reader says; the localized "Close" when null.
+  /// The name for a screen reader; "Close" in the app's language when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [SpectrumThemeData.actionButtonStyle]: the face, the cross
-  /// and the cursor.
+  /// Its style, over the `foregroundColor`, `iconColor` and `mouseCursor` of
+  /// [SpectrumThemeData.actionButtonStyle].
+  ///
+  /// Doesn't use `textStyle`, `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

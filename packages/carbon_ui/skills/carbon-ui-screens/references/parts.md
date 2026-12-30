@@ -6,24 +6,24 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `CarbonApp`: The app itself: theme, dark theme, toasts, page motion. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `routes`, `initialRoute`, `onGenerateRoute` and 20 more.
+- `CarbonApp`: The app itself: light and dark theme, toasts, page transitions. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `routes`, `initialRoute`, `onGenerateRoute` and 20 more.
 - `CarbonScreen`: Every page: its bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `scrollController`.
 - `CarbonPageRoute`: Pushes a page. Needs `builder`. Takes `maintainState`, `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `barrierDismissible`.
-- `CarbonLayer`: One step of grey for a region of your own; the parts on it follow. Needs `level`, `child`.
+- `CarbonLayer`: One step of grey for a section of your own; the components on it follow. Needs `level`, `child`.
 
 ## Tables and forms
 
 All in [tables-and-forms.md](parts/tables-and-forms.md).
 
 - `CarbonTableController`: Holds a CarbonDataTable's rows, its order, its filter and its pages. Needs `rows`, `columns`. Takes `rowKey`, `pageSize`, `filter`.
-- `CarbonField`: A name, a help text and an error round a control that has none. Needs `child`. Takes `labelText`, `label`, `helperText`, `helper`, `errorText`, `error`, `required`, `enabled` and 2 more.
+- `CarbonField`: A label, a help text and an error text around a control that has none. Needs `child`. Takes `labelText`, `label`, `helperText`, `helper`, `errorText`, `error`, `required`, `enabled` and 2 more.
 - `CarbonSwitchListTile`: A setting in one row with its switch. Needs `title`, `value`, `onChanged`. Takes `subtitle`, `leading`, `switchStyle`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showCarbonDialog`: Shows a dialog and gives back its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
+- `showCarbonDialog`: Shows a dialog and returns its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
 - `CarbonContextMenu`: Commands on a right click or a long press. Needs `items`, `child`.
 
 ## Actions

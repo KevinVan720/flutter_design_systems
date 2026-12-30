@@ -1,14 +1,4 @@
-/// A combobox, headless: a text field whose typing filters a list of options
-/// below (or above) it. Opened before the text is edited (by Down, a press,
-/// focus), the list shows every option with the chosen one highlighted; once
-/// the user edits the text, it shows those it matches. Up and Down move a
-/// highlight through the options and round past the ends (Page Up and Down, and
-/// Ctrl or Cmd with an arrow, jump), passing over a disabled one; on a closed
-/// list they open it without moving. Enter takes the highlighted option, Escape
-/// hides the list, a tap takes an option; Home, End and letters stay with the
-/// text. The highlight scrolls into view and a screen reader hears it, and
-/// hears whether the typing found anything. Built on the widgets layer's
-/// [RawAutocomplete].
+/// A text field that suggests options while the user types.
 library;
 
 import 'dart:async';
@@ -29,14 +19,13 @@ import 'select.dart' show RawSelectOpenPlace;
 // options show.
 const Widget _nothing = SizedBox.shrink();
 
-/// The field, as [RawCombobox.fieldBuilder] gets it: wire [controller] and
-/// [focusNode] to the design system's text input, and [submit] to its
-/// `onEditingComplete` (and give it no `onSubmitted`; see [submit]).
+/// What [RawCombobox.fieldBuilder] gets to build the text field: give it the
+/// [controller] and [focusNode], and [submit] as its `onEditingComplete`.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawComboboxField {
-  /// The field's wiring.
+  /// What the field needs.
   const RawComboboxField({
     required this.controller,
     required this.focusNode,
@@ -44,28 +33,21 @@ class RawComboboxField {
     this.isOpen = false,
   });
 
-  /// The text the field edits: the caller's when it gave one, else the
-  /// combobox's own. The field never disposes it.
+  /// The field's controller. You dispose it only if you gave it to the
+  /// combobox.
   final TextEditingController controller;
 
-  /// The field's focus, owned as [controller] is.
+  /// The field's focus node. You dispose it only if you gave it to the
+  /// combobox.
   final FocusNode focusNode;
 
-  /// Takes the highlighted option (a tag input adds the text as a tag too, a
-  /// command palette runs the highlighted command): the input's
-  /// `onEditingComplete`, as `onEditingComplete: field.submit`, with no
-  /// `onSubmitted`.
-  ///
-  /// The field keeps the focus after Enter that way, ready for more typing.
-  /// With `onSubmitted`, Flutter restarts the text input's connection after
-  /// Enter; on the web the restarted input never takes the browser's focus, and
-  /// letters stop reaching a field that still looks focused.
+  /// Selects the highlighted option. Give it to the text field as
+  /// `onEditingComplete: field.submit`, and leave out `onSubmitted`, with which
+  /// the field loses the keyboard on the web after Enter.
   final VoidCallback submit;
 
-  /// Whether the field's options show under it: the list, or its loading,
-  /// no-match or failure view. A design system turns its chevron by it, as a
-  /// select's anchor does by `RawOverlayAnchor.isOpen`, and says it on its text
-  /// input, where a screen reader hears it, as a select says it on its button:
+  /// Whether the list is open, or its message while it loads, finds nothing or
+  /// fails. Use it to turn an arrow and to tell a screen reader:
   ///
   /// ```dart
   /// Semantics(
@@ -80,12 +62,10 @@ class RawComboboxField {
   ///   ),
   /// )
   /// ```
-  ///
-  /// A command palette's list always shows.
   final bool isOpen;
 }
 
-/// Paints the field.
+/// Builds the text field.
 ///
 /// {@category Forms & fields}
 typedef RawComboboxFieldBuilder = Widget Function(
@@ -93,10 +73,9 @@ typedef RawComboboxFieldBuilder = Widget Function(
   RawComboboxField field,
 );
 
-/// Paints one option for its [states]: [WidgetState.focused] while it is
-/// highlighted (the keyboard's place in the list), [WidgetState.selected]
-/// when it is the combobox's value, [WidgetState.disabled] when it cannot be
-/// taken, and a pointer's hovered and pressed.
+/// Builds an option for its [states]: [WidgetState.focused] when highlighted,
+/// [WidgetState.selected] when it is the value, [WidgetState.disabled] when it
+/// can't be selected.
 ///
 /// {@category Forms & fields}
 typedef RawOptionBuilder<T> = Widget Function(
@@ -105,7 +84,7 @@ typedef RawOptionBuilder<T> = Widget Function(
   Set<WidgetState> states,
 );
 
-/// Paints the list's surface around [list] (a panel, its shadow).
+/// Builds the surface round [list].
 ///
 /// {@category Forms & fields}
 typedef RawOptionsSurfaceBuilder = Widget Function(
@@ -113,15 +92,14 @@ typedef RawOptionsSurfaceBuilder = Widget Function(
   Widget list,
 );
 
-/// Searches for the options matching [query].
+/// Finds the options for [query].
 ///
 /// {@category Forms & fields}
 typedef RawOptionSearch<T> = FutureOr<Iterable<T>> Function(String query);
 
-/// A search that failed, as a combobox's or a tag input's `errorBuilder` gets
-/// it: paint a message and a "Try again"
-/// ([RawWidgetsLocalizations.retryButtonLabel]) that calls [retry], highlighted
-/// while [focused].
+/// A search that failed, for an `errorBuilder`. Show a message and a "Try
+/// again" button ([RawWidgetsLocalizations.retryButtonLabel]) that calls
+/// [retry] and is highlighted while [focused].
 ///
 /// ```dart
 /// RawSearchError(error: StateError('offline'), retry: () {})
@@ -130,7 +108,7 @@ typedef RawOptionSearch<T> = FutureOr<Iterable<T>> Function(String query);
 /// {@category Forms & fields}
 @immutable
 class RawSearchError {
-  /// A search that threw [error].
+  /// A search that failed with [error].
   const RawSearchError({
     required this.error,
     this.stackTrace,
@@ -141,18 +119,18 @@ class RawSearchError {
   /// What the search threw.
   final Object error;
 
-  /// Where it threw, when known.
+  /// The stack trace, when there is one.
   final StackTrace? stackTrace;
 
-  /// Runs the search again for the same query.
+  /// Searches again for the same text.
   final VoidCallback retry;
 
-  /// Whether the keyboard highlight is on "Try again" (Down from the field
-  /// moves there, Enter then runs [retry]): paint it as a highlighted option.
+  /// Whether "Try again" is highlighted by the keyboard. Down moves there from
+  /// the field, and Enter then calls [retry].
   final bool focused;
 }
 
-/// Paints a failed search ([error]) in the list's surface.
+/// Builds the message for a search that failed.
 ///
 /// {@category Forms & fields}
 typedef RawSearchErrorBuilder = Widget Function(
@@ -160,28 +138,26 @@ typedef RawSearchErrorBuilder = Widget Function(
   RawSearchError error,
 );
 
-/// Stands in the options while nothing matches, so the list stays open to say so.
+/// Stands for "nothing matches" in the list of options.
 class _NoMatch {
   const _NoMatch();
 }
 
 const Object _noMatch = _NoMatch();
 
-/// Stands in the options while a search's states show (loading, failed,
-/// found): the list stays open and paints them itself.
+/// Stands for a search that is running, has failed or has ended.
 class _Searching {
   const _Searching();
 }
 
 const Object _searching = _Searching();
 
-/// A text field that suggests options as you type.
+/// A text field that suggests options while the user types.
 ///
-/// Give it [options] to filter (case-insensitively, by
-/// [displayStringForOption]) or a [search] that finds them. The design system
-/// paints the field ([fieldBuilder]), each option ([optionBuilder]) and the
-/// list's surface ([surfaceBuilder]); the combobox moves the highlight, scrolls
-/// it into view, takes a choice, and announces.
+/// Give it [options], which it filters by their text, or a [search]. Draw the
+/// text field in [fieldBuilder], each option in [optionBuilder] and the list in
+/// [surfaceBuilder]. Up and Down move through the options, Enter selects one
+/// and Escape closes the list.
 ///
 /// ```dart
 /// RawCombobox<String>(
@@ -200,7 +176,7 @@ const Object _searching = _Searching();
 ///
 /// {@category Forms & fields}
 class RawCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox over [options] or [search].
+  /// A combobox with [options] or a [search].
   const RawCombobox({
     super.key,
     required this.fieldBuilder,
@@ -232,135 +208,103 @@ class RawCombobox<T extends Object> extends StatefulWidget {
          'Enter takes the chosen option as the list opens: it has a place.',
        );
 
-  /// Paints the field.
+  /// Builds the text field.
   final RawComboboxFieldBuilder fieldBuilder;
 
-  /// Paints one option.
+  /// Builds an option.
   final RawOptionBuilder<T> optionBuilder;
 
-  /// The options typing filters, when there is no [search].
+  /// The options to filter; not used with a [search].
   final Iterable<T> options;
 
-  /// Finds the options for a query, in place of filtering [options].
+  /// Finds the options for the typed text, in place of [options].
   final RawOptionSearch<T>? search;
 
-  /// An option's text: what the filter matches and the field shows once it
-  /// is taken.
+  /// The text of an option, for the filter and for the field after it is
+  /// selected. `toString()` by default.
   final String Function(T option) displayStringForOption;
 
-  /// Paints the list's surface; null shows the bare list. [sideOf] tells it on
-  /// which side of the field it is.
+  /// Builds the surface round the list; null draws none. [sideOf] says on which
+  /// side of the field it is.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
-  /// Called with the option taken.
+  /// Called with the option the user selects.
   final ValueChanged<T>? onSelected;
 
-  /// The option taken, shown as [WidgetState.selected] and, when the field
-  /// is not being edited, as its text. A list opened while the field shows
-  /// it lists every option, its highlight on this one.
+  /// The selected option. The field shows its text unless the user is typing.
+  /// While it shows that text, the list has all options and starts on this one.
   final T? value;
 
-  /// Whether an option can be taken; null: all can. A disabled option shows
-  /// [WidgetState.disabled]; the highlight passes over it, and neither a tap
-  /// nor Enter takes it.
+  /// Whether an option can be selected; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the pointer moves the highlight. Off (the default), they are two
-  /// places: the pointer's option shows [WidgetState.hovered] and the
-  /// keyboard's [WidgetState.focused], for a design system that paints them
-  /// apart. On, a pointer moving over an option that can be taken highlights it
-  /// (no option shows [WidgetState.hovered]), the arrow keys go on from there,
-  /// and the highlight stays where it is when the pointer leaves the list, as
-  /// in a native menu.
+  /// Whether the pointer moves the highlight. When false, the option under the
+  /// pointer is [WidgetState.hovered] and the keyboard's one
+  /// [WidgetState.focused]. When true, there is only one, as in a native menu.
   final bool highlightFollowsPointer;
 
-  /// Whether an option is [WidgetState.focused] only where a key moved the
-  /// highlight. False (the default): the highlighted option is so from the
-  /// moment the list opens.
+  /// Whether an option is [WidgetState.focused] only after an arrow key was
+  /// pressed. When false, the highlighted option is so as soon as the list
+  /// opens.
   ///
-  /// True: it is [WidgetState.hovered] where typing or the pointer brought the
-  /// highlight, and a list that opens on its [value] shows that one as
-  /// [pointerOpenPlace] says until something moves. An arrow key that opens
-  /// the list has moved it. These are the states of a `RawSelect`'s options.
-  ///
-  /// Give it where a focused option looks stronger than a hovered one, with a
-  /// ring say: a list opened with a press then shows none. With
-  /// [highlightFollowsPointer] too, one option at most is focused or hovered.
-  ///
-  /// From ui_core 4.0.0 on every list tells its options so, without a flag.
+  /// When true, an option highlighted by typing or the pointer is
+  /// [WidgetState.hovered], as in a `RawSelect`. Use it when a focused option
+  /// has a ring that shouldn't show after a click.
   final bool focusedByKeysOnly;
 
-  /// How a list that opens on its [value] without a key shows that option, with
-  /// [focusedByKeysOnly]: [RawSelectOpenPlace.chosenNotHighlighted] (the default)
-  /// as [WidgetState.selected] alone, [RawSelectOpenPlace.chosen] as
-  /// [WidgetState.hovered] too, the pointer's place, as a native select's list
-  /// opens. Enter takes it either way, so there is no
-  /// [RawSelectOpenPlace.none] here.
+  /// With [focusedByKeysOnly], how a list that wasn't opened with a key shows
+  /// its [value]: only as selected ([RawSelectOpenPlace.chosenNotHighlighted]),
+  /// or also as [WidgetState.hovered] ([RawSelectOpenPlace.chosen]).
+  /// [RawSelectOpenPlace.none] isn't allowed here.
   final RawSelectOpenPlace pointerOpenPlace;
 
-  /// Whether leaving the field puts back [value]'s text (empty with no
-  /// value), so the field never holds text that is not an option: a
-  /// searchable select.
+  /// Whether the field returns to the text of [value] when it loses the focus,
+  /// so that it never keeps a text that is no option.
   final bool requireSelection;
 
-  /// The field's text, when the caller holds it. The caller disposes it;
-  /// null: the combobox makes its own and disposes it.
+  /// The field's controller, which you dispose; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus, when the caller holds it. The caller disposes it;
-  /// null: the combobox makes its own and disposes it.
+  /// The field's focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Where the list opens: below the field by default, as Material's menus
-  /// open.
+  /// The side on which the list opens: below by default. It takes the other
+  /// side when its own can't hold the list, or 200 pixels of a long one, and
+  /// the other has more space.
   ///
-  /// [OptionsViewOpenDirection.down] and [OptionsViewOpenDirection.up] are
-  /// the side it asks for. It opens there while that side holds the list,
-  /// or 200 pixels of a longer one (which then shrinks to the room and
-  /// scrolls), and takes the other side only when that side has more room
-  /// and the asked side can't: a field at the foot of the screen, or over
-  /// the on-screen keyboard, opens it above. Each side's room runs from the
-  /// field to the overlay's edge, less the safe area and the keyboard.
-  /// [OptionsViewOpenDirection.mostSpace] opens it on the side with more
-  /// room, as Flutter's `RawAutocomplete` does.
+  /// [OptionsViewOpenDirection.mostSpace] always takes the side with more
+  /// space.
   final OptionsViewOpenDirection optionsViewOpenDirection;
 
-  /// The list's greatest height; past it, it scrolls.
+  /// The greatest height of the list; a longer one scrolls.
   final double optionsMaxHeight;
 
-  /// The room round the options inside what scrolls, for a focus ring that is
-  /// drawn outside its row: the option the keyboard is on is scrolled into view
-  /// with it. It counts in [optionsMaxHeight].
+  /// The space round the options, inside the scroll view. It counts towards
+  /// [optionsMaxHeight].
   final EdgeInsetsGeometry optionsPadding;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Says that nothing matches, in the list's surface, while the field holds
-  /// text no option fits. Null: the list just closes.
+  /// Builds the message that nothing matches; null closes the list.
   final WidgetBuilder? emptyBuilder;
 
-  /// How long typing rests before [search] runs: a search per pause, not
-  /// per letter. Null (the default) runs it at every change. Filtering
-  /// [options] never waits.
+  /// How long the user must stop typing before [search] runs; null searches at
+  /// every change. Not used for [options].
   final Duration? debounceDuration;
 
-  /// Says that [search] is finding options, in the list's surface, while its
-  /// future is pending (and while [debounceDuration] runs); a screen reader
-  /// hears [RawWidgetsLocalizations.loadingLabel] as it appears. Null (the
-  /// default): the options found last stay until the new ones come.
+  /// Builds the message that [search] is running. Null keeps the last options
+  /// until the new ones arrive.
   final WidgetBuilder? loadingBuilder;
 
-  /// Says that [search] failed, in the list's surface, with a way to try again
-  /// ([RawSearchError.retry]; Down moves the highlight there, Enter runs it); a
-  /// screen reader hears [RawWidgetsLocalizations.searchFailedMessage] as it
-  /// appears, and the focus stays in the field. Null (the default): the list
-  /// closes and the error goes to [FlutterError.reportError].
+  /// Builds the message that [search] failed, with a button that calls
+  /// [RawSearchError.retry]. Null closes the list and reports the error with
+  /// [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
 
-  /// The side of its field that the list round [context] is on, a combobox's or a
-  /// tag input's: [RawPopoverSide.above] or [RawPopoverSide.below]. Null outside
-  /// such a list, and with [OptionsViewOpenDirection.mostSpace].
+  /// Whether the list round [context] is above or below its field, in a
+  /// combobox or a tag input. Null outside a list, and with
+  /// [OptionsViewOpenDirection.mostSpace].
   static RawPopoverSide? sideOf(BuildContext context) =>
       RawListSideScope.maybeOf(context);
 

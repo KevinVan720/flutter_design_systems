@@ -12,12 +12,12 @@ import 'page.dart';
 import 'route_theme.dart';
 import 'select.dart';
 
-/// One choice of a [WeActionSheet].
+/// An action of a [WeActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class WeSheetAction {
-  /// A choice that reads [label] and does [onPressed].
+  /// An action with [label].
   const WeSheetAction(
     this.label, {
     required this.onPressed,
@@ -25,29 +25,28 @@ class WeSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it does, once the sheet has closed; null turns it off.
+  /// Called when the action is pressed, after the sheet has closed; null
+  /// disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its words are red.
+  /// Whether it deletes something. It is then red.
   final bool isDestructiveAction;
 }
 
-/// A short list of things to do with one thing: rows from edge to edge at the
-/// window's foot, words in the middle, with Cancel under a grey band.
-/// [showWeActionSheet] shows one.
+/// A list of actions at the bottom of a phone, with a Cancel button.
 ///
-/// It is a phone's: in a wide window [showWeActionSheet] shows a menu in its
-/// place, at the pointer or at what was pressed.
+/// Open it with [showWeActionSheet], which shows a menu instead in a wide
+/// window.
 ///
 /// {@category Overlays}
 class WeActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const WeActionSheet({
     super.key,
     required this.actions,
@@ -58,23 +57,25 @@ class WeActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions.
   final List<WeSheetAction> actions;
 
-  /// Closes it without a choice.
+  /// Called when Cancel is pressed.
   final VoidCallback onCancel;
 
-  /// What the choices are about.
+  /// The title.
   final Widget? title;
 
-  /// More about it.
+  /// A text below the title.
   final Widget? message;
 
-  /// The words on Cancel; the reader's language's when null.
+  /// The label of the Cancel button; "Cancel" in the app's language when null.
   final Widget? cancelLabel;
 
-  /// Its look over [WeThemeData.sheetStyle]: the ground, the words and the
-  /// corner.
+  /// Its style, over [WeThemeData.sheetStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows`,
+  /// `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override
@@ -239,9 +240,10 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows a [WeActionSheet] of [actions] at the window's foot, and in a wide
-/// window a menu where the reader pressed. The one chosen is done once it has
-/// closed.
+/// Opens a [WeActionSheet] with [actions], or in a wide window a menu where the
+/// user pressed.
+///
+/// The chosen action is called after it has closed.
 ///
 /// ```dart
 /// showWeActionSheet(

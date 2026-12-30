@@ -5,14 +5,10 @@ import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../theme.dart';
 
-/// What a surface is in one set of states, whole: its [decoration] (the fill, the
-/// border and the drop as one decoration), the [foregroundColor] of its text and glyphs,
-/// the [quiet] text colour beside them (a count's) and the [rule] under its text
-/// (an underline's colour; null for none).
-/// Plumbing of the controls; pages never make one.
+/// How a control looks in a state: its background, border, shadow and colours.
 @immutable
 class LedgerSurfaceStyle {
-  /// A surface of [foregroundColor] on [decoration].
+  /// A style with [foregroundColor] on [decoration].
   const LedgerSurfaceStyle({
     required this.foregroundColor,
     this.decoration = const BoxDecoration(),
@@ -20,19 +16,19 @@ class LedgerSurfaceStyle {
     this.rule,
   });
 
-  /// The fill, the border and the drop.
+  /// The background, the border and the shadow.
   final BoxDecoration decoration;
 
-  /// The text's and the glyphs' colour.
+  /// The colour of the text and the icons.
   final Color foregroundColor;
 
-  /// The more muted text colour beside the text (a count's); null for none.
+  /// A lighter colour for what is beside the text, such as a number; null for none.
   final Color? quiet;
 
-  /// The text colour of the rule under the text; null draws none.
+  /// The colour of a line below the text; null for none.
   final Color? rule;
 
-  /// The style [t] of the way from [a] to [b]: every part of it at once.
+  /// Between [a] and [b] at [t].
   static LedgerSurfaceStyle lerp(
     LedgerSurfaceStyle a,
     LedgerSurfaceStyle b,
@@ -44,8 +40,7 @@ class LedgerSurfaceStyle {
     rule: Color.lerp(a.rule, b.rule, t),
   );
 
-  /// Half-way from a round face to one with corners, Flutter's own mix is round and has corners, which it then refuses to
-  /// paint. A round one has none.
+  /// Between a circle and a box with corners.
   static BoxDecoration _between(BoxDecoration a, BoxDecoration b, double t) {
     final mixed = BoxDecoration.lerp(a, b, t)!;
     if (mixed.shape != BoxShape.circle || mixed.borderRadius == null) {
@@ -74,17 +69,9 @@ class LedgerSurfaceStyle {
   int get hashCode => Object.hash(decoration, foregroundColor, quiet, rule);
 }
 
-/// Ledger's one motion for a change of state. A surface resolves its
-/// [LedgerSurfaceStyle] for its states and hands it here; when the states
-/// change, the surface goes from the style it shows to the new one whole (the
-/// fill, the border, the drop and the text colour together), as text colour fades in on paper,
-/// in [duration] (null: the theme's [LedgerMotion.fast]) on its curve. A change that comes mid-way turns
-/// from where the surface is, never jumping back; with the platform's reduced
-/// motion on, it switches at once. [builder] draws the
-/// surface in the style of the moment. Plumbing of the controls; pages never
-/// place one.
+/// Animates a control from one [LedgerSurfaceStyle] to the next.
 class LedgerSurface extends StatelessWidget {
-  /// A surface in [style], drawn by [builder].
+  /// A control that [builder] draws in [style].
   const LedgerSurface({
     required this.style,
     required this.builder,
@@ -93,10 +80,10 @@ class LedgerSurface extends StatelessWidget {
     super.key,
   });
 
-  /// The style the surface is going to.
+  /// The style it goes to.
   final LedgerSurfaceStyle style;
 
-  /// Draws the surface in the style of the moment, round [child].
+  /// Draws the control in the style of the moment.
   final Widget Function(
     BuildContext context,
     LedgerSurfaceStyle style,
@@ -104,10 +91,10 @@ class LedgerSurface extends StatelessWidget {
   )
   builder;
 
-  /// How long a change takes; null: the theme's [LedgerMotion.fast].
+  /// How long a change takes; null takes [LedgerMotion.fast] of the theme.
   final Duration? duration;
 
-  /// What stands inside the surface and never changes with its style.
+  /// What doesn't change with the style.
   final Widget? child;
 
   @override
@@ -174,21 +161,11 @@ class _FaceTween extends Tween<LedgerSurfaceStyle> {
   LedgerSurfaceStyle lerp(double t) => LedgerSurfaceStyle.lerp(begin!, end!, t);
 }
 
-/// The impression a held surface takes, as a stamp pressed harder leaves more
-/// text colour: every mark [child] paints (its fill, its rule, its text and
-/// glyphs) goes [depth] of the way toward [color], where it stands. With a
-/// [borderRadius], the bare paper of the surface (its box, its corners [borderRadius] round)
-/// takes the same text colour under the marks, so a surface drawn in the text colour itself,
-/// whose marks can go no deeper, still shows its press; without one the
-/// paper round the marks keeps its colour. Nothing moves, so a pressed
-/// control stays registered to the page. At a [depth] of 0 [child] paints
-/// as it is, with no layer of its own.
+/// Makes what it holds darker while it is pressed.
 ///
-/// [LedgerPressable] lays [pressed] over a held surface, eased in and out in
-/// Ledger's one motion ([LedgerEase]). Plumbing of the controls; pages
-/// never place one.
+/// [LedgerPressable] does it already.
 class LedgerImpression extends SingleChildRenderObjectWidget {
-  /// [child]'s marks taken [depth] of the way toward [color].
+  /// Colours [child] by [depth] with [color].
   const LedgerImpression({
     required this.color,
     required this.depth,
@@ -197,18 +174,16 @@ class LedgerImpression extends SingleChildRenderObjectWidget {
     super.key,
   }) : assert(depth >= 0 && depth <= 1);
 
-  /// How far a held surface's marks go toward the text colour: 12%, about as deep as
-  /// Material's 10% pressed state layer.
+  /// The [depth] of a press.
   static const double pressed = .12;
 
-  /// The text colour the marks deepen toward: the theme's text text colour.
+  /// The colour it goes to.
   final Color color;
 
-  /// How far, from 0 (as drawn) to 1 (all text colour).
+  /// How far it goes, from 0 to 1.
   final double depth;
 
-  /// The corners of the surface's paper, which takes the text colour under the marks
-  /// as deep as they go; null leaves the paper as it is.
+  /// The corners of the background, which is coloured too; null leaves the background.
   final BorderRadius? borderRadius;
 
   @override
@@ -298,12 +273,9 @@ class _RenderImpression extends RenderProxyBox {
   }
 }
 
-/// A value on its way to [value], moving in Ledger's one motion (as
-/// [LedgerSurface] moves a whole surface): a press's impression, a rule drawn in. A
-/// change mid-way turns from where it is; with reduced motion on, it lands
-/// at once. Plumbing of the controls.
+/// Animates a number to [value].
 class LedgerEase extends StatelessWidget {
-  /// [builder] at the moment's value on its way to [value].
+  /// Calls [builder] with the number of the moment.
   const LedgerEase({
     required this.value,
     required this.builder,
@@ -312,16 +284,16 @@ class LedgerEase extends StatelessWidget {
     super.key,
   });
 
-  /// Where it is going.
+  /// Where it goes.
   final double value;
 
-  /// Draws [child] at the moment's value.
+  /// Builds the widget for a number.
   final ValueWidgetBuilder<double> builder;
 
-  /// How long a change takes; null: the theme's [LedgerMotion.fast].
+  /// How long a change takes; null takes [LedgerMotion.fast] of the theme.
   final Duration? duration;
 
-  /// What stands inside and never changes with the value.
+  /// What doesn't change with the number.
   final Widget? child;
 
   @override

@@ -3,11 +3,10 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child] cut to its box less [inset], its corners [radii]: what [child]
-/// paints is cut, never where it is tapped (a tap anywhere in the box
-/// reaches [child], as a screen reader outlines it).
+/// Cuts off what [child] draws outside its box. Presses still work in the whole
+/// box.
 class CarbonClip extends StatelessWidget {
-  /// Cuts [child] to its box less [inset].
+  /// Cuts off [child] at its box, or [inset] inside it.
   const CarbonClip({
     super.key,
     this.radii = BorderRadius.zero,
@@ -15,10 +14,10 @@ class CarbonClip extends StatelessWidget {
     required this.child,
   });
 
-  /// Its corners.
+  /// The corners.
   final BorderRadiusGeometry radii;
 
-  /// How far inside the box the cut runs; [child] still fills the box.
+  /// How far inside the box it is cut.
   final double inset;
 
   /// What is cut.

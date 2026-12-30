@@ -4,30 +4,23 @@ import 'package:ui_core/ui_core.dart' show RawPageRouteTimes;
 import '../theme.dart';
 import 'route_motion.dart';
 
-/// The go_router [Page] for a route pushed off a root: its route is laid
-/// down in Ledger's page motion (`LedgerPageTransitions`), standing on the theme's background.
-///
-/// Its chrome is derived, never authored: an [LedgerScreen] inside reads the
-/// route's register and draws the round back button. Build one through
-/// `ChromeRoutes.page(ledgerChrome, ...)`, which keys it and, on a media
-/// background, stands it in the dark tokens under a light status bar.
+/// A page for a declarative router, such as go_router, with Ledger's page transition.
 ///
 /// ```dart
 /// LedgerPage<void>(name: 'account', child: const AccountPage())
 /// ```
 class LedgerPage<T> extends Page<T> {
-  /// The page for a pushed route of [child].
+  /// A page showing [child].
   const LedgerPage({required this.child, super.key, super.name});
 
-  /// The page's content.
+  /// What the page shows.
   final Widget child;
 
   @override
   Route<T> createRoute(BuildContext context) => _LedgerPageRoute<T>(this);
 }
 
-/// The route of a [LedgerPage]: Ledger's page transition, its content on the theme's background, rebuilt from the page
-/// whenever the page changes.
+/// The route of a [LedgerPage].
 class _LedgerPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, LedgerRouteMotion<T> {
   _LedgerPageRoute(LedgerPage<T> page) : super(settings: page);

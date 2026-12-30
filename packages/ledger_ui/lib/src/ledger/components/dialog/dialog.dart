@@ -17,31 +17,26 @@ import '../host.dart';
 import '../sheet.dart';
 import '../../parts/content.dart';
 
-/// What a [LedgerDialog] asks of the person.
+/// What a [LedgerDialog] asks, which sets its buttons.
 enum LedgerDialogType {
-  /// A question with two answers: the green action confirms, Cancel declines.
+  /// A question, with Cancel and Confirm.
   confirm,
 
-  /// A question whose yes cannot be taken back: the vermilion action confirms.
+  /// Whether to delete something, with Cancel and a red Delete.
   destructive,
 
-  /// Nothing to decide: one action that says it was read.
+  /// Something to read, with only "Got it".
   acknowledge,
 }
 
-/// One action of a [LedgerDialog] that takes its [LedgerDialog.actions]: a
-/// [label] and what a press does. A slip carries one seal: the
-/// [isDefaultAction], filled in the green (the vermilion when it
-/// [isDestructiveAction] too), or with no default action a destructive one,
-/// filled in the vermilion. Beside the seal a destructive action is ringed in the
-/// vermilion, its text in the overspent text colour, and any other action ringed in the text colour.
+/// A button of a [LedgerDialog] that has [LedgerDialog.actions].
 ///
 /// ```dart
 /// LedgerDialogAction('Save changes', value: 'save', isDefaultAction: true)
 /// ```
 @immutable
 class LedgerDialogAction {
-  /// An action worded [label].
+  /// A button labelled [label].
   const LedgerDialogAction(
     this.label, {
     this.onPressed,
@@ -50,42 +45,27 @@ class LedgerDialogAction {
     this.isDestructiveAction = false,
   });
 
-  /// The action's text.
+  /// Its label.
   final String label;
 
-  /// What a press does; null draws it out of use in a dialog standing in a
-  /// page. [LedgerDialog.showActions] closes the dialog first, then runs it.
+  /// Called when pressed. [LedgerDialog.showActions] closes the dialog first.
   final VoidCallback? onPressed;
 
-  /// What [LedgerDialog.showActions] completes with when this action closes it.
+  /// The result of [LedgerDialog.showActions] when this button is pressed.
   final Object? value;
 
-  /// Whether it is the action the dialog is for (Save, Send), in the green.
+  /// Whether it is the main button: it is green.
   final bool isDefaultAction;
 
-  /// Whether it cannot be taken back (Discard, Delete), in the vermilion;
-  /// the dialog opens with the focus on an action that is not.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// A decision put on a slip of paper, centred over the scrim: the [title] in
-/// the serif over the dark rule, the [body] under it (and any [children] after
-/// the body: a field, a note), then the actions, sharing the width evenly or,
-/// when one's text would not fit its share, stacked across it, the last
-/// (the confirm) on top. [type] picks two of them: a [LedgerDialogType.confirm] has Cancel and
-/// the green [confirmLabel], a [LedgerDialogType.destructive] the vermilion one
-/// (only for what cannot be undone), an [LedgerDialogType.acknowledge] a lone
-/// "Got it". A question with more answers (Cancel, Discard, Save changes)
-/// gives them as [actions] instead, raised with [showActions]. Its card is
-/// 360 at most, the raised paper on the dialog's
-/// shadow, and it scrolls once its text outgrow the screen. Raise it with
-/// [show], which completes with true for the confirm, false for Cancel and
-/// null when the scrim, Escape or the system back dismisses it: ui_core's
-/// [RawModalDialogRoute] fades it in on its spring (a short fade under Reduce
-/// Motion), keeps Tab inside it, opens with the focus on the safe action
-/// (Cancel beside a destructive confirm, the confirm otherwise) and gives
-/// the focus back to what opened it. A phone's choice among options is a
-/// [LedgerSheet]; a dialog is for one question.
+/// A dialog with a question and its buttons.
+///
+/// [LedgerDialog.show] asks a question with two answers,
+/// [LedgerDialog.showActions] one with [actions] of your own. For a longer task
+/// or a choice from a list, use a [LedgerSheet].
 ///
 /// ```dart
 /// final ok = await LedgerDialog.show(context, title: 'Delete this entry?', body: 'It leaves your records for good.', type: LedgerDialogType.destructive, confirmLabel: 'Delete');
@@ -95,7 +75,8 @@ class LedgerDialogAction {
 /// final choice = await LedgerDialog.showActions<String>(context, title: 'Unsaved changes', body: 'Save your changes before leaving?', actions: const [LedgerDialogAction('Cancel'), LedgerDialogAction('Discard', value: 'discard', isDestructiveAction: true), LedgerDialogAction('Save changes', value: 'save', isDefaultAction: true)]);
 /// ```
 class LedgerDialog extends StatelessWidget {
-  /// A dialog titled [title], its actions picked by [type].
+  /// A dialog with [title]. Give either [actions] or the labels and callbacks
+  /// of the two buttons.
   const LedgerDialog({
     required this.title,
     this.body,
@@ -117,48 +98,41 @@ class LedgerDialog extends StatelessWidget {
          'Give the acts as actions or as the two labels, not both.',
        );
 
-  /// The decision, in the serif.
+  /// The title.
   final Widget title;
 
-  /// The card's look, over `components.dialog` (which also dresses every dialog
-  /// `LedgerDialog.show` raises).
+  /// Its style, over [LedgerComponentThemes.dialog].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
-  /// The question's text.
+  /// The text below the title.
   final Widget? body;
 
-  /// Parts after the body.
+  /// What is below the text, such as a field.
   final List<Widget> children;
 
-  /// What it asks: its two actions and the confirm's colour. Unused with
-  /// [actions].
+  /// What it asks, which sets its buttons; not used with [actions].
   final LedgerDialogType type;
 
-  /// The confirming action's text; null is "Confirm" ("Got it" to
-  /// acknowledge, "Delete" to destroy).
+  /// The label of the main button; null says "Confirm", "Delete" or "Got it" by
+  /// [type].
   final Widget? confirmLabel;
 
-  /// The text of the action that dismisses it; null is the shared text's
-  /// Cancel ([RawWidgetsLocalizations.cancelButtonLabel]).
+  /// The label of the cancel button; null says "Cancel" in the app's language.
   final Widget? cancelLabel;
 
-  /// What the confirming action does; null disables it.
+  /// Called by the main button; null disables it.
   final VoidCallback? onConfirmPressed;
 
-  /// What Cancel does; null leaves it to the route's pop.
+  /// Called by the cancel button; null closes the dialog.
   final VoidCallback? onCancelPressed;
 
-  /// Its actions, in reading order with the confirm last, in place of the two
-  /// that [type] picks: they share the width evenly, or stack across it, the
-  /// last on top, when one's text would not fit its share.
+  /// Buttons in place of the two of [type], the main one last.
   final List<LedgerDialogAction>? actions;
 
-  /// Raises a [LedgerDialog] over the whole app (the app's root navigator,
-  /// [LedgerHost.navigatorOf]) on ui_core's [RawModalDialogRoute]. Completes
-  /// with true when the confirming action is pressed, false for Cancel and null
-  /// when it is dismissed.
+  /// Shows a dialog over the page. The result is true for the main button,
+  /// false for Cancel and null when it is dismissed.
   static Future<bool?> show(
     BuildContext context, {
     required String title,
@@ -207,10 +181,9 @@ class LedgerDialog extends StatelessWidget {
     );
   }
 
-  /// Raises a [LedgerDialog] with [actions] as [show] raises one. A press
-  /// closes it with that action's [LedgerDialogAction.value], then runs its
-  /// [LedgerDialogAction.onPressed]; it completes with null when the scrim,
-  /// Escape or the system back dismisses it.
+  /// Shows a dialog with [actions] over the page. The result is the
+  /// [LedgerDialogAction.value] of the pressed one, or null when it is
+  /// dismissed.
   static Future<T?> showActions<T>(
     BuildContext context, {
     required String title,

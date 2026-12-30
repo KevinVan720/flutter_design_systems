@@ -1,55 +1,14 @@
 part of '../checks.dart';
 
-/// Whether each control's label keeps clear of the edges of its visible box.
+/// Finds text that is too close to an edge of the button, chip, tab or tile it
+/// is in.
 ///
-/// A visible box (a filled or outlined button, chip, tab or tile) holds its
-/// label with room round it. Material's and Cupertino's controls keep at least
-/// 4 px between their label's glyphs and their box's edges at every text size
-/// from 1x to 3x (a `FilledButton`'s foot at 2x, under its descenders, and a
-/// `SegmentedButton`'s side at 3x the least), and 6 px up to 1.3x. A visible
-/// box drawn round its label alone (a `DecoratedBox` inside a [RawControlBox],
-/// which centres it on that box's height, so the visible box hugs the line) has
-/// the label's glyphs at its edges:
-/// `a button "Apply": the ink of "Apply" is 1.3 px from the foot of its face
-/// and 3.3 px from its top, closer than 4 px: pad the label inside the face`.
+/// It checks text in a box that is filled or has a border on every side, if the
+/// whole box is visible. It leaves out icons, the text in a text field, and
+/// text over or under a picture. To the top and the bottom, it measures only
+/// Latin letters and digits.
 ///
-/// It holds each line of text a visible box shows, on a box that is filled (a
-/// colour, a gradient, glass, a custom paint, a widget in [faces]) or outlined
-/// on every side; an underline, a rule on one side or a shadow alone holds
-/// nothing in. Not the text in a text field (it scrolls under the field's
-/// edges), nor an icon, nor a count in a smaller box of its own, nor text over
-/// or under a picture. Up and down it reads the glyphs of the label's Latin
-/// letters and figures, descenders and ascenders with them (a script's marks
-/// above and below, an accent, reach past where Latin letters stand); side to
-/// side, the glyphs of all its text. The box's own painting is not foreground:
-/// a gradient or a sheen under the label is background, and a band drawn on
-/// past both the label's sides (a bevel along the edge) is passed over, as
-/// [DesignLabelCheck] reads a label, and so is a band along the box's edge
-/// across all the label's letters (its outline) that the box parts from them.
-/// On a round visible box (a circle, a pill's ends, a clip's path) what shows
-/// past its curve inside its bounds (the page in its corners, its outline round
-/// the curve) is not foreground either. The room is counted from the box's
-/// outer edge, its outline with it: a label drawn into an outline touches it.
-/// Text across a box's top or foot by more than a quarter of its line (a legend
-/// on a frame's outline) is the frame's, not held in by it, and a box less than
-/// half the text's em high (a band drawn through the text) holds nothing in.
-/// Only the edges a visible box shows are read: an edge that runs on into its
-/// colour (a text button on its page, a row on its card, a field on the panel
-/// it is part of, a key drawn on past the box of the tab over it) holds nothing
-/// in. A visible box its own painter draws reaches the edge of the box that
-/// paints it where its painting runs on unbroken to that edge (a ball's rim
-/// shaded toward the page, darker in dark mode or lighter in light mode), and a
-/// label drawn over that rim is read there as over the rest of the visible box;
-/// a soft shadow inside that box, fading into the page, is not the visible box.
-/// One it draws only a little off what is round it, out to every edge of its
-/// box (a plate a few levels off its page, or outlined in a tone near it), is
-/// that box, not the stronger foreground drawn on it (a chevron, an avatar's
-/// ball, a key), and the drawn pixels a label's letters put past their line's
-/// box (a script's marks and tails) are the label's. Only a visible box the
-/// screen shows whole is read; one a scroll or a clip cuts, or that a box
-/// painted after it covers right across (a bar over an avatar a list scrolls
-/// under it), is read when it comes into view. It reads the drawn pixels. A
-/// test passes its tester's `runAsync`:
+/// Load the app's fonts first ([loadFontManifest]):
 ///
 /// ```dart
 /// final report = await const DesignFaceInsetCheck(label: 'Mine').check(
@@ -60,7 +19,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFaceInsetCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignFaceInsetCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -69,19 +28,14 @@ class DesignFaceInsetCheck implements DesignCheck {
     this.faces = const {},
   }) : label = label ?? look ?? '';
 
-  /// The widget types that draw a box their pixels may not show: a box the
-  /// colour of the background drawn only by its shadows, a pane of glass, a
-  /// picture with marks on it. The check takes each one's bounds as a visible
-  /// box whatever it paints, as it takes a `RawKeylineFace` until ui_core
-  /// 4.0.0 removes that marker. Empty by default: visible boxes are found by
-  /// what they paint.
+  /// Widgets whose whole area counts as a visible box. Add one whose box can't
+  /// be seen from what it paints, such as a card drawn only by its shadows.
   final Set<Type> faces;
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -89,17 +43,18 @@ class DesignFaceInsetCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
       check(_testedContext(tester, at), runAsync: tester.runAsync);
 
-  /// The least room, in logical pixels, a label's glyphs keep from each edge of
-  /// its visible box (a device pixel's half less is let pass): 4, the least
-  /// Material's and Cupertino's controls keep.
+  /// The smallest space between the text and each edge, in logical pixels.
+  /// Material's and Cupertino's controls keep at least 4.
   final double minimum;
 
-  /// The scale the screen is drawn at to read its pixels.
+  /// The pixel ratio at which the check draws the screen.
   final double pixelRatio;
 
-  /// Checks every control under [context] (on screen, under a repaint
-  /// boundary as every route is). A test passes its tester's `runAsync`
-  /// (reading pixels takes real time); null reads them directly.
+  /// Checks the controls under [context], which must have a [RepaintBoundary]
+  /// above it, as every page has.
+  ///
+  /// In a widget test, give it `tester.runAsync`, or use
+  /// [DesignChecks.runDesignCheck], which does so.
   Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,

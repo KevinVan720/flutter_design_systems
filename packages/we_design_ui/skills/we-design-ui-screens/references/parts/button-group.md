@@ -23,9 +23,9 @@ A button group joins a few buttons that act on the same thing.
 
 `WeButtonGroupItem(…)`
 
-- `required String label`: Its words; a screen reader's where only the icon shows.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `Widget? icon`: An icon before the words, or in their place.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: An icon before the label.
 
 Used with it: [`WeIcon`](page.md).
 

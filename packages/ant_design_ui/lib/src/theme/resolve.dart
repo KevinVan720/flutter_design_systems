@@ -9,9 +9,8 @@ import 'theme.dart';
 final Expando<Map<(AntFormFactor, TargetPlatform, bool), AntThemeData>> _known =
     Expando();
 
-/// [data] as a window shows it: with the set of [formFactor], the system
-/// typefaces of [platform], and stronger tones for someone who asks for more
-/// contrast. Asked twice, it gives the same one.
+/// [data] for one window: with the set of [formFactor], the fonts of [platform]
+/// and, when [strong], the colours for high contrast.
 AntThemeData antResolve(
   AntThemeData data, {
   required AntFormFactor formFactor,

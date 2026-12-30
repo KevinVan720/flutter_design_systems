@@ -22,17 +22,17 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `CarbonMenuBarMenu(…)`
 
-- `required String label`: Its name on the bar.
-- `required List<CarbonMenuItem> items`: What it holds.
+- `required String label`: Its label.
+- `required List<CarbonMenuItem> items`: Its items.
 
 `CarbonMenuItem(…)`
 
-- `required String label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `Widget? icon`: Its glyph, before the text.
-- `bool? checked`: Whether it is the choice in force: a checkmark at its start, where every row of a menu with choices keeps a column for it, and a screen reader says so.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D), after the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required String label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it has a checkmark, for a menu of choices; null for an item that isn't a choice.
+- `String? shortcut`: Its keyboard shortcut as a text, such as "⌘D".
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red under the mouse.
 
 ## Run an editing command
 

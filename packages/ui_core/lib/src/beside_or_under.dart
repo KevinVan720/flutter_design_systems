@@ -1,5 +1,5 @@
-/// A row's words beside what the row ends in, or over it where the two have no
-/// room side by side.
+/// Text with something beside it, which goes below the text when there is too
+/// little space.
 library;
 
 import 'dart:math' as math;
@@ -9,27 +9,12 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 
-/// A row's words, the [child], and what the row ends in, its [end]: a value, a
-/// tag, a control.
+/// Puts [end], such as a value or a switch, beside the text in [child], or
+/// below it when there is too little space for both.
 ///
-/// The end stands at the row's end at its own width, centred on the child,
-/// while that leaves the child room for its longest word; the child takes the
-/// rest of the width and wraps in it. With less room the end stands under the
-/// child, at its start, and may take the whole width: a long e-mail address on
-/// a phone, or a short one at a large text size, wraps there, where it would
-/// have run off the row or broken the title's words.
-///
-/// The words that count are the title's, the first in a [Column]. Those under
-/// the title count against an end that takes more than half of the row; they
-/// break beside a switch or a glyph rather than send it down. So does a title
-/// with a word longer than the whole row, which breaks either way. Text cut to
-/// one line counts where it is the title: it is cut beside the end down to its
-/// longest word, no further.
-///
-/// The end is measured as a [Row] measures a child that is not flexible, with
-/// no limit to its width, so it can't hold an [Expanded] of its own, unless
-/// [endMayFill]. A child that holds a [LayoutBuilder] can't be asked for its
-/// words: the end stays beside it, as in a [Row].
+/// It goes below when a word of the text would no longer fit. The [end] gets no
+/// limit to its width, so it can't hold an [Expanded], unless you set
+/// [endMayFill].
 ///
 /// ```dart
 /// RawBesideOrUnder(
@@ -40,14 +25,9 @@ import 'backdrop_blur.dart';
 /// )
 /// ```
 ///
-/// See also:
-///
-///  * [OverflowBar], which stacks its children where they don't fit in one line
-///    whole, rather than let one of them wrap beside the other.
-///
 /// {@category Layout}
 class RawBesideOrUnder extends StatelessWidget {
-  /// [child] with [end] beside it or under it.
+  /// A [child] with [end] beside it or below it.
   const RawBesideOrUnder({
     super.key,
     this.end,
@@ -58,30 +38,27 @@ class RawBesideOrUnder extends StatelessWidget {
     required this.child,
   });
 
-  /// What the row ends in; with none the child has the whole width.
+  /// What stands at the end; null gives the child the whole width.
   final Widget? end;
 
-  /// Whether the end is told the row's width as it is measured. One that fills
-  /// the width it is given, such as segments that share it, then takes the whole
-  /// row, under the child; one that doesn't stands as it does without.
+  /// Whether [end] may fill the whole width. If it does, it stands below the
+  /// child.
   final bool endMayFill;
 
-  /// The space between the child and an end beside it.
+  /// The space between the child and the end beside it.
   final double spacing;
 
-  /// The space between the child and an end under it.
+  /// The space between the child and the end below it.
   final double underSpacing;
 
-  /// The space round the two where the end stands under the child: a row of one
-  /// line that grows to two may want more above and below them.
+  /// The space round both when the end is below the child.
   final EdgeInsetsGeometry underPadding;
 
-  /// The row's words.
+  /// The text, such as a title with a description.
   final Widget child;
 
-  /// Whether [child], laid out with [end] beside it in [width], [spacing]
-  /// between the two, keeps room for its words, by this layout's rule: for a
-  /// render object that lays a row out itself.
+  /// Whether [child] has enough space with something of the width [end] beside
+  /// it, for a render object that lays them out itself.
   static bool hasRoomBeside(
     RenderBox child, {
     required double width,

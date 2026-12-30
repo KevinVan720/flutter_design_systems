@@ -21,13 +21,12 @@ typedef StreamlineHeatmapCell = RawHeatmapCell;
 
 const int _steps = 5;
 
-/// Values by row and column, as small panes of glass in slots cut in an
-/// instrument's card: the stronger a value, the stronger its glass, in five
-/// steps.
+/// A heatmap: values by row and column, each a cell that is stronger for a
+/// larger value, in five steps. A zero leaves an empty slot, a missing value
+/// nothing at all.
 ///
-/// A zero leaves its slot empty; a missing value leaves the card uncut. A
-/// pointer, a finger or the arrow keys light the lamp behind one pane, and a
-/// tag reads its value. The scale is printed under the card.
+/// A mouse, a finger or the arrow keys pick a cell, and a tag shows its value.
+/// The steps are explained below it.
 ///
 /// ```dart
 /// StreamlineHeatmap(
@@ -43,7 +42,7 @@ const int _steps = 5;
 ///
 /// {@category Charts}
 class StreamlineHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A heatmap of [values], with a row for each of [rowLabels].
   const StreamlineHeatmap({
     super.key,
     required this.values,
@@ -59,42 +58,41 @@ class StreamlineHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values, by row, then column; null where one is missing.
+  /// The values, by row and then by column; null where one is missing.
   final List<List<double?>> values;
 
-  /// The rows' names.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// The columns' names; where they stand too close, every other is printed,
-  /// or every third.
+  /// The names of the columns. Where they stand too close, only every second or
+  /// third one shows.
   final List<String> columnLabels;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value of the palest glass; the least of [values] when null.
+  /// The value of the faintest step; null uses the least of [values].
   final double? min;
 
-  /// The value of the strongest glass; the greatest of [values] when null.
+  /// The value of the strongest step; null uses the largest of [values].
   final double? max;
 
   /// Writes a value.
   final String Function(double value)? formatValue;
 
-  /// A sentence on what the data shows, for a screen reader; one from the
-  /// data when null.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called with the picked cell, or null.
+  /// Called with the picked cell, or with null when none is picked any more.
   final ValueChanged<StreamlineHeatmapCell?>? onActiveCellChanged;
 
-  /// The words on a card with no values; the reader's words for "No results"
-  /// when null.
+  /// The text in a heatmap without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Its style over [StreamlineThemeData.heatmapStyle]: `backgroundColor` (the
-  /// glass of its cells), `foregroundColor` and `textStyle` (its words), and
-  /// its own light
+  /// Its style, over [StreamlineThemeData.heatmapStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -273,8 +271,7 @@ RRect _slotIn(Rect r) {
 // Its glass, inside the slot's shade.
 RRect _paneIn(RRect slot) => slot.deflate(slot.shortestSide >= 12 ? 1.4 : 0.4);
 
-/// A pane as it stands in its slot: a little round in section, less than a
-/// bar's glass is, so its strength is what is seen.
+/// Draws the glass of a cell.
 void _pane(Canvas c, RRect r, Color color) => c
   ..rrect(r, Ink(color))
   ..rrect(r, vgrad(r.outerRect, _section, _sectionStops));
@@ -288,8 +285,8 @@ const List<Color> _section = [
 ];
 const List<double> _sectionStops = [0, 0.18, 0.4, 0.72, 1];
 
-/// The card at rest: every slot, every pane and the names. It is painted
-/// again only when they change.
+/// The cells and the names. It is painted again only when they change, not when
+/// a pointer moves over them.
 class _Panes extends CustomPainter {
   _Panes(
     this.m,
@@ -423,9 +420,8 @@ class _Panes extends CustomPainter {
           .any((i) => !listEquals(old.d.values[i], d.values[i]));
 }
 
-/// The picked cell with the lamp behind it on: its glass turns hot at the
-/// heart, in a chrome rim, and light spills on the card round it. An empty
-/// slot has no glass to light: only its foot warms.
+/// The picked cell, lit and in a chrome edge. An empty one is lit only at its
+/// bottom.
 class _LitPane extends CustomPainter {
   _LitPane(this.m, this.d, this.at, this.step);
 
@@ -489,7 +485,7 @@ class _LitPane extends CustomPainter {
       old.m != m || old.at != at || old.step != step || old.d != d;
 }
 
-/// Stands a cell's tag over it.
+/// Puts the tag of a picked cell above it.
 class _TagLayout extends SingleChildLayoutDelegate {
   _TagLayout(this.cell, this.gap);
 
@@ -520,8 +516,7 @@ class _TagLayout extends SingleChildLayoutDelegate {
   bool shouldRelayout(_TagLayout old) => old.cell != cell || old.gap != gap;
 }
 
-/// The scale: an empty slot for zero, then each strength of glass, between
-/// the least value and the greatest.
+/// The steps from the least value to the largest, with an empty slot for zero.
 class _Scale extends StatelessWidget {
   const _Scale({
     required this.least,
@@ -557,7 +552,7 @@ class _Scale extends StatelessWidget {
   }
 }
 
-/// One strength of glass in a scale or a tag; -1, an empty slot.
+/// One step in the scale or the tag; -1 is an empty slot.
 class _PaneSample extends StatelessWidget {
   const _PaneSample(this.step);
 

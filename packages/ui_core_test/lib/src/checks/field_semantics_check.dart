@@ -1,37 +1,11 @@
 part of '../checks.dart';
 
-/// Whether each control inside a [RawInputDecorator] takes a tap through the
-/// semantics tree, and whether the field's label is read once.
+/// Finds fields with a control that a screen reader can't reach, or with a
+/// label that it reads twice.
 ///
-/// A screen reader's double tap, and a click on the web while semantics
-/// run, go to the node under the point that takes a tap (as
-/// [SemanticsOwner.performActionAt] finds it), not to what a pointer would
-/// hit there. A field that makes one node of several controls leaves all
-/// but one of them out of reach, and says its label beside a control that
-/// already says it.
-///
-/// - **A node for each control**: two controls of one field (segmented
-///   buttons, chips, radios, a stepper's buttons with nodes of their own)
-///   never come to one node: `a field "Priority": a button "Low" and a
-///   button "High" are one node, so a tap through the semantics tree
-///   reaches one of them`.
-/// - **A stepper's buttons**: a button of a stepper (a node that steps a
-///   value and takes no tap itself; a date's segment that does is one
-///   control) that takes a pointer's press and no tap through the semantics
-///   tree of its own (the stepper's node steps instead) lies under no node
-///   that takes a tap, which would take it in the button's place: `a field
-///   "Estimate": a tap through the semantics tree on its stepper's button on
-///   the right lands on "Estimate", not on the button`.
-/// - **The label read once**: the field's label is a line of no more than
-///   one of the nodes over the field, the own name of a button beside the
-///   field's control aside (a search field's Search button): `a field
-///   "Estimate": its label is read 2 times`. A field's one control (a
-///   select, a date's button) named as the field, beside the label's own
-///   words, reads it twice.
-///
-/// It reads the semantics tree, which a widget test has unless it turns it
-/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
-/// then:
+/// It checks only fields built with a [RawInputDecorator]. A screen reader
+/// can't reach two controls that share one semantics node, or a stepper's
+/// button under a node that takes its taps.
 ///
 /// ```dart
 /// const DesignFieldSemanticsCheck(label: 'Mine')
@@ -40,17 +14,16 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFieldSemanticsCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignFieldSemanticsCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -58,7 +31,8 @@ class DesignFieldSemanticsCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks every [RawInputDecorator] shown under [context].
+  /// Checks the fields under [context]. Throws a [StateError] if semantics are
+  /// off.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || !root.attached) {

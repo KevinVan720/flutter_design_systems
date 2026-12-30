@@ -2,13 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// How the scroll views of a [AntApp] scroll: with a thin grey bar on a
-/// desktop, which shows while the page moves, and with Android's stretch at
-/// its ends.
+/// How the scroll views of an [AntApp] scroll: with a thin scroll bar on a
+/// desktop, and with a stretch at the ends on Android.
 ///
 /// {@category App}
 class AntScrollBehavior extends ScrollBehavior {
-  /// The look's own way to scroll.
+  /// The way that Ant Design scrolls.
   const AntScrollBehavior();
 
   @override

@@ -3,17 +3,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Starts telling a key from the pointer, app-wide, for the menus'
-/// one current row ([LedgerMenuMarks]): a control that opens a menu calls
-/// it as it builds, before the keys that open the menu come.
+/// Begins to note whether the keyboard or a mouse was used last, for
+/// [LedgerMenuMarks].
 void ledgerWatchInput() => _LastInput.watch();
 
-/// Whether a key came after the pointer last moved or pressed, app-wide.
-/// A pointer leaves the keyboard's highlight on in Flutter, so a menu a
-/// click opened would show its first row (ui_core focuses it) as the
-/// keyboard's; this tells the two apart. A move counts as well as a press:
-/// on the web with its semantics on, a click reaches the app as a tap of
-/// the semantics, with no press, but the pointer still moved to it.
+/// Whether the keyboard was used last.
 abstract final class _LastInput {
   static bool _routed = false;
   static bool keys = false;
@@ -44,7 +38,7 @@ abstract final class _LastInput {
   }
 }
 
-/// Which row of one menu is highlighted, and by what.
+/// Which row of a menu is highlighted, and by what.
 class _Marks extends ChangeNotifier {
   _Marks(this.region);
 
@@ -104,19 +98,13 @@ class _MarksScope extends InheritedNotifier<_Marks> {
       context.dependOnInheritedWidgetOfExactType<_MarksScope>()?.notifier;
 }
 
-/// An open menu's rows with one current row among them: the row the
-/// pointer or the keys moved to last, marked as that one moved it (the
-/// pointer's underline, the keyboard's double rule, [LedgerMenuRow]) and
-/// no other, so a pointer resting on one row and the keys on another
-/// never read as two. A pointer moving onto a row moves the keys there
-/// too while they are in the menu. A menu a pointer opened lights none
-/// until the pointer or the keys move: Down, Enter or Space then lights
-/// the row the keys hold (the first) rather than pass or press it unseen.
+/// Highlights one row of a menu: the one that the mouse or the keyboard moved
+/// to last.
 class LedgerMenuMarks extends StatefulWidget {
-  /// [child]'s rows, one current.
+  /// Highlights one row in [child].
   const LedgerMenuMarks({required this.child, super.key});
 
-  /// The menu's rows, each a [LedgerMenuRow].
+  /// The menu, with a [LedgerMenuRow] for each row.
   final Widget child;
 
   @override
@@ -191,12 +179,9 @@ class _LedgerMenuMarksState extends State<LedgerMenuMarks> {
   );
 }
 
-/// A row of a [LedgerMenuMarks] menu: [builder] gets the pressable's
-/// [states] with its hover and focus replaced by the one current row's
-/// mark (hovered while the pointer highlighted it, focused while the keys did).
-/// Under no [LedgerMenuMarks], [states] as they are.
+/// A row of a menu in [LedgerMenuMarks].
 class LedgerMenuRow extends StatefulWidget {
-  /// The row whose pressable is [states].
+  /// A row that [builder] draws.
   const LedgerMenuRow({
     required this.states,
     required this.enabled,
@@ -204,13 +189,13 @@ class LedgerMenuRow extends StatefulWidget {
     super.key,
   });
 
-  /// The pressable's states.
+  /// The states of the row's button.
   final Set<WidgetState> states;
 
   /// Whether the row can be highlighted.
   final bool enabled;
 
-  /// The row's surface for its marked states.
+  /// Draws the row in its states.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override

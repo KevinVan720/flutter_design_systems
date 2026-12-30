@@ -1,28 +1,27 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How large everything is drawn: once for a pointer, a quarter larger for a
-/// finger. Spectrum asks what a device is mainly used with, not how wide its
-/// window is.
+/// The size of all components: normal for a mouse, a quarter larger for touch.
+/// It depends on the device, not on the width of the window.
 ///
 /// {@category Theme}
 enum SpectrumScale {
-  /// For a mouse or a trackpad: a button 32 high, words of 14.
+  /// For a mouse or a trackpad: a button is 32 tall and its text 14.
   medium(1, 14),
 
-  /// For a finger: a button 40 high, words of 17.
+  /// For touch: a button is 40 tall and its text 17.
   large(1.25, 17);
 
   const SpectrumScale(this.factor, this.fontSize);
 
-  /// How much larger a size of 1 is drawn.
+  /// What a size is multiplied by.
   final double factor;
 
-  /// The size of a control's words, from which all others follow.
+  /// The text size of a medium control.
   final double fontSize;
 
-  /// The scale a window gets when a theme names none: [large] on Android, iOS
-  /// and Fuchsia, [medium] on desktops, in a browser too.
+  /// The scale for the device of [context]: [large] on Android, iOS and
+  /// Fuchsia, also in a browser, and [medium] on a desktop.
   static SpectrumScale of(BuildContext context) =>
       RawTapTargets.of(context).inputOn(RawPlatformScope.of(context)) ==
           RawInput.touch
@@ -30,39 +29,36 @@ enum SpectrumScale {
       : medium;
 }
 
-/// The five sizes of a control.
+/// The size of a control.
 ///
 /// {@category Theme}
 enum SpectrumSize {
-  /// Extra small, 20 high for a pointer: tools in a dense panel.
+  /// Extra small, 20 tall.
   xs(20, 14, -2),
 
-  /// Small, 24 high.
+  /// Small, 24 tall.
   s(24, 14, -1),
 
-  /// Medium, 32 high: the usual one.
+  /// Medium, 32 tall, the default.
   m(32, 16, 0),
 
-  /// Large, 40 high.
+  /// Large, 40 tall.
   l(40, 18, 1),
 
-  /// Extra large, 48 high.
+  /// Extra large, 48 tall.
   xl(48, 20, 2);
 
   const SpectrumSize(this.height, this.box, this.step);
 
-  /// How high a button or a field of this size is, before the
-  /// [SpectrumScale].
+  /// The height of a button or a field, before [SpectrumScale].
   final double height;
 
-  /// How large the box of a check box of this size is, before the
-  /// [SpectrumScale].
+  /// The size of a checkbox, before [SpectrumScale].
   final double box;
 
-  /// How many steps its words are larger than the usual ones, each by an
-  /// eighth.
+  /// How many steps its text is larger than the medium one.
   final int step;
 
-  /// The next smaller size.
+  /// The next smaller size; for the smallest, itself.
   SpectrumSize get smaller => values[index == 0 ? 0 : index - 1];
 }

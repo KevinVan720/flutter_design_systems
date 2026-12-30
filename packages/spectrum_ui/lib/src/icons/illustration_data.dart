@@ -4,19 +4,20 @@
 
 import 'package:flutter/foundation.dart';
 
-/// A picture in lines: one drawing for a small place and one for a large one.
+/// The shape of a picture, for a [SpectrumIllustration], in a small and a large
+/// version.
 ///
 /// {@category Icons}
 @immutable
 class SpectrumIllustrationData {
-  /// The SVG path data [small], in a box 48 by 48, and [medium], in one 96 by
-  /// 96.
+  /// A picture with the SVG paths [small], in a square of 48 by 48, and
+  /// [medium], in one of 96 by 96.
   const SpectrumIllustrationData({required this.small, required this.medium});
 
-  /// The SVG path data in a box 48 by 48.
+  /// The SVG path of the small version, in a square of 48 by 48.
   final String small;
 
-  /// The SVG path data in a box 96 by 96.
+  /// The SVG path of the large version, in a square of 96 by 96.
   final String medium;
 
   @override
@@ -29,9 +30,9 @@ class SpectrumIllustrationData {
   int get hashCode => Object.hash(small, medium);
 }
 
-/// Spectrum's pictures in lines, under the names Spectrum gives them.
+/// The pictures of Spectrum, with the names they have there.
 ///
-/// Only the ones an app names end up in it.
+/// An app contains only the ones that it uses.
 ///
 /// {@category Icons}
 abstract final class SpectrumIllustrations {

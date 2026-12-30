@@ -8,8 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A slider: a thin line, green as far as the value, with a white round knob on
-/// it and the value in words at its end.
+/// A slider, to set a value by dragging a handle.
 ///
 /// ```dart
 /// WeSlider(
@@ -24,7 +23,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class WeSlider extends StatelessWidget {
-  /// A slider at [value], from [min] to [max].
+  /// A slider with [value].
   const WeSlider({
     super.key,
     required this.value,
@@ -43,34 +42,34 @@ class WeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called with each value a drag or a key asks for; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps it moves in; any value when null.
+  /// The number of steps; null for none.
   final int? divisions;
 
-  /// The value in words, after the line.
+  /// The value as a text, after the slider.
   final String? label;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; its share of the whole when null.
+  /// Returns what a screen reader says for a value; a percentage when null.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called with the value as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value as it ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -79,11 +78,13 @@ class WeSlider extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.sliderStyle]: the line as far as the value
-  /// ([WeStyle.backgroundColor]), the knob ([WeStyle.iconColor]) and the words.
+  /// Its style, over [WeThemeData.sliderStyle]. `backgroundColor` is for the
+  /// filled part and `iconColor` for the handle.
+  ///
+  /// Uses only these, and `foregroundColor` and `textStyle` for the [label].
   final WeStyle? style;
 
   @override
@@ -165,16 +166,15 @@ class WeSlider extends StatelessWidget {
   }
 }
 
-/// How wide a slider's knob is. Not exported.
+/// The width of the handle.
 const double weKnobSize = 28;
 
-/// How high a slider is, for a finger. Not exported.
+/// The height of a slider.
 const double weKnobRoom = 44;
 
-/// The line of a slider and of a range, green from [start] to [end]. Not
-/// exported.
+/// The line of a slider, filled from [start] to [end].
 class WeTrack extends StatelessWidget {
-  /// A line green from [start] to [end], shares of the whole.
+  /// A line.
   const WeTrack({
     super.key,
     required this.part,
@@ -183,13 +183,13 @@ class WeTrack extends StatelessWidget {
     this.inset = 0,
   });
 
-  /// The part it belongs to.
+  /// The style and the states of the slider.
   final WePart part;
 
-  /// Where the green begins and ends, 0 to 1.
+  /// The start and the end of the filled part, from 0 to 1.
   final double start, end;
 
-  /// How far the ends of the line stand from the sides.
+  /// The space before and after the line.
   final double inset;
 
   @override
@@ -248,7 +248,7 @@ class _TrackPainter extends CustomPainter {
       old.fromRight != fromRight;
 }
 
-/// The knob of a slider: white, with a soft edge. Not exported.
+/// The handle of a slider.
 Widget weKnob(WePart part) => Center(
   child: WeSurface(
     face: WeFace(

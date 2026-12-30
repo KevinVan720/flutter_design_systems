@@ -4,61 +4,61 @@
 
 ## `WeTextTheme`: `theme.textTheme.body`
 
-- `typeface`: The face the words are set in.
-- `codeTypeface`: The face code is set in.
-- `figure`: A figure shown large, such as a sum: 27.
-- `headline`: The name of a form or of a result: 22, medium.
-- `title`: The name of a page in its bar, a dialog's title: 17, medium.
-- `heading`: The title of a sheet or of a panel: 15, medium.
-- `body`: Words in a row, a field, a dialog: 17.
-- `reading`: Longer text: 17, its lines further apart.
-- `secondary`: What explains a row, the name of a group, a hint: 14.
-- `label`: The words of a button: 17, medium.
-- `smallLabel`: The words of a small button: 14, medium.
-- `caption`: The smallest text: a note at a page's foot, a badge: 12.
-- `micro`: The name under an icon of the tab bar: 10.
+- `typeface`: The font for text.
+- `codeTypeface`: The font for code.
+- `figure`: A large number, such as a price: 27.
+- `headline`: The title of a form or a result: 22.
+- `title`: The title of a page or a dialog: 17.
+- `heading`: The title of a sheet or a panel: 15.
+- `body`: The text of rows, fields and dialogs: 17.
+- `reading`: Longer text to read, with more space between its lines: 17.
+- `secondary`: Less important text, such as the second line of a row or a hint: 14.
+- `label`: The label of a button: 17.
+- `smallLabel`: The label of a small button: 14.
+- `caption`: Small text, such as a note or a badge: 12.
+- `micro`: The label below an icon of a tab bar: 10.
 - `code`: Code: 14.
 
 ## `WeColors`: `theme.colors.link`
 
-- `brightness`: Light or dark.
-- `page`: The page.
-- `bar`: A tab bar, and the ground of an action sheet.
-- `card`: Rows, cards, dialogs, sheets.
-- `block`: The block behind the chosen row of a picker.
-- `toast`: The dark square in the middle of the page, and a tooltip.
-- `raised`: What stands higher than a sheet: a menu.
-- `ink`: Words and icons.
-- `inkHalf`: The second of two actions.
-- `inkMuted`: Labels, second lines, names of groups.
-- `inkFaint`: Hints, notes, arrows.
-- `inkOff`: The words of a part that is off.
-- `line`: A line between two things, and what lies over a row while it is held.
-- `fill`: The ground of a plain button and of what is off.
-- `accent`: The one main action, the open place, what is on.
-- `onAccent`: Words and icons on `accent`.
-- `link`: Words that can be pressed.
-- `danger`: What is wrong, what destroys something, a badge.
-- `warning`: What needs a look before it goes wrong.
-- `yellow`: YELLOW.
-- `green`: GREEN.
-- `lightGreen`: The reader's own words in a talk.
-- `blue`: What is only told.
-- `indigo`: The second line of a chart.
-- `purple`: PURPLE.
-- `hover`: What lies over a part under a pointer.
-- `mask`: What lies over a filled button while it is held.
-- `scrim`: What dims the page under a dialog.
-- `isDark`: Whether these are the colours of the dark look.
-- `care`: These colours in care mode.
+- `brightness`: Whether it is light or dark.
+- `page`: The background of the page; BG-0 in WeUI.
+- `bar`: The background of a tab bar and an action sheet; BG-1.
+- `card`: The background of rows, cards, dialogs and sheets; BG-2.
+- `block`: The background of the selected row of a picker; BG-3.
+- `toast`: The background of a toast and a tooltip; BG-4.
+- `raised`: The background of a menu; BG-5.
+- `ink`: Text and icons; FG-0.
+- `inkHalf`: The text of the less important of two buttons; FG-HALF.
+- `inkMuted`: Labels, second lines and the titles of groups; FG-1.
+- `inkFaint`: Hints, notes and arrows; FG-2.
+- `inkOff`: The text of something disabled; FG-4.
+- `line`: Lines, and the colour over a pressed row; FG-3.
+- `fill`: The background of a grey button and of something disabled; FG-5.
+- `accent`: The main button, the current page and what is on; BRAND.
+- `onAccent`: Text and icons on `accent`.
+- `link`: Text that can be pressed; LINK.
+- `danger`: Errors, buttons that delete something, and badges; RED.
+- `warning`: Warnings; ORANGE.
+- `yellow`: Yellow; YELLOW.
+- `green`: A light green; GREEN.
+- `lightGreen`: The background of the user's own messages in a chat; LIGHTGREEN.
+- `blue`: Information; BLUE.
+- `indigo`: The second line of a chart; INDIGO.
+- `purple`: Purple; PURPLE.
+- `hover`: The colour over something under the pointer.
+- `mask`: The colour over a filled button while it is pressed.
+- `scrim`: The colour over the page behind a dialog.
+- `isDark`: Whether these are dark colours.
+- `care`: A copy with stronger colours for text.
 
 ## `WeTone`: `WeTone.success`
 
-- `neutral`: Only a name: the greys and the ink.
-- `info`: Something to know.
-- `success`: It went well.
-- `warning`: It needs a look.
-- `danger`: It is wrong, or destroys something.
+- `neutral`: Nothing special; grey.
+- `info`: Information; blue.
+- `success`: A success; green.
+- `warning`: A warning; orange.
+- `danger`: An error, or something that is deleted; red.
 
 ## `WeIcons`: `WeIcon(WeIcons.add)`
 

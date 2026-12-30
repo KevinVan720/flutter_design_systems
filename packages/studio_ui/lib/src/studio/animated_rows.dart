@@ -6,15 +6,13 @@ import 'component_themes.dart';
 import 'parts/relight.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. The room for a new
-/// row opens and the row lights up in it; one that goes is dark before its room
-/// closes. Changed half way, each row goes on from where it is. Under Reduce
-/// Motion every row stands in its place at once.
+/// A column of rows that shows changes of its [items]. Give it the new list: a
+/// new row comes in with a light, one that is gone goes out, and the others
+/// move. With Reduce Motion all rows change at once.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// A row that goes takes no input and isn't read by a screen reader; when it
+/// had the focus, the next row gets it. All rows are built, so use it for up to
+/// some hundred, and a `ListView` for more.
 ///
 /// ```dart
 /// StudioAnimatedRows<String>(
@@ -24,7 +22,7 @@ import 'theme.dart';
 /// )
 /// ```
 class StudioAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A row for each of [items].
   const StudioAnimatedRows({
     super.key,
     required this.items,
@@ -37,19 +35,18 @@ class StudioAnimatedRows<T> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
-  /// item itself.
+  /// What identifies an item when the list changes; null uses the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [StudioComponentThemes.animatedRows].
+  /// Its style, over [StudioComponentThemes.animatedRows].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final StudioStyle? style;
 
   @override

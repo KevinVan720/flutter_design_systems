@@ -11,12 +11,12 @@ import 'dropdown.dart';
 import 'outset.dart';
 import 'way_back.dart';
 
-/// One step of an [AntBreadcrumb].
+/// A page in an [AntBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class AntBreadcrumbItem {
-  /// A step that reads [label].
+  /// A page with [label].
   const AntBreadcrumbItem({
     required this.label,
     this.icon,
@@ -24,20 +24,21 @@ class AntBreadcrumbItem {
     this.menu = const [],
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// A sign before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page, which is no link.
   final VoidCallback? onPressed;
 
-  /// Other pages beside it, in a list that a press opens.
+  /// Other pages to choose from in a menu. With them, a press opens the menu
+  /// and [onPressed] isn't called.
   final List<AntDropdownItem> menu;
 }
 
-/// The way from an app's first page to the one that is open.
+/// The path from the first page to the current one, with a link to each page.
 ///
 /// ```dart
 /// AntBreadcrumb(
@@ -50,7 +51,7 @@ class AntBreadcrumbItem {
 ///
 /// {@category Navigation}
 class AntBreadcrumb extends StatelessWidget {
-  /// The way along [items]; the last is the page that is open.
+  /// A path of [items]; the last one is the current page.
   const AntBreadcrumb({
     super.key,
     required this.items,
@@ -59,17 +60,18 @@ class AntBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The pages, starting with the first.
   final List<AntBreadcrumbItem> items;
 
-  /// What stands between two steps; a slash when null.
+  /// What is between two pages; a slash when null.
   final Widget? separator;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.breadcrumbStyle]: the words and the corner of
-  /// a step under a pointer.
+  /// Its style, over [AntThemeData.breadcrumbStyle].
+  ///
+  /// Doesn't use `iconSize` and `minimumSize`.
   final AntStyle? style;
 
   @override

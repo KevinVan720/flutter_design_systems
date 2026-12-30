@@ -1,7 +1,5 @@
-/// Typefaces as a design system's theme holds them: a family, the package
-/// that bundles it, its fallbacks and its cap height, so a label in it
-/// centres its capitals ([RawCapCenter]) without a number of the design
-/// system's.
+/// The fonts of a design system ([RawTypeface]), with what is needed to centre
+/// text in them.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,22 +8,18 @@ import 'package:flutter/widgets.dart';
 
 import 'cap_center.dart';
 
-/// The font of ui_core's with the signs of a keyboard, ⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⇪ ⎋ ⇥ and the
-/// four arrows, in every weight, as a [TextStyle.fontFamilyFallback] names it.
-///
-/// Few typefaces have them. A phone and a computer bring a font that does; a
-/// browser has none to give, and draws boxes until one has come from a font
-/// server. [rawWithKeySigns] puts this one behind a typeface there.
+/// The font family with the signs of keyboard shortcuts, such as ⌘, ⇧ and ↵,
+/// for [TextStyle.fontFamilyFallback]. ui_core brings it for the web, where
+/// many fonts don't have these signs; see [rawWithKeySigns].
 ///
 /// {@category Styles & themes}
 const String rawKeySignsFamily = 'packages/ui_core/RawKeySigns';
 
-/// A text style's fallbacks, [families], on the web with [rawKeySignsFamily]
-/// behind them; elsewhere as they are.
+/// On the web, [families] with [rawKeySignsFamily] added at the end; on other
+/// platforms [families] as they are.
 ///
-/// A design system asks for it where it builds its text styles, for an app's
-/// typeface as for its own, each family as a style names it
-/// (`packages/planner_ui/Planner Sans`). [RawTypeface.apply] has done it.
+/// Use it for the [TextStyle.fontFamilyFallback] of a design system's text
+/// styles. [RawTypeface.apply] does it for you.
 ///
 /// ```dart
 /// TextStyle(
@@ -41,20 +35,17 @@ List<String>? rawWithKeySigns(List<String>? families) =>
     ? [...?families, rawKeySignsFamily]
     : families;
 
-/// Whether [rawWithKeySigns] takes the platform for a browser, for a test;
-/// null: as it is.
+/// Makes [rawWithKeySigns] act as on the web (true) or not (false) in a test;
+/// null uses the real platform.
 ///
 /// {@category Styles & themes}
 bool? debugRawKeySignsOverride;
 
-/// A typeface: [family] (null: the platform's own), the [package] that
-/// bundles it, its [fallback] families and its [capHeight].
+/// A font with all that a design system needs to know about it: its [family],
+/// its [package], its [fallback] fonts and its [capHeight].
 ///
-/// A design system's theme holds its typefaces as these (a body typeface, a
-/// display typeface); an app gives its own the same way. [apply] puts the
-/// typeface on a [TextStyle]; [RawTypefaceScope] tells every [RawCapCenter]
-/// below it each typeface's cap height, so an app's typeface centres by its
-/// own capitals, not the design system's.
+/// [apply] sets it on a [TextStyle]. Put it in a [RawTypefaceScope] so that
+/// labels in it are centred.
 ///
 /// ```dart
 /// const RawTypeface(
@@ -66,7 +57,7 @@ bool? debugRawKeySignsOverride;
 /// {@category Styles & themes}
 @immutable
 class RawTypeface with Diagnosticable {
-  /// A typeface of [family], bundled by [package] when given.
+  /// The font [family], from [package] if given.
   const RawTypeface({
     this.family,
     this.package,
@@ -74,37 +65,33 @@ class RawTypeface with Diagnosticable {
     this.capHeight,
   });
 
-  /// The family as the font's pubspec entry names it; null: the platform's
-  /// own font.
+  /// The font family as in the pubspec; null for the font of the platform.
   final String? family;
 
-  /// The package that bundles the family's files; null: the app's own
-  /// assets.
+  /// The package that has the font; null for the app itself.
   final String? package;
 
-  /// Families to draw a character [family] lacks, in order.
+  /// The font families for characters that [family] doesn't have, in order.
   final List<String> fallback;
 
-  /// The height of its capitals as a fraction of its font size
-  /// ([RawCapCenter.capHeightFactor]); null: [RawCapCenter.knownCapHeights]
-  /// when it lists the family. [fromAsset] reads it from the font file.
+  /// The height of the capital letters as a share of the font size, such as
+  /// 0.7, to centre labels ([RawCapCenter]). Null uses the value ui_core knows
+  /// for the family, if any. [fromAsset] reads it from the font file.
   final double? capHeight;
 
-  /// The family as a [TextStyle] names it: `packages/<package>/<family>`
-  /// for a packaged font; null for the platform's.
+  /// The name for [TextStyle.fontFamily]: `packages/<package>/<family>` for a
+  /// font from a package; null for the font of the platform.
   String? get fontFamily => switch ((family, package)) {
     (null, _) => null,
     (final family?, null) => family,
     (final family?, final package?) => 'packages/$package/$family',
   };
 
-  /// [style] in this typeface: its family and fallbacks; the rest as it was.
-  /// The platform's font (no [family]) leaves the style's family as it was.
+  /// [style] with this font. Everything else stays the same.
   ///
-  /// A style that names a package (a design system's packaged font) takes this
-  /// typeface's own: [TextStyle.copyWith] would keep the style's package and
-  /// prefix the new family and fallbacks with it, so the result is a new style
-  /// that carries every other field.
+  /// Use this and not [TextStyle.copyWith], which gets the family's name wrong
+  /// if the style's font is from another package. If [family] is null, the
+  /// style keeps its font.
   TextStyle apply(TextStyle style) {
     final behind = rawWithKeySigns(
       fallback.isEmpty ? style.fontFamilyFallback : fallback,
@@ -142,9 +129,8 @@ class RawTypeface with Diagnosticable {
     );
   }
 
-  /// The typeface of [family] whose file is [asset], its [capHeight] read
-  /// from the file's own tables ([RawCapCenter.capHeightFactorOf]); null
-  /// where the file declares none.
+  /// Loads the font file [asset] and reads its [capHeight], which is null if
+  /// the file doesn't have it.
   ///
   /// ```dart
   /// final face = await RawTypeface.fromAsset(
@@ -168,13 +154,12 @@ class RawTypeface with Diagnosticable {
     );
   }
 
-  /// [a] before half way, [b] from there: a typeface does not blend.
+  /// [a] in the first half of [t], then [b].
   static RawTypeface lerp(RawTypeface a, RawTypeface b, double t) =>
       t < .5 ? a : b;
 
-  /// Whether a [TextStyle.fontFamily] of [fontFamily] names this typeface: its
-  /// own [fontFamily], or its bare [family] (a style that named it with no
-  /// package).
+  /// Whether [fontFamily], from a [TextStyle], is this font, with or without
+  /// its package.
   bool names(String? fontFamily) =>
       fontFamily == this.fontFamily ||
       (fontFamily != null && fontFamily == family);
@@ -209,13 +194,10 @@ class RawTypeface with Diagnosticable {
   }
 }
 
-/// The typefaces in use below it, so each [RawCapCenter] finds its label's
-/// cap height by the label's own family.
+/// Tells the widgets below which fonts are used, so that labels in them are
+/// centred ([RawCapCenter]).
 ///
-/// A design system's theme puts its typefaces here; an app adds its own with
-/// [merge], over the design system's. A typeface the scope does not list
-/// centres by [RawCapCenter.knownCapHeights], then by the factor its
-/// [RawCapCenter] was given, then by the platform font's.
+/// A design system's theme has one. To add a font of your own, use [merge].
 ///
 /// ```dart
 /// RawTypefaceScope(
@@ -226,19 +208,17 @@ class RawTypeface with Diagnosticable {
 ///
 /// {@category Styles & themes}
 class RawTypefaceScope extends InheritedWidget {
-  /// The [typefaces] in use below it.
+  /// The [typefaces] for the widgets below.
   const RawTypefaceScope({
     super.key,
     required this.typefaces,
     required super.child,
   });
 
-  /// The typefaces in use below it; for a family, the first that names it
-  /// wins.
+  /// The fonts. If two have the same family, the first is used.
   final List<RawTypeface> typefaces;
 
-  /// [typefaces] over the enclosing scope's: an app's typefaces over its
-  /// design system's.
+  /// Adds [typefaces] to those of the scope above.
   ///
   /// ```dart
   /// RawTypefaceScope.merge(
@@ -262,15 +242,13 @@ class RawTypefaceScope extends InheritedWidget {
   static RawTypefaceScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawTypefaceScope>();
 
-  /// The cap height the nearest scope gives [fontFamily] (a
-  /// [TextStyle.fontFamily]: `packages/<package>/<family>` or the bare
-  /// family); null when it lists no such typeface, or the typeface has no cap
-  /// height.
+  /// The height of the capital letters of [fontFamily] in the nearest scope, or
+  /// null if it isn't known.
   static double? capHeightOf(BuildContext context, String? fontFamily) =>
       capHeightIn(maybeOf(context)?.typefaces ?? const [], fontFamily);
 
-  /// The cap height the first typeface of [typefaces] that names [fontFamily]
-  /// gives; null when none does, or it gives none.
+  /// The height of the capital letters of [fontFamily] in [typefaces], or null
+  /// if it isn't known.
   static double? capHeightIn(List<RawTypeface> typefaces, String? fontFamily) {
     for (final face in typefaces) {
       if (face.names(fontFamily) && face.capHeight != null) {

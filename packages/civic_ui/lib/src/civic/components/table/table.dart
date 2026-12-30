@@ -24,33 +24,12 @@ export 'package:ui_core/ui_core.dart'
         RawDataColumn,
         RawDataTableController;
 
-/// Rows of facts in columns: a [caption] in a heading's weight, the
-/// columns' names in bold over a text-coloured rule, each row on a hairline rule,
-/// numbers lined up at the end. A column with a sort key sorts on a press
-/// of its name, which is a link with an arrow that says the way it runs.
+/// A table with a heading for each column, and rows that can be sorted and
+/// selected.
 ///
-/// The rows take one tab stop: the arrow keys walk them, the row reached
-/// lies on the yellow plate. With [selectable] a press or Space ticks a row
-/// (a square tick at its start); with the controller's page size the pages
-/// follow under it as a [CivicPagination].
-///
-/// With [detailBuilder] a row has something inside: a triangle at its start, or
-/// the right and left arrow keys, open it under the row.
-///
-/// A column is at least as wide as its longest word: its name's, and each
-/// shown row's where the cell is words (a [Text]), so no word breaks
-/// inside. Where the columns need more space than there is, each row
-/// stands as a block instead: its first cell in bold, then each column's
-/// name and its cell, with the sortable columns' names over the rows, so
-/// no cell is cut and nothing scrolls.
-///
-/// The [controller] is the caller's: it makes it, keeps it across rebuilds
-/// and disposes it.
-///
-/// Reads [CivicStyle]'s fill (a row, by state: hovered, selected),
-/// foreground (a row's words), edge (the rows' rules), shadows (a row's) and
-/// textStyle (the columns' names): its `style:`, then [CivicThemeData.tableStyle]. The
-/// text colour rule under the names and the focus plate are the look's.
+/// The [controller] holds the columns and the rows; create it and dispose it
+/// yourself. When the columns don't fit, each row becomes a block with the name
+/// of each column.
 ///
 /// ```dart
 /// CivicTable<Map<String, String>>(
@@ -60,7 +39,7 @@ export 'package:ui_core/ui_core.dart'
 /// )
 /// ```
 class CivicTable<R> extends StatelessWidget {
-  /// A table of [controller]'s rows.
+  /// A table of the rows in [controller].
   const CivicTable({
     super.key,
     required this.controller,
@@ -72,34 +51,32 @@ class CivicTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, the columns and the table's view of them.
+  /// The rows and the columns, and how they are sorted, selected and split into
+  /// pages.
   final RawDataTableController<R> controller;
 
-  /// A cell's content; the table sets its text's style.
+  /// Builds a cell.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. A triangle at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds more about a row, shown below it when the row is opened; null for a
+  /// row without more.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What the table shows, over it.
+  /// The title above the table.
   final Widget? caption;
 
-  /// Whether rows can be ticked.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// A row's Enter, or its press when rows cannot be ticked; null leaves
-  /// rows to be read.
+  /// Called when a row is pressed. With [selectable] a press selects the row,
+  /// and only the Enter key calls this.
   final ValueChanged<R>? onActivate;
 
-  /// Overrides for this table's look.
+  /// Its style, over [CivicThemeData.tableStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: a table stands on
-  /// rules, with no outline; its ticks are a checkbox's square.
-  ///
-  /// Also uses `tapTargetSize`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`. Also uses
+  /// `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -529,8 +506,8 @@ class CivicTable<R> extends StatelessWidget {
     return math.max(word, icon) + CivicSpacing.s16;
   }
 
-  /// The longest word in [column]'s cells among [rows], where a cell is
-  /// words (a [Text]); 0 where none is.
+  /// The width of the longest word in the cells of [column], for cells that are
+  /// a [Text]; 0 when there are none.
   double _cellsWidth(
     BuildContext context,
     List<R> rows,
@@ -569,10 +546,10 @@ class CivicTable<R> extends StatelessWidget {
     return word;
   }
 
-  /// A row's tick box, and the space a header keeps for it.
+  /// The size of the box that shows whether a row is selected.
   static const double _tick = 24;
 
-  /// The tick's and a sort arrow's glyph.
+  /// The size of the icons.
   static const double _glyph = 18;
 
   @override

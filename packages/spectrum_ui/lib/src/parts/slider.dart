@@ -12,12 +12,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 
-/// The two ends of a [SpectrumRangeSlider].
+/// The start and the end of a [SpectrumRangeSlider].
 ///
 /// {@category Inputs}
 typedef SpectrumRangeValues = RawRangeValues;
 
-/// A value between two ends, dragged along a line.
+/// A slider to choose a value.
 ///
 /// The arrow keys move it by a step, Page Up and Page Down by a larger one,
 /// Home and End to its ends.
@@ -33,7 +33,7 @@ typedef SpectrumRangeValues = RawRangeValues;
 ///
 /// {@category Inputs}
 class SpectrumSlider extends StatelessWidget {
-  /// A slider at [value].
+  /// A slider for [value].
   const SpectrumSlider({
     super.key,
     required this.value,
@@ -58,54 +58,56 @@ class SpectrumSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is not under max');
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called while it is dragged; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Its least value.
+  /// The lowest value.
   final double min;
 
-  /// Its largest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; any value when null.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// Where the filled part starts; at [min] when null. For a value that goes
-  /// both ways, such as an exposure, give it the middle.
+  /// The value from which it is filled; [min] when null. Use the middle for a
+  /// value that goes in both directions.
   final double? fillFrom;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// Its value in words, over its end.
+  /// The value as text, shown beside the label; null for none.
   final String? valueText;
 
-  /// How large the words and the handle are; its form's size when null, and
-  /// medium outside one.
+  /// The size of the text and the handle; when null, that of its form, or
+  /// medium without one.
   final SpectrumSize? size;
 
-  /// Whether the filled part is in the accent; its form's when null.
+  /// Whether the filled part has the accent colour instead of grey; when null,
+  /// as in its form.
   final bool? emphasized;
 
   /// Whether the line is thick.
   final bool isThick;
 
-  /// Whether the handle is a thin bar, which hides less of the line.
+  /// Whether the handle is narrow, which hides less of the line.
   final bool isPrecise;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; a percentage when null.
+  /// Writes the value for a screen reader, such as "20 degrees"; as a
+  /// percentage when null.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -114,13 +116,14 @@ class SpectrumSlider extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.sliderStyle]: the filled part
-  /// ([SpectrumStyle.foregroundColor]), the line under it
-  /// ([SpectrumStyle.backgroundColor]) and the handle
-  /// ([SpectrumStyle.iconColor], [SpectrumStyle.sideColor]).
+  /// Its style, over [SpectrumThemeData.sliderStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the filled part,
+  /// `backgroundColor`, that of the rest, `iconColor`, that of the handle,
+  /// `sideColor`, that of its border, and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -207,7 +210,7 @@ class SpectrumSlider extends StatelessWidget {
   }
 }
 
-/// A span between two ends: two handles on one line.
+/// A slider with two handles, to choose a range.
 ///
 /// ```dart
 /// SpectrumRangeSlider(
@@ -222,7 +225,7 @@ class SpectrumSlider extends StatelessWidget {
 ///
 /// {@category Inputs}
 class SpectrumRangeSlider extends StatelessWidget {
-  /// A slider from [values]' start to its end.
+  /// A slider for [values].
   const SpectrumRangeSlider({
     super.key,
     required this.values,
@@ -245,60 +248,67 @@ class SpectrumRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is not under max');
 
-  /// Where the two handles stand.
+  /// The start and the end of the range.
   final SpectrumRangeValues values;
 
-  /// Called while one is dragged; null turns it off.
+  /// Called with the new range while it changes; null disables it.
   final ValueChanged<SpectrumRangeValues>? onChanged;
 
-  /// Its least value.
+  /// The lowest value.
   final double min;
 
-  /// Its largest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; any value when null.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// The least there is between the two.
+  /// The least distance between the start and the end.
   final double minGap;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// Its span in words, over its end.
+  /// The range as text, shown beside the label; null for none.
   final String? valueText;
 
-  /// How large the words and the handles are; its form's size when null, and
-  /// medium outside one.
+  /// The size of the text and the handles; when null, that of its form, or
+  /// medium without one.
   final SpectrumSize? size;
 
-  /// Whether the filled part is in the accent; its form's when null.
+  /// Whether the filled part has the accent colour instead of grey; when null,
+  /// as in its form.
   final bool? emphasized;
 
   /// Whether the line is thick.
   final bool isThick;
 
-  /// Whether the handles are thin bars, which hide less of the line.
+  /// Whether the handles are narrow, which hides less of the line.
   final bool isPrecise;
 
-  /// What a screen reader calls the first handle.
+  /// The name of the first handle for a screen reader; made from [labelText]
+  /// when null.
   final String? startLabel;
 
-  /// What a screen reader calls the second one.
+  /// The name of the second handle for a screen reader; made from [labelText]
+  /// when null.
   final String? endLabel;
 
-  /// What a screen reader says for a value; a percentage when null.
+  /// Writes the value for a screen reader, such as "20 degrees"; as a
+  /// percentage when null.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called with the range when the user starts to change it.
   final ValueChanged<SpectrumRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the range when the user is done.
   final ValueChanged<SpectrumRangeValues>? onChangeEnd;
 
-  /// Its look over [SpectrumThemeData.sliderStyle]: the filled part, the line
-  /// under it and the handles.
+  /// Its style, over [SpectrumThemeData.sliderStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the filled part,
+  /// `backgroundColor`, that of the rest, `iconColor`, that of the handles, and
+  /// `sideColor`, that of their border.
   final SpectrumStyle? style;
 
   @override

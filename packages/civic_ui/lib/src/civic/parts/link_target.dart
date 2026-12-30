@@ -8,18 +8,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'link_address.dart';
 
-/// A part that goes to [url], url_launcher's [Link] beneath; [builder]
-/// draws it, given the press for its pressable. The address joins the
-/// pressable's own node, spelt as the browser opens it: one link, with its
-/// href. On the web, Link draws the anchor and keeps the browser from
-/// following it when the press is the app's.
+/// Makes something a link to [url], for a screen reader and the browser too.
 ///
-/// The press runs [onPressed], or follows [url] without one (a web address
-/// opens, a route is pushed to the app's router). On the web, with the
-/// new-tab key held (Cmd on Apple's platforms, Ctrl elsewhere), it opens
-/// the address in a new tab instead, here rather than by the browser: a
-/// press a screen reader makes reaches the app after url_launcher has
-/// already kept the browser from following the anchor.
+/// A press calls [onPressed], or opens [url] when that is null. On the web,
+/// Ctrl or Cmd opens a new tab.
 class CivicLinkTarget extends StatelessWidget {
   /// A link to [url].
   const CivicLinkTarget({
@@ -29,13 +21,13 @@ class CivicLinkTarget extends StatelessWidget {
     required this.builder,
   });
 
-  /// Where it goes: a web address, or a route as the app's router names it.
+  /// The web address or the route of the app.
   final Uri url;
 
-  /// What a press does; null follows [url].
+  /// Called when pressed; when null, a press opens [url].
   final VoidCallback? onPressed;
 
-  /// The part, given its press.
+  /// Builds the content; call the given function when it is pressed.
   final Widget Function(BuildContext context, VoidCallback? press) builder;
 
   @override
@@ -69,8 +61,8 @@ class CivicLinkTarget extends StatelessWidget {
     };
   }
 
-  /// Whether the key that opens a link in a new tab is held: Cmd on Apple's
-  /// platforms, Ctrl elsewhere.
+  /// Whether the key for a new tab is held: Cmd on Apple's platforms, else
+  /// Ctrl.
   static bool _newTabHeld() {
     final keys = HardwareKeyboard.instance;
     return switch (defaultTargetPlatform) {

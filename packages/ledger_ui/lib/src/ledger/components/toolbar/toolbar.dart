@@ -1,4 +1,4 @@
-/// A toolbar in Ledger's hand.
+/// A row of controls that belong together.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,24 +7,15 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// The controls that act on one thing (a note's formatting, a register's
-/// view) on one line: [LedgerIconButton]s (filled in the text colour while
-/// `selected`), [LedgerButton]s and a [LedgerToggleGroup], a small space
-/// between them.
+/// A row of controls that belong together, such as those that format a text.
 ///
-/// The line is one tab stop: Tab lands on the control used last (the first
-/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
-/// mirrored right to left) move between the controls and wrap, Home and End
-/// go to the ends, turned-off controls are passed over and a text field
-/// keeps its own arrows; the keyboard's focus rules each control's double
-/// rule. A screen reader hears a group named [semanticLabel] round the
-/// controls' own nodes. Built on ui_core's RawToolbar.
+/// For the keyboard it is one stop: the arrow keys move between the controls.
 ///
 /// ```dart
 /// LedgerToolbar(semanticLabel: 'Formatting', children: [LedgerIconButton(Icon(LucideIcons.bold), semanticLabel: 'Bold', selected: bold, onPressed: toggleBold)])
 /// ```
 class LedgerToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A row of [children].
   const LedgerToolbar({
     super.key,
     required this.children,
@@ -33,18 +24,17 @@ class LedgerToolbar extends StatelessWidget {
     this.overflowBuilder,
   });
 
-  /// The controls, in order.
+  /// The controls, such as [LedgerIconButton]s.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar ("Formatting").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along the line (the default) or down.
+  /// Whether they are side by side or below each other.
   final Axis direction;
 
-  /// Builds a "More" control for the controls that do not fit (a
-  /// [LedgerMenu] of them, say), given the indexes of the hidden
-  /// [children]; null: the line scrolls along instead.
+  /// Builds a button for the controls that don't fit, by their indexes in
+  /// [children]; null makes the row scroll.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
   @override

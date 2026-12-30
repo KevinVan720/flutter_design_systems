@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `WeTimelineEntry(…)`
 
-- `required Widget title`: What happens.
-- `Widget? time`: When.
-- `Widget? details`: More about it.
-- `WeTimelineStatus status = WeTimelineStatus.done`: How far it has come.
-- `Widget? mark`: A mark of its own in place of `status`'s, such as a `WeTaskMark`: the line makes room for it.
-- `String? semanticStatus`: How far it has come, in words for a screen reader; null: what goes on, is still to come or went wrong is said in the app's language, and `mark` speaks for itself; empty: nothing.
+- `required Widget title`: The title.
+- `Widget? time`: The time or the date.
+- `Widget? details`: A text below the time.
+- `WeTimelineStatus status = WeTimelineStatus.done`: The status, which sets the mark.
+- `Widget? mark`: Shown instead of the mark of `status`, such as a `WeTaskMark`.
+- `String? semanticStatus`: The status for a screen reader.
 
 Used with it: [`WeButton`](button.md), [`WeCard`](card.md).
 

@@ -6,19 +6,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// A palette ([CivicThemeData.defaultPalette] or an app's own [RawNamedPalette]) as a
-/// settings choice draws it beside the palette's name: a disc of its action
-/// colour, as it shows in light or dark mode, ringed in the theme's border
-/// colour. A palette of several colours shares the disc between them, the
-/// first from the top.
+/// A small circle with the colours of a palette, for a setting where people
+/// choose one.
 ///
-/// The ring is the field edge's colour, so a disc close to the page's colour
-/// still shows its round, in light and dark mode. It takes the size of an icon
-/// where it stands (the ambient [IconTheme], 24 when none is set), so it
-/// goes where an icon goes: a [CivicRadio]'s `leading`, a menu row's
-/// `leading` or a segment's `icon`. The name beside it says which palette
-/// it is: the swatch itself is left out of the semantics tree unless given
-/// a [semanticLabel].
+/// Use it like an icon, with the name of the palette beside it.
 ///
 /// ```dart
 /// CivicRadioGroup<String>(
@@ -36,7 +27,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicPaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// The circle for [palette].
   const CivicPaletteSwatch(
     this.palette, {
     super.key,
@@ -45,19 +36,18 @@ class CivicPaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette it shows.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 24
-  /// when none is set.
+  /// The width and height; those of the `IconTheme` when null.
   final double? size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme
-  /// in scope.
+  /// Whether it shows the colours for light or dark mode; the theme's when
+  /// null.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// name beside it says it.
+  /// The name for a screen reader. When null, a screen reader skips it, for a
+  /// circle with its name beside it.
   final String? semanticLabel;
 
   @override

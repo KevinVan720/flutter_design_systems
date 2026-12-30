@@ -24,8 +24,8 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `SpectrumIconData(path, …)`
 
-- `String path`: The SVG path data.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
+- `String path`: The SVG path.
+- `bool directional = false`: Whether it points in the reading direction.
 
 Used with it: [`SpectrumButton`](button.md), [`SpectrumSlider`](slider.md).
 

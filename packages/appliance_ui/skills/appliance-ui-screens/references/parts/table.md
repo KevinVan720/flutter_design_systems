@@ -16,14 +16,14 @@ A table sets the same facts of several items side by side.
 
 - `required List<ApplianceTableColumn> columns`: The columns.
 - `required List<List<String>> rows`: The rows, a text for each column.
-- `Widget Function(BuildContext, int, int)? cellBuilder`: What the cell at `rows`' `row` and `columns`' `column` holds (a badge, a lamp, words in two weights), laid out as given in the cell's padding and print; null: the row's text.
+- `Widget Function(BuildContext, int, int)? cellBuilder`: Builds the content of a cell in place of its text; null shows the text.
 
 ## Its pieces
 
 `ApplianceTableColumn(label, …)`
 
-- `Widget label`: Its heading: a `Text` printed as a legend, in capitals, or any widget as given.
-- `bool numeric = false`: Whether it holds figures: set to the end, in even widths.
+- `Widget label`: The heading: a `Text`, shown in capitals, or any widget.
+- `bool numeric = false`: Whether it holds numbers, which stand at the end and line up.
 - `int flex = 1`: Its share of the width.
 
 Used with it: [`ApplianceButton`](button.md).

@@ -9,28 +9,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One column of an [AntTable].
+/// A column of an [AntTable].
 ///
 /// {@category Data}
 @immutable
 class AntTableColumn {
-  /// A column headed [title].
+  /// A column with [title].
   const AntTableColumn({required this.title, this.numeric = false, this.width});
 
-  /// Its name.
+  /// The title.
   final Widget title;
 
-  /// Whether it holds numbers: they stand at its end, one under another.
+  /// Whether it has numbers, which are aligned at the end.
   final bool numeric;
 
-  /// How wide it is; by what is in it when null.
+  /// The width; when null, it depends on the content.
   final double? width;
 }
 
-/// Rows and columns to read. To sort, choose and open rows take an
-/// [AntDataTable].
+/// Rows and columns of values.
 ///
-/// It scrolls to the side where its columns have no room.
+/// To sort, select or open rows, use an [AntDataTable].
+///
+/// It scrolls sideways when it is too wide.
 ///
 /// ```dart
 /// AntTable(
@@ -47,7 +48,7 @@ class AntTableColumn {
 ///
 /// {@category Data}
 class AntTable extends StatelessWidget {
-  /// The table of [rows].
+  /// A table with [columns] and [rows].
   const AntTable({
     super.key,
     required this.columns,
@@ -61,21 +62,23 @@ class AntTable extends StatelessWidget {
   /// The columns.
   final List<AntTableColumn> columns;
 
-  /// The rows, each with a cell for every column.
+  /// The rows. Each needs a cell for every column.
   final List<List<Widget>> rows;
 
-  /// How much room the cells leave; the most when null, and on a phone the
-  /// middle one.
+  /// The size of the cells. When null, it is [AntSize.large], or
+  /// [AntSize.middle] on a phone.
   final AntSize? size;
 
-  /// Whether lines stand between the columns and round it all.
+  /// Whether there are lines between the columns and around the table.
   final bool bordered;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.tableStyle]: the words, the ground, its lines,
-  /// the corner and the padding of a cell.
+  /// Its style, over [AntThemeData.tableStyle]. `foregroundColor` and
+  /// `textStyle` are for the rows, and `padding` is that of a cell.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -175,41 +178,41 @@ class AntTable extends StatelessWidget {
   }
 }
 
-/// How the tables look. Not exported.
+/// The colours and sizes of a table.
 class AntTableLook {
-  /// The look of [part] at [size].
+  /// Those of [part] at [size].
   AntTableLook(this.part, AntSize? size, {required this.bordered})
     : size = size ?? (part.isMobile ? AntSize.middle : AntSize.large);
 
-  /// The table.
+  /// The part.
   final AntPart part;
 
-  /// How much room the cells leave.
+  /// The size of the cells.
   final AntSize size;
 
   /// Whether there are lines between the columns.
   final bool bordered;
 
-  /// The colour of its lines.
+  /// The colour of the lines.
   Color get lineColor => part.look.sideColor ?? part.colors.borderSecondary;
 
-  /// A line under a row.
+  /// The line below a row.
   BorderSide get line => BorderSide(color: lineColor);
 
-  /// The ground of the names.
+  /// The background of the header.
   Color get headFill =>
       Color.alphaBlend(part.colors.fillQuaternary, part.colors.container);
 
-  /// The words of a cell.
+  /// The text style of a cell.
   TextStyle get words => part.text(part.type.base, part.ink(part.colors.text));
 
-  /// The words of a column's name.
+  /// The text style of the header.
   TextStyle get head => part.type.base.copyWith(
     fontWeight: FontWeight.w600,
     color: part.colors.text,
   );
 
-  /// The room round what is in a cell.
+  /// The padding of a cell.
   EdgeInsets get cell {
     final m = part.metrics;
     return part.padding(switch (size) {
@@ -219,7 +222,7 @@ class AntTableLook {
     });
   }
 
-  /// [child] at its column's side.
+  /// [child], aligned for its column.
   Widget aligned({
     required bool numeric,
     required TextStyle style,
@@ -238,8 +241,7 @@ class AntTableLook {
     ),
   );
 
-  /// [child] with the line after it: along the whole cell in a bordered table,
-  /// short between two names in another.
+  /// [child] with a line after it.
   Widget divided(Widget child, {required bool isLast, required bool isHead}) {
     if (isLast || !bordered && !isHead) return child;
     return CustomPaint(
@@ -252,8 +254,7 @@ class AntTableLook {
     );
   }
 
-  /// The ground and the corners round the rows, and in a bordered table its
-  /// line.
+  /// The background and the corners around the rows.
   Widget frame({required Widget child}) {
     final corners =
         part.look.borderRadius?.resolve(part.direction) ??
@@ -331,10 +332,10 @@ class _Edge extends CustomPainter {
   bool shouldRepaint(_Edge old) => old.side != side || old.corners != corners;
 }
 
-/// As wide as what is in it asks for, and what is left is shared out by that.
-/// Not exported.
+/// A column width that depends on the content. The space that is left is
+/// shared.
 class AntByContent extends IntrinsicColumnWidth {
-  /// A column's width.
+  /// A width that depends on the content.
   const AntByContent();
 
   @override

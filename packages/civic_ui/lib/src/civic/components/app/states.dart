@@ -7,10 +7,7 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../empty-state/empty_state.dart';
 
-/// What a page shows while its content is on its way: the word "Loading"
-/// in the reader's language (or [label]), said once by a screen reader as
-/// it appears. Nothing spins: the text says it, and nothing moves for a
-/// reader who asked for less motion.
+/// Shown while a page loads, with the word "Loading".
 ///
 /// ```dart
 /// data.when(
@@ -22,11 +19,10 @@ import '../empty-state/empty_state.dart';
 /// )
 /// ```
 class CivicLoadingState extends StatelessWidget {
-  /// The waiting page.
+  /// The text "Loading", or [label].
   const CivicLoadingState({super.key, this.label});
 
-  /// The text, most often a [Text]; null says "Loading" in the reader's
-  /// language.
+  /// The text; "Loading" in the app's language when null.
   final Widget? label;
 
   @override
@@ -57,9 +53,7 @@ class CivicLoadingState extends StatelessWidget {
   }
 }
 
-/// What a page shows when its content could not be had: a [title] that
-/// says so plainly, the [message] (what happened, what to do), and with
-/// [onRetry] a button to try again, said by a screen reader as it appears.
+/// Shown when a page can't be loaded, with a button to try again.
 ///
 /// ```dart
 /// CivicErrorState(
@@ -69,7 +63,7 @@ class CivicLoadingState extends StatelessWidget {
 /// )
 /// ```
 class CivicErrorState extends StatelessWidget {
-  /// The failed page.
+  /// A message with [title].
   const CivicErrorState({
     super.key,
     required this.title,
@@ -78,16 +72,16 @@ class CivicErrorState extends StatelessWidget {
     this.retryLabel,
   });
 
-  /// What went wrong, in a sentence, most often a [Text].
+  /// What went wrong, in a sentence.
   final Widget title;
 
-  /// What it means and what to do, most often a [Text].
+  /// What the user can do.
   final Widget? message;
 
-  /// Tries again; null shows no button.
+  /// Called to try again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The button's words; null says "Try again" in the reader's language.
+  /// The label of the button; "Try again" in the app's language when null.
   final String? retryLabel;
 
   @override

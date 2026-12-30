@@ -1,8 +1,5 @@
-/// Studio's material: anodised metal and glass in three depths under one light
-/// from the top, the indicator lamp, the readout window, the machined groove
-/// and the engraved legend. Every Studio part is drawn with [StudioSurface];
-/// a part that changes with its states draws [AnimatedStudioSurface], which
-/// moves from one [StudioDecoration] to the next on a spring.
+/// The surfaces that all of Studio is drawn with ([StudioSurface], [AnimatedStudioSurface] and [StudioDecoration]), and
+/// [StudioLamp], [StudioReadout], [StudioGroove] and [StudioLegend].
 library;
 
 import 'dart:math' as math;
@@ -20,26 +17,23 @@ import 'parts/corners.dart';
 import 'theme.dart';
 import 'lettering.dart';
 
-/// Where a surface stands under the light: set into the metal, flush with
-/// it, or standing proud of it.
+/// Whether a surface is lower than what is round it, level with it or higher.
 enum StudioDepth {
-  /// Set into the metal: a field's glass, a display, a slot, a recess. Shadow
-  /// falls inside from its top edge; its lower lip catches the light.
+  /// Lower, with a shadow inside at its top, as of a text field or a card.
   sunk,
 
-  /// Flush: a panel module, a bar. Its top edge catches the light.
+  /// Level, as of a panel or a bar.
   level,
 
-  /// Standing proud: a key, a cap, a knob. Its top edge catches the light and
-  /// it casts a shadow below; a press sinks it.
+  /// Higher, with a shadow below it, as of a button. A press moves it down.
   raised,
 }
 
-/// How a surface looks at one moment: what [StudioSurface] paints and what
-/// [AnimatedStudioSurface] moves between.
+/// How a surface looks: its colours, corners, height and light. [StudioSurface] draws it, and [AnimatedStudioSurface]
+/// moves from one to the next.
 @immutable
 class StudioDecoration with Diagnosticable {
-  /// A surface of [fill] falling to [fillLow], at [depth].
+  /// A surface that goes from [fill] at the top to [fillLow] at the bottom.
   const StudioDecoration({
     required this.fill,
     required this.fillLow,
@@ -61,83 +55,65 @@ class StudioDecoration with Diagnosticable {
     this.recessGlow = const Color(0x00000000),
   });
 
-  /// The surface's colour at its top, where the light falls.
+  /// The colour at the top.
   final Color fill;
 
-  /// Its colour at its foot.
+  /// The colour at the bottom.
   final Color fillLow;
 
-  /// Where it stands.
+  /// Whether it is lower, level or higher.
   final StudioDepth depth;
 
-  /// The text and glyphs on it; null leaves them as they are.
+  /// The colour of the text and icons on it; null leaves them as they are.
   final Color? foreground;
 
-  /// Its corners, 6 by default (a key's, [StudioThemeData.radiusKey]). A
-  /// surface set in another is concentric with it: its radius is the outer one
-  /// less the inset.
+  /// The radius of its corners; 6 is that of a button.
   final double radius;
 
-  /// The step each corner takes when a part's style names its own
-  /// (`RawStyle.corners`), drawn
-  /// at the theme's [StudioThemeData.shapeScheme] where the surface is drawn
-  /// ([resolveCorners]); a corner left null keeps [radius]. Null: every
-  /// corner [radius].
+  /// A radius for each corner as a step of the theme's [StudioThemeData.shapeScheme]; null, or a corner left null, uses
+  /// [radius].
   final RawCorners? corners;
 
-  /// Each corner's own radius: what a part's style's
-  /// `shape` gives (as Material's `ButtonStyle.shape` takes any border),
-  /// or what [corners] resolve to. It wins over [corners] and [radius]; a
-  /// radius past half the surface's shorter side stands at that half, so a
-  /// corner of `double.infinity` is a full round end.
+  /// A radius for each corner, which comes before [corners] and [radius]. `double.infinity` makes a round end.
   final BorderRadiusGeometry? borderRadius;
 
-  /// An outline radii alone don't say: a part's style's `shape` when it is not a rounded rectangle (a bevel, a notch,
-  /// a star, a [RawCornerBorder] of another style). The surface, its relief, its edge light and its focus light follow
-  /// its path. It wins over [borderRadius], [corners] and [radius]. Null: the corners those give.
+  /// Any other outline, as a bevel, which comes before [borderRadius], [corners] and [radius]. The shadows and the
+  /// light follow it.
   final ShapeBorder? shape;
 
-  /// How far a raised surface has sunk under a press: 0 at rest, 1 home.
+  /// How far a higher surface is pressed down, from 0 to 1.
   final double travel;
 
-  /// The light a lit surface gives off round it; transparent for none.
+  /// The colour of the light round it; transparent for none.
   final Color glow;
 
-  /// A line inside the surface's edge: a style's own side, a latched key's
-  /// lit rim. Studio's states draw none; they are light ([focus],
-  /// [recessGlow]).
+  /// The colour of a line along its edge; transparent for none.
   final Color edge;
 
-  /// Light glowing from inside a recess, round its walls: a field in error
-  /// (the danger light), a pane held or pointed at. Transparent for none.
+  /// The colour of a light inside a lower surface along its edge, as red for an error; transparent for none.
   final Color recessGlow;
 
-  /// The keyboard's light. Round a raised or level surface it spills softly
-  /// from the gap between the surface and what it stands in; a recess glows
-  /// from inside; a surface with no body ([presence] 0) is lit from behind.
-  /// No line is drawn. A transparent color leaves the light off.
+  /// The colour of the light of the keyboard focus; transparent for none. It shines round a button, inside a text
+  /// field, and behind a surface with a [presence] of 0.
   final Color focus;
 
-  /// Whether the metal shows its brush ([StudioThemeData.textureStrength]).
+  /// Whether it has the grain of brushed metal, by [StudioThemeData.textureStrength].
   final bool brushed;
 
-  /// How much of the surface is there: 1 whole, 0 gone but for its focus light.
-  /// A recess that only shows under a press (a key with no cap) fades in by
-  /// it.
+  /// How visible the surface is, from 0 to 1. At 0 only the light of [focus] shows, as for a button without a surface.
   final double presence;
 
-  /// The glyphs' colour on it; null: [foreground]'s.
+  /// The colour of the icons on it; null uses [foreground].
   final Color? iconColor;
 
-  /// The relief as a multiple of the look's (a style's `depth`): how far a raised surface stands and travels and how deep
-  /// a recess reaches; 0 is flat. Null: the theme's ([StudioLight.depth]).
+  /// How deep or high it is, compared with the theme's: 1 is the same and 0 is flat. Null uses 1.
   final double? relief;
 
-  /// Shadows as given (a style's `shadows`), drawn under the surface along its outline in place of the cast shadow a
-  /// raised or level surface throws; a recess keeps its walls. Null: the surface's own.
+  /// Shadows in place of the one that Studio draws below a level or higher surface. The shadow inside a lower one
+  /// stays. Null keeps Studio's.
   final List<BoxShadow>? shadows;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   StudioDecoration copyWith({
     Color? fill,
     Color? fillLow,
@@ -182,9 +158,8 @@ class StudioDecoration with Diagnosticable {
   BorderRadiusGeometry get _radii =>
       borderRadius ?? BorderRadius.all(Radius.circular(radius));
 
-  /// This surface with its [corners] drawn at [theme]'s: each step set at [StudioThemeData.shapeScheme]'s radius, as [borderRadius]. A surface
-  /// with no [corners], or one whose [borderRadius] is given, is itself.
-  /// [StudioSurface] calls it, so a part only names the steps.
+  /// A copy with [corners] turned into the radii of the theme's [StudioThemeData.shapeScheme]. [StudioSurface] does
+  /// this by itself.
   StudioDecoration resolveCorners(StudioThemeData theme) {
     final asked = corners;
     if (asked == null) return this;
@@ -236,7 +211,7 @@ class StudioDecoration with Diagnosticable {
     recessGlow: recessGlow,
   );
 
-  /// Between [a] and [b] at [t].
+  /// The step between [a] and [b] at [t].
   static StudioDecoration lerp(
     StudioDecoration a,
     StudioDecoration b,
@@ -355,12 +330,10 @@ class StudioDecoration with Diagnosticable {
   }
 }
 
-/// The light and shadow a surface is painted with, from the theme: how dark a
-/// shadow falls and how bright an edge catches the light in this theme.
+/// The light that surfaces are drawn in: how dark shadows and how bright edges are, from the theme.
 @immutable
 class StudioLight {
-  /// The light [colors] sets, the brush at [brush] (1 the look's), every corner cut in [cornerStyle], the lines
-  /// [stroke] wide and the relief at [depth] (1 the look's).
+  /// A light for [colors]. [brush] and [depth] are 1 for Studio's own.
   const StudioLight({
     required this.colors,
     required this.brush,
@@ -384,8 +357,7 @@ class StudioLight {
     required this._dish,
   });
 
-  /// The room's light at [context]: the theme's, with the brush gone and the
-  /// edges drawn in high contrast.
+  /// The light for [context], from its theme. With high contrast the grain is gone and every surface has an outline.
   factory StudioLight.of(BuildContext context) {
     final theme = StudioTheme.of(context);
     final high = MediaQuery.maybeHighContrastOf(context) ?? false;
@@ -412,28 +384,25 @@ class StudioLight {
   /// The theme's colours.
   final StudioColors colors;
 
-  /// How strongly the metal's brush shows.
+  /// How strong the grain of brushed metal is.
   final double brush;
 
-  /// Whether every surface also takes an outline, for high contrast.
+  /// Whether every surface has an outline, for high contrast.
   final bool highContrast;
 
-  /// How every surface's corners are cut, from the theme's [RawShapeScheme]: a milled arc ([RawCornerStyle.round]) by
-  /// default; a bevel, a notch, a step or a scoop are drawn as given, the relief and the light following the outline.
+  /// The form of the corners, from the theme's [RawShapeScheme].
   final RawCornerStyle cornerStyle;
 
-  /// The width of the lines a surface is drawn with (its lit edge, a recess's wall, a lit edge, the high-contrast
-  /// outline): 1 by default, the theme's [RawShapeScheme.stroke] when it gives one.
+  /// The width of the lines, from the theme's [RawShapeScheme.stroke]; 1 by default.
   final double stroke;
 
-  /// The relief as a multiple of the look's: how far a key stands and travels, how far its shadow falls and how deep
-  /// a recess's inner shadow reaches. 1 by default; 0 is flat; the theme's [RawShapeScheme.depth] when it gives one.
+  /// How deep and high surfaces are, from the theme's [RawShapeScheme.depth]: 1 is Studio's own and 0 is flat.
   final double depth;
 
-  /// What the panels are made of: their grain and how their edges catch the light.
+  /// What the panels are made of.
   final StudioPanelMaterial material;
 
-  /// The keys' form: how far they travel and stand, their finish and skirt.
+  /// The form of the buttons.
   final StudioKeyForm keyForm;
 
   // How round the dish in a key is against Studio's own: squarer in a theme
@@ -459,10 +428,10 @@ class StudioLight {
 
   bool get _night => colors.brightness == Brightness.dark;
 
-  /// How dark a cast shadow is.
+  /// How dark the shadow below a higher surface is.
   double get castStrength => _night ? 0.62 : 0.26;
 
-  /// How dark the shadow inside a recess is.
+  /// How dark the shadow inside a lower surface is.
   double get innerStrength => _night ? 0.85 : 0.52;
 
   // Dark glass in dark mode: how much of the edge light it reflects high up,
@@ -501,22 +470,15 @@ class StudioLight {
   );
 }
 
-/// Paints [decoration] round [child]: the cast shadow or the recess, the surface lit
-/// from the top (sunk by its [StudioDecoration.travel]), its glow, its lit edge and
-/// its focus light round its edge.
+/// Draws [decoration] behind [child]. All of Studio is drawn with it, so a component of your own can look the same.
 ///
-/// The surface's size is its surface's: shadows, glows and the focus light fall
-/// outside it, so a raised surface lines up with a sunk one beside it. Leave 6 px
-/// of space round a raised or lit surface where a clip could cut it.
-///
-/// It is the primitive every Studio part is drawn with, public so an app's own
-/// part can wear the look.
+/// Shadows and light fall outside of its size. Leave a space of 6 round it where something could cut them off.
 ///
 /// ```dart
 /// StudioSurface(decoration: StudioDecoration(fill: colors.key, fillLow: colors.keyLow, depth: StudioDepth.raised), child: const Text('Key'))
 /// ```
 class StudioSurface extends StatelessWidget {
-  /// [child] on [decoration].
+  /// [child] on a surface.
   const StudioSurface({super.key, required this.decoration, this.child})
     : _inBank = false,
       _seat = false;
@@ -533,10 +495,10 @@ class StudioSurface extends StatelessWidget {
   // Whether the key sits in a socket milled into the plate it is on.
   final bool _seat;
 
-  /// How it looks.
+  /// How the surface looks.
   final StudioDecoration decoration;
 
-  /// What stands on the surface.
+  /// The content on the surface.
   final Widget? child;
 
   @override
@@ -585,10 +547,9 @@ class StudioSurface extends StatelessWidget {
   }
 }
 
-/// Paints a [StudioDecoration] in [light] over a box: what [StudioSurface] draws,
-/// public for a part that paints its own surface round other paint.
+/// Draws a [StudioDecoration], for a component with a painter of its own.
 class StudioDecorationPainter extends CustomPainter {
-  /// [decoration] in [light], its brush at [ratio] device pixels a logical one.
+  /// A painter for [decoration] in [light].
   StudioDecorationPainter({
     required this.decoration,
     required this.light,
@@ -609,18 +570,16 @@ class StudioDecorationPainter extends CustomPainter {
   final bool _inBank;
   final bool _seat;
 
-  /// The surface.
+  /// How the surface looks.
   final StudioDecoration decoration;
 
-  /// The room's light.
+  /// The light it is drawn in.
   final StudioLight light;
 
-  /// Device pixels per logical pixel, for the brush.
+  /// The device's pixel ratio, for the grain.
   final double ratio;
 
-  /// Which way the surface's own corners ([StudioDecoration.borderRadius]) read: a
-  /// start corner is the left one in left-to-right text. Null reads them
-  /// left to right.
+  /// The text direction, for corners that begin at the start; null is from left to right.
   final TextDirection? textDirection;
 
   @override
@@ -645,8 +604,7 @@ class StudioDecorationPainter extends CustomPainter {
       old._seat != _seat;
 }
 
-/// Paints [decoration] in [light] over [rect] on [canvas]: what every Studio
-/// surface is.
+/// Draws [decoration] in [light] over [rect], for a painter of your own.
 void paintStudioDecoration(
   Canvas canvas,
   Rect rect,
@@ -656,32 +614,26 @@ void paintStudioDecoration(
   TextDirection? textDirection,
 }) => _paintFace(canvas, rect, decoration, light, ratio, false, textDirection);
 
-/// The keyboard's light in [c]: the lamp's own colour, the brighter of the
-/// theme's focus colour and its indicator. It is a light in light mode as in
-/// dark, never darkened to stand out on pale metal.
+/// The colour of the light of the keyboard focus: the brighter one of the theme's focus and accent colours.
 Color studioFocusLight(StudioColors c) =>
     c.focusRing.computeLuminance() >= c.indicator.computeLuminance()
     ? c.focusRing
     : c.indicator;
 
-/// What a part stands on ([StudioGroundScope]).
+/// What components stand on, for [StudioGroundScope].
 enum StudioGround {
-  /// The chassis: the page itself. The default.
+  /// The background of the page, which is the default.
   chassis,
 
-  /// A plate of brushed metal set in the chassis or laid over it: a panel,
-  /// a dialog, a sheet.
+  /// A metal surface, as of a panel, a dialog or a sheet.
   plate,
 
-  /// A pane of glass set into the metal: a display. Keys stand on its floor.
+  /// The surface of a card, as [StudioDisplay].
   glass,
 }
 
-/// Says what the parts under it stand on. A key on a plate sits in a socket
-/// milled into it, as a bank's keys do; on the chassis it stands as it is.
-/// [StudioPanel] and Studio's dialogs and sheets set it; an app that draws a
-/// plate of its own wraps its content in one. With none above a part, the
-/// part is on the chassis.
+/// Tells the components in it what they stand on: a button on a metal surface has a narrow gap round it. [StudioPanel]
+/// and Studio's dialogs and sheets do this by themselves; use it for a metal surface of your own.
 ///
 /// ```dart
 /// StudioGroundScope(ground: StudioGround.plate, child: StudioButton(const Text('Mark'), onPressed: mark))
@@ -694,11 +646,10 @@ class StudioGroundScope extends InheritedWidget {
     required super.child,
   });
 
-  /// What the parts below stand on.
+  /// What the components in it stand on.
   final StudioGround ground;
 
-  /// The ground [context] stands on: [StudioGround.chassis] with no scope
-  /// above.
+  /// What [context] stands on; [StudioGround.chassis] when nothing says.
   static StudioGround of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<StudioGroundScope>()?.ground ??
       StudioGround.chassis;
@@ -950,12 +901,10 @@ _Outline _outline(
   );
 }
 
-/// [child] with [room] round it, cut to the outline [decoration] is painted
-/// with, inside its edge line, where the room is too little to keep it clear
-/// of that line and its corners: a picture or rows flush in a panel. With
-/// more room nothing is cut.
+/// [child] with [room] round it, on a surface with [decoration]. When there is too little room to keep clear of the
+/// corners and the edge, the child is cut to their shape, as a picture that fills a panel.
 class StudioFlush extends StatelessWidget {
-  /// [child] with [room] round it on [decoration].
+  /// [child] with [room] round it, cut to the shape of [decoration] where needed.
   const StudioFlush({
     super.key,
     required this.decoration,
@@ -963,13 +912,13 @@ class StudioFlush extends StatelessWidget {
     required this.child,
   });
 
-  /// How the surface it stands on looks.
+  /// How the surface behind it looks.
   final StudioDecoration decoration;
 
-  /// Round [child].
+  /// The space round [child].
   final EdgeInsetsGeometry room;
 
-  /// What stands on the surface.
+  /// The content on the surface.
   final Widget child;
 
   @override
@@ -1300,9 +1249,8 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   canvas.restore();
 }
 
-/// The keyboard's light round [outline], with no line: it spills softly from
-/// the gap round a surface, or with [inside] glows within a recess. The
-/// surface is painted over it. It follows [focus]'s opacity.
+/// Draws the light of the keyboard focus round [outline], or inside of it with [inside]. Draw the surface over it. It
+/// is as strong as [focus] is opaque.
 void paintStudioFocusLight(
   Canvas canvas,
   RRect outline,
@@ -1768,11 +1716,8 @@ void _innerShadow(
   canvas.restore();
 }
 
-/// [StudioSurface] that moves to each new [decoration] on a critically damped
-/// spring ([StudioMotion.press], or [motion]), from wherever it is: a press, a
-/// release, a focus, a lamp lighting. A new surface mid-way turns from where the
-/// surface stands, with no jump back. Under Reduce Motion the change is a
-/// short fade, as `RawMotionPolicy` says.
+/// A [StudioSurface] that moves to a new [decoration] with a spring, as for a press or the focus. A change on the way
+/// goes on from where it is. With Reduce Motion it is a short fade.
 ///
 /// ```dart
 /// AnimatedStudioSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Play'))
@@ -1789,8 +1734,7 @@ class AnimatedStudioSurface extends StatefulWidget {
     this.child,
   }) : _inBank = false;
 
-  /// A key mounted in a recessed bank. Its outline stays concentric with
-  /// the surrounding well as the light, shadow and legend respond to a press.
+  /// A button inside a lower group, as in a segmented button.
   const AnimatedStudioSurface.inBank({
     super.key,
     required this.decoration,
@@ -1803,24 +1747,22 @@ class AnimatedStudioSurface extends StatefulWidget {
 
   final bool _inBank;
 
-  /// Whether the surface is a key that sits in a socket milled into a plate
-  /// it stands on ([StudioGroundScope]). On the chassis it stands as it is.
+  /// Whether it is a button with a narrow gap round it when it stands on a metal surface ([StudioGroundScope]).
   final bool seated;
 
-  /// The surface to arrive at.
+  /// The surface to move to.
   final StudioDecoration decoration;
 
-  /// How it moves where [style] gives no `motion`; null: the theme's [StudioMotion.press].
+  /// How it moves, when [style] has no `motion`; null uses the theme's [StudioMotion.press].
   final RawMotion? motion;
 
-  /// The part's style layers, whose `motion` it moves on and which dress its [child] at [states]
-  /// ([StudioStyleFace.dress]): builders, alignment and cursor. Null: none.
+  /// The styles of the component, which give the `motion`, the builders, the alignment and the cursor; null has none.
   final RawStyleOf? style;
 
-  /// The part's states, for [style].
+  /// The states of the component, for [style].
   final Set<WidgetState> states;
 
-  /// What stands on the surface.
+  /// The content on the surface.
   final Widget? child;
 
   @override
@@ -1886,16 +1828,10 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
   }
 }
 
-/// A key latched in, in [StudioColors]' light.
+/// How a button looks that stays down.
 extension StudioBacklight on StudioDecoration {
-  /// This key's cap, backlit when [latched] in light mode: the cap keeps its tone
-  /// (barely warmed), the light leaking round its edge (a lit edge) and
-  /// beyond it, with its legend and lamp lit, so a latched key reads lit
-  /// rather than filled or switched off beside its bright neighbours. Its
-  /// legend still reads. In dark mode the cap stays dark and its legend glows.
-  ///
-  /// A [focused] latched key keeps this face: the keyboard's light spills
-  /// from the gap round it, as round any key.
+  /// This button as it looks when it is selected ([latched]): in light mode it has a light round its edge; in dark mode
+  /// only its label is lit, and the surface stays the same.
   StudioDecoration backlitIf(
     StudioColors c,
     bool latched, {
@@ -1912,10 +1848,9 @@ extension StudioBacklight on StudioDecoration {
   }
 }
 
-/// The decorations of Studio's three materials in [StudioColors]: what the parts
-/// start from.
+/// The surfaces that Studio's components begin with.
 extension StudioDecorations on StudioColors {
-  /// A key's cap at rest.
+  /// A button.
   StudioDecoration get keyDecoration => StudioDecoration(
     fill: key,
     fillLow: keyLow,
@@ -1923,8 +1858,7 @@ extension StudioDecorations on StudioColors {
     foreground: onKey,
   );
 
-  /// The main key's cap: brushed graphite, its legend lit (the key itself
-  /// gives off no light: amber fills nothing that is not lit).
+  /// The button for the main action of a page.
   StudioDecoration get litKeyDecoration => StudioDecoration(
     fill: litKey,
     fillLow: litKeyLow,
@@ -1933,9 +1867,7 @@ extension StudioDecorations on StudioColors {
     brushed: true,
   );
 
-  /// A destructive main key's cap: the graphite warmed by the danger light,
-  /// so it stands apart from the main key and from the ordinary keys in
-  /// light and dark mode, its legend a warm white.
+  /// The button for a main action that destroys something, a little red.
   StudioDecoration get litKeyDangerDecoration => StudioDecoration(
     fill: Color.lerp(litKey, danger, 0.35)!,
     fillLow: Color.lerp(litKeyLow, danger, 0.35)!,
@@ -1944,7 +1876,7 @@ extension StudioDecorations on StudioColors {
     brushed: true,
   );
 
-  /// A panel module's metal.
+  /// A panel.
   StudioDecoration get panelDecoration => StudioDecoration(
     fill: panel,
     fillLow: panelLow,
@@ -1954,7 +1886,7 @@ extension StudioDecorations on StudioColors {
     brushed: true,
   );
 
-  /// A glass display pane.
+  /// A card.
   StudioDecoration get displayDecoration => StudioDecoration(
     fill: display,
     fillLow: displayLow,
@@ -1963,7 +1895,7 @@ extension StudioDecorations on StudioColors {
     foreground: onDisplay,
   );
 
-  /// A readout window's glass: dark in dark mode, lit from behind in light mode.
+  /// A number display.
   StudioDecoration get readoutDecoration => StudioDecoration(
     fill: readout,
     fillLow: readoutLow,
@@ -1972,7 +1904,7 @@ extension StudioDecorations on StudioColors {
     foreground: readoutLit,
   );
 
-  /// A recess that holds keys (a bank, a rail, a slot).
+  /// A lower group for buttons, as of a segmented button.
   StudioDecoration get recessDecoration => StudioDecoration(
     fill: Color.lerp(
       slot,
@@ -1989,12 +1921,9 @@ extension StudioDecorations on StudioColors {
   );
 }
 
-/// A part's two style layers ([RawStyleOf]) put on a [StudioDecoration]: the
-/// style's `fill` (both tones), its `foreground`, its `edge` for a lit edge,
-/// and its `corners` (a step per corner) or its `shape` (a shape wins), each
-/// drawn as given. The light and the depths are the look's.
+/// Puts the styles of a component on a [StudioDecoration].
 extension StudioStyleFace on RawStyleOf {
-  /// [decoration] in these layers' colours and corners.
+  /// [decoration] with the colours, corners and shadows of these styles.
   StudioDecoration on(StudioDecoration decoration) {
     final fill = backgroundColor;
     final foreground = foregroundColor;
@@ -2036,12 +1965,11 @@ extension StudioStyleFace on RawStyleOf {
     );
   }
 
-  /// [base] with these layers' `textStyle` over it.
+  /// [base] with the `textStyle` of these styles.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 
-  /// The edge a style's `side` (else its `edge`) lights, or null for the decoration's own. A side or edge the app gives
-  /// for every state lights it in every state but an error: there the surface keeps its own edge (the danger colour), and
-  /// only a colour the style gives the error state itself is drawn.
+  /// The colour of the edge from `side` or `sideColor`; null keeps that of the decoration. With an error the edge keeps
+  /// the danger colour, unless the style gives one for the error state.
   Color? get edgeLight {
     final edge = side?.color ?? sideColor;
     if (edge == null || !states.contains(WidgetState.error)) return edge;
@@ -2049,10 +1977,8 @@ extension StudioStyleFace on RawStyleOf {
     return (calm.side?.color ?? calm.sideColor) == edge ? null : edge;
   }
 
-  /// [decoration]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
-  /// its edge as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and
-  /// `shadows` its shadows. For a part whose `fill` lights something else (a switch's window). Untouched it is
-  /// [decoration].
+  /// [decoration] with the edge, corners, depth and shadows of these styles, but its own colours. It is for a component
+  /// whose `backgroundColor` colours something else, as the light of a switch.
   StudioDecoration frameOn(StudioDecoration decoration) {
     final edge = edgeLight;
     final shape = this.shape;
@@ -2081,9 +2007,7 @@ extension StudioStyleFace on RawStyleOf {
     );
   }
 
-  /// [decoration] with these layers' `depth` as its relief and their `corners` as its steps: for a part whose colours and
-  /// outline are laid round it whole ([studioPartStyled]) while its own surface (a key, a recess, a display) keeps
-  /// Studio's colours. Untouched (both null) it is [decoration].
+  /// [decoration] with only the `depth` and the `corners` of these styles.
   StudioDecoration reliefOn(StudioDecoration decoration) {
     final relief = depth;
     final corners = this.corners;
@@ -2091,13 +2015,12 @@ extension StudioStyleFace on RawStyleOf {
     return decoration.copyWith(relief: relief, corners: corners);
   }
 
-  /// The height of a part whose own is [own]: `minimumSize`'s height in its place (as Studio has read it), held
-  /// under `maximumSize`'s, and `fixedSize`'s when it gives one.
+  /// The height of a component that is [own] high by itself, with the `minimumSize`, `maximumSize` and `fixedSize` of
+  /// these styles.
   double heightOf(double own) => _held(minimumSize?.height ?? own);
 
-  /// [heightOf], taller as the reader's text size makes Studio's body line taller: the height of a part that holds a
-  /// line of words, so every control in a row grows alike and none cuts its words. A `fixedSize` or `maximumSize`
-  /// holds it as given.
+  /// As [heightOf], and larger with the user's text size, so that a line of text fits. `fixedSize` and `maximumSize`
+  /// still hold.
   double grownHeightOf(BuildContext context, double own) => _held(
     RawControlBox.grownHeight(
       context,
@@ -2114,7 +2037,7 @@ extension StudioStyleFace on RawStyleOf {
     return fixed != null && fixed.isFinite ? fixed : held;
   }
 
-  /// [box], its least height taller as the reader's text size grows ([grownHeightOf]).
+  /// As [box], with a least height that grows with the user's text size.
   BoxConstraints grownBox(BuildContext context, Size least) {
     final own = box(least);
     final height = math.min(
@@ -2128,9 +2051,8 @@ extension StudioStyleFace on RawStyleOf {
     return own.copyWith(minHeight: math.max(own.minHeight, height));
   }
 
-  /// The surface's box for a part whose own least size is [least]: at least `minimumSize` (else [least]) and at most
-  /// `maximumSize`; a side of `fixedSize` holds that side within them (an infinite side leaves it free), as
-  /// Material's `ButtonStyle` holds them.
+  /// The size limits of a component that is at least [least] by itself, with the `minimumSize`, `maximumSize` and
+  /// `fixedSize` of these styles. They work as in Flutter's `ButtonStyle`.
   BoxConstraints box(Size least) {
     final min = minimumSize ?? least;
     final most = maximumSize ?? Size.infinite;
@@ -2153,8 +2075,7 @@ extension StudioStyleFace on RawStyleOf {
     return sizes;
   }
 
-  /// [own] (a part's own constraints) under these layers' sizes: `minimumSize` raises its least, `maximumSize` takes
-  /// the place of its most, and a side of `fixedSize` holds it to that side (within the rest). Untouched it is [own].
+  /// The limits [own] with the `minimumSize`, `maximumSize` and `fixedSize` of these styles.
   BoxConstraints within(BoxConstraints own) {
     final least = minimumSize;
     final most = maximumSize;
@@ -2178,8 +2099,7 @@ extension StudioStyleFace on RawStyleOf {
     );
   }
 
-  /// The size of a part that has one of its own ([own]): held under `maximumSize`, a side of `fixedSize` in place of
-  /// its own.
+  /// The size [own] with the `maximumSize` and `fixedSize` of these styles.
   Size size(Size own) {
     final most = maximumSize;
     final fixed = fixedSize;
@@ -2198,8 +2118,7 @@ extension StudioStyleFace on RawStyleOf {
     return out;
   }
 
-  /// [content] as these layers dress it at [states]: the `foregroundBuilder` round it, placed at `alignment` where
-  /// one is given, the `backgroundBuilder` under it, and the style's `mouseCursor` over it.
+  /// [content] with the builders, the `alignment` and the `mouseCursor` of these styles, for [states].
   Widget dress(BuildContext context, Set<WidgetState> states, Widget content) {
     var out = content;
     final foreground = foregroundBuilder;
@@ -2216,16 +2135,13 @@ extension StudioStyleFace on RawStyleOf {
   }
 }
 
-/// A status dot.
-/// An indicator lamp: a dimple of unlit glass when off (in dark mode its bezel
-/// catches the light, so it still reads as a lamp); lit, a small amber light
-/// that glows. It warms up and goes dark on a spring.
+/// A small round light that is on or off, to show a status.
 ///
 /// ```dart
 /// StudioLamp(on: recording, color: colors.danger)
 /// ```
 class StudioLamp extends StatefulWidget {
-  /// A lamp, lit when [on].
+  /// A light, which shines when [on].
   const StudioLamp({
     super.key,
     required this.on,
@@ -2234,18 +2150,18 @@ class StudioLamp extends StatefulWidget {
     this.style,
   });
 
-  /// Whether it is lit.
+  /// Whether it is on.
   final bool on;
 
-  /// Its light; the style's `fill`, else the theme's indicator, when null.
+  /// The colour of its light; null uses `backgroundColor` of the style, or the accent colour.
   final Color? color;
 
-  /// Its style, over [StudioComponentThemes.lamp]: `fill` is its light, `edge` its bezel.
+  /// Its style, over [StudioComponentThemes.lamp].
   ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor` for the light, `sideColor` for its ring, `minimumSize`, `maximumSize` and `fixedSize`.
   final StudioStyle? style;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
   @override
@@ -2554,17 +2470,13 @@ class _LampPainter extends CustomPainter {
       old.night != night;
 }
 
-/// A value display for figures.
-/// A readout window: in dark mode dark glass, its figures glowing in the
-/// indicator light; in light mode pale glass lit from behind, its figures the
-/// indicator deepened to read there. Tabular figures, so they never jitter
-/// as they change.
+/// A display for a number or a time. The digits have equal width, so it stays still while they change.
 ///
 /// ```dart
 /// StudioReadout('1:24:05')
 /// ```
 class StudioReadout extends StatelessWidget {
-  /// A window showing [text].
+  /// A display with [text].
   const StudioReadout(
     this.text, {
     super.key,
@@ -2575,25 +2487,24 @@ class StudioReadout extends StatelessWidget {
     this.semanticsLabel,
   });
 
-  /// The figures.
+  /// The number.
   final String text;
 
-  /// A small unit after them (`%`, `dB`).
+  /// A small unit after the number, as `%` or `dB`.
   final Widget? unit;
 
-  /// Their light; the style's `foreground`, else the theme's [StudioColors.readoutLit], when null.
+  /// The colour of the number; null uses `foregroundColor` of the style, or [StudioColors.readoutLit].
   final Color? color;
 
-  /// Its style, over [StudioComponentThemes.readout]: `textStyle` over the theme's readout figures, `foreground` their
-  /// light, `fill` and `edge` the glass, `padding` round the figures.
+  /// Its style, over [StudioComponentThemes.readout]. `foregroundColor` is the colour of the numbers.
   ///
   /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The least width of the window, so a changing figure keeps its frame.
+  /// The least width, so that the display keeps its size while the number changes.
   final double minWidth;
 
-  /// What a screen reader says in place of the figures.
+  /// The text for a screen reader, in place of [text].
   final String? semanticsLabel;
 
   @override
@@ -2696,14 +2607,13 @@ class StudioReadout extends StatelessWidget {
   }
 }
 
-/// A machined groove across a panel: a dark cut with its lower lip catching
-/// the light. Rows on a panel are parted by one.
+/// A line across a panel, which divides its content.
 ///
 /// ```dart
 /// const StudioGroove()
 /// ```
 class StudioGroove extends StatelessWidget {
-  /// A groove across its width, [indent] in from its start.
+  /// A line that begins [indent] from the start.
   const StudioGroove({
     super.key,
     this.indent = 0,
@@ -2716,10 +2626,10 @@ class StudioGroove extends StatelessWidget {
   /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// How far in from the start it begins.
+  /// The space before the line.
   final double indent;
 
-  /// How far in from the end it stops.
+  /// The space after the line.
   final double endIndent;
 
   @override
@@ -2748,16 +2658,13 @@ class StudioGroove extends StatelessWidget {
   }
 }
 
-/// A label.
-/// An engraved legend on the metal: small capitals with tracking where the
-/// script has capitals (Latin, Greek, Cyrillic), and its own natural form
-/// where it has none (Arabic, Hebrew, CJK, Thai), never forced spacing.
+/// A small label in capitals, as above a control. Scripts without capitals stay as they are.
 ///
 /// ```dart
 /// const StudioLegend(Text('Audio quality'))
 /// ```
 class StudioLegend extends StatelessWidget {
-  /// [text] as a legend.
+  /// A label with [text].
   const StudioLegend(
     this.text, {
     super.key,
@@ -2766,23 +2673,21 @@ class StudioLegend extends StatelessWidget {
     this.maxLines = 1,
   });
 
-  /// The text, written in sentence case: a [Text] is set in the legend's capitals; any other widget is laid out as
-  /// given in the legend's style.
+  /// The text, as "Audio quality". A plain [Text] is shown in capitals; any other widget only gets the text style.
   final Widget text;
 
-  /// Its style, over [StudioComponentThemes.legend]: `textStyle` over the theme's legend, `foreground` its text colour.
+  /// Its style, over [StudioComponentThemes.legend].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final StudioStyle? style;
 
-  /// Their text colour; the style's `foreground`, else the theme's muted legend, when null.
+  /// The colour; null uses `foregroundColor` of the style, or the theme's.
   final Color? color;
 
-  /// The most lines it takes, cut with an ellipsis past them; null wraps it
-  /// onto as many as its text needs.
+  /// How many lines it has at most, with an ellipsis after them; null sets no limit.
   final int? maxLines;
 
-  /// Whether [text]'s script has capitals.
+  /// Whether the script of [text] has capitals.
   static bool hasCapitals(String text) =>
       text.toUpperCase() != text.toLowerCase();
 

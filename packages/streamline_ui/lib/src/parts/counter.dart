@@ -6,16 +6,16 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'rolled.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes turns on its own drum, as on a mileage
-/// counter: up for more, down for less. A screen reader hears the value it
-/// lands on alone. Under Reduce Motion it changes in place.
+/// A number that rolls to its new value, as a balance, a score or the items in
+/// a basket. Each digit that changes turns, upward for more and downward for
+/// less. A screen reader reads only the new value. With Reduce Motion it
+/// changes at once.
 ///
 /// ```dart
 /// const StreamlineCounter(value: 1204)
 /// ```
 class StreamlineCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// A counter with [value].
   const StreamlineCounter({
     super.key,
     required this.value,
@@ -28,20 +28,18 @@ class StreamlineCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, as with separators and a unit; null writes it as Dart
+  /// does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together.
+  /// How much later each digit that changes starts than the one before it. With
+  /// zero they change together.
   final Duration stagger;
 
-  /// This part's style, over [StreamlineThemeData.counterStyle].
-  ///
-  /// Reads only `motion`.
+  /// Its style, over [StreamlineThemeData.counterStyle]. Uses only `motion`.
   final StreamlineStyle? style;
 
   @override

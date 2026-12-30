@@ -3,16 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lays [children] side by side, each as wide as the widest needs ([equal])
-/// or as its text, with [spacing] between, while that fits the width. Where
-/// equal shares do not fit but every child's own words do, they stay one
-/// row, each its text and a share of what is left. Where one row does not
-/// fit (a phone, large text, long words), they wrap into the fewest rows
-/// that do, balanced (four as 2 + 2, never 3 + 1), each row the whole width;
-/// where none do, they stack, one to a row. So a row of choices never clips
-/// or squeezes a word.
+/// A row in which no text is cut: when the children don't fit side by side,
+/// they go to more rows.
 class CivicFitRow extends MultiChildRenderObjectWidget {
-  /// A row that stacks when it does not fit.
+  /// A row of [children].
   const CivicFitRow({
     super.key,
     super.children,
@@ -21,14 +15,13 @@ class CivicFitRow extends MultiChildRenderObjectWidget {
     this.stretch = false,
   });
 
-  /// Space between the children, along the row or down the stack.
+  /// The space between the children.
   final double spacing;
 
-  /// Whether the children share the row's width equally (a segmented
-  /// control) or keep their own (a toolbar's toggles).
+  /// Whether all children are equally wide.
   final bool equal;
 
-  /// Whether the row fills the width it is given even when it needs less.
+  /// Whether the row fills the width.
   final bool stretch;
 
   @override
@@ -46,15 +39,15 @@ class CivicFitRow extends MultiChildRenderObjectWidget {
     ..direction = Directionality.of(context);
 }
 
-/// The parent data of a [RenderCivicFitRow]'s children.
+/// The layout data of a child of [CivicFitRow].
 class CivicFitRowParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// The render object of [CivicFitRow].
+/// Lays out a [CivicFitRow].
 class RenderCivicFitRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, CivicFitRowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, CivicFitRowParentData> {
-  /// Lays out a fit row.
+  /// Lays out the children.
   RenderCivicFitRow(this._spacing, this._equal, this._stretch, this._direction);
 
   double _spacing;
@@ -85,7 +78,7 @@ class RenderCivicFitRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether the last layout put the children on more than one row.
+  /// Whether the children are in more than one row.
   bool get stacked => _stacked;
   bool _stacked = false;
 

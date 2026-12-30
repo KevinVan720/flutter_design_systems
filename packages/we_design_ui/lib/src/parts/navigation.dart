@@ -9,24 +9,24 @@ import 'badge.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// How a [WeScaffold] shows its places: a bar at the foot, a rail or a
+/// How a [WeScaffold] shows its navigation: as a bar at the bottom, a rail or a
 /// sidebar.
 ///
 /// {@category Navigation}
 typedef WeNavigationMode = RawNavigationMode;
 
-/// What going back does at the first page of a place of
+/// What going back does on the first page of a destination, in
 /// [WeScaffold.branches].
 ///
 /// {@category Navigation}
 typedef WeBackBehavior = RawBranchBackBehavior;
 
-/// One place of a [WeScaffold].
+/// A main page of an app, in its navigation.
 ///
 /// {@category Navigation}
 @immutable
 class WeDestination {
-  /// A place shown as [icon] and [label].
+  /// A destination with [icon] and [label].
   const WeDestination({
     required this.icon,
     this.selectedIcon,
@@ -35,16 +35,17 @@ class WeDestination {
     this.badgeLabel,
   });
 
-  /// Its icon, an outlined one.
+  /// The icon, usually an outlined one.
   final Widget icon;
 
-  /// The icon while the place is open, the filled one; [icon] when null.
+  /// The icon when it is selected, usually the filled one; [icon] when null.
   final Widget? selectedIcon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// A short count on the icon, white on red; an empty string for a dot.
+  /// A short count on the icon; an empty text shows a dot, and null shows
+  /// nothing.
   final String? badge;
 
   /// What a screen reader says for [badge], such as "3 questions"; a count
@@ -52,10 +53,10 @@ class WeDestination {
   final String? badgeLabel;
 }
 
-/// An app's places round its pages: a bar of icons and names from edge to edge
-/// at a phone's foot, the same bar at the side of a wider window.
+/// The frame of an app: its pages, with the navigation at the bottom of a phone
+/// or at the side of a wider window.
 ///
-/// The open place is green, and its icon filled.
+/// With [WeScaffold.branches], each destination keeps its open pages.
 ///
 /// ```dart
 /// WeScaffold(
@@ -78,7 +79,7 @@ class WeDestination {
 ///
 /// {@category Navigation}
 class WeScaffold extends StatelessWidget {
-  /// The [destinations] round [body].
+  /// A frame around [body].
   const WeScaffold({
     super.key,
     required this.destinations,
@@ -95,8 +96,7 @@ class WeScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = true;
 
-  /// The [destinations] round a navigator for each of them, which begins on
-  /// its page of [branches].
+  /// A frame in which each destination has a [Navigator] of its own.
   ///
   /// ```dart
   /// WeScaffold.branches(
@@ -125,53 +125,52 @@ class WeScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<WeDestination> destinations;
 
-  /// Which is open.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The open page. It ends over a phone's bar, and over its keyboard, which
-  /// covers the bar.
+  /// The current page.
   final Widget? body;
 
-  /// The first page of each place, each in a navigator of its own.
+  /// Builds the first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// The keys of the places' navigators, to open a page in one from outside.
+  /// The keys of the navigators, to open a page from your code.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What going back does at a place's first page.
+  /// What going back does on the first page of a destination.
   final WeBackBehavior backBehavior;
 
-  /// Whether a phone's bar goes away while a place has a page open over its
-  /// first.
+  /// Whether the bar at the bottom is hidden while a page is open over the
+  /// first one of a destination.
   final bool hideBarOnPush;
 
-  /// What stands over the places in the bar at the side, such as the reader's
-  /// picture.
+  /// What is above the destinations at the side, such as the user's picture.
   final Widget? header;
 
-  /// What stands at the foot of the bar at the side, such as a button for the
-  /// settings.
+  /// What is at the bottom of the navigation at the side, such as a button for
+  /// the settings.
   final Widget? footer;
 
-  /// Whether the bar shows on a phone; it goes where a page is open over the
-  /// place.
+  /// Whether the bar at the bottom of a phone is shown.
   final bool showNavigation;
 
-  /// Which navigation a width gets.
+  /// Chooses the navigation for the width of the window.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// The places' look over [WeThemeData.navigationStyle]: the words, the icons
-  /// and the cursor, in [WidgetState.selected] those of the open place.
+  /// The style of the destinations, over [WeThemeData.navigationStyle]. It can
+  /// differ for [WidgetState.selected].
   final WeStyle? style;
 
-  /// The bar at the foot under 640, at the side from there. An app that has room
-  /// for the names beside the icons gives [RawNavigationMode.sidebar].
+  /// A bar at the bottom below 640, and a rail at the side from there on.
+  ///
+  /// For labels beside the icons, use a function of your own that returns
+  /// [RawNavigationMode.sidebar].
   static RawNavigationMode modeFor(double width) =>
       width < 640 ? RawNavigationMode.bar : RawNavigationMode.rail;
 
@@ -415,11 +414,9 @@ String _spoken(WeDestination destination) {
       : '${destination.label}, $said';
 }
 
-/// An app's places from edge to edge at a phone's foot: an icon and a name each,
-/// green for the open one.
+/// A bar with the main pages of an app, for the bottom of a phone.
 ///
-/// [WeScaffold] brings one by itself on a narrow window. Use this where an
-/// app lays out its own frame.
+/// A [WeScaffold] has one already.
 ///
 /// ```dart
 /// WeNavigationBar(
@@ -434,7 +431,7 @@ String _spoken(WeDestination destination) {
 ///
 /// {@category Navigation}
 class WeNavigationBar extends StatelessWidget {
-  /// A bar of [destinations] with the one at [selectedIndex] open.
+  /// A bar with [destinations].
   const WeNavigationBar({
     super.key,
     required this.destinations,
@@ -443,16 +440,17 @@ class WeNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, three to five of them.
+  /// The destinations, usually three to five.
   final List<WeDestination> destinations;
 
-  /// The open one.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place that is pressed; null turns the bar off.
+  /// Called with the index of the pressed destination; null disables all of
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Its look over [WeThemeData.navigationStyle].
+  /// The style of the destinations, over [WeThemeData.navigationStyle].
   final WeStyle? style;
 
   @override
@@ -496,15 +494,13 @@ class WeNavigationBar extends StatelessWidget {
   }
 }
 
-/// An app's places under each other, for the side of a tablet or a desktop
-/// window: the bar of a phone's foot, turned to the side.
+/// The main pages of an app below each other, for the side of a wide window.
 ///
-/// [WeScaffold] brings one by itself on a wider window. Use this where an
-/// app lays out its own frame, or in a [WeSideSheet].
+/// A [WeScaffold] has one already. It can be in a [WeSideSheet] too.
 ///
 /// {@category Navigation}
 class WeNavigationRail extends StatelessWidget {
-  /// A rail of [destinations] with the one at [selectedIndex] open.
+  /// A rail with [destinations].
   const WeNavigationRail({
     super.key,
     required this.destinations,
@@ -516,25 +512,26 @@ class WeNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations, in order.
   final List<WeDestination> destinations;
 
-  /// The open one.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place that is pressed; null turns the rail off.
+  /// Called with the index of the pressed destination; null disables all of
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether the names stand beside the icons, as in a sidebar.
+  /// Whether the labels are beside the icons, as in a sidebar.
   final bool extended;
 
-  /// What stands over the places.
+  /// What is above the destinations.
   final Widget? header;
 
-  /// What stands at the rail's foot.
+  /// What is at the bottom.
   final Widget? footer;
 
-  /// Its look over [WeThemeData.navigationStyle].
+  /// The style of the destinations, over [WeThemeData.navigationStyle].
   final WeStyle? style;
 
   @override

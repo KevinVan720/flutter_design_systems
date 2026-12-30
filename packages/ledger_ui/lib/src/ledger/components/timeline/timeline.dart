@@ -1,4 +1,4 @@
-/// What happened to a record, in order, as a ledger's margin keeps it.
+/// What happened, in order.
 library;
 
 import 'dart:math' as math;
@@ -12,24 +12,22 @@ import '../../theme.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// Where a [LedgerTimelineEntry] stands: done, the one under way, or to
-/// come.
+/// Where an entry of a [LedgerTimeline] is.
 enum LedgerTimelineState {
-  /// It happened.
+  /// It is done.
   done,
 
-  /// It is under way.
+  /// It is going on now.
   current,
 
   /// It is still to come.
   upcoming,
 }
 
-/// One entry of a [LedgerTimeline]: its [when] in the mono, its [title] and
-/// its [note].
+/// An entry of a [LedgerTimeline].
 @immutable
 class LedgerTimelineEntry {
-  /// An entry titled [title].
+  /// An entry that says [title].
   const LedgerTimelineEntry({
     required this.when,
     required this.title,
@@ -38,43 +36,37 @@ class LedgerTimelineEntry {
     this.mark,
   });
 
-  /// When, as printed (Oct 28 · 9:41).
+  /// When it was, as text.
   final String when;
 
   /// What happened.
   final String title;
 
-  /// The line under it.
+  /// The text below the title.
   final String? note;
 
-  /// Done, under way or to come.
+  /// Whether it is done, going on or still to come.
   final LedgerTimelineState state;
 
-  /// A mark of your own on the rule in the disc's place, such as a
-  /// `LedgerWorkMark`; a screen reader then hears its words and not the
-  /// [state]'s. Null: the disc or the ring, by [state].
+  /// A mark of your own, such as a [LedgerWorkMark]; null shows the [state].
+  ///
+  /// A screen reader then reads this mark and not the [state].
   final Widget? mark;
 }
 
-/// What happened to a record, in order (a transfer sent, cleared, posted):
-/// a rule down the reading start with a mark at each entry, a disc of the
-/// text colour for one done, a ring of the text colour for the one under way and a ring of
-/// the light rule for one to come, the rule darkened down to the one under way;
-/// beside each mark its time in the mono capitals, its title in the medium
-/// and its note in the secondary text colour. A screen reader hears each entry whole,
-/// with where it stands.
+/// What happened to something, in order, such as to a payment that was sent.
 ///
 /// ```dart
 /// LedgerTimeline(entries: const [LedgerTimelineEntry(when: 'Oct 26', title: 'Sent'), LedgerTimelineEntry(when: 'Oct 28', title: 'Cleared', state: LedgerTimelineState.current)])
 /// ```
 class LedgerTimeline extends StatelessWidget {
-  /// [entries], oldest first.
+  /// The [entries] below each other.
   const LedgerTimeline({required this.entries, this.style, super.key});
 
-  /// The entries, oldest first.
+  /// The entries, the oldest first.
   final List<LedgerTimelineEntry> entries;
 
-  /// Its look, over `components.timeline`.
+  /// Its style, over [LedgerComponentThemes.timeline].
   ///
   /// Doesn't use `iconSize`.
   final LedgerStyle? style;
@@ -268,7 +260,7 @@ class LedgerTimeline extends StatelessWidget {
 
   static const double _mark = 12;
 
-  /// The room an entry's own mark has across.
+  /// The width there is for a mark of your own.
   static const double _markRoom = 20;
   static const double _markTop = 3;
 }

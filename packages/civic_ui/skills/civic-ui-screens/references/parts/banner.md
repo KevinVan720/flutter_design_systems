@@ -17,7 +17,7 @@ A banner is a message in the page that stays while it matters.
 - `required Widget title`: Heading that names the condition.
 - `required Widget child`: Explanation of what the connection change means.
 - `CivicTone tone = CivicTone.info`: Chooses the notice’s visual emphasis.
-- `bool? announce`: Whether a screen reader hears it as it appears; null: a success and an error are heard, the others are not.
+- `bool? announce`: Whether a screen reader says it when it appears; when null, only for a success or an error.
 
 ## Its pieces
 

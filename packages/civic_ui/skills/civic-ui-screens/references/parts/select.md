@@ -18,13 +18,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `required List<CivicSelectItem<T>> items`: Paper sizes in menu order.
 - `String? labelText`: Visible name of the selection field.
-- `String? helperText`: The help text under it.
-- `String? errorText`: What to fix; null while the answer is fine.
-- `Widget? label`: The label as a widget, in place of `labelText`: a `Text` is set as the label's words are, and a screen reader hears its text.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `Widget? error`: The error as a widget, in place of `errorText`: it puts the field in error.
-- `Widget? hint`: What stands in the empty box as a widget, in place of `hintText`.
-- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
+- `Widget? label`: A widget as the label, instead of `labelText`.
+- `Widget? helper`: A widget as the help text, instead of `helperText`.
+- `Widget? error`: A widget as the error text, instead of `errorText`.
+- `Widget? hint`: A widget to show while nothing is selected, instead of `hintText`.
+- `String? hintText`: Shown while nothing is selected.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -32,10 +32,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `CivicSelectItem<T>(…)`
 
-- `required T value`: What choosing it gives the select.
-- `required String label`: Its text.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a paper size
 

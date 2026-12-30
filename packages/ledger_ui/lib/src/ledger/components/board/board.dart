@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// A board of columns with cards.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,20 +16,10 @@ import '../../theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. A column is ruled like a page of the book, its name
-/// and its count over the dark rule; a card is a slip of paper that comes up as
-/// it is held, and a dashed place opens where it would lie.
+/// Columns with cards that can be dragged from one to another.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
-///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// You hold the lists: change them in [onMove], or the card goes back. It needs
+/// a height, so put it into an [Expanded] or a [SizedBox].
 ///
 /// ```dart
 /// SizedBox(height: 400, child: LedgerBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -52,44 +42,41 @@ class LedgerBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
   /// Builds what is on a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a card is put somewhere else; null: cards can't be moved.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card may go to a place; null allows every place.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What tells one card from the others; null takes the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column. Columns that all fit share the width of the board.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them.
+  /// The space around the columns.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// Scrolls the board sideways; null creates one.
   final ScrollController? controller;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's look, over `components.board`, at each of its states (`dragged`
-  /// while it is held).
+  /// Its style, over [LedgerComponentThemes.board]. It is a card's; a card that
+  /// is dragged has the state `dragged`.
   ///
   /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final LedgerStyle? style;

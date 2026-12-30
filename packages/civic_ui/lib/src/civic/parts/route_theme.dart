@@ -1,15 +1,11 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme for dialogs, sheets and menus.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives a dialog, a sheet or a menu the theme of [context], also when that changes while it is open.
 Widget Function(Widget child) civicRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,

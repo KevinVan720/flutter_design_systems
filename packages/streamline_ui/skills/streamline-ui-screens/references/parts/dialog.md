@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showStreamlineDialog<T>(…)` gives `Future<T?>`: Shows a `StreamlineDialog` (or whatever `builder` builds) over a dark scrim, as ui_core's modal dialog: focus held inside, Escape and a tap on the scrim close it unless `barrierDismissible` is false, and a screen reader hears it as a dialog (`isAlert` for an alert).
+`showStreamlineDialog<T>(…)` gives `Future<T?>`: Shows a `StreamlineDialog`, or whatever `builder` builds, over the darkened page.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the dialog: usually a `StreamlineDialog` with a title, content and actions.
@@ -24,10 +24,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `StreamlineDialog(…)`
 
-- `Widget? title`: Its heading.
-- `Widget? content`: What it says, scrolling when long.
-- `List<Widget> actions = const []`: Its buttons, the leading action last.
-- `double maxWidth = 440`: Its widest: 440, a message's measure.
+- `Widget? title`: The title.
+- `Widget? content`: The content, which scrolls when it is long.
+- `List<Widget> actions = const []`: The buttons, the main action last.
+- `double maxWidth = 440`: The largest width. 440 suits a message; give a dialog with a picture or a wide form more.
 
 Used with it: [`StreamlineButton`](button.md).
 

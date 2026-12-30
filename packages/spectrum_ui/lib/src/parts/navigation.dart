@@ -12,44 +12,47 @@ import 'common.dart';
 import 'opening.dart';
 import 'tooltip.dart';
 
-/// Where the places of a [SpectrumScaffold] stand: at the page's foot, or in a
-/// column beside it, as icons or with their names.
+/// Where the destinations of a [SpectrumScaffold] are: in a bar at the bottom,
+/// or beside the page as icons or with labels.
 ///
 /// {@category Navigation}
 typedef SpectrumNavigationMode = RawNavigationMode;
 
-/// What the way back does in a [SpectrumScaffold.branches].
+/// What the back button does on the first page of a destination, in a
+/// [SpectrumScaffold.branches].
 ///
 /// {@category Navigation}
 typedef SpectrumBackBehavior = RawBranchBackBehavior;
 
-/// One place of an app.
+/// A main page of an app, for its navigation.
 ///
 /// {@category Navigation}
 @immutable
 class SpectrumDestination {
-  /// A place called [label].
+  /// A destination with [label].
   const SpectrumDestination({
     required this.icon,
     required this.label,
     this.badge,
   });
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// How many things are new there: a number beside its name, a dot on its
-  /// icon.
+  /// A short text such as the number of new messages. A bar or a column of
+  /// icons shows only a dot.
   final String? badge;
 }
 
-/// An app's frame: its places and the page of the open one.
+/// The frame of an app: its navigation and the current page.
 ///
-/// On a phone the places are a bar at the foot, in a wider window a column of
-/// icons, and from 1000 on a side navigation with their names.
+/// The destinations are in a bar at the bottom of a phone, in a column of icons
+/// in a wider window, and with labels from a width of 1000.
+///
+/// With [SpectrumScaffold.branches], each destination keeps its own open pages.
 ///
 /// ```dart
 /// SpectrumScaffold(
@@ -71,7 +74,7 @@ class SpectrumDestination {
 ///
 /// {@category Navigation}
 class SpectrumScaffold extends StatelessWidget {
-  /// The places [destinations] round [body].
+  /// A frame for [body], the page of the current destination.
   const SpectrumScaffold({
     super.key,
     required this.destinations,
@@ -89,7 +92,7 @@ class SpectrumScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = true;
 
-  /// A frame whose places each keep pages of their own open, one on another.
+  /// A frame in which each destination keeps its own open pages.
   const SpectrumScaffold.branches({
     super.key,
     required this.destinations,
@@ -107,53 +110,59 @@ class SpectrumScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<SpectrumDestination> destinations;
 
-  /// Which one is open.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The open page.
+  /// The current page.
   final Widget? body;
 
-  /// Each place's first page.
+  /// Builds the first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// Each place's navigator, to open pages from outside it.
+  /// A key for the navigator of each destination, to open pages from outside
+  /// it.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What the way back does on a place's first page.
+  /// What the back button does on the first page of a destination.
   final SpectrumBackBehavior backBehavior;
 
-  /// Whether the bar at the foot goes while a page is open over a place's
-  /// first one.
+  /// Whether the bar at the bottom is hidden while a page is open over the
+  /// first one of a destination.
   final bool hideBarOnPush;
 
-  /// A button over the end of the page's foot, a
-  /// `SpectrumFloatingActionButton`, where the places are a bar.
+  /// A button at the bottom of the page, usually a
+  /// [SpectrumFloatingActionButton]. It is shown only while the destinations
+  /// are in a bar.
   final Widget? action;
 
-  /// What stands over the places in the side navigation: the app's name.
+  /// Something above the destinations, such as the name of the app. It is shown
+  /// only while they have labels beside the page.
   final Widget? header;
 
-  /// What stands under them: the settings, an account.
+  /// Something at the bottom of the side navigation, such as the settings or an
+  /// account. It is shown only while the destinations have labels beside the
+  /// page.
   final Widget? footer;
 
-  /// Whether the places show.
+  /// Whether the navigation is shown.
   final bool showNavigation;
 
-  /// Where they stand in a window this wide.
+  /// Where the destinations are for a width of the window; [modeFor] unless you
+  /// set it.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// The places' look over [SpectrumThemeData.navigationStyle]: their words and
-  /// icons, and the ground under them.
+  /// The style of the destinations, over [SpectrumThemeData.navigationStyle].
+  /// `backgroundColor` is that of the bar or the column.
   final SpectrumStyle? style;
 
-  /// Where the places stand when nothing else is said: at the foot under 600,
-  /// as icons under 1000, with their names from there on.
+  /// In a bar below a width of 600, as icons below 1000, and with labels from
+  /// there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1000
@@ -408,12 +417,12 @@ String _spoken(SpectrumDestination destination) => destination.badge == null
     ? destination.label
     : '${destination.label}, ${destination.badge}';
 
-/// The places of an app in a bar at the page's foot, by themselves; usually a
-/// [SpectrumScaffold] shows them.
+/// The destinations of an app in a bar at the bottom of the page. A
+/// [SpectrumScaffold] has one already.
 ///
 /// {@category Navigation}
 class SpectrumNavigationBar extends StatelessWidget {
-  /// The places [destinations], at [selectedIndex].
+  /// A bar with [destinations].
   const SpectrumNavigationBar({
     super.key,
     required this.destinations,
@@ -422,16 +431,18 @@ class SpectrumNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<SpectrumDestination> destinations;
 
-  /// Which one is open.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the index of the pressed destination; null disables all of
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The places' look over [SpectrumThemeData.navigationStyle].
+  /// The style of the destinations, over [SpectrumThemeData.navigationStyle].
+  /// `backgroundColor` is that of the bar or the column.
   final SpectrumStyle? style;
 
   @override
@@ -479,8 +490,8 @@ class SpectrumNavigationBar extends StatelessWidget {
   }
 }
 
-/// The places of an app in a column beside the page, by themselves; usually a
-/// [SpectrumScaffold] shows them.
+/// The destinations of an app in a column beside the page. A [SpectrumScaffold]
+/// has one already.
 ///
 /// ```dart
 /// SpectrumSideNavigation(
@@ -492,7 +503,7 @@ class SpectrumNavigationBar extends StatelessWidget {
 ///
 /// {@category Navigation}
 class SpectrumSideNavigation extends StatelessWidget {
-  /// The places [destinations], at [selectedIndex].
+  /// A column with [destinations].
   const SpectrumSideNavigation({
     super.key,
     required this.destinations,
@@ -504,25 +515,29 @@ class SpectrumSideNavigation extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<SpectrumDestination> destinations;
 
-  /// Which one is open.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the index of the pressed destination; null disables all of
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether only the icons show.
+  /// Whether only the icons are shown.
   final bool isCollapsed;
 
-  /// What stands over the places while their names show.
+  /// Something above the destinations, such as the name of the app; not shown
+  /// while it [isCollapsed].
   final Widget? header;
 
-  /// What stands under them.
+  /// Something at the bottom, such as an account; not shown while it
+  /// [isCollapsed].
   final Widget? footer;
 
-  /// The places' look over [SpectrumThemeData.navigationStyle].
+  /// The style of the destinations, over [SpectrumThemeData.navigationStyle].
+  /// `backgroundColor` is that of the bar or the column.
   final SpectrumStyle? style;
 
   @override

@@ -9,36 +9,30 @@ import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// What of a part a style's `backgroundColor` is.
+/// What the `backgroundColor` of a style colours in a component.
 enum DressedGround {
-  /// The catalin that marks the chosen or filled one (a switch, a slider).
+  /// What shows that something is on or chosen, as in a switch or a slider.
   chosen,
 
-  /// The catalin the whole part is cast in, under its words (a chip, a badge
-  /// of a person, a floating button).
+  /// The whole component, under its label, as a chip or a floating action
+  /// button.
   cast,
 
-  /// The enamel plate the part is (a card, a dialog, a menu).
+  /// The surface, as of a card, a dialog or a menu.
   plate,
 
-  /// The dial the words are typed on (a text field, a select).
+  /// The area behind the text, as in a text field or a select.
   window,
 }
 
-/// [build], drawn in the theme the style [layers] make of the one in force:
+/// Builds [build] in the theme that the style [layers] make of the current one.
+/// `backgroundColor` colours what [ground] says, and `foregroundColor` all
+/// text, secondary text a little fainter unless [oneInk]. `borderRadius` sets
+/// only the surface's corners for [DressedGround.plate], else all.
 ///
-/// * `backgroundColor` as [ground] says.
-/// * `foregroundColor` for every line of words, second lines and hints a
-///   shade fainter unless [oneInk]. Where none is given, the legend on catalin
-///   of its own is whichever reads, and so are the words on a plate or a dial
-///   of its own on which the theme's don't.
-/// * `textStyle` over every line of words.
-/// * `borderRadius` for the corners: a plate's own (what lies on it keeps
-///   its corners), else every corner of the part.
-/// * the look's own light: `StreamlineEffects` and `StreamlineFinish`.
-///
-/// Every part goes through here, styled or not, so a style given later never
-/// rebuilds what is under it (a field keeps its focus and its words).
+/// Every component goes through here, with a style or without. A style given
+/// later then doesn't rebuild what is inside, so a field keeps its focus and
+/// its text.
 Widget dressed(
   BuildContext context,
   List<StreamlineStyle?> layers,
@@ -163,16 +157,16 @@ Color? _wordsOf(
   return _contrast(c.ink, under) >= 4.5 ? null : legendOn(c, under);
 }
 
-/// The radius of a part's corners from its style layers, its top start one;
-/// null when none gives one.
+/// The corner radius from the style layers, the one at the top start; null when
+/// none gives one.
 double? radiusOf(RawStyleOf look, TextDirection direction) {
   final given = look.borderRadius?.resolve(direction);
   if (given == null) return null;
   return direction == TextDirection.rtl ? given.topRight.x : given.topLeft.x;
 }
 
-/// The legend on catalin of one's own: the palette's ink or page where one
-/// reads on it, else black or white.
+/// The colour for text on [base]: the palette's text or page colour where one
+/// can be read on it, else black or white.
 Color legendOn(StreamlineColors colors, Color base) {
   double contrast(Color ink) => _contrast(ink, base);
   final [best, _] = [colors.ink, colors.page]
@@ -187,34 +181,36 @@ double _contrast(Color a, Color b) {
   return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }
 
-/// The theme round the part at [context], for its words that stand on the
-/// page (a field's name over its dial), not on the part.
+/// The theme outside the component at [context], for text that stands on the
+/// page, as a field's label.
 StreamlineThemeData pageThemeOf(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Dressed>()?.app ??
     StreamlineTheme.of(context);
 
-/// The glass of the lamps that show what is on in the part at [context], from
-/// its style; null for the look's own.
+/// The colour, from the style, of the lights that show what is on in the
+/// component at [context]; null for the theme's.
 Color? lampOf(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Dressed>()?.lamp;
 
-/// What the app puts in a part ([child]): it stands in the app's theme, not
-/// in the part's own style.
+/// What the app puts into a component ([child]). It uses the app's theme, not
+/// the component's own style.
 class AppContent extends StatelessWidget {
-  /// [child] in the theme round the part.
+  /// Shows [child] in the theme outside the component.
   const AppContent({super.key, required this.child}) : _lit = false;
 
-  /// [child], a key or a lamp of the look's own in a part: in the theme round
-  /// the part, with the part's own light.
+  /// Shows [child] in the theme outside the component, but with the component's
+  /// own [StreamlineEffects]: for one of Streamline's buttons or lamps inside
+  /// another component.
   const AppContent.lit({super.key, required this.child}) : _lit = true;
 
-  /// What [builder] builds, from a context in the theme round the part.
+  /// Shows what [builder] builds, with a context in the theme outside the
+  /// component.
   AppContent.builder({super.key, required WidgetBuilder builder})
     : child = Builder(builder: builder),
       _lit = false;
 
-  /// [child], the part's own, on a plate of the look's (a calendar on its
-  /// card): in the theme of the part at [context] still.
+  /// Shows [child], which belongs to the component, on a surface inside it, as
+  /// a calendar on its card: still in the theme of the component at [context].
   static Widget own(BuildContext context, Widget child) {
     final part = context.dependOnInheritedWidgetOfExactType<_Dressed>();
     if (part == null) return child;
@@ -229,22 +225,23 @@ class AppContent extends StatelessWidget {
     );
   }
 
-  /// [child] at a row's end or start: words of the part when it is a [Text],
-  /// else the app's widget in the theme round the part, or, for a [key] made
-  /// for that place, with the part's own light.
+  /// Shows [child] at the end or start of a row: a [Text] in the component's
+  /// theme, any other widget in the theme outside it. With [key] the widget
+  /// keeps the component's own [StreamlineEffects].
   static Widget orWords(Widget child, {bool key = false}) => child is Text
       ? child
       : key
       ? AppContent.lit(child: child)
       : AppContent(child: child);
 
-  /// [child] in the theme round the part, its plain words and icons in the
-  /// ink of the part's [look]. [context] is one inside the part.
+  /// Shows [child] in the theme outside the component, its plain text and icons
+  /// in the colour of the component's [look]. [context] is one inside the
+  /// component.
   static Widget inked(BuildContext context, RawStyleOf look, Widget child) =>
       partWords(context, look, AppContent(child: child));
 
-  /// [child] in the part's own theme, with the plain words and icons in it in
-  /// the ink of the part's [look].
+  /// Shows [child] in the component's own theme, its plain text and icons in
+  /// the colour of the component's [look].
   static Widget partWords(BuildContext context, RawStyleOf look, Widget child) {
     final words = context.dependOnInheritedWidgetOfExactType<_Dressed>()?.words;
     return IconTheme.merge(
@@ -256,12 +253,12 @@ class AppContent extends StatelessWidget {
     );
   }
 
-  /// Each of [children] in the theme round the part.
+  /// Each of [children] in the theme outside the component.
   static List<Widget> all(List<Widget> children) => [
     for (final child in children) AppContent(key: child.key, child: child),
   ];
 
-  /// The app's widgets.
+  /// The app's widget.
   final Widget child;
 
   final bool _lit;
@@ -292,13 +289,14 @@ class _Dressed extends InheritedWidget {
     required super.child,
   });
 
-  /// The theme round the part; null in the app's own content.
+  /// The theme outside the component; null in the app's own content.
   final StreamlineThemeData? app;
 
-  /// The glass of the part's jewels when they are lit; null for the look's.
+  /// The colour of the component's lights when they are on; null for the
+  /// theme's.
   final Color? lamp;
 
-  /// The words of the part where its style says so; null for the theme's.
+  /// The colour of the component's text from its style; null for the theme's.
   final Color? words;
 
   @override

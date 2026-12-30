@@ -20,13 +20,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `bool multiSelectionEnabled = true`: Whether several can be on at once.
 - `bool emptySelectionAllowed = true`: Whether all of them can be off.
 - `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
-- `SpectrumSize size = SpectrumSize.m`: How large they are.
+- `SpectrumSize size = SpectrumSize.m`: The size.
 - `SpectrumGroupDensity density = SpectrumGroupDensity.regular`: Apart, or joined in one row with `SpectrumGroupDensity.compact`.
-- `Axis direction = Axis.horizontal`: Along the page, or down it.
-- `bool quiet = false`: Whether one that is off shows its box only while it is used.
+- `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
+- `bool quiet = false`: Whether a button that is off has a background only on hover.
 - `bool emphasized = false`: Whether a toggle that is on is blue and not black.
 - `bool justified = false`: Whether the toggles share the whole width.
-- `SpectrumStaticColor? staticColor`: Their colour on a picture or a coloured ground.
+- `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 
 ## Its pieces
@@ -39,10 +39,10 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `SpectrumToggleOption<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words; a screen reader's where only the icon shows.
-- `Widget? icon`: An icon before the words, or in their place.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a layout
 

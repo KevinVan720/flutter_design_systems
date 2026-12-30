@@ -24,7 +24,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `double size = 168`: The diameter of the gauge.
 - `SpectrumChartValueFormat? valueFormat`: How the reading is written. By default as a percentage.
 - `String? semanticLabel`: The name for a screen reader.
-- `String? semanticValue`: The reading for a screen reader; as it is written when null.
+- `String? semanticValue`: What a screen reader says for the value; the shown value when null.
 
 Used with it: [`SpectrumButton`](button.md).
 

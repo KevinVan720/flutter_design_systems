@@ -22,9 +22,9 @@ A table sets the same facts of several items side by side.
 
 `WeTableColumn(…)`
 
-- `required Widget label`: Its heading.
-- `bool numeric = false`: Whether it holds figures, which stand at its end, one under the other.
-- `double flex = 1`: Its share of the room that is left once every column has what its words need.
+- `required Widget label`: The heading.
+- `bool numeric = false`: Whether it has numbers.
+- `double flex = 1`: The share of the space that is left when every column has the width of its longest cell.
 
 Used with it: [`WeButton`](button.md), [`WeListGroup`](grouped-list.md).
 

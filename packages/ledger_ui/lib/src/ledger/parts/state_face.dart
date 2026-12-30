@@ -6,15 +6,9 @@ import '../theme.dart';
 import 'face.dart';
 import 'pointer_wash.dart';
 
-/// What [LedgerPressable] draws round a surface, for a surface one of ui_core's
-/// behaviours presses (a toggle group's pill, a split button's half): the
-/// accountant's double rule under it while the keyboard holds it, and the
-/// stamp's impression while it is held, its marks a shade deeper and the
-/// bare paper of its box taking the same text colour ([LedgerImpression]), each in
-/// Ledger's one motion. [states] also reach the surface's own text colour through
-/// [LedgerPressStates].
+/// Shows a press and the focus on a control as [LedgerPressable] does, for one that gets its states from elsewhere.
 class LedgerStateSurface extends StatelessWidget {
-  /// The states' marks round [child].
+  /// Shows [states] on [child].
   const LedgerStateSurface({
     required this.states,
     required this.borderRadius,
@@ -25,27 +19,22 @@ class LedgerStateSurface extends StatelessWidget {
     super.key,
   });
 
-  /// The surface's states, as the behaviour reports them.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// The surface's corners, which the focus rule keeps clear of and a press's
-  /// overlay takes.
+  /// The corners of [child].
   final BorderRadiusGeometry borderRadius;
 
-  /// How far the surface stands inside the box (the rule rules under the surface).
+  /// How far inside [child] its background is.
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether a press deepens the surface's colour ([LedgerImpression]). False
-  /// where the surface answers a press in its own fill, as a split button's
-  /// halves do.
+  /// Whether a press makes it darker. If false, show the press yourself.
   final bool sinks;
 
-  /// Whether a press also overlays the bare paper of the surface's box, its
-  /// corners [borderRadius]. False where the box holds more than the mark
-  /// the press deepens, as the tab bar's disc column holds its name.
+  /// Whether a press makes the background darker too, and not only what is on it.
   final bool showsOverlay;
 
-  /// The surface.
+  /// The control.
   final Widget child;
 
   @override

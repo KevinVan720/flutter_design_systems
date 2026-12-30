@@ -22,12 +22,12 @@ A description list sets labels and their values in pairs.
 
 `LedgerFact(label, text, …)`
 
-- `String label`: The fact's name, in the capitals.
-- `String text`: The fact's text, when it is not money.
-- `required String note`: A line under the fact.
-- `LedgerTone tone = LedgerTone.plain`: `LedgerTone.moneyIn` sets it green, `LedgerTone.over` vermilion.
+- `String label`: What it is; it is shown in capitals.
+- `String text`: Its value; null for an amount.
+- `required String note`: The text below the value.
+- `LedgerTone tone = LedgerTone.plain`: What the value means, which sets its colour.
 
-`LedgerFact.money(…)`: A sum: its dollars, and its cents set smaller (`fact_money`). Also takes `num amount`, `bool showSign = false`, `bool showCents = true`. Without `text`.
+`LedgerFact.money(…)`: A fact with an amount as its value. Also takes `num amount`, `bool showSign = false`, `bool showCents = true`. Without `text`.
 
 `LedgerFactColumns`: `two`, `three`, `pair`
 

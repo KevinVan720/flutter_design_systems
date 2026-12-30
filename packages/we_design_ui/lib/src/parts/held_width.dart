@@ -3,11 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], words that grow heavier once they are chosen, at least as wide as
-/// [label] in [heavier]: nothing beside them moves with the choice. Not
-/// exported.
+/// [child] with at least the width of [label] in [heavier], so that nothing
+/// moves when its text gets bold.
 class WeHeldWidth extends SingleChildRenderObjectWidget {
-  /// Holds the width of [label] in [heavier].
+  /// Keeps the width of [label] in [heavier].
   const WeHeldWidth({
     super.key,
     required this.label,
@@ -15,10 +14,10 @@ class WeHeldWidth extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// The words.
+  /// The text.
   final String label;
 
-  /// How they are set once chosen.
+  /// The style of the text when it is selected.
   final TextStyle heavier;
 
   TextPainter _painter(BuildContext context) => TextPainter(

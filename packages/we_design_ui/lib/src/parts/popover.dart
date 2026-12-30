@@ -9,9 +9,9 @@ import 'common.dart';
 import 'ground.dart';
 import 'opening.dart';
 
-/// The piece a popover, a hover card and a tour's card stand on. Not exported.
+/// The box of a popover, a hover card and a card of a tour.
 class WeFloating extends StatelessWidget {
-  /// A piece holding [child].
+  /// A background for [child].
   const WeFloating({
     super.key,
     this.animation,
@@ -19,13 +19,13 @@ class WeFloating extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is; always, when null.
+  /// How visible it is, from 0 to 1; null shows it at once.
   final Animation<double>? animation;
 
-  /// Its look over [WeThemeData.popoverStyle].
+  /// The style, over [WeThemeData.popoverStyle].
   final WeStyle? style;
 
-  /// What is on it.
+  /// The content.
   final Widget child;
 
   @override
@@ -70,13 +70,13 @@ RawPopoverPlacement _placement({bool alignEnd = false}) => RawPopoverPlacement(
   preferredExtent: 240,
 );
 
-/// A piece that opens from a button and holds what the app puts on it: a
-/// filter, a short form, an explanation.
+/// A box with any content that opens from a button, such as a filter or a short
+/// form.
 ///
-/// [builder] builds the button and opens the popover with its anchor's
-/// `toggle`. A press outside, Escape or the `close` that [content] is given
-/// close it, and the focus goes back to the button. For a list of actions take
-/// a [WeMenu].
+/// [builder] builds the button and opens the popover with `anchor.toggle`. A
+/// press outside or Escape closes it.
+///
+/// For a list of actions use a [WeMenu].
 ///
 /// ```dart
 /// WePopover(
@@ -91,7 +91,7 @@ RawPopoverPlacement _placement({bool alignEnd = false}) => RawPopoverPlacement(
 ///
 /// {@category Overlays}
 class WePopover extends StatelessWidget {
-  /// A popover of [content] that opens from what [builder] builds.
+  /// A popover with [content].
   const WePopover({
     super.key,
     required this.builder,
@@ -102,24 +102,25 @@ class WePopover extends StatelessWidget {
     this.style,
   });
 
-  /// Builds the button.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Builds what is on it; `close` closes it.
+  /// Builds the content. Call `close` to close the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How wide it is at most.
+  /// The largest width.
   final double width;
 
-  /// Whether it ends where its button ends, as at the end of a page, and does
-  /// not begin where that begins.
+  /// Whether its end is at the end of the button instead of its start at the
+  /// start.
   final bool alignEnd;
 
-  /// Its look over [WeThemeData.popoverStyle]: the ground, the
-  /// words, the corner and the padding.
+  /// Its style, over [WeThemeData.popoverStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override
@@ -162,10 +163,10 @@ class WePopover extends StatelessWidget {
   }
 }
 
-/// A look ahead at what [child] stands for, while a pointer rests on it or it
-/// has keyboard focus: a person's card over their name.
+/// Shows more about [child] while the pointer is on it or it has the keyboard's
+/// focus, such as a card about a person.
 ///
-/// A finger never sees it, so nothing may be found only there.
+/// It never opens for touch, so show what is important in another place too.
 ///
 /// ```dart
 /// WeHoverCard(
@@ -176,7 +177,7 @@ class WePopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class WeHoverCard extends StatelessWidget {
-  /// [child], with [card] beside it.
+  /// A card for [child].
   const WeHoverCard({
     super.key,
     required this.card,
@@ -185,17 +186,18 @@ class WeHoverCard extends StatelessWidget {
     required this.child,
   });
 
-  /// Builds the card.
+  /// Builds the content of the card.
   final WidgetBuilder card;
 
-  /// How wide the card is at most.
+  /// The greatest width of the card; a quarter more for touch.
   final double width;
 
-  /// The card's look over [WeThemeData.popoverStyle]: the ground, the
-  /// words, the corner and the padding.
+  /// Its style, over [WeThemeData.popoverStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
-  /// What the pointer rests on.
+  /// The widget that the card is about.
   final Widget child;
 
   @override

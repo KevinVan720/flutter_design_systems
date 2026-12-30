@@ -6,14 +6,13 @@ import 'package:flutter/foundation.dart';
 @visibleForTesting
 bool debugSteadyRounds = kIsWeb;
 
-/// [box] as a clip for which the web engine always has the same program.
+/// [box] with corners that differ by a five hundredth of a pixel, for a clip.
 ///
-/// It works a corner out from where it comes to lie. At most places of a page that
-/// scrolls the four come out a millionth from each other, and it cuts by an oval; at
-/// the others by a circle. For each it has a program of its own, once more for every
-/// kind of drawing in the clip, and the page stands still while a browser compiles
-/// it. Corners that differ by a five hundredth of a pixel are never taken for even
-/// ones, and nobody sees it.
+/// The web engine has one shader program for a clip with four equal round corners and
+/// another for one with different corners. Where a clip lies between two pixels, its
+/// equal corners come out different by a rounding error, so a page that scrolls needs
+/// both, for each kind of thing in the clip. The page stops while they are compiled.
+/// With this it always needs the second one. You can't see the difference.
 RRect steadyRound(RRect box) {
   if (!debugSteadyRounds) return box;
   final fits = box.scaleRadii(), r = fits.tlRadius;

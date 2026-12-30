@@ -8,11 +8,10 @@ import 'surface/surface.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// A page of a [AntApp]: it fades in at once as what is on it slides in from
-/// the end of the line, and what is on the page before slides away with it.
+/// A page of an [AntApp], with its transition.
 ///
-/// On iOS a swipe from the edge takes it back, and it follows the finger. On
-/// Android it follows the system's back gesture.
+/// A swipe from the edge goes back on iOS, the system's back gesture on
+/// Android.
 ///
 /// {@category App}
 class AntPageRoute<T> extends RawPageRoute<T> {
@@ -34,8 +33,8 @@ class AntPageRoute<T> extends RawPageRoute<T> {
        );
 }
 
-/// A page of a [AntApp] in a router's list of pages, which comes and goes
-/// as a [AntPageRoute] does.
+/// A page for a router's list of pages, with the transition of an
+/// [AntPageRoute].
 ///
 /// ```dart
 /// Navigator(
@@ -49,7 +48,7 @@ class AntPageRoute<T> extends RawPageRoute<T> {
 ///
 /// {@category App}
 class AntPage<T> extends RawPage<T> {
-  /// A page that shows [child].
+  /// A page with [child].
   const AntPage({
     required super.child,
     super.maintainState,
@@ -69,12 +68,12 @@ class AntPage<T> extends RawPage<T> {
   );
 }
 
-/// The transition of a [AntPageRoute], for a page a router makes
-/// ([RawPage.transitionsBuilder]).
+/// The transition of an [AntPageRoute], for other pages, such as a
+/// [RawPage.transitionsBuilder].
 ///
 /// {@category App}
 class AntPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// The look's transition.
+  /// The transition.
   const AntPageTransitionsBuilder();
 
   @override

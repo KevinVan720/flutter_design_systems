@@ -8,10 +8,8 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'face.dart';
 
-/// One piece of WeUI: a flat box behind [child]. It passes from one [face] to
-/// the next at once, as WeUI's parts do, or in [duration].
-///
-/// Every part stands on one or more.
+/// A rounded box behind [child], for a component of your own. When its [face]
+/// changes, it takes the new one at once, or in [duration].
 ///
 /// ```dart
 /// WeSurface(
@@ -22,7 +20,7 @@ import 'face.dart';
 ///
 /// {@category Surfaces}
 class WeSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A box with [face].
   const WeSurface({
     super.key,
     required this.face,
@@ -32,20 +30,20 @@ class WeSurface extends StatefulWidget {
     this.child,
   });
 
-  /// How it looks.
+  /// The background, the border, the corners and the shadow.
   final WeFace face;
 
   /// How long a change takes.
   final Duration duration;
 
-  /// The opacity of the box, as a route opens; the child's is its own.
+  /// The opacity of the box, not of its [child], while a route opens.
   final Animation<double>? opacity;
 
-  /// How far the box is drawn past [child], off the screen: a sheet's edge
-  /// without its corners.
+  /// How far the box is drawn past [child], such as over the edge of the
+  /// screen.
   final EdgeInsets overhang;
 
-  /// What stands on it.
+  /// The content.
   final Widget? child;
 
   @override
@@ -138,7 +136,7 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Paints a [WeSurface].
+/// The render object of a [WeSurface].
 ///
 /// {@category Surfaces}
 class RenderWeSurface extends RenderProxyBox {
@@ -169,7 +167,7 @@ class RenderWeSurface extends RenderProxyBox {
     }
   }
 
-  /// The face as it is drawn now.
+  /// How it is drawn now, also during a change.
   WeFace get face =>
       WeFace.lerp(_piece.from, _piece.to, _piece.clock?.value ?? 1);
 
@@ -318,8 +316,8 @@ double _reach(List<BoxShadow>? shadows) => [
     shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
 ].fold(0, math.max);
 
-/// Paints the [shadows] a style gives a [box]; round one that lets its ground
-/// through, [isClear], they show round it alone. Not exported.
+/// Paints the [shadows] of [box]. When its background [isClear], they aren't
+/// drawn below it.
 void wePaintShadows(
   Canvas canvas,
   RRect box,

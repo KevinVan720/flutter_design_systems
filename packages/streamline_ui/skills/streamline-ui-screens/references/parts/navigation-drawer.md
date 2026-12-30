@@ -18,7 +18,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required ValueChanged<int>? onDestinationSelected`: Receives the chosen place's index.
 - `bool extended = false`: True: the rail as a sidebar, with labels beside the glyphs.
 - `Widget? header`: Above the places: the app's name.
-- `Widget? action`: A key above the places, such as a `StreamlineFloatingActionButton`.
+- `Widget? action`: A button above the destinations, as a `StreamlineFloatingActionButton`.
 - `Widget? footer`: At the foot of the sidebar.
 
 Used with it: [`StreamlineDestination`](page.md), [`StreamlineIcon`](instruments.md).

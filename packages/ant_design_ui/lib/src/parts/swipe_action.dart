@@ -10,12 +10,12 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind the row of an [AntSwipeAction].
+/// An action of an [AntSwipeAction].
 ///
 /// {@category Containers}
 @immutable
 class AntSwipeButton extends RawSwipeAction {
-  /// An action called [label].
+  /// An action with [label].
   const AntSwipeButton({
     required super.label,
     required super.onPressed,
@@ -25,22 +25,22 @@ class AntSwipeButton extends RawSwipeAction {
     Widget? icon,
   }) : super(isDestructiveAction: danger, leading: icon);
 
-  /// Whether it is in the main colour; grey otherwise.
+  /// Whether it has the primary colour; otherwise it is grey.
   final bool primary;
 
-  /// Its colour, where it is another.
+  /// Another colour.
   final AntHue? hue;
 }
 
-/// Opens and closes an [AntSwipeAction] from outside.
+/// Opens and closes an [AntSwipeAction] from your code.
 ///
 /// {@category Containers}
 typedef AntSwipeActionController = RawSwipeActionsController;
 
-/// A row that a finger pulls aside from the actions behind it.
+/// A row that shows actions when it is swiped to the side.
 ///
-/// A screen reader and the keyboard reach the actions from the row's own menu of
-/// actions, without a swipe.
+/// A screen reader and the keyboard get the actions as a menu, but not
+/// everybody finds them, so put them in another place too.
 ///
 /// ```dart
 /// AntSwipeAction(
@@ -54,7 +54,7 @@ typedef AntSwipeActionController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class AntSwipeAction extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// [child] with [startActions] and [endActions].
   const AntSwipeAction({
     super.key,
     this.startActions = const [],
@@ -66,24 +66,24 @@ class AntSwipeAction extends StatelessWidget {
     required this.child,
   });
 
-  /// The actions a swipe towards the reading end shows, in reading order.
+  /// The actions at the start of the row, in order.
   final List<AntSwipeButton> startActions;
 
-  /// The actions a swipe towards the reading start shows, in reading order: the
-  /// last stands at the edge.
+  /// The actions at the end of the row, in order.
   final List<AntSwipeButton> endActions;
 
   /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Opens and closes it from outside.
+  /// The controller that opens and closes it; null creates one.
   final AntSwipeActionController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// The actions' look over [AntThemeData.swipeActionStyle]: the face, the words
-  /// and the icons.
+  /// The style of the actions, over [AntThemeData.swipeActionStyle].
+  ///
+  /// Doesn't use `padding`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   /// The row.

@@ -19,11 +19,11 @@ A timeline lists events in the order they happened.
 
 `LedgerTimelineEntry(…)`
 
-- `required String when`: When, as printed (Oct 28 · 9:41).
+- `required String when`: When it was, as text.
 - `required String title`: What happened.
-- `String? note`: The line under it.
-- `LedgerTimelineState state = LedgerTimelineState.done`: Done, under way or to come.
-- `Widget? mark`: A mark of your own on the rule in the disc's place, such as a `LedgerWorkMark`; a screen reader then hears its words and not the `state`'s.
+- `String? note`: The text below the title.
+- `LedgerTimelineState state = LedgerTimelineState.done`: Whether it is done, going on or still to come.
+- `Widget? mark`: A mark of your own, such as a `LedgerWorkMark`; null shows the `state`.
 
 Used with it: [`LedgerButton`](button.md).
 

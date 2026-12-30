@@ -1,5 +1,4 @@
-/// Ledger: records kept in ink. Warm paper, dark rules and dot leaders,
-/// engraved serif figures, mono amounts and a green seal.
+/// Ledger, a design system for apps about money, in the style of a bank book.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

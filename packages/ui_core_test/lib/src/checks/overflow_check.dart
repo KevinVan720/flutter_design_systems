@@ -1,43 +1,33 @@
 part of '../checks.dart';
 
-/// Whether anything on a screen overflows its row or column, the fault large
-/// text brings out: text that fits at 1x outgrows its row at 2x.
+/// Finds a [Row], a [Column] or a [Flex] whose children need more space than it
+/// has, often because the user has larger text.
 ///
-/// A [Row], a [Column] or a [Flex] whose children need more room along it than
-/// it has paints them past its end (Flutter's yellow and black stripes in a
-/// debug build) or cuts them: either way part of a control or of its text can't
-/// be seen. Each overflowing row and column is named by the first text or
-/// control it holds: `a row holding "No time logged this week" overflows its
-/// 134 px by 21 px at its foot`. Offstage and unpainted boxes are left out, as
-/// are rows and columns inside a scroll view's cache past what it shows.
+/// Other widgets that can overflow, such as a `Stack`, aren't checked. It works
+/// even if the app hides Flutter's own overflow errors.
 ///
-/// Run it at the text sizes a design system claims, 2x among them, as a reader
-/// with large text sets the device's: pump the screen with `MediaQuery(data:
+/// Run it with larger text too. Put `MediaQuery(data:
 /// MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)))` round
-/// it, then:
+/// the screen, then:
 ///
 /// ```dart
 /// const DesignOverflowCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
-///
-/// It reads layout boxes, and no pixels: it holds in a release build and
-/// where an app's own error handler swallows Flutter's overflow report.
 @immutable
 class DesignOverflowCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignOverflowCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
     this.tolerance = 0.5,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -45,11 +35,10 @@ class DesignOverflowCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// How far, in logical pixels, children may stand past their row.
+  /// How far the children can be past the end, in logical pixels.
   final double tolerance;
 
-  /// Checks every row and column under [context] that is laid out and
-  /// painted.
+  /// Checks the rows and columns under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);

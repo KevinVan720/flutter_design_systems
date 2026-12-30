@@ -4,20 +4,10 @@ import 'package:flutter/widgets.dart';
 import '../../parts/option.dart';
 import '../../theme.dart';
 
-/// A square box to tick, 24 points, inside a 2-point text colour edge, its
-/// [labelText] beside it and a [helperText] under that; the whole row takes
-/// the press. A keyboard focus rings the box in yellow. Stand several in a
-/// `CivicFieldset` that asks the question.
+/// A checkbox with a label.
 ///
-/// With [tristate], a null [value] shows a bar: some of a group ticked.
-///
-/// Reads [CivicStyle]'s fill (the box), foreground (the tick and the
-/// words), edge (the box's edge) and textStyle (the text): its `style:`,
-/// then [CivicThemeData.checkboxStyle].
-///
-/// A page that asks one question can take GOV.UK's bigger box, its
-/// `style:` a `CivicStyle.from(fixedSize: const Size.square(40))`;
-/// [CivicThemeData.choiceBox] shows it for a whole app.
+/// For several under one question, use a [CivicCheckboxGroup]. For a larger
+/// box, give it a `CivicStyle.from(fixedSize: const Size.square(40))`.
 ///
 /// ```dart
 /// CivicCheckbox(
@@ -28,7 +18,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicCheckbox extends StatelessWidget {
-  /// A box to tick.
+  /// A checkbox.
   const CivicCheckbox({
     super.key,
     required this.value,
@@ -41,20 +31,19 @@ class CivicCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null);
 
-  /// Whether it is ticked; null shows the bar when [tristate].
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the new value on a press; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// The text beside the box; null stands the box alone (name it with a
-  /// `Semantics` label).
+  /// The label; without one, name it with a `Semantics` widget.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// Whether a press steps through ticked, unticked and the bar.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
   /// {@macro civic.focusNode}
@@ -63,7 +52,7 @@ class CivicCheckbox extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for this checkbox's look.
+  /// Its style, over [CivicThemeData.checkboxStyle].
   ///
   /// Doesn't use `iconSize` and `shadows`.
   final CivicStyle? style;

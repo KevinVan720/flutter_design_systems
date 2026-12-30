@@ -19,7 +19,7 @@ An avatar stands for a person, with a photo or initials.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Requests focus when the control first appears.
 - `AlignmentDirectional tapAlignment = AlignmentDirectional.center`: Positions the avatar within its larger hit target.
-- `double? maxTextScale = LedgerTag.textScale`: The most the disc and its letters grows with the reader's text: `LedgerTag.textScale` (130%) by default, null to follow the app's text all the way.
+- `double? maxTextScale = LedgerTag.textScale`: The most it grows with the device's text size, as a multiple; null has no limit.
 
 Used with it: [`LedgerButton`](button.md).
 

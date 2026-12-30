@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showWeSideSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on a `WeSideSheet` that comes in at `edge`, `width` wide or the window less 56.
+`showWeSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the side of the window and returns what it is closed with; null when the user closes it another way.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the sheet's content.

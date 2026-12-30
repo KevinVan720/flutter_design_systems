@@ -25,11 +25,11 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `CarbonSegment<T>(…)`
 
-- `required T value`: What choosing it chooses.
-- `required String label`: Its text.
-- `Widget? icon`: A glyph before its text.
-- `Widget? badge`: A small count after its text, beside it: a `CarbonBadge`, say.
-- `String? semanticLabel`: Its name for a screen reader, when its text is not, or not alone: a `badge`'s figure is not heard, so say what it counts here ("Open, 4 tasks").
+- `required T value`: What it stands for.
+- `required String label`: Its label.
+- `Widget? icon`: An icon before the label.
+- `Widget? badge`: Something after the label, such as a `CarbonBadge`.
+- `String? semanticLabel`: The name for a screen reader, such as "Open, 4 tasks"; null uses the label.
 
 ## Choose a layout
 

@@ -13,12 +13,12 @@ import 'spin.dart';
 import 'status.dart';
 import 'steps.dart';
 
-/// One thing that happens on an [AntTimeline].
+/// An item of an [AntTimeline].
 ///
 /// {@category Data}
 @immutable
 class AntTimelineItem {
-  /// An item that says [child].
+  /// An item with [child].
   const AntTimelineItem({
     required this.child,
     this.label,
@@ -28,27 +28,27 @@ class AntTimelineItem {
     this.semanticLabel,
   });
 
-  /// What happens.
+  /// The content.
   final Widget child;
 
-  /// When: before the line.
+  /// What is on the other side of the line, such as the time.
   final Widget? label;
 
-  /// Its ring's colour: blue, or a status's; grey for a neutral one.
+  /// The status, which sets the colour of its mark.
   final AntStatus status;
 
-  /// A sign in place of the ring.
+  /// The icon, instead of the mark.
   final Widget? icon;
 
-  /// Whether it goes on now: an arc turns in place of the ring, and the line to
-  /// it is dotted.
+  /// Whether it is still running. Without an [icon] it has a spinner, and the
+  /// line to it is dotted.
   final bool loading;
 
-  /// What a screen reader says of its ring or sign.
+  /// The name of the mark for a screen reader.
   final String? semanticLabel;
 }
 
-/// What happened, from the top down along one line.
+/// Events below each other, joined by a line.
 ///
 /// ```dart
 /// const AntTimeline(
@@ -65,14 +65,16 @@ class AntTimelineItem {
 ///
 /// {@category Data}
 class AntTimeline extends StatelessWidget {
-  /// A line of [items].
+  /// A timeline with [items].
   const AntTimeline({super.key, required this.items, this.style});
 
-  /// What happens, from the top.
+  /// The events, from top to bottom.
   final List<AntTimelineItem> items;
 
-  /// Its look over [AntThemeData.timelineStyle]: the words and the line
-  /// ([AntStyle.sideColor]).
+  /// Its style, over [AntThemeData.timelineStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, `sideColor`, the colour of the
+  /// line, and `iconColor`.
   final AntStyle? style;
 
   @override

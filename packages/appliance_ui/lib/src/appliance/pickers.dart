@@ -1,8 +1,6 @@
-/// Appliance's pickers: [ApplianceCombobox] (a well that suggests as you
-/// type), [ApplianceTagInput] (choices latched into a well as small keys),
-/// [ApplianceChip] (a small key that latches, or one that removes),
-/// [ApplianceDropZone] (a tray a file is dropped in) and
-/// [ApplianceColorPicker] (a colour window over two faders).
+/// Components to choose or add something: [ApplianceCombobox],
+/// [ApplianceTagInput], [ApplianceChip], [ApplianceDropZone] and
+/// [ApplianceColorPicker].
 library;
 
 import 'dart:math' as math;
@@ -29,7 +27,7 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawOptionSearch;
 
-/// A well's surface in [states], as a text field draws it.
+/// The surface of a text field in [states].
 ApplianceSurfaceDecoration _wellFace(
   ApplianceThemeData theme,
   Set<WidgetState> states, {
@@ -45,7 +43,7 @@ ApplianceSurfaceDecoration _wellFace(
   );
 }
 
-/// The plate an open list of suggestions stands on.
+/// The panel of a list of suggestions.
 // As far from its field as a select's, over it and under it.
 Widget _plate(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.tight + 2),
@@ -72,22 +70,19 @@ Widget _option(
   states: states,
 );
 
-/// A combobox: a well that suggests as you type, the select's up-and-down
-/// legend at its end. The suggestions open on a plate under it, the one
-/// chosen with its lamp lit; the pointer and the arrows light the same row;
-/// Enter takes it and the field keeps the focus.
+/// A text field with a list of suggestions, which gets shorter while the user
+/// types. The arrow keys move in the list, and Enter chooses.
 ///
-/// [options] are filtered by the text; [search] looks them up instead (it
-/// may be async: [debounceDuration] lets the typing rest first; while it
-/// looks the plate says so, and when it fails the plate says that with a
-/// row to try again). [requireSelection] puts back the chosen option's words
-/// when the field is left on something else.
+/// Give the [options], or a [search] that finds them, also on a server: while
+/// it runs the list says so, and when it fails there is a row to try again.
+/// With [requireSelection] the text goes back to the chosen option when the
+/// user leaves the field.
 ///
 /// ```dart
 /// ApplianceCombobox<String>(labelText: 'Town', options: const ['Leith', 'Portobello'], onSelected: (town) {})
 /// ```
 class ApplianceCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox over [options].
+  /// A field with suggestions from [options] or [search].
   const ApplianceCombobox({
     super.key,
     this.options = const [],
@@ -113,22 +108,23 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// What can be chosen.
+  /// The options.
   final List<T> options;
 
-  /// Looks the text up instead of filtering [options].
+  /// Finds the options for the text, in place of a filter over [options].
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the user must stop typing before [search] runs; null runs it at
+  /// once.
   final Duration? debounceDuration;
 
-  /// The option chosen, its lamp lit in the list.
+  /// The chosen option, which has its light on in the list.
   final T? value;
 
-  /// Called with the option chosen.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
-  /// An option's words; `toString` otherwise.
+  /// The text of an option; null uses its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// The label above it.
@@ -143,44 +139,41 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What the list says when nothing fits the text; null reads the reader's
-  /// words ("No results").
+  /// The text of the list when nothing fits; null says "No results" in the
+  /// user's language.
   final String? emptyLabel;
 
-  /// Whether leaving the field puts back the chosen option's words.
+  /// Whether the text goes back to that of the chosen option when the user
+  /// leaves the field.
   final bool requireSelection;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The text's controller; one you give is yours to dispose.
+  /// The controller for the text; null creates one. You dispose the one you
+  /// give.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   final ApplianceStyle? style;
 
   @override
@@ -349,9 +342,7 @@ class _ApplianceComboboxState<T extends Object>
   }
 }
 
-/// The select's up-and-down legend at the end of a combobox's well: it says
-/// the well opens a list, and a press on it opens the list as a press on
-/// the text does. The well's own node is the one a screen reader uses.
+/// The arrows at the end of a field with suggestions, which open the list.
 class _ListLegend extends StatelessWidget {
   const _ListLegend({required this.field, required this.enabled});
 
@@ -391,17 +382,18 @@ class _ListLegend extends StatelessWidget {
   }
 }
 
-/// A tag input: the choices made stand in the well as small keys, each with
-/// its own remove key, the text typed after them. Suggestions open on a
-/// plate under it; Enter (or a comma) takes the highlighted one, or what was typed
-/// when [onCreate] makes one of it, and the field keeps the focus for the
-/// next. Backspace in an empty field removes the last.
+/// A text field that holds several options, each as a small button that can be
+/// removed. It suggests [options] while the user types.
+///
+/// Enter or a comma adds the highlighted option, or the text itself when
+/// [onCreate] makes an option of it. Backspace in an empty field removes the
+/// last one.
 ///
 /// ```dart
 /// ApplianceTagInput<String>(labelText: 'Rooms', values: const ['Kitchen'], options: const ['Kitchen', 'Hall', 'Garden'], onChanged: (rooms) {})
 /// ```
 class ApplianceTagInput<T extends Object> extends StatefulWidget {
-  /// A tag input holding [values].
+  /// A field with [values].
   const ApplianceTagInput({
     super.key,
     required this.values,
@@ -425,25 +417,27 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// The choices made.
+  /// The chosen options, in order.
   final List<T> values;
 
-  /// Called with the choices after a change; null puts it out of use.
+  /// Called with the options after a change; null disables it.
   final ValueChanged<List<T>>? onChanged;
 
-  /// What can be chosen.
+  /// The options to choose from.
   final List<T> options;
 
-  /// Looks the text up instead of filtering [options].
+  /// Finds the options for the text, in place of a filter over [options].
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the user must stop typing before [search] runs; null runs it at
+  /// once.
   final Duration? debounceDuration;
 
-  /// Makes a choice of words typed that match no option; null: only options.
+  /// Makes an option from a text that isn't one of [options]; null allows only
+  /// those.
   final T? Function(String text)? onCreate;
 
-  /// An option's words; `toString` otherwise.
+  /// The text of an option; null uses its `toString`.
   final String Function(T option)? displayStringForOption;
 
   /// The label above it.
@@ -458,35 +452,30 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// A remove key's name for a screen reader; null says the reader's word
-  /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove").
+  /// The name of the button that removes an option, for a screen reader; null
+  /// says "Remove" in the user's language.
   final String? deleteLabel;
 
-  /// The most choices.
+  /// The largest number of options; null has no limit.
   final int? maxTags;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
@@ -672,17 +661,14 @@ class _ApplianceTagInputState<T extends Object>
   }
 }
 
-/// A run of tags' height: the field's row (its height less a hairline pair
-/// above and below), taller as the words grow and never under the minimum touch
-/// target, so a tag's remove key reaches a finger's whole run.
+/// The height of a row of options in the field, which grows with the text.
 double _tagRow(BuildContext context, ApplianceThemeData theme) => math.max(
   applianceGrownHeight(context, theme.controlHeight) -
       2 * ApplianceSpacing.nudge,
   RawTapTargets.of(context).sizeOn().height,
 );
 
-/// A choice latched into a tag input's well: a small key with its text and
-/// a remove key.
+/// An option in the field, with a button to remove it.
 class _TagKey extends StatelessWidget {
   const _TagKey({
     required this.look,
@@ -782,18 +768,16 @@ class _TagKey extends StatelessWidget {
   }
 }
 
-/// A chip: a small key. Given [selected] or [onSelected] it latches (a
-/// filter, a choice), as a `FilterChip` does: down, its lamp lit, until
-/// pressed again; with [selected] given and a null [onSelected] it is out of
-/// use and keeps its state. With [onDeleted] it carries a remove key (a
-/// choice made, a recipient). A chip with no [selected] and no [onSelected]
-/// is shown only, as a `Chip` is.
+/// A small button, as for a filter. With [selected] or [onSelected] it stays
+/// down when selected, with its light on, as Material's `FilterChip`. With
+/// [onDeleted] it has a button to remove it. Without any of them it only shows
+/// its label.
 ///
 /// ```dart
 /// ApplianceChip(const Text('In stock'), selected: true, onSelected: (on) {})
 /// ```
 class ApplianceChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip with [label].
   const ApplianceChip(
     this.label, {
     super.key,
@@ -806,30 +790,28 @@ class ApplianceChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its text: a [Text] in the chip's print, cap-centred on one line (said
-  /// to a screen reader), or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// Whether it is latched down, whether or not it takes presses; null: a
-  /// chip that does not latch, unless [onSelected] is given (then up).
+  /// Whether it is selected. With null it can't be selected, unless
+  /// [onSelected] is given.
   final bool? selected;
 
-  /// Called with its new state when pressed; null: it takes no presses (a
-  /// chip given [selected] is out of use, keeping its state; any other is
-  /// shown only).
+  /// Called with the new state when it is pressed. With null it can't be
+  /// pressed; one with [selected] is then disabled.
   final ValueChanged<bool>? onSelected;
 
-  /// Removes it; null: no remove key.
+  /// Called by the button to remove it; null shows no button.
   final VoidCallback? onDeleted;
 
-  /// The remove key's name for a screen reader; null says the reader's word
-  /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove") and [label].
+  /// The name of the button that removes it, for a screen reader; null says
+  /// "Remove" in the user's language, with [label].
   final String? deleteLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Its style, over [ApplianceThemeData.chipStyle].
@@ -1056,21 +1038,15 @@ class ApplianceChip extends StatelessWidget {
   }
 }
 
-/// A file drop zone, with a button that picks a file instead.
-///
-/// A tray a file is dropped in: sunk deep into the panel, a glyph and the
-/// words saying what goes in it, and a key to choose one instead. While a
-/// file is dragged over it ([active]) its lamp lights and its border glows in
-/// the signal colour.
-///
-/// It draws the tray; the app picks or receives the file (a file picker on
-/// [onPressed], a drop target round it).
+/// An area to drop a file on, with a button to choose one. It only shows the
+/// area: your app opens the file picker in [onPressed], puts a drop target
+/// round it and sets [active] while a file is over it.
 ///
 /// ```dart
 /// ApplianceDropZone(label: const Text('Drop a photo of the receipt'), buttonLabel: 'Choose a file', onPressed: () {})
 /// ```
 class ApplianceDropZone extends StatelessWidget {
-  /// A tray asking for [label].
+  /// An area with [label].
   const ApplianceDropZone({
     super.key,
     required this.label,
@@ -1083,32 +1059,31 @@ class ApplianceDropZone extends StatelessWidget {
     this.errorText,
   });
 
-  /// What goes in it: a [Text] in the tray's print, or any widget as given.
+  /// The label, which says what to drop: a [Text] or any widget.
   final Widget label;
 
-  /// Chooses a file; null disables the tray.
+  /// Called by the button to choose a file; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key's legend; null says [ApplianceLocalizations.chooseFileLabel]
-  /// ("Choose a file").
+  /// The label of the button; null uses
+  /// [ApplianceLocalizations.chooseFileLabel], "Choose a file".
   final String? buttonLabel;
 
-  /// What it takes ("PNG or JPG, up to 10 MB").
+  /// A text below the label, as "PNG or JPG, up to 10 MB".
   final Widget? hint;
 
-  /// The glyph beside the lamp, over the text; null: the upload glyph.
+  /// The icon above the label; null shows one for an upload.
   final Widget? icon;
 
-  /// Whether a file is being dragged over it.
+  /// Whether a file is held over it; its light is then on.
   final bool active;
 
-  /// What is wrong with the file, under the zone beside a red lamp, as a
-  /// text field shows it; the zone's key says it is invalid. Null, the zone is not in error.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its style, over [ApplianceThemeData.panelStyle]: fill (the tray).
+  /// Its style, over [ApplianceThemeData.panelStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `iconSize` and `tapTargetSize`.
+  /// Doesn't use `foregroundColor`. Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1306,7 +1281,7 @@ class ApplianceDropZone extends StatelessWidget {
   }
 }
 
-/// The saturation and brightness of a hue, painted.
+/// Draws the saturation and brightness of a hue.
 class _AreaPainter extends CustomPainter {
   _AreaPainter(this.hue);
 
@@ -1341,7 +1316,7 @@ class _AreaPainter extends CustomPainter {
   bool shouldRepaint(_AreaPainter old) => old.hue != hue;
 }
 
-/// A channel's run of colour, painted.
+/// Draws the colours of a slider.
 class _ChannelPainter extends CustomPainter {
   _ChannelPainter(this.channel, this.color, {required this.rtl});
 
@@ -1384,18 +1359,16 @@ class _ChannelPainter extends CustomPainter {
       old.channel != channel || old.color != color || old.rtl != rtl;
 }
 
-/// A colour picker: the colour's window (saturation across, brightness
-/// down) behind smoked glass, a ring marking the colour, and faders for its
-/// hue (and, with [showAlpha], how solid it is) under it.
+/// A colour picker: an area for saturation and brightness, with a slider for
+/// the hue below and one for the opacity with [showAlpha].
 ///
-/// With no [controller] it holds its own colour, black to start;
-/// [onChanged] says each new one.
+/// Without a [controller] it begins with black and keeps the colour itself.
 ///
 /// ```dart
 /// ApplianceColorPicker(onChanged: (colour) {})
 /// ```
 class ApplianceColorPicker extends StatefulWidget {
-  /// A picker for [controller]'s colour.
+  /// A picker for the colour of [controller].
   const ApplianceColorPicker({
     super.key,
     this.controller,
@@ -1405,27 +1378,22 @@ class ApplianceColorPicker extends StatefulWidget {
     this.style,
   });
 
-  /// The colour; yours to dispose. Null: the picker makes its own (black
-  /// to start) and disposes it.
+  /// The controller for the colour, which you create and dispose; null creates
+  /// one that begins with black.
   final RawColorController? controller;
 
-  /// Called with the colour each time it changes, by the picker or through
-  /// [controller].
+  /// Called with the colour each time it changes, also through [controller].
   final ValueChanged<Color>? onChanged;
 
-  /// Whether a fader sets how solid it is.
+  /// Whether there is a slider for the opacity.
   final bool showAlpha;
 
-  /// The window's height.
+  /// The height of the area.
   final double areaHeight;
 
-  /// Its style, over [ApplianceThemeData.displayStyle]: fill (the area's
-  /// well), and corners or shape (the well's; the colours inside follow
-  /// them, a cap's inset in).
+  /// The style of the area, over [ApplianceThemeData.displayStyle].
   ///
-  /// `textStyle` and `iconSize` don't apply: it prints no words or glyphs.
-  ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor` and `textStyle`.
   final ApplianceStyle? style;
 
   @override

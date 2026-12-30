@@ -1,4 +1,4 @@
-/// Ledger's heatmap and scatter chart: ink and engraving on ruled paper.
+/// A heatmap, a scatter chart, a ruler and a dial.
 library;
 
 import 'dart:math' as math;
@@ -25,22 +25,9 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A grid of values as engraved squares, as Ledger rules a book: each cell a
-/// square ruled in ink, hatched closer the greater its value and solid at the
-/// top of the scale, values below zero (on a scale that crosses it) hatched
-/// the other way in the overspend's vermilion; the picked cell, and the
-/// app's own ([highlight]), framed in the accent, its value on a ruled slip.
-/// While its focus shows, the accountant's double rule stands beneath it.
+/// A grid of values in which a stronger pattern is a greater value.
 ///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// A mouse, a finger or the arrow keys pick a cell, and its value is shown.
 ///
 /// ```dart
 /// LedgerHeatmap(
@@ -54,7 +41,7 @@ part 'value_pickers.dart';
 /// )
 /// ```
 class LedgerHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const LedgerHeatmap({
     super.key,
     required this.values,
@@ -76,49 +63,48 @@ class LedgerHeatmap extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values of each row; null is an empty cell.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns; those that don't fit are left out.
   final List<String> columnLabels;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The value with the lightest pattern; null takes the least one.
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The value with the strongest pattern; null takes the greatest one.
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// How the values are written, such as with a unit; null writes only the
+  /// number.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// Writes a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell with a border of its own, such as today.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether the pattern is explained below the grid.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader says of the values; null puts it together from them.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// The text when there are no values; null shows one in the app's language.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the cell that is picked, or with null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -127,10 +113,7 @@ class LedgerHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// Whether a tap and a drag pick a cell, or go to what is around the grid.
   final RawChartInteraction interaction;
 
   @override
@@ -407,14 +390,14 @@ class _LedgerHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// Paints the explanation of the pattern.
 class _LedgerRampPainter extends CustomPainter {
   _LedgerRampPainter(this.ink, {required this.signed, required this.rtl});
 
   final _LedgerDataInk ink;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether the least value is on the right.
   final bool rtl;
 
   @override
@@ -436,22 +419,9 @@ class _LedgerRampPainter extends CustomPainter {
       old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
-/// Points against two scales, as Ledger engraves a chart: an ink ring per
-/// point (a series a mark: a ring, a square, a triangle, a diamond) on dotted
-/// rules over a double ink rule; the picked one solid in the accent with a
-/// dotted drop to the base and its values on a ruled slip. While its focus
-/// shows, the accountant's double rule stands beneath it.
+/// Points by two values, such as price and size, in one series or several.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// A mouse, a finger or the arrow keys pick a point, and its values are shown.
 ///
 /// ```dart
 /// LedgerScatterChart(
@@ -483,36 +453,36 @@ class LedgerScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The points.
   final List<RawChartSeries> series;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height, without the names of the series below it.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// Writes a value of the horizontal axis; null writes only the number.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// Writes a value of the vertical axis, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// How the values of the vertical axis are written, such as with a unit; null
+  /// writes only the number.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader says of the values; null puts it together from them.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// The text when there are no points; null shows one in the app's language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -521,10 +491,7 @@ class LedgerScatterChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// Whether a tap and a drag pick a point, or go to what is around the chart.
   final RawChartInteraction interaction;
 
   @override
@@ -782,7 +749,7 @@ class _LedgerScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Paints the mark of a series beside its name.
 class _LedgerKeyPainter extends CustomPainter {
   _LedgerKeyPainter(this.ink, this.series);
 
@@ -798,8 +765,7 @@ class _LedgerKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// The box with the value that is picked.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -811,8 +777,7 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far below the point the box is when there is no room above it.
   final double extent;
   final Widget child;
 
@@ -860,8 +825,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.lift != lift || old.extent != extent;
 }
 
-/// The mark of series [shape]: a disc, a square, a triangle, a diamond, in
-/// turn, each about as heavy as a disc of [radius] round [centre].
+/// The mark of a series: a circle, a square, a triangle or a diamond.
 Path _markPath(int shape, Offset centre, double radius) {
   switch (shape % 4) {
     case 0:
@@ -899,18 +863,14 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// How many ticks there are for each number, so that the numbers don't touch.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Paints the names below a chart, as many as fit.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {

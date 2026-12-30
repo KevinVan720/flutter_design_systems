@@ -11,12 +11,10 @@ import 'row_place.dart';
 
 // What the rows of a list, a table and a tree share. Not exported.
 
-/// The ground of a chosen row: as grey as one that is held. Paler, on a white
-/// block, it was the page's own grey, and the row gone. Not exported.
+/// The background of a selected row.
 Color weRowChosen(WeColors colors) => colors.line;
 
-/// The face of a row: none at rest, grey while it is held, and a pale grey for
-/// the one [selected] of many.
+/// How a row looks in its states, and when it is [selected].
 WeFace weRowFace(
   WePart part, {
   bool selected = false,
@@ -31,8 +29,7 @@ WeFace weRowFace(
   focusGap: -2,
 );
 
-/// A row on its face: [lead], then a line or two of words, then [end] and the
-/// arrow of a row that leads on. 56 high with one line.
+/// A row with [lead], a title, a second line, [end] and an arrow.
 Widget weRow(
   BuildContext context,
   WePart part, {
@@ -136,12 +133,12 @@ Widget weRow(
   );
 }
 
-/// The arrow at the end of a row that leads on, 12 wide.
+/// The arrow at the end of a row that opens something.
 class WeRowArrow extends StatelessWidget {
-  /// An arrow in [color].
+  /// An arrow.
   const WeRowArrow({super.key, this.color});
 
-  /// Its colour; the icons' round it when null.
+  /// The colour; that of the icons when null.
   final Color? color;
 
   @override

@@ -5,17 +5,15 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/flap.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. The digits that change turn over as the flaps of a clock radio do:
-/// the upper half of the old one falls, and the lower half of the new one
-/// follows it down. A screen reader hears the value it lands on alone. Under
-/// Reduce Motion it changes in place.
+/// A number that shows its change: the digits that change turn over, as on a
+/// flip clock. A screen reader reads only the new value, and with Reduce Motion
+/// the number changes at once.
 ///
 /// ```dart
 /// const ApplianceCounter(value: 1204)
 /// ```
 class ApplianceCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// The number [value].
   const ApplianceCounter({
     super.key,
     required this.value,
@@ -28,21 +26,19 @@ class ApplianceCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, as with a currency; null writes it as Dart does.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How much later each digit moves than the one before it, from the start;
+  /// zero moves all together.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [ApplianceThemeData.counterStyle].
+  /// Its style, over [ApplianceThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final ApplianceStyle? style;
 
   @override

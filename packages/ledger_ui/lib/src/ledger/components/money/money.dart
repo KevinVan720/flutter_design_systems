@@ -16,41 +16,38 @@ import '../../parts/rules.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// How large an engraved figure stands, on a phone and on the desktop. The
-/// sizes are the
-/// `quire` preset's; another preset scales them with its figure.
+/// The size of a [LedgerFigure].
 enum LedgerFigureSize {
-  /// 88 on both: a page's figure that does not grow (a statement's).
+  /// 88, for the main amount of a page.
   page(88, 88),
 
-  /// 88, 152 on the desktop: a page's head (a balance, a month's spending).
+  /// 88, and 152 from 1024 wide, for the main amount at the top of a page.
   hero(88, LedgerChromeMetrics.heroFigureWide),
 
-  /// 88, 120 on the desktop: a transaction's receipt.
+  /// 88, and 120 from 1024 wide, for a receipt.
   receipt(88, LedgerChromeMetrics.receiptFigureWide),
 
-  /// 88, 72 on the desktop: a card's balance beside its card.
+  /// 88, and 72 from 1024 wide, for an amount beside a bank card.
   card(88, LedgerChromeMetrics.cardFigureWide),
 
-  /// 56, 72 on the desktop: an amount under review before it moves.
+  /// 56, and 72 from 1024 wide, for an amount to be confirmed.
   entry(LedgerChromeMetrics.entryFigure, LedgerChromeMetrics.entryFigureWide),
 
-  /// 44, 56 on the desktop: a section's figure.
+  /// 44, and 56 from 1024 wide, for the amount of a section.
   section(44, LedgerChromeMetrics.sectionFigureWide),
 
-  /// 28 on a 30 line: a figure in a row of facts.
+  /// 28, for an amount in a row of facts.
   small(28, 28);
 
   const LedgerFigureSize(this.phone, this.desk);
 
-  /// Its size on a phone.
+  /// The text size on a phone.
   final double phone;
 
-  /// Its size from 1024.
+  /// The text size from 1024 wide.
   final double desk;
 
-  /// Its style in [t]: the figure's own step for [small], else the theme's
-  /// figure (or a section's) grown to the size.
+  /// The text style in [t], [wide] or not.
   TextStyle styleIn(LedgerThemeData t, {required bool wide}) {
     final px = wide ? desk : phone;
     return switch (this) {
@@ -61,12 +58,9 @@ enum LedgerFigureSize {
   }
 }
 
-/// The engraved figure, a page's one amount as Ledger sets it in the
-/// serif: its `$` (and its sign) hung at the cap height at .34 of
-/// the size in the secondary text colour, the dollars, and the cents raised to the
-/// same height and underlined like a cheque's. [tone] colours it; [showSign] puts
-/// the plus on money received; [showCents] false drops the cents (a goal's
-/// whole dollars). Read aloud as one amount.
+/// A large amount, such as the balance at the top of a page.
+///
+/// For an amount in a row, use a [LedgerAmount].
 ///
 /// ```dart
 /// LedgerFigure(78182.56, size: LedgerFigureSize.hero)
@@ -76,7 +70,7 @@ enum LedgerFigureSize {
 /// LedgerFigure(3412.50, tone: LedgerTone.moneyIn, showSign: true, size: LedgerFigureSize.receipt)
 /// ```
 class LedgerFigure extends StatelessWidget {
-  /// The engraved figure of [amount].
+  /// The amount [amount].
   const LedgerFigure(
     this.amount, {
     this.size = LedgerFigureSize.page,
@@ -87,27 +81,25 @@ class LedgerFigure extends StatelessWidget {
     super.key,
   });
 
-  /// The amount in dollars; a negative carries the true minus.
+  /// The amount, in the currency of the [LedgerHost].
   final num amount;
 
-  /// How large it stands.
+  /// Its size.
   final LedgerFigureSize size;
 
-  /// How it is coloured.
+  /// What it means, which sets its colour.
   final LedgerTone tone;
 
-  /// Whether a positive amount carries its plus.
+  /// Whether a positive amount has a "+".
   final bool showSign;
 
-  /// Whether the cents are shown.
+  /// Whether it has its cents.
   final bool showCents;
 
-  /// Its look, over `components.figure`.
+  /// Its style, over [LedgerComponentThemes.figure]. `side` is the line below
+  /// the cents.
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: a figure is text, and
-  /// the rule under its cents is a line, not a surface.
-  ///
-  /// Uses only `foreground`, `side`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `side`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -232,38 +224,32 @@ class LedgerFigure extends StatelessWidget {
   }
 }
 
-/// How large a ledger amount stands.
+/// The size of a [LedgerAmount].
 enum LedgerAmountSize {
-  /// 14 on 20, medium: a row's amount.
+  /// 14, for an amount in a row.
   row(14, FontWeight.w500),
 
-  /// 15 on 20, bold: a statement's total. Ledger asks
-  /// 600 of a mono it loads at 400 and 500 only, and the browser thickens
-  /// the 500 cut; Flutter thickens a cut only for a weight 200 over its
-  /// own, so the total asks 700 of the same 500.
+  /// 15 and bold, for a total.
   total(LedgerChromeMetrics.totalAmount, FontWeight.w700),
 
-  /// 13 on 20, medium: an option's amount in a menu, a tile's.
+  /// 13, for an amount in a menu.
   small(13, FontWeight.w500),
 
-  /// 12 on 20, medium: a holding's change today.
+  /// 12, for a change.
   today(12, FontWeight.w500);
 
   const LedgerAmountSize(this.size, this.weight);
 
-  /// Its size in the `quire` preset (another scales it with its amount).
+  /// The text size, in Ledger's own theme.
   final double size;
 
-  /// Its weight.
+  /// The font weight.
   final FontWeight weight;
 }
 
-/// The ledger amount, as Ledger sets money in its rows: the
-/// mono at 14 on 20, its sign and dollars in the [tone]'s colour, its cents
-/// receding (regular, in the tone's more muted text colour): money out in the text colour,
-/// [LedgerTone.moneyIn] green, [LedgerTone.over] vermilion, a
-/// [LedgerTone.move] between the owner's own accounts quiet and regular.
-/// [showSign] puts the plus on a positive amount. Read aloud as one amount.
+/// An amount in a row or a table.
+///
+/// For a large one, use a [LedgerFigure].
 ///
 /// ```dart
 /// LedgerAmount(-84.25)
@@ -273,7 +259,7 @@ enum LedgerAmountSize {
 /// LedgerAmount(3412.50, tone: LedgerTone.moneyIn, showSign: true)
 /// ```
 class LedgerAmount extends StatelessWidget {
-  /// The ledger amount of [amount], coloured by [tone].
+  /// The amount [amount].
   const LedgerAmount(
     this.amount, {
     this.tone = LedgerTone.plain,
@@ -284,9 +270,8 @@ class LedgerAmount extends StatelessWidget {
     super.key,
   });
 
-  /// A transaction's amount as the activity sets it (`tx_amt`): signed,
-  /// green when money came in, quiet when it only [moved] between the
-  /// owner's accounts (a transfer, a card's payment).
+  /// The amount of a payment, with its sign: green when money was received, and
+  /// grey when it only [moved] between one's own accounts.
   const LedgerAmount.entry(
     this.amount, {
     bool moved = false,
@@ -301,24 +286,24 @@ class LedgerAmount extends StatelessWidget {
            ? LedgerTone.moneyIn
            : LedgerTone.plain;
 
-  /// The amount in dollars; a negative carries the true minus.
+  /// The amount, in the currency of the [LedgerHost].
   final num amount;
 
-  /// How it is coloured.
+  /// What it means, which sets its colour.
   final LedgerTone tone;
 
-  /// Whether a positive amount carries its plus.
+  /// Whether a positive amount has a "+".
   final bool showSign;
 
-  /// How large it stands.
+  /// Its size.
   final LedgerAmountSize size;
 
-  /// How it aligns in a box wider than itself.
+  /// Where it is in a wider space.
   final TextAlign? textAlign;
 
-  /// Its look, over `components.figure`.
+  /// Its style, over [LedgerComponentThemes.figure].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -392,15 +377,13 @@ class LedgerAmount extends StatelessWidget {
   }
 }
 
-/// The statement's total, an accountant's double rule (`.double`, two
-/// rules of the text colour 4 apart outside to outside) and 14 under it the
-/// [title] in the semibold on a dot leader to its [amount] (15 bold).
+/// The total at the end of a statement, below a double line.
 ///
 /// ```dart
 /// LedgerStatementTotal(title: Text('Net worth'), amount: 78182.56)
 /// ```
 class LedgerStatementTotal extends StatelessWidget {
-  /// A statement's total: [title] and its [amount].
+  /// The total [amount], called [title].
   const LedgerStatementTotal({
     required this.title,
     required this.amount,
@@ -409,18 +392,18 @@ class LedgerStatementTotal extends StatelessWidget {
     super.key,
   });
 
-  /// The total's text (New balance).
+  /// Its name, such as "New balance".
   final Widget title;
 
   /// The total.
   final num amount;
 
-  /// How the total is coloured.
+  /// What it means, which sets its colour.
   final LedgerTone tone;
 
-  /// Its look, over `components.figure`.
+  /// Its style, over [LedgerComponentThemes.figure].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
@@ -474,30 +457,15 @@ class LedgerStatementTotal extends StatelessWidget {
   }
 }
 
-/// A line of a name and its value on one baseline, the dot leader between
-/// them: dots of the faint text colour (the primary text colour while the row
-/// above is hovered or pressed) every 5, 3 tall, standing on
-/// the baseline 8 clear of each, at least 16 long. The line fills its
-/// width; the [end] keeps its own, and the [start] gives way first. Where
-/// the start cannot keep its longest word, or (at the reader's larger text)
-/// cannot stand whole, the line turns over: the start on a line of its own,
-/// the leader under it running to the end, so neither is cut; an end that
-/// leaves the leader less than a quarter of that line starts where the start
-/// does, without one. A
-/// setting's line stands its leader 6 clear and lets it shrink to 8
-/// ([inset], [minLength]). [centred] stands the parts and the leader
-/// centred on the line instead (a goal's line: align-items
-/// center, the leader align-self center). [wrapsEnd] lets an [end] of
-/// text wraps beside a start that stands whole (a record's detail): the
-/// end takes what the start and the leader's least leave, its first line on
-/// the start's, so the leader runs from the name to it; the line turns over
-/// only where the end's longest word cannot stand beside the start.
+/// A name and its value on one line, with dots between them.
+///
+/// Where they don't fit, the value goes to the next line.
 ///
 /// ```dart
 /// LedgerLeaderLine(start: Text('Checking', style: t.rowTitle), end: LedgerAmount(6248.30))
 /// ```
 class LedgerLeaderLine extends StatelessWidget {
-  /// A line of [start] on the dot leader to [end].
+  /// A line from [start] to [end].
   const LedgerLeaderLine({
     required this.start,
     required this.end,
@@ -510,36 +478,31 @@ class LedgerLeaderLine extends StatelessWidget {
     super.key,
   });
 
-  /// The name, at the line's start.
+  /// The name.
   final Widget start;
 
-  /// The value, at the line's end.
+  /// The value.
   final Widget end;
 
-  /// How far the leader stands clear of each part (8).
+  /// The space between the dots and the texts.
   final double inset;
 
-  /// The leader's least length (16).
+  /// The least length of the dots.
   final double minLength;
 
-  /// Whether the parts and the leader stand centred on the line rather
-  /// than on one baseline.
+  /// Whether everything is centred on the line, instead of on one baseline.
   final bool centred;
 
-  /// Whether an [end] of text wraps beside the [start], which stands whole,
-  /// before the line turns over (at the reader's own text size).
+  /// Whether a long [end] wraps beside [start].
   final bool wrapsEnd;
 
-  /// What runs between them; null takes the theme's
-  /// ([LedgerMarks.leader]: Ledger's dots).
+  /// What is between them; null takes [LedgerMarks.leader] of the theme.
   final LedgerLeader? leader;
 
-  /// Its look, over `components.leader`.
+  /// Its style, over [LedgerComponentThemes.leader]. `foregroundColor` is the
+  /// colour of the dots.
   ///
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a leader has no surface, only its dots, whose text colour is `foreground`.
-  ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override
@@ -656,7 +619,7 @@ class _LeaderLine
   }
 }
 
-/// Where a leader line's parts stand.
+/// Where each piece of the line is.
 typedef _Plan = ({
   Size size,
   double baseline,
@@ -749,9 +712,7 @@ class _RenderLeaderLine extends RenderBox
   double _leaderLeft = 0;
   double _leader = 0;
 
-  /// The line's layout: the end at its own width, the start in what is left
-  /// past the leader's least, both on the lower of their baselines (a part
-  /// without one stands on its foot, as Chrome synthesises it).
+  /// Works out the layout of the line.
   _Plan _plan(
     BoxConstraints constraints,
     Size Function(RenderBox, BoxConstraints) layout,

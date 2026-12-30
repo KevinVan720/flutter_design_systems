@@ -2,27 +2,27 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/colors.dart';
 
-/// How something stands: the colour of a tag and of a dot.
+/// The status of something, which sets its colour.
 ///
 /// {@category Feedback}
 enum AntStatus {
-  /// Nothing to say; grey.
+  /// Nothing special; grey.
   neutral,
 
-  /// It goes on; blue.
+  /// In progress, or information; blue.
   processing,
 
-  /// It worked; green.
+  /// A success; green.
   success,
 
-  /// It needs care; orange.
+  /// A warning; orange.
   warning,
 
-  /// It went wrong; red.
+  /// An error; red.
   error,
 }
 
-/// The tone of [status]; null for a grey one. Not exported.
+/// The colours of [status]; null for a grey one.
 AntTone? antStatusTone(AntColors c, AntStatus status) => switch (status) {
   AntStatus.neutral => null,
   AntStatus.processing => c.info,
@@ -31,6 +31,6 @@ AntTone? antStatusTone(AntColors c, AntStatus status) => switch (status) {
   AntStatus.error => c.error,
 };
 
-/// [text] where it is one line of plain words, for a screen reader.
+/// The text of [text] for a screen reader; null when it isn't a [Text].
 String? antWordsOf(Widget? text) =>
     text is Text ? text.data ?? text.textSpan?.toPlainText() : null;

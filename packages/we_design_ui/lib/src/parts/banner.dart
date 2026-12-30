@@ -11,11 +11,9 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A message that stays on the page until it is dealt with: a trial that ends,
-/// a sync that failed.
+/// A message that stays on the page, such as a payment that failed.
 ///
-/// Its [tone] colours the icon and, in a tenth of it, the ground; one that is
-/// [strong] is filled with it. For what has just happened take a toast.
+/// For something that has just happened, use [showWeToast].
 ///
 /// ```dart
 /// WeBanner(
@@ -28,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Overlays}
 class WeBanner extends StatelessWidget {
-  /// A banner that says [message].
+  /// A banner with [message].
   const WeBanner({
     super.key,
     required this.message,
@@ -41,30 +39,30 @@ class WeBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The message.
   final Widget message;
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// What it says about its words: its icon and the icon's colour.
+  /// The kind, which sets the icon and the colours.
   final WeTone tone;
 
-  /// Whether the tone fills the whole banner, with white words: for what stops
-  /// the reader.
+  /// Whether the background has the full colour, for something urgent.
   final bool strong;
 
-  /// An icon in place of the tone's.
+  /// The icon, instead of that of the [tone].
   final Widget? icon;
 
-  /// Buttons under the words.
+  /// The buttons below the text.
   final List<Widget> actions;
 
-  /// Closes it: a button at its end when given.
+  /// Called when its close button is pressed; null shows no button.
   final VoidCallback? onDismiss;
 
-  /// Its look over [WeThemeData.bannerStyle]: the ground, the words, the
-  /// icon and its size, the corner and the padding.
+  /// Its style, over [WeThemeData.bannerStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   static WeIconData _icon(WeTone tone) => switch (tone) {

@@ -9,7 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind a [SpectrumSwipeActions]' row.
+/// An action of a [SpectrumSwipeActions].
 ///
 /// {@category Containers}
 typedef SpectrumSwipeAction = RawSwipeAction;
@@ -19,11 +19,10 @@ typedef SpectrumSwipeAction = RawSwipeAction;
 /// {@category Containers}
 typedef SpectrumSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside from the actions behind it. The one a long swipe
-/// is about to run is filled.
+/// A row that shows actions when it is swiped to the side.
 ///
-/// A screen reader and the keyboard reach the actions from the row's own menu
-/// of actions, without a swipe.
+/// A screen reader and the keyboard get the actions as a menu, but not
+/// everybody finds them, so put them in another place too.
 ///
 /// ```dart
 /// SpectrumSwipeActions(
@@ -41,7 +40,7 @@ typedef SpectrumSwipeActionsController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class SpectrumSwipeActions extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// A row with actions.
   const SpectrumSwipeActions({
     super.key,
     required this.child,
@@ -56,24 +55,24 @@ class SpectrumSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe towards the reading end shows, from the row's edge.
+  /// The actions at the start of the row, with the outermost first.
   final List<SpectrumSwipeAction> startActions;
 
-  /// The actions a swipe towards the reading start shows, from the row's
-  /// edge.
+  /// The actions at the end of the row, with the outermost first.
   final List<SpectrumSwipeAction> endActions;
 
   /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Opens and closes it from outside.
+  /// Opens and closes it from outside; null creates one.
   final SpectrumSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [SpectrumThemeData.swipeActionsStyle]: the actions' face,
-  /// their words and icons, and the corner.
+  /// The style of the actions, over [SpectrumThemeData.swipeActionsStyle].
+  ///
+  /// Doesn't use `padding`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override

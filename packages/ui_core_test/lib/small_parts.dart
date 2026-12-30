@@ -1,11 +1,10 @@
-/// Tests a design system runs on its small parts for change: those it draws on
+/// Tests for a design system's smaller components, which it builds with
 /// ui_core's [RawSwap], [RawAnimatedRows], [RawCounter], [RawArrivingText],
 /// [RawFollowEnd], [RawWorkMark], [RawCodeBlock] and [RawSoundBars].
 ///
-/// ui_core's own tests hold how the parts behave. These hold what a design
-/// system's drawing can take away from it: a mark told from the others only by
-/// its colour, a row that comes in from the side, words left in English, a line
-/// too wide for a phone in large text, movement under Reduce Motion.
+/// They test what the design system adds: that it works on a small phone, with
+/// large text, from right to left and with reduced motion, and that states
+/// differ by more than their colour.
 ///
 /// ```dart
 /// testSmallParts(
@@ -33,10 +32,10 @@ import 'package:ui_core/ui_core.dart';
 import 'src/checks.dart';
 import 'src/internal/drawn_pixels.dart';
 
-/// A design system's small parts, each as a test asks for it; a part it has
-/// not, null, is not tested.
+/// The smaller components of a design system, for [testSmallParts]. A component
+/// that is null isn't tested.
 class SmallParts {
-  /// The parts of one design system.
+  /// Creates the list of components.
   const SmallParts({
     required this.app,
     this.swap,
@@ -57,8 +56,8 @@ class SmallParts {
     this.textField,
   });
 
-  /// The design system's app round `child`, in `brightness` and `locale`: one
-  /// that supports every locale of [RawWidgetsLocalizations.supportedLocales].
+  /// Puts `child` in the design system's app, with a brightness and a language.
+  /// The app must support all of [RawWidgetsLocalizations.supportedLocales].
   final Widget Function(
     Widget child, {
     required Brightness brightness,
@@ -66,27 +65,29 @@ class SmallParts {
   })
   app;
 
-  /// Its part on [RawSwap], showing `value` through `builder`.
+  /// Builds the component that uses [RawSwap], with `value` shown by `builder`.
   final Widget Function(
     String value,
     Widget Function(BuildContext context, String value) builder,
   )?
   swap;
 
-  /// Its part on [RawAnimatedRows], a row of `builder` for each of `items`.
+  /// Builds the component that uses [RawAnimatedRows], with a row from
+  /// `builder` for each of `items`.
   final Widget Function(
     List<String> items,
     Widget Function(BuildContext context, String item) builder,
   )?
   animatedRows;
 
-  /// Its part on [RawCounter], at `value`.
+  /// Builds the component that uses [RawCounter], with `value`.
   final Widget Function(int value)? counter;
 
-  /// Its part on [RawArrivingText]: the `text` so far, and whether that is all.
+  /// Builds the component that uses [RawArrivingText], with the `text` so far
+  /// and whether it is complete.
   final Widget Function(String text, bool done)? arrivingText;
 
-  /// Its part on [RawFollowEnd] round the list `child`.
+  /// Builds the component that uses [RawFollowEnd] round the list `child`.
   final Widget Function(
     ScrollController controller,
     int newCount,
@@ -94,7 +95,8 @@ class SmallParts {
   )?
   followEnd;
 
-  /// The same round the list `child`, its way back at `alignment`.
+  /// The same as [followEnd], with the button that goes to the end at
+  /// `alignment`.
   final Widget Function(
     ScrollController controller,
     AlignmentGeometry alignment,
@@ -102,13 +104,12 @@ class SmallParts {
   )?
   followEndAt;
 
-  /// How wide a cell is where the design system sets everything on a grid of
-  /// them: the way back of [followEndAt] then stands on the nearest one, up to
-  /// a cell from its place.
+  /// The width of a cell if the design system places everything on a grid. The
+  /// button in [followEndAt] can then be one cell away from its place.
   final double followEndCell;
 
-  /// The same round the list `child`, its way back at `alignment` and `inset`
-  /// from the edges, as a page gives it whose column stands further in.
+  /// The same as [followEndAt], with a distance of `inset` between the button
+  /// and the edges.
   final Widget Function(
     ScrollController controller,
     AlignmentGeometry alignment,
@@ -117,19 +118,22 @@ class SmallParts {
   )?
   followEndInset;
 
-  /// Its part on [RawWorkMark] in `state`, `size` square where it has sizes.
+  /// Builds the component that uses [RawWorkMark], in `state` and with `size`
+  /// as its width and height.
   final Widget Function(RawWorkState state, double size)? workMark;
 
-  /// The least part of the mark by which two states must differ without colour;
-  /// null: .05, and .04 between [RawWorkState.needsYou] and
-  /// [RawWorkState.failed]. Only for signs a design system takes as they are
-  /// from its source, thinner than that in their discs.
+  /// How much of the icon must differ between two states without colour, from 0
+  /// to 1. Null means .05, and .04 between [RawWorkState.needsYou] and
+  /// [RawWorkState.failed].
+  ///
+  /// Set it only for thin icons that a design system must take as they are.
   final double? workMarkApart;
 
-  /// Its part on [RawCodeBlock], named `label`, with its lines' numbers.
+  /// Builds the component that uses [RawCodeBlock], with `label` as its name
+  /// and with line numbers.
   final Widget Function(List<RawCodeLine> lines, String label)? codeBlock;
 
-  /// Its part on [RawSoundBars], playing.
+  /// Builds the component that uses [RawSoundBars], while it plays.
   final Widget Function(
     List<double> levels,
     Duration position,
@@ -138,25 +142,26 @@ class SmallParts {
   )?
   soundBars;
 
-  /// Its part on [RawSoundBars.recording], at `level`.
+  /// Builds the component that uses [RawSoundBars.recording], at `level`.
   final Widget Function(double level)? recording;
 
-  /// Its timeline, where its entries take a mark for work ([workMark]): one
-  /// entry for each title, the mark beside it.
+  /// Builds a timeline with an entry for each title, and an icon from
+  /// [workMark] beside it. Give [workMark] too.
   final Widget Function(List<(String title, Widget mark)> entries)? timeline;
 
-  /// What its rows and swaps hold, by name, round `child`: a card, a panel, a
-  /// row of a list. Tested with [animatedRows] and [swap] and a [textField].
+  /// Widgets that a row or a swap can contain, such as a card, each by its name
+  /// and built round `child`. They are tested in [animatedRows] and [swap],
+  /// with a [textField] if there is one.
   final Map<String, Widget Function(Widget child)> surfaces;
 
-  /// Its text field, which keeps its own text and focus.
+  /// Builds a text field that keeps its own text and focus.
   final Widget Function()? textField;
 }
 
-/// Defines the tests of [parts], to call from a test's `main`.
+/// Defines the tests for all components in [parts]. Call it in `main`.
 ///
-/// [loadFonts] loads the design system's own fonts first; without it the text
-/// is set in the test's font, whose letters are all an em wide.
+/// [loadFonts] loads the design system's fonts. Without it, the test font is
+/// used, with letters that are far too wide.
 void testSmallParts(SmallParts parts, {Future<void> Function()? loadFonts}) {
   if (loadFonts != null) setUpAll(loadFonts);
   final t = _Tests(parts, fonts: loadFonts != null);
@@ -194,7 +199,7 @@ class _Tests {
 
   final SmallParts parts;
 
-  /// Whether the design system's own fonts are loaded.
+  /// Whether the design system's fonts are loaded.
   final bool fonts;
 
   Widget page(

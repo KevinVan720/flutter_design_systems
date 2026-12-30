@@ -1,6 +1,4 @@
-/// What a Studio field shows while you edit in it, in place of Material's
-/// and Cupertino's: the menu over a selection (rows on a glass list in its metal bezel), the
-/// selection handles (a lit lamp on a stem) and the lens.
+/// What a text field shows while the user edits: the menu for a selection, its handles and the magnifier.
 library;
 
 import 'dart:math' as math;
@@ -14,34 +12,27 @@ import 'select.dart';
 import 'theme.dart';
 import 'glyphs.dart';
 
-/// The menu over a selection in a Studio field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as rows in a glass list framed by its metal bezel
-/// ([StudioListBezel]), each lit while the pointer or the keys are on it. On a phone it
-/// stands as one row over the selection (under it where there is no room
-/// above); on a desktop it is a column at the pointer. ui_core's
-/// [RawTextSelectionMenu] places it and words its entries in the platform's
-/// words.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and what else the platform has. On a phone
+/// it is a row above the selection, on a desktop a list at the pointer. Studio's fields already have it.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: StudioTextContextMenu.editable)
 /// ```
 class StudioTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const StudioTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// The position of the selection. The menu stands above it, or below when there is too little space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: a field's
-  /// `contextMenuBuilder`.
+  /// The menu for the selection of [editableTextState], for a field's `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -123,12 +114,8 @@ class StudioTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Studio field's selection handles: a lamp lit in the indicator colour, a glint at its top, on a stem
-/// of the same colour. On Android
-/// it hangs under each end of the selection (and under the caret); on iOS
-/// its stem runs the line's height with the lamp at its outer end, as iOS
-/// draws its own, and a tap on it does nothing. A desktop has none: a
-/// pointer selects.
+/// The handles at the ends of selected text, in the accent colour. They stand as the platform's own do; a desktop has
+/// none.
 ///
 /// ```dart
 /// RawTextField(selectionControls: StudioTextSelectionControls.of(defaultTargetPlatform))
@@ -293,16 +280,13 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// A Studio field's lens on Android and iOS: glass under the finger in a metal edge, rounded as Studio's
-/// small parts are, a soft shadow under it, placed and
-/// moved as the platform's own (ui_core's [RawTextMagnifier]). None on a
-/// desktop.
+/// The magnifier under the finger in a text field, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: StudioTextMagnifier.configuration)
 /// ```
 abstract final class StudioTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

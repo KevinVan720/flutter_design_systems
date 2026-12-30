@@ -15,37 +15,18 @@ import '../icon-button/icon_button.dart';
 import '../../knobs.dart' show civicSpringOf;
 import '../../parts/glyph_slot.dart';
 
-/// The scrim under a sheet: text colour in light mode, a deeper black in dark mode, as the
-/// dialog's.
+/// The colour behind a sheet.
 Color _scrim(CivicThemeData t) => t.isDark
     ? const Color(0xFF000000).withValues(alpha: 0.85)
     : const Color(0xFF0C1116).withValues(alpha: 0.6);
 
-/// Raises [builder]'s content from the foot of the screen on a sheet: the
-/// page's surface on a hairline and the soft shadow, its top corners rounded
-/// as a card's, a grabber over its [title] and a Close button at the
-/// title's end, the content under them scrolling, [actions] at its foot
-/// over a hairline. ui_core's [RawBottomSheetRoute], Civic's painting.
+/// Opens a sheet at the bottom of the screen, for a short task such as a filter. Returns what it is closed with; null
+/// when the user closes it another way.
 ///
-/// In a window [dialogFrom] wide it stands in the middle on the reading measure,
-/// as a dialog, all its corners rounded and no grabber; null keeps it at the
-/// foot there too.
+/// In a window of [dialogFrom] or wider it is a dialog in the middle; null keeps it at the bottom.
 ///
-/// It rises on Civic's panel spring (under Reduce Motion it fades) and
-/// rides above the on-screen keyboard. A drag on the grabber or the title
-/// moves it; let go low or flung down, it closes; with [snapSizes] it rests
-/// at each (shares of the screen), its content handing the drag on from
-/// its top. The grabber is a button too: a press moves it to the next size,
-/// and a screen reader hears it. Close, Escape, Android's back and a press
-/// on the scrim close it ([isDismissible] false leaves only its own
-/// buttons), and the focus goes back to what opened it. Completes with
-/// what it pops with.
-///
-/// A sheet holds a short task beside the page (filters, a choice of
-/// places): never the page's one question, which is a page of its own.
-///
-/// Reads [CivicStyle]'s fill, edge, corners (or shape; its top two) and
-/// shadows of the sheet, foreground, padding and textStyle (the title): its `style:`, then [CivicThemeData.sheetStyle].
+/// With [snapSizes], fractions of the screen's height, it stops at each size when it is dragged. With [isDismissible]
+/// false only its own buttons close it, and it has no close button.
 ///
 /// ```dart
 /// showCivicBottomSheet<void>(
@@ -56,7 +37,7 @@ Color _scrim(CivicThemeData t) => t.isDark
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+/// [style] is over [CivicThemeData.sheetStyle] and uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
 /// `corners`, `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicBottomSheet<T>({
   required BuildContext context,
@@ -109,25 +90,11 @@ Future<T?> showCivicBottomSheet<T>({
   );
 }
 
-/// Slides [builder]'s content in from the page's end (its start with
-/// [edge] start) on a sheet the screen's height: the page's surface over a
-/// hairline and the soft shadow, its [title] at the top with a Close button
-/// at its end, the content scrolling under it, [actions] at its foot over a
-/// hairline. [width] wide from 600; below 600 as wide as the screen lets it,
-/// so its text keeps its length at any text size. At any width a strip of the
-/// page 56 wide stays beside it to press on.
-/// ui_core's [RawSideSheetRoute], Civic's painting.
+/// Opens a sheet at the side of the page, such as for the filters of a list. Returns what it is closed with; null when
+/// the user closes it another way.
 ///
-/// It slides on Civic's panel spring (under Reduce Motion it fades); a drag
-/// toward its edge closes it. Close, Escape, Android's back and a press on
-/// the scrim close it, and the focus goes back to what opened it. Completes
-/// with what it pops with.
-///
-/// On a desk a list's filters stand in it; on a phone, a bottom sheet
-/// ([showCivicBottomSheet]) holds them.
-///
-/// Reads [CivicStyle] as [showCivicBottomSheet] does:
-/// [CivicThemeData.sheetStyle].
+/// It is [width] wide; in a window below 600 it is almost as wide as the screen. On a phone, [showCivicBottomSheet] is
+/// easier to reach.
 ///
 /// ```dart
 /// showCivicSideSheet<void>(
@@ -137,7 +104,7 @@ Future<T?> showCivicBottomSheet<T>({
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
+/// [style] is over [CivicThemeData.sheetStyle] and uses only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
 Future<T?> showCivicSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -184,16 +151,14 @@ Future<T?> showCivicSideSheet<T>({
   );
 }
 
-/// One of an action sheet's actions: its [label], the [value] it answers
-/// with, a glyph before it ([icon]), the error colour when it destroys
-/// something ([isDestructiveAction]).
+/// An action of [showCivicActionSheet].
 ///
 /// ```dart
 /// CivicActionSheetAction(value: 'withdraw', label: 'Withdraw application', isDestructiveAction: true)
 /// ```
 @immutable
 class CivicActionSheetAction<T> {
-  /// An action answering [value], worded [label].
+  /// An action with [label] that returns [value].
   const CivicActionSheetAction({
     required this.value,
     required this.label,
@@ -203,38 +168,29 @@ class CivicActionSheetAction<T> {
     this.enabled = true,
   });
 
-  /// What [showCivicActionSheet] answers when it is chosen.
+  /// The value that [showCivicActionSheet] returns for it.
   final T value;
 
-  /// What it does, in words.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// A glyph before [label].
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its text in the error colour.
+  /// Whether the action is destructive, such as deleting. Its text is then red.
   final bool isDestructiveAction;
 
-  /// Whether it can be chosen.
+  /// Whether it can be pressed.
   final bool enabled;
 }
 
-/// Raises a bottom sheet of worded [actions] for one thing (an
-/// application, a document), in the middle of a window [dialogFrom] wide, with a
-/// [title] and a [message] over them and
-/// Cancel apart at the foot ([cancelLabel]; the localized Cancel by
-/// default); completes with the value chosen, or null on Cancel, Escape,
-/// Android's back or the scrim. The actions are rows: a pointer greys one,
-/// the keys move the yellow plate over the text colour bar, one that destroys
-/// something says so in the error colour.
+/// Opens a sheet with [actions] for one thing, such as a document, and a cancel button. Returns the value of the
+/// pressed action; null when the user cancels.
 ///
-/// Each action is also reachable on the thing's own page: an action sheet
-/// gathers them, it never hides one.
+/// Put the actions on a page too. In a window of [dialogFrom] or wider it is a dialog in the middle.
 ///
 /// ```dart
 /// final action = await showCivicActionSheet<String>(
@@ -247,7 +203,7 @@ class CivicActionSheetAction<T> {
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+/// [style] is over [CivicThemeData.sheetStyle] and uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
 /// `corners`, `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicActionSheet<T>({
   required BuildContext context,
@@ -343,8 +299,7 @@ class _ActionList<T> extends StatelessWidget {
   }
 }
 
-/// Lets its child reach past the sheet's side margins to its hairlines,
-/// which stay drawn.
+/// Lets [child] reach the sides of the sheet.
 class _Bleed extends StatelessWidget {
   const _Bleed({required this.child});
 
@@ -365,16 +320,16 @@ class _Bleed extends StatelessWidget {
   }
 }
 
-/// The width of a sheet's hairline (`civicFloating`'s border).
+/// The width of the sheet's border.
 const double _hairline = 1;
 
-/// A sheet's side margin: the page's on a phone, wider from 600.
+/// The space at the sides of a sheet.
 double _margin(BuildContext context) =>
     (MediaQuery.maybeSizeOf(context)?.width ?? 0) < CivicLayout.medium
     ? CivicSpacing.s16
     : CivicSpacing.s24;
 
-/// The title row: the title as a heading and, at its end, Close.
+/// The title with the close button.
 class _Head extends StatelessWidget {
   const _Head({required this.title, required this.close, required this.so});
 
@@ -431,8 +386,7 @@ class _Head extends StatelessWidget {
   }
 }
 
-/// The foot: the sheet's actions over a hairline, kept in sight while the
-/// content scrolls.
+/// The buttons at the bottom of a sheet.
 class _Foot extends StatelessWidget {
   const _Foot({required this.actions, required this.margin});
 
@@ -564,8 +518,7 @@ class _BottomPanel extends StatelessWidget {
   }
 }
 
-/// The grabber: a short rule a finger finds, in a 48 target that moves the
-/// sheet to its next size.
+/// The handle to drag the sheet, which is also a button to change its size.
 class _Grabber extends StatelessWidget {
   const _Grabber();
 

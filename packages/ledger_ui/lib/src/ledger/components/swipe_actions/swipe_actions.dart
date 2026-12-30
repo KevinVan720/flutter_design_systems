@@ -10,28 +10,25 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// What a [LedgerSwipeAction] stands for, and so what background it is struck on.
+/// What a [LedgerSwipeAction] does, which sets its colour.
 enum LedgerSwipeTone {
-  /// A quiet action: the dark background, the paper's text (snooze, more).
+  /// Dark, for an ordinary action.
   plain,
 
-  /// The action that finishes the thing: the green (done, pay, keep).
+  /// Green, for one that finishes something, such as paying.
   accent,
 
-  /// The action that cannot be taken back: the vermilion (delete).
+  /// Red, for one that deletes something.
   destructive,
 }
 
-/// One action a [LedgerSwipeActions] row holds under it: a square the row's full
-/// height filled with its [tone], its [icon]
-/// over its [label] in the small capitals. The label is also what a screen
-/// reader offers as the row's custom action.
+/// A button behind a row of [LedgerSwipeActions].
 ///
 /// ```dart
 /// LedgerSwipeAction('Delete', icon: Icon(LucideIcons.trash2), tone: LedgerSwipeTone.destructive, onPressed: delete)
 /// ```
 class LedgerSwipeAction {
-  /// An action worded [label] that calls [onPressed].
+  /// A button called [label].
   const LedgerSwipeAction(
     this.label, {
     required this.onPressed,
@@ -39,36 +36,28 @@ class LedgerSwipeAction {
     this.tone = LedgerSwipeTone.plain,
   });
 
-  /// The word on the square, and the name of its custom action.
+  /// Its label.
   final String label;
 
-  /// Called when the action is taken; the row closes as it actions.
+  /// Called when pressed; the row closes by itself.
   final VoidCallback onPressed;
 
-  /// The action's glyph, over its label.
+  /// The icon above the label.
   final Widget? icon;
 
-  /// The action's colour.
+  /// What it does, which sets its colour.
   final LedgerSwipeTone tone;
 }
 
-/// A list row that opens on its actions when dragged aside: [leading] actions wait
-/// under its start edge and [trailing] actions under its end, squares the row's
-/// full height, butted edge to edge in their tones with no gap. The row snaps
-/// open past a share of its actions' width and shut below it, resists a drag
-/// past them, and while open a tap on it closes it rather than opening the
-/// record; an action closes the row as it actions. Every action is also offered to a
-/// screen reader as a custom action on the row, so nothing here needs the
-/// gesture. [initiallyOpen] starts it open on its trailing actions (its leading
-/// ones when it has none): a preview, or a hint that the row swipes. Right to
-/// left mirrors the edges. The drag, the snap and the actions are ui_core's
-/// [RawSwipeActions]; the squares are Ledger's.
+/// A row that shows buttons when it is swiped aside.
+///
+/// A screen reader offers the same actions on the row.
 ///
 /// ```dart
 /// LedgerSwipeActions(trailing: [LedgerSwipeAction('Delete', icon: Icon(LucideIcons.trash2), tone: LedgerSwipeTone.destructive, onPressed: delete)], child: row)
 /// ```
 class LedgerSwipeActions extends StatelessWidget {
-  /// A row of [child] that opens on its [leading] and [trailing] actions.
+  /// Puts buttons behind [child].
   const LedgerSwipeActions({
     required this.child,
     this.leading = const [],
@@ -78,22 +67,19 @@ class LedgerSwipeActions extends StatelessWidget {
     super.key,
   });
 
-  /// The row. It lays no paper of its own: its actions are built only in the
-  /// strip a drag uncovers, so at rest it shows the background it stands on.
+  /// The row.
   final Widget child;
 
-  /// Actions revealed by dragging toward the end edge, the first nearest the
-  /// start edge.
+  /// The buttons at the start.
   final List<LedgerSwipeAction> leading;
 
-  /// Actions revealed by dragging toward the start edge, the first nearest the
-  /// end edge.
+  /// The buttons at the end.
   final List<LedgerSwipeAction> trailing;
 
-  /// Starts with the trailing actions shown (the leading ones with none).
+  /// Whether the row begins open, to show that it can be swiped.
   final bool initiallyOpen;
 
-  /// The minimum width of an action when there is space.
+  /// The least width of a button.
   static const double actionWidth = 76;
 
   static RawSwipeAction _design(LedgerSwipeAction a) => RawSwipeAction(
@@ -103,9 +89,9 @@ class LedgerSwipeActions extends StatelessWidget {
     data: a,
   );
 
-  /// Its look, over `components.swipeActions`.
+  /// Its style, over [LedgerComponentThemes.swipeActions].
   ///
-  /// Doesn't use `edge` and `overlay`.
+  /// Doesn't use `sideColor` and `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -174,7 +160,7 @@ class LedgerSwipeActions extends StatelessWidget {
   }
 }
 
-/// The row's own width, and the height of a row above and below it.
+/// Clips to the width of the row.
 class _SidesClipper extends CustomClipper<Rect> {
   const _SidesClipper();
 
@@ -186,7 +172,7 @@ class _SidesClipper extends CustomClipper<Rect> {
   bool shouldReclip(_SidesClipper oldClipper) => false;
 }
 
-/// The action's icon and label on a solid background.
+/// One button.
 class _Cell extends StatelessWidget {
   const _Cell({required this.action, this.style});
 

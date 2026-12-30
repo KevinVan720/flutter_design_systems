@@ -16,12 +16,12 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 - `required ScrollController controller`: The scroll controller of the list.
 - `required Widget child`: The list.
-- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of the row that following doesn't push out of the view, the last question of a chat: a long answer is then read from its start.
-- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list; its distance to the edges stays the same.
+- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that stays in view, such as the last question in a chat, so that a long answer is read from its start.
+- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands.
 - `int newCount = 0`: How many rows came while the reader was elsewhere.
 - `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
-- `String? semanticLabel`: What a screen reader calls the button; null: `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
-- `String Function(int)? newLabel`: The words on the button for a count of new rows; null: `RawWidgetsLocalizations.newCountLabel`.
+- `String? semanticLabel`: The name of the button for a screen reader; `RawWidgetsLocalizations.followEndLabel` when null.
+- `String Function(int)? newLabel`: Makes the label of the button from `newCount`; `RawWidgetsLocalizations.newCountLabel` when null.
 
 Used with it: [`CarbonButton`](button.md).
 

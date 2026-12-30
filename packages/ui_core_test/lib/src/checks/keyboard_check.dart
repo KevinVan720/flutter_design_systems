@@ -1,33 +1,15 @@
 part of '../checks.dart';
 
-/// Whether each open overlay (a dialog, a sheet, a popover, a command
-/// palette) can be used with the on-screen keyboard up.
+/// Finds open dialogs, sheets and popovers that can't be used while the
+/// on-screen keyboard is open.
 ///
-/// A keyboard takes half a phone's screen, and nearly all of one on its
-/// side. An overlay that stays where it was leaves its field behind the
-/// keyboard, and one that only shrinks can squeeze the field away between its
-/// title and its buttons, or run off.
+/// It focuses each text field in them and opens a keyboard of the given
+/// [height]. The field must stay visible and keep the focus, and the other
+/// controls must be visible or can be scrolled into view.
 ///
-/// For each text field in the overlay the check gives it the focus, raises a
-/// keyboard [height] high (as the platform tells of one, by the view's
-/// `viewInsets`), and reads:
-///
-/// - **What is typed shows**: the field's line stands whole over the
-///   keyboard, cut by nothing: `in a dialog "Rename": a text field "Name"
-///   shows 0 of its 24 px over the keyboard while it is typed in`.
-/// - **The field keeps the focus** as the keyboard comes up, and is not built
-///   anew (its text would be lost): `the text field being typed in loses the
-///   focus as the keyboard comes up`.
-/// - **The rest is a scroll away**: every other control in the overlay shows
-///   whole over the keyboard, or does once it is scrolled to, a list's last
-///   row too: `a button "Save" shows 0 of its 40 px over the keyboard once it
-///   is scrolled to`. One taller than the scroll view it stands in fills it.
-///
-/// Then the keyboard goes again. It reads layout boxes and the clips over
-/// them, and no pixels. Content that runs off its box fails the test by
-/// itself. An overlay without a text field is a problem too: there would be
-/// nothing to read. A test sets the window's size, opens the overlay, lets it
-/// settle, then:
+/// If none with a text field is open, that is a problem too. A field on the
+/// page itself isn't checked. Set the size of the window, open the dialog,
+/// then:
 ///
 /// ```dart
 /// tester.view
@@ -40,22 +22,21 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignKeyboardCheck implements DesignCheck {
-  /// A check with a keyboard [height] high.
+  /// Creates the check.
   const DesignKeyboardCheck({
     this.label = '',
     required this.height,
     this.tolerance = 1,
   }) : assert(height > 0);
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// The keyboard's height, in logical pixels: 336 on a phone 402 by 874,
-  /// 260 on one 320 by 568, 200 on one on its side.
+  /// The height of the keyboard, in logical pixels, such as 336 on a phone of
+  /// 402 by 874, 260 on one of 320 by 568 or 200 on one on its side.
   final double height;
 
-  /// How far, in logical pixels, a control may be cut.
+  /// How much of a control's height can be hidden, in logical pixels.
   final double tolerance;
 
   @override

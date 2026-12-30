@@ -18,16 +18,16 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? groupValue`: The one chosen.
 - `required String Function(T) labelOf`: Each choice's words.
 - `required ValueChanged<T>? onChanged`: Called with the choice made; null turns the group off.
-- `Widget Function(BuildContext, T)? itemBuilder`: Draws a choice's words in place of `labelOf`'s.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the label of an option, instead of `labelOf`.
 - `bool Function(T)? isEnabled`: Whether a choice can be made; all can when null.
 - `Axis direction = Axis.horizontal`: Along the page, or down it.
-- `bool required = false`: Whether one has to be chosen.
+- `bool required = false`: Whether one must be selected.
 - `String? labelText`: The group's name over it.
 - `String? helperText`: A line under it.
 - `String? errorText`: What is wrong, under it in place of `helperText`.
 - `String? semanticLabel`: What a screen reader calls it; `labelText` when null.
 
-`AntRadioGroup<T>.buttons(…)`: The choices as buttons joined into one, with the chosen one's line in blue, or the whole of it when `solid`. Also takes `bool solid = false`, `AntSize? size`. Without `direction`.
+`AntRadioGroup<T>.buttons(…)`: A group with joined buttons instead of radio buttons. Also takes `bool solid = false`, `AntSize? size`. Without `direction`.
 
 ## Its pieces
 

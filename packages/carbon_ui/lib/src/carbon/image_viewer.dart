@@ -1,5 +1,4 @@
-/// Images over the whole screen, one at a time, with their words in a panel
-/// beside them.
+/// An image viewer over the whole screen, and the small pictures that open it.
 library;
 
 import 'dart:math' as math;
@@ -22,11 +21,8 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // breakpoint; and how wide they stand.
 const double _wideFrom = 1056, _panel = 320;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer when pressed. It fills the space
+/// it is given, so put it in a box of a fixed size or shape.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: CarbonThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -47,19 +43,19 @@ class CarbonThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// All the images that the viewer shows.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// Which of the [images] this is.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A small picture of your own, in place of the image itself.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the image's title.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -68,9 +64,10 @@ class CarbonThumbnail extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This picture's style, over [CarbonThemeData.mediaStyle].
-  /// Reads only `fill` (what is under the picture), `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners` and `shadows`.
+  /// Its style, over [CarbonThemeData.mediaStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners` and `shadows`.
   final CarbonStyle? style;
 
   @override
@@ -153,17 +150,12 @@ class CarbonThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, starting at
+/// [initialIndex]. Returns the index of the image that was shown last.
 ///
-/// The images stand on the page's background, their words and buttons in a
-/// panel beside them, as in Carbon's lightbox, or over and under them where
-/// that has no room. It opens out of the image's
-/// [CarbonThumbnail], where one is on the page, and closes into that of the
-/// image shown last. [actionsBuilder] adds buttons of your own (share, delete)
-/// for the image shown.
+/// People swipe or use the arrow keys for the next image, and pinch, double-tap
+/// or scroll to zoom. [actionsBuilder] adds buttons for the image shown, such
+/// as one to share it.
 ///
 /// ```dart
 /// showCarbonImageViewer(context, images: photos, actionsBuilder: (context, index) => [CarbonIconButton(icon: const CarbonIcon(CarbonIcons.share), semanticLabel: 'Share', onPressed: () {})])

@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showAntMessage(context, message, …)` gives `RawToastController`: Shows `message` at the top of the window, or in the middle of a phone's, and says it to a screen reader.
+`showAntMessage(context, message, …)` gives `RawToastController`: Shows `message` for a moment at the top of the window, or in the middle on a phone.
 
 - `BuildContext context`: The context of the page it shows over.
 - `Widget message`: The words, usually a `Text`.

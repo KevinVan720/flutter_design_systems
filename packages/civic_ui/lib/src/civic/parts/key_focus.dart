@@ -1,18 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
-/// Builds with whether [node] holds the focus the keyboard gave it: the
-/// focus shows (the yellow plate) only while the keyboard is in use, as a
-/// pressable's does; a press that focuses a part shows none (ui_core's
-/// [RawFocusShown]).
+/// Tells [builder] whether [node] has the focus from the keyboard. After a
+/// press with a mouse or a finger it doesn't show.
 class CivicKeyFocus extends StatefulWidget {
   /// Follows [node].
   const CivicKeyFocus({super.key, required this.node, required this.builder});
 
-  /// The node to follow.
+  /// The focus node.
   final FocusNode node;
 
-  /// Builds with whether the focus shows.
+  /// Builds the content.
   final Widget Function(BuildContext context, bool shown) builder;
 
   @override

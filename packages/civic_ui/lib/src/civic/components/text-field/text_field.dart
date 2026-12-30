@@ -15,43 +15,14 @@ import '../../parts/field_text.dart';
 import '../../theme.dart';
 import 'text_selection.dart';
 
-/// A box to write in: square, on the page's white, inside a 2-point text colour
-/// edge, 48 tall, its [labelText] above it in bold, its [helperText] under
-/// that, and its [errorText] in words above the box with the whole field on
-/// the error rule and the box's edge doubled in the error colour. Focus, by
-/// any means, doubles the edge in the text colour and rings it in yellow; the box keeps
-/// its white so the text stays readable.
+/// A field to type a short text.
 ///
-/// [widthInCharacters] sizes the box for what it takes (a postcode is 10, a
-/// year 4), which tells the reader what to write as much as the label does;
-/// null spans the column. [prefix] and [suffix] stand in cells joined to
-/// the box (a currency sign, a unit, a small glyph), on the band's grey in
-/// the label's bold; [suffixIcon] is a control joined at
-/// its end over the edge (a search button), the box's height and a box's
-/// height wide. The box and what is joined to it are one control: a focus
-/// anywhere in it rings the whole.
-/// [maxLines] other than 1 makes it a
-/// box for a paragraph. [isPageHeading] makes the label the page's heading,
-/// for a page that asks this one question.
+/// For several lines use a [CivicTextArea], for a password a
+/// [CivicPasswordField].
 ///
-/// Reads [CivicStyle]'s fill, foreground, edge, shape, shadows, textStyle
-/// and padding, by state (`focused`, `error`, `disabled`): its `style:`,
-/// then [CivicThemeData.textFieldStyle]. The edge's width is the theme's
-/// [CivicThemeData.fieldSide]; its doubling on focus and the yellow ring are
-/// the look's.
-///
-/// In a form the fields stand in one column, each the column's width, with
-/// `CivicSpacing.s32` between them (a question's space).
-///
-/// Checking the answers: check them when the reader saves, not as they type.
-/// Give each field its problem in words as [errorText] (null once the answer
-/// is fine), and say the same problems in a `CivicErrorSummary` at the top
-/// of the form, each line moving the focus to its field (its [focusNode]).
-///
-/// It is not a form field: a Material `Form`'s `reset()` and `validate()`
-/// pass it by, so its text stays and no `autovalidateMode` applies. The page
-/// holds the answer (in [controller], or as [onChanged] gives it) and checks
-/// it on save. To clear the form after a save, clear the controller.
+/// It isn't part of Flutter's `Form`: check the text yourself when the user
+/// saves, and give the error as [errorText]. A [CivicErrorSummary] at the top
+/// of the form lists all errors.
 ///
 /// ```dart
 /// void save() => setState(() {
@@ -69,7 +40,7 @@ import 'text_selection.dart';
 /// )
 /// ```
 class CivicTextField extends StatefulWidget {
-  /// A box to write in.
+  /// A text field.
   const CivicTextField({
     super.key,
     this.controller,
@@ -114,129 +85,120 @@ class CivicTextField extends StatefulWidget {
          'A joined cell stands beside one line.',
        );
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// Help under the label: what form the answer takes.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What is wrong and how to put it right, in words; null while it is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its text.
+  /// A widget as the label, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget as the help text, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: it puts the field in
-  /// error. A screen reader hears a [Text]'s words; for any other widget give
-  /// [errorText] too.
+  /// A widget as the error text, instead of [errorText]. When it isn't a
+  /// [Text], set [errorText] too, for a screen reader.
   final Widget? error;
 
-  /// Shown in the box while it is empty. Put what the reader needs in
-  /// [helperText]: a hint goes as they start writing. A screen reader hears
-  /// it as the field's hint only where there is no help or error to hear.
+  /// Shown while it is empty. Put what people need to know in [helperText],
+  /// because this disappears when they type.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on, starting with what is already typed. The
+  /// rest is shown in grey after the cursor; Tab accepts it, Escape hides it,
+  /// and on a phone a small button accepts it.
   final String? suggestion;
 
-  /// What stands in the empty box as a widget, in place of [hintText].
+  /// A widget to show while it is empty, instead of [hintText].
   final Widget? hint;
 
-  /// What stands in a joined cell before the box: a currency sign, as
-  /// `Text('£')`. A screen reader skips it: say it in [labelText] too.
+  /// Something in a box before the text, such as `Text('£')`. A screen reader
+  /// skips it, so say it in [labelText] too.
   final Widget? prefix;
 
-  /// What stands in a joined cell after the box: a unit, as `Text('kg')`.
-  /// A screen reader skips it: say it in [labelText] too.
+  /// Something in a box after the text, such as `Text('kg')`. A screen reader
+  /// skips it, so say it in [labelText] too.
   final Widget? suffix;
 
-  /// A control joined at the box's end, over its edge, the box's height
-  /// and [CivicMetrics.controlHeight] wide: a search button. It takes its
-  /// own taps and its own node, and paints its own surface.
+  /// A button at the end, as tall and as wide as the field is tall, such as one
+  /// to search.
   final Widget? suffixIcon;
 
-  /// How many characters the answer takes: the box is sized for them.
+  /// The width, as a number of characters, such as 4 for a year; null fills the
+  /// space.
   final int? widthInCharacters;
 
-  /// Whether the label is the page's heading.
+  /// Whether the label is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
-  /// Whether the label is a question of its own on a page that asks a few
-  /// (What is your name?): it stands at a fieldset's legend size, as the
-  /// questions beside it do, so one field is never asked twice.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
-  /// Whether it takes the error edge with no words of its own: a date's
-  /// box, whose question says what is wrong.
+  /// Whether it has the colour of an error without an [errorText].
   final bool isError;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be selected but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, for a password.
   final bool obscureText;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The type of keyboard, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The keyboard's act key.
+  /// What the button for done on the keyboard says.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises the text.
+  /// Which letters the keyboard writes as capitals.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run over the text as they are typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What the platform's autofill may fill in.
+  /// What the device can fill in, such as an e-mail address.
   final Iterable<String>? autofillHints;
 
-  /// How many lines it grows to; 1 keeps it to one, null lets it grow.
+  /// The most lines it grows to; null for no limit.
   final int? maxLines;
 
-  /// How many lines it stands at the least.
+  /// The least lines it shows.
   final int? minLines;
 
-  /// Called with the text as they are typed.
+  /// Called with the text while it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the keyboard submits them; the field then
-  /// gives up the focus. Give a field that should keep the focus after
-  /// the act key (one that adds another, say) [onEditingComplete] instead,
-  /// never both: a field told of a submit that keeps its focus has its text
-  /// input restarted, and in a browser that input takes no more typing.
+  /// Called with the text when the user presses the button for done on the
+  /// keyboard. The field then loses the focus; to keep it, use only
+  /// [onEditingComplete].
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the keyboard's act key is pressed, in place of the field
-  /// giving up the focus: the field keeps it (see [onSubmitted]).
+  /// Called when the user presses the button for done on the keyboard. The
+  /// field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Overrides for this field's look.
+  /// Its style, over [CivicThemeData.textFieldStyle].
   final CivicStyle? style;
 
-  /// The box's width for [characters] in [words] (at the size they are
-  /// drawn, the text scale applied): the characters at their average
-  /// advance, the padding and the edges.
+  /// The width of a field for a number of [characters] in the text style
+  /// [words].
   static double widthFor(int characters, TextStyle words) {
     final size = words.fontSize ?? 19;
     return characters * size * 0.62 + 2 * (_inset + CivicMetrics.edge) + 4;
@@ -687,7 +649,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
     );
   }
 
-  /// The box's line: the joined cells and the editable between them.
+  /// The line of the field, with what is before and after the text.
   Widget _line(
     BuildContext context,
     Widget control,

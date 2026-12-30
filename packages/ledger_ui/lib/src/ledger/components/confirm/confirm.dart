@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a seal slid along the dotted line to
-/// its place, and a button held until it has filled.
+/// Controls that are slid or held to confirm something.
 library;
 
 import 'dart:math' as math;
@@ -28,24 +27,16 @@ import '../work-mark/work_mark.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a seal slid along the dotted line to its place, for a step
-/// that should never happen by accident, like paying. It goes with the finger
-/// or the mouse and rules the line behind it. At the end it confirms; let go
-/// before, it goes back.
+/// A control that is slid to its end to confirm something, such as a payment.
 ///
-/// [onConfirm] may return a Future: the seal shows the work and is then stamped
-/// with a check, or it goes back when it fails. Done stays done; to start
-/// again, give it a new key.
-///
-/// Without sliding: press the seal, then its place at the end of the line. With
-/// the keyboard, the arrow keys and End move the seal and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// Without a mouse or a finger, the arrow keys move it and Enter confirms at
+/// the end. Once it is done it stays done; to start again, give it a new key.
 ///
 /// ```dart
 /// LedgerSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class LedgerSlideToConfirm extends StatelessWidget {
-  /// A line that says [label] and calls [onConfirm] at its end.
+  /// A control that says [label] and calls [onConfirm].
   const LedgerSlideToConfirm({
     super.key,
     required this.label,
@@ -60,27 +51,27 @@ class LedgerSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words over the line: what sliding does.
+  /// What sliding it does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called when it is slid to the end; null disables it. It is busy until a
+  /// future that is returned is done.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while it is busy; null says "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text once it is done; null says "Done".
   final String? doneLabel;
 
-  /// The icon on the seal; null: an arrow.
+  /// The icon that is slid; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: the seal and the rule behind it are in the
-  /// danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with an error of [onConfirm]; null gives it to Flutter's error
+  /// report.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro ledger.focusNode}
@@ -89,10 +80,10 @@ class LedgerSlideToConfirm extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.confirm`.
+  /// Its style, over [LedgerComponentThemes.confirm]. `backgroundColor` is that
+  /// of what is slid, `foregroundColor` that of the
   ///
-  /// Reads only `fill` (the seal and the rule behind it), `foreground` (the
-  /// words) and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`. label.
   final LedgerStyle? style;
 
   @override
@@ -237,21 +228,16 @@ class LedgerSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that fills from its start while it is held, for a
-/// step that should never happen by accident, like deleting. Full, it confirms.
-/// Let go before, it empties again and says to keep holding.
+/// A button that is held to confirm something, such as deleting.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// A screen reader confirms it in two steps instead. Once it is done it stays
+/// done; to start again, give it a new key.
 ///
 /// ```dart
 /// LedgerHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class LedgerHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button that says [label] and calls [onConfirm].
   const LedgerHoldToConfirm({
     super.key,
     required this.label,
@@ -267,30 +253,30 @@ class LedgerHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// What holding it does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it was held long enough; null disables it. It is busy until a
+  /// future that is returned is done.
   final RawConfirmCallback? onConfirm;
 
   /// How long it is held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while it is busy; null says "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text once it is done; null says "Done".
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it deletes something: its words, and what fills it, are in the
-  /// danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with an error of [onConfirm]; null gives it to Flutter's error
+  /// report.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro ledger.focusNode}
@@ -299,11 +285,11 @@ class LedgerHoldToConfirm extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.confirm`.
+  /// Its style, over [LedgerComponentThemes.confirm]. `backgroundColor` is what
+  /// fills it while it is held.
   ///
-  /// Reads only `fill` (what fills it), `foreground` (its icon and words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `overlayColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `iconSize`.
   final LedgerStyle? style;
 
   @override

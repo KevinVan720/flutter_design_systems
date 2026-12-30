@@ -11,8 +11,7 @@ import 'common.dart';
 
 enum _Kind { lines, block, text, avatar, button, input }
 
-/// Grey pieces in the place of what is still on its way, with a light that goes
-/// over them.
+/// Grey shapes in the place of a content that is still loading.
 ///
 /// ```dart
 /// const AntSkeleton(avatar: true, rows: 2)
@@ -20,7 +19,7 @@ enum _Kind { lines, block, text, avatar, button, input }
 ///
 /// {@category Feedback}
 class AntSkeleton extends StatelessWidget {
-  /// A title and [rows] lines of text, with an [avatar] before them.
+  /// A title and [rows] lines of text, and an [avatar] if you like.
   const AntSkeleton({
     super.key,
     this.avatar = false,
@@ -37,7 +36,7 @@ class AntSkeleton extends StatelessWidget {
        height = 0,
        textStyle = null;
 
-  /// A block: a picture, a card.
+  /// A block, such as for a picture or a card.
   const AntSkeleton.block({
     super.key,
     this.width,
@@ -53,7 +52,7 @@ class AntSkeleton extends StatelessWidget {
        size = AntSize.middle,
        textStyle = null;
 
-  /// A line of words.
+  /// A line of text.
   const AntSkeleton.text({
     super.key,
     this.width,
@@ -69,7 +68,7 @@ class AntSkeleton extends StatelessWidget {
        size = AntSize.middle,
        height = 0;
 
-  /// A disc: an avatar; a rounded square when not [round].
+  /// The place of an avatar; a circle, or a square when [round] is false.
   const AntSkeleton.avatar({
     super.key,
     this.size = AntSize.middle,
@@ -85,7 +84,7 @@ class AntSkeleton extends StatelessWidget {
        height = 0,
        textStyle = null;
 
-  /// A button.
+  /// The place of a button.
   const AntSkeleton.button({
     super.key,
     this.size = AntSize.middle,
@@ -101,7 +100,7 @@ class AntSkeleton extends StatelessWidget {
        height = 0,
        textStyle = null;
 
-  /// A field.
+  /// The place of a field.
   const AntSkeleton.input({
     super.key,
     this.size = AntSize.middle,
@@ -119,38 +118,42 @@ class AntSkeleton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether a disc stands before the lines.
+  /// Whether there is a circle before the lines.
   final bool avatar;
 
-  /// Whether a shorter line stands over them.
+  /// Whether there is a title above the lines.
   final bool title;
 
-  /// How many lines there are.
+  /// The number of lines.
   final int rows;
 
-  /// Whether the ends are round.
+  /// Whether the corners are fully round.
   final bool round;
 
-  /// How large the control is that it stands for.
+  /// The size of the avatar, the button or the field.
   final AntSize size;
 
-  /// How wide it is; its own width when null.
+  /// The width. When null, a block and a line of text take all the space, and
+  /// the others have the usual width of what they stand for.
   final double? width;
 
-  /// How high a block is.
+  /// The height of a block.
   final double height;
 
-  /// The words' style, which a line of words is as high as; the page's when
-  /// null.
+  /// The text style, which sets the height of a line; the [DefaultTextStyle]
+  /// when null.
   final TextStyle? textStyle;
 
-  /// Whether the light goes over it.
+  /// Whether a light moves over it.
   final bool active;
 
-  /// What a screen reader says: "Loading". Say it on one of several.
+  /// The name for a screen reader, such as "Loading"; null says nothing. Set it
+  /// on only one of several.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.skeletonStyle]: the grey and the corner.
+  /// Its style, over [AntThemeData.skeletonStyle].
+  ///
+  /// Uses only `backgroundColor` and `borderRadius`.
   final AntStyle? style;
 
   @override

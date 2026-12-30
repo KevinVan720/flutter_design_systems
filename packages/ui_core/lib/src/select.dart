@@ -1,7 +1,4 @@
-/// A select, headless: a field that opens a list of fixed choices, one of them
-/// the value. The design system paints the field, each option and where the
-/// list appears (a popover under the field, a sheet, a dialog, a wheel); the
-/// select moves the keyboard focus, takes a choice and gives the focus back.
+/// A field that opens a list of options to choose from.
 library;
 
 import 'dart:async';
@@ -12,25 +9,25 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
 import 'combobox.dart' show RawOptionBuilder;
-import 'form_field.dart' show RawForm, RawFormField;
+import 'form_field.dart' show RawFormField;
 import 'internal/key_owner.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
 import 'menu_row.dart';
-import 'motion.dart' show RawMotion, RawMotionPolicy;
+import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
 
-/// A [RawSelect]'s field, as [RawSelect.fieldBuilder] gets it.
+/// What [RawSelect.fieldBuilder] gets to draw the field.
 ///
-/// The design system paints a pressable (a [RawButton]) that [toggle] presses
-/// and that takes [focusNode], says the choice ([label]) and, to a screen
-/// reader, that it is expanded ([isOpen]) and its value ([label]).
+/// Draw a [RawButton] that calls [toggle], has the [focusNode] and shows
+/// [label]. For a screen reader, give it [isOpen] as `expanded` and [label] as
+/// its value.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawSelectField<T extends Object> {
-  /// The field's state; the select makes it.
+  /// Made by the select.
   const RawSelectField({
     required this.value,
     required this.label,
@@ -39,31 +36,28 @@ class RawSelectField<T extends Object> {
     required this.toggle,
   });
 
-  /// The chosen option; null when none is.
+  /// The selected option; null when none is.
   final T? value;
 
-  /// The chosen option's label ([RawSelect.displayStringForOption]); null when
-  /// none is chosen, where the design system shows its placeholder.
+  /// The label of the selected option; null when none is, for a placeholder.
   final String? label;
 
-  /// Whether the list is open: the field's expanded state, a chevron's
-  /// turn.
+  /// Whether the list is open.
   final bool isOpen;
 
-  /// The field's focus: give it to the pressable. The list gives the focus
-  /// back here as it closes, and a failed [RawForm] submit moves it here.
+  /// The field's focus node, which the button must have. The focus returns here
+  /// when the list closes.
   final FocusNode focusNode;
 
-  /// Opens the list, or closes it when it is open: the field's press. Null
-  /// while the select is disabled ([RawSelect.onChanged] null or no
-  /// [RawSelect.options]), which a [RawButton] shows as disabled.
+  /// Opens or closes the list. Null when the select is disabled, because it has
+  /// no [RawSelect.onChanged] or no options.
   final VoidCallback? toggle;
 
-  /// Whether the select takes a choice.
+  /// Whether it can be used.
   bool get enabled => toggle != null;
 }
 
-/// Paints a [RawSelect]'s field.
+/// Builds the field of a [RawSelect].
 ///
 /// {@category Forms & fields}
 typedef RawSelectFieldBuilder<T extends Object> = Widget Function(
@@ -71,14 +65,13 @@ typedef RawSelectFieldBuilder<T extends Object> = Widget Function(
   RawSelectField<T> field,
 );
 
-/// A [RawSelect]'s list, as a presentation gets it: the options, the value, a
-/// ready list of them ([buildList]) and [choose] for a control of the design
-/// system's own (a wheel's settle, a grid of swatches).
+/// What a popover or a page gets to show the list of a [RawSelect]: a ready
+/// list with [buildList], or the [options] and [choose] for one of your own.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawSelectMenu<T extends Object> {
-  /// The list's state; the select makes it.
+  /// Made by the select.
   const RawSelectMenu({
     required this.options,
     required this.value,
@@ -91,30 +84,24 @@ class RawSelectMenu<T extends Object> {
     this.onOpenChangeRequested,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The chosen option; null when none is.
+  /// The selected option; null when none is.
   final T? value;
 
-  /// Takes `option` as the choice: closes the list (asking
-  /// [RawSelect.onOpenChangeRequested] or the route's own, with
-  /// [RawOpenChangeReason.itemPress]) and tells [RawSelect.onChanged].
+  /// Selects an option: closes the list and calls [RawSelect.onChanged].
   final ValueChanged<T> choose;
 
-  /// Closes the list unchanged.
+  /// Closes the list and selects nothing.
   final VoidCallback close;
 
-  /// The options' rows, each painted by [RawSelect.optionBuilder], in a column
-  /// that scrolls, `spacing` between them and `padding` round them inside the
-  /// scroll (a card's room that scrolls with its rows). Opened from the
-  /// keyboard or by a screen reader, the chosen option (else the first enabled
-  /// one) takes the focus as it mounts; opened by a pointer, the list holds the
-  /// keyboard focus with none highlighted, and the first Down or Up goes to the
-  /// chosen option (else the first or last enabled one). Up and Down move it
-  /// round the ends past disabled options, Home and End go to the first and
-  /// last, typed letters go to the option they start, and Enter, Space or a
-  /// press chooses.
+  /// Builds the list of options in a scroll view, each drawn by
+  /// [RawSelect.optionBuilder], with `spacing` between them and `padding` round
+  /// them.
+  ///
+  /// The keyboard works in it: the arrow keys, Home and End, typed letters,
+  /// Enter and Space.
   final Widget Function(
     BuildContext context, {
     EdgeInsetsGeometry padding,
@@ -122,24 +109,23 @@ class RawSelectMenu<T extends Object> {
   })
   buildList;
 
-  /// Whether an option can be chosen ([RawSelect.isOptionEnabled]).
+  /// Whether an option can be selected.
   final bool Function(T option) isOptionEnabled;
 
-  /// An option's label ([RawSelect.displayStringForOption]).
+  /// The label of an option.
   final String Function(T option) displayStringForOption;
 
-  /// What a screen reader calls the list ([RawSelect.semanticLabel]): a
-  /// route's `semanticLabel`.
+  /// The list's name for a screen reader ([RawSelect.semanticLabel]). Pass it
+  /// to the route.
   final String? semanticLabel;
 
-  /// [RawSelect.onOpenChangeRequested], for a route of ui_core's
-  /// (`RawBottomSheetRoute`, `RawModalRoute`) to ask before a person
-  /// closes it: pass it as the route's `onOpenChangeRequested`.
+  /// The select's [RawSelect.onOpenChangeRequested]. Pass it to your
+  /// `RawBottomSheetRoute` or `RawModalRoute`.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 }
 
-/// Paints a [RawSelect]'s popover round its list: a surface round
-/// `menu.buildList(context)`, sized within [RawPopoverInfo.maxSize].
+/// Builds the surface of a [RawSelect]'s popover round
+/// `menu.buildList(context)`. Keep it within [RawPopoverInfo.maxSize].
 ///
 /// {@category Forms & fields}
 typedef RawSelectSurfaceBuilder<T extends Object> = Widget Function(
@@ -148,8 +134,7 @@ typedef RawSelectSurfaceBuilder<T extends Object> = Widget Function(
   RawSelectMenu<T> menu,
 );
 
-/// Builds the route a [RawSelect]'s list shows in: a sheet, a dialog, a
-/// wheel's panel.
+/// Builds the page, sheet or dialog that shows a [RawSelect]'s list.
 ///
 /// {@category Forms & fields}
 typedef RawSelectRouteBuilder<T extends Object> = Route<Object?> Function(
@@ -157,22 +142,16 @@ typedef RawSelectRouteBuilder<T extends Object> = Route<Object?> Function(
   RawSelectMenu<T> menu,
 );
 
-/// Where a [RawSelect]'s list appears: the design system's choice.
-///
-/// [RawSelectPresentation.popover] shows it in a [RawPopover] under the field,
-/// as a desktop's select and Material's `DropdownMenu` do;
-/// [RawSelectPresentation.route] in a route the design system builds (a bottom
-/// sheet, as a phone's select; a dialog; a wheel), as Material's
-/// `DropdownButton` shows its menu in a route.
+/// Where a [RawSelect] shows its list: in a popover beside the field
+/// ([RawSelectPresentation.popover]) or in a sheet, dialog or page of yours
+/// ([RawSelectPresentation.route]).
 ///
 /// {@category Forms & fields}
 sealed class RawSelectPresentation<T extends Object> {
   const RawSelectPresentation._();
 
-  /// The list in a [RawPopover] under the field, [surfaceBuilder] painting
-  /// the surface round it; [placement], [positionDelegate], [motion],
-  /// [closeMotion], [useRootOverlay] and [consumeOutsideTaps] are the
-  /// popover's.
+  /// The list in a [RawPopover] beside the field, on the surface that
+  /// [surfaceBuilder] builds. The other parameters are the popover's.
   const factory RawSelectPresentation.popover({
     RawSelectSurfaceBuilder<T>? surfaceBuilder,
     RawPopoverPlacement placement,
@@ -191,9 +170,8 @@ sealed class RawSelectPresentation<T extends Object> {
     bool consumeOutsideTaps,
   }) = RawSelectPopover<T>;
 
-  /// The list in the route [builder] returns, pushed on the field's
-  /// navigator, or with [useRootNavigator] on the root one; it holds
-  /// `menu.buildList(context)` or a control of its own that calls
+  /// The list in the route that [builder] returns. Show
+  /// `menu.buildList(context)` in it, or a control of your own that calls
   /// `menu.choose`.
   const factory RawSelectPresentation.route(
     RawSelectRouteBuilder<T> builder, {
@@ -201,29 +179,19 @@ sealed class RawSelectPresentation<T extends Object> {
   }) = RawSelectRoute<T>;
 }
 
-/// Where the place (the option the arrow keys go on from, which the design
-/// system highlights) starts in a [RawSelect]'s list the pointer opened:
-/// [RawSelect.pointerOpenPlace]. Opened from the keyboard or by a screen
-/// reader, the chosen option (else the first enabled one) has the focus
-/// whatever this says.
+/// What a [RawSelect]'s list highlights when it was opened with a pointer.
+/// Opened with the keyboard, it always starts on the selected option.
 ///
 /// {@category Forms & fields}
 enum RawSelectOpenPlace {
-  /// None: no option highlighted, the list holding the keyboard focus; the
-  /// first Down or Up lands on the chosen option (else the first or last
-  /// enabled one).
+  /// Nothing. The first Up or Down goes to the selected option.
   none,
 
-  /// The chosen option, not highlighted (a design that shows the chosen
-  /// option as chosen, not as the place): the first Down or Up steps on from
-  /// it.
+  /// Nothing, but the first Up or Down goes on from the selected option.
   chosenNotHighlighted,
 
-  /// The chosen option, highlighted as the pointer's place
-  /// ([WidgetState.hovered]) until the pointer or the keyboard focus moves, as
-  /// a native select's list opens on it, and as the pointer leaves the list;
-  /// the arrows step on from it. A list a screen reader or the app opened (no
-  /// key) highlights it so too, the focus on it.
+  /// The selected option, as if the pointer were over it
+  /// ([WidgetState.hovered]), as in a native select.
   chosen;
 
   /// The old name of [chosenNotHighlighted].
@@ -231,7 +199,7 @@ enum RawSelectOpenPlace {
   static const RawSelectOpenPlace unlitChosen = chosenNotHighlighted;
 }
 
-/// [RawSelectPresentation.popover]: the list in a popover under the field.
+/// The list in a popover ([RawSelectPresentation.popover]).
 ///
 /// {@category Forms & fields}
 final class RawSelectPopover<T extends Object>
@@ -255,37 +223,32 @@ final class RawSelectPopover<T extends Object>
     this.consumeOutsideTaps = false,
   }) : super._();
 
-  /// Paints the surface round the list; null shows the bare list.
+  /// Builds the surface round the list; null draws none.
   final RawSelectSurfaceBuilder<T>? surfaceBuilder;
 
-  /// Where it goes: under the field, as wide as it, by default
+  /// Where it opens; below the field and as wide as it by default
   /// ([RawPopover.placement]).
   final RawPopoverPlacement placement;
 
-  /// Places it where the design system says ([RawPopover.positionDelegate]):
-  /// over the field, the chosen option on it, as a classic desktop's pop-up
-  /// does.
+  /// Places the popover yourself ([RawPopover.positionDelegate]), such as over
+  /// the field.
   final RawPopoverPositionDelegate? positionDelegate;
 
-  /// How the popover comes and goes ([RawPopover.motion]): a spring
-  /// ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
-  /// [RawMotionPolicy.simulationOf] gives it. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How the popover opens and closes ([RawPopover.motion]). Null is
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the old
+  /// [dampingRatio] and [stiffness].
   final RawMotion? motion;
 
-  /// How the popover goes; null: [motion] ([RawPopover.closeMotion]).
+  /// How the popover closes; null uses [motion] ([RawPopover.closeMotion]).
   final RawMotion? closeMotion;
 
-  /// The presence spring's damping ratio ([RawPopover.dampingRatio]).
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The presence spring's stiffness ([RawPopover.stiffness]).
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -295,75 +258,38 @@ final class RawSelectPopover<T extends Object>
       motion ??
       RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
-  /// Whether it shows in the root overlay ([RawPopover.useRootOverlay]).
+  /// Whether it opens in the root overlay ([RawPopover.useRootOverlay]).
   final bool useRootOverlay;
 
-  /// Whether a tap outside that closes it goes no further
-  /// ([RawPopover.consumeOutsideTaps]), as a menu on a route's barrier.
+  /// Whether a tap outside only closes it and doesn't reach the page
+  /// ([RawPopover.consumeOutsideTaps]).
   final bool consumeOutsideTaps;
 }
 
-/// [RawSelectPresentation.route]: the list in a route the design system builds.
+/// The list in a route of your own ([RawSelectPresentation.route]).
 ///
 /// {@category Forms & fields}
 final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
-  /// The list in the route [builder] returns.
+  /// The list in the route that [builder] returns.
   const RawSelectRoute(this.builder, {this.useRootNavigator = false})
     : super._();
 
-  /// Whether the route goes on the root navigator, over a nested one's
-  /// shell (a tab's navigator), as `showModalBottomSheet`'s
-  /// `useRootNavigator` puts it; the field's own navigator by default.
+  /// Whether to push the route on the root navigator, above a tab's own one.
   final bool useRootNavigator;
 
   /// Builds the route.
   final RawSelectRouteBuilder<T> builder;
 }
 
-/// A select, headless: a field that opens a list of fixed [options], one
-/// of them the [value], which [onChanged] is told a new choice of.
-/// Material's `DropdownMenu` and `DropdownButton`, with no paint.
+/// A select: a field that opens a list of [options], one of which is the
+/// [value].
 ///
-/// ## Anatomy
+/// Draw the field in [fieldBuilder] and each option in [optionBuilder]. An
+/// option's states are [WidgetState.selected] for the value,
+/// [WidgetState.disabled], and [WidgetState.focused] or [WidgetState.hovered]
+/// for the highlighted one. [presentation] says where the list opens.
 ///
-/// The field, which [fieldBuilder] paints from a [RawSelectField]: a pressable
-/// that toggles the list, says the choice and takes the focus. The list, whose
-/// rows [optionBuilder] paints, shown where [presentation] says: under the
-/// field in a popover (the default), or in a route the design system builds (a
-/// sheet, a dialog, a wheel).
-///
-/// ## States
-///
-/// Each row is painted with [WidgetState.selected] when it is the value,
-/// [WidgetState.disabled] when [isOptionEnabled] refuses it, and the
-/// highlighted row [WidgetState.focused] (from the keyboard) or
-/// [WidgetState.hovered] (under the pointer, with [highlightFollowsPointer]).
-/// The field is disabled while [onChanged] is null or there are no options.
-///
-/// ## Keyboard
-///
-/// On the field, Enter or Space opens the list (the pressable's press), and in
-/// a popover Down or Up opens it too. In the list, the chosen option has the
-/// focus as it opens from the keyboard or a screen reader; a list the pointer
-/// opened starts at [pointerOpenPlace]: by default none highlighted, the first
-/// Down or Up going to the chosen option. Down and Up move the focus, round the
-/// ends, past disabled options; Home and End go to the first and last; typed
-/// letters go to the next option they start, the same letter stepping on, a run
-/// of letters spelling the start (a run that spells nothing starts over from
-/// its last letter); Enter or Space chooses and closes; Escape closes
-/// unchanged. The focus comes back to the field.
-///
-/// ## Screen reader
-///
-/// The design system gives its field `expanded: field.isOpen` and
-/// `semanticValue: field.label` (a [RawButton] does), so it is heard as a
-/// button, collapsed or expanded, with the choice as its value. Each row is
-/// heard as a button with its label ([displayStringForOption]), selected or
-/// not; the popover's surface is named [semanticLabel].
-///
-/// In a form, wrap it in a [RawFormField] and give the field's
-/// [focusNode] to both: a failed submit focuses it, and an error the
-/// server sent comes through `RawFormField.forceErrorText`.
+/// In a form, wrap it in a [RawFormField] and give both the same [focusNode].
 ///
 /// ```dart
 /// RawSelect<String>(
@@ -384,7 +310,7 @@ final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawSelect<T extends Object> extends StatefulWidget {
-  /// A select of [options], [value] chosen.
+  /// A select with [options].
   const RawSelect({
     super.key,
     required this.options,
@@ -403,58 +329,50 @@ class RawSelect<T extends Object> extends StatefulWidget {
     this.onOpenChangeRequested,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The chosen option, one of [options]; null when none is.
+  /// The selected option, one of [options]; null for none.
   final T? value;
 
-  /// Told the option a person chose; null disables the select.
+  /// Called with the option the user selects; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// Paints the field.
+  /// Builds the field.
   final RawSelectFieldBuilder<T> fieldBuilder;
 
-  /// Paints an option's row for its states.
+  /// Builds an option for its states.
   final RawOptionBuilder<T> optionBuilder;
 
-  /// An option's label: what the field says, what a screen reader hears and
-  /// what typed letters match. By default its `toString()`.
+  /// The label of an option, for the field, a screen reader and typed letters.
+  /// `toString()` by default.
   final String Function(T option) displayStringForOption;
 
-  /// Whether an option can be chosen; null: every one.
+  /// Whether an option can be selected; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Where the list appears; null: a popover under the field
-  /// ([RawSelectPresentation.popover]).
+  /// Where the list opens; null uses a popover below the field.
   final RawSelectPresentation<T>? presentation;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The focus node; null creates one.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the pointer over a row moves the keyboard focus there, so one row
-  /// is highlighted, in a popover.
+  /// Whether the option under the pointer takes the keyboard focus, so that
+  /// only one is highlighted.
   final bool highlightFollowsPointer;
 
-  /// Where the place (the option the arrow keys go on from, which the design
-  /// system highlights) starts in a list the pointer opened: none, the first
-  /// Down or Up landing on the chosen option (the default); the chosen option
-  /// not highlighted, the first Down or Up stepping on from it; or the chosen
-  /// option, highlighted as the pointer's place, as a native select's list
-  /// opens. See [RawSelectOpenPlace].
+  /// What the list highlights when it was opened with a pointer.
   final RawSelectOpenPlace pointerOpenPlace;
 
-  /// The cursor over an option's row; null: [RawButton]'s.
+  /// The mouse cursor over an option; null uses [RawButton]'s.
   final MouseCursor? mouseCursor;
 
-  /// Asked before a person opens the list ([RawOpenChangeReason.anchor])
-  /// or closes the popover (with what asked, as [RawPopover]'s); false
-  /// refuses. A route's close asks the route's own: pass
-  /// [RawSelectMenu.onOpenChangeRequested] to it. Null, the default:
-  /// nothing is asked.
+  /// Asked before the user opens the list or closes the popover; return false
+  /// to refuse. Null allows everything. A route of your own has to ask when it
+  /// closes: pass it [RawSelectMenu.onOpenChangeRequested].
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   @override

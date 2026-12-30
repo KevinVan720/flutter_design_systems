@@ -13,17 +13,9 @@ import 'common.dart';
 import 'row_face.dart';
 import 'row_place.dart';
 
-/// A row of a list: something before it, a line or two of words and something
-/// after them.
+/// A row of a list, with a title and what you put before and after it.
 ///
-/// It is 56 high with one line, and grey from edge to edge while it is held. In
-/// a [WeListGroup] it stands on the group's ground, by itself on none. The one
-/// that is [selected] of many stays a pale grey. A row that opens a page ends in
-/// an [showChevron].
-///
-/// [WeListTile.toggle] is a row that switches something. A row that opens
-/// a page and has a switch as well has a thin line between the two: the words
-/// open the page, the switch only switches.
+/// For a row with a switch, use [WeListTile.toggle].
 ///
 /// ```dart
 /// WeListTile(
@@ -37,7 +29,7 @@ import 'row_place.dart';
 ///
 /// {@category Containers}
 class WeListTile extends StatelessWidget {
-  /// A row that says [title].
+  /// A row with [title].
   const WeListTile({
     super.key,
     required this.title,
@@ -56,9 +48,10 @@ class WeListTile extends StatelessWidget {
   }) : value = null,
        onChanged = null;
 
-  /// A row with a switch at [value]. A press anywhere on it switches; with
-  /// [onTap] a press on the words calls that instead, and only the switch
-  /// switches.
+  /// A row with a switch.
+  ///
+  /// A press on the row changes the switch. With [onTap] a press on the row
+  /// calls that instead, and only a press on the switch changes it.
   ///
   /// ```dart
   /// WeListTile.toggle(
@@ -85,34 +78,34 @@ class WeListTile extends StatelessWidget {
        selected = false,
        enabled = true;
 
-  /// Its first line.
+  /// The title.
   final Widget title;
 
-  /// Its second line.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// What stands before the words.
+  /// What is before the title, such as an icon or a picture.
   final Widget? leading;
 
-  /// What stands after them.
+  /// What is after the title.
   final Widget? trailing;
 
-  /// Called on a press; null for a row that is not pressed.
+  /// Called when the row is pressed; null for one that can't be.
   final VoidCallback? onTap;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether its switch is on; null for a row without one of its own.
+  /// Whether the switch is on; null for a row without one.
   final bool? value;
 
-  /// Called with the value its switch asks for; null turns the switch off.
+  /// Called with the new value of the switch; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether an arrow at its end says that it leads on.
+  /// Whether it has an arrow at its end, for a row that opens a page.
   final bool showChevron;
 
-  /// Whether it is the one chosen.
+  /// Whether it is selected.
   final bool selected;
 
   /// Whether it can be used.
@@ -124,10 +117,13 @@ class WeListTile extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.listTileStyle]: the ground, the words, the icons, the corner, the padding, the least size and the cursor.
+  /// Its style, over [WeThemeData.listTileStyle].
+  ///
+  /// Doesn't use `side` and `shadows`. In a [WeListGroup] the corners are those
+  /// of the group.
   final WeStyle? style;
 
   @override

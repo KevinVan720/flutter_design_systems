@@ -21,7 +21,7 @@ A skeleton shows the shape of content that is still loading.
 
 `CivicSkeletonText(…)`
 
-- `int lines = 3`: How many.
+- `int lines = 3`: The number of lines.
 
 Used with it: [`CivicButton`](button.md).
 

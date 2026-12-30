@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showCarbonToast(context, message, …)` gives `RawToastController`: Shows a toast at the foot of the screen: `message` (and a `title`), with an `actionLabel` key calling `onAction`.
+`showCarbonToast(context, message, …)` gives `RawToastController`: Shows a short message at the bottom of the screen that goes away by itself after `duration`; null keeps it until it is closed.
 
 - `BuildContext context`: A context under the app’s `CarbonToaster` (`CarbonApp` installs one).
 - `String message`: What the notice says.
@@ -28,7 +28,7 @@ A toast says that something is done, and goes away by itself.
 
 `CarbonToaster(…)`
 
-- `required Widget child`: The app.
+- `required Widget child`: Your app.
 
 `CarbonTone`: `neutral`, `info`, `success`, `warning`, `danger`
 

@@ -13,22 +13,15 @@ import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([LedgerCodeBlock.lines]). It is ruled paper with a double
-/// margin line, set in the mono, its name and a copy button at the head.
+/// Code to read and to copy, such as a command or a change to a file.
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// [LedgerCodeBlock.lines] is for a change, or for lines in several colours.
 ///
 /// ```dart
 /// LedgerCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class LedgerCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block of [code].
   LedgerCodeBlock(
     String code, {
     super.key,
@@ -43,7 +36,7 @@ class LedgerCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block of [lines], which can be added, removed or coloured.
   const LedgerCodeBlock.lines(
     this.lines, {
     super.key,
@@ -58,38 +51,37 @@ class LedgerCodeBlock extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, in order.
+  /// The lines.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, such as a language or a file's name.
   final String? label;
 
   /// Whether the lines are numbered.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether a long line wraps instead of scrolling sideways.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right, as for code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a copy button. A copy leaves out the numbers and the
+  /// removed lines.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null says "Copy" in the app's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label of the copy button after a press; null says "Copied" in the
+  /// app's language.
   final String? copiedLabel;
 
-  /// This part's style, over [LedgerComponentThemes.codeBlock]: the panel's
-  /// `backgroundColor` and `sideColor`, the code's `textStyle`.
+  /// Its style, over [LedgerComponentThemes.codeBlock]. `textStyle` is the
+  /// code's.
   ///
   /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
   final LedgerStyle? style;
@@ -255,7 +247,7 @@ class _RuledPaper extends CustomPainter {
   final Color margin;
   final bool rtl;
 
-  /// How far in the margin's second line ends.
+  /// Where the margin with the numbers ends.
   static const double marginEnd = 16;
 
   @override

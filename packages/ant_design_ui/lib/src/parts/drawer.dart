@@ -11,19 +11,18 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'route_theme.dart';
 
-/// The edge of the window a drawer comes from.
+/// The side of the window that a drawer comes from.
 ///
 /// {@category Overlays}
 typedef AntDrawerEdge = RawSheetEdge;
 
-/// A panel along an edge of the window, for more about something on the page:
-/// its title and a cross over a line, what it holds, and buttons under it.
+/// A panel at the side of the window, with a title, a content and buttons.
 ///
-/// [showAntDrawer] shows one.
+/// [showAntDrawer] opens one.
 ///
 /// {@category Overlays}
 class AntDrawer extends StatelessWidget {
-  /// A panel that holds [child].
+  /// A panel with [child] as its content.
   const AntDrawer({
     super.key,
     this.title,
@@ -35,26 +34,28 @@ class AntDrawer extends StatelessWidget {
     required this.child,
   });
 
-  /// Its title.
+  /// The title.
   final Widget? title;
 
-  /// What stands at the end of the title's line: buttons.
+  /// A widget at the end of the title, such as a button.
   final Widget? extra;
 
-  /// What stands under it all, over a line: buttons.
+  /// What is below the content, such as buttons.
   final Widget? footer;
 
-  /// Closes it: a cross before the title when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The edge it is at.
+  /// The side of the window it is at.
   final AntDrawerEdge edge;
 
-  /// Its look over [AntThemeData.drawerStyle]: the panel, its words and the
-  /// room round what it holds.
+  /// Its style, over [AntThemeData.drawerStyle]. `sideColor` is also for the
+  /// lines in it, and `padding` is around the content.
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final AntStyle? style;
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -201,7 +202,8 @@ class _DrawerCross extends StatelessWidget {
   );
 }
 
-/// Shows what [builder] builds on an [AntDrawer] that slides in from [edge].
+/// Opens an [AntDrawer] that slides in from [edge] and shows what [builder]
+/// builds.
 ///
 /// ```dart
 /// showAntDrawer<void>(

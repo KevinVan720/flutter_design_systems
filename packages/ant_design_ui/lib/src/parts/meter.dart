@@ -14,11 +14,12 @@ import 'common.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// What fills a whole, part by part, like what is on a disk: each in a colour of
-/// its own, side by side, and under them a line for each with its name and its
-/// value. A pointer, a tap or the arrow keys pick one, and the others are faint.
+/// A bar that shows how several [parts] fill a whole, such as a disk, with
+/// their names below it.
 ///
-/// How far one thing is goes in an `AntProgress`.
+/// A pointer, a finger or the arrow keys highlight one.
+///
+/// For the progress of one thing, use an `AntProgress`.
 ///
 /// ```dart
 /// AntMeter(
@@ -32,7 +33,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///
 /// {@category Feedback}
 class AntMeter extends StatelessWidget {
-  /// A bar of [parts], with their names under it.
+  /// A bar with [parts].
   const AntMeter(
     this.parts, {
     super.key,
@@ -50,35 +51,37 @@ class AntMeter extends StatelessWidget {
   /// The parts, in order.
   final List<RawMeterPart> parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes one of the values in [parts], such as with a unit; as a plain
+  /// number when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the bar with its name and its value.
+  /// Whether the names and values of [parts] are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// How thick the bar is; 8 when null, as an `AntProgress` is.
+  /// The thickness of the bar; 8 when null.
   final double? thickness;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.meterStyle]: the track under the bar
-  /// ([AntStyle.backgroundColor]) and the words.
+  /// Its style, over [AntThemeData.meterStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the rest of the bar,
+  /// `foregroundColor` and `textStyle`.
   final AntStyle? style;
 
   // Between two parts of the bar.

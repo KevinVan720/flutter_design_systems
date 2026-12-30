@@ -19,12 +19,12 @@ A date-time picker takes a day and a time as one answer.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The field's name: Call starts.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under the rule in the danger red; the rule turns red.
+- `String? errorText`: The error text under it.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
-- `DateTime? currentDate`: The day the sheet's month rings as today.
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
-- `bool use24hFormat = false`: Whether the clock stands on its twenty-four-hour face.
-- `bool autofocus = false`: Whether it takes the focus as it first shows, on its first figure.
+- `DateTime? currentDate`: The day marked as today.
+- `bool Function(DateTime)? selectable`: Whether a day can be chosen; null allows every day.
+- `bool use24hFormat = false`: Whether to use the 24-hour clock.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Schedule a call
 

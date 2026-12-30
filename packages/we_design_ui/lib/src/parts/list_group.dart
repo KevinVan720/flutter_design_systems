@@ -13,11 +13,10 @@ import 'row_ground.dart';
 import 'row_place.dart';
 import 'section_header.dart';
 
-/// Rows that belong together, with a thin line between them. A name stands
-/// over them and a note under them.
+/// Rows that belong together, with a thin line between them.
 ///
-/// On a phone they are white from edge to edge of the page; in a wider window,
-/// or with [inset], a block with round corners.
+/// On a phone it is as wide as the page; in a wider window, or with [inset], it
+/// has space around it and round corners.
 ///
 /// ```dart
 /// WeListGroup(
@@ -42,21 +41,24 @@ class WeListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The rows, in order, usually [WeListTile]s.
   final List<Widget> children;
 
-  /// The group's name, over the rows.
+  /// The title above the rows.
   final Widget? header;
 
-  /// A note under the rows.
+  /// A note below the rows.
   final Widget? footer;
 
-  /// Whether it is a block with round corners rather than white from edge to
-  /// edge; when null, by the window's width.
+  /// Whether it has space around it and round corners. When null, it has them
+  /// in a wide window.
   final bool? inset;
 
-  /// Its look over [WeThemeData.listGroupStyle]: the ground, the lines, the
-  /// group's corners and the padding round the rows.
+  /// Its style, over [WeThemeData.listGroupStyle]. `sideColor` is for the lines
+  /// between the rows.
+  ///
+  /// Uses only this, `backgroundColor`, `side`, `borderRadius`, `shadows` and
+  /// `padding`.
   final WeStyle? style;
 
   @override
@@ -103,8 +105,8 @@ class WeListGroup extends StatelessWidget {
   }
 }
 
-/// A [WeListGroup] for a long list in a [CustomScrollView]: only the rows
-/// in view are built.
+/// A [WeListGroup] for a long list in a [CustomScrollView]. It builds only the
+/// visible rows.
 ///
 /// ```dart
 /// WeSliverListGroup(
@@ -126,21 +128,24 @@ class WeSliverListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// How many rows there are.
+  /// The number of rows.
   final int itemCount;
 
-  /// Builds the row at an index.
+  /// Builds a row.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Where the row with a key stands now, so that a row keeps its state when
-  /// the list changes round it.
+  /// Returns the current index of the row with a key, so that rows keep their
+  /// state when the list changes.
   final int? Function(Key key)? findChildIndexCallback;
 
-  /// Whether it is a block with round corners rather than white from edge to
-  /// edge; when null, by the window's width.
+  /// Whether it has space around it and round corners. When null, it has them
+  /// in a wide window.
   final bool? inset;
 
-  /// Its look over [WeThemeData.listGroupStyle].
+  /// Its style, over [WeThemeData.listGroupStyle]. `sideColor` is for the lines
+  /// between the rows.
+  ///
+  /// Uses only this, `backgroundColor`, `side`, `borderRadius` and `shadows`.
   final WeStyle? style;
 
   @override
@@ -242,8 +247,7 @@ BorderRadius _cornersOf(
   bottom: last ? look.corners.bottomLeft : Radius.zero,
 );
 
-/// [child] with a line over it and one under it, as a group has them that goes
-/// from edge to edge. Not exported.
+/// [child] with a line above it and one below it.
 Widget weEdges(WePart part, Widget child) => CustomPaint(
   foregroundPainter: _Lines(
     color: part.look.sideColor ?? part.colors.line,
@@ -255,9 +259,9 @@ Widget weEdges(WePart part, Widget child) => CustomPaint(
   child: child,
 );
 
-/// The rows of a group on their ground. Not exported.
+/// The background of a group of rows.
 class WePanel extends StatelessWidget {
-  /// [part]'s ground under [children].
+  /// A background for [children].
   const WePanel({
     super.key,
     required this.part,
@@ -266,13 +270,14 @@ class WePanel extends StatelessWidget {
     required this.children,
   });
 
-  /// The part it belongs to.
+  /// The style and the states of the group.
   final WePart part;
 
-  /// Whether it is a block; when null, by the window's width.
+  /// Whether it has space around it and round corners. When null, it has them
+  /// in a wide window.
   final bool? inset;
 
-  /// How far in the lines between the rows begin.
+  /// The space before the lines between the rows.
   final double indent;
 
   /// The rows.

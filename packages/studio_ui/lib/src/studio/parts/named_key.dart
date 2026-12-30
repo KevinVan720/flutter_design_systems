@@ -1,4 +1,4 @@
-/// The name of a key without words, over it.
+/// [studioNamed], which gives a button with only an icon its tooltip.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,8 +6,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../popovers.dart';
 
-/// [child], a key called [name], under a [StudioTooltip] that says so,
-/// unless an app put a tooltip of its own round the key.
+/// [child] with a [StudioTooltip] of [name], unless it already has a tooltip
+/// round it.
 Widget studioNamed(
   BuildContext context,
   String name, {

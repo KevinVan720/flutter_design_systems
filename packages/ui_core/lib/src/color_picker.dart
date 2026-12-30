@@ -1,9 +1,5 @@
-/// A colour picker, headless: a controller over hue, saturation, brightness
-/// and alpha (with hex in and out), a saturation-brightness area, channel
-/// sliders on [RawValueHandle], and [RawColorPicker] composing them.
-/// Every part takes the keyboard (arrows a step, Shift ten) and tells a
-/// screen reader its value; the hex text is the design system's own field on
-/// [RawColorController.hex] and [RawColorController.setHex].
+/// A colour picker: an area for the saturation and the brightness, and sliders
+/// for the hue and the alpha.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,10 +15,8 @@ import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
-/// A colour being picked, as hue, saturation, brightness and alpha.
-///
-/// The caller makes it (a State's field, say), keeps it across rebuilds
-/// and disposes it; a widget it is given to only listens to it.
+/// Holds the colour of a picker, and keeps the hue when the colour is a grey.
+/// You create it and dispose it.
 ///
 /// ```dart
 /// RawColorController(const Color(0xFF3366FF))
@@ -30,41 +24,41 @@ import 'value_handle.dart';
 ///
 /// {@category Forms & fields}
 class RawColorController extends ValueNotifier<HSVColor> {
-  /// A picker starting at [initial].
+  /// A controller that starts with [initial].
   RawColorController([Color initial = const Color(0xFF000000)])
     : super(HSVColor.fromColor(initial));
 
-  /// The colour being picked, as a `Color`.
+  /// The colour.
   Color get color => value.toColor();
 
-  /// Picks [color], keeping the hue when [color] is a grey.
+  /// Changes the colour. For a grey, the hue stays as it was.
   set color(Color color) {
     final next = HSVColor.fromColor(color);
     final grey = next.saturation == 0 || next.value == 0;
     value = grey ? next.withHue(value.hue) : next;
   }
 
-  /// The hue, 0 to 360.
+  /// The hue, from 0 to 360.
   double get hue => value.hue;
 
   set hue(double hue) => value = value.withHue(hue.clamp(0.0, 360.0));
 
-  /// The saturation, 0 to 1.
+  /// The saturation, from 0 to 1.
   double get saturation => value.saturation;
 
   set saturation(double s) => value = value.withSaturation(s.clamp(0.0, 1.0));
 
-  /// The brightness, 0 to 1 (HSV's value).
+  /// The brightness, from 0 to 1.
   double get brightness => value.value;
 
   set brightness(double v) => value = value.withValue(v.clamp(0.0, 1.0));
 
-  /// The alpha, 0 to 1.
+  /// The alpha, from 0 to 1.
   double get alpha => value.alpha;
 
   set alpha(double a) => value = value.withAlpha(a.clamp(0.0, 1.0));
 
-  /// The colour as `#RRGGBB`, or `#RRGGBBAA` when it is not opaque.
+  /// The colour as text: `#RRGGBB`, or `#RRGGBBAA` when it isn't opaque.
   String get hex {
     final c = color;
     String two(double x) =>
@@ -73,8 +67,8 @@ class RawColorController extends ValueNotifier<HSVColor> {
     return c.a >= 1 ? rgb : '$rgb${two(c.a)}';
   }
 
-  /// Picks the colour [text] names (`#RGB`, `#RRGGBB` or `#RRGGBBAA`, the
-  /// `#` optional); false, and nothing changes, when it names none.
+  /// Sets the colour from [text]: `#RGB`, `#RRGGBB` or `#RRGGBBAA`, with or
+  /// without the `#`. For anything else it returns false and changes nothing.
   bool setHex(String text) {
     var t = text.trim();
     if (t.startsWith('#')) t = t.substring(1);
@@ -88,26 +82,26 @@ class RawColorController extends ValueNotifier<HSVColor> {
   }
 }
 
-/// A channel a [RawColorSlider] sets.
+/// What a [RawColorSlider] changes.
 ///
 /// {@category Forms & fields}
 enum RawColorChannel {
-  /// Hue, 0 to 360.
+  /// The hue, from 0 to 360.
   hue,
 
-  /// Saturation, 0 to 1.
+  /// The saturation, from 0 to 1.
   saturation,
 
-  /// Brightness, 0 to 1.
+  /// The brightness, from 0 to 1.
   brightness,
 
-  /// Alpha, 0 to 1.
+  /// The alpha, from 0 to 1.
   alpha;
 
-  /// The channel's greatest value.
+  /// The largest value.
   double get max => this == hue ? 360 : 1;
 
-  /// The channel's value in [color].
+  /// The value in [color].
   double of(HSVColor color) => switch (this) {
     hue => color.hue,
     saturation => color.saturation,
@@ -129,25 +123,28 @@ void _setChannel(RawColorController c, RawColorChannel ch, double v) {
   }
 }
 
-/// What [RawColorArea]'s builders paint the area and its thumb from.
+/// What a [RawColorArea]'s builders get to draw the area and its thumb.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawColorAreaDetails {
-  /// The state; the area makes it.
+  /// Made by the area.
   const RawColorAreaDetails({required this.color, required this.states});
 
-  /// The colour: its hue fills the area, its saturation is the thumb's x
-  /// (0 left to 1 right) and its brightness the thumb's height (1 at top).
+  /// The colour. The thumb is at its saturation, from left to right, and at its
+  /// brightness, from bottom to top.
   final HSVColor color;
 
-  /// The thumb's states (focused while the keyboard is on it, hovered,
-  /// dragged and pressed while dragged, error while a field round the area
-  /// is in error: [RawInputDecorator.isErrorOf]).
+  /// The thumb's states: focused (by the keyboard), hovered, pressed and
+  /// dragged, and error while a [RawInputDecorator] round the area has an
+  /// error.
   final Set<WidgetState> states;
 }
 
-/// A saturation (across) and brightness (up) area for [controller]'s hue.
+/// An area where the user sets the saturation, from left to right, and the
+/// brightness, from bottom to top, for the hue of [controller].
+///
+/// Give it a limited width and height. It isn't mirrored in right-to-left text.
 ///
 /// ```dart
 /// RawColorArea(
@@ -159,7 +156,7 @@ class RawColorAreaDetails {
 ///
 /// {@category Forms & fields}
 class RawColorArea extends StatefulWidget {
-  /// An area over [controller].
+  /// An area for the colour of [controller].
   const RawColorArea({
     super.key,
     required this.controller,
@@ -172,28 +169,28 @@ class RawColorArea extends StatefulWidget {
     this.autofocus = false,
   }) : assert(step > 0);
 
-  /// The colour. The caller makes it, keeps it across rebuilds
-  /// and disposes it.
+  /// Holds the colour. You create it and dispose it.
   final RawColorController controller;
 
-  /// Paints the area (the hue's gradients).
+  /// Builds the area, such as the hue with two gradients over it.
   final Widget Function(BuildContext context, RawColorAreaDetails area) builder;
 
-  /// Paints the thumb, centred in its [thumbSize] target.
+  /// Builds the thumb, centred in a box of [thumbSize].
   final Widget Function(BuildContext context, RawColorAreaDetails area)
   thumbBuilder;
 
-  /// An arrow's change (Shift: ten times).
+  /// How much an arrow key changes the saturation or the brightness, of 1. With
+  /// Shift it is ten times as much.
   final double step;
 
-  /// What a screen reader calls it; null:
+  /// The name for a screen reader; null uses
   /// [RawWidgetsLocalizations.colorAreaLabel].
   final String? semanticLabel;
 
   /// The size of the thumb's tap target.
   final Size thumbSize;
 
-  /// The node that holds the area's keyboard focus.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -457,7 +454,7 @@ class _RawColorAreaState extends State<RawColorArea> {
   }
 }
 
-/// A slider for one [channel] of [controller]'s colour.
+/// A slider for one [channel] of a colour, such as the hue.
 ///
 /// ```dart
 /// RawColorSlider(
@@ -470,7 +467,7 @@ class _RawColorAreaState extends State<RawColorArea> {
 ///
 /// {@category Forms & fields}
 class RawColorSlider extends StatefulWidget {
-  /// A slider of [channel].
+  /// A slider for the [channel] of the colour in [controller].
   const RawColorSlider({
     super.key,
     required this.controller,
@@ -483,14 +480,13 @@ class RawColorSlider extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The colour. The caller makes it, keeps it across rebuilds
-  /// and disposes it.
+  /// Holds the colour. You create it and dispose it.
   final RawColorController controller;
 
-  /// The channel it sets.
+  /// What it changes.
   final RawColorChannel channel;
 
-  /// Paints the track (the hue spectrum, or the colour fading out).
+  /// Builds the track, such as with all the hues.
   final Widget Function(
     BuildContext context,
     RawColorChannel channel,
@@ -498,17 +494,17 @@ class RawColorSlider extends StatefulWidget {
   )
   trackBuilder;
 
-  /// Paints the thumb.
+  /// Builds the thumb.
   final RawHandleBuilder thumbBuilder;
 
-  /// What a screen reader calls it; null:
+  /// The name for a screen reader; null uses
   /// [RawWidgetsLocalizations.colorChannelLabel].
   final String? semanticLabel;
 
   /// The size of the thumb's tap target.
   final Size thumbSize;
 
-  /// The node that holds the slider's keyboard focus.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -663,7 +659,8 @@ class _RawColorSliderState extends State<RawColorSlider> {
   }
 }
 
-/// An area over a hue slider (and an alpha slider), on one controller.
+/// A colour picker: a [RawColorArea] for the saturation and the brightness, a
+/// slider for the hue and, with [showAlpha], one for the alpha.
 ///
 /// ```dart
 /// RawColorPicker(
@@ -678,7 +675,7 @@ class _RawColorSliderState extends State<RawColorSlider> {
 ///
 /// {@category Forms & fields}
 class RawColorPicker extends StatelessWidget {
-  /// A picker over [controller].
+  /// A picker for the colour of [controller].
   const RawColorPicker({
     super.key,
     required this.controller,
@@ -691,19 +688,18 @@ class RawColorPicker extends StatelessWidget {
     this.layoutBuilder,
   }) : assert(areaHeight > 0);
 
-  /// The colour. The caller makes it, keeps it across rebuilds
-  /// and disposes it.
+  /// Holds the colour. You create it and dispose it.
   final RawColorController controller;
 
-  /// Paints the area.
+  /// Builds the area.
   final Widget Function(BuildContext context, RawColorAreaDetails area)
   areaBuilder;
 
-  /// Paints the area's thumb.
+  /// Builds the thumb of the area.
   final Widget Function(BuildContext context, RawColorAreaDetails area)
   areaThumbBuilder;
 
-  /// Paints a slider's track.
+  /// Builds the track of a slider.
   final Widget Function(
     BuildContext context,
     RawColorChannel channel,
@@ -711,17 +707,17 @@ class RawColorPicker extends StatelessWidget {
   )
   trackBuilder;
 
-  /// Paints a slider's thumb.
+  /// Builds the thumb of a slider.
   final RawHandleBuilder thumbBuilder;
 
-  /// Whether it has an alpha slider.
+  /// Whether it has a slider for the alpha.
   final bool showAlpha;
 
-  /// The height of the saturation-brightness area.
+  /// The height of the area.
   final double areaHeight;
 
-  /// Lays out the area and sliders (with the design system's hex field,
-  /// swatches); null: a column.
+  /// Lays out the area and the sliders, such as with a field for the hex value;
+  /// null puts them in a column.
   final Widget Function(BuildContext context, List<Widget> parts)?
   layoutBuilder;
 

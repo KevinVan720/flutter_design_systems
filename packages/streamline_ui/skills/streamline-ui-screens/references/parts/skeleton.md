@@ -18,7 +18,7 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 12`: The plate's height; `StreamlineSkeleton.circle` gives a round plate.
 - `String? semanticLabel`: What is loading, for a screen reader.
 
-`StreamlineSkeleton.circle(…)`: A blank round plate `height` across, for a picture. Without `width`.
+`StreamlineSkeleton.circle(…)`: A circle, `height` across, in place of a picture. Without `width`.
 
 Used with it: [`StreamlineButton`](button.md).
 

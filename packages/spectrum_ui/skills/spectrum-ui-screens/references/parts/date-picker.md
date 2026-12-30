@@ -17,18 +17,18 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the chosen day, or null when it is cleared. Null disables the field.
 - `required DateTime firstDate`: The earliest day that can be chosen.
 - `required DateTime lastDate`: The latest day that can be chosen.
-- `bool showTime = false`: Whether a time belongs to the day; it stands under the calendar.
-- `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
+- `bool showTime = false`: Whether it asks for a time too.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
 - `int months = 1`: How many months the calendar shows beside each other.
 - `String? labelText`: The label above the field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 - `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
-- `SpectrumStyle? calendarStyle`: The calendar's look over `SpectrumThemeData.calendarStyle`.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `SpectrumStyle? calendarStyle`: The style of the calendar, over `SpectrumThemeData.calendarStyle`.
 
 ## Its pieces
 

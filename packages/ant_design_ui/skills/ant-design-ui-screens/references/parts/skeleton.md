@@ -21,15 +21,15 @@ A skeleton shows the shape of content that is still loading.
 - `bool active = true`: Whether the light goes over it.
 - `String? semanticLabel`: What a screen reader says: "Loading". Say it on one of several.
 
-`AntSkeleton.block(…)`: A block: a picture, a card. Also takes `double? width`, `double height = 96`. Without `avatar`, `title`, `rows`, `round`.
+`AntSkeleton.block(…)`: A block, such as for a picture or a card. Also takes `double? width`, `double height = 96`. Without `avatar`, `title`, `rows`, `round`.
 
-`AntSkeleton.text(…)`: A line of words. Also takes `double? width`, `TextStyle? textStyle`. Without `avatar`, `title`, `rows`, `round`.
+`AntSkeleton.text(…)`: A line of text. Also takes `double? width`, `TextStyle? textStyle`. Without `avatar`, `title`, `rows`, `round`.
 
-`AntSkeleton.avatar(…)`: A disc: an avatar; a rounded square when not `round`. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`.
+`AntSkeleton.avatar(…)`: The place of an avatar; a circle, or a square when `round` is false. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`.
 
-`AntSkeleton.button(…)`: A button. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`.
+`AntSkeleton.button(…)`: The place of a button. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`.
 
-`AntSkeleton.input(…)`: A field. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`, `round`.
+`AntSkeleton.input(…)`: The place of a field. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`, `round`.
 
 ## Its pieces
 

@@ -10,11 +10,9 @@ import 'chip.dart';
 import 'common.dart';
 import 'edge_fade.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by name, beside or above its months.
 class WeNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// A [calendar] with its [ranges].
   const WeNamedRanges({
     super.key,
     required this.controller,
@@ -25,19 +23,19 @@ class WeNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// The selected days and the month that is shown.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are at their widest.
+  /// The greatest width of the months.
   final double width;
 
-  /// Called with the range that is pressed.
+  /// Called with the pressed range.
   final ValueChanged<RawDateRange> onChanged;
 
   /// The months.
@@ -45,7 +43,7 @@ class WeNamedRanges extends StatelessWidget {
 
   static const double _list = 224;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = _list + 2 * weSide;
 
   @override

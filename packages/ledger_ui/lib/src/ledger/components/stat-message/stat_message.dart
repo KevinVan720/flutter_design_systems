@@ -1,5 +1,4 @@
-/// A dashboard figure, [LedgerStat], and a chat message, [LedgerMessageBubble],
-/// on ui_core's [RawStat] and [RawChatMessage].
+/// A key figure and a chat message.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,32 +15,16 @@ import '../pie/pie.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatRunPosition, RawChatStatus, RawStatGroup, RawStatValuePart;
 
-/// A dashboard figure set as one of the ledger's facts: its name in the
-/// caps rubric, the figure in the engraved serif, the change after its arrow
-/// in the green or the vermilion, what it is measured against, an optional
-/// sparkline and a mono footnote, between the dark head rule and a
-/// hairline.
+/// A key figure with how it changed, as on a dashboard.
 ///
-/// [delta] is the change's magnitude and [deltaUp] its direction; a sign
-/// already on [delta] is dropped. [deltaGood] owns the colour and defaults
-/// to [deltaUp] (higher is better): set it when the two part ways, as for
-/// latency or an error rate. The change is never colour alone: it carries
-/// its sign and a triangle that points the way it moved.
-///
-/// A screen reader hears one node: the label, then the figure, its change in
-/// words, the comparison, the sparkline's phrase and the footnote ("Revenue,
-/// \$12,400, up 12%, vs last month, Updated 5 min ago").
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several into a [RawStatGroup], so that their numbers have the same size.
 ///
 /// ```dart
 /// LedgerStat(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')
 /// ```
-///
 /// {@category Display}
 class LedgerStat extends StatelessWidget {
-  /// A figure and what it counts.
+  /// The figure [value], called [label].
   const LedgerStat({
     super.key,
     required this.label,
@@ -56,40 +39,35 @@ class LedgerStat extends StatelessWidget {
     this.historySummary,
   });
 
-  /// What the figure counts.
+  /// What it is.
   final String label;
 
-  /// The figure, already formatted (`\$12,400`, `7h 45m`).
+  /// The figure as text, with its unit.
   final String value;
 
-  /// The figure in parts, so a unit prints smaller and quieter on the
-  /// figure's baseline (`7h 45m` as `7`, `h`, ` 45`, `m`); null prints
-  /// [value] as one run. A screen reader hears [value].
+  /// The figure in pieces, so that its units can be smaller; null shows
+  /// [value]. A screen reader always reads [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// The change's magnitude, already formatted (`12%`); a leading sign is
-  /// dropped: [deltaUp] says which way.
+  /// How much it changed, as text without a sign.
   final String? delta;
 
-  /// Which way the figure moved.
+  /// Whether it went up.
   final bool deltaUp;
 
-  /// Whether that move is good news; null takes [deltaUp].
+  /// Whether the change is good, which sets its colour; null takes [deltaUp].
   final bool? deltaGood;
 
-  /// What the change is measured against (`vs last month`), or with no
-  /// change a fact about the figure.
+  /// What the change is compared with, such as "vs last month".
   final String? detail;
 
-  /// A line under everything, read last (`Updated 5 min ago`).
+  /// A small text at the bottom.
   final String? footnote;
 
-  /// The figure over time, oldest first, the last now: a sparkline that a
-  /// screen reader skips.
+  /// The figure over time, the oldest first, as a small line chart.
   final List<double>? history;
 
-  /// [history] in one phrase (`rising for 6 weeks`), heard in place of the
-  /// sparkline.
+  /// What a screen reader says about [history], which it can't read otherwise.
   final String? historySummary;
 
   @override
@@ -245,29 +223,18 @@ class LedgerStat extends StatelessWidget {
   }
 }
 
-/// One message of a conversation on the ledger's paper: another's on the
-/// alternate paper, yours in the accent with its own ink. At most four fifths
-/// of the thread's width; the time and status in the mono meta line.
+/// A message in a chat.
 ///
-/// A run of messages from one sender reads as one block: the corners on the
-/// sender's side tighten where the run goes on. The sender's name stands over
-/// the first incoming message of a run; the time and, for yours, what became
-/// of it (sending, sent, delivered, read, not sent) stand under the last. A
-/// message that failed says so in the danger colour, with a Try again control
-/// when [onRetry] is given.
-///
-/// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
-/// "You, See you at six, 9:41 AM, Read"). Work out [position] for a list with
-/// [RawChatMessage.runPositionsOf], and where a time heading goes with
-/// [RawChatMessage.breaksOf].
+/// [position] joins messages of one sender into a group: take it from
+/// [RawChatMessage.runPositionsOf]. The sender is shown on the first message of
+/// a group, the time and the status on the last.
 ///
 /// ```dart
 /// LedgerMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt)
 /// ```
-///
 /// {@category Display}
 class LedgerMessageBubble extends StatelessWidget {
-  /// A message bubble that shows [text].
+  /// A message that says [text].
   const LedgerMessageBubble({
     super.key,
     required this.text,
@@ -283,27 +250,26 @@ class LedgerMessageBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Whether you sent it: at the end, in the accent.
+  /// Whether it was sent by the user: it is at the end, in the accent colour.
   final bool outgoing;
 
-  /// Where it sits in a run of messages from one sender.
+  /// Where it is in a group of messages from one sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of its run.
+  /// Who sent it; it isn't shown on a message of the user.
   final String? sender;
 
-  /// When it was sent, under the last of its run, on the reader's clock.
+  /// When it was sent.
   final DateTime? time;
 
-  /// What became of an outgoing message, under the last of its run; an
-  /// incoming message ignores it.
+  /// What became of a message of the user, such as delivered or failed.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again control under it, and the same
-  /// action for a screen reader.
+  /// Called when "Try again" is pressed on a message that failed; null shows no
+  /// button.
   final VoidCallback? onRetry;
 
-  /// Whether the time prints on a 24-hour clock; null follows the platform.
+  /// Whether the time is shown with 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
   @override

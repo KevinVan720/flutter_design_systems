@@ -18,7 +18,7 @@ A divider is a line between two parts of a page.
 - `AntSize size = AntSize.large`: How much room it has over and under it: 8, 16 or 24.
 - `Widget? child`: The words in it.
 
-`AntDivider.vertical(…)`: A short line between two words in a row. Without `align`, `plain`, `size`, `child`.
+`AntDivider.vertical(…)`: A short vertical line between two texts in a row. Without `align`, `plain`, `size`, `child`.
 
 ## Its pieces
 

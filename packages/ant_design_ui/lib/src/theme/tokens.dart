@@ -5,13 +5,12 @@ import 'metrics.dart';
 import 'shape.dart';
 import 'text_theme.dart';
 
-/// What one of Ant Design's two sets of parts is drawn from: colours, type,
-/// sizes and corners.
+/// The colours, text styles, sizes and corners for a desktop or for a phone.
 ///
 /// {@category Theme}
 @immutable
 class AntTokens with Diagnosticable {
-  /// Every value given.
+  /// Tokens with every value given.
   const AntTokens({
     required this.colors,
     required this.textTheme,
@@ -22,13 +21,13 @@ class AntTokens with Diagnosticable {
   /// The colours.
   final AntColors colors;
 
-  /// The type.
+  /// The text styles.
   final AntTextTheme textTheme;
 
-  /// The heights and the room.
+  /// The heights and spaces.
   final AntMetrics metrics;
 
-  /// The corners.
+  /// The corners of the theme.
   final AntCorners corners;
 
   /// A copy with the values given changed.
@@ -44,7 +43,7 @@ class AntTokens with Diagnosticable {
     corners: corners ?? this.corners,
   );
 
-  /// Between [a] and [b]. The sizes change half way.
+  /// Between [a] and [b]. The sizes change halfway.
   static AntTokens lerp(AntTokens a, AntTokens b, double t) =>
       identical(a, b) || a == b
       ? a

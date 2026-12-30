@@ -12,18 +12,13 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A notification's row: its glyph, its [title] on the dot
-/// leader to [when] (the time today, else the date) and its [body] under
-/// it, the title free to wrap. An [unread] one stands on the green overlay
-/// fading across (14 by 12 inside, 6 round), its glyph green, its title
-/// semibold and tagged, its time green. One link, read as its title (and
-/// unread).
+/// A notification in a row, green and tagged while it is [unread].
 ///
 /// ```dart
 /// LedgerNoteRow(icon: Icon(LucideIcons.receipt), title: Text('Rent is due in 4 days'), body: Text('\$1,150.00 to Linden Court Apartments on Nov 1.'), when: Text('9:00 AM'), unread: true, onTap: () {})
 /// ```
 class LedgerNoteRow extends StatelessWidget {
-  /// A notification titled [title], from [when], saying [body].
+  /// A notification with [title] and [body].
   const LedgerNoteRow({
     required this.icon,
     required this.title,
@@ -39,29 +34,29 @@ class LedgerNoteRow extends StatelessWidget {
     super.key,
   });
 
-  /// The notification's glyph.
+  /// Its icon.
   final Widget icon;
 
   /// What happened.
   final Widget title;
 
-  /// More of it, under the title.
+  /// More about it, below the title.
   final Widget body;
 
-  /// The time today, else the date.
+  /// When it happened, such as a time or a date.
   final Widget when;
 
-  /// Whether the owner has not seen it yet.
+  /// Whether it is unread.
   final bool unread;
 
-  /// The tag after an unread title's text (New).
-  /// Null says `LedgerLocalizations.unread` ("New" in English).
+  /// The tag of an unread one; null takes [LedgerLocalizations.unread].
   final Widget? unreadTag;
 
-  /// What a screen reader says after an unread title.
+  /// What a screen reader adds to an unread one. The default is translated; a
+  /// text of your own you translate yourself.
   final String unreadLabel;
 
-  /// Opens what the notification is about.
+  /// Called when pressed.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -70,9 +65,9 @@ class LedgerNoteRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.notice`.
+  /// Its style, over [LedgerComponentThemes.notice].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -204,15 +199,13 @@ class LedgerNoteRow extends StatelessWidget {
   }
 }
 
-/// What an action does, one line of it: a glyph (the text colour's ring
-/// for what stops), its [title] in the semibold over its text in the
-/// secondary text colour at 14; 12 above and below.
+/// One thing that an action does, for a [LedgerEffects].
 ///
 /// ```dart
 /// LedgerEffect(icon: Icon(LucideIcons.ban), title: Text('Declined'), text: Text('New purchases and cash withdrawals.'), blocking: true)
 /// ```
 class LedgerEffect extends StatelessWidget {
-  /// One thing an action does: [title] and its [text].
+  /// The effect [title], explained by [text].
   const LedgerEffect({
     required this.icon,
     required this.title,
@@ -222,21 +215,21 @@ class LedgerEffect extends StatelessWidget {
     super.key,
   });
 
-  /// The effect's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// What it does, in the semibold.
+  /// What happens.
   final Widget title;
 
-  /// More of it, in the secondary text colour.
+  /// More about it, below the title.
   final Widget text;
 
-  /// Ringed in the text colour: something it stops.
+  /// Whether it stops something: its icon has a dark border.
   final bool blocking;
 
-  /// Its look, over `components.notice`.
+  /// Its style, over [LedgerComponentThemes.notice].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final LedgerStyle? style;
 
@@ -302,17 +295,13 @@ class LedgerEffect extends StatelessWidget {
   }
 }
 
-/// What an action does, all of it: its [LedgerEffect]s one under
-/// another, a hairline between each and the next (none
-/// under the last); 6 under what leads it. A freeze dialog's body under
-/// its lead, and the frozen card's notice ([ruled]: a hairline above the
-/// effects, under the 6).
+/// What an action does, as a list, such as in a dialog that asks about it.
 ///
 /// ```dart
 /// LedgerEffects(children: [LedgerEffect(icon: Icon(LucideIcons.ban), title: Text('Declined'), text: Text('New purchases and cash withdrawals.'), blocking: true), LedgerEffect(icon: Icon(LucideIcons.check), title: Text('Still goes through'), text: Text('Autopay on Nov 12, refunds and payments.'))])
 /// ```
 class LedgerEffects extends StatelessWidget {
-  /// The effects of an action, [children], one under another.
+  /// The effects in [children].
   const LedgerEffects({
     required this.children,
     this.ruled = false,
@@ -320,18 +309,15 @@ class LedgerEffects extends StatelessWidget {
     super.key,
   });
 
-  /// The effects, in order.
+  /// The effects.
   final List<LedgerEffect> children;
 
-  /// Whether a hairline stands above the first effect, under the 6.
+  /// Whether there is a line above the first one.
   final bool ruled;
 
-  /// Its look, over `components.notice`.
+  /// Its style, over [LedgerComponentThemes.notice].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: the effects are lines
-  /// between hairlines, with no surface to round.
-  ///
-  /// Uses only `edge`, `side` and `padding`.
+  /// Uses only `sideColor`, `side` and `padding`.
   final LedgerStyle? style;
 
   @override

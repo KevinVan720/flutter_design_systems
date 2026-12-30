@@ -1,26 +1,15 @@
 part of '../checks.dart';
 
-/// Whether Tab brings the control it goes to into view, on a page the reader
-/// has scrolled away from the focus.
+/// Finds controls that Tab focuses without scrolling them into view, after the
+/// user has scrolled away. ui_core's `rawFocusInView` mends this.
 ///
-/// Flutter scrolls only the way the key goes. After a turn of the wheel, Tab
-/// takes the focus to a control above the view and leaves it there, out of
-/// sight, where a web page scrolls to it. A part with a traversal group of its
-/// own can do the same on a page that is right otherwise.
+/// It presses Tab through the page and back, and scrolls away before each
+/// press. It also reports a page that scrolls although the next control was in
+/// view.
 ///
-/// The check goes through the page with Tab, then back with Shift and Tab,
-/// from the first control to the last. Before each press it scrolls the page
-/// to the end farther from the focus. It names each control the focus then
-/// stands on out of view: `Tab to a button "Row 3" leaves it out of view (0 of
-/// its 40 px show)`. It goes through once more without scrolling, and names a
-/// page that moves although the next control was in sight: `Tab to a button
-/// "Row 3" scrolls the page 48 px, though it was in sight`.
-///
-/// It reads layout boxes, and no pixels. The page is the first scroll view on
-/// the screen that scrolls up and down, and its controls must be built when
-/// they are out of view (a `SingleChildScrollView` round a `Column`): a
-/// `ListView` drops the ones it has scrolled past. A test pumps the page,
-/// then:
+/// It checks only the first vertical scroll view on the screen, and needs
+/// controls that are built while they are out of view: use a
+/// `SingleChildScrollView`, not a `ListView`.
 ///
 /// ```dart
 /// expect(
@@ -28,25 +17,22 @@ part of '../checks.dart';
 ///   hasNoDesignProblems,
 /// );
 /// ```
-///
-/// ui_core's `rawFocusInView` is the callback that scrolls either way.
 @immutable
 class DesignFocusInViewCheck implements DesignCheck {
-  /// A check of the page on the screen.
+  /// Creates the check.
   const DesignFocusInViewCheck({
     this.label = '',
     this.tolerance = 1,
     this.most = 100,
   });
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// How far, in logical pixels, a control may be cut.
+  /// How much of a control's height can be out of view, in logical pixels.
   final double tolerance;
 
-  /// The most presses it makes each way.
+  /// How often it presses Tab at most, in each direction.
   final int most;
 
   @override

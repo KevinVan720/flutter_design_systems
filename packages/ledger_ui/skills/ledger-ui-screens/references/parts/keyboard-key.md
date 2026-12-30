@@ -8,10 +8,10 @@ A keyboard key label shows which key runs a command.
 
 `LedgerKbd(keys, …)`
 
-- `List<String> keys`: Each key's mark; none with a `shortcut`.
-- `String? semanticLabel`: What a screen reader hears; null: the keys joined by spaces.
+- `List<String> keys`: The names of the keys; empty with a `shortcut`.
+- `String? semanticLabel`: The name for a screen reader; null reads the keys.
 
-`LedgerKbd.shortcut(…)`: The keys of `shortcut` as the platform prints them, in ui_core's `rawShortcutKeys`: ⌘ K on macOS and iOS, Ctrl K elsewhere, the named keys in the reader's text; a screen reader hears them spelled out ("Command+K", `rawShortcutLabel`). Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
+`LedgerKbd.shortcut(…)`: The keys of `shortcut`, as the platform names them: ⌘ K on macOS and iOS, Ctrl K elsewhere. Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
 
 Used with it: [`LedgerButton`](button.md).
 

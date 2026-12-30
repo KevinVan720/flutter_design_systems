@@ -1,27 +1,12 @@
 part of '../checks.dart';
 
-/// Whether each control a screen shows keeps a node of its own that a
-/// screen reader reaches: a row's trailing control (a "more" button, a
-/// menu) merged into the row's node is reached by no tap through the
-/// semantics tree, and the row's own tap runs in its place.
+/// Finds controls that a screen reader can't reach because they share a
+/// semantics node with another control, such as a menu button in a row that can
+/// be pressed.
 ///
-/// - **A node for each control**: two controls that come to one node are
-///   named: `a button "More for Stoner" and a button "Stoner" are one node,
-///   so a tap through the semantics tree reaches one of them`; a control
-///   inside another's own press (a row's share button in the row's
-///   `RawButton`, which merges what it holds unless `mergeSemantics` is
-///   false) as well, the outer one read where none inside it stands. A checkbox,
-///   a radio or a switch merged into its row (a check row: beside it, or
-///   the row a press of its own round it, as a table's chosen row is) is
-///   one control with the row, as Flutter's `CheckboxListTile` is, and
-///   passes; so does
-///   a field's own group, which [DesignFieldSemanticsCheck] reads, and a
-///   control another covers where it stands (a list's row scrolled under a
-///   floating button), whose tap there is the cover's.
-///
-/// It reads the semantics tree, which a widget test has unless it turns it
-/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen
-/// (a list of rows, a settings page), then:
+/// If the row is a `RawButton`, set its `mergeSemantics` to false. A row
+/// together with its checkbox, radio button or switch counts as one control.
+/// What is in a [RawInputDecorator] is checked by [DesignFieldSemanticsCheck].
 ///
 /// ```dart
 /// const DesignControlNodesCheck(label: 'Mine')
@@ -30,17 +15,16 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignControlNodesCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignControlNodesCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -48,7 +32,8 @@ class DesignControlNodesCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks every control shown under [context].
+  /// Checks the controls under [context]. Throws a [StateError] if semantics
+  /// are off.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
@@ -247,18 +232,11 @@ class DesignControlNodesCheck implements DesignCheck {
   }
 }
 
-/// Whether a screen's navigation (a bar's, a rail's or a sidebar's
-/// destinations) stays in the semantics tree, each a node that takes a
-/// tap, with a page pushed over the body beside it.
+/// Finds destinations of the app's navigation that a screen reader can't reach
+/// while a page is open beside it.
 ///
-/// A page pushed in a navigator blocks what was painted before it in the
-/// same semantics container (its route's barrier says so), so a rail or a
-/// sidebar painted before a body's navigator drops out of what a screen
-/// reader reaches while a page is open, though it shows: `the destination
-/// "Mail" is not in the semantics tree with a page pushed`. A shell built on
-/// `RawAdaptiveShell` keeps it.
-///
-/// A test pumps the app, pushes a page in the body, then:
+/// A pushed page can hide a sidebar from a screen reader although it is
+/// visible. `RawAdaptiveShell` prevents this. Push a page in the body, then:
 ///
 /// ```dart
 /// const DesignNavigationCheck(label: 'Mine')
@@ -267,22 +245,22 @@ class DesignControlNodesCheck implements DesignCheck {
 /// ```
 @immutable
 class DesignNavigationCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignNavigationCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
-  /// Checks that each of [destinations] (their labels, as the navigation
-  /// says them) is a node under [context] that takes a tap.
+  /// Looks for each of [destinations] by its label, on the whole screen of
+  /// [context], and checks that a screen reader can tap it. Throws a
+  /// [StateError] if semantics are off.
   DesignReport check(
     BuildContext context, {
     required List<String> destinations,

@@ -10,12 +10,12 @@ import 'button.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// One stop of a [SpectrumTour]: a part of the page and words about it.
+/// A step of a [SpectrumTour], about one widget of the page.
 ///
 /// {@category Overlays}
 @immutable
 class SpectrumTourStep {
-  /// A stop at [target].
+  /// A step about [target].
   const SpectrumTourStep({
     this.target,
     required this.title,
@@ -25,27 +25,28 @@ class SpectrumTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part it is about; null puts the card in the middle.
+  /// The key of the widget that the step is about; when null, the card is in
+  /// the middle.
   final GlobalKey? target;
 
-  /// The card's heading.
+  /// The title.
   final Widget title;
 
-  /// More words.
+  /// A text below the title.
   final Widget? body;
 
-  /// What a screen reader says for it.
+  /// What a screen reader says for the step; the texts when null.
   final String? semanticLabel;
 
-  /// The side of the part the card stands on, where there is room.
+  /// The side of the widget where the card is, when there is space.
   final SpectrumPlacement placement;
 
-  /// Whether the part can be used during the stop.
+  /// Whether the user can use the widget during the step.
   final bool targetInteractive;
 }
 
-/// A walk through a page: the page grows dim but for one part, and a card
-/// beside it says what it is for, with Skip, Back and Next.
+/// Shows the user around a page: one widget after another is highlighted, with
+/// a card that explains it.
 ///
 /// ```dart
 /// SpectrumTour(
@@ -64,7 +65,7 @@ class SpectrumTourStep {
 ///
 /// {@category Overlays}
 class SpectrumTour extends StatelessWidget {
-  /// A walk through [steps] over [child].
+  /// A tour over [child].
   const SpectrumTour({
     super.key,
     required this.steps,
@@ -76,23 +77,25 @@ class SpectrumTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The stops, in order.
+  /// The steps, in order.
   final List<SpectrumTourStep> steps;
 
-  /// The stop that is shown; null when no tour runs.
+  /// The index of the current step; null when the tour isn't running.
   final int? step;
 
-  /// Called with the next stop, or null when the tour ends.
+  /// Called with the index of the next step, and with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done is pressed on the last stop.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip is pressed.
+  /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// Its look over [SpectrumThemeData.popoverStyle]: the card's face, words,
-  /// corner and padding.
+  /// The style of the card, over [SpectrumThemeData.popoverStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
+  /// `shadows` and `padding`.
   final SpectrumStyle? style;
 
   /// The page.

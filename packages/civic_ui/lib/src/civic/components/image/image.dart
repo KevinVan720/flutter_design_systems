@@ -8,19 +8,9 @@ import '../../parts/corners.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
 
-/// A picture that tells the reader something (a permit zone's map, a
-/// sign): [image] cropped to [aspectRatio] in a card's corners, its
-/// [caption] under it. A screen reader hears [description], which says
-/// what the picture shows; one that only decorates is
-/// [CivicImage.decorative] and says nothing.
+/// A picture with an optional [caption].
 ///
-/// While it loads the page's pale background stands in its place; when there
-/// is none or it fails, the background says so in words ("Picture not
-/// available") under a glyph, so a reader knows something is missing.
-///
-/// Reads [CivicStyle]'s fill (the background) and foreground (the
-/// caption and the missing words) and corners (or shape): its `style:`, then
-/// [CivicThemeData.imageStyle].
+/// While there is no picture it shows "Picture not available".
 ///
 /// ```dart
 /// CivicImage(
@@ -30,7 +20,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicImage extends StatelessWidget {
-  /// A picture described by [description].
+  /// A picture with a [description].
   const CivicImage({
     super.key,
     required this.image,
@@ -42,7 +32,7 @@ class CivicImage extends StatelessWidget {
     this.style,
   }) : assert(aspectRatio > 0);
 
-  /// A picture that only decorates: a screen reader passes over it.
+  /// A picture without meaning, which a screen reader skips.
   const CivicImage.decorative({
     super.key,
     required this.image,
@@ -54,28 +44,25 @@ class CivicImage extends StatelessWidget {
   }) : description = null,
        assert(aspectRatio > 0);
 
-  /// The picture; null: the missing picture's background.
+  /// The picture; null shows the text for a missing one.
   final ImageProvider? image;
 
-  /// What the picture shows, for a screen reader; null for a decorative
-  /// one.
+  /// What the picture shows, for a screen reader.
   final String? description;
 
-  /// The text under it.
+  /// The text below the picture.
   final Widget? caption;
 
-  /// Its width over its height.
+  /// The width divided by the height. The picture is cut to it.
   final double aspectRatio;
 
-  /// Which part of the picture stays in view when it is cropped.
+  /// Which part of the picture stays visible when it is cut.
   final Alignment alignment;
 
-  /// The text on the background when there is no picture.
-  ///
-  /// Null says [CivicLocalizations.pictureMissingLabel] ("Picture not available").
+  /// The text for a missing picture; [CivicLocalizations.pictureMissingLabel] when null.
   final String? missingLabel;
 
-  /// Overrides for this picture's look.
+  /// Its style, over [CivicThemeData.imageStyle].
   ///
   /// Doesn't use `edge`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
   final CivicStyle? style;

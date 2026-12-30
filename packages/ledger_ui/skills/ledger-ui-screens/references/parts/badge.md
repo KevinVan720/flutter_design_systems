@@ -22,9 +22,9 @@ A count badge shows a small number beside a name or a symbol.
 
 `LedgerGlyph(icon, …)`
 
-- `Widget icon`: The Lucide glyph it wears.
-- `LedgerGlyphTone tone = LedgerGlyphTone.plain`: How it is coloured.
-- `LedgerGlyphSize size = LedgerGlyphSize.row`: How large it stands.
+- `Widget icon`: Its icon.
+- `LedgerGlyphTone tone = LedgerGlyphTone.plain`: Its colours.
+- `LedgerGlyphSize size = LedgerGlyphSize.row`: Its size.
 
 Used with it: [`LedgerButton`](button.md).
 

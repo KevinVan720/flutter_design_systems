@@ -15,12 +15,12 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 - `required List<RawChartSeries> series`: The data, ui_core's RawChartSeries of RawChartPoint (civic_ui exports both), each series' points in order along x.
 - `required String semanticLabel`: Its name, said first: Age and weight.
-- `String Function(double)? formatX`: How an x value is written on the axis and in the readout.
-- `String Function(double)? formatY`: How a y value is written on the axis and in the readout.
-- `RawChartValueFormat? valueFormat`: How a value is written for a screen reader and the readout, in place of `formatY`.
-- `String? semanticSummary`: The data in a sentence for a screen reader.
+- `String Function(double)? formatX`: Writes a value of x; a plain number when null.
+- `String Function(double)? formatY`: Writes a value of y; a plain number when null.
+- `RawChartValueFormat? valueFormat`: How a value of y is written, instead of `formatY`.
+- `String? semanticSummary`: A sentence about the points, for a screen reader.
 - `double height = 240`: The plot's height, its axes' words included.
-- `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the point picked, or null when none is.
+- `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
 - `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
 - `FocusNode? focusNode`

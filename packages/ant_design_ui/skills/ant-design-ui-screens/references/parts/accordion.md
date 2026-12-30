@@ -21,18 +21,18 @@ An accordion is a stack of headings that each open their own text.
 - `bool ghost = false`: Whether it has no ground and no lines at all.
 - `bool arrowAtEnd = false`: Whether the arrow stands at the title's end; on a phone it always does.
 - `AntSize size = AntSize.middle`: How large it is on a computer.
-- `int? headingLevel`: The titles' level among the page's headings.
+- `int? headingLevel`: The heading level of the titles, for a screen reader.
 
 ## Its pieces
 
 `AntCollapsePanel<T>(…)`
 
-- `required T value`: What the collapse calls it.
-- `required Widget title`: Its title.
-- `required Widget child`: What it opens.
-- `Widget? extra`: What stands at the title's end, with a press of its own.
+- `required T value`: The value it stands for in `AntCollapse.expanded`.
+- `required Widget title`: The title.
+- `required Widget child`: The content.
+- `Widget? extra`: A widget at the end of the title, which can have its own button.
 - `bool enabled = true`: Whether it can be opened and closed.
-- `bool maintainState = false`: Whether `child` keeps its state while it is closed.
+- `bool maintainState = false`: Whether `child` keeps its state while it is hidden.
 
 `AntSize`: `small`, `middle`, `large`
 

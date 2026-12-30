@@ -8,19 +8,18 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The picture of an [AntEmpty].
+/// The picture in an [AntEmpty].
 ///
 /// {@category Feedback}
 enum AntEmptyImage {
-  /// A box with a leaf over it, and a word: for a whole page.
+  /// A large picture for a whole page. On a phone it is the simple one.
   standard,
 
-  /// Only the open box, small: for a list or a card.
+  /// A small one, for a list or a card.
   simple,
 }
 
-/// What stands where there is nothing yet: a picture, a line about it, and what
-/// to do.
+/// A placeholder where there is nothing yet: a picture, a text and a button.
 ///
 /// ```dart
 /// AntEmpty(
@@ -35,7 +34,7 @@ enum AntEmptyImage {
 ///
 /// {@category Feedback}
 class AntEmpty extends StatelessWidget {
-  /// Nothing, and why.
+  /// A placeholder with [description].
   const AntEmpty({
     super.key,
     this.description,
@@ -45,19 +44,21 @@ class AntEmpty extends StatelessWidget {
     this.child,
   });
 
-  /// The line under the picture; the localized "No results" when null.
+  /// The text below the picture; "No results" in the app's language when null.
   final Widget? description;
 
-  /// Which picture stands there.
+  /// Which picture is shown.
   final AntEmptyImage image;
 
-  /// A picture of the app's own, in place of [image].
+  /// A picture of your own, instead of [image].
   final Widget? picture;
 
-  /// Its look over [AntThemeData.emptyStyle]: the words and the room round it.
+  /// Its style, over [AntThemeData.emptyStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `padding`.
   final AntStyle? style;
 
-  /// What to do about it, under the words: a button.
+  /// A widget below the text, such as a button.
   final Widget? child;
 
   @override

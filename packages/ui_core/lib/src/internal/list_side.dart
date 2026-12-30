@@ -1,8 +1,5 @@
-/// The side of its field a list from a `RawAutocomplete` opens on (a
-/// combobox's, a tag input's), placed as a popover's list is: the side it
-/// asks for while that side holds the list, or a sensible least of a longer
-/// one; the other side only when it has more room and the asked side can't.
-/// Inside ui_core; not exported.
+/// Chooses whether the list of a combobox or a tag input opens above or below
+/// the field. Inside ui_core; not exported.
 library;
 
 import 'dart:math' as math;
@@ -12,13 +9,11 @@ import 'package:flutter/widgets.dart';
 
 import '../anchored_overlay.dart';
 
-/// The least a side must hold of a list that is longer, before the list
-/// takes the other side: a popover's [RawPopoverPlacement.preferredExtent].
+/// How much of a long list must fit on its side; with less space it moves to
+/// the other side.
 const double rawListLeast = 200;
 
-/// The direction a `RawAutocomplete` gets for a list that asks for [asked],
-/// [flipped] to the other side or not. [OptionsViewOpenDirection.mostSpace]
-/// is Flutter's own and never flips.
+/// The direction for the list: [asked], or the opposite if [flipped].
 OptionsViewOpenDirection rawListDirection(
   OptionsViewOpenDirection asked, {
   required bool flipped,
@@ -29,18 +24,10 @@ OptionsViewOpenDirection rawListDirection(
   _ => asked,
 };
 
-/// Measures a `RawAutocomplete`'s list (its options view) where it is laid
-/// out and tells [onFlip] when the list should be on the other side of its
-/// field: when its [asked] side can't hold the list's own height, or
-/// [rawListLeast] of a longer list, and the other side has more room. A
-/// list on the wrong side is not painted or hit until it is built there.
-///
-/// [field] is the autocomplete's own context: its box is the field's, in the
-/// nearest overlay, as the autocomplete places the list. The rooms are its
-/// own: from the field to the overlay's edge, less the safe area and the
-/// on-screen keyboard.
+/// Measures a list and calls [onFlip] when it should be on the other side of
+/// its field. A list on the wrong side isn't painted until it has moved.
 class RawListSide extends SingleChildRenderObjectWidget {
-  /// Watches the side of [child], laid out [opensUp] or not.
+  /// Measures [child], a list that is above its field if [opensUp] is true.
   const RawListSide({
     super.key,
     required this.field,
@@ -50,18 +37,17 @@ class RawListSide extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// The autocomplete's context.
+  /// The context of the `RawAutocomplete`.
   final BuildContext field;
 
-  /// The side the list asks for: [OptionsViewOpenDirection.up] or
-  /// [OptionsViewOpenDirection.down].
+  /// The side the list should open on.
   final OptionsViewOpenDirection asked;
 
-  /// Whether the autocomplete laid the list out above the field.
+  /// Whether the list is above the field now.
   final bool opensUp;
 
-  /// Told, after the frame, whether the list should be flipped from
-  /// [asked].
+  /// Called after the frame with whether the list should be on the opposite
+  /// side of [asked].
   final ValueChanged<bool> onFlip;
 
   @override
@@ -86,15 +72,15 @@ class RawListSide extends SingleChildRenderObjectWidget {
   }
 }
 
-/// Tells what is under it which side of its field a list is on.
+/// Tells a list on which side of its field it is.
 class RawListSideScope extends InheritedWidget {
-  /// A list on [side] of its field.
+  /// Tells [child] that the list is on [side].
   const RawListSideScope({super.key, required this.side, required super.child});
 
   /// The side: [RawPopoverSide.above] or [RawPopoverSide.below].
   final RawPopoverSide side;
 
-  /// The side the list round [context] is on; null outside a list.
+  /// The side of the list round [context], or null outside a list.
   static RawPopoverSide? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawListSideScope>()?.side;
 

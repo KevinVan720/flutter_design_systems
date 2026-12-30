@@ -8,16 +8,13 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far above the baseline the middle of Jost's figures stands, in ems:
-/// they rise 711 of its 1000 units.
+/// The middle of the numbers of the font Jost above the baseline, as a part of
+/// the font size.
 const double _figureMiddle = 0.3555;
 
-/// A value behind glass in a chrome bezel, its figures lit from behind: an
-/// instrument's window, for a clock, a counter or a total.
-///
-/// It takes no input. Its [child], usually a [Text], is set in the display
-/// style with figures of even width, in the lamp's near-white, or dim when
-/// [lit] is false. Its child keeps its own semantics.
+/// A value in large numbers behind glass, as a clock, a counter or a total. The
+/// numbers have equal width and are lit, or dim when [lit] is false. It takes
+/// no input.
 ///
 /// ```dart
 /// StreamlineReadout(
@@ -27,7 +24,7 @@ const double _figureMiddle = 0.3555;
 ///
 /// {@category Display}
 class StreamlineReadout extends StatelessWidget {
-  /// A window showing [child].
+  /// A readout with [child].
   const StreamlineReadout({
     super.key,
     required this.child,
@@ -36,17 +33,16 @@ class StreamlineReadout extends StatelessWidget {
     this.style,
   });
 
-  /// The value shown, usually a [Text].
+  /// The value, usually a [Text].
   final Widget child;
 
-  /// Whether the lamp behind the dial is on: off, the figures are dim (as a
-  /// stopped clock's).
+  /// Whether the numbers are lit. Set it to false for a clock that has stopped.
   final bool lit;
 
-  /// The room between the glass's edge and [child].
+  /// The space between the edge and [child].
   final EdgeInsetsGeometry padding;
 
-  /// Its style over [StreamlineThemeData.readoutStyle]: its own light
+  /// Its style, over [StreamlineThemeData.readoutStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -100,8 +96,8 @@ class _ReadoutPainter extends CustomPainter {
   bool shouldRepaint(_ReadoutPainter old) => old.m != m || old.seated != seated;
 }
 
-/// [child] padded by [padding], shifted so that its figures, [middle] above
-/// its baseline at their middle, stand in the middle of the box.
+/// Puts the middle of the numbers of [child], which is [middle] above their
+/// baseline, in the middle of the box.
 class _FiguresCentred extends SingleChildRenderObjectWidget {
   const _FiguresCentred({
     required this.padding,

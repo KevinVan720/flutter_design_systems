@@ -1,23 +1,21 @@
-/// A day and a time picked together: the popup's content (a calendar and a
-/// time field, one commit) and the typed field.
+/// A picker and a field for a date and a time together.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'anchored_overlay.dart' show RawPopover;
 import 'calendar.dart';
 import 'date_field.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/joined_segments.dart';
 
-/// A [RawDateTimePicker] as its builder lays it out.
+/// What a [RawDateTimePicker]'s builder gets to lay out.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawDateTimePickerDetails {
-  /// A picker's details; the picker makes them.
+  /// Made by the picker.
   const RawDateTimePickerDetails({
     required this.calendar,
     required this.time,
@@ -27,35 +25,31 @@ class RawDateTimePickerDetails {
     required this.cancel,
   });
 
-  /// The calendar's model, single mode: give it to a
-  /// [RawCalendarDatePicker]. Its selected day is the draft's day.
+  /// The controller of the calendar. Give it to a [RawCalendarDatePicker].
   final RawCalendarController calendar;
 
-  /// The draft's time; null until one is typed (or
-  /// [RawDateTimePicker.initialTime] gave one).
+  /// The time so far; null for none. Give it to a [RawTimeField].
   final RawTimeOfDay? time;
 
-  /// Give it to a [RawTimeField]'s `onChanged`.
+  /// Give it to the [RawTimeField] as its `onChanged`.
   final ValueChanged<RawTimeOfDay?> onTimeChanged;
 
-  /// The draft: the selected day at [time]; null until both are picked.
+  /// The date and time so far; null until both are there.
   final DateTime? value;
 
-  /// Commits the draft ([RawDateTimePicker.onCommit]); null while it is
-  /// not complete. Give it to the commit button and to the time field's
+  /// Calls [RawDateTimePicker.onCommit] with the [value]; null until it is
+  /// complete. Give it to the confirm button, and to the [RawTimeField] as its
   /// `onEditingComplete`.
   final VoidCallback? commit;
 
-  /// Drops the draft ([RawDateTimePicker.onCancel]). Give it to the cancel
-  /// button.
+  /// Calls [RawDateTimePicker.onCancel]. Give it to the cancel button.
   final VoidCallback cancel;
 
-  /// Whether the draft is complete.
+  /// Whether the [value] is complete.
   bool get canCommit => commit != null;
 }
 
-/// Lays out a [RawDateTimePicker]: the calendar, the time field, the
-/// buttons.
+/// Lays out the calendar, the time field and the buttons.
 ///
 /// {@category Forms & fields}
 typedef RawDateTimePickerBuilder = Widget Function(
@@ -63,27 +57,11 @@ typedef RawDateTimePickerBuilder = Widget Function(
   RawDateTimePickerDetails details,
 );
 
-/// A day and a time in one surface, committed once: the content of a
-/// date-time field's popup ([RawPopover]).
+/// Lets the user select a date and a time together, in a popover for example.
 ///
-/// It holds a draft. Picking a day (a [RawCalendarDatePicker] over
-/// [RawDateTimePickerDetails.calendar]) and typing a time (a [RawTimeField]
-/// on [RawDateTimePickerDetails.time]) change only the draft;
-/// [RawDateTimePickerDetails.commit] sends it to [onCommit] as one
-/// [DateTime], [RawDateTimePickerDetails.cancel] or Escape drops it.
-///
-/// ## Keyboard
-///
-/// The calendar's grid is one Tab stop (the arrows move the day, Enter
-/// picks it), the time field's segments follow, then the buttons: Tab goes
-/// through them in the order [builder] lays them out. Enter in the time
-/// field commits when given [RawDateTimePickerDetails.commit] as its
-/// `onEditingComplete`. Escape calls [onCancel]; without one it goes on to
-/// the popup, which closes.
-///
-/// Material has no date-time picker; this follows MUI X's
-/// `DesktopDateTimePicker` and Ant Design's `showTime`: one surface, one
-/// value, one OK.
+/// Your app hears nothing until the user confirms, when [onCommit] gets the
+/// date with its time. Escape calls [onCancel]; without one it closes the
+/// popover. Close the popover yourself in [onCommit] and [onCancel].
 ///
 /// ```dart
 /// RawDateTimePicker(
@@ -111,7 +89,7 @@ typedef RawDateTimePickerBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawDateTimePicker extends StatefulWidget {
-  /// A picker opening on [initialValue].
+  /// A picker that starts with [initialValue].
   const RawDateTimePicker({
     super.key,
     required this.firstDate,
@@ -125,30 +103,29 @@ class RawDateTimePicker extends StatefulWidget {
     this.onCancel,
   });
 
-  /// The value it opens on; null: no day, and [initialTime].
+  /// The date and time it starts with; null starts with no date and with
+  /// [initialTime].
   final DateTime? initialValue;
 
-  /// The time a fresh draft starts with when [initialValue] is null
-  /// (09:00, say); null: none until typed.
+  /// The time it starts with when there is no [initialValue]; null for none.
   final RawTimeOfDay? initialTime;
 
-  /// The first day that can be chosen.
+  /// The first day that can be selected.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last day that can be selected.
   final DateTime lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// Today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Which days can be picked; null: every day from [firstDate] to
-  /// [lastDate].
+  /// Which days can be selected, within the limits; null allows all.
   final bool Function(DateTime day)? selectable;
 
-  /// Called with the draft when it is committed.
+  /// Called with the date and time when the user confirms.
   final ValueChanged<DateTime> onCommit;
 
-  /// Called when the draft is dropped: the cancel button, Escape.
+  /// Called when the user cancels, also with Escape.
   final VoidCallback? onCancel;
 
   /// Lays out the calendar, the time field and the buttons.
@@ -275,33 +252,11 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
   }
 }
 
-/// A day and a time typed in one field: a [RawDateField]'s segments, then a
-/// [RawTimeField]'s, in one frame.
+/// A field for a date and a time that the user types: a [RawDateField] and a
+/// [RawTimeField] in one.
 ///
-/// [value] is null while either part is empty; [onChanged] gets the
-/// [DateTime] once every segment of both holds one, and null when one is
-/// cleared. Each part keeps what was typed in it while the other is
-/// empty. [firstDate] and [lastDate] bound the day as a [RawDateField]'s
-/// do.
-///
-/// Where both parts do not fit the width the field is given (a narrow
-/// screen, large text), the time moves under the day, [runSpacing] below
-/// it, rather than overflow; a day wider than the width breaks after one of
-/// its separators, as a [RawDateField] does.
-///
-/// [frameBuilder] frames both parts as one field: its states are focused
-/// while a segment of either has the focus, hovered, disabled without
-/// [onChanged], error inside a field in error ([RawInputDecorator.isErrorOf])
-/// or with the day out of range. [separatorBuilder] paints what stands
-/// between the day and the time (a space; a calendar glyph, a gap).
-///
-/// The whole frame is one tap target: a press beside the segments goes to the
-/// nearest, or to the first empty one.
-///
-/// Each part takes its own keys. Typing goes on from the day's last segment to
-/// the time's first, as Tab does, and a Backspace in an empty first segment of
-/// the time goes back to the day. A screen reader hears one node named
-/// [semanticLabel] and then each part.
+/// [onChanged] gets the value when both are complete, and null when a segment
+/// is cleared. When they don't fit side by side, the time goes below the date.
 ///
 /// ```dart
 /// RawDateTimeField(
@@ -313,7 +268,7 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
 ///
 /// {@category Forms & fields}
 class RawDateTimeField extends StatefulWidget {
-  /// A field showing [value].
+  /// A field with [value].
   const RawDateTimeField({
     super.key,
     required this.value,
@@ -334,57 +289,56 @@ class RawDateTimeField extends StatefulWidget {
     this.runSpacing = 0,
   });
 
-  /// The day and time shown; null: empty, or one part still empty.
+  /// The date and time; null for an empty field.
   final DateTime? value;
 
-  /// Called with the day and time once every segment holds one, and with
-  /// null when a segment is cleared.
+  /// Called with the date and time when both are complete, and with null when a
+  /// segment is cleared.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<DateTime?>? onChanged;
 
-  /// Paints a segment of either part.
+  /// Builds a segment of the date or the time.
   final RawDateSegmentBuilder segmentBuilder;
 
-  /// Paints the text between a part's segments; null: a [Text].
+  /// Builds the text between segments; null uses a plain [Text].
   final RawDateLiteralBuilder? literalBuilder;
 
-  /// Paints what stands between the day and the time; null: a space.
+  /// Builds what stands between the date and the time; null uses a space.
   final WidgetBuilder? separatorBuilder;
 
-  /// Frames both parts as one field; null: the parts alone.
+  /// Builds the box round the date and the time; null draws none.
   final RawDateFieldFrameBuilder? frameBuilder;
 
-  /// The earliest day it takes without an error.
+  /// The first date that is right; null for no limit.
   final DateTime? firstDate;
 
-  /// The latest day it takes without an error.
+  /// The last date that is right; null for no limit.
   final DateTime? lastDate;
 
-  /// Today, as [RawDateField.currentDate]; null: [DateTime.now].
+  /// Today; null uses [DateTime.now]. See [RawDateField.currentDate].
   final DateTime? currentDate;
 
-  /// Whether the time has a seconds segment. Defaults to false.
+  /// Whether it has seconds.
   final bool showSeconds;
 
-  /// Whether the clock runs 0–23 with no AM/PM; null: the platform's
-  /// setting where it is on, else the locale's clock.
+  /// Whether to use a 24-hour clock. Null does when the platform's setting or
+  /// the user's language says so.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls the field ("Starts").
+  /// The name for a screen reader, such as "Starts".
   final String? semanticLabel;
 
-  /// Whether the day's first segment takes focus when it first shows.
+  /// Whether the first segment takes the focus when the field first appears.
   final bool autofocus;
 
-  /// Called on Enter in either part.
+  /// Called on Enter, or on Done of a phone's keyboard.
   final VoidCallback? onEditingComplete;
 
-  /// The cursor over the field, as a [RawDateField]'s.
+  /// The mouse cursor, as in a [RawDateField].
   final MouseCursor? mouseCursor;
 
-  /// The room between the day and the time when the time has moved under
-  /// it, as [Wrap.runSpacing]. Defaults to 0.
+  /// The space between the date and the time when the time stands below.
   final double runSpacing;
 
   @override

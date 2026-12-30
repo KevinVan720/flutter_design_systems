@@ -1,6 +1,4 @@
-/// Layout for controls that share a line, headless: a box of a minimum
-/// height with its content centred, and the same for a text entry, with its
-/// hint on the typed text's baseline. Neither paints anything.
+/// Boxes that give controls in one line the same height.
 library;
 
 import 'dart:math' as math;
@@ -22,14 +20,12 @@ Widget _evenLeading(BuildContext context, Widget child) {
   );
 }
 
-/// A control's box: at least [minHeight] tall, as wide as its [child] (or as
-/// the width it is told to be), with [child] placed by [alignment] and its
-/// text given even leading ([TextLeadingDistribution.even]).
+/// A box at least [minHeight] tall with its [child] centred, for a button or
+/// any control that stands in a line with others.
 ///
-/// Give every control that can share a line this box and one height, and
-/// they line up: the height no longer comes from padding added to a line
-/// height. It is a minimum, so larger text grows it. The border, fill, side
-/// padding and press are the design system's own.
+/// Give all of them the same height here, not by padding. Larger text makes the
+/// box taller. It draws nothing: the border, the background and the padding at
+/// the sides are yours.
 ///
 /// ```dart
 /// const RawControlBox(minHeight: 40, child: Text('Save'))
@@ -38,7 +34,7 @@ Widget _evenLeading(BuildContext context, Widget child) {
 /// {@category Recipes}
 /// {@category Controls}
 class RawControlBox extends StatelessWidget {
-  /// A box at least [minHeight] tall around [child].
+  /// A box at least [minHeight] tall round [child].
   const RawControlBox({
     super.key,
     required this.minHeight,
@@ -46,14 +42,11 @@ class RawControlBox extends StatelessWidget {
     required this.child,
   }) : assert(minHeight >= 0);
 
-  /// [height], a control's own at the ordinary text size, taller by what a line
-  /// of [style] gains at the reader's text size, in whole pixels: a control
-  /// told its height keeps the room round its text at every size, so large
-  /// text never meets its edge. [height] itself at the ordinary size and below.
+  /// [height] made larger by as much as a line of [style] grows at the user's
+  /// text size, in whole pixels; never smaller than [height].
   ///
-  /// Grow every control that can share a line by the same [style] and they
-  /// stay one height, whatever each one's own text is. A [style] with no
-  /// [TextStyle.height] is taken as a line 1.2 times its size.
+  /// Use the same [style] for all controls that can share a line, so that they
+  /// stay equally high. A [style] without a [TextStyle.height] counts as 1.2.
   ///
   /// ```dart
   /// SizedBox(
@@ -76,14 +69,14 @@ class RawControlBox extends StatelessWidget {
     return (height + gain * (style.height ?? 1.2)).ceilToDouble();
   }
 
-  /// The least height of the box, in logical pixels.
+  /// The smallest height, in logical pixels.
   final double minHeight;
 
-  /// Where [child] sits in the box. A field or a list row usually wants
+  /// Where [child] stands in the box. For a field or a list row, use
   /// [AlignmentDirectional.centerStart].
   final AlignmentGeometry alignment;
 
-  /// What the box holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -113,29 +106,16 @@ class RawControlBox extends StatelessWidget {
   }
 }
 
-/// A text entry's box: at least [minHeight] tall, holding [child], an
-/// editable as wide as the box, with one line centred in it and [hint] on
-/// the typed text's baseline while [controller] is empty.
+/// A box at least [minHeight] tall for a text field, with one line centred in
+/// it and [hint] on the line of the typed text.
 ///
-/// [child] is a `TextField` whose decoration is null, or collapsed with
-/// every field that sizes it set, in which case it draws its own hint and
-/// [hint] stays null. Either way a line stands where the box puts it,
-/// whatever the platform's density, the text size or the app's
-/// `InputDecorationTheme`. Several lines ([maxLines] other than 1) start
-/// where one line would stand, and the box grows with them. A press anywhere
-/// in the box reaches the editable.
+/// Give it a `TextField` whose decoration is null as [child]. With [maxLines]
+/// other than 1 the first line stands where a single one would, and the box
+/// grows. A press anywhere in the box reaches the field.
 ///
-/// The box centres the line by its line box. What the eye compares in a row
-/// is the capitals: to put them on the box's middle, beside a button's
-/// cap-centred label, wrap this box in a `RawCapCenter` with the field's
-/// typeface's factor. The typed text, [hint], the caret and taps then move
-/// together.
-///
-/// The design system still owns the border, the fill, the focus ring, the
-/// side padding, any icons, the counter, help and error, all around or
-/// beside this box, and, when the decoration is null, what a screen reader
-/// hears as the hint: [hint] is drawn only, so wrap the entry in
-/// `Semantics(hint: ...)`.
+/// It draws no border, background or padding. A screen reader doesn't read
+/// [hint]: wrap the field in `Semantics(hint: ...)`. To centre the capital
+/// letters and not the line, put a `RawCapCenter` round this box.
 ///
 /// ```dart
 /// RawTextEntryBox(
@@ -155,7 +135,7 @@ class RawControlBox extends StatelessWidget {
 /// {@category Recipes}
 /// {@category Controls}
 class RawTextEntryBox extends StatelessWidget {
-  /// A box at least [minHeight] tall around the editable [child].
+  /// A box at least [minHeight] tall round the text field [child].
   const RawTextEntryBox({
     super.key,
     required this.minHeight,
@@ -170,23 +150,22 @@ class RawTextEntryBox extends StatelessWidget {
        ),
        assert(maxLines == null || maxLines > 0);
 
-  /// The least height of the box, in logical pixels.
+  /// The smallest height, in logical pixels.
   final double minHeight;
 
-  /// The editable's controller, which says when [hint] shows. Required with
-  /// a [hint]. Yours to dispose.
+  /// The field's controller, which you dispose. A [hint] needs it, to know when
+  /// the field is empty.
   final TextEditingController? controller;
 
-  /// Shown while the text is empty, on the typed text's baseline, at most
-  /// as wide as the editable. It adds nothing to the box's height, so the
-  /// box does not move as typing starts. Give it one line.
+  /// Shown while the field is empty. It is at most as wide as the field, and
+  /// the box doesn't grow with it, so give it one line.
   final Widget? hint;
 
-  /// The editable's own `maxLines`: 1 centres the line, anything else (null
-  /// for no limit) starts the first line where a single line would stand.
+  /// The same as the field's `maxLines`: 1 centres the line, any other number,
+  /// or null for no limit, starts at the top.
   final int? maxLines;
 
-  /// The editable.
+  /// The text field.
   final Widget child;
 
   @override

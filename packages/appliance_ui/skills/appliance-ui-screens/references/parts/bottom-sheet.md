@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showApplianceBottomSheet<T>(…)` gives `Future<T?>`: `showApplianceSheet` with an `ApplianceSheet` of `title` round `builder`'s content and a close key.
+`showApplianceBottomSheet<T>(…)` gives `Future<T?>`: Shows an `ApplianceSheet` with `title`, a close button and the content of `builder`, as `showApplianceSheet` does.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

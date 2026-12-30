@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showCarbonBottomSheet<T>(…)` gives `Future<T?>`: A `CarbonSheet` round `builder`'s content, named `title`, with a close key and `footer` keys, sliding up from the screen's foot on the app's root navigator: the page dims; a tap on the dim (unless `barrierDismissible` is false), Escape or a drag down closes it.
+`showCarbonBottomSheet<T>(…)` gives `Future<T?>`: Shows a sheet at the bottom of the screen with what `builder` returns, a `title` and `footer` buttons.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

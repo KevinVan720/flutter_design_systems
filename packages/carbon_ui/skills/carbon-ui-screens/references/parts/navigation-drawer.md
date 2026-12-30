@@ -25,9 +25,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `CarbonDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name.
-- `String? semanticLabel`: What a screen reader hears for it, where that is more than its `label`: how much is new there, which its `icon` may show.
+- `required Widget icon`: Its icon.
+- `required String label`: Its label.
+- `String? semanticLabel`: What a screen reader reads, when that is more than `label`, such as how many new messages there are.
 
 ## Choose from a sidebar
 

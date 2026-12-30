@@ -23,8 +23,8 @@ A description list sets labels and their values in pairs.
 
 `StreamlineDescription(term, details)`
 
-- `String term`: What is described.
-- `Widget details`: What it is, usually a `Text`.
+- `String term`: The name of the line, as "Departs".
+- `Widget details`: What it says, usually a `Text`.
 
 Used with it: [`StreamlineButton`](button.md).
 

@@ -1,4 +1,4 @@
-/// The outline a shaped part of Civic draws.
+/// The shapes of the components.
 library;
 
 import 'dart:math' as math;
@@ -9,12 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'style_slots.dart' show civicGivesOutline;
 
-/// The outline of a part whose own corners take [step]: its style's
-/// `shape` when it gives one (drawn as given), else its `borderRadius`,
-/// else its `corners`
-/// over [step] on every corner, on [t]'s scale. [side] strokes it. An app's corners reach its start corners
-/// only with [start], its end ones only with [end]: a surface joined to another
-/// at one side (a split button's halves) keeps its joined corners its own.
+/// The shape from the style [so], or the corners of [step] when it sets none.
 OutlinedBorder civicShape(
   CivicThemeData t,
   RawStyleOf so,
@@ -31,10 +26,7 @@ OutlinedBorder civicShape(
   end: end,
 );
 
-/// The outline of a part whose own corners are [base] (a sheet's top two,
-/// say): as [civicShape], an app's corners over [base]; with [bottom] false
-/// they reach its top corners alone (a sheet's foot stands on the screen's
-/// edge).
+/// As [civicShape], with a separate step for every corner in [base].
 OutlinedBorder civicShapeOf(
   CivicThemeData t,
   RawStyleOf so,
@@ -71,14 +63,10 @@ OutlinedBorder civicShapeOf(
   return t.shapeScheme.corners.borderOf(held, side: side);
 }
 
-/// The outline of a field or a select: an app's when its style
-/// gives one, else [CivicThemeData.shapeScheme]'s. Null draws it square, as
-/// Civic's own scale does.
+/// The shape of a field; null when it is square.
 ///
-/// Civic's fields are square beside buttons rounded by 4, so a field starts
-/// to round where an app's small step passes that, and from 8 is as round as
-/// a button. [most] is the roundest it gets: half a field's one line, or a
-/// quarter of a check's box ([civicBoxOutline]).
+/// It is square with Civic's own corners, and gets round when the theme's small
+/// corners are larger than 4.
 OutlinedBorder? civicFieldOutline(
   CivicThemeData t,
   RawStyleOf so, {
@@ -96,11 +84,7 @@ OutlinedBorder? civicFieldOutline(
       : corners.copyWith(small: radius).border(RawCorner.small);
 }
 
-/// The outline of a check's box [side] across: [civicFieldOutline]'s, a
-/// quarter of the box at the most. Where a style names a step of the scale for
-/// it, the box is as round as that step up to a third of it, so on a rounder
-/// scale it keeps its corners and never turns into a radio. A radius, a shape
-/// and round ends that an app asks for are drawn as given.
+/// The shape of a checkbox of size [side]; null when it is square.
 OutlinedBorder? civicBoxOutline(CivicThemeData t, RawStyleOf so, double side) {
   if (!civicGivesOutline(so)) return civicFieldOutline(t, so, most: side / 4);
   double held(double step) => math.min(step, side / 3);
@@ -122,9 +106,7 @@ OutlinedBorder? civicBoxOutline(CivicThemeData t, RawStyleOf so, double side) {
   );
 }
 
-/// The outline of what a field opens under it, a list or a calendar: a control's
-/// corners, or the field's own where its style [field] makes that rounder, up
-/// to the scale's large step.
+/// The shape of a list or a calendar that a field opens.
 OutlinedBorder civicFieldPanelOutline(CivicThemeData t, RawStyleOf field) {
   final corners = t.shapeScheme.corners;
   final given = civicGivesOutline(field)
@@ -143,11 +125,7 @@ OutlinedBorder civicFieldPanelOutline(CivicThemeData t, RawStyleOf field) {
       .border(RawCorner.small);
 }
 
-/// [shape] with the corners it doesn't reach squared: its start two unless
-/// [start], its end two unless [end], its bottom two unless [bottom]. A part
-/// joined to another (a split button's halves) meets it square at the seam,
-/// whatever outline an app gives the two. A stadium keeps its round ends
-/// where it reaches them; a circle and other outlines stand as they are.
+/// [shape] with square corners where another component is joined.
 OutlinedBorder civicSeamed(
   OutlinedBorder shape, {
   bool start = true,

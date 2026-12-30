@@ -5,13 +5,13 @@ import 'package:flutter/painting.dart';
 
 import '../theme/shape.dart';
 
-/// How one piece looks at one moment: a rounded box, the line on its edge, how
-/// far it stands over the page and the ring of keyboard focus round it.
+/// How a [SpectrumSurface] looks: its fill, border, corners, shadow and focus
+/// ring.
 ///
 /// {@category Surfaces}
 @immutable
 class SpectrumFace with Diagnosticable {
-  /// A box filled with [fill].
+  /// A box with [fill].
   const SpectrumFace({
     this.fill = const Color(0x00000000),
     this.gradient,
@@ -27,46 +27,45 @@ class SpectrumFace with Diagnosticable {
     this.focusGap = 2,
   });
 
-  /// The colour. Its opacity is drawn too.
+  /// The colour. It can be transparent.
   final Color fill;
 
-  /// Several colours over [fill]; none when null.
+  /// A gradient over [fill]; null for none.
   final Gradient? gradient;
 
-  /// The colour of the line on its edge; no line when null.
+  /// The colour of the border; null for none.
   final Color? line;
 
-  /// How wide that line is.
+  /// The width of the border.
   final double lineWidth;
 
-  /// Whether that line is round the box, not in it.
+  /// Whether the border is outside the box instead of inside.
   final bool lineOutside;
 
-  /// Whether [line] comes from a style: it then lies over what is on the face.
+  /// Whether the border is drawn over the content, as it is for one from a
+  /// style.
   final bool isRimmed;
 
-  /// The radius of all four corners, half the shorter side at most:
-  /// [double.infinity] for round ends.
+  /// The radius of all corners; [double.infinity] makes round ends.
   final double radius;
 
-  /// Each corner's own radius, in place of [radius]: a tool in a group.
+  /// A radius for each corner, instead of [radius].
   final BorderRadius? corners;
 
-  /// How far it stands over the page.
+  /// The height above the page, which gives the shadow.
   final SpectrumElevation elevation;
 
-  /// Shadows in place of those of [elevation], drawn as given. They show round
-  /// the face, not through it.
+  /// The shadows, instead of those of [elevation].
   final List<BoxShadow>? shadows;
 
-  /// Whether the ring of keyboard focus is round it.
+  /// Whether the focus ring is shown.
   final bool focus;
 
-  /// How far outside the box that ring stands; below 0 inside it, for a row
-  /// whose neighbours leave no room.
+  /// The space between the box and the focus ring; below 0, the ring is inside
+  /// the box.
   final double focusGap;
 
-  /// This with the values given changed.
+  /// A copy with the values you give.
   SpectrumFace copyWith({
     Color? fill,
     Gradient? gradient,
@@ -95,7 +94,7 @@ class SpectrumFace with Diagnosticable {
     focusGap: focusGap ?? this.focusGap,
   );
 
-  /// The box of this face in [rect].
+  /// The rounded box of this face in [rect].
   RRect boxIn(Rect rect) {
     final most = rect.shortestSide / 2;
     final own = corners;
@@ -108,7 +107,7 @@ class SpectrumFace with Diagnosticable {
     return own.toRRect(rect).scaleRadii();
   }
 
-  /// Between [a] and [b]. The ring of focus is there at once.
+  /// Between [a] and [b]. The focus ring appears at once.
   static SpectrumFace lerp(SpectrumFace a, SpectrumFace b, double t) {
     if (t <= 0 && a.focus == b.focus) return a;
     if (t >= 1) return b;

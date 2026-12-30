@@ -6,16 +6,15 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'rolled.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. Room opens for a new
-/// row and uncovers it, the row itself standing still; one that goes is covered
-/// again, and rows in a new order move to their places. Changed half way, each
-/// row goes on from where it is. Under Reduce Motion every row stands in its
-/// place at once.
+/// A column of rows that animates when its [items] change. Give it the new
+/// list, and it works out what came, went and moved. Space opens for a new row,
+/// a removed one is covered, and the others move to their places. A change in
+/// the middle of an animation goes on from there. With Reduce Motion every row
+/// is in its place at once.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// A row on its way out takes no taps and isn't read by a screen reader; when
+/// it had the focus, the next row takes it. Every row is built, so use it for
+/// up to some hundred rows and a `ListView` for more.
 ///
 /// ```dart
 /// StreamlineAnimatedRows<String>(
@@ -25,7 +24,7 @@ import 'rolled.dart';
 /// )
 /// ```
 class StreamlineAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// Rows for [items], the first at the top.
   const StreamlineAnimatedRows({
     super.key,
     required this.items,
@@ -38,19 +37,18 @@ class StreamlineAnimatedRows<T> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
-  /// item itself.
+  /// What identifies an item from one list to the next; null uses the item
+  /// itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [StreamlineThemeData.animatedRowsStyle].
-  ///
-  /// Reads only `motion`.
+  /// Its style, over [StreamlineThemeData.animatedRowsStyle]. Uses only
+  /// `motion`.
   final StreamlineStyle? style;
 
   @override

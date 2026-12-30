@@ -19,8 +19,8 @@ An accordion is a stack of headings that each open their own text.
 - `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections after a press.
 - `bool multiple = true`: Whether several sections can be open at once.
 - `bool collapsible = true`: Whether the last open section can be closed.
-- `SpectrumSize size = SpectrumSize.m`: How large the titles are.
-- `SpectrumDisclosureDensity density = SpectrumDisclosureDensity.regular`: How much room the titles have.
+- `SpectrumSize size = SpectrumSize.m`: The size of the titles.
+- `SpectrumDisclosureDensity density = SpectrumDisclosureDensity.regular`: The height of the titles.
 - `bool quiet = false`: Whether there are no lines between them.
 
 ## Its pieces

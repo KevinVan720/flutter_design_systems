@@ -1,5 +1,4 @@
-/// A sheet that stands in from a side of the screen, in Ledger's hand, on
-/// ui_core's side sheet route.
+/// A sheet at a side of the screen.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -22,18 +21,15 @@ import '../../parts/corners.dart';
 
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
-/// A side sheet's panel (a record's details beside its list, the filters of
-/// a register): the raised paper the screen's height, a hairline on its
-/// inner edge, its [title] in the serif with the ringed close at the head's
-/// end, the [child] scrolling under a hairline and [foot]'s actions at its
-/// foot. [LedgerSideSheet.show] stands it in from a side; drawn in place it
-/// is the same panel.
+/// A sheet at a side of the screen, such as with filters.
+///
+/// [show] opens it. Used as a widget, it is drawn in place.
 ///
 /// ```dart
 /// LedgerSideSheet(title: Text('Filters'), onClose: () {}, child: Text('Money in'))
 /// ```
 class LedgerSideSheet extends StatelessWidget {
-  /// A panel titled [title] holding [child].
+  /// A sheet with [title] and [child].
   const LedgerSideSheet({
     required this.title,
     required this.child,
@@ -44,25 +40,24 @@ class LedgerSideSheet extends StatelessWidget {
     super.key,
   });
 
-  /// The head's text.
+  /// Its title.
   final Widget title;
 
-  /// The body, scrolling.
+  /// Its content, which scrolls.
   final Widget child;
 
-  /// The actions at its foot: one takes the whole width, two share it.
+  /// The buttons at the bottom; two share the width.
   final List<Widget> foot;
 
-  /// What the close does; null pops the sheet's route.
+  /// Called by the close button; null closes the sheet.
   final VoidCallback? onClose;
 
-  /// The side of the screen it stands on, which puts its hairline on the
-  /// other.
+  /// The side of the screen it is at.
   final AxisDirection side;
 
-  /// Its look, over `components.sideSheet`.
+  /// Its style, over [LedgerComponentThemes.sideSheet].
   ///
-  /// Doesn't use `overlay` and `iconSize`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -171,11 +166,11 @@ class LedgerSideSheet extends StatelessWidget {
     );
   }
 
-  /// Stands a [LedgerSideSheet] titled [title] in from [edge] (the reading
-  /// end by default) over the whole app, [width] wide, leaving at least 56 of
-  /// the screen beside it on a phone; a tap on the scrim, the system back, the
-  /// Escape key, the close or a drag toward its edge dismisses it, focus
-  /// coming back to where it was. Completes with the value it pops with.
+  /// Opens a sheet over the whole app. The result is the value it is closed
+  /// with, or null.
+  ///
+  /// It comes in from [edge] and is [width] wide, on a phone at most the screen
+  /// less 56. [foot] builds the buttons at the bottom.
   ///
   /// ```dart
   /// final applied = await LedgerSideSheet.show<bool>(context, title: 'Filters', builder: (context) => filters);

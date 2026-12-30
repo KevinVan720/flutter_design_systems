@@ -1,5 +1,4 @@
-/// Glass in a browser: no blur where nothing behind it has changed, and a small
-/// one where something has.
+/// Blurs what is behind a widget, like glass, in a way that is fast in a browser.
 library;
 
 import 'dart:async';
@@ -17,54 +16,33 @@ import 'internal/flutter_portal.dart';
 import 'internal/steady_round.dart';
 import 'shapes.dart' show RawCornerBorder;
 
-/// Round a whole app whose parts blur what lies behind them
-/// ([RawBackdropBlur]): on the web they cost far less under it.
+/// Put this round your app to make the glass in it ([RawBackdropBlur]) much faster on the web.
 ///
-/// Flutter's web engine blurs for each [BackdropFilter] by itself, in every
-/// frame, also under a [BackdropGroup], and draws the whole window anew in every
-/// frame. A page of twenty cards of glass costs a phone twenty blurs for each
-/// step it scrolls, and as many while only the caret blinks.
+/// There, Flutter blurs every [BackdropFilter] again in each frame. In this scope a blur is kept while nothing behind
+/// it changes.
 ///
-/// Under this scope a frame is read before it is drawn, and every pane of glass
-/// knows from it what was painted behind it. What stays the same is blurred
-/// once and kept, for all panes that see it: cards that scroll over a page's
-/// still background need no blur at all, and nor does a bar while the page under
-/// it stands still. Where something behind it moves, a pane is blurred from a
-/// drawing a few pixels across, which costs a phone little.
-///
-/// What lies behind is never guessed. Where something can't be read (a platform
-/// view, a video's texture, a layer of an app's own), the glass over it blurs
-/// for itself, as a [BackdropFilter] does.
-///
-/// A design system puts it into the widget its apps start from. [color] is what
-/// the app stands on; the glass sees nothing under it, so it is opaque. In a
-/// scope within a scope the outer one does the work.
-///
-/// Everywhere but on the web this is a [ColoredBox]: there the engine shares the
-/// blurs of a [BackdropGroup] itself.
+/// [color] is the background of the app and must be opaque. On other platforms this only paints that color.
 ///
 /// {@category Shapes & painting}
 class RawBackdropScope extends StatelessWidget {
   /// Shares the blurs of the glass in [child].
   const RawBackdropScope({required this.color, required this.child, super.key});
 
-  /// What the app stands on, opaque.
+  /// The background of the app, which must be opaque.
   final Color color;
 
   /// The app.
   final Widget child;
 
-  /// Whether glass draws from what a scope knows: on the web.
+  /// Whether blurs are shared: only on the web.
   static bool get shares => kDebugMode ? debugShares ?? kIsWeb : kIsWeb;
 
-  /// Set in a test: [shares], in debug mode. Set it back to null at its end.
+  /// Replaces [shares] in a test, in debug mode. Set it back to null at the end.
   @visibleForTesting
   static bool? debugShares;
 
-  /// What the glass in the last frame cost, for tests: the `blurs` that were
-  /// made, the panes that blurred `alone` as a [BackdropFilter] does, and those
-  /// that drew a `kept` picture; and how many pictures were `made` to be kept
-  /// since the app began.
+  /// What the glass cost in the last frame, for tests: how many `blurs` were made, and how many areas of glass were
+  /// blurred `alone` or used a `kept` picture. `made` is the number of pictures kept since the app started.
   @visibleForTesting
   static ({int blurs, int alone, int kept, int made}) get debugFrame => (
     blurs: _ScopeLayer._blurs,
@@ -95,26 +73,19 @@ class RawBackdropScope extends StatelessWidget {
   }
 }
 
-/// Round one part that has glass: the glass and all that stands on it.
+/// Put this round a widget with glass, such as a card or a bar, together with all that is on the glass.
 ///
-/// On the web, under a [RawBackdropScope], glass beside this part doesn't see
-/// it, as the panes of a [BackdropGroup] don't see each other, and what changes
-/// on the part (a caret, a press) paints nothing anew behind it. Elsewhere this
-/// is [child].
+/// On the web, in a [RawBackdropScope], a change on the glass then doesn't blur the background again. On other
+/// platforms it does nothing.
 ///
-/// Glass that isn't [RawBackdropBlur.grouped], a bar say, does see the parts
-/// under it and near it, and blurs them with the page. Parts that float beside
-/// each other, a bar and the button beside it, have a [BackdropGroup] round them
-/// and grouped glass: none of them sees another, and those that blur as far, with
-/// the same colours, are blurred once for all. So paint a pane's own colour over
-/// its glass, where it has another than the one beside it.
+/// Put a [BackdropGroup] round bars and buttons that float side by side, so that they don't blur each other.
 ///
 /// {@category Shapes & painting}
 class RawBackdropSurface extends StatelessWidget {
-  /// Marks [child] as one part with glass.
+  /// Marks [child] as one widget with glass.
   const RawBackdropSurface({required this.child, super.key});
 
-  /// The glass and what stands on it.
+  /// The glass with all that is on it.
   final Widget child;
 
   @override
@@ -123,12 +94,10 @@ class RawBackdropSurface extends StatelessWidget {
       : child;
 }
 
-/// A pane of glass: what lies behind it, blurred by [sigma] and recoloured by
-/// [colors], within [shape].
+/// Glass: blurs what is behind it by [sigma], with [shape] as its edge and [child] on top.
 ///
-/// It fills the room it is given, and [child] lies on it, cut to [shape]. On the
-/// web, under a [RawBackdropScope], it costs no blur of its own. Elsewhere it is
-/// a [BackdropFilter] in a clip.
+/// It fills the space it gets. On the web, put a [RawBackdropScope] round the app to make it fast; on other platforms
+/// it is a [BackdropFilter].
 ///
 /// ```dart
 /// const RawBackdropSurface(
@@ -145,7 +114,7 @@ class RawBackdropSurface extends StatelessWidget {
 ///
 /// {@category Shapes & painting}
 class RawBackdropBlur extends StatelessWidget {
-  /// Blurs what lies behind it.
+  /// Blurs what is behind it by [sigma].
   const RawBackdropBlur({
     required this.sigma,
     this.colors,
@@ -156,32 +125,26 @@ class RawBackdropBlur extends StatelessWidget {
     super.key,
   });
 
-  /// How far it blurs, as [ui.ImageFilter.blur]'s sigma.
+  /// How much it blurs, as in [ui.ImageFilter.blur].
   final double sigma;
 
-  /// The twenty numbers of a [ColorFilter.matrix] that recolours what is
-  /// blurred, or null.
+  /// The 20 numbers of a [ColorFilter.matrix] that changes the colours of the blur; null changes nothing.
   final List<double>? colors;
 
-  /// The glass's outline.
+  /// The shape of the glass.
   final ShapeBorder shape;
 
-  /// Whether it is one of many panes that lie beside each other on a page, a
-  /// card in a list say: it doesn't see what lies only near it. On the web that
-  /// is what lets cards on a still background scroll without a blur; elsewhere
-  /// it takes part in the [BackdropGroup] round it ([BackdropFilter.grouped]).
+  /// Whether it is one of many side by side, such as cards in a list. It then ignores what is only near it and not
+  /// behind it, which is faster.
   ///
-  /// A bar that a page scrolls under sees all of it, also what is about to go
-  /// under it.
+  /// Leave it false for a bar with a page that scrolls behind it.
   final bool grouped;
 
-  /// How much of the glass and of [child] is there, by the gradient's alpha, for
-  /// a veil that gets thinner towards one end; null is all of it. Not a
-  /// [ShaderMask] or an [Opacity] round it: under one a backdrop filter sees
-  /// nothing.
+  /// Fades the glass and [child] by the alpha of a gradient; null doesn't. Use this and not a [ShaderMask] or an
+  /// [Opacity] round the glass, which would stop the blur.
   final Gradient? mask;
 
-  /// What lies on the glass, cut to [shape].
+  /// The content on the glass, cut to [shape].
   final Widget? child;
 
   @override
@@ -383,13 +346,10 @@ class _RenderScope extends RenderProxyBox {
   }
 }
 
-/// What a render object says of itself that only places its children: it paints
-/// nothing of its own round, under or over them.
+/// Implement this in a render object that only lays out its children and paints nothing itself.
 ///
-/// A [RawBackdropBlur] that is [RawBackdropBlur.grouped] asks the boxes round it
-/// whether anything lies under it, and a box it doesn't know may have painted
-/// something. Flutter's own layouts are known. An app's or a package's own,
-/// where it stands round cards of glass, implements this.
+/// Without it, a [RawBackdropBlur] that is [RawBackdropBlur.grouped] takes the render object for something behind the
+/// glass, and blurs more often.
 ///
 /// {@category Shapes & painting}
 abstract interface class RawPaintsNothing {}
@@ -634,36 +594,30 @@ class _RenderBlur extends RenderProxyBox {
   }
 }
 
-/// The layer of a [RawBackdropBlur], for a render object that paints its glass
-/// itself: push it with [PaintingContext.pushLayer], and what is painted in it
-/// lies on the glass, cut to its [outline].
+/// The layer of a [RawBackdropBlur], for a render object that paints its glass itself with [PaintingContext.pushLayer].
 ///
-/// The render object keeps one in a [LayerHandle], says
-/// [RenderObject.alwaysNeedsCompositing] and has a [RawBackdropSurface] round
-/// it. Only where [RawBackdropScope.shares]; elsewhere it uses a
-/// [BackdropFilterLayer] in a clip.
+/// Keep it in a [LayerHandle], return true from [RenderObject.alwaysNeedsCompositing], and put a [RawBackdropSurface]
+/// round the render object. Use it only when [RawBackdropScope.shares] is true, and otherwise a [BackdropFilterLayer].
 ///
 /// {@category Shapes & painting}
 class RawBackdropBlurLayer extends ContainerLayer {
-  /// The glass's outline: a [Rect], an [RRect], an [RSuperellipse] or a [Path].
+  /// The shape of the glass: a [Rect], an [RRect], an [RSuperellipse] or a [Path].
   Object outline = Rect.zero;
 
-  /// How far it blurs, as [ui.ImageFilter.blur]'s sigma.
+  /// How much it blurs, as in [ui.ImageFilter.blur].
   double sigma = 0;
 
-  /// The twenty numbers of a [ColorFilter.matrix] for what is blurred, or null.
+  /// The 20 numbers of a [ColorFilter.matrix] that changes the colours of the blur; null changes nothing.
   List<double>? colors;
 
-  /// Whether it doesn't see what lies only near it
-  /// ([RawBackdropBlur.grouped]).
+  /// Whether it ignores what is only near it ([RawBackdropBlur.grouped]).
   bool grouped = false;
 
-  /// How much of the glass and of what lies on it is there, by the shader's
-  /// alpha, or null: all of it. Reckoned from the top left corner of the
-  /// [outline], as [ui.SceneBuilder.pushShaderMask]'s is.
+  /// Fades the glass and its content by the alpha of a shader; null doesn't. It starts at the top left corner of the
+  /// [outline].
   ui.Shader? mask;
 
-  /// How far it has come in, with what lies on it: 1 is all the way.
+  /// The opacity of the glass and its content, from 0 to 1.
   double opacity = 1;
 
   Rect get _bounds => switch (outline) {

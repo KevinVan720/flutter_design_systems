@@ -8,16 +8,10 @@ import 'corners.dart';
 import 'face.dart';
 import 'styled.dart';
 
-/// A Ledger field as a ledger rules it: its label in the small capitals,
-/// then the [line] it is written on, ruled under in the text colour (the
-/// accountant's double rule while it has focus, the danger red when wrong,
-/// the light rule when it cannot be used), then its help or its error. The
-/// rule is painted over the line's foot, so focus and error never move a
-/// pixel of the page. Its text colour changes in Ledger's one motion, and focus
-/// draws the second line in from the reading start as a pen does. Plumbing
-/// of the text field and the select; pages never place one.
+/// The frame of a text field: the label, the line below the text, and the help
+/// or error text.
 class LedgerFieldFrame extends StatelessWidget {
-  /// A field's frame round its [line].
+  /// A frame around [line].
   const LedgerFieldFrame({
     required this.parts,
     required this.line,
@@ -29,33 +23,27 @@ class LedgerFieldFrame extends StatelessWidget {
     super.key,
   });
 
-  /// Whether the frame rules under the whole line; false leaves the line to
-  /// rule its own parts (a code's slots, each on its own short rule), and
-  /// to draw the style's paper, ring, corners, sizes and space on them.
+  /// Whether there is one line below the whole field. If false, [line] draws
+  /// its own, and the style's background, border and sizes.
   final bool ruled;
 
-  /// What [RawInputDecorator] made: the text, the state, the control's node.
+  /// The label and the texts, from ui_core's [RawInputDecorator].
   final RawInputDecoratorDetails parts;
 
-  /// The visible caption when the control supplies its own accessible name.
+  /// The label that is shown, when the field has another name for a screen
+  /// reader.
   final String? displayLabel;
 
-  /// The written line: the control, in its box.
+  /// The field itself.
   final Widget line;
 
-  /// Focused by a tap on the label.
+  /// What takes the focus when the label is pressed.
   final FocusNode? focusNode;
 
-  /// The cursor over the label while a tap on it focuses the field: a text
-  /// field's caret cursor, a select's click.
+  /// The mouse cursor over the label.
   final MouseCursor labelCursor;
 
-  /// The field's own style, over `components.textField`: its `edge` colours
-  /// the rule, its `fill` lays a paper behind the line, its `side` rings
-  /// the line in place of the rule, its corners (`shape`, `borderRadius`
-  /// or `corners`) round the paper and the ring, its `shadows` (or
-  /// `depth`) lift it, its sizes bound it and its `padding` stands round
-  /// it.
+  /// The style of the field, over [LedgerComponentThemes.textField].
   final RawStyle? style;
 
   @override
@@ -254,17 +242,16 @@ class LedgerFieldFrame extends StatelessWidget {
   static const double _noteGap = 6;
 }
 
-/// Marks the field whose frame rules focus on [node]: a [LedgerPressable]
-/// on the same node (the select's line) leaves its own focus rule out, so
-/// the field's line is the one doubled. Plumbing; pages never place one.
+/// Tells a [LedgerPressable] in a field that the field shows the focus of
+/// [node] itself.
 class LedgerFieldRuled extends InheritedWidget {
-  /// Focus on [node] ruled by the field over [child].
+  /// Tells [child] that the field shows the focus of [node].
   const LedgerFieldRuled({required this.node, required super.child, super.key});
 
-  /// The field's focus node.
+  /// The focus node of the field.
   final FocusNode? node;
 
-  /// Whether a field above [context] rules focus for [node].
+  /// Whether a field around [context] shows the focus of [node].
   static bool rules(BuildContext context, FocusNode? node) =>
       node != null &&
       context.dependOnInheritedWidgetOfExactType<LedgerFieldRuled>()?.node ==

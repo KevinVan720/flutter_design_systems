@@ -9,15 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// One action behind the arrow of a [WeSplitButton].
+/// An action in the menu of a [WeSplitButton].
 ///
 /// {@category Actions}
 typedef WeSplitAction = RawSplitAction;
 
-/// A button with an arrow beside it: the button does the usual thing, the
-/// arrow opens the others.
-///
-/// [WeSplitButton.primary] is the page's main action, on green.
+/// A button with an arrow beside it that opens a menu with similar actions.
 ///
 /// ```dart
 /// WeSplitButton(
@@ -31,7 +28,7 @@ typedef WeSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class WeSplitButton extends StatefulWidget {
-  /// A grey one.
+  /// A grey button.
   const WeSplitButton({
     super.key,
     required this.label,
@@ -43,7 +40,7 @@ class WeSplitButton extends StatefulWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The main action, on green.
+  /// A green button, for the main action of a page.
   const WeSplitButton.primary({
     super.key,
     required this.label,
@@ -57,26 +54,27 @@ class WeSplitButton extends StatefulWidget {
 
   final bool _primary;
 
-  /// The words.
+  /// The label.
   final String label;
 
-  /// Called on a press on the words; null turns them off.
+  /// Called when the label is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What the arrow opens.
+  /// The actions in the menu.
   final List<WeSplitAction> actions;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says for the arrow.
+  /// The name of the arrow for a screen reader.
   final String? menuLabel;
 
-  /// Its look over [WeThemeData.buttonStyle]: the ground, the
-  /// words, the icon, the corner and the padding.
+  /// Its style, over [WeThemeData.buttonStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
-  /// The menu's look over [WeThemeData.menuStyle].
+  /// The style of the menu, over [WeThemeData.menuStyle].
   final WeStyle? menuStyle;
 
   @override

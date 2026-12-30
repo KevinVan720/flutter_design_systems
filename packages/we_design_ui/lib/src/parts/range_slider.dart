@@ -7,13 +7,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'slider.dart' show WeTrack, weKnob, weKnobRoom, weKnobSize;
 
-/// Where the two knobs of a [WeRangeSlider] stand: its `start` and its
-/// `end`.
+/// The values of a [WeRangeSlider], from `start` to `end`.
 ///
 /// {@category Inputs}
 typedef WeRangeValues = RawRangeValues;
 
-/// A slider with two knobs, for the part between them, which is green.
+/// A slider with two handles, to select a range such as a price.
 ///
 /// ```dart
 /// WeRangeSlider(
@@ -28,7 +27,7 @@ typedef WeRangeValues = RawRangeValues;
 ///
 /// {@category Inputs}
 class WeRangeSlider extends StatelessWidget {
-  /// A slider from the start to the end of [values].
+  /// A slider with [values].
   const WeRangeSlider({
     super.key,
     required this.values,
@@ -45,41 +44,43 @@ class WeRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where the two knobs stand.
+  /// The start and the end of the range.
   final WeRangeValues values;
 
-  /// Called with both as one moves; null turns the slider off.
+  /// Called with the new range while a handle moves; null disables it.
   final ValueChanged<WeRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; null: none.
+  /// The number of steps; null for none.
   final int? divisions;
 
-  /// The least room between the two.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// The first knob's name for a screen reader.
+  /// The name of the first handle for a screen reader.
   final String? startLabel;
 
-  /// The second knob's name for a screen reader.
+  /// The name of the second handle for a screen reader.
   final String? endLabel;
 
-  /// What a screen reader says for a value.
+  /// Returns what a screen reader says for a value.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<WeRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<WeRangeValues>? onChangeEnd;
 
-  /// Its look over [WeThemeData.sliderStyle]: the line's and the knobs'
-  /// colours.
+  /// Its style, over [WeThemeData.sliderStyle]. `backgroundColor` is for the
+  /// filled part and `iconColor` for the handles.
+  ///
+  /// Uses only these.
   final WeStyle? style;
 
   @override

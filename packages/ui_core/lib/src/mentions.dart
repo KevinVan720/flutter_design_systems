@@ -1,6 +1,5 @@
-/// People, dates, files and commands in a text field, headless: a sign ([RawMentionTrigger],
-/// "@" or "/") opens a list at the line the caret is on, and what is chosen
-/// there becomes one piece of the text.
+/// Mentions of people, files and commands in a text field: "@" or "/" opens a
+/// list to select from.
 library;
 
 import 'dart:async';
@@ -22,12 +21,12 @@ import 'motion.dart';
 import 'open_request.dart';
 import 'text_field.dart' show RawTextField;
 
-/// A piece of a text that stands for something: a person, a date, a file.
+/// A mention in a text, such as "@Ada Lovelace".
 ///
 /// {@category Forms & fields}
 @immutable
 class RawMention {
-  /// The piece [text], from [start] in the text that holds it.
+  /// The mention [text], which begins at [start].
   const RawMention({
     required this.start,
     required this.text,
@@ -35,19 +34,19 @@ class RawMention {
     this.sign,
   });
 
-  /// Where it starts in the text.
+  /// Where it begins in the text.
   final int start;
 
-  /// Its words, as they stand in the text ("@Ada Lovelace").
+  /// The text of the mention, such as "@Ada Lovelace".
   final String text;
 
-  /// What it stands for: the app's own ([RawMentionOption.value]).
+  /// What it stands for in your app ([RawMentionOption.value]).
   final Object? value;
 
-  /// The sign it was chosen with ([RawMentionTrigger.sign]).
+  /// The sign that opened its list ([RawMentionTrigger.sign]).
   final String? sign;
 
-  /// Where it ends in the text, after its last letter.
+  /// Where it ends in the text.
   int get end => start + text.length;
 
   RawMention _movedBy(int by) =>
@@ -68,11 +67,10 @@ class RawMention {
   String toString() => 'RawMention($start–$end, $text)';
 }
 
-/// The text of a field with mentions, and the pieces in it.
+/// Holds the text of a field and the mentions in it.
 ///
-/// A piece is text like any other, so it is copied, read out and wrapped like
-/// it, but it stays whole: the caret goes past it in one step, a selection
-/// takes all of it, and Backspace or Delete takes it away at once.
+/// A mention stays whole: the cursor moves past it in one step, and Backspace
+/// removes all of it.
 ///
 /// ```dart
 /// final comment = RawMentionsController();
@@ -81,8 +79,9 @@ class RawMention {
 ///
 /// {@category Forms & fields}
 class RawMentionsController extends TextEditingController {
-  /// A controller holding [text], with the [mentions] that stand in it: a
-  /// comment that is edited again.
+  /// A controller with [text] and the [mentions] in it, such as for a comment
+  /// that is edited. Each must be in the text at its [RawMention.start], letter
+  /// by letter.
   RawMentionsController({super.text, Iterable<RawMention> mentions = const []})
     : _mentions = [...mentions]..sort((a, b) => a.start.compareTo(b.start)) {
     assert(
@@ -102,14 +101,14 @@ class RawMentionsController extends TextEditingController {
   // The piece being typed for the person: chosen from the list.
   RawMention? _chosen;
 
-  /// The pieces in the text, in its order.
+  /// The mentions in the text, in order.
   List<RawMention> get mentions => UnmodifiableListView(_mentions);
 
   bool _stands(RawMention mention) =>
       mention.start >= 0 && text.startsWith(mention.text, mention.start);
 
-  /// Types [sign] at the caret, after a space where one is needed, and opens
-  /// its list: for a button beside the field. The field takes the focus.
+  /// Types [sign] at the cursor and opens its list, for a button beside the
+  /// field. The field takes the focus.
   void startMention(String sign) {
     final host = _host;
     if (host == null) {
@@ -352,7 +351,7 @@ class _Edit {
   final int inserted;
 }
 
-/// One line of a mentions list: what is chosen with it.
+/// An item in the list of mentions.
 ///
 /// ```dart
 /// RawMentionOption('@Ada Lovelace', title: 'Ada Lovelace', value: 7)
@@ -361,7 +360,8 @@ class _Edit {
 /// {@category Forms & fields}
 @immutable
 class RawMentionOption {
-  /// Puts [text] into the field as one piece, which stands for [value].
+  /// An item that puts the mention [text] into the field. [value] is what it
+  /// stands for in your app.
   const RawMentionOption(
     String this.text, {
     this._title,
@@ -372,8 +372,8 @@ class RawMentionOption {
        search = null,
        onSelected = null;
 
-  /// Opens a list of its own, headed [title], in place of this one: [options]
-  /// that typing filters, or a [search].
+  /// An item with the name [title] that opens another list, of [options] or of
+  /// what [search] finds.
   const RawMentionOption.list(
     String title, {
     this.options = const [],
@@ -385,7 +385,8 @@ class RawMentionOption {
        value = null,
        onSelected = null;
 
-  /// Takes the typed sign away and runs [onSelected]: "Attach a file".
+  /// An item with the name [title] that calls [onSelected] and removes the
+  /// sign, such as "Attach a file".
   const RawMentionOption.action(
     String title, {
     required VoidCallback this.onSelected,
@@ -399,32 +400,32 @@ class RawMentionOption {
 
   final String? _title;
 
-  /// What stands in the text once it is chosen; null for a list or an action.
+  /// The text of the mention; null for an item that doesn't add one.
   final String? text;
 
-  /// What the list shows, and what typing is matched with: the title given, or
-  /// the [text].
+  /// The name in the list, which typing searches.
   String get title => _title ?? text!;
 
-  /// A second, quieter line.
+  /// A second line below the name; null for none.
   final String? subtitle;
 
-  /// What stands before the title: an avatar, an icon.
+  /// Shown before the name, such as an avatar; null for none.
   final Widget? leading;
 
-  /// What the piece stands for: the app's own ([RawMention.value]).
+  /// What the mention stands for in your app ([RawMention.value]).
   final Object? value;
 
-  /// The lines of its own list ([RawMentionOption.list]).
+  /// The items of the list that it opens.
   final List<RawMentionOption> options;
 
-  /// Finds the lines of its own list ([RawMentionOption.list]).
+  /// Finds the items of the list that it opens; null uses [options].
   final RawOptionSearch<RawMentionOption>? search;
 
-  /// What an action does ([RawMentionOption.action]).
+  /// Called when it is selected; null for an item that adds a mention or opens
+  /// a list.
   final VoidCallback? onSelected;
 
-  /// Whether it opens a list of its own: the time to draw an arrow.
+  /// Whether it opens another list, for an arrow at its end.
   bool get isList => text == null && onSelected == null;
 
   // The same line in a list the app made anew: the highlight stays on it.
@@ -444,8 +445,8 @@ class RawMentionOption {
   String toString() => 'RawMentionOption($title)';
 }
 
-/// A sign that opens a list as it is typed, at the start of a word: "@" for
-/// people, "/" for commands.
+/// A sign that opens a list when it is typed at the start of a word, such as
+/// "@" for people.
 ///
 /// ```dart
 /// RawMentionTrigger('@', label: 'People', search: (words) async => const [])
@@ -454,8 +455,7 @@ class RawMentionOption {
 /// {@category Forms & fields}
 @immutable
 class RawMentionTrigger {
-  /// The [sign] that opens a list of [options], which typing filters, or of
-  /// what a [search] finds.
+  /// The [sign] that opens a list of [options], or of what [search] finds.
   const RawMentionTrigger(
     this.sign, {
     this.label,
@@ -464,27 +464,25 @@ class RawMentionTrigger {
     this.debounceDuration,
   }) : assert(sign != '', 'A trigger needs a sign');
 
-  /// The sign. Its full-width form, which Japanese and Chinese keyboards
-  /// type, counts too.
+  /// The sign. The full-width one of a Japanese or Chinese keyboard works too.
   final String sign;
 
-  /// What heads the list ("People"), and what a screen reader calls it.
+  /// The name of the list, such as "People"; null for none.
   final String? label;
 
-  /// The lines, when there is no [search]. Typing keeps those with a word
-  /// that starts so.
+  /// The items, when there is no [search]. Typing keeps those with a word that
+  /// begins with the text.
   final List<RawMentionOption> options;
 
-  /// Finds the lines for the words after the sign, in place of [options].
+  /// Finds the items for the text after the sign; null uses [options].
   final RawOptionSearch<RawMentionOption>? search;
 
-  /// How long typing rests before a search runs, this sign's or that of a list
-  /// it opens; null: it runs at every change.
+  /// How long the user must stop typing before the search runs; null searches
+  /// at every change.
   final Duration? debounceDuration;
 }
 
-/// Paints one line of a mentions list for its states:
-/// [WidgetState.focused] while it is highlighted, and a pointer's hovered and
+/// Builds an item for its [states]: focused when it is highlighted, hovered or
 /// pressed.
 ///
 /// {@category Forms & fields}
@@ -494,15 +492,13 @@ typedef RawMentionOptionBuilder = Widget Function(
   Set<WidgetState> states,
 );
 
-/// Mentions and commands in the text field in [child].
+/// Lets the user mention people or run commands in the text field in [child].
 ///
-/// Typing one of the [triggers]' signs at the start of a word opens a list at
-/// that line, above it where there is no room below. Typing on narrows it; Up
-/// and Down move through it, Enter, Tab or a press chooses, Escape closes it
-/// for this word. What is chosen becomes one piece of the text
+/// Typing a sign of [triggers], such as "@", opens a list at the cursor, and
+/// typing on filters it. The selected item becomes one mention in the text
 /// ([RawMentionsController.mentions]).
 ///
-/// The field in [child] is any text field on [RawTextField], and has a
+/// The field must be built on [RawTextField] and have a
 /// [RawMentionsController].
 ///
 /// ```dart
@@ -517,7 +513,7 @@ typedef RawMentionOptionBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawMentions extends StatefulWidget {
-  /// Mentions of [triggers] in the text field in [child].
+  /// Mentions for [triggers] in the text field in [child].
   const RawMentions({
     super.key,
     required this.triggers,
@@ -537,65 +533,60 @@ class RawMentions extends StatefulWidget {
     required this.child,
   }) : assert(maxHeight > 0);
 
-  /// The signs, and what each finds.
+  /// The signs with their lists.
   final List<RawMentionTrigger> triggers;
 
-  /// Paints one line of the list.
+  /// Builds an item of the list.
   final RawMentionOptionBuilder optionBuilder;
 
-  /// Paints the list's surface; null shows the bare list. It gives the list
-  /// its width. [placeOf] tells it where the sign is, for a tail that points
-  /// there.
+  /// Builds the surface of the list and gives it its width; null shows the list
+  /// without one. To point at the sign, use [placeOf].
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
-  /// Paints the list's heading ([RawMentionTrigger.label], or the title of the
-  /// line that opened it); null: none.
+  /// Builds the heading of the list; null for none.
   final Widget Function(BuildContext context, String label)? headerBuilder;
 
-  /// Says that a search runs, in the list's surface. Null: what was found last
-  /// stays until the new lines come.
+  /// Builds what shows while a search runs; null keeps the last items until the
+  /// new ones come.
   final WidgetBuilder? loadingBuilder;
 
-  /// Says that a search failed, with a way to try again. Null: the list closes
-  /// and the error goes to [FlutterError.reportError].
+  /// Builds what shows when a search fails, with a way to try again. Null
+  /// closes the list and reports the error to Flutter.
   final RawSearchErrorBuilder? errorBuilder;
 
-  /// How a piece is written, over the field's text; null: as the text.
+  /// The text style of a mention, added to the style of the field; null for
+  /// none.
   final TextStyle Function(RawMention mention)? pieceStyle;
 
-  /// What stands behind a piece's letters, on each line it is on; null:
-  /// nothing.
+  /// The decoration behind a mention; null for none.
   final Decoration Function(RawMention mention)? pieceDecoration;
 
-  /// How far [pieceDecoration] reaches past the letters; less between two pieces
-  /// side by side, which stay 2 apart.
+  /// The space between a mention and the edge of its [pieceDecoration]. It gets
+  /// less between two mentions side by side.
   final EdgeInsets piecePadding;
 
-  /// Whether the pointer moves the highlight, as in `RawCombobox`.
+  /// Whether the pointer moves the highlight.
   final bool highlightFollowsPointer;
 
-  /// Whether an option is [WidgetState.focused] only where a key moved the
-  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  /// Whether only the arrow keys give an item [WidgetState.focused], as with
+  /// [RawCombobox.focusedByKeysOnly].
   final bool focusedByKeysOnly;
 
-  /// The list's greatest height; past it, it scrolls.
+  /// The largest height of the list, which then scrolls.
   final double maxHeight;
 
-  /// The room round the options inside what scrolls, for a focus ring that is
-  /// drawn outside its row: the option the keyboard is on is scrolled into view
-  /// with it. It counts in [maxHeight].
+  /// The space round the items, which scrolls with them, such as for a focus
+  /// ring. It is part of [maxHeight].
   final EdgeInsetsGeometry optionsPadding;
 
-  /// The space between the line and the list.
+  /// The space between the line of text and the list.
   final double gap;
 
-  /// What holds the text field.
+  /// Holds the text field.
   final Widget child;
 
-  /// Where the list with [context] in it stands: on which side of the line, and
-  /// the sign's rectangle ([RawPopoverInfo.anchorRect]) beside the list's own
-  /// ([RawPopoverInfo.surfaceRect], which a tail's painter repaints by). Null
-  /// outside a list.
+  /// Where the list round [context] is, and where the sign is
+  /// ([RawPopoverInfo.anchorRect]). Null outside a list.
   static RawPopoverInfo? placeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ListPlace>()?.info;
 

@@ -14,7 +14,7 @@ import 'field.dart';
 import 'focus_line.dart';
 import 'text_field.dart' show weEntry, weWellFace;
 
-/// A small button at the end of a field: clear, show, open a calendar.
+/// A small button at the end of a field, such as to open a calendar.
 ///
 /// ```dart
 /// WeTextField(
@@ -29,7 +29,7 @@ import 'text_field.dart' show weEntry, weWellFace;
 ///
 /// {@category Inputs}
 class WeFieldButton extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const WeFieldButton({
     super.key,
     required this.icon,
@@ -42,17 +42,19 @@ class WeFieldButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on, for a button that can be on or off; null for another
+  /// one.
   final bool? isSelected;
 
-  /// Its look over [WeThemeData.iconButtonStyle]: the face and the
-  /// icon.
+  /// Its style, over [WeThemeData.iconButtonStyle].
+  ///
+  /// Uses only `iconColor`.
   final WeStyle? style;
 
   @override
@@ -87,13 +89,11 @@ class WeFieldButton extends StatelessWidget {
   }
 }
 
-/// The room after a [WeFieldButton] at a field's end, so that its icon ends
-/// where the arrows and the ticks of other rows do. Not exported.
+/// The space after a [WeFieldButton] at the end of a field.
 double weKeySide(BuildContext context) =>
     weSide - (RawTapTargets.of(context).inputOn() == RawInput.touch ? 12 : 10);
 
-/// The face of a small button in a field, [least] wide and high at least. Not
-/// exported.
+/// The [icon] of a small button in a field, in a square of at least [least].
 Widget weFieldKey(
   BuildContext context,
   Widget icon,
@@ -131,10 +131,10 @@ Widget weFieldKey(
   );
 }
 
-/// The ground of a field that holds more than a line of text (a number with its
-/// buttons, tags), with the field's name on it. Not exported.
+/// The box of a field with more than a text in it, such as tags, with the label
+/// of the field.
 class WeWell extends StatefulWidget {
-  /// A box round [child].
+  /// A box around [child].
   const WeWell({
     super.key,
     required this.layers,
@@ -152,46 +152,47 @@ class WeWell extends StatefulWidget {
     required this.child,
   });
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<WeStyle?> layers;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether what is in it is wrong.
+  /// Whether it has an error.
   final bool isError;
 
-  /// Whether it has its line without the focus: a file is held over it.
+  /// Whether it looks focused without the focus, such as while a file is
+  /// dragged over it.
   final bool active;
 
-  /// The room inside.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// Whether the field's name stands over what is in it.
+  /// Whether the label is always above the content.
   final bool nameOver;
 
-  /// Whether it draws the field's name; else what is in it does.
+  /// Whether it shows the label. When false, its content does.
   final bool named;
 
-  /// Whether what is in it stays on one line, under the name where it has no
-  /// room beside it.
+  /// Whether the content stays on one line, and moves below the label when
+  /// there is no space.
   final bool whole;
 
-  /// How high the first of its rows is, where it can have several: the name
-  /// stands beside that one.
+  /// The height of the first row, when there can be several. The label is
+  /// beside that one.
   final double? firstRow;
 
-  /// How far before its words what is in it begins.
+  /// The space that the content has before its text.
   final double lead;
 
-  /// Whether a press on the field's name or its empty room goes to the first
-  /// thing in it that is typed in.
+  /// Whether a press on the label or the empty space gives the focus to the
+  /// first text field in it.
   final bool writes;
 
-  /// Called on a press on its empty room.
+  /// Called when the empty space is pressed.
   final VoidCallback? onTap;
 
-  /// What is in it.
+  /// The content.
   final Widget child;
 
   @override
@@ -313,10 +314,9 @@ class _WellScope extends InheritedWidget {
   bool updateShouldNotify(_WellScope old) => false;
 }
 
-/// A line of typed text without a box of its own, for a [WeWell]. Not
-/// exported.
+/// A line of typed text without a box, for a [WeWell].
 class WeEntry extends StatelessWidget {
-  /// A line for [controller].
+  /// A line with [controller].
   const WeEntry({
     super.key,
     required this.controller,
@@ -334,44 +334,44 @@ class WeEntry extends StatelessWidget {
     this.named = false,
   });
 
-  /// The text.
+  /// The controller of the text.
   final TextEditingController controller;
 
   /// The focus node.
   final FocusNode focusNode;
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<WeStyle?> layers;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The on-screen keyboard.
+  /// The type of the on-screen keyboard.
   final TextInputType? keyboardType;
 
-  /// What changes the text as it is typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called when the keyboard's done is pressed.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The room round it that is pressed to write in it.
+  /// The space around it, which can be pressed too.
   final EdgeInsetsGeometry padding;
 
-  /// The least room that takes a press for it.
+  /// The least size of the area that can be pressed.
   final Size minSize;
 
-  /// Whether the field's name stands before it, so that a press there writes in
-  /// it.
+  /// Whether it shows the label of the field, which can then be pressed too.
   final bool named;
 
-  /// What stands after the text; a press on it writes in the line too.
+  /// What is after the text, such as a unit. It can be pressed too.
   final Widget? suffix;
 
   @override
@@ -431,16 +431,16 @@ class WeEntry extends StatelessWidget {
   }
 }
 
-/// A part of a [WeWell] that is edited without a caret, a day or an hour:
-/// it stands on a grey piece while it is [active]. Not exported.
+/// A piece of a [WeWell] that is edited without a cursor, such as the day of a
+/// date.
 class WeWellSpot extends StatelessWidget {
-  /// A piece under [child].
+  /// A background for [child].
   const WeWellSpot({super.key, required this.active, required this.child});
 
-  /// Whether it is the one edited.
+  /// Whether it is being edited.
   final bool active;
 
-  /// What is edited.
+  /// The content.
   final Widget child;
 
   @override

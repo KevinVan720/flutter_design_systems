@@ -1,4 +1,4 @@
-/// The rules a ledger draws between its parts.
+/// Lines between content.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,18 +10,13 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A rule between parts of a page: the hairline between rows, [strong] the
-/// dark rule under a head, [total] the accountant's double rule over a sum.
-/// With a [label] the rule breaks for it at the reading start, the text in
-/// the mono capitals (OCTOBER, EARLIER), and a screen reader hears them as a
-/// heading; without, it says nothing. [vertical] stands it upright between
-/// columns, as tall as its row.
+/// A line between content, with a [label] if there is one.
 ///
 /// ```dart
 /// LedgerDivider(label: Text('Earlier'))
 /// ```
 class LedgerDivider extends StatelessWidget {
-  /// A hairline rule, broken for [label] when given.
+  /// A thin line; [strong] is a dark one, [total] a double one.
   const LedgerDivider({
     this.label,
     this.strong = false,
@@ -31,22 +26,23 @@ class LedgerDivider extends StatelessWidget {
     super.key,
   }) : assert(!(vertical && label != null));
 
-  /// The text the rule breaks for.
+  /// The text in the line; it is shown in capitals. A [vertical] line can't
+  /// have one.
   final Widget? label;
 
-  /// Whether it is the dark rule.
+  /// Whether it is dark.
   final bool strong;
 
-  /// Whether it is the double rule over a sum.
+  /// Whether it is double, as above a total.
   final bool total;
 
-  /// Whether it stands upright between columns.
+  /// Whether it is vertical.
   final bool vertical;
 
-  /// Its look, over `components.divider`.
+  /// Its style, over [LedgerComponentThemes.divider].
   ///
-  /// Uses only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override

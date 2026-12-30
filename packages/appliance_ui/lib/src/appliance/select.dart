@@ -1,6 +1,4 @@
-/// Appliance's select: [ApplianceSelect], a key printed with its value and
-/// an up-and-down legend, whose list rises on a faceplate under it: a row
-/// of lamps down its start, the chosen option's lit.
+/// [ApplianceSelect], a button that opens a list to choose from.
 library;
 
 import 'dart:async' show scheduleMicrotask;
@@ -21,10 +19,10 @@ import 'shared/slot.dart';
 import 'shared/type_ahead.dart';
 import 'theme.dart';
 
-/// One choice in an [ApplianceSelect].
+/// An option of an [ApplianceSelect].
 @immutable
 class ApplianceSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option for [value] with [label].
   const ApplianceSelectItem({
     required this.value,
     required this.label,
@@ -32,57 +30,34 @@ class ApplianceSelectItem<T> {
     this.enabled = true,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// What it says: a [Text] in a menu row's print and, when chosen, on the
-  /// key (its text also said to a screen reader and typed ahead to), or any
-  /// widget as given.
+  /// The label: a [Text] or any widget. Typing the letters of a [Text] jumps to
+  /// the option.
   final Widget label;
 
-  /// A glyph before [label], in the row's text colour at 18: in the open list and,
-  /// when it is chosen, on the key.
+  /// An icon before the label, in the list and on the button.
   final Widget? leading;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A choice of one from a short list: a key printed with the chosen value
-/// and a small up-and-down legend at its end, its [labelText] above and its
-/// [helperText] or [errorText] below, as a field's.
+/// A button that shows the chosen option and opens a list with all of them, in
+/// which the chosen one has its light on.
 ///
-/// Its list rises on a faceplate under the key, as wide as the key (wider
-/// only as far as its longest option needs). Down the list's start runs a
-/// column of lamps: the chosen option's is highlighted and its text stands in medium
-/// weight. The one row the pointer or the keyboard is on sits down as a
-/// pressed key, inset from the faceplate's edge by the same 4 px on every
-/// side, its corners concentric with the faceplate's.
+/// The arrow keys, Home, End and the first letter move in the list, Enter or
+/// Space chooses, and Escape closes it.
 ///
-/// The highlighted row follows the pointer (`highlightFollowsPointer`), as in a
-/// desktop's own menus, and the keys go on from wherever it is. Opened by a
-/// press, the list lights no row until the pointer or a key moves; opened
-/// from the keyboard (Enter, Space, Down or Up), it lights the chosen
-/// option. A long list opens scrolled to the chosen option.
-///
-/// Up and Down move through the open list, round past the ends; Home and
-/// End go to the ends; a typed letter goes to the next option starting with
-/// it; Enter or Space chooses and closes; Escape closes. Either way the
-/// keyboard comes back to the key.
-///
-/// Below 600 px it spans its column; wider, it stands at most
-/// [maxWideWidth] at its column's start. A null [onChanged] disables it.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `padding`, `minimumSize`
-/// (the key's height) and `textStyle` in its states, then
-/// [ApplianceThemeData.selectStyle]'s; the open list reads
-/// [ApplianceThemeData.menuStyle].
+/// It fills the available width in a window under 600 wide and in an
+/// [ApplianceForm]; otherwise it is at most [maxWideWidth] wide.
 ///
 /// ```dart
 /// ApplianceSelect<String>(labelText: 'Sort by', value: sort, items: const [ApplianceSelectItem(value: 'new', label: Text('Newest')), ApplianceSelectItem(value: 'low', label: Text('Price, low to high'))], onChanged: (value) => setState(() => sort = value))
 /// ```
 class ApplianceSelect<T> extends StatefulWidget {
-  /// A select over [items].
+  /// A select with [items].
   const ApplianceSelect({
     super.key,
     required this.items,
@@ -101,58 +76,52 @@ class ApplianceSelect<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<ApplianceSelectItem<T>> items;
 
-  /// The chosen value, or null for none (the [hintText] shows).
+  /// The chosen value; null shows [hintText].
   final T? value;
 
-  /// Called with the value chosen; null disables the select.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// The select's name for a screen reader when [labelText] is not shown.
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Shown while nothing is chosen.
+  /// Shown when no option is chosen.
   final String? hintText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the key beside a red lamp.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the select has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The key's style, over [ApplianceThemeData.selectStyle].
+  /// The style of the button, over [ApplianceThemeData.selectStyle].
   ///
   /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The widest a select stands alone from 600 px up; below 600, and in an
-  /// [ApplianceForm]'s column (beside its fields), it spans its column.
+  /// The largest width in a window at least 600 wide.
   static const double maxWideWidth = 320;
 
   @override
@@ -422,15 +391,14 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
   }
 }
 
-/// An open list's reveal: it rises out of the panel toward the side it
-/// opens on, from 92% of its height, and fades in over the first part of
-/// the rise; it sinks back the same way. For a select's list and a menu.
+/// Shows an open list with [animation]: it grows from the side of its button
+/// and fades in. For a menu of your own.
 ///
 /// ```dart
 /// ApplianceMenuReveal(animation: info.animation, child: list)
 /// ```
 class ApplianceMenuReveal extends StatelessWidget {
-  /// [child] revealed by [animation].
+  /// [child], shown with [animation].
   const ApplianceMenuReveal({
     super.key,
     required this.animation,
@@ -438,10 +406,10 @@ class ApplianceMenuReveal extends StatelessWidget {
     this.below = true,
   });
 
-  /// 0 closed, 1 open.
+  /// From 0, closed, to 1, open.
   final Animation<double> animation;
 
-  /// Whether the list opens below its anchor (it grows from its top).
+  /// Whether the list opens below its button.
   final bool below;
 
   /// The list.
@@ -466,10 +434,9 @@ class ApplianceMenuReveal extends StatelessWidget {
   );
 }
 
-/// The faceplate an open list stands on: a raised lid with the menu's
-/// corner, rows inset [ApplianceSpacing.tight] from its edge.
+/// The panel of an open list, for a menu of your own.
 class ApplianceMenuPlate extends StatelessWidget {
-  /// A faceplate holding [child].
+  /// A panel with [child].
   const ApplianceMenuPlate({
     super.key,
     required this.child,
@@ -481,15 +448,13 @@ class ApplianceMenuPlate extends StatelessWidget {
   /// The rows.
   final Widget child;
 
-  /// The tallest it stands before its rows scroll.
+  /// The largest height, from which on the rows scroll; null has no limit.
   final double? maxHeight;
 
-  /// Whether the plate scrolls its rows; false for a list that scrolls
-  /// itself (a combobox's).
+  /// Whether the panel scrolls the rows; false for a list that scrolls itself.
   final bool scroll;
 
-  /// Its style, over [ApplianceThemeData.menuStyle]: the plate's `fill`,
-  /// `edge` and corners.
+  /// Its style, over [ApplianceThemeData.menuStyle].
   ///
   /// Doesn't use `textStyle`.
   final ApplianceStyle? style;

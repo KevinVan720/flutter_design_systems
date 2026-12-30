@@ -14,25 +14,12 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// An amount against its limit, said in words first: its [label] over a
-/// bar ("Visitor days used this year"), the bar filled to [value] between
-/// [min] and [max] on the action's tint and its hairline, and under it the
-/// amount in words
-/// ([valueLabel]: "38 of 60 days used"). With [high] a text-coloured mark stands
-/// across the bar where the amount gets high, and past it the bar turns to
-/// the error colour, with [highLabel] said under it in words ("You have
-/// 6 days left"), so the colour is never alone. A new value springs to it.
+/// A bar that shows how much of something is used, such as "38 of 60 days".
 ///
-/// It measures a quantity that is not under way (an allowance, a store);
-/// for a task the reader is waiting on, [CivicProgressBar]. A screen
-/// reader hears [label] and the amount in words.
+/// Above [high] it turns red and shows [highLabel]. For a task that is running,
+/// use a [CivicProgressBar].
 ///
-/// With [CivicMeter.parts] the bar holds several amounts, one after the other.
-///
-/// Reads [CivicStyle]'s fill (the track), foreground (the bar), edge (the
-/// high mark), textStyle (the label) and corners (or shape, the track's):
-/// its `style:`, then
-/// [CivicThemeData.meterStyle].
+/// [CivicMeter.parts] shows several amounts in one bar.
 ///
 /// ```dart
 /// CivicMeter(
@@ -44,7 +31,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// )
 /// ```
 class CivicMeter extends StatelessWidget {
-  /// A meter.
+  /// A bar for [value].
   const CivicMeter({
     super.key,
     required this.label,
@@ -64,10 +51,9 @@ class CivicMeter extends StatelessWidget {
        onActivePartChanged = null,
        semanticLabel = null;
 
-  /// A meter of several [parts], one after the other in the bar, each in a chart
-  /// colour and with its own hatching, and under it each one's name and amount.
+  /// A bar with several [parts], and their names and amounts below it.
   ///
-  /// The pointer, a tap or the arrow keys pick a part; the others fade.
+  /// A pointer, a finger or the arrow keys pick one.
   ///
   /// ```dart
   /// CivicMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -90,53 +76,57 @@ class CivicMeter extends StatelessWidget {
        high = null,
        highLabel = null;
 
-  /// The parts, in order ([CivicMeter.parts]); null: it measures one thing.
+  /// The parts, in order; null for a bar with one value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// What the whole bar stands for; the sum of the [parts] when it is null or
+  /// smaller than that.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The name of what is left of [total], such as "Free". It is then listed
+  /// like one of the [parts]; null doesn't list it.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of one of the [parts], such as "84.2 GB"; a number in the
+  /// app's language when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the bar.
+  /// Whether the names and values of the [parts] are shown below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, with the length of [parts] for
+  /// what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What a screen reader calls a meter of [parts]; null: [label]'s words.
+  /// The name for a screen reader of a bar with [parts]; the text of [label]
+  /// when null.
   final String? semanticLabel;
 
-  /// What it measures, over the bar.
+  /// The label.
   final Widget label;
 
-  /// The amount.
+  /// The value.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value.
   final double min;
 
-  /// The most it can be.
+  /// The highest value.
   final double max;
 
-  /// Where the amount gets high; null: no mark.
+  /// The value above which it is too high, marked on the bar; null for no such
+  /// value.
   final double? high;
 
-  /// The amount in words, under the bar; null: "[value] of [max]" in the
-  /// reader's numbers, or of [parts] nothing.
+  /// The text for the value under the bar; when null, such as "38 of 60", and
+  /// nothing with [parts].
   final String? valueLabel;
 
-  /// Said under the amount once it is past [high]; null: nothing more.
+  /// A text that is added when the value is above [high], such as "You have 6
+  /// days left".
   final String? highLabel;
 
-  /// Overrides for this meter's look.
+  /// Its style, over [CivicThemeData.meterStyle].
   ///
   /// Doesn't use `padding`, `iconSize` and `shadows`.
   final CivicStyle? style;

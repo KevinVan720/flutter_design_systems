@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 
 import 'common.dart';
 
-/// Items beside each other with a thin line between two of them, under each
-/// other where a row would break a word. Not exported.
+/// Items beside each other with a line between them, or below each other when a
+/// word doesn't fit.
 class WeEqualRow extends MultiChildRenderObjectWidget {
   /// [children] in a row.
   const WeEqualRow({
@@ -20,22 +20,22 @@ class WeEqualRow extends MultiChildRenderObjectWidget {
     this.wide = 0,
   });
 
-  /// Along the page, or down it.
+  /// The direction.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest, as far as no word breaks.
+  /// Whether all items are as wide as the widest.
   final bool equal;
 
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The colour of the lines between them; none when null.
+  /// The colour of the lines; null for none.
   final Color? line;
 
-  /// How high an item is at least where they stand under each other.
+  /// The least height of an item, when they are below each other.
   final double least;
 
-  /// How wide an item is at least where there is room for that.
+  /// The least width of an item, if there is space.
   final double wide;
 
   @override

@@ -11,12 +11,12 @@ import 'opening.dart' show weOpeningMotion;
 import 'popover.dart' show WeFloating;
 import 'tooltip.dart' show WeSide;
 
-/// One stop of a [WeTour]: a part of the page and words about it.
+/// A step of a [WeTour], about one widget of the page.
 ///
 /// {@category Overlays}
 @immutable
 class WeTourStep {
-  /// A stop at [target].
+  /// A step about [target].
   const WeTourStep({
     this.target,
     required this.title,
@@ -26,27 +26,28 @@ class WeTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part it is about; null puts the card in the middle.
+  /// The key of the widget that the step is about; when null, the card is in
+  /// the middle.
   final GlobalKey? target;
 
-  /// The card's heading.
+  /// The title.
   final Widget title;
 
-  /// More words.
+  /// A text below the title.
   final Widget? body;
 
-  /// What a screen reader says for it.
+  /// What a screen reader says for the step; the texts when null.
   final String? semanticLabel;
 
-  /// The side of the part the card stands on, where there is room.
+  /// The side of the widget on which the card is, if there is space.
   final WeSide side;
 
-  /// Whether the part can be used during the stop.
+  /// Whether the user can use the widget during the step.
   final bool targetInteractive;
 }
 
-/// A walk through a page: the page grows dim but for one part, and a card
-/// beside it says what it is for, with Skip, Back and Next.
+/// Shows the user around a page: one widget after another is highlighted, with
+/// a card that explains it.
 ///
 /// ```dart
 /// WeTour(
@@ -65,7 +66,7 @@ class WeTourStep {
 ///
 /// {@category Overlays}
 class WeTour extends StatelessWidget {
-  /// A walk through [steps] over [child].
+  /// A tour over [child].
   const WeTour({
     super.key,
     required this.steps,
@@ -77,23 +78,25 @@ class WeTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The stops, in order.
+  /// The steps, in order.
   final List<WeTourStep> steps;
 
-  /// The stop that is shown; null when no tour runs.
+  /// The index of the current step; null when the tour isn't running.
   final int? step;
 
-  /// Called with the next stop, or null when the tour ends.
+  /// Called with the index of the next step, and with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done is pressed on the last stop.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip is pressed.
+  /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// Its look over [WeThemeData.popoverStyle]: the card's ground, words,
-  /// corner and padding.
+  /// The style of the card, over [WeThemeData.popoverStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows` and
+  /// `padding`.
   final WeStyle? style;
 
   /// The page.

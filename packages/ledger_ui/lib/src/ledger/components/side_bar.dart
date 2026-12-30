@@ -24,19 +24,10 @@ import '../parts/content.dart';
 import '../style.dart';
 import '../parts/styled.dart';
 
-/// The desktop's sidebar, as Ledger's `.sidebar` draws it in its 248
-/// column of sunken paper, a rule down its end: the wordmark at 30, the
-/// green action (the tab bar's disc, Move money, or the shell's action), the
-/// other destinations as links of 40 (the current one on raised paper,
-/// ringed in the hairline, its glyph green), and at its foot over a rule
-/// the owner (the avatar, the name, the meta line and a chevron), which
-/// opens the profile. On the profile ([profileSelected]) the foot is the
-/// current place; with [selectedIndex] null (the notifications) no
-/// destination is current.
+/// The sidebar of a desktop, or the rail of a tablet with [extended] false.
 ///
-/// With [extended] false it is the tablet's rail, [railWidth] wide: the
-/// brand mark, the green action as a disc, each destination its glyph alone
-/// (named for a screen reader), the owner's avatar at the foot.
+/// It shows who is signed in from the [LedgerAccountScope]. A [LedgerAppShell]
+/// has a sidebar already.
 ///
 /// ```dart
 /// LedgerSideBar(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: Text('Wren'))
@@ -46,7 +37,7 @@ import '../parts/styled.dart';
 /// LedgerSideBar(items: tabs, selectedIndex: 0, onDestinationSelected: select, extended: false)
 /// ```
 class LedgerSideBar extends StatelessWidget {
-  /// The sidebar of [items], [selectedIndex] current.
+  /// A sidebar of [items].
   const LedgerSideBar({
     required this.items,
     required this.selectedIndex,
@@ -60,41 +51,40 @@ class LedgerSideBar extends StatelessWidget {
     super.key,
   });
 
-  /// The sidebar's width: 248.
+  /// The width of the sidebar.
   static const double width = LedgerChromeMetrics.sideWidth;
 
-  /// The rail's width ([extended] false): 80.
+  /// The width of the rail.
   static const double railWidth = 80;
 
-  /// Whether it is the full sidebar (true) or the tablet's rail.
+  /// Whether it is the sidebar; false for a rail with icons only.
   final bool extended;
 
-  /// The destinations, in the tab bar's order.
+  /// The destinations.
   final List<LedgerNavItem> items;
 
-  /// The current destination; null lights none (a page none of them is).
+  /// The index of the selected destination; null for none.
   final int? selectedIndex;
 
-  /// Called with the index of the destination pressed.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Whether the middle one of five destinations stands as the green action, as
-  /// it is the disc of the phone's bar ([LedgerNavBar.raised]). False draws it
-  /// as the others.
+  /// Whether the middle one of five destinations is the main action, as a green
+  /// button.
   final bool raised;
 
-  /// The shell's action, standing as the green action.
+  /// The main action, when it isn't one of the [items].
   final LedgerShellAction? action;
 
-  /// The app's name for the wordmark; null draws none.
+  /// The app's name beside its logo; null shows neither.
   final Widget? brand;
 
-  /// Whether the profile is shown (the foot is current).
+  /// Whether the profile is open, so that it is selected at the bottom.
   final bool profileSelected;
 
-  /// Its look, over `components.navBar`.
+  /// Its style, over [LedgerComponentThemes.navBar].
   ///
-  /// Doesn't use `overlay`. Also uses `tapTargetSize`.
+  /// Doesn't use `overlayColor`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -384,8 +374,7 @@ class LedgerSideBar extends StatelessWidget {
   }
 }
 
-/// A rail's mark: a destination's glyph alone in a 48 circle (the current
-/// one on raised paper, its glyph green), or the green action's disc.
+/// A destination of the rail.
 class _RailMark extends StatelessWidget {
   const _RailMark({
     required this.icon,
@@ -402,10 +391,10 @@ class _RailMark extends StatelessWidget {
   final bool on;
   final bool green;
 
-  /// Its own press; null where ui_core's shell presses it ([states]).
+  /// Called when pressed; null where a [LedgerAppShell] handles the press.
   final VoidCallback? onTap;
 
-  /// The shell's press's states.
+  /// The states given by a [LedgerAppShell].
   final Set<WidgetState>? states;
 
   static const double _size = 48;
@@ -476,11 +465,8 @@ class _RailMark extends StatelessWidget {
   }
 }
 
-/// The sidebar's green action: 44 tall, round, its glyph and its
-/// text in the raised paper, the green drop under it; current, a ring of
-/// the sidebar's paper and a green ring past it instead. It is the app's
-/// primary action: its fill, text colour, corners and height follow
-/// `components.filledButton` over `components.button`.
+/// The main action in the sidebar. Its style is that of a
+/// [LedgerButton.filled].
 class _SideAct extends StatelessWidget {
   const _SideAct({
     required this.icon,
@@ -495,10 +481,10 @@ class _SideAct extends StatelessWidget {
   final String label;
   final bool current;
 
-  /// Its own press; null where ui_core's shell presses it ([states]).
+  /// Called when pressed; null where a [LedgerAppShell] handles the press.
   final VoidCallback? onTap;
 
-  /// The shell's press's states.
+  /// The states given by a [LedgerAppShell].
   final Set<WidgetState>? states;
 
   @override
@@ -577,7 +563,7 @@ class _SideAct extends StatelessWidget {
   }
 }
 
-/// One destination's link.
+/// A destination of the sidebar.
 class _Link extends StatelessWidget {
   const _Link({
     required this.item,
@@ -594,10 +580,10 @@ class _Link extends StatelessWidget {
   // height, words and glyph.
   final LedgerStyle? style;
 
-  /// Its own press; null where ui_core's shell presses it ([states]).
+  /// Called when pressed; null where a [LedgerAppShell] handles the press.
   final VoidCallback? onTap;
 
-  /// The shell's press's states.
+  /// The states given by a [LedgerAppShell].
   final Set<WidgetState>? states;
 
   @override
@@ -686,8 +672,7 @@ class _Link extends StatelessWidget {
   }
 }
 
-/// The sidebar's foot: the owner over a rule, opening the
-/// profile.
+/// Who is signed in, at the bottom of the sidebar.
 class _Foot extends StatelessWidget {
   const _Foot({required this.account, required this.current});
 
@@ -743,7 +728,7 @@ class _Foot extends StatelessWidget {
     ),
   );
 
-  /// The monogram, the name over its meta, the chevron, on one line.
+  /// The avatar, the name and the chevron in a row.
   Widget _beside(LedgerThemeData t, String? meta) => Row(
     spacing: LedgerChromeMetrics.profileGap,
     children: [
@@ -774,8 +759,7 @@ class _Foot extends StatelessWidget {
     ],
   );
 
-  /// The monogram and the chevron on a line, the name and its meta under
-  /// them across the bar's width, wrapping whole.
+  /// The name below the avatar, at a large text size.
   Widget _stacked(LedgerThemeData t, String? meta) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,

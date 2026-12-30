@@ -13,16 +13,16 @@ A date-time picker takes a day and a time as one answer.
 
 `ApplianceDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time; null while there is none.
-- `required ValueChanged<DateTime?>? onChanged`: A day and a time committed or typed, or null when a figure is cleared; null turns the field off.
+- `required DateTime? value`: The day and time; null when there is none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time, or null when some of it was deleted; null disables the field.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.

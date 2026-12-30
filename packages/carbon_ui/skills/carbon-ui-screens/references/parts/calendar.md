@@ -20,7 +20,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
 - `bool autofocus = false`: Whether it takes focus when it first appears.
 
-`CarbonCalendar.range(…)`: A calendar choosing a span: a first press its start, a second its end. Also takes `required ValueChanged<CarbonDateRange>? onRangeChanged`, `CarbonDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`CarbonCalendar.range(…)`: A calendar to choose a range: first its start, then its end. Also takes `required ValueChanged<CarbonDateRange>? onRangeChanged`, `CarbonDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

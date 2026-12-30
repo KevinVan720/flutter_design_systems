@@ -1,7 +1,4 @@
-/// A list and the detail of its chosen item, headless: side by side when
-/// there is room, else the list alone and the detail pushed over it.
-/// Crossing the width keeps the reader where they were. F6 moves focus
-/// between the list and the detail.
+/// A list, with the details of the selected item beside it or on a new page.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,18 +8,11 @@ import 'adaptive_shell.dart';
 import 'internal/panes.dart';
 import 'split_view.dart';
 
-/// A list ([listBuilder]) and the detail of [selectedItem] ([detailBuilder]),
-/// as Compose's ListDetailPaneScaffold.
+/// A list and the details of its selected item: side by side when there is
+/// space, otherwise with the details on a new page.
 ///
-/// Side by side ([sideBySide], or from [RawWindowSizeClass.expanded]'s
-/// 840 up in its own width), the list [listWidth] wide at the start, the
-/// detail beside it (with nothing chosen, [emptyDetailBuilder]); given a
-/// [dividerBuilder], a [RawSplitView] the reader can resize. Narrow, the
-/// list alone: choosing an item pushes [detailRouteBuilder]'s route (the
-/// design system's page route) with its detail, and that route's pop clears
-/// the choice; a choice the app clears closes the route by its own movement,
-/// still showing its item. Narrow to wide, the pushed detail leaves and shows
-/// beside the list; wide to narrow with an item chosen, it is pushed.
+/// It changes between the two when its width changes. An item stays selected
+/// while it does.
 ///
 /// ```dart
 /// RawListDetail<String>(
@@ -38,7 +28,7 @@ import 'split_view.dart';
 ///
 /// {@category Navigation & shell}
 class RawListDetail<T extends Object> extends StatefulWidget {
-  /// A list and its chosen item's detail.
+  /// A list with the details of [selectedItem].
   const RawListDetail({
     super.key,
     required this.selectedItem,
@@ -52,34 +42,36 @@ class RawListDetail<T extends Object> extends StatefulWidget {
     this.listWidth = 360,
   }) : assert(listWidth > 0);
 
-  /// The item whose detail shows; null: none.
+  /// The selected item; null for none.
   final T? selectedItem;
 
-  /// Called with an item chosen (the list's rows call it), or with null as
-  /// a pushed detail pops.
+  /// Called with null when the user goes back from the page with the details.
+  /// Call it yourself with the item that is pressed in the list.
   final ValueChanged<T?> onSelectedItemChanged;
 
-  /// Builds the list pane.
+  /// Builds the list.
   final WidgetBuilder listBuilder;
 
-  /// Builds an item's detail.
+  /// Builds the details of an item.
   final Widget Function(BuildContext context, T item) detailBuilder;
 
-  /// The route a narrow list-detail pushes the detail in, around the builder
-  /// it is given: the design system's page route.
+  /// Returns the route for the details when there is little space, such as your
+  /// design system's page route. Pass it `builder`.
   final Route<void> Function(WidgetBuilder builder) detailRouteBuilder;
 
-  /// Side by side with nothing chosen; null: empty.
+  /// Builds what stands beside the list when no item is selected; null shows
+  /// nothing.
   final WidgetBuilder? emptyDetailBuilder;
 
-  /// Whether list and detail show side by side; null: from 840 wide up.
+  /// Whether the two are side by side; null does so from a width of 840.
   final bool? sideBySide;
 
-  /// Side by side, the divider of a [RawSplitView] the reader resizes;
-  /// null: the list fixed at [listWidth].
+  /// Builds a divider with which the user can resize the list; null keeps the
+  /// list at [listWidth].
   final RawDividerBuilder? dividerBuilder;
 
-  /// The list pane's width side by side (its first width, resizable).
+  /// The width of the list when they are side by side. With a [dividerBuilder]
+  /// it is only the width at the start.
   final double listWidth;
 
   @override

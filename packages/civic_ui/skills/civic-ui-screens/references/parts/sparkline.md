@@ -23,12 +23,12 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `CivicSegment<T>(…)`
 
-- `required T value`: What choosing it gives the group.
-- `required String label`: Its text.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader says for it where its text says less ("Small" for "S"); null says `label`.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
 
 Used with it: [`CivicSegmentedControl`](segmented-control.md).
 

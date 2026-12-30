@@ -1,7 +1,5 @@
-/// How Civic's parts take an app's size, outline, edge, space, words and
-/// glyph slots, as Material's do: the part's `style:`, then its theme
-/// style, then Civic's own. With none given each helper hands back the part
-/// as Civic draws it.
+/// Helpers with which a component uses the sizes, shape, border and padding of
+/// a [CivicStyle].
 library;
 
 import 'dart:math' as math;
@@ -13,9 +11,8 @@ import '../theme.dart';
 import 'corners.dart';
 import 'paint.dart';
 
-/// The app's edge when the control signals an error or a disabled state.
-/// Explicit state text colour wins. A plain edge keeps its width and takes Civic's
-/// danger text colour or the app colour faded toward the page like Civic's quiet rule.
+/// The border for an error or for something disabled, made from the one of the
+/// style; null when the style has none.
 BorderSide? civicSignalSide(CivicThemeData t, RawStyleOf so) {
   const signals = {WidgetState.error, WidgetState.disabled};
   if (!so.states.any(signals.contains)) return null;
@@ -37,15 +34,12 @@ BorderSide? civicSignalSide(CivicThemeData t, RawStyleOf so) {
   return rim.copyWith(color: color.withValues(alpha: app.a));
 }
 
-/// Whether [so] asks for a size: a `fixedSize`, a `minimumSize` or a
-/// `maximumSize`.
+/// Whether the style [so] sets a size.
 bool civicAsksSize(RawStyleOf so) =>
     so.fixedSize != null || so.minimumSize != null || so.maximumSize != null;
 
-/// The box [so]'s size slots ask of a body whose own least size is [own]:
-/// its `minimumSize` in place of [own], at most its `maximumSize`, and its
-/// `fixedSize` on each finite side within those. A fixed size wins over
-/// [own], as an app's size is drawn as given.
+/// The limits for a box from the sizes of [so]; [own] is the least size when
+/// the style has none.
 BoxConstraints civicAskedBox(RawStyleOf so, {Size own = Size.zero}) {
   final fixed = so.fixedSize;
   final least = so.minimumSize ?? (fixed == null ? own : Size.zero);
@@ -67,27 +61,23 @@ BoxConstraints civicAskedBox(RawStyleOf so, {Size own = Size.zero}) {
   );
 }
 
-/// A body's size: [own] (Civic's) unless [so] asks for one, then its
-/// `fixedSize` within its `minimumSize` and `maximumSize`.
+/// The size from [so], or [own] when the style has none.
 Size civicAskedSize(RawStyleOf so, Size own) {
   if (!civicAsksSize(so)) return own;
   return civicAskedBox(so, own: own).constrain(so.fixedSize ?? own);
 }
 
-/// [child] in the box [so]'s size slots ask; [child] as it is when none is
-/// given.
+/// [child] in the size of [so].
 Widget civicSized(RawStyleOf so, Widget child) => civicAsksSize(so)
     ? ConstrainedBox(constraints: civicAskedBox(so), child: child)
     : child;
 
-/// Whether [so] gives an outline: a `shape`, a `borderRadius` or `corners`.
+/// Whether the style [so] sets the shape or the corners.
 bool civicGivesOutline(RawStyleOf so) =>
     so.shape != null || so.borderRadius != null || so.corners != null;
 
-/// [child] in the outline [so] gives over Civic's [step] (or the part's
-/// [own] outline, a circle say): clipped to it, its `side` stroked round it
-/// and its `shadows` cast under it. With no outline, side or shadows given,
-/// [child] as Civic draws it.
+/// [child] with the shape, border and shadows of [so]. Without a shape in the
+/// style it is [own], or the corners of [step].
 Widget civicOutlined(
   BuildContext context,
   RawStyleOf so,
@@ -129,10 +119,7 @@ Widget civicOutlined(
   return civicCast(shadows, shape, out);
 }
 
-/// [outer]'s outline drawn [by] inside it, concentric: each corner's
-/// radius less [by] (never under 0), a stadium and a circle as they are. An
-/// inner line (a knob in its track, a well inside a frame) takes it, so it
-/// follows an app's outline.
+/// [outer] made smaller by [by] on every side, with corners that fit inside it.
 OutlinedBorder civicInset(
   OutlinedBorder outer,
   double by,
@@ -171,8 +158,7 @@ OutlinedBorder civicInset(
   };
 }
 
-/// [outline] drawn [by] outside it, its corners as far out with it and a square
-/// one square: a focus ring's, or a halo's.
+/// [outline] made larger by [by] on every side, such as for a focus ring.
 ShapeBorder civicOutset(ShapeBorder outline, double by) {
   final corners = RawCornerBorder.maybeFrom(outline);
   if (corners == null) {
@@ -183,10 +169,8 @@ ShapeBorder civicOutset(ShapeBorder outline, double by) {
   return corners.copyWith(side: BorderSide.none).outset(EdgeInsets.all(by));
 }
 
-/// The outline of a part nested in a frame that clips it (a row in a group,
-/// a segment in its band): its own style's ([own], the part's `style:`),
-/// never its theme slot's, so its corners stay the frame's, concentric;
-/// null when [own] gives none.
+/// The shape of a component inside another, such as a row in a card, from its
+/// own style only; null when that sets none.
 OutlinedBorder? civicNestedOutline(
   CivicThemeData t,
   CivicStyle? own,
@@ -197,14 +181,11 @@ OutlinedBorder? civicNestedOutline(
   return civicGivesOutline(so) ? civicShape(t, so, step) : null;
 }
 
-/// The outline [so] gives over Civic's square, its side not stroked; null
-/// when it gives none.
+/// The shape from [so] without its border; null when the style sets none.
 OutlinedBorder? civicGivenOutlineOnly(CivicThemeData t, RawStyleOf so) =>
     civicGivesOutline(so) ? civicShape(t, so, RawCorner.none) : null;
 
-/// [child] clipped [inset] inside [frame], concentric with it: each corner's
-/// radius [frame]'s less [inset], never under 0 ([civicInset]). The rows of
-/// a menu take it, so an app's corners on the menu round its rows' surfaces.
+/// [child] cut to the inside of [frame], [inset] from its edge.
 Widget civicClipInside(
   BuildContext context,
   OutlinedBorder frame,
@@ -221,9 +202,8 @@ Widget civicClipInside(
   );
 }
 
-/// [child], as large as [frame] and drawn over it, kept inside the line [frame]
-/// has round it, [line] wide: rows that reach a panel's edges never cover the
-/// line where it turns a corner.
+/// [child] cut so that it doesn't cover the border of [frame], which is [line]
+/// wide.
 Widget civicInsideLine(
   BuildContext context,
   OutlinedBorder frame,
@@ -253,11 +233,7 @@ class _InsideLine extends CustomClipper<Path> {
       frame != old.frame || line != old.line || direction != old.direction;
 }
 
-/// A control's height in [so] (a field's, a select's): its finite
-/// `fixedSize` height, else its `minimumSize` height, else [t]'s
-/// [CivicThemeData.controlHeight]; at most its `maximumSize` height. The
-/// height at the theme's own text size: [civicGrownControlHeightOf] also
-/// grows it with the reader's text.
+/// The height of a control in the style [so], without the user's text size.
 double civicControlHeightOf(CivicThemeData t, RawStyleOf so) {
   final fixed = so.fixedSize?.height;
   final asked = fixed != null && fixed.isFinite
@@ -267,10 +243,7 @@ double civicControlHeightOf(CivicThemeData t, RawStyleOf so) {
   return most != null && most.isFinite ? math.min(asked, most) : asked;
 }
 
-/// A control's height in [so] (a field's, a select's): its finite
-/// `fixedSize` height, else its `minimumSize` height, else the theme's
-/// [CivicThemeData.controlHeight], the last two taller as the body line grows
-/// with the reader's text; at most its `maximumSize` height.
+/// The height of a control in the style [so], larger with the user's text size.
 double civicGrownControlHeightOf(BuildContext context, RawStyleOf so) {
   final fixed = so.fixedSize?.height;
   final asked = fixed != null && fixed.isFinite
@@ -284,17 +257,15 @@ double civicGrownControlHeightOf(BuildContext context, RawStyleOf so) {
   return most != null && most.isFinite ? math.min(asked, most) : asked;
 }
 
-/// A field's edge width in [so]: its `side`'s, else [t]'s ([civicFieldEdge]).
+/// The width of a field's border in the style [so].
 double civicFieldEdgeOf(CivicThemeData t, RawStyleOf so) =>
     so.side?.width ?? civicFieldEdge(t);
 
-/// A field's edge colour at rest in [so]: its `side`'s, else [t]'s
-/// ([civicFieldEdgeColor]).
+/// The colour of a field's border in the style [so].
 Color civicFieldEdgeColorOf(CivicThemeData t, RawStyleOf so) =>
     so.side?.color ?? civicFieldEdgeColor(t);
 
-/// [child] in the widths [so]'s size slots ask (a `fixedSize`, `minimumSize`
-/// or `maximumSize` width); [child] as it is when none is given.
+/// [child] in the width of [so].
 Widget civicWidthOf(RawStyleOf so, Widget child) {
   final fixed = so.fixedSize?.width;
   final least = so.minimumSize?.width;
@@ -310,9 +281,7 @@ Widget civicWidthOf(RawStyleOf so, Widget child) {
   return ConstrainedBox(constraints: box, child: child);
 }
 
-/// The outline [so] gives over Civic's [step], its `side` stroked; null
-/// when it gives neither an outline nor a side (the part keeps Civic's
-/// square surface).
+/// The shape and border from [so]; null when the style sets neither.
 OutlinedBorder? civicGivenOutline(
   CivicThemeData t,
   RawStyleOf so, {
@@ -321,8 +290,7 @@ OutlinedBorder? civicGivenOutline(
     ? civicShape(t, so, step, side: so.side ?? BorderSide.none)
     : null;
 
-/// [child] on [fill] in [outline]; Civic's square fill when [outline] is
-/// null.
+/// [child] on [fill] in the shape [outline]; square when null.
 Widget civicFilled(Color fill, OutlinedBorder? outline, Widget child) =>
     outline == null
     ? ColoredBox(color: fill, child: child)
@@ -331,8 +299,7 @@ Widget civicFilled(Color fill, OutlinedBorder? outline, Widget child) =>
         child: child,
       );
 
-/// [child] with [so]'s `iconSize` over its glyphs; [child] as it is when
-/// none is given.
+/// [child] with the icon size of [so].
 Widget civicIconSized(RawStyleOf so, Widget child) => switch (so.iconSize) {
   final size? => IconTheme.merge(
     data: IconThemeData(size: size),
@@ -341,28 +308,24 @@ Widget civicIconSized(RawStyleOf so, Widget child) => switch (so.iconSize) {
   null => child,
 };
 
-/// [child] with [so]'s `textStyle` over its text; [child] as it is when
-/// none is given.
+/// [child] with the text style of [so].
 Widget civicTextStyled(RawStyleOf so, Widget child) => switch (so.textStyle) {
   final style? => DefaultTextStyle.merge(style: style, child: child),
   null => child,
 };
 
-/// [child] in [so]'s `padding` when it gives one; [child] as it is
-/// otherwise.
+/// [child] in the padding of [so].
 Widget civicPadded(BuildContext context, RawStyleOf so, Widget child) =>
     switch (so.padding(Directionality.of(context))) {
       final room? => Padding(padding: room, child: child),
       null => child,
     };
 
-/// A glyph's size: [so]'s `iconSize`, else Civic's [own].
+/// The icon size from [so], or [own] when the style has none.
 double civicIconSize(RawStyleOf so, double own) => so.iconSize ?? own;
 
-/// The least target an app's [RawStyleOf.tapTargetSize] asks, never under
-/// the platform's minimum tap target where the part stands: it can raise the base,
-/// not lower it. Null when the style asks none, so the target keeps the
-/// minimum.
+/// The tap area from [so], never smaller than the platform's least; null when
+/// the style has none.
 Size? civicTapTarget(BuildContext context, RawStyleOf so) {
   final asked = so.tapTargetSize;
   if (asked == null) return null;

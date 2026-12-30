@@ -5,8 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../theme.dart';
 import '../disclosure/disclosure.dart';
 
-/// Opens the data table of the chart around it: what a chart's "Show data
-/// table" (a screen reader's action) calls. Plumbing of the charts.
+/// Tells the chart inside how its table is opened.
 class LedgerChartShowTable extends InheritedWidget {
   /// Gives [show] to the charts in [child].
   const LedgerChartShowTable({
@@ -18,7 +17,7 @@ class LedgerChartShowTable extends InheritedWidget {
   /// Opens the table.
   final VoidCallback show;
 
-  /// The nearest chart's table opener, if any.
+  /// Opens the table of the chart at [context]; null if there is none.
   static VoidCallback? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerChartShowTable>()?.show;
 
@@ -33,12 +32,9 @@ class LedgerChartShowTable extends InheritedWidget {
   }
 }
 
-/// A chart and, under it, its data table folded in Ledger's disclosure: the
-/// line stands when [toggle] is on or once a screen reader asked for the
-/// table, which opens it. The chart keeps its place, and what it has
-/// picked, either way. Plumbing of the charts.
+/// A chart with its values as a table below it.
 class LedgerChartWithTable extends StatefulWidget {
-  /// [chart] over its [table].
+  /// [chart] with its [table].
   const LedgerChartWithTable({
     required this.chart,
     required this.table,
@@ -49,11 +45,10 @@ class LedgerChartWithTable extends StatefulWidget {
   /// The chart.
   final Widget chart;
 
-  /// Builds the table, as it opens.
+  /// Builds the table when it opens.
   final Widget Function() table;
 
-  /// Whether the disclosure stands for anyone, not only on a screen
-  /// reader's ask.
+  /// Whether there is a button that opens the table.
   final bool toggle;
 
   @override
@@ -105,10 +100,7 @@ class _LedgerChartWithTableState extends State<LedgerChartWithTable> {
   }
 }
 
-/// A cell of a chart's data table as Ledger's data table sets one: the
-/// head in the small capitals over the heavy rule, the names in the body
-/// type, the figures in the figures' face at the end, a hairline under
-/// each row. Plumbing of the charts.
+/// A cell of the table of a chart.
 Widget ledgerChartTableCell(
   BuildContext context,
   RawChartTableCellDetails cell,

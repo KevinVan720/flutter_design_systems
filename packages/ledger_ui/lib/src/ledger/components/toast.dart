@@ -16,25 +16,18 @@ import 'host.dart';
 import 'pressable/pressable.dart';
 import '../parts/content.dart';
 
-/// A short confirmation over the page, as Ledger raises one (Moved to
-/// Groceries, Card number copied): the toast rising 12 clear of the tab bar
-/// on a tab's page (96 over its foot), 24 over the bottom edge elsewhere,
-/// in the middle, at least 16 in from either side. It is as wide as its words
-/// and its action need, from a tablet on at most 380. It stays 4 seconds, 10 with its one inline action (Undo),
-/// and a new toast replaces the one still showing. Its time stops
-/// while a pointer rests on it or the keyboard is in it; F6 takes the
-/// keyboard to it, Escape dismisses it, and a screen reader hears it. The
-/// behaviour is ui_core's ([RawToaster]), installed by [LedgerHost]
-/// ([LedgerToaster]); Ledger paints it.
+/// Short messages that go away by themselves.
+///
+/// A toast is shown for 4 seconds, or for 10 if it has a button. A new one takes the place of the one before. A
+/// [LedgerHost] is needed for it.
 ///
 /// ```dart
 /// LedgerToast.show(context, 'Moved to Groceries', actionLabel: 'Undo', onActionPressed: undo);
 /// ```
 abstract final class LedgerToast {
-  /// Shows [message] for 4 seconds, replacing any toast still showing, its
-  /// mark wearing [icon] (the check by default). [actionLabel] plus
-  /// [onActionPressed] add ONE inline action; the card then stays 10 seconds
-  /// and a tap on the action dismisses it.
+  /// Shows [message].
+  ///
+  /// [actionLabel] and [onActionPressed] add a button, which also closes the toast.
   static void show(
     BuildContext context,
     String message, {
@@ -70,10 +63,10 @@ abstract final class LedgerToast {
     }
   }
 
-  /// Every Ledger toast's id: a new one replaces the one showing.
+  /// The id that every toast has, so that a new one replaces the last.
   static const Object _oneAtATime = #ledgerToast;
 
-  /// Where a toast raised from [context] stands over [toaster]'s background.
+  /// Where a toast from [context] is shown.
   static _Place _placeFor(BuildContext context, _LedgerToasterState? toaster) {
     final wide = LedgerLayout.isWide(context);
     if (wide) return const _Place(LedgerChromeMetrics.toastEdgeWide, true);
@@ -98,7 +91,7 @@ abstract final class LedgerToast {
   }
 }
 
-/// How far over the bottom edge a toast stands, and whether at desk width.
+/// How far above the bottom of the window a toast is.
 @immutable
 class _Place {
   const _Place(this.bottom, this.wide);
@@ -107,8 +100,7 @@ class _Place {
   final bool wide;
 }
 
-/// A toaster of the app's root overlay, for a caller with no
-/// [LedgerToaster] above it (a page composed without [LedgerHost]).
+/// The toasts of an app without a [LedgerHost].
 final Expando<GlobalKey<_LedgerToasterState>> _fallbacks = Expando();
 
 _LedgerToasterState? _rootToaster(BuildContext context) {
@@ -126,11 +118,9 @@ _LedgerToasterState? _rootToaster(BuildContext context) {
   return null;
 }
 
-/// Hosts Ledger's toasts over [child]: [LedgerHost] installs one above the
-/// app's navigator, so a page needs nothing of its own. One shows at a
-/// time, where [LedgerToast.show] says (over the tab bar on a phone, in
-/// the middle at the foot from desk width). The behaviour is ui_core's
-/// ([RawToaster]); Ledger paints each toast as a [LedgerToastCard].
+/// Holds the toasts that [LedgerToast.show] shows over [child].
+///
+/// A [LedgerHost] has one already.
 ///
 /// ```dart
 /// LedgerToaster(child: app)
@@ -139,7 +129,7 @@ class LedgerToaster extends StatefulWidget {
   /// A toaster over [child].
   const LedgerToaster({required this.child, super.key});
 
-  /// The app.
+  /// What the toasts are shown over.
   final Widget child;
 
   @override
@@ -225,17 +215,13 @@ class _LedgerToasterState extends State<LedgerToaster> {
   }
 }
 
-/// The toast's surface, drawn in place (a still of a toast on a showcase or a
-/// walkthrough frame): the text colour slip, 6 at its corners, its deep drop under
-/// it; the [icon] in a 28 ring, the [message] in the raised paper's colour,
-/// and the one action's word ([actionLabel]) in pale green at its end. A page confirms through [LedgerToast.show], never by standing
-/// this in its body.
+/// A toast drawn in place, as for a picture of one. [LedgerToast.show] shows one over the page.
 ///
 /// ```dart
 /// LedgerToastCard(Text('Moved to Groceries'), actionLabel: Text('Undo'), onActionPressed: undo)
 /// ```
 class LedgerToastCard extends StatelessWidget {
-  /// A toast's surface worded [message].
+  /// A toast that says [message].
   const LedgerToastCard(
     this.message, {
     super.key,
@@ -245,19 +231,19 @@ class LedgerToastCard extends StatelessWidget {
     this.style,
   });
 
-  /// The confirmation.
+  /// What it says.
   final Widget message;
 
-  /// The mark's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// The one inline action's word ("Undo"); none when null.
+  /// The label of its button; null shows none.
   final Widget? actionLabel;
 
-  /// What the action does.
+  /// Called when its button is pressed.
   final VoidCallback? onActionPressed;
 
-  /// The toast's look, over `components.toast`. Its action keeps the toast's own.
+  /// Its style, over [LedgerComponentThemes.toast].
   ///
   /// Also uses `tapTargetSize`.
   final LedgerStyle? style;

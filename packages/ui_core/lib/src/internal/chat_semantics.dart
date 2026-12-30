@@ -1,5 +1,4 @@
-/// A chat message's node: its sentence, and inside it the button that sends
-/// a failed message again. Inside ui_core; not exported.
+/// What a screen reader gets of a chat message. Not exported.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,29 +9,27 @@ import '../chat.dart' show RawChatMessage;
 import 'browser_menu.dart';
 import 'semantics_proxy.dart';
 
-/// Marks the semantics node of the button that sends a failed message again.
+/// Marks the button that sends a failed message again.
 const SemanticsTag _retryTag = SemanticsTag('RawChatMessage.retry');
 
-/// Tells the buttons a [RawChatMessage]'s builder draws which press sends
-/// the message again.
+/// Tells the buttons in a [RawChatMessage] how the message is sent again.
 class ChatRetryScope extends InheritedWidget {
-  /// Offers [retry] to the buttons in [child]; null: there is none.
+  /// Gives [retry] to the buttons in [child].
   const ChatRetryScope({super.key, required this.retry, required super.child});
 
-  /// Sends the message again.
+  /// Sends the message again; null when it can't be.
   final VoidCallback? retry;
 
-  /// Whether [onPressed] sends the message [context] stands in again; null
-  /// outside a message.
+  /// Whether [onPressed] sends the message round [context] again; null outside
+  /// a message.
   static bool? sends(BuildContext context, VoidCallback? onPressed) {
     final scope = context.dependOnInheritedWidgetOfExactType<ChatRetryScope>();
     if (scope == null) return null;
     return onPressed != null && onPressed == scope.retry;
   }
 
-  /// [button], its node marked when it [sends] its message again. A message's
-  /// button keeps its place in the tree as that turns on and off; [sends] is
-  /// null outside one.
+  /// Marks [button] when it [sends] the message again. Null for [sends] is
+  /// outside a message.
   static Widget mark(Widget button, {required bool? sends}) => sends == null
       ? button
       : Semantics(tagForChildren: sends ? _retryTag : null, child: button);
@@ -41,9 +38,9 @@ class ChatRetryScope extends InheritedWidget {
   bool updateShouldNotify(ChatRetryScope oldWidget) => retry != oldWidget.retry;
 }
 
-/// A message's node, saying [label], round what its builder draws.
+/// Makes a message one sentence for a screen reader.
 class ChatMessageSemantics extends SingleChildRenderObjectWidget {
-  /// The node round [child].
+  /// Reads [child] as [label].
   const ChatMessageSemantics({
     super.key,
     required this.label,
@@ -52,13 +49,13 @@ class ChatMessageSemantics extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// The message as one sentence.
+  /// The sentence.
   final String label;
 
-  /// What sending it again is called.
+  /// The name of the button that sends the message again.
   final String retryLabel;
 
-  /// Sends it again; null: not offered.
+  /// Sends the message again; null when it can't be.
   final VoidCallback? retry;
 
   @override
@@ -85,14 +82,10 @@ class ChatMessageSemantics extends SingleChildRenderObjectWidget {
 
 /// The render object of a [ChatMessageSemantics].
 ///
-/// Of what the message's builder draws, what a person can press or change
-/// keeps its own node inside the message's, with its name, its place and its
-/// focus: a link, a reaction, the button that sends a failed message again.
-/// The words are not read a second time. Where no button of the builder's calls
-/// [retry], the node offers it itself: as an action, or on the web, which has
-/// no such actions, as a button along the message's foot.
+/// Links and buttons in the message stay reachable. When none of them sends a
+/// failed message again, it offers that itself.
 class RenderChatMessageSemantics extends RenderSemanticsProxy {
-  /// The node saying [label], offering [retry].
+  /// Reads the message as [label].
   RenderChatMessageSemantics({
     required this._label,
     required this._retryLabel,
@@ -101,10 +94,10 @@ class RenderChatMessageSemantics extends RenderSemanticsProxy {
     RenderBox? child,
   }) : super(child);
 
-  /// How tall the button along the foot is, on the web.
+  /// The height of the button to send the message again, on the web.
   static const double _footHeight = 24;
 
-  /// The message as one sentence.
+  /// The sentence.
   String get label => _label;
   String _label;
   set label(String value) {
@@ -113,7 +106,7 @@ class RenderChatMessageSemantics extends RenderSemanticsProxy {
     markNeedsSemanticsUpdate();
   }
 
-  /// What sending it again is called.
+  /// The name of the button that sends the message again.
   String get retryLabel => _retryLabel;
   String _retryLabel;
   set retryLabel(String value) {
@@ -122,7 +115,7 @@ class RenderChatMessageSemantics extends RenderSemanticsProxy {
     markNeedsSemanticsUpdate();
   }
 
-  /// Sends it again; null: not offered.
+  /// Sends the message again; null when it can't be.
   VoidCallback? get retry => _retry;
   VoidCallback? _retry;
   set retry(VoidCallback? value) {

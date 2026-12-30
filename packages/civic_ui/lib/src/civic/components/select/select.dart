@@ -15,10 +15,10 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// One choice of a [CivicSelect].
+/// An option of a [CivicSelect].
 @immutable
 class CivicSelectItem<T> {
-  /// A choice saying [label].
+  /// An option with [label].
   const CivicSelectItem({
     required this.value,
     required this.label,
@@ -26,46 +26,23 @@ class CivicSelectItem<T> {
     this.enabled = true,
   });
 
-  /// What choosing it gives the select.
+  /// The value it stands for.
   final T value;
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// One answer from a list too long for radios: the field's box with the
-/// answer in it and a chevron, opening the list under it at its width,
-/// floating as a menu does (the field's surface on a hairline and the soft
-/// shadow; in dark mode on the raised band). The chosen row stands on the inset
-/// rule in the
-/// action colour, bold and ticked; a pointer greys a row; the focused row
-/// stands on the yellow plate. It takes its column's width, as a text
-/// field does; give it a narrower box for a short answer.
+/// A field that opens a list to select one option.
 ///
-/// The keys, as a platform's own select: Enter, Space or Down open the list
-/// with the focus on the answer chosen (the first answer while none is),
-/// and so does a press, so the arrows go on from there. Up and Down walk
-/// the list, round from one end to the other; Home and End go to its ends;
-/// a letter typed goes to the next answer starting with it (letters typed
-/// quickly spell an answer's start). Enter or Space takes the answer and
-/// closes the list, Escape closes it; either way the focus is back on the
-/// field.
-///
-/// Prefer [CivicRadioGroup] for seven answers or fewer: radios show every
-/// answer at once.
-///
-/// Reads [CivicStyle]'s fill, foreground, edge, shape and shadows, by state:
-/// its `style:`, then [CivicThemeData.selectStyle]. The edge's width is the
-/// theme's [CivicThemeData.fieldSide]; the list and the focus ring are the
-/// look's.
+/// For up to seven options use a [CivicRadioGroup], which shows them all; for a
+/// very long list, a [CivicCombobox].
 ///
 /// ```dart
 /// CivicSelect<String>(
@@ -79,7 +56,7 @@ class CivicSelectItem<T> {
 /// )
 /// ```
 class CivicSelect<T> extends StatefulWidget {
-  /// A select.
+  /// A field to select one of the [items].
   const CivicSelect({
     super.key,
     required this.value,
@@ -98,40 +75,38 @@ class CivicSelect<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The answer chosen; null while none is.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with an answer as it is chosen; null disables the select.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The answers.
+  /// The options, in order.
   final List<CivicSelectItem<T>> items;
 
-  /// What the select asks.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answer is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]: a [Text] is set as the
-  /// label's words are, and a screen reader hears its text.
+  /// A widget as the label, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget as the help text, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: it puts the field in
-  /// error. A screen reader hears a [Text]'s words; for any other widget give
-  /// [errorText] too.
+  /// A widget as the error text, instead of [errorText]. When it isn't a
+  /// [Text], set [errorText] too, for a screen reader.
   final Widget? error;
 
-  /// Shown while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
-  /// What stands in the empty box as a widget, in place of [hintText].
+  /// A widget to show while nothing is selected, instead of [hintText].
   final Widget? hint;
 
   /// {@macro civic.focusNode}
@@ -140,7 +115,7 @@ class CivicSelect<T> extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for this select's look.
+  /// Its style, over [CivicThemeData.selectStyle].
   final CivicStyle? style;
 
   @override

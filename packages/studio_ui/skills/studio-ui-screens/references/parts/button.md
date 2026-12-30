@@ -22,9 +22,9 @@ A button runs an action on the current screen.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.
 - `VoidCallback? onLongPress`: Optional alternate action for a held press.
 
-`StudioButton.lit(…)`: A screen's one main action: a graphite key, its legend and lamp lit.
+`StudioButton.lit(…)`: A button for the main action of a page: dark grey, with a light and its label in the accent colour.
 
-`StudioButton.text(…)`: A quiet action: its legend on the metal with no cap; a press shows the recess under it.
+`StudioButton.text(…)`: A button without a surface, for less important actions.
 
 ## Save a draft
 

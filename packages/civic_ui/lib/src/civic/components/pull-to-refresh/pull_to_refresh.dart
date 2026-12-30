@@ -6,22 +6,11 @@ import '../../parts/spinner_arc.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 
-/// A list a finger pulls down to fetch again: [child], a scroll view, and
-/// over its top a band the pull opens, its ring filling as the pull goes,
-/// then "Refresh" once letting go will refresh, then the ring turning and
-/// "Refreshing" while [onRefresh] runs, the list moved down under the band
-/// so none of it is hidden, then "Refreshed" as the band closes and the
-/// list comes back up, both on Civic's panel spring. A screen reader gets a "Refresh" action on the list and hears
-/// when it starts and when it is done.
+/// A list that is loaded again when it is pulled down.
 ///
-/// A pull is a shortcut nobody can see: the page also offers a "Refresh"
-/// button (or says when it was last brought up to date and refreshes on
-/// its own). The button calls [CivicPullToRefreshState.refresh], through a
-/// `GlobalKey<CivicPullToRefreshState>`, so the band says it the same way.
-///
-/// Reads [CivicStyle]'s fill (the band), foreground (the ring) and
-/// textStyle (the text): its `style:`, then
-/// [CivicThemeData.pullToRefreshStyle].
+/// Not everybody finds this, so the page needs a button for it too. The button
+/// can call [CivicPullToRefreshState.refresh], with a
+/// `GlobalKey<CivicPullToRefreshState>`.
 ///
 /// ```dart
 /// CivicPullToRefresh(
@@ -30,7 +19,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicPullToRefresh extends StatefulWidget {
-  /// A refresher round [child].
+  /// Loads [child] again when it is pulled down.
   const CivicPullToRefresh({
     super.key,
     required this.onRefresh,
@@ -41,32 +30,28 @@ class CivicPullToRefresh extends StatefulWidget {
     this.style,
   });
 
-  /// Fetches again; the band stays until it completes.
+  /// Loads the content. The message stays until the `Future` completes.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// The text once letting go will refresh, and the screen reader's
-  /// action; null: "Refresh" in the reader's language.
+  /// The text when the finger can let go, also the name of the action for a
+  /// screen reader; "Refresh" in the app's language when null.
   final String? refreshLabel;
 
-  /// The text while it refreshes; null: "Refreshing".
+  /// The text while it loads; "Refreshing" in the app's language when null.
   final String? refreshingMessage;
 
-  /// The text once it is done; null: "Refreshed".
+  /// The text when it is done; "Refreshed" in the app's language when null.
   final String? doneMessage;
 
-  /// Overrides for this refresher's look.
+  /// Its style, over [CivicThemeData.pullToRefreshStyle].
   ///
-  /// `shape`, `borderRadius`, `corners`, `padding`, `fixedSize`,
-  /// `minimumSize` and `maximumSize` don't apply: its band is as tall as the
-  /// pull and spans the list, ruled along its foot.
-  ///
-  /// Doesn't use `edge`, `iconSize` and `shadows`.
+  /// Uses only `fill`, `foreground`, `side` and `textStyle`.
   final CivicStyle? style;
 
-  /// How tall the band stands while it refreshes, at a text size of 1.
+  /// The height of the message above the list, at the normal text size.
   static const double band = 56;
 
   @override
@@ -94,8 +79,7 @@ class CivicPullToRefresh extends StatefulWidget {
   }
 }
 
-/// A [CivicPullToRefresh]'s state: [refresh] runs a refresh as a pull
-/// would.
+/// The state of a [CivicPullToRefresh], to load from a button with [refresh].
 class CivicPullToRefreshState extends State<CivicPullToRefresh> {
   final _inner = GlobalKey<RawRefreshIndicatorState>();
   var _refreshing = false;
@@ -110,8 +94,8 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
     }
   }
 
-  /// Opens the band and runs [CivicPullToRefresh.onRefresh], as a pull
-  /// let go past the trigger does; completes when it is done.
+  /// Loads the content as if the list were pulled down, and completes when it
+  /// is done.
   Future<void> refresh() async => _inner.currentState?.refresh();
 
   @override

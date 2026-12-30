@@ -18,20 +18,20 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: Currently committed paper size.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: Shown while nothing is chosen; "Choose one" when null (in English: the shared text has no such prompt).
+- `String? hintText`: Shown while nothing is chosen; null takes `LedgerLocalizations.chooseOne`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool isRequired = false`: Whether a choice must be made.
-- `FocusNode? focusNode`: Its focus; the select's own when null.
+- `bool isRequired = false`: Whether something must be chosen.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 
 ## Its pieces
 
 `LedgerSelectItem<T>(…)`
 
-- `required T value`: What choosing it sets.
+- `required T value`: The value it stands for.
 - `required String label`: Its text, in the field and in the list.
-- `Widget? icon`: A Lucide glyph before its text in the list.
+- `Widget? icon`: The icon before its text in the list.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

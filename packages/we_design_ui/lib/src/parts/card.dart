@@ -10,11 +10,12 @@ import 'ground.dart';
 import 'list_group.dart' show weEdges;
 import 'page.dart' show weIsPhone;
 
-/// A section of a page on white.
+/// A section of a page on a white background.
 ///
-/// On a phone it goes from edge to edge of the page; in a wider window, or with
-/// [inset], it is a block with round corners. With [onTap] the whole of it is
-/// pressed, and grey while it is held.
+/// On a phone it is as wide as the page; in a wider window, or with [inset], it
+/// has space around it and round corners.
+///
+/// With [onTap] it can be pressed.
 ///
 /// ```dart
 /// WeCard(
@@ -25,7 +26,7 @@ import 'page.dart' show weIsPhone;
 ///
 /// {@category Containers}
 class WeCard extends StatelessWidget {
-  /// A card round [child].
+  /// A card with [child].
   const WeCard({
     super.key,
     required this.child,
@@ -37,27 +38,29 @@ class WeCard extends StatelessWidget {
     this.style,
   });
 
-  /// What stands on it.
+  /// The content.
   final Widget child;
 
-  /// Called on a press on the card; null for one that is not pressed.
+  /// Called when the card is pressed; null for one that can't be.
   final VoidCallback? onTap;
 
-  /// Whether it is a block with round corners rather than white from edge to
-  /// edge; when null, by the window's width.
+  /// Whether it has space around it and round corners. When null, it has them
+  /// in a wide window.
   final bool? inset;
 
-  /// What a screen reader says in place of what is on it.
+  /// The name for a screen reader, instead of the content.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.cardStyle]: the ground, the lines, the
-  /// corner, the padding and the cursor.
+  /// Its style, over [WeThemeData.cardStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows`,
+  /// `padding` and `mouseCursor`.
   final WeStyle? style;
 
   @override

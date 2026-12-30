@@ -16,10 +16,9 @@ import 'list_tile.dart';
 import 'row_face.dart';
 import 'row_place.dart';
 
-/// A round tick: a thin ring while it is off, green with a white tick on it
-/// while it is on, with a bar for neither. Not exported.
+/// The round check mark of a checkbox and a radio button.
 class WeTick extends StatelessWidget {
-  /// The tick of [part].
+  /// The check mark of [part].
   const WeTick({
     super.key,
     required this.part,
@@ -27,13 +26,13 @@ class WeTick extends StatelessWidget {
     this.mixed = false,
   });
 
-  /// The part it belongs to.
+  /// The control it belongs to.
   final WePart part;
 
   /// Whether it is on.
   final bool on;
 
-  /// Whether some of what it stands for are on.
+  /// Whether only some are on.
   final bool mixed;
 
   @override
@@ -133,16 +132,15 @@ class _TickPainter extends CustomPainter {
       old.focus != focus;
 }
 
-/// The plain green tick at the end of the one row that is chosen; the others
-/// keep its room. Not exported.
+/// The check mark at the end of the selected row.
 class WeChosenTick extends StatelessWidget {
-  /// The tick of [part].
+  /// The check mark of [part].
   const WeChosenTick({super.key, required this.part, required this.on});
 
-  /// The part it belongs to.
+  /// The control it belongs to.
   final WePart part;
 
-  /// Whether it is there.
+  /// Whether it is shown. Its space stays.
   final bool on;
 
   @override
@@ -236,10 +234,7 @@ Widget _labelled(
   );
 }
 
-/// A checkbox: a thin round ring, green with a white tick when it is on.
-///
-/// With [tristate], null is a third value, drawn as a bar. In a [WeField]
-/// with an error its ring is red.
+/// A checkbox, with a label if you give one.
 ///
 /// ```dart
 /// WeCheckbox(
@@ -266,22 +261,23 @@ class WeCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null, 'null needs tristate');
 
-  /// Whether it is on; null for neither, with [tristate].
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null is a value.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
-  /// Whether what it says is wrong.
+  /// Whether it has an error, which makes it red. In a [WeField] with an error
+  /// it is red too.
   final bool isError;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -290,11 +286,15 @@ class WeCheckbox extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.checkboxStyle]: the ground, the ring, the tick
-  /// ([WeStyle.iconColor]), the words and the cursor.
+  /// Its style, over [WeThemeData.checkboxStyle]. `iconColor` is for the check
+  /// mark.
+  ///
+  /// Uses only this, `backgroundColor`, `sideColor`, `foregroundColor`,
+  /// `textStyle` and `mouseCursor`. In a row of a list `textStyle` has no
+  /// effect.
   final WeStyle? style;
 
   bool? get _next => switch (value) {
@@ -341,14 +341,13 @@ class WeCheckbox extends StatelessWidget {
   }
 }
 
-/// One of a group of choices: its words, and a green tick after them when it is
-/// chosen. Without words it is a round tick, as a checkbox.
+/// An option of which only one can be selected.
 ///
-/// [WeRadioGroup] gives a whole group its rows, its arrows and its name.
+/// For a whole list of them, use a [WeRadioGroup].
 ///
 /// {@category Inputs}
 class WeRadio<T> extends StatelessWidget {
-  /// The choice [value] of a group at [groupValue].
+  /// A radio button for [value].
   const WeRadio({
     super.key,
     required this.value,
@@ -362,19 +361,19 @@ class WeRadio<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The group's choice.
+  /// The selected value of the group.
   final T? groupValue;
 
-  /// Called with [value] on a press; null turns it off.
+  /// Called with [value] when pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -383,11 +382,14 @@ class WeRadio<T> extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.radioStyle]: the tick ([WeStyle.iconColor]),
-  /// the words and the cursor.
+  /// Its style, over [WeThemeData.radioStyle]. `iconColor` is for the check
+  /// mark.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`. In a row of a list
+  /// only the colour of the text, `iconColor` and `mouseCursor` have an effect.
   final WeStyle? style;
 
   @override
@@ -440,15 +442,13 @@ class WeRadio<T> extends StatelessWidget {
   }
 }
 
-/// A group of choices of which one holds: rows with a green tick at the end of
-/// the chosen one, one stop for the keyboard, with the arrows moving in it.
+/// A list of options of which one can be selected.
 ///
-/// Along the page (a [direction] of [Axis.horizontal]) they are words with a
-/// round tick before them.
+/// The Tab key reaches the list once, and the arrow keys move inside it.
 ///
 /// {@category Inputs}
 class WeRadioGroup<T> extends StatelessWidget {
-  /// The choices [options], at [groupValue].
+  /// A group with a radio button for each of [options].
   const WeRadioGroup({
     super.key,
     required this.options,
@@ -465,40 +465,41 @@ class WeRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The one chosen.
+  /// The selected option; null for none.
   final T? groupValue;
 
-  /// Each choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the choice made; null turns the group off.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Draws a choice's words in place of [labelOf]'s.
+  /// Builds the label of an option, instead of [labelOf].
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// Down the page, or along it.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Each choice's look over [WeThemeData.radioStyle].
+  /// The style of the radio buttons, over [WeThemeData.radioStyle].
   final WeStyle? style;
 
   @override
@@ -643,7 +644,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   }
 }
 
-/// The track and the knob of a switch at [value]. Not exported.
+/// A switch at [value], without its label.
 Widget weSwitchFace(BuildContext context, WePart part, {required bool value}) {
   final c = part.colors;
   final calm = rawReduceMotionOf(context);
@@ -689,14 +690,13 @@ Widget weSwitchFace(BuildContext context, WePart part, {required bool value}) {
   );
 }
 
-/// A switch: a grey track with a white knob; the track is green when it is on.
-/// Its [label] stands before it.
+/// A switch that is on or off.
 ///
-/// For a row of a list that switches take a [WeListTile.toggle].
+/// For a switch in a list, use [WeListTile.toggle].
 ///
 /// {@category Inputs}
 class WeSwitch extends StatelessWidget {
-  /// A switch at [value].
+  /// A switch.
   const WeSwitch({
     super.key,
     required this.value,
@@ -712,13 +712,13 @@ class WeSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -727,11 +727,12 @@ class WeSwitch extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.switchStyle]: the track, the knob
-  /// ([WeStyle.iconColor]), the words and the cursor.
+  /// Its style, over [WeThemeData.switchStyle]. `iconColor` is the handle.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final WeStyle? style;
 
   @override

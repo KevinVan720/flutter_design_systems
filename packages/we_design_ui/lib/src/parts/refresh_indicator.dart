@@ -11,10 +11,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'ring.dart';
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// A thin ring comes with the pull, whole once letting go refreshes the list, and
-/// turns until that is done.
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// ```dart
 /// WeRefreshIndicator(
@@ -25,7 +22,7 @@ import 'ring.dart';
 ///
 /// {@category Containers}
 class WeRefreshIndicator extends StatefulWidget {
-  /// [child] refreshed by [onRefresh].
+  /// A list that calls [onRefresh].
   const WeRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -34,17 +31,19 @@ class WeRefreshIndicator extends StatefulWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The list.
   final Widget child;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the action for a screen reader; in the app's language when
+  /// null.
   final String? refreshLabel;
 
-  /// Its look over [WeThemeData.refreshIndicatorStyle]: the ring's colour
-  /// ([WeStyle.iconColor]) and its size.
+  /// Its style, over [WeThemeData.refreshIndicatorStyle].
+  ///
+  /// Uses only `iconColor` and `iconSize`, those of the ring.
   final WeStyle? style;
 
   @override

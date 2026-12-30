@@ -1,7 +1,4 @@
-/// A toolbar, headless: one tab stop for a row (or column) of controls, the
-/// arrows moving between them, as WAI-ARIA's toolbar; and a layout that folds
-/// the controls that do not fit into one that holds them (a "More" button
-/// and its menu), as Fluent 2's toolbar does.
+/// A toolbar, and a layout that moves controls into a menu when they don't fit.
 library;
 
 import 'dart:math' as math;
@@ -13,41 +10,20 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 import 'internal/toolbar_scope.dart';
-import 'pressable.dart' show RawButton;
 import 'roving_focus.dart' show RawRovingFocusGroup;
 import 'roving_focus_intent.dart';
 import 'toggle_group.dart' show RawSegmentedButton;
 
-/// A toolbar: the controls in [child] share one tab stop, and the arrows
-/// move between them, as WAI-ARIA's toolbar pattern and Radix's `Toolbar`.
+/// A toolbar: Tab reaches it once, and the arrow keys move between the controls
+/// in [child].
 ///
-/// - **One tab stop.** Tab reaches the toolbar once: on the control that
-///   last had the focus in it, else its first enabled one. The next Tab
-///   leaves the toolbar from wherever the focus is in it.
-/// - **The arrows.** Along a horizontal [orientation] (the default), Right
-///   moves to the next control and Left to the previous one (mirrored right
-///   to left); along a vertical one, Down and Up. Home and End go to the
-///   first and the last ([homeAndEnd]). The ends wrap round when [loop] is
-///   true. Controls turned off (a [RawButton] with no `onPressed`) are passed
-///   over.
-/// - **Controls that take the arrows themselves keep them.** A text field
-///   moves its caret, a slider its value. A roving group inside (a
-///   [RawSegmentedButton] for bold, italic and underline) moves inside itself
-///   and hands an arrow past its ends on to the toolbar.
+/// Any control works in it, without a wrapper: buttons, selects, a
+/// [RawSegmentedButton]. Text fields and sliders keep the arrow keys for
+/// themselves. Disabled controls are passed over, and Tab comes back to the
+/// control that had the focus last.
 ///
-/// The controls are whatever can take the focus under [child], in reading
-/// order: the toolbar needs no item wrapper and no focus node from them, so
-/// a design system's own buttons, toggles, split buttons and selects join it
-/// as they are. It lays [child] out as given; [RawToolbarOverflow] is a
-/// layout that folds what does not fit into a menu.
-///
-/// A screen reader hears one group named [semanticLabel] round the controls,
-/// each with its own node. Flutter 3.47 has no toolbar role
-/// (`SemanticsRole`), so it is a named group; the controls are read in
-/// order.
-///
-/// Each arrow, Home and End is a [RawRovingFocusIntent], which an [Actions]
-/// round the toolbar overrides; [shortcuts] changes the key bindings.
+/// It lays [child] out as it is. Use [RawToolbarOverflow] to move controls that
+/// don't fit into a menu.
 ///
 /// ```dart
 /// RawToolbar(
@@ -72,7 +48,7 @@ import 'toggle_group.dart' show RawSegmentedButton;
 /// {@category Recipes}
 /// {@category Controls}
 class RawToolbar extends StatefulWidget {
-  /// A toolbar over the controls in [child].
+  /// A toolbar with the controls in [child].
   const RawToolbar({
     super.key,
     required this.child,
@@ -84,31 +60,27 @@ class RawToolbar extends StatefulWidget {
     this.shortcuts,
   });
 
-  /// The controls, laid out by the caller.
+  /// The controls, already laid out.
   final Widget child;
 
-  /// Which way the controls run, and so which arrows move between them:
-  /// Right and Left for [Axis.horizontal] (the default), Down and Up for
-  /// [Axis.vertical].
+  /// The direction of the controls: Left and Right move between them when
+  /// horizontal, Up and Down when vertical.
   final Axis orientation;
 
-  /// Whether a move past the last control goes round to the first, and
-  /// back. Defaults to true, as WAI-ARIA's example toolbar does.
+  /// Whether the arrow keys go from the last control to the first and back.
   final bool loop;
 
-  /// Whether Home and End go to the first and the last control. Defaults to
-  /// true.
+  /// Whether Home and End go to the first and the last control.
   final bool homeAndEnd;
 
-  /// What a screen reader calls the toolbar ("Text formatting"); null: a
-  /// group with no name.
+  /// The toolbar's name for a screen reader, such as "Text formatting".
   final String? semanticLabel;
 
-  /// Which way Left and Right move; null: the ambient [Directionality].
+  /// The text direction for Left and Right; null uses the [Directionality].
   final TextDirection? textDirection;
 
-  /// Each key and what it does; null: [RawRovingFocusGroup.defaultShortcuts]
-  /// for [orientation], [homeAndEnd] and the reading direction.
+  /// The keys and what they do; null uses
+  /// [RawRovingFocusGroup.defaultShortcuts].
   final Map<ShortcutActivator, Intent>? shortcuts;
 
   @override
@@ -336,8 +308,8 @@ class _ToolbarPolicy extends ReadingOrderTraversalPolicy {
   }
 }
 
-/// Builds the control that holds a [RawToolbarOverflow]'s folded children,
-/// from their indexes in order.
+/// Builds the button for the children that didn't fit, from their indexes in
+/// order.
 ///
 /// {@category Controls}
 typedef RawToolbarOverflowBuilder = Widget Function(
@@ -345,30 +317,14 @@ typedef RawToolbarOverflowBuilder = Widget Function(
   List<int> hidden,
 );
 
-/// Lays a toolbar's [children] along [direction] while they fit; once they
-/// do not, the last ones leave the line and [overflowBuilder]'s control (a
-/// "More" button that opens a menu of them) stands at its end instead, as
-/// Fluent 2's toolbar folds its commands.
+/// A line of [children] that moves the last ones into a "More" button when they
+/// don't fit.
 ///
-/// Whether they fit is measured, at their own size and [spacing] apart, so
-/// they fold as the text grows (labels that fit at 1x fold at 2x) and
-/// come back as the room does. A separator ([isSeparator]) never ends the
-/// line before the overflow control: it folds with what follows it. The
-/// folded children are gone from the screen, from the focus and from a
-/// screen reader; [overflowBuilder] gets their indexes (separators at
-/// their head dropped), once a layout has folded them, and builds the
-/// control that offers them. It shows only while one is folded. A folded
-/// control that had the focus hands it to the overflow control. An
-/// overflow control of no size takes no room, nor the [spacing] before it:
-/// for a design system that offers the folded children outside the line.
-///
-/// With [priorityOf] the children fold by rank, as iOS's bar buttons fold by
-/// their visibility priority and Fluent 2's toolbar by its items' priority:
-/// the lowest first wherever it stands, and of two of the same rank the
-/// later one; what stays keeps its order.
-///
-/// Along a row the line runs in the reader's direction: right to left, the
-/// first child stands at the right and the overflow control at the left.
+/// [overflowBuilder] builds the button from the indexes of the hidden children
+/// and must offer them, as in a menu. Set [priorityOf] to hide others than the
+/// last ones first, and [isSeparator] so that no separator stands at the end.
+/// If your button has no size, it takes no space, and neither does the gap
+/// before it.
 ///
 /// ```dart
 /// RawToolbar(
@@ -392,7 +348,8 @@ typedef RawToolbarOverflowBuilder = Widget Function(
 ///
 /// {@category Controls}
 class RawToolbarOverflow extends StatefulWidget {
-  /// A line of [children] that folds into [overflowBuilder]'s control.
+  /// A line of [children] with [overflowBuilder]'s button for those that don't
+  /// fit.
   const RawToolbarOverflow({
     super.key,
     required this.children,
@@ -407,30 +364,28 @@ class RawToolbarOverflow extends StatefulWidget {
   /// The controls, in order.
   final List<Widget> children;
 
-  /// Builds the control that holds the children that do not fit.
+  /// Builds the button for the children that don't fit. It is shown only when
+  /// there are some.
   final RawToolbarOverflowBuilder overflowBuilder;
 
-  /// Which way the line runs. Defaults to [Axis.horizontal].
+  /// The direction of the line.
   final Axis direction;
 
-  /// The gap between neighbours. Defaults to 0.
+  /// The space between two children.
   final double spacing;
 
-  /// Whether the child at an index is a separator (a rule between groups of
-  /// controls), which never ends the line before the overflow control;
-  /// null: none is.
+  /// Whether the child at an index is a separator, which never stands at the
+  /// end of the line; null when none is.
   final bool Function(int index)? isSeparator;
 
-  /// The rank of the child at an index: as the room runs out, the lowest
-  /// rank folds first, and of two of the same rank the later one. A
-  /// separator has none: it stands while controls stand on both sides of it.
-  /// Null: the last children fold first.
+  /// The priority of the child at an index: the lowest is hidden first, and of
+  /// two equal ones the later one. Not used for separators. Null hides the last
+  /// children first.
   final int Function(int index)? priorityOf;
 
-  /// Whether a child too wide for the line even alone stays in it, as wide as
-  /// the line, where the overflow control takes no room there. False: it folds
-  /// like the rest, and the line may stand empty. For an overflow control of no
-  /// size, with what has folded offered outside the line. Defaults to true.
+  /// Whether a child that is too wide for the line on its own stays, made as
+  /// wide as the line. False hides it as well. It matters only when the
+  /// overflow button has no size.
   final bool squeezesLast;
 
   @override

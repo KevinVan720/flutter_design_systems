@@ -2,9 +2,9 @@
 
 ## `showCarbonDialog`
 
-Shows a dialog and gives back its answer.
+Shows a dialog and returns its answer.
 
-`showCarbonDialog<T>(…)` gives `Future<T?>`: Lays `builder`'s dialog over the page on the app's root navigator: the page dims, the dialog settles onto it, and Escape or a tap on the dim (unless `barrierDismissible` is false) closes it.
+`showCarbonDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` returns, usually a `CarbonDialog`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -17,17 +17,17 @@ Commands on a right click or a long press.
 
 `CarbonContextMenu(…)`
 
-- `required List<CarbonMenuItem> items`: What it holds.
-- `required Widget child`: What it is the menu of.
+- `required List<CarbonMenuItem> items`: The items.
+- `required Widget child`: What the menu is for.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `CarbonMenuItem(…)`
 
-- `required String label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `Widget? icon`: Its glyph, before the text.
-- `bool? checked`: Whether it is the choice in force: a checkmark at its start, where every row of a menu with choices keeps a column for it, and a screen reader says so.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D), after the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required String label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it has a checkmark, for a menu of choices; null for an item that isn't a choice.
+- `String? shortcut`: Its keyboard shortcut as a text, such as "⌘D".
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red under the mouse.

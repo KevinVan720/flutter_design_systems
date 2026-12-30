@@ -18,9 +18,9 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 96`: The height of the bar. `SpectrumSkeleton.circle` makes a round one.
 - `String? semanticLabel`: What is loading, for a screen reader.
 
-`SpectrumSkeleton.text(…)`: A line of words. Also takes `TextStyle? textStyle`. Without `height`.
+`SpectrumSkeleton.text(…)`: A line of text. Also takes `TextStyle? textStyle`. Without `height`.
 
-`SpectrumSkeleton.circle(…)`: A disc: an avatar. Also takes `double size = 24`. Without `width`, `height`.
+`SpectrumSkeleton.circle(…)`: A circle, for an avatar. Also takes `double size = 24`. Without `width`, `height`.
 
 Used with it: [`SpectrumButton`](button.md).
 

@@ -12,15 +12,15 @@ import '../theme/theme.dart';
 import 'paint.dart';
 import 'touch.dart';
 
-/// The painters for one theme.
+/// Paints Streamline's materials in one theme.
 class Metal {
-  /// The painters for [theme], lit from the top start of [rtl]'s reading.
+  /// Paints in [theme], with light from the top start.
   Metal(this.theme, {this.rtl = false, this.lampGlass})
     : colors = theme.colors,
       night = theme.colors.brightness == Brightness.dark;
 
-  /// The [Metal] for the theme and the reading direction in force, or for a
-  /// part with [effects] of its own.
+  /// The [Metal] for the current theme and reading direction, with [effects] in
+  /// place of the theme's when given.
   factory Metal.of(BuildContext context, [StreamlineEffects? effects]) {
     var theme = StreamlineTheme.of(context);
     if (effects != null && effects != theme.effects) {
@@ -37,78 +37,75 @@ class Metal {
 
   static final Map<(StreamlineThemeData, bool, Color?), Metal> _cache = {};
 
-  /// The glass of the lamps that show what is on, from the part's style;
-  /// null for the look's own.
+  /// The colour of the lights that show what is on, from the component's style;
+  /// null uses the theme's.
   final Color? lampGlass;
 
-  /// Whether the page reads right to left: the light then falls from the
-  /// top right, so chrome's glints sit at the top-right corner.
+  /// Whether text runs from right to left. The light then comes from the top
+  /// right.
   final bool rtl;
 
-  /// The theme the painters draw in.
+  /// The theme.
   final StreamlineThemeData theme;
 
-  /// The theme's palette.
+  /// The theme's colours.
   final StreamlineColors colors;
 
-  /// [r] with round ends of [most] at most, and of the theme's
+  /// [r] with fully round ends, their radius at most [most] and
   /// [StreamlineShapes.fullMaxRadius].
   RRect end(Rect r, {double most = double.infinity}) =>
       rr(r, math.min(most, theme.shapes.fullMaxRadius ?? most));
 
-  /// [r] with a key's corners: the theme's [StreamlineShapes.key], else round
-  /// ends of [most] at most.
+  /// [r] with a button's corners: the theme's [StreamlineShapes.key], else
+  /// round ends of at most [most].
   RRect key(Rect r, {double most = double.infinity}) =>
       switch (theme.shapes.key) {
         final key? => rr(r, key),
         null => end(r, most: most),
       };
 
-  /// A small part's corner of [own], less under a
-  /// [StreamlineShapes.fullMaxRadius] of 24.
+  /// The corner radius of a small component, [own], or less when
+  /// [StreamlineShapes.fullMaxRadius] is under 24.
   double corner(double own) =>
       own * math.min(1, (theme.shapes.fullMaxRadius ?? 24) / 24);
 
-  /// Whether this is the dark theme.
+  /// Whether the theme is dark.
   final bool night;
 
   /// The theme's effects.
   StreamlineEffects get effects => theme.effects;
 
-  /// Chrome's finish.
+  /// How the chrome is polished.
   StreamlineFinish get finish => effects.finish;
 
-  /// Cards, panels and bars.
+  /// The surface of cards, panels and bars.
   Color get enamel => colors.enamel;
 
-  /// The dark gap a part is set in.
+  /// The dark gap round a component in a recess.
   Color get gapColor => colors.well;
 
-  /// Legends engraved in chrome.
+  /// Text and icons on chrome.
   Color get engraveInk => colors.engraved;
 
-  /// The lamp behind a focused part.
+  /// The light round a focused component.
   Color get focusLamp => colors.lamp;
 
-  /// The lamp's core, where it lights a light surface most (cream, chrome,
-  /// catalin, enamel): deep amber in light mode.
+  /// The strongest part of the focus light: a dark amber in light mode.
   Color get focusCore => colors.lampCore;
 
-  /// The colour of on and chosen.
+  /// The colour of what is on or chosen.
   Color get accent => colors.accent;
 
-  /// Custard catalin.
+  /// The colour of ordinary buttons.
   Color get neutral => colors.neutral;
 
-  /// What chrome's speculars are made of: the sun in light mode, the cream
-  /// lamps in dark mode.
+  /// The highlights on chrome.
   Color get spec => colors.highlight;
 
   // ---- chrome
 
-  /// [c], a tone of the look's metal, in the palette's own
-  /// ([StreamlineColors.chrome]): that colour's hue and saturation at [c]'s
-  /// light.
+  /// [c], a tone of Streamline's chrome, in the hue of
+  /// [StreamlineColors.chrome], as light as before.
   Color steel(Color c) {
     final own = colors.chrome;
     if (own == null) return c;
@@ -124,8 +121,7 @@ class Metal {
 
   final Map<StreamlineFinish, (List<Color>, List<double>)> _ramps = {};
 
-  /// Chrome trim's reflection from top to foot: sky, an eased horizon, the
-  /// dark ground, one warm bounce.
+  /// The colours of polished chrome from top to bottom.
   (List<Color>, List<double>) chromeRamp([StreamlineFinish? f]) =>
       _ramps[f ?? finish] ??= () {
         final (tones, stops) = _chromeRamp(f ?? finish);
@@ -199,7 +195,8 @@ class Metal {
         ),
       };
 
-  /// Small parts on satin take the brushed ramp.
+  /// The finish for a component of [height]: small ones with a satin finish are
+  /// brushed.
   StreamlineFinish finishFor(double height) =>
       finish == StreamlineFinish.satin && height < 34
       ? StreamlineFinish.brushed
@@ -216,14 +213,13 @@ class Metal {
     1.0,
   ];
 
-  /// The finish's reflection sampled, for parts that take single tones from
-  /// it (skirts, rings, a lip).
+  /// Single tones of the finish, for components that need one colour of it.
   late final List<Color> chrome = () {
     final (cs, ss) = chromeRamp();
     return [for (final t in _chromeStops) rampAt(cs, ss, t)];
   }();
 
-  /// The colour of the ramp [cs] at [ss] at [t].
+  /// The colour at [t] in the gradient [cs] with the stops [ss].
   static Color rampAt(List<Color> cs, List<double> ss, double t) {
     for (var i = 0; i < ss.length - 1; i++) {
       if (t <= ss[i + 1]) {
@@ -238,16 +234,15 @@ class Metal {
     return cs.last;
   }
 
-  /// Chrome trim's reflection over [r].
+  /// Polished chrome over [r].
   Ink chromePaint(Rect r) {
     final (cs, ss) = chromeRamp(finishFor(r.height));
     return vgrad(r, cs, ss);
   }
 
-  /// The lamp caught in chrome: a crisp short highlight [inset] inside [r]'s
-  /// edge, round the top-start corner (top right in [rtl]) and along the top
-  /// for [length], brightest where the corner meets the top, tapering at
-  /// both ends.
+  /// Draws the lamp's highlight on chrome: a short line [inset] inside the edge
+  /// of [r], round its top start corner and [length] along the top, fainter
+  /// toward both ends.
   void glint(
     Canvas c,
     RRect r, {
@@ -329,22 +324,22 @@ class Metal {
     }
   }
 
-  /// How wide a rim is that is [w] in Streamline's own shapes: all of them
-  /// scale from the theme's [StreamlineShapes.bezel], a card's.
+  /// The width of an edge that is [w] wide in Streamline's own shapes. All
+  /// edges change in proportion to [StreamlineShapes.bezel].
   double rim(double w) => w * theme.shapes.bezel / 3;
 
-  /// What a rim of [w] takes from a plate's room when the theme's is wider, so
-  /// that what the plate holds stays as clear of it.
+  /// How much further in the content of a card, menu or dialog moves when the
+  /// theme's edge is wider than [w].
   EdgeInsets rimRoom(double w) => EdgeInsets.all(math.max(0, rim(w) - w));
 
-  /// The face inside a [bezel] of [w] round [r]. A small part keeps half its
+  /// The area inside an edge of [w] round [r]. A small component keeps half its
   /// width for it.
   RRect faceOf(RRect r, double w) =>
       r.deflate(math.min(rim(w), math.max(w, math.min(r.width, r.height) / 4)));
 
-  /// A chrome bezel round [r] with a rolled inner lip, [w] wide in
-  /// Streamline's own shapes; returns the face. The caller fills all of it
-  /// with [fill]: what an opaque one hides needn't be drawn.
+  /// Draws a chrome edge round [r], [w] wide in Streamline's own shapes, and
+  /// returns the area inside it. The caller fills that area with [fill], and
+  /// what an opaque [fill] hides isn't drawn.
   RRect bezel(Canvas c, RRect r, double w, {double shadow = 1, Color? fill}) {
     final face = faceOf(r, w);
     w = face.left - r.left;
@@ -381,8 +376,8 @@ class Metal {
     return face;
   }
 
-  /// A seat cut into a surface's enamel: a shadowed recess with a thin chrome
-  /// line at the cut; returns the face.
+  /// Draws a recess in a surface, with a thin chrome line round it, and returns
+  /// the area inside it.
   RRect seat(Canvas c, RRect r, {double depth = 1, Color? ground}) {
     c.rrect(r.deflate(0.7), chromePaint(r.outerRect), stroke: 1.4);
     final well = r.deflate(1.4);
@@ -402,9 +397,9 @@ class Metal {
     return r.deflate(3.4);
   }
 
-  /// A bezel on the page or a seat on a framed surface; returns the face.
-  /// Focus: the lamp behind spills past the foot and lights the rim from
-  /// below; the face keeps its own colour.
+  /// Draws a chrome edge on the page, or a recess on a card, and returns the
+  /// area inside it. The focus light shows under the bottom and on the lower
+  /// edge.
   RRect frame(
     Canvas c,
     RRect r,
@@ -431,7 +426,7 @@ class Metal {
     return face;
   }
 
-  /// Focus: lamp light spilling past a part's foot.
+  /// Draws the focus light under the bottom of [r].
   void footLamp(Canvas c, RRect r, double focus) {
     final glow = effects.lampGlow;
     if (glow <= 0) return;
@@ -442,8 +437,8 @@ class Metal {
     );
   }
 
-  /// Focus: the rim between [outer] and [inner] lit from below, the light
-  /// starting [from] down the rim (0 its top, 1 its foot).
+  /// Draws the focus light on the edge between [outer] and [inner], from below.
+  /// It starts [from] down the edge, 0 at its top and 1 at its bottom.
   void rimLamp(
     Canvas c,
     RRect outer,
@@ -474,8 +469,7 @@ class Metal {
     c.restore();
   }
 
-  /// The dark gap a piece of hardware is set in; for focus the lamp behind
-  /// lights it from below and spills a little past its foot.
+  /// Draws the dark gap round a component, lit from below for the focus.
   void gap(Canvas c, RRect r, double focus, {double shadow = 1}) {
     softShadow(
       c,
@@ -516,9 +510,8 @@ class Metal {
 
   // ---- catalin
 
-  /// A catalin face: cast resin with depth and a narrow polish. It travels
-  /// into its bezel when pressed or latched; the lamp's reflection follows a
-  /// mouse pointer over it ([StreamlineEffects.glossReflection]).
+  /// Draws glossy plastic. It goes down when pressed or latched, and the lamp's
+  /// reflection follows a mouse over it ([StreamlineEffects.glossReflection]).
   void catalin(Canvas c, RRect face, Color base, PV v, {double latch = 0}) {
     final travel = 1.6 * v.press + 1.2 * latch;
     final dim = 0.07 * v.press + 0.05 * latch;
@@ -596,8 +589,8 @@ class Metal {
           Color(0xFF9DA4AA),
         ];
 
-  /// A chrome plate's reflection; [shift] moves its horizon (a press drops
-  /// it).
+  /// The colours of a chrome button from top to bottom. [shift] moves the
+  /// horizon in them, which drops when it is pressed.
   (List<Color>, List<double>) plateRamp(double shift) {
     final (tones, stops) = _plateRamp(shift);
     return (_steel(tones), stops);
@@ -674,7 +667,7 @@ class Metal {
     }
   }
 
-  /// A chrome plate's reflection over [r], its horizon moved by [shift].
+  /// The chrome of a button over [r], its horizon moved by [shift].
   Ink platePaint(Rect r, {double shift = 0}) {
     final (cs, ss) = plateRamp(shift);
     return vgrad(r, cs, ss);
@@ -702,20 +695,15 @@ class Metal {
           .clamp(0.0, 1.0),
   ];
 
-  /// The lamp's reflection: one upright streak, wide and soft at its sides,
-  /// exactly under the pointer.
+  /// Draws the lamp's reflection: an upright streak under the pointer, soft at
+  /// its sides.
   ///
-  /// In chrome, a mirror, each band of the face is lifted toward the lamp in
-  /// one pass: lifting by s and fading that in by the bell is the lamp's
-  /// colour at s times the bell. Cream on navy shows far more than white on
-  /// silver, so in dark mode it is half as strong.
+  /// On chrome it lightens each tone toward the lamp's colour, half as much in
+  /// dark mode. On [gloss] it adds light (see [_glossDose]). In [glass] it has
+  /// the strength of the gloss, drawn as on chrome.
   ///
-  /// In a key's [gloss] its light adds to the face's own (see [_glossDose]).
-  /// In a window's [glass], over a dial that fills most of a field, it is the
-  /// gloss's strength in the chrome's way: brighter, it would be a bar there.
-  ///
-  /// [at] puts its middle elsewhere than the pointer: on a knob the pointer
-  /// is beside. Only what is inside [within] shows.
+  /// [at] puts it somewhere other than the pointer. Only what is inside
+  /// [within] shows.
   void streak(
     Canvas c,
     RRect f,
@@ -745,10 +733,9 @@ class Metal {
     );
   }
 
-  /// The lamp's reflection in flat enamel with no rim to stand in (a row, a
-  /// text key, a drum): the streak's light gone soft at its ends too, under
-  /// the pointer. On a low face it keeps to the middle and is gone before the
-  /// edges over and under it, which nothing else shows.
+  /// Draws the lamp's reflection on a flat surface without an edge, as a row or
+  /// a text button: soft on all sides, under the pointer, and on a low one only
+  /// in the middle.
   void spot(Canvas c, RRect f, PV v) {
     final t = v.touch;
     if (effects.glossReflection <= 0 || t == null || t.hover <= 0.01) return;
@@ -788,7 +775,7 @@ class Metal {
 
   // ---- hardware
 
-  /// A legend cut into chrome: dark in the groove, lit on its lower lip.
+  /// The text style of a label on chrome, as if it were engraved.
   TextStyle engraved({double? size}) => theme.textTheme.legend.copyWith(
     color: engraveInk,
     fontSize: size,
@@ -800,7 +787,7 @@ class Metal {
     ],
   );
 
-  /// [text] in [style], centred on [center].
+  /// Draws [text] in [style], centred on [center].
   void label(Canvas c, String text, Offset center, TextStyle style) {
     final tp = TextPainter(
       text: TextSpan(text: text, style: style),
@@ -810,11 +797,11 @@ class Metal {
     tp.dispose();
   }
 
-  /// The travel of a chrome key into its gap.
+  /// How far a chrome button goes down.
   static double plateTravel(PV v) => (1.8 * v.press).clamp(0.0, 1.8);
 
-  /// A chrome plate in its gap: it travels in when pressed and its horizon
-  /// drops with it.
+  /// Draws a chrome button in its gap. When pressed it goes down, and the
+  /// horizon in it drops.
   void chromeKey(Canvas c, RRect r, PV v) {
     gap(c, r, v.focus);
     final f = r.deflate(2.6).shift(Offset(0, plateTravel(v)));
@@ -848,10 +835,9 @@ class Metal {
     }
   }
 
-  /// A faceted jewel lamp in a chrome bezel: coloured glass, dim when off,
-  /// lit from behind when on. [color] is the glass; the accent when null.
-  /// [glow] scales the light it throws round it (a row of large lamps side
-  /// by side throws less each), which shows only inside [within].
+  /// Draws a small faceted light in a chrome edge, dim when off. [color] is its
+  /// glass; null uses the accent. [glow] scales the light round it, which shows
+  /// only inside [within].
   void jewel(
     Canvas c,
     Offset o,
@@ -989,10 +975,9 @@ class Metal {
     );
   }
 
-  /// The push-latch at [t] (0 out, 1 latched in) in [s]: a chrome cap with a
-  /// jewel, standing proud of its gap or held a step down in it. The jewel
-  /// is lit by [lit] (by default [t]); [mixed] shows a lit dash on a dark
-  /// jewel instead, for a group only partly chosen.
+  /// Draws a round chrome button with a light in it, at [t] from 0 (out) to 1
+  /// (in) in [s]. [lit] is how bright the light is; null uses [t]. [mixed]
+  /// shows a dash instead, for a group that is chosen in part.
   void latch(
     Canvas c,
     Size s,
@@ -1072,8 +1057,7 @@ class Metal {
     streak(c, face, v, within: inner);
   }
 
-  /// A spun-metal cap: fine rings, and two bright wedges where the turning
-  /// marks face the light.
+  /// Draws a turned metal cap: fine rings and two bright wedges.
   void spun(Canvas c, Offset o, double r) {
     final (hi, mid, lo) = switch (finish) {
       StreamlineFinish.mirror =>
@@ -1134,10 +1118,8 @@ class Metal {
     }
   }
 
-  /// A knurled chrome knob from above: diamond knurl round the rim, a turned
-  /// face in the middle. Focus: the lamp behind it glows from under its
-  /// foot. A mouse over its control: the lamp's reflection on it, under the
-  /// pointer where the pointer is over it, through its middle elsewhere.
+  /// Draws a round chrome knob from above, with a rough rim. The focus light
+  /// shows under it, and a mouse over its control brings the lamp's reflection.
   void knurled(Canvas c, Offset o, double r, PV v) {
     if (v.focus > 0) {
       if (night) {
@@ -1228,12 +1210,11 @@ class Metal {
     }
   }
 
-  /// The dark slot a slider's knob runs in, cut in the enamel ([seated])
-  /// or in its own bezel. A lamp under the slot shows through its glass
-  /// from the start edge to the x [litTo] ([fromEnd]: from the end edge,
-  /// right to left), or from the x [litFrom] to [litTo] for a range, [lit]
-  /// bright, through [glass] (the accent's when null). [litRound] ends it in the
-  /// slot's own round, about a knob.
+  /// Draws the dark slot of a slider, cut into the surface when [seated], else
+  /// in a chrome edge. It is lit from the start edge to [litTo], from the end
+  /// edge with [fromEnd], or from [litFrom] to [litTo] for a range. [lit] is
+  /// how bright, [glass] the colour; null uses the accent. [litRound] ends the
+  /// light in a round end.
   RRect slot(
     Canvas c,
     RRect r,
@@ -1277,12 +1258,10 @@ class Metal {
     return inner;
   }
 
-  /// A field's window: glass over a printed dial in a chrome bezel (or a
-  /// seat). Keyboard focus, or the caret, lights the dial from below; an
-  /// error lights a red jewel at its end, on the middle of the window or,
-  /// in a window of several lines, [errorLine] below its top: the middle of
-  /// the first line. The glass catches the room along its top; a mouse
-  /// pointer brings the lamp's reflection, in the glass's gloss.
+  /// Draws the box of a field: glass over its background, in a chrome edge or a
+  /// recess. The focus lights it from below, and an error lights a red mark at
+  /// its end, in the middle or, for several lines, [errorLine] below the top. A
+  /// mouse brings the lamp's reflection.
   RRect window(
     Canvas c,
     RRect outer,
@@ -1343,9 +1322,8 @@ class Metal {
     return face;
   }
 
-  /// An instrument's window: dark glass over the dial in a chrome bezel (or
-  /// a seat), for figures lit from behind. The glass catches the room along
-  /// its top. Returns the glass.
+  /// Draws dark glass in a chrome edge or a recess, for lit numbers, and
+  /// returns the area inside it.
   RRect instrument(Canvas c, RRect outer, bool seated) {
     final face = frame(c, outer, 3.4, seated);
     c.rrect(
@@ -1385,14 +1363,12 @@ class Metal {
     return face;
   }
 
-  /// Figures behind an [instrument]'s glass: lit from behind, or dim with
-  /// the lamp off (still 4.5:1 on the dark glass).
+  /// The colour of the numbers behind an [instrument]'s glass, bright when
+  /// [lit], else dim but still easy to read.
   Color figures({required bool lit}) =>
       lit ? backlit : Color.lerp(backlit, colors.slot, 0.4)!;
 
-  /// A round chrome rod along [r], seen from the side and lit from above:
-  /// a dark seam where it meets the enamel, the sky and one bright line on
-  /// its upper half, the ground and a warm bounce under it.
+  /// Draws a round chrome rod along [r], seen from the side and lit from above.
   void rod(Canvas c, Rect r) {
     c.rect(
       r,
@@ -1417,10 +1393,11 @@ class Metal {
       ..drawRect(Rect.fromLTWH(r.left, r.bottom - 0.7, r.width, 0.7), seam);
   }
 
-  /// The room a field's error jewel takes at its end.
+  /// The space for a field's error mark at its end.
   static const double windowJewelRoom = 22;
 
-  /// An enamel panel in a chrome bezel [w] wide; returns its face.
+  /// Draws an enamel surface in a chrome edge [w] wide and returns the area
+  /// inside it.
   RRect panel(Canvas c, RRect r, double w) {
     final face = bezel(c, r, w, fill: enamel);
     c.rrect(
@@ -1435,7 +1412,7 @@ class Metal {
     return face;
   }
 
-  /// [n] chrome speed lines across [at], [gap] apart and [h] thick.
+  /// Draws [n] chrome lines across [at], [gap] apart and [h] thick.
   void speedLines(
     Canvas c,
     Rect at, {
@@ -1456,8 +1433,8 @@ class Metal {
     }
   }
 
-  /// A dialog's crest: a symmetric chrome fin standing on the top bezel at
-  /// [cx], two grooves cut across it.
+  /// Draws the crest of a dialog: a chrome ornament on the top edge at [cx],
+  /// with two grooves.
   void crest(Canvas c, double cx) {
     final fin = Rect.fromLTRB(cx - 70, -18, cx + 70, 8);
     c
@@ -1481,8 +1458,8 @@ class Metal {
     }
   }
 
-  /// A strip of square lamps behind glass, in a seat or its own bezel; each
-  /// lamp's light (0..1) comes from [lit] by its index of n.
+  /// Draws a row of square lights behind glass, in a recess or a chrome edge.
+  /// [lit] says how bright each of the n is, 0 to 1.
   void lampCells(
     Canvas c,
     Rect r,
@@ -1523,10 +1500,8 @@ class Metal {
     innerShadowAll(c, face, 1.6, const Color(0x88000000), dy: 1);
   }
 
-  /// A flush enamel plate's states. It sinks when pressed, or stays sunk
-  /// when latched ([latch], 0..1); the lamp behind lights it from below for
-  /// keyboard focus, or more faintly for [lamp] (a highlighted row); a
-  /// mouse pointer brings the lamp's reflection in the enamel's gloss.
+  /// Draws the states of a flat surface: pressed, held down ([latch], 0 to 1),
+  /// focused, highlighted ([lamp]) and under a mouse.
   void flush(
     Canvas c,
     RRect r,
@@ -1551,9 +1526,9 @@ class Metal {
     spot(c, r, v);
   }
 
-  /// The lamp lighting [r] from its lower edge, for a part with no rim to
-  /// catch it: [focus] deepens the foot to the lamp's core; a pointer's
-  /// [lamp] stays the pale lamp.
+  /// Draws the light from the lower edge of [r], for a component without an
+  /// edge that could catch it: [focus] for the keyboard, the paler [lamp] for a
+  /// pointer.
   void pool(Canvas c, RRect r, double focus, {double lamp = 0}) {
     final glow = math.max(focus, 0.45 * lamp);
     if (glow <= 0) return;
@@ -1575,8 +1550,7 @@ class Metal {
     );
   }
 
-  /// An engraved line across the enamel at [at], [width] long: a dark cut
-  /// with a lit lower lip.
+  /// Draws an engraved line at [at], [width] long.
   void groove(Canvas c, Offset at, double width) {
     c
       ..drawRect(
@@ -1589,7 +1563,7 @@ class Metal {
       );
   }
 
-  /// A round indicator lamp in a chrome ring, lit ([lit] 1) or dark.
+  /// Draws a round light in a chrome ring, on when [lit] is 1.
   void pilot(Canvas c, Offset o, double r, Color col, {double lit = 1}) {
     if (lit > 0) {
       c.disc(
@@ -1632,15 +1606,14 @@ class Metal {
       );
   }
 
-  /// How deep the shade on a held piano key is in light mode.
+  /// How dark a piano button that is held down gets in light mode.
   static const double heldShadeDay = 0.56;
 
-  /// The colour of a legend lit from behind through the key: the lamp,
-  /// near white.
+  /// The colour of a label lit from behind: the lamp, nearly white.
   Color get backlit => Color.lerp(colors.lamp, const Color(0xFFFFFFFF), 0.75)!;
 
-  /// A piano key's legend: engraved in the chrome, or, held down ([held]
-  /// 1), dark in the key's shade and lit from behind.
+  /// The text style of a piano button's label: engraved, or bright when it is
+  /// held down ([held] is 1).
   TextStyle pianoLegend(double held, {double? size}) {
     final cut = engraved(size: size);
     if (held <= 0) return cut;
@@ -1650,12 +1623,12 @@ class Metal {
     );
   }
 
-  /// A piano key's depth: held down by [t], pressed by [v].
+  /// How far a piano button is down: held by [t], pressed by [v].
   static double keyDepth(PV v, double t) => math.max(6.0 * t, 7.0 * v.press);
 
-  /// A car-radio piano key in [k]: a chrome face over its front edge. Held
-  /// down ([t] 1) it sits in the shade of the bank's mouth and of the keys
-  /// either side. [first] and [last] round the bank's ends.
+  /// Draws one of a row of piano buttons, as on a car radio, in [k]: a chrome
+  /// surface over its front edge. Held down ([t] is 1) it is in shade. [first]
+  /// and [last] have the round ends of the row.
   void pianoKey(
     Canvas c,
     Rect k,
@@ -1769,8 +1742,8 @@ class Metal {
     c.restore();
   }
 
-  /// The bank a row of piano keys sits in: a bezel (or a seat) with a dark
-  /// floor.
+  /// Draws the dark floor of a row of piano buttons, in a chrome edge or a
+  /// recess.
   RRect pianoBank(Canvas c, Rect r, bool seated) {
     final face = frame(c, rr(r, corner(12)), 3.4, seated);
     c.rrect(face, Ink(gapColor));
@@ -1778,10 +1751,9 @@ class Metal {
     return face;
   }
 
-  /// The rocker at [lean] (-1 the O half pressed in, 1 the I half, a little
-  /// beyond as it settles) in [s]: one chrome paddle in a dark well, seen
-  /// from above. Right to left mirrors the paddle and its light; the legends
-  /// are drawn after, unmirrored.
+  /// Draws a switch in [s] at [lean], from -1 (the O pressed in) to 1 (the I
+  /// pressed in), a little beyond while it settles. It is mirrored where text
+  /// runs from right to left; the labels are drawn later and are not.
   void rocker(Canvas c, Size s, PV v, double lean, bool rtl) {
     final well = rr(
       Rect.fromCenter(center: s.center(Offset.zero), width: 68, height: 38),

@@ -20,8 +20,8 @@ A time picker takes a time of day.
 - `String? labelText`: The label above the field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether it has to be filled in.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `bool required = false`: Whether it must be filled in.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `String? semanticLabel`: The name of the field, for a screen reader. By default the label.
 
 ## Its pieces

@@ -15,29 +15,29 @@ A bar chart compares amounts by the length of their bars.
 `LedgerMonthBars(…)`
 
 - `required List<double> values`: One order count per month.
-- `LedgerChartBracket? bracket`: A bracket over a run of the bars.
-- `List<LedgerChartMark> marks = const []`: Each mark's `LedgerChartMark.day` is a bar's index.
-- `LedgerGaugeTone tone = LedgerGaugeTone.accent`: How the bars are coloured; green by default.
-- `double? high`: The plot's ceiling; null takes the tallest bar's.
+- `LedgerChartBracket? bracket`: A bracket over some of the bars.
+- `List<LedgerChartMark> marks = const []`: Texts above bars; `LedgerChartMark.day` is the index of the bar.
+- `LedgerGaugeTone tone = LedgerGaugeTone.accent`: The colour of the bars.
+- `double? high`: The value at the top of the chart; null takes the highest bar.
 - `List<String>? months`: Month names in data order.
 - `double? height`: Sets the plot height.
 - `String? semanticLabel`: Spoken summary of the series.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
+- `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 
 ## Its pieces
 
 `LedgerChartBracket(first, last, text)`
 
-- `int first`: The first bar's index.
-- `int last`: The last bar's index.
-- `String text`: The bracket's text, its `**strong**` run in the text colour.
+- `int first`: The index of its first bar.
+- `int last`: The index of its last bar.
+- `String text`: The text.
 
 `LedgerChartMark(day, text, …)`
 
-- `int day`: The day of the month (its index on a month's bars).
-- `String text`: The mark's text.
-- `bool below = false`: Whether the text stands under the point (a card's payment) rather than over it.
+- `int day`: The day of the month; in `LedgerMonthBars`, the index of a bar.
+- `String text`: The text.
+- `bool below = false`: Whether the text is below the point.
 
 `LedgerGaugeTone`: `ink`, `accent`
 

@@ -14,24 +14,10 @@ import '../../theme.dart';
 // selected.
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
-/// Nested things a reader opens level by level (a service's sections, a
-/// council's departments): [controller]'s open rows, at least 48 tall,
-/// each level indented 24, a chevron before a row with rows under it that
-/// turns as it opens, a glyph from [iconOf] when it has one, then its
-/// words.
+/// A list of items inside items, such as the sections of a website, which can
+/// be opened and closed.
 ///
-/// The selected row stands on the pale action tint with the action
-/// colour's bar at its start and its text bold. A pointer greys a row; a
-/// press greys it further; a keyboard focus lays the row on the yellow
-/// plate over the text colour bar. The tree is one tab stop: Up and Down move,
-/// Right opens or steps in, Left shuts or steps out (mirrored right to
-/// left), Home and End go to the ends, Enter follows a row, Space selects
-/// it. A screen reader hears each row's level, place and whether it is
-/// open. ui_core's [RawTree], Civic's painting.
-///
-/// Reads [CivicStyle]'s fill (a row, by state: selected for the selected
-/// one), foreground and textStyle (its text): its `style:`, then
-/// [CivicThemeData.treeStyle].
+/// The [controller] holds the items; create it and dispose it yourself.
 ///
 /// ```dart
 /// CivicTree<String>(
@@ -41,7 +27,7 @@ export 'package:ui_core/ui_core.dart' show RawTreeController;
 /// )
 /// ```
 class CivicTree<T extends Object> extends StatelessWidget {
-  /// A tree view of [controller].
+  /// A tree of the items in [controller].
   const CivicTree({
     super.key,
     required this.controller,
@@ -52,28 +38,25 @@ class CivicTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, and which are open and selected; the caller's, who keeps
-  /// and disposes it.
+  /// The items, and which of them are open and selected.
   final RawTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's glyph; null, or null for a node: none.
+  /// The icon of an item; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// A press on a row with nothing under it, or its Enter.
+  /// Called when an item without items inside it is pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for this tree's look.
+  /// The style of the rows, over [CivicThemeData.treeStyle].
   ///
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: its rows are
-  /// full-width bands, as a list's, with no outline.
-  ///
-  /// Doesn't use `edge` and `shadows`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override

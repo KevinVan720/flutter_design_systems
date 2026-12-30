@@ -8,10 +8,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The page's main action on a phone: an accent disc over the end of the page's
-/// foot.
+/// A round button for the main action of a page on a phone, at the bottom of
+/// the page.
 ///
-/// In a wide window the action is a `SpectrumButton` in the page's bar.
+/// In a wide window, use a [SpectrumButton] at the top of the page instead.
 ///
 /// ```dart
 /// SpectrumFloatingActionButton(
@@ -39,16 +39,16 @@ class SpectrumFloatingActionButton extends StatelessWidget {
          'A button with an icon alone needs a semanticLabel.',
        );
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Words after the icon.
+  /// A label after the icon; null for none.
   final Widget? label;
 
-  /// What a screen reader says, where no [label] shows.
+  /// The name for a screen reader; needed without a [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -57,11 +57,12 @@ class SpectrumFloatingActionButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.floatingActionButtonStyle]: the disc, the
-  /// icon, the words and the padding.
+  /// Its style, over [SpectrumThemeData.floatingActionButtonStyle].
+  ///
+  /// Doesn't use `minimumSize`, and `padding` only with a [label].
   final SpectrumStyle? style;
 
   @override

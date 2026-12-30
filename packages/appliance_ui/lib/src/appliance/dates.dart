@@ -1,8 +1,5 @@
-/// Appliance's dates and times: [ApplianceCalendar] (a month of days on the
-/// panel, the chosen ones lit keys), [ApplianceDatePicker] and
-/// [ApplianceDateRangePicker] (a key that opens one on a plate) and
-/// [ApplianceTimePicker] (hours and minutes in a display window, each with
-/// its up and down keys).
+/// [ApplianceCalendar], [ApplianceDatePicker], [ApplianceDateField],
+/// [ApplianceDateRangePicker] and [ApplianceTimePicker].
 library;
 
 import 'dart:math' as math;
@@ -55,12 +52,11 @@ String _dateLabel(RawWidgetsLocalizations words, DateTime date) {
   return full;
 }
 
-/// Appliance's days in words, in the date picker's own shape, so a page
-/// writes a day as its fields do: one date format across the app.
+/// Writes a day as [ApplianceDatePicker] does, so that a page has one format
+/// for dates.
 abstract final class ApplianceFormat {
-  /// A day with its month and year as [ApplianceDatePicker] writes it, in
-  /// the reader's language: "Nov 23, 2026" in American English,
-  /// "23 Nov 2026" in British.
+  /// The day, month and year in the user's language: "Nov 23, 2026" in American
+  /// English and "23 Nov 2026" in British English.
   ///
   /// ```dart
   /// Text(ApplianceFormat.date(context, DateTime(2026, 11, 23)))
@@ -69,11 +65,10 @@ abstract final class ApplianceFormat {
       _dateLabel(RawWidgetsLocalizations.of(context), day);
 }
 
-/// A day cell's height at 1x text.
+/// The height of a day at the normal text size.
 const double _dayHeight = 44;
 
-/// A day cell's height: 44, or the base when an app sets one above it, or
-/// taller as the text grows so its key holds a two-figure day whole.
+/// The height of a day, which grows with the text size.
 double _dayHeightOf(BuildContext context) {
   final theme = ApplianceTheme.of(context);
   final painter = TextPainter(
@@ -93,7 +88,7 @@ double _dayHeightOf(BuildContext context) {
   return height;
 }
 
-/// A chevron, pointing to the start side when [back].
+/// An arrow to the start with [back], or else to the end.
 class _Chevron extends StatelessWidget {
   const _Chevron({required this.color, this.back = false});
 
@@ -111,8 +106,7 @@ class _Chevron extends StatelessWidget {
   }
 }
 
-/// A small key with a glyph: a calendar's month keys, a time's up and down. It
-/// has the shape and the colours a theme gives its icon buttons.
+/// A small button with an icon, as for the next month.
 class _SmallKey extends StatelessWidget {
   const _SmallKey({
     required this.semanticLabel,
@@ -163,7 +157,7 @@ class _SmallKey extends StatelessWidget {
   }
 }
 
-/// A month's header: its name, and keys to the month before and after.
+/// The name of a month, with buttons for the one before and the one after.
 Widget _header(
   BuildContext context,
   RawCalendarHeaderDetails header, {
@@ -216,7 +210,7 @@ Widget _header(
   );
 }
 
-/// A weekday's heading, in the legend's small capitals.
+/// The name of a weekday above its column.
 Widget _weekday(BuildContext context, int weekday, String label) {
   final theme = ApplianceTheme.of(context);
   final style = theme.textTheme.legend.copyWith(color: theme.colors.textMuted);
@@ -249,10 +243,8 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A day, painted for its [states]: chosen days (a range's ends) are highlighted
-/// signal keys, the days between them a trough the keys stand in, today
-/// marked by a small lit lamp. Hovering changes nothing; a press sinks a
-/// key into the panel.
+/// A day of a month in its [states]: chosen days are in the accent colour, the
+/// days between them on a band, and today has a small light.
 Widget _day(
   BuildContext context,
   RawCalendarDayDetails day,
@@ -445,23 +437,18 @@ class _DayKey extends StatelessWidget {
   );
 }
 
-/// A calendar: a month of days on the panel, with keys to turn it. The day
-/// chosen (a range's ends) is a highlighted signal key, the days between them a
-/// trough; today carries a small lit lamp. The arrows walk the days, Page
-/// Up and Down the months; Enter or Space chooses. Its days grow with the
-/// text up to twice their size, as Material's calendar's do, their keys
-/// with them.
+/// A calendar with the days of a month. The arrow keys move between the days,
+/// Page Up and Page Down between the months, and Enter or Space chooses a day.
 ///
-/// [controller] holds the month, the selection and its mode (one day, a
-/// range, several days). With none, the calendar holds its own: one day
-/// chosen, from 1900 through 2100, opening on today's month; [onChanged]
-/// says which.
+/// A [controller] sets the month and what can be chosen: one day, several or a
+/// range. Without one, one day from 1900 to 2100 can be chosen, and [onChanged]
+/// tells which.
 ///
 /// ```dart
 /// ApplianceCalendar(onChanged: (day) {})
 /// ```
 class ApplianceCalendar extends StatefulWidget {
-  /// A calendar over [controller].
+  /// A calendar for [controller], or for one day without it.
   const ApplianceCalendar({
     super.key,
     this.controller,
@@ -473,33 +460,30 @@ class ApplianceCalendar extends StatefulWidget {
     this.style,
   });
 
-  /// The month shown and the selection; yours to dispose. Null: the
-  /// calendar makes its own (one day, 1900 through 2100) and disposes it.
+  /// The month and the chosen days. You create it and dispose it; null creates
+  /// one.
   final RawCalendarController? controller;
 
-  /// Called with the day chosen, after [controller] took it.
+  /// Called with the day the user chose, after [controller] has it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// How many months show side by side.
+  /// How many months stand side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default. They need a [controller] that chooses a range.
+  /// Ranges with a name, as "Last 7 days", to choose beside or above the
+  /// months; none by default. They need a [controller] for a range.
   final List<RawNamedDateRange> namedRanges;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the days take the focus when shown.
+  /// Whether the days take the focus when it first appears.
   final bool autofocus;
 
-  /// Its style, over [ApplianceThemeData.calendarStyle]: fill, foreground, textStyle (each day).
+  /// The style of a day, over [ApplianceThemeData.calendarStyle].
   ///
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize` don't apply: the
-  /// month's grid takes the width it is given, each day a finger's reach.
-  ///
-  /// Also uses `tapTargetSize`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize` and `fixedSize`. Also
+  /// uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -608,8 +592,7 @@ class _ApplianceCalendarState extends State<ApplianceCalendar> {
   }
 }
 
-/// A key that opens a plate under it, as a select's does: the date
-/// pickers' anchor.
+/// A button that opens a calendar, for the date pickers.
 class _PickerKey extends StatefulWidget {
   const _PickerKey({
     required this.text,
@@ -627,14 +610,13 @@ class _PickerKey extends StatefulWidget {
     this.well = false,
   });
 
-  /// The text over the key, drawn with it: a plate that opens above stands
-  /// over them rather than on them.
+  /// The label above the button. The calendar doesn't cover it.
   final String? labelText;
 
-  /// [labelText] as a widget, drawn over it.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// What the key shows in place of [text] (an empty picker's hint widget).
+  /// A widget in place of [text], as a hint.
   final Widget? textWidget;
 
   final String text;
@@ -647,16 +629,14 @@ class _PickerKey extends StatefulWidget {
   final ApplianceStyle? style;
   final FocusNode? focusNode;
 
-  /// Whether it is drawn as a text field's well, sunk in the panel, rather
-  /// than a raised key.
+  /// Whether it looks as a text field instead of a button.
   final bool well;
 
   @override
   State<_PickerKey> createState() => _PickerKeyState();
 }
 
-/// How wide a month stands in a phone's sheet at most: about Material's
-/// phone date picker, so a wide sheet's days don't grow past a key.
+/// The largest width of a month in a sheet on a phone.
 const double _sheetMonthWidth = 400;
 
 class _PickerKeyState extends State<_PickerKey> {
@@ -867,7 +847,7 @@ class _PickerKeyState extends State<_PickerKey> {
   }
 }
 
-/// A small calendar sheet, the date pickers' glyph.
+/// The icon of a calendar.
 class _CalendarGlyph extends CustomPainter {
   _CalendarGlyph(this.color);
 
@@ -901,7 +881,7 @@ class _CalendarGlyph extends CustomPainter {
   bool shouldRepaint(_CalendarGlyph old) => old.color != color;
 }
 
-/// The plate's calendar, with a controller of its own while it is open.
+/// The calendar that opens, with a controller for as long as it is open.
 class _CalendarPlate extends StatefulWidget {
   const _CalendarPlate({
     required this.make,
@@ -943,14 +923,15 @@ class _CalendarPlateState extends State<_CalendarPlate> {
   );
 }
 
-/// A date picker: a key reading the date, which opens a calendar on a
-/// plate under it. Choosing a day closes it.
+/// A button with a date, which opens a calendar to choose another. The calendar
+/// closes when a day is chosen. In a form with text fields,
+/// [ApplianceDateField] looks as one of them.
 ///
 /// ```dart
 /// ApplianceDatePicker(labelText: 'Delivery day', value: DateTime(2026, 11, 20), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2027), onChanged: (day) {})
 /// ```
 class ApplianceDatePicker extends StatelessWidget {
-  /// A picker of a day between [firstDate] and [lastDate].
+  /// A picker for a day from [firstDate] to [lastDate].
   const ApplianceDatePicker({
     super.key,
     required this.value,
@@ -972,10 +953,10 @@ class ApplianceDatePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The day chosen.
+  /// The chosen day; null when there is none.
   final DateTime? value;
 
-  /// Called with the day chosen; null disables the picker.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -987,8 +968,8 @@ class ApplianceDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the key says before a day is chosen; null reads the reader's
-  /// words for it ("Select date").
+  /// Shown when no day is chosen; null says "Select date" in the user's
+  /// language.
   final String? hintText;
 
   /// The help text under it.
@@ -997,39 +978,34 @@ class ApplianceDatePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the picker has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether a day can be chosen; null: every day between the two.
+  /// Whether a day can be chosen; null allows all from [firstDate] to
+  /// [lastDate].
   final bool Function(DateTime day)? selectable;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses today.
   final DateTime? currentDate;
 
-  /// The key's focus, for a caller that moves focus to it: a
-  /// `RawFormField` round it, which a failed submit focuses; null keeps one
-  /// of its own.
+  /// The focus node; null creates one. With it a `RawFormField` can move the
+  /// focus here.
   final FocusNode? focusNode;
 
-  /// The key's style, over [ApplianceThemeData.selectStyle].
+  /// The style of the button, over [ApplianceThemeData.selectStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
@@ -1073,21 +1049,15 @@ class ApplianceDatePicker extends StatelessWidget {
   }
 }
 
-/// A day in a form's field: the label over a well sunk as a text field's,
-/// the day in it as the reader's medium date ("Nov 20, 2026"), or the hint
-/// in the muted print while there is none, and the calendar glyph at its
-/// end. A press opens the month on a plate under it (in a sheet on a
-/// phone), as [ApplianceDatePicker]'s key does; choosing a day closes it.
-/// Among text fields it stands as one of them, where the date picker's key
-/// stands among keys.
-///
-/// A screen reader hears a button named by the label, the day its value.
+/// A field for a day, which looks as an [ApplianceTextField]. A press opens a
+/// calendar: in a panel below, or in a sheet on a phone. The calendar closes
+/// when a day is chosen.
 ///
 /// ```dart
 /// ApplianceDateField(labelText: 'Due date', value: DateTime(2026, 11, 20), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
 /// ```
 class ApplianceDateField extends StatelessWidget {
-  /// A field for a day between [firstDate] and [lastDate].
+  /// A field for a day from [firstDate] to [lastDate].
   const ApplianceDateField({
     super.key,
     required this.value,
@@ -1109,10 +1079,10 @@ class ApplianceDateField extends StatelessWidget {
     this.style,
   });
 
-  /// The day chosen.
+  /// The chosen day; null when there is none.
   final DateTime? value;
 
-  /// Called with the day chosen; null disables the field.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -1124,8 +1094,8 @@ class ApplianceDateField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the well says before a day is chosen; null reads the reader's
-  /// words for it ("Select date").
+  /// Shown when no day is chosen; null says "Select date" in the user's
+  /// language.
   final String? hintText;
 
   /// The help text under it.
@@ -1134,40 +1104,34 @@ class ApplianceDateField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the field has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether a day can be chosen; null: every day between the two.
+  /// Whether a day can be chosen; null allows all from [firstDate] to
+  /// [lastDate].
   final bool Function(DateTime day)? selectable;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses today.
   final DateTime? currentDate;
 
-  /// The field's focus, for a caller that moves focus to it: a
-  /// `RawFormField` round it, which a failed submit focuses; null keeps one
-  /// of its own.
+  /// The focus node; null creates one. With it a `RawFormField` can move the
+  /// focus here.
   final FocusNode? focusNode;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle], as a text
-  /// field's.
+  /// The style of the field, over [ApplianceThemeData.textFieldStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
@@ -1275,16 +1239,15 @@ Widget _dateFrame(
   );
 }
 
-/// A date range picker: a key reading the two days, which opens a calendar
-/// on a plate. The first press chooses the start, the next the end (the
-/// days between shown in the trough as the pointer moves); the plate closes
-/// when both are chosen.
+/// A button with two dates, which opens a calendar to choose a range. The first
+/// press chooses the start and the second the end, and then the calendar
+/// closes.
 ///
 /// ```dart
 /// ApplianceDateRangePicker(labelText: 'Away', value: RawDateRange(DateTime(2026, 12, 20), DateTime(2026, 12, 28)), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2027), onChanged: (range) {})
 /// ```
 class ApplianceDateRangePicker extends StatelessWidget {
-  /// A picker of two days between [firstDate] and [lastDate].
+  /// A picker for a range from [firstDate] to [lastDate].
   const ApplianceDateRangePicker({
     super.key,
     required this.value,
@@ -1305,10 +1268,10 @@ class ApplianceDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The days chosen.
+  /// The chosen range; null when there is none.
   final RawDateRange? value;
 
-  /// Called with both days once the end is chosen; null disables it.
+  /// Called with the range when its end is chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -1320,8 +1283,8 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the key says before the days are chosen; null reads the reader's
-  /// words for it ("Select date").
+  /// Shown when no range is chosen; null says "Select date" in the user's
+  /// language.
   final String? hintText;
 
   /// The help text under it.
@@ -1330,36 +1293,30 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, drawn over [errorText] beside the fault lamp;
-  /// given, the field is in error. A screen reader hears [errorText], else a
-  /// [Text]'s words.
+  /// A widget in place of [errorText]; with one the picker has an error. A
+  /// screen reader still reads [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses today.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges with a name, as "Last 7 days", to choose beside or above the
+  /// calendar; none by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The key's style, over [ApplianceThemeData.selectStyle].
+  /// The style of the button, over [ApplianceThemeData.selectStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
@@ -1445,10 +1402,8 @@ class ApplianceDateRangePicker extends StatelessWidget {
   }
 }
 
-/// One of a time's figures in the window, with its up and down keys:
-/// arrows change it (wrapping round), and so do the keys. The keys are the
-/// pointer's: the figure holds the keyboard and says what they do, so Tab
-/// passes them as a screen reader does.
+/// The hours or the minutes, with a button above for more and one below for
+/// less. After the last value it goes on with the first.
 class _TimeDigits extends StatelessWidget {
   const _TimeDigits({
     required this.value,
@@ -1590,18 +1545,15 @@ class _TimeDigits extends StatelessWidget {
   }
 }
 
-/// A time picker: hours and minutes lit in a display window, each with an
-/// up key over it and a down key under it. The arrows change the figure
-/// focused, wrapping round; Page Up and Down change it faster. With
-/// [twentyFourHour] false a latching key beside the window chooses the
-/// afternoon. Its figures grow with the text up to twice their size, as
-/// Material's time picker's do, the window with them.
+/// A time picker: hours and minutes on a display, each with a button above for
+/// more and one below for less. The arrow keys change the one with the focus,
+/// and Page Up and Page Down change it faster.
 ///
 /// ```dart
 /// ApplianceTimePicker(value: const RawTimeOfDay(hour: 18, minute: 30), onChanged: (time) {})
 /// ```
 class ApplianceTimePicker extends StatelessWidget {
-  /// A picker of [value].
+  /// A time picker with [value].
   const ApplianceTimePicker({
     super.key,
     required this.value,
@@ -1613,33 +1565,31 @@ class ApplianceTimePicker extends StatelessWidget {
     this.errorText,
   }) : assert(minuteStep > 0 && minuteStep <= 30);
 
-  /// The time shown.
+  /// The time.
   final RawTimeOfDay value;
 
-  /// Called with the new time; null shows it only.
+  /// Called with the new time; null disables it.
   final ValueChanged<RawTimeOfDay>? onChanged;
 
-  /// How far a minute's key or arrow moves it.
+  /// How many minutes a button or an arrow key adds.
   final int minuteStep;
 
-  /// Whether the hours run 0 to 23; otherwise 1 to 12 with a key for the
-  /// afternoon. Null follows the device's 24-hour setting
-  /// (`MediaQuery.alwaysUse24HourFormatOf`), else the reader's language's
-  /// clock: 12 hours in American English, 24 in German.
+  /// Whether the time has 24 hours, or 12 with buttons for morning and
+  /// afternoon. Null follows the setting of the device, and then the user's
+  /// language.
   final bool? twentyFourHour;
 
-  /// The picker's name for a screen reader; null leaves it to the field
-  /// round it ([ApplianceField]'s label). Its figures are named "Hour" and
-  /// "Minute" in the reader's language either way.
+  /// The name for a screen reader; null uses the label of the [ApplianceField]
+  /// round it. The hours and minutes have names of their own in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window), foreground, textStyle (the figures).
+  /// Its style, over [ApplianceThemeData.displayStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// What is wrong with the time, under the picker beside a red lamp, as a
-  /// text field shows it; each figure says it is invalid. Null, the picker is not in error.
+  /// The error text under it.
   final String? errorText;
 
   // The figures grow with the text up to 2x, as Material's time picker's
@@ -1783,8 +1733,7 @@ class ApplianceTimePicker extends StatelessWidget {
   }
 }
 
-/// Two latching keys, morning and afternoon: one choice of two, each read as
-/// a radio of the pair, checked when chosen.
+/// The buttons for morning and afternoon, of which one is chosen.
 class _Meridiem extends StatelessWidget {
   const _Meridiem({
     required this.look,

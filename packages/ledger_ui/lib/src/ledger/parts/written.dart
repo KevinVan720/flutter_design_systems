@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// An entry changing in the book: the old one fades where it stands, the new
-/// one is written over its place from where reading starts. Plumbing of the
-/// swap and the rows.
+/// The animation of a text that replaces another one.
 Widget ledgerWritten(
   BuildContext context,
   Animation<double> presence,

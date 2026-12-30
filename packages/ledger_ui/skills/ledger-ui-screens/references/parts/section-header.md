@@ -23,7 +23,7 @@ A section header names the part of the page below it.
 - `bool faintRule = false`: Ruled in the hairline's colour rather than the colour.
 - `Key? linkKey`: Identifies the section header’s link.
 
-`LedgerHead.hero(…)`: A page's first head: its parts centred, 10 under the rule.
+`LedgerHead.hero(…)`: A centred heading, for the first one of a page.
 
 Used with it: [`LedgerButton`](button.md).
 

@@ -2,13 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// How the scroll views of a [SpectrumApp] scroll: with a thin grey bar on a
-/// desktop, which shows while the page moves, and with Android's stretch at
-/// its ends.
+/// How the scroll views of a [SpectrumApp] scroll: with a thin scroll bar on a
+/// desktop, and with a stretch at the ends on Android.
 ///
 /// {@category App}
 class SpectrumScrollBehavior extends ScrollBehavior {
-  /// The look's own way to scroll.
+  /// The way that Spectrum scrolls.
   const SpectrumScrollBehavior();
 
   @override

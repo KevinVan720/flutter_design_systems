@@ -21,7 +21,7 @@ A disclosure hides a detail under a line that opens it.
 - `bool initiallyExpanded = false`: Whether it is open at first.
 - `ValueChanged<bool>? onExpansionChanged`: Called with true when it opens and false when it closes.
 - `bool enabled = true`: Whether the heading can be pressed.
-- `SpectrumSize? size`: How large the title is; the accordion's size when null, and medium outside one.
+- `SpectrumSize? size`: The size of the title; when null, that of its accordion, or medium without one.
 - `SpectrumDisclosureDensity? density`: How much room the heading has.
 - `bool? quiet`: Whether there are no lines above and below.
 - `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.

@@ -12,15 +12,14 @@ import 'common.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// One wheel of an [AntPicker]: how many rows it has and what each says.
+/// A column of an [AntPicker], with the number of its rows and their labels.
 ///
 /// {@category Inputs}
 typedef AntPickerColumn = RawPickerColumn;
 
-/// Wheels beside each other, each turned to one of its rows: what a phone
-/// chooses from. [showAntPicker] shows them at the window's foot.
+/// Columns that turn like a wheel, to select one value in each.
 ///
-/// A finger or a pointer turns a wheel; the arrow keys step it.
+/// [showAntPicker] opens one at the bottom of the screen.
 ///
 /// ```dart
 /// AntPicker(
@@ -39,7 +38,7 @@ typedef AntPickerColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class AntPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// A picker with [columns].
   const AntPicker({
     super.key,
     required this.columns,
@@ -51,26 +50,28 @@ class AntPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The wheels.
+  /// The columns.
   final List<AntPickerColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The index of the selected row in each column.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the new selection when a column stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// How many rows a wheel shows.
+  /// How many rows are visible.
   final int visibleItemCount;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first column takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.pickerStyle]: the ground, the lines round the
-  /// row in the middle and the words.
+  /// Its style, over [AntThemeData.pickerStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, the lines around the selected
+  /// row, `foregroundColor` and `textStyle`.
   final AntStyle? style;
 
   @override
@@ -227,7 +228,7 @@ class _VeilPainter extends BoxPainter {
   }
 }
 
-/// How high a row of a wheel is. Not exported.
+/// The height of a row.
 double antPickerRow(AntPart part) => math.max(
   34,
   MediaQuery.textScalerOf(part.context).scale(_words(part).fontSize!) * 1.5,
@@ -237,10 +238,10 @@ TextStyle _words(AntPart part) => part.isMobile
     ? part.type.large.copyWith(fontSize: part.type.large.fontSize! * 16 / 17)
     : part.type.base;
 
-/// The panel round a picker's wheels: Cancel and Confirm over them, a title
-/// between the two. Not exported.
+/// The sheet around an [AntPicker], with a title and buttons to cancel and to
+/// confirm.
 class AntPickerPanel extends StatefulWidget {
-  /// Wheels turned to [initial].
+  /// A sheet that starts with [initial].
   const AntPickerPanel({
     super.key,
     required this.columnsAt,
@@ -252,25 +253,25 @@ class AntPickerPanel extends StatefulWidget {
     this.style,
   });
 
-  /// The wheels while they are turned to these rows.
+  /// Builds the columns for the selected rows.
   final List<AntPickerColumn> Function(List<int> rows) columnsAt;
 
-  /// The rows they start at.
+  /// The rows that are selected at first.
   final List<int> initial;
 
-  /// Words between the two buttons.
+  /// The title.
   final Widget? title;
 
-  /// The wheels' name.
+  /// The name of the columns for a screen reader.
   final String? semanticLabel;
 
-  /// Closes it unchanged.
+  /// Called when Cancel is pressed.
   final VoidCallback onCancel;
 
-  /// Takes the rows the wheels are turned to.
+  /// Called with the selected rows when the other button is pressed.
   final ValueChanged<List<int>> onConfirm;
 
-  /// Its look.
+  /// The style of the sheet and the picker.
   final AntStyle? style;
 
   @override
@@ -414,8 +415,8 @@ class _HeadButton extends StatelessWidget {
   );
 }
 
-/// Shows an [AntPicker] at the window's foot, turned to [selection], and gives
-/// the rows it is confirmed at; null when it is cancelled.
+/// Opens an [AntPicker] at the bottom of the screen. Returns the selected rows,
+/// or null when it is cancelled.
 ///
 /// ```dart
 /// final rows = await showAntPicker(
@@ -450,7 +451,7 @@ Future<List<int>?> showAntPicker({
   ),
 );
 
-/// The route of a picker. Not exported.
+/// The route of [showAntPicker].
 Route<List<int>> antPickerRoute(
   BuildContext context, {
   required List<AntPickerColumn> Function(List<int> rows) columnsAt,

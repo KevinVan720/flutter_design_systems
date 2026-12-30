@@ -1,8 +1,4 @@
-/// iOS's swipe back from a screen's leading edge, kept round a design
-/// system's own page transitions, and the page and route that play a design
-/// system's transition with it. The swipe lives in Cupertino's page
-/// transition, which a design system's push of its own drops; this puts it
-/// back on the widgets layer, round any [PageTransitionsBuilder].
+/// Page transitions with iOS's swipe back.
 library;
 
 import 'dart:math' as math;
@@ -15,9 +11,8 @@ import 'internal/route_spring.dart';
 import 'motion.dart';
 import 'platform.dart';
 
-/// [builders] with the entries for [platforms] (iOS, by default) wrapped in
-/// [SwipeBackPageTransitionsBuilder], so a page there pops with a swipe from
-/// the screen's leading edge and otherwise plays the design system's push.
+/// Adds iOS's swipe back to the page transitions of [platforms] in [builders],
+/// for a `PageTransitionsTheme`.
 ///
 /// ```dart
 /// rawSwipeBack({
@@ -36,21 +31,11 @@ Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
         : value,
 };
 
-/// [builder]'s page transition with iOS's swipe back from the screen's
-/// leading edge round it.
+/// Adds iOS's swipe from the edge to go back to another page transition,
+/// [builder].
 ///
-/// A finger dragging from the leading edge (20 points, or the safe area's
-/// inset when wider) moves the page with it and shows the one under it,
-/// shifted a third, as on every iOS screen; let go past half way, or flung
-/// that way, the page pops, else it settles back. Meanwhile [builder]'s
-/// transition rests, and it plays the design system's push and pop as
-/// before. A first page, a full-screen dialog and a page that refuses to pop
-/// take no swipe.
-///
-/// A route takes one swipe however often its transition is wrapped (one of
-/// these round another, or a builder that hands the route to one round its
-/// own): the outermost plays it. A page in a navigator of its own keeps
-/// its own swipe, which pops that navigator's page first.
+/// A drag past half of the screen, or a fling, goes back. There is no swipe on
+/// the first page, on a full-screen dialog and on a page that refuses to pop.
 ///
 /// ```dart
 /// const SwipeBackPageTransitionsBuilder(FadeUpwardsPageTransitionsBuilder())
@@ -59,10 +44,10 @@ Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
 /// {@category Overlays & routes}
 @immutable
 class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// [builder] with the swipe back round it.
+  /// [builder] with the swipe.
   const SwipeBackPageTransitionsBuilder(this.builder);
 
-  /// The design system's page transition, which the swipe back wraps.
+  /// The page transition for everything but the swipe.
   final PageTransitionsBuilder builder;
 
   @override
@@ -313,32 +298,12 @@ class _SwipeBackRoute extends InheritedWidget {
       !identical(route, oldWidget.route);
 }
 
-/// A page of a design system's own screens in a [Navigator]'s page list (a
-/// router's page builder), as Material's `MaterialPage` is a Material app's:
-/// its route plays [transitionsBuilder], the design system's page
-/// transition, with iOS's swipe back round it on iOS only, and fades under
-/// Reduce Motion.
+/// A page for a [Navigator]'s list of pages, as Material's `MaterialPage`, with
+/// your own [transitionsBuilder].
 ///
-/// - **The transition.** [transitionsBuilder] is the design system's bare
-///   page transition; its durations are the route's. A design system's
-///   [PageTransitionsBuilder] is what it would put in a
-///   `PageTransitionsTheme`.
-/// - **Swipe back.** On iOS the route wraps the transition in a
-///   [SwipeBackPageTransitionsBuilder], once: a builder that is one already
-///   is played as it is. Elsewhere the transition is played as given.
-/// - **Reduce Motion.** While the reader asks for reduced motion
-///   ([RawMotionScope.of] is not [RawMotionMode.full]), the page fades in
-///   and out on the route's animation in place of the design system's
-///   transition; on iOS the swipe back stays.
-/// - **The page it holds now.** The route reads this page as the navigator
-///   holds it: a router that gives the same key a new page (a new [child])
-///   rebuilds the screen in place, its state kept.
-/// - **Semantics.** The page is a route's scope to a screen reader, its
-///   children's nodes its own, as a Material page's.
-///
-/// A route the next page plays over is one it can transition to: a page
-/// pushed over it plays its secondary animation, a [fullscreenDialog] page
-/// does not, as on iOS a sheet does not move the page under it.
+/// On iOS it adds the swipe back, and with Reduce Motion it fades. A new page
+/// with the same key updates the open one and keeps its state. To push a page,
+/// use [RawPageRoute].
 ///
 /// ```dart
 /// Navigator(
@@ -352,13 +317,9 @@ class _SwipeBackRoute extends InheritedWidget {
 /// )
 /// ```
 ///
-/// See also:
-///
-///  * [RawPageRoute], the same route pushed with `Navigator.push`.
-///
 /// {@category Overlays & routes}
 class RawPage<T> extends Page<T> {
-  /// A page showing [child], played in by [transitionsBuilder].
+  /// A page with [child].
   const RawPage({
     required this.child,
     required this.transitionsBuilder,
@@ -373,36 +334,32 @@ class RawPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The screen the page shows.
+  /// The content.
   final Widget child;
 
-  /// The design system's page transition, bare: the route adds iOS's swipe
-  /// back on iOS ([RawPlatformScope.of]).
+  /// The page transition. Leave out iOS's swipe back, which the route adds on
+  /// iOS.
   final PageTransitionsBuilder transitionsBuilder;
 
-  /// Whether the route keeps its screen's state while another covers it
-  /// ([ModalRoute.maintainState]). Defaults to true.
+  /// Whether the page keeps its state while another one covers it.
   final bool maintainState;
 
-  /// Whether the page is a full-screen dialog: it takes no swipe back, and
-  /// the page under it does not move as it comes in
-  /// ([PageRoute.fullscreenDialog]). Defaults to false.
+  /// Whether it is a full-screen dialog: it has no swipe back, and the page
+  /// below doesn't move when it opens.
   final bool fullscreenDialog;
 
-  /// Whether the route may be drawn from a snapshot while it transitions
-  /// ([ModalRoute.allowSnapshotting]). Defaults to true.
+  /// Whether it may be drawn from a snapshot during a transition
+  /// ([ModalRoute.allowSnapshotting]).
   final bool allowSnapshotting;
 
   @override
   Route<T> createRoute(BuildContext context) => _PageBasedRawPageRoute<T>(this);
 }
 
-/// A route that plays a design system's page transition, with iOS's swipe
-/// back round it on iOS only ([RawPlatformScope.of]'s platform, as
-/// `MaterialPageRoute`'s is `ThemeData.platform`), and a fade under Reduce
-/// Motion: [RawPage]'s,
-/// pushed with `Navigator.push`, as `MaterialPageRoute` is
-/// `MaterialPage`'s.
+/// A page route with your own [transitionsBuilder], for `Navigator.push`, as
+/// Material's `MaterialPageRoute`.
+///
+/// On iOS it adds the swipe back, and with Reduce Motion it fades.
 ///
 /// ```dart
 /// RawPageRoute<void>(
@@ -415,8 +372,7 @@ class RawPage<T> extends Page<T> {
 /// {@category Overlays & routes}
 class RawPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, _RawPageTransitions<T> {
-  /// A route whose screen [builder] builds, played in by
-  /// [transitionsBuilder].
+  /// A page that [builder] builds.
   RawPageRoute({
     required this.builder,
     required this.transitionsBuilder,
@@ -428,11 +384,11 @@ class RawPageRoute<T> extends PageRoute<T>
     super.barrierDismissible,
   });
 
-  /// Builds the screen.
+  /// Builds the page.
   final WidgetBuilder builder;
 
-  /// The design system's page transition, bare: the route adds iOS's swipe
-  /// back on iOS ([RawPlatformScope.of]).
+  /// The page transition. Leave out iOS's swipe back, which the route adds on
+  /// iOS.
   @override
   final PageTransitionsBuilder transitionsBuilder;
 
@@ -470,15 +426,12 @@ class _PageBasedRawPageRoute<T> extends PageRoute<T>
   String get debugLabel => '${super.debugLabel}(${_page.name})';
 }
 
-/// A page route that is there, and gone, within 100 ms under Reduce Motion,
-/// where a page only fades, however long it takes with motion.
+/// Shortens a page route's transition to 100 ms at most with Reduce Motion. Use
+/// it for a route of your own; [RawPageRoute] and [RawPage] have it already.
 ///
-/// For a route with a transition of its own; [RawPageRoute] and [RawPage]'s
-/// route do so by themselves. Give the times with motion as [motionDuration]
-/// and [reverseMotionDuration], in place of [transitionDuration] and
-/// [reverseTransitionDuration]. What the page looks like as it comes stays the
-/// route's own: under Reduce Motion ([rawReduceMotionOf]) a fade, nothing that
-/// moves. The setting is read as the page is pushed and as it is popped.
+/// Set [motionDuration] and [reverseMotionDuration] in place of
+/// [transitionDuration] and [reverseTransitionDuration]. You still have to
+/// replace the movement by a fade yourself, when [rawReduceMotionOf] is true.
 ///
 /// ```dart
 /// class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
@@ -515,10 +468,11 @@ class _PageBasedRawPageRoute<T> extends PageRoute<T>
 ///
 /// {@category Overlays & routes}
 mixin RawPageRouteTimes<T> on PageRoute<T> {
-  /// How long the page takes to come, with motion.
+  /// How long the page takes to open without Reduce Motion.
   Duration get motionDuration;
 
-  /// How long it takes to go, with motion; [motionDuration] by default.
+  /// How long it takes to close without Reduce Motion; [motionDuration] by
+  /// default.
   Duration get reverseMotionDuration => motionDuration;
 
   @override

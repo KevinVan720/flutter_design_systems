@@ -1,8 +1,4 @@
-/// How Carbon changes pages: through the bare background. A fresh background is
-/// laid over the page, then its text comes up as it settles a short way
-/// from the reading end; back fades the text to the bare background, then
-/// lifts it. Two pages' words never show on one background. A full-screen dialog
-/// rises from the foot.
+/// How one page changes to the next.
 library;
 
 import 'dart:math' as math;
@@ -12,14 +8,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Carbon's page change, for a `PageTransitionsTheme`: through the bare
-/// background. Over the first [backgroundShare] of the run the new page's background
-/// (the theme's) covers the old one; then its text fades in as it comes
-/// [travel] pixels in from the reading end and settles without a bounce.
-/// Back runs it the other way: words to the bare background, then the background
-/// away.
-/// The page beneath never moves. Under Reduce Motion the same fade with
-/// no travel.
+/// Carbon's animation from one page to the next, for a `PageTransitionsTheme`: the background covers the old page, then
+/// the new one fades in. When animations are off it only fades.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: carbonPageTransitions))
@@ -30,10 +20,10 @@ class CarbonPageTransitionsBuilder extends PageTransitionsBuilder {
   /// Carbon's page change.
   const CarbonPageTransitionsBuilder();
 
-  /// How far the new page comes in.
+  /// How far the new page moves in.
   static const double travel = 24;
 
-  /// The share of the run the plain sheet takes before the text shows.
+  /// How much of the animation the background takes before the new page shows, from 0 to 1.
   static const double backgroundShare = 0.35;
 
   @override
@@ -56,9 +46,8 @@ class CarbonPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// Carbon's page change for every platform, for a `PageTransitionsTheme`;
-/// on iOS wrapped in `SwipeBackPageTransitionsBuilder`, so a swipe
-/// from the screen's edge goes back.
+/// Carbon's page change for every platform, for a `PageTransitionsTheme`. On iOS a swipe from the screen's edge goes
+/// back.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: carbonPageTransitions)))
@@ -167,8 +156,7 @@ class _PageSettleState extends State<_PageSettle> {
   }
 }
 
-/// A page for a `Navigator.pages` list or a router that changes in
-/// Carbon's way on every platform (iOS's edge swipe included).
+/// A page with Carbon's page change, for `Navigator.pages` or a router.
 ///
 /// ```dart
 /// Navigator(pages: [CarbonPage(child: home)], onDidRemovePage: (page) {})
@@ -176,20 +164,18 @@ class _PageSettleState extends State<_PageSettle> {
 ///
 /// {@category Shell and navigation}
 class CarbonPage<T> extends Page<T> {
-  /// A page holding [child].
+  /// A page with [child].
   const CarbonPage({required this.child, super.key, super.name});
 
-  /// The page's content.
+  /// The content of the page.
   final Widget child;
 
   @override
   Route<T> createRoute(BuildContext context) => _CarbonPageRoute<T>(this);
 }
 
-/// A route that changes pages in Carbon's way on every platform (iOS's
-/// edge swipe included, a fade under Reduce Motion): what [CarbonApp]
-/// builds for its home, its routes and named routes, and what an app
-/// pushes, as a Material app pushes a `MaterialPageRoute`.
+/// A route with Carbon's page change. Push it where a Material app pushes a `MaterialPageRoute`; [CarbonApp] uses it
+/// for its own routes.
 ///
 /// ```dart
 /// Navigator.of(context).push(CarbonPageRoute<void>(builder: (context) => const CarbonScreen(topBar: CarbonAppBar(title: Text('Stoner')), body: SizedBox())))
@@ -197,7 +183,7 @@ class CarbonPage<T> extends Page<T> {
 ///
 /// {@category Shell and navigation}
 class CarbonPageRoute<T> extends RawPageRoute<T> {
-  /// A route whose screen [builder] builds.
+  /// A route that shows what [builder] returns.
   CarbonPageRoute({
     required super.builder,
     super.maintainState,

@@ -14,22 +14,22 @@ A tour leads people through a screen, one part at a time.
 `CivicTour(…)`
 
 - `required List<CivicTourStep> steps`: The steps in order, each a CivicTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `required int? step`: The step shown; null: no tour.
-- `required ValueChanged<int?> onStepChanged`: Called with the step to show next; null when the tour ends.
-- `required Widget child`: The screen the tour walks.
-- `VoidCallback? onFinish`: Called when Done ends the tour on its last step.
-- `VoidCallback? onSkip`: Called when Skip or Escape ends the tour early.
+- `required int? step`: The index of the current step; null when the tour isn't running.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show, and with null at the end.
+- `required Widget child`: The page.
+- `VoidCallback? onFinish`: Called when the last step is done.
+- `VoidCallback? onSkip`: Called when the user skips the rest.
 
 ## Its pieces
 
 `CivicTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the part the step points at; null: no part.
-- `required String title`: What the step is about: its card's title, and the name a screen reader hears with the step's place ("Search, Step 1 of 3").
-- `required String body`: What the card says.
-- `Widget? media`: A picture over the title; null: none.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card stands on; it flips to the other side when that one lacks room.
-- `bool targetInteractive = false`: Whether the target takes pointers through the spotlight.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; when null, the step is in the middle of the screen.
+- `required String title`: The title.
+- `required String body`: The text.
+- `Widget? media`: A picture above the title; null for none.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the target where the step is; the opposite one when there is no space.
+- `bool targetInteractive = false`: Whether the target can be pressed during the step.
 
 Used with it: [`CivicButton`](button.md).
 

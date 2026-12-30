@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`LedgerToast.show(context, message, …)` gives `void`: Shows `message` for 4 seconds, replacing any toast still showing, its mark wearing `icon` (the check by default).
+`LedgerToast.show(context, message, …)` gives `void`: Shows `message`.
 
 - `BuildContext context`
 - `String message`: The confirmation announced after a save.
@@ -24,7 +24,7 @@ A toast says that something is done, and goes away by itself.
 
 `LedgerToaster(…)`
 
-- `required Widget child`: The app.
+- `required Widget child`: What the toasts are shown over.
 
 Used with it: [`LedgerButton`](button.md).
 

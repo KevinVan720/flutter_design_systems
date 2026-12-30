@@ -15,17 +15,16 @@ import 'menu.dart';
 import 'tab_bar.dart';
 import 'way_back.dart';
 
-/// What the way back does on the first page of a place in an
+/// What the back button does on the first page of a destination in
 /// [AntLayout.branches].
 ///
 /// {@category Layout}
 typedef AntBackBehavior = RawBranchBackBehavior;
 
-/// The frame of an app: a side with its menu, a header, the page and a footer.
-/// On a phone a bar at the top and one at the foot take the places of the header
-/// and the side.
+/// The frame of an app: a side menu, a header, the page and a footer. On a
+/// phone, a bar at the top and one at the bottom instead.
 ///
-/// With [AntLayout.branches] each place of the app keeps the pages opened in it.
+/// With [AntLayout.branches], each destination keeps its own open pages.
 ///
 /// ```dart
 /// AntLayout(
@@ -39,7 +38,7 @@ typedef AntBackBehavior = RawBranchBackBehavior;
 ///
 /// {@category Layout}
 class AntLayout extends StatelessWidget {
-  /// The frame round [child].
+  /// A frame for [child], the current page.
   const AntLayout({
     super.key,
     this.header,
@@ -58,12 +57,11 @@ class AntLayout extends StatelessWidget {
        hideBarOnPush = true,
        showBack = false;
 
-  /// A frame whose places each keep pages of their own open, one on another.
+  /// A frame in which each destination keeps its own open pages.
   ///
-  /// The places are a bar at a phone's foot and a menu at the side on a
-  /// computer. The open one chosen again goes back to its first page. On a phone
-  /// each page has an [AntNavBar] of its own; on a computer a page opened with
-  /// an [AntPageRoute] has a way back at its head ([showBack]).
+  /// The destinations are in a bar at the bottom of a phone, and in a menu at
+  /// the side on a desktop. A press on the current one goes back to its first
+  /// page.
   ///
   /// ```dart
   /// AntLayout.branches(
@@ -97,55 +95,59 @@ class AntLayout extends StatelessWidget {
        tabBar = null,
        child = null;
 
-  /// The places of the app, in order; null with [child].
+  /// The destinations, in order; null without [branches].
   final List<AntTabBarItem>? items;
 
-  /// Which of the [items] is open.
+  /// The index of the current destination.
   final int? selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the index of the pressed destination; null disables them.
   final ValueChanged<int>? onChanged;
 
-  /// Each place's first page.
+  /// Builds the first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// Each place's navigator, to open pages from outside it.
+  /// A key for the navigator of each destination, to open pages from outside
+  /// it.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What the way back does on a place's first page.
+  /// What the back button does on the first page of a destination.
   final AntBackBehavior backBehavior;
 
-  /// Whether the bar at a phone's foot goes while a page is open over a place's
-  /// first one.
+  /// Whether the bar at the bottom of a phone is hidden while a page is open
+  /// over the first one.
   final bool hideBarOnPush;
 
-  /// Whether a page opened over a place's first one has a way back at its head
-  /// on a computer. An [AntNavBar] or an [AntBreadcrumb] on the page takes its
-  /// place, and so does a breadcrumb in the [header].
+  /// Whether a page that is open over the first one has a back button at the
+  /// top, on a desktop. It has none when there is an [AntNavBar] or an
+  /// [AntBreadcrumb] on the page, or a breadcrumb in the [header].
   final bool showBack;
 
-  /// What stands over the page on a computer, 64 high or as high as it needs.
+  /// What is above the page on a desktop, at least 64 high.
   final Widget? header;
 
-  /// What stands beside it on a computer: an [AntSider]. With
-  /// [AntLayout.branches], null is one with a menu of the [items], drawn in to
-  /// its icons in a window under 992; where the [header] holds the menu, give a
+  /// The side menu on a desktop, usually an [AntSider].
+  ///
+  /// With [AntLayout.branches], null makes one from the [items]; in a window
+  /// narrower than 992 it shows only the icons. For none, set a
   /// `SizedBox.shrink()`.
   final Widget? sider;
 
-  /// What stands under it on a computer.
+  /// What is below the page on a desktop.
   final Widget? footer;
 
-  /// What stands over the page on a phone: an [AntNavBar].
+  /// The bar above the page on a phone, usually an [AntNavBar].
   final Widget? navBar;
 
-  /// What stands under it on a phone: an [AntTabBar].
+  /// The bar below the page on a phone, usually an [AntTabBar].
   final Widget? tabBar;
 
-  /// Its look over [AntThemeData.layoutStyle]: the grey behind the page.
+  /// Its style, over [AntThemeData.layoutStyle].
+  ///
+  /// Uses only `backgroundColor`.
   final AntStyle? style;
 
-  /// The page; null with [branches].
+  /// The current page; null with [branches].
   final Widget? child;
 
   @override
@@ -406,11 +408,9 @@ class _OverKeyboard extends StatelessWidget {
   }
 }
 
-/// The side of an [AntLayout]: a column with the app's sign and its menu, dark
-/// or light, that can be drawn in to its icons.
+/// The side of an [AntLayout], with a menu that can be collapsed to its icons.
 ///
-/// An [AntMenu] in it is dark or light with it, and what stands in its [header]
-/// and its [footer] has the colour of the menu's words.
+/// An [AntMenu] in it takes its background, dark or light.
 ///
 /// ```dart
 /// AntSider(
@@ -427,7 +427,7 @@ class _OverKeyboard extends StatelessWidget {
 ///
 /// {@category Layout}
 class AntSider extends StatelessWidget {
-  /// A side that holds [child].
+  /// A side with [child].
   const AntSider({
     super.key,
     this.collapsed = false,
@@ -442,35 +442,41 @@ class AntSider extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether it is drawn in.
+  /// Whether it has the [collapsedWidth]. Set [AntMenu.collapsed] of its menu
+  /// too.
   final bool collapsed;
 
-  /// Called with whether it is to be drawn in: a bar at its foot when given.
+  /// Called with the new value for [collapsed] when the button at the bottom is
+  /// pressed; null shows no button.
   final ValueChanged<bool>? onCollapsed;
 
-  /// How wide it is.
+  /// The width.
   final double width;
 
-  /// How wide it is drawn in.
+  /// The width while it is [collapsed].
   final double collapsedWidth;
 
-  /// Whether it has white words on [AntColors.sider], in a light app too, or
-  /// dark ones on [AntColors.container]. When null, its ground says it, the
-  /// theme's [AntColors.sider] or the one of [style]: white words on a dark
-  /// ground, dark ones on a light one.
+  /// Whether it has white text on [AntColors.sider], also in light mode, or
+  /// with false dark text on [AntColors.container].
+  ///
+  /// When null, the background is that of the [style], or [AntColors.sider],
+  /// and the text is white if that is dark.
   final bool? dark;
 
-  /// What stands over the menu and does not scroll: the app's sign.
+  /// What is above the menu and doesn't scroll, such as the logo.
   final Widget? header;
 
-  /// What stands under the menu and does not scroll.
+  /// What is below the menu and doesn't scroll.
   final Widget? footer;
 
-  /// What a screen reader says of the bar that draws it in.
+  /// The name of the button at the bottom for a screen reader; in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.siderStyle]: the ground, and the words in the
-  /// [header] and the [footer].
+  /// Its style, over [AntThemeData.siderStyle].
+  ///
+  /// Uses only `backgroundColor` and `foregroundColor`, the colour of the
+  /// [header], the [footer] and the button.
   final AntStyle? style;
 
   /// The menu.

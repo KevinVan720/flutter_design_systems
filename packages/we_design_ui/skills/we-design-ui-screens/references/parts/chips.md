@@ -24,7 +24,7 @@ Chips are small labels that each turn a filter on or off.
 - `Widget? icon`: An icon before the words.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Filter saved items
 

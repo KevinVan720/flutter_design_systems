@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showSpectrumBottomSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on a `SpectrumSheet` that rises from the window's foot.
+`showSpectrumBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the window with a title, a content and buttons, and returns what it is closed with; null when the user closes it another way.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.

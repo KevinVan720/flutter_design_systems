@@ -14,14 +14,14 @@ An app bar names the current page and holds its main actions.
 `LedgerTopBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? titleItalic`: Text set in the italic after the `title`, a space between.
-- `Widget? meta`: The masthead's line over the title (a tab's date), set in capitals.
-- `Widget? leading`: Replaces the route's own exit; leave null.
-- `String? backLabel`: Where back goes, as the crumb and the back button name it (Home, Spending).
+- `Widget? titleItalic`: A word after `title`, in italics.
+- `Widget? meta`: The line above the title, such as a date; it is shown in capitals.
+- `Widget? leading`: What is in place of the back button; null shows the right one.
+- `String? backLabel`: Where back leads, for the back button.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `Key? bellKey`: The walkthrough keys set on the account's bell and avatar where the bar draws them (the phone's top bar on a tab's page; the desktop's masthead draws the bell).
-- `Key? avatarKey`: The walkthrough key set on the avatar.
-- `Widget? heading`: A control standing in the masthead's title place, in place of the `title`'s text: Spending's month bar (`.monthbar`, the way to earlier months, the month opening its menu, the way to the next), the page's own part.
+- `Key? bellKey`: The key of the bell.
+- `Key? avatarKey`: The key of the avatar.
+- `Widget? heading`: What is in place of `title` in the page header, such as a button that picks a month.
 
 Used with it: [`LedgerButton`](button.md).
 

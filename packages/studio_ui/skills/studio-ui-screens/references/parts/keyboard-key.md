@@ -8,10 +8,10 @@ A keyboard key label shows which key runs a command.
 
 `StudioKbd(keys, …)`
 
-- `List<String> keys`: The keys' legends, in order; empty for a `shortcut`.
-- `String? semanticLabel`: What a screen reader says.
+- `List<String> keys`: The names of the keys, in order; empty for a `shortcut`.
+- `String? semanticLabel`: The name for a screen reader; null reads the keys.
 
-`StudioKbd.shortcut(…)`: A cap for each key of `shortcut`, in the platform's order and the reader's text; a screen reader hears it as a menu says it ("Ctrl+K"). Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
+`StudioKbd.shortcut(…)`: The keys of `shortcut`, in the platform's order and the user's language. Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
 
 Used with it: [`StudioButton`](button.md).
 

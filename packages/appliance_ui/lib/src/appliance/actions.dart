@@ -1,8 +1,6 @@
-/// Appliance's other actions: [ApplianceToolbar] (keys set in one moulded
-/// strip), [ApplianceToggleGroup] (keys that latch down), [ApplianceSplitButton]
-/// (a key with its own menu key moulded beside it), [ApplianceLink] (words
-/// printed in the signal's text colour) and [ApplianceKbd] (a small key cap naming a
-/// key on the keyboard).
+/// Buttons and links beyond [ApplianceButton]: [ApplianceToolbar],
+/// [ApplianceToggleGroup], [ApplianceSplitButton], [ApplianceLink] and
+/// [ApplianceKbd].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -22,8 +20,7 @@ import 'theme.dart';
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawSplitAction;
 
-/// The trough a strip of keys is set in: sunk into the panel, the keys
-/// standing in it [ApplianceMetrics.capInset] from its border, concentric.
+/// The background of a group of buttons.
 ApplianceSurfaceDecoration _strip(ApplianceThemeData theme) =>
     ApplianceSurfaceDecoration.well(
       theme.colors,
@@ -31,29 +28,22 @@ ApplianceSurfaceDecoration _strip(ApplianceThemeData theme) =>
       fill: theme.colors.trough,
     );
 
-/// A key's corner inside the strip: the trough's, less the space between.
+/// The corner radius of a button in a group, which follows that of the group.
 double _keyInStrip(ApplianceThemeData theme) =>
     theme.radiusTrough - ApplianceMetrics.capInset;
 
-/// A toolbar: keys set side by side in one moulded strip, as the controls of
-/// a device sit in one recess. Each child is a key ([ApplianceIconButton],
-/// [ApplianceButton]); the strip holds them [ApplianceMetrics.capInset] from
-/// its border.
+/// A toolbar: buttons in one group, as [ApplianceIconButton]s. They go on in a
+/// second row when they don't fit in one.
 ///
-/// Along a row the keys run on to a second row in the strip when the first
-/// runs out of room.
-///
-/// The strip is one Tab stop: Tab enters on the key last used, else the
-/// first, and the next Tab leaves. Left and Right (Up and Down down a
-/// column) move between the keys, round the ends, mirrored right to left;
-/// Home and End go to the first and the last; keys that are off are passed
-/// over. It is one toolbar to a screen reader, named by [semanticLabel].
+/// It is one Tab stop. The arrow keys move between the buttons, Home and End go
+/// to the first and the last, and disabled ones are skipped. A screen reader
+/// reads it as a toolbar with [semanticLabel].
 ///
 /// ```dart
 /// ApplianceToolbar(semanticLabel: 'Text', children: [ApplianceIconButton(icon: const Icon(IconData(0x42)), semanticLabel: 'Bold', onPressed: () {})])
 /// ```
 class ApplianceToolbar extends StatelessWidget {
-  /// A strip holding [children].
+  /// A toolbar with [children].
   const ApplianceToolbar({
     super.key,
     required this.children,
@@ -62,21 +52,19 @@ class ApplianceToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// The keys.
+  /// The buttons, in order.
   final List<Widget> children;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the keys stand in a row or a column.
+  /// Whether the buttons stand in a row or a column.
   final Axis direction;
 
-  /// Its style, over [ApplianceThemeData.toggleStyle]: fill (the strip).
+  /// Its style, over [ApplianceThemeData.toggleStyle].
   ///
-  /// `textStyle` and `iconSize` don't apply: the keys in it are the app's own,
-  /// with their own styles.
-  ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor` and `textStyle`, as the buttons in it have
+  /// styles of their own.
   final ApplianceStyle? style;
 
   @override
@@ -152,10 +140,10 @@ class ApplianceToolbar extends StatelessWidget {
   }
 }
 
-/// One key of an [ApplianceToggleGroup]: its legend, a glyph, or both.
+/// An option of an [ApplianceToggleGroup].
 @immutable
 class ApplianceToggleOption<T> {
-  /// The key for [value].
+  /// An option for [value].
   const ApplianceToggleOption({
     required this.value,
     required this.label,
@@ -164,42 +152,34 @@ class ApplianceToggleOption<T> {
     this.enabled = true,
   });
 
-  /// What choosing it means.
+  /// The value it stands for.
   final T value;
 
-  /// Its name, printed on the key: a [Text] in Appliance's lettering (its
-  /// words said to a screen reader), or any widget as given.
+  /// Its label: a [Text] or any widget. A screen reader reads it also when it
+  /// doesn't show.
   final Widget label;
 
-  /// A glyph on the key.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the key prints [label] (false: the glyph alone, the label said
-  /// only to a screen reader).
+  /// Whether the label shows, and not only the icon.
   final bool showLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Toggle buttons in one row, for one choice or several.
+/// Buttons side by side that stay down when chosen, with a light on: one of
+/// them, or any number with [multiSelectionEnabled].
 ///
-/// A row of latching keys in one strip: pressed, a key stays down with its
-/// lamp lit until it is pressed again (or, for one choice, until another is
-/// pressed). Bold, italic and underline; a list's view; the days a timer
-/// runs.
-///
-/// [multiSelectionEnabled] lets any number stay down; otherwise one does,
-/// and a screen reader hears a radio group. Tab reaches the strip once; the
-/// arrows move along it; Space and Enter press.
-///
-/// Reads [style] in each key's states, then [ApplianceThemeData.buttonStyle].
+/// It is one Tab stop. The arrow keys move between the buttons, and Space or
+/// Enter presses one.
 ///
 /// ```dart
 /// ApplianceToggleGroup<String>(options: const [ApplianceToggleOption(value: 'day', label: Text('Day')), ApplianceToggleOption(value: 'week', label: Text('Week'))], selected: const {'day'}, onSelectionChanged: (next) {})
 /// ```
 class ApplianceToggleGroup<T> extends StatelessWidget {
-  /// A strip of latching keys over [options].
+  /// Buttons for [options].
   const ApplianceToggleGroup({
     super.key,
     required this.options,
@@ -211,25 +191,25 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The keys.
+  /// The options, in order.
   final List<ApplianceToggleOption<T>> options;
 
-  /// The keys down.
+  /// The values of the chosen options.
   final Set<T> selected;
 
-  /// Called with the keys down after a press; null disables the strip.
+  /// Called with the chosen values after a press; null disables all.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number of keys may stay down.
+  /// Whether several can be chosen at once.
   final bool multiSelectionEnabled;
 
-  /// Whether every key may come up.
+  /// Whether the last chosen one can be deselected.
   final bool emptySelectionAllowed;
 
   /// The strip's name for a screen reader.
   final String? semanticLabel;
 
-  /// Each key's style, over [ApplianceThemeData.buttonStyle].
+  /// The style of each button, over [ApplianceThemeData.buttonStyle].
   ///
   /// Also uses `iconSize`.
   final ApplianceStyle? style;
@@ -385,21 +365,14 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A split button: a main action and a menu of related ones.
-///
-/// A key with a second, narrow key moulded beside it at a parting line: the
-/// first does the usual thing, the second opens a menu of the others ("Save"
-/// and "Save as", "Save a copy").
-///
-/// [filled] makes both halves the signal key, for a screen's main action.
-/// A null [onPressed] disables the main half; an action with a null
-/// `onPressed` stands greyed in the menu.
+/// A button with a second one beside it that opens a menu with other actions,
+/// as "Save" with "Save as" and "Save a copy".
 ///
 /// ```dart
 /// ApplianceSplitButton(label: const Text('Add to basket'), onPressed: () {}, actions: [RawSplitAction(label: 'Add to a list', onPressed: () {})])
 /// ```
 class ApplianceSplitButton extends StatelessWidget {
-  /// A split key: [label] and a menu of [actions].
+  /// A button with [label] and a menu with [actions].
   const ApplianceSplitButton({
     super.key,
     required this.label,
@@ -410,25 +383,25 @@ class ApplianceSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// The main half's legend: a [Text] in Appliance's lettering (its text
-  /// said to a screen reader), or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// What the main half does; null disables it.
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu. One without an `onPressed` is disabled.
   final List<RawSplitAction> actions;
 
-  /// Whether both halves are the signal key.
+  /// Whether both look as the main button of a page.
   final bool filled;
 
-  /// The menu key's name for a screen reader.
+  /// The name of the button that opens the menu, for a screen reader.
   final String? menuLabel;
 
-  /// Its style, over [ApplianceThemeData.filledButtonStyle]: textStyle.
+  /// Its style, over [ApplianceThemeData.filledButtonStyle].
   ///
-  /// Doesn't use `fill` and `foreground`. Also uses `tapTargetSize`.
+  /// Doesn't use `backgroundColor` and `foregroundColor`. Also uses
+  /// `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -593,9 +566,8 @@ class ApplianceSplitButton extends StatelessWidget {
   }
 }
 
-/// A key's surface as Appliance draws it in a state: the plain key or the
-/// signal key ([filled]), [down] when held or latched, level, matte and
-/// greyed when [disabled], its border backlit when [focused].
+/// The surface of a button in one of its states: the main button when [filled],
+/// pressed or chosen when [down], and with a light round it when [focused].
 ApplianceSurfaceDecoration applianceKeyDecoration(
   ApplianceColors c, {
   bool filled = false,
@@ -628,17 +600,13 @@ ApplianceSurfaceDecoration applianceKeyDecoration(
   );
 }
 
-/// Words that go somewhere: printed in the signal's text colour and underlined, the
-/// pointer a hand over them. A press darkens them to the print; the focus
-/// bezel rings them for the keyboard.
-///
-/// A null [onPressed] prints them greyed, without the line.
+/// A link: underlined text in the accent colour.
 ///
 /// ```dart
 /// ApplianceLink(const Text('Delivery and returns'), onPressed: () {})
 /// ```
 class ApplianceLink extends StatelessWidget {
-  /// A link reading [label].
+  /// A link with [label].
   const ApplianceLink(
     this.label, {
     super.key,
@@ -647,18 +615,15 @@ class ApplianceLink extends StatelessWidget {
     this.focusNode,
   });
 
-  /// The text: a [Text] printed as a link, or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// Where it goes; null disables it.
+  /// Called when pressed; null disables it, without the line.
   final VoidCallback? onPressed;
 
   /// Its style, over [ApplianceThemeData.linkStyle].
   ///
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a link is printed words, with no surface to shape or raise.
-  ///
-  /// Uses only `foreground`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foregroundColor`, `textStyle` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -731,21 +696,18 @@ class ApplianceLink extends StatelessWidget {
   }
 }
 
-/// A key on the keyboard, named: a small moulded key cap with its legend
-/// ("Esc", "Ctrl", "K"). It shows a shortcut; it does not press.
-///
-/// [ApplianceKbd.shortcut] shows a whole shortcut, a cap for each key, as
-/// the platform writes it (Cmd and Option on Apple's platforms, Ctrl and
-/// Alt elsewhere), and a screen reader hears it as one.
+/// A key of the keyboard, to show a shortcut. It can't be pressed.
+/// [ApplianceKbd.shortcut] shows a whole shortcut as the platform writes it,
+/// with Cmd on Apple's and Ctrl on others.
 ///
 /// ```dart
 /// const Row(children: [ApplianceKbd(Text('Ctrl')), ApplianceKbd(Text('K'))])
 /// ```
 class ApplianceKbd extends StatelessWidget {
-  /// A cap reading [label].
+  /// A key with [label].
   const ApplianceKbd(this.label, {super.key, this.style}) : shortcut = null;
 
-  /// A cap for each key of [shortcut], in the platform's order and words.
+  /// A key for each part of [shortcut]. A screen reader reads them as one.
   ///
   /// ```dart
   /// const ApplianceKbd.shortcut(SingleActivator(LogicalKeyboardKey.keyK, control: true))
@@ -756,16 +718,15 @@ class ApplianceKbd extends StatelessWidget {
     this.style,
   }) : label = null;
 
-  /// The key's legend: a [Text] in the cap's lettering, or any widget as
-  /// given; null for a [shortcut].
+  /// The label: a [Text] or any widget; null for a [shortcut].
   final Widget? label;
 
-  /// The shortcut shown, a cap a key; null for one key's [label].
+  /// The shortcut; null for a single key.
   final MenuSerializableShortcut? shortcut;
 
-  /// Its style, over [ApplianceThemeData.tagStyle]: foreground, textStyle.
+  /// Its style, over [ApplianceThemeData.tagStyle].
   ///
-  /// Doesn't use `fill`.
+  /// Doesn't use `backgroundColor`.
   final ApplianceStyle? style;
 
   @override

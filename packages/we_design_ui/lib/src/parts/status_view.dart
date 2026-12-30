@@ -8,10 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// What a page or a panel says when it has nothing to show: what happened,
-/// and what to do about it.
-///
-/// The icon stands large over the words, as on WeUI's page of a result.
+/// A page or a panel without content: it says why, and what the user can do.
 ///
 /// ```dart
 /// WeStatusView(
@@ -26,7 +23,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class WeStatusView extends StatelessWidget {
-  /// A view that says [title].
+  /// A view with [title].
   const WeStatusView({
     super.key,
     required this.title,
@@ -39,29 +36,31 @@ class WeStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, in a few words. A screen reader hears it as a heading.
+  /// The title.
   final Widget title;
 
-  /// More about it.
+  /// A text below the title.
   final Widget? message;
 
-  /// The icon over it; the [tone]'s own when null, none for a neutral one.
+  /// The icon; that of the [tone] when null.
   final Widget? icon;
 
-  /// A picture in place of the icon.
+  /// A picture instead of the icon.
   final Widget? picture;
 
-  /// What it says has happened.
+  /// Whether it is a success, an error or something else.
   final WeTone tone;
 
-  /// What can be done, the main one first.
+  /// The buttons, in order.
   final List<Widget> actions;
 
-  /// Whether it stands in a small place: a card, a list.
+  /// Whether it is smaller, such as for a card.
   final bool compact;
 
-  /// Its look over [WeThemeData.statusViewStyle]: the icon's size
-  /// and colour, the title's words and the padding.
+  /// Its style, over [WeThemeData.statusViewStyle]. `foregroundColor` and
+  /// `textStyle` are for the title.
+  ///
+  /// Uses only these, `iconColor`, `iconSize` and `padding`.
   final WeStyle? style;
 
   @override

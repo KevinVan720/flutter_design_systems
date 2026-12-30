@@ -21,11 +21,11 @@ A slider sets a value by moving a handle along a track.
 - `int? divisions`: Number of equal intervals on the track.
 - `String? semanticLabel`: Names the volume control.
 - `String Function(double)? semanticFormatterCallback`: Announces the volume as a percentage.
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
+- `ValueChanged<double>? onChangeStart`: Called when the user begins to drag.
+- `ValueChanged<double>? onChangeEnd`: Called when the user ends to drag.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `MouseCursor? mouseCursor`: The cursor over the slot and the cap; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor, which can differ by state with a `WidgetStateMouseCursor`.
 
 ## Set the volume
 

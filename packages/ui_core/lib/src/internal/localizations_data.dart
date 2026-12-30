@@ -4,9 +4,9 @@
 // BSD-3-Clause), its dates and file-size units from Unicode CLDR
 // (Unicode-3.0); see THIRD_PARTY_NOTICES.
 
-/// One locale's words and dates, as [rawLocaleData] holds them.
+/// The text and formats of one language.
 class RawLocaleData {
-  /// One locale's data.
+  /// The data of one language.
   const RawLocaleData({
     required this.plural,
     required this.words,
@@ -44,118 +44,113 @@ class RawLocaleData {
     required this.time24WithSeconds,
   });
 
-  /// The plural rule for whole numbers, by name.
+  /// The name of the language's plural rule.
   final String plural;
 
-  /// Each message without a count, by its RawWidgetsLocalizations name, with
-  /// `{name}` placeholders.
+  /// Each text without a count, by its name in RawWidgetsLocalizations, with
+  /// placeholders such as `{name}`.
   final Map<String, String> words;
 
-  /// The words iOS and macOS say otherwise, by name: the text selection
-  /// menu's, as `CupertinoLocalizations` has them where they differ from
-  /// [words] (Material's), since Material's text field takes them from
-  /// Cupertino there.
+  /// The texts that differ on iOS and macOS, by name.
   final Map<String, String> appleWords;
 
-  /// Each counted message's forms, by selector: `=0`, `=1`, … for an exact
-  /// count, else the count's plural category (`one`, `few`, …, `other`).
+  /// The forms of each text with a count: `=0`, `=1` for an exact count, or a
+  /// plural category such as `one` or `other`.
   final Map<String, Map<String, String>> plurals;
 
-  /// The eras' short names: before and after year 1.
+  /// The short names of the eras, before and after year 1.
   final List<String> eras;
 
-  /// The months' names, in a date (from January).
+  /// The names of the months in a date, from January.
   final List<String> months;
 
-  /// The months' names on their own (from January).
+  /// The names of the months by themselves, from January.
   final List<String> standaloneMonths;
 
-  /// The months' short names, in a date (from January).
+  /// The short names of the months in a date, from January.
   final List<String> shortMonths;
 
-  /// The months' short names on their own (from January).
+  /// The short names of the months by themselves, from January.
   final List<String> standaloneShortMonths;
 
-  /// The weekdays' names, in a date (from Sunday).
+  /// The names of the weekdays in a date, from Sunday.
   final List<String> weekdays;
 
-  /// The weekdays' names on their own (from Sunday).
+  /// The names of the weekdays by themselves, from Sunday.
   final List<String> standaloneWeekdays;
 
-  /// The weekdays' short names, in a date (from Sunday).
+  /// The short names of the weekdays in a date, from Sunday.
   final List<String> shortWeekdays;
 
-  /// The weekdays' short names on their own (from Sunday).
+  /// The short names of the weekdays by themselves, from Sunday.
   final List<String> standaloneShortWeekdays;
 
-  /// A calendar's weekday headers (from Sunday): the short names without a
-  /// closing dot, or the narrow ones where the short run long.
+  /// The names of the weekdays above a calendar, from Sunday: short, or the
+  /// shortest ones where the short ones are too long.
   final List<String> calendarWeekdays;
 
-  /// The weekdays' narrow names, a calendar's column headers, one letter where
-  /// the language has one (from Sunday), as `MaterialLocalizations.narrowWeekdays`.
+  /// The shortest names of the weekdays, from Sunday.
   final List<String> narrowWeekdays;
 
-  /// The day a week starts on (DateTime.monday … DateTime.sunday).
+  /// The first day of the week, from DateTime.monday to DateTime.sunday.
   final int firstDayOfWeek;
 
-  /// The locale's zero, when it writes digits of its own.
+  /// The digit 0, for a language with digits of its own; null for 0 to 9.
   final String? zeroDigit;
 
-  /// A full date's pattern (CLDR's yMMMMEEEEd).
+  /// The pattern of a full date.
   final String fullDate;
 
-  /// A medium date's pattern, with the year (CLDR's yMMMd).
+  /// The pattern of a date with a short month.
   final String mediumDate;
 
-  /// A month and year's pattern (CLDR's yMMMM).
+  /// The pattern of a month with its year.
   final String monthYear;
 
-  /// The decimal separator (CLDR's, for this locale's digits).
+  /// The decimal separator.
   final String decimalSeparator;
 
-  /// The grouping separator.
+  /// The separator between groups of digits.
   final String groupSeparator;
 
-  /// The minus sign, with any direction mark it carries.
+  /// The minus sign.
   final String minusSign;
 
   /// The percent sign.
   final String percentSign;
 
-  /// The decimal pattern, for its grouping (`#,##0.###`; India's
-  /// `#,##,##0.###`).
+  /// The pattern of a number, such as `#,##0.###`.
   final String decimalPattern;
 
-  /// The percent pattern (`#,##0%`, `#,##0\u00A0%`, Turkish's `%#,##0`).
+  /// The pattern of a percentage, such as `#,##0%`.
   final String percentPattern;
 
-  /// A short date's pattern, a date field's order (CLDR's yMd).
+  /// The pattern of a date field.
   final String shortDate;
 
-  /// A month and day's pattern (CLDR's MMMd).
+  /// The pattern of a month with a day.
   final String monthDay;
 
-  /// A month's short name on its own (CLDR's LLL).
+  /// The pattern of a month's short name by itself.
   final String shortMonth;
 
-  /// A year's pattern (CLDR's y).
+  /// The pattern of a year.
   final String year;
 
-  /// A time's pattern on the locale's clock (CLDR's jm).
+  /// The pattern of a time.
   final String time;
 
-  /// A time's pattern on a 24-hour clock (CLDR's Hm).
+  /// The pattern of a time on a 24-hour clock.
   final String time24;
 
-  /// A time with seconds on the locale's clock (CLDR's jms).
+  /// The pattern of a time with seconds.
   final String timeWithSeconds;
 
-  /// A time with seconds on a 24-hour clock (CLDR's Hms).
+  /// The pattern of a time with seconds on a 24-hour clock.
   final String time24WithSeconds;
 }
 
-/// English's words, its regions' too.
+/// The English texts, for all English regions.
 const Map<String, String> _englishWords = <String, String>{
   'alertDialogLabel': 'Alert',
   'anteMeridiemAbbreviation': 'AM',
@@ -522,7 +517,7 @@ const Map<String, String> _britishWords = <String, String>{
   'zoomOutTooltip': 'Zoom out',
 };
 
-/// English's counted words, its regions' too.
+/// The English texts with a count, for all English regions.
 const Map<String, Map<String, String>> _englishPlurals =
     <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -564,11 +559,8 @@ const Map<String, Map<String, String>> _englishPlurals =
       },
     };
 
-/// The 30 locales ui_core speaks, by language (and `zh_TW` for
-/// Traditional Chinese): 80 messages each from its ARB, 45 from
-/// Flutter's Material translations, and the dates from Flutter's date data;
-/// and English's 8 regions as Material speaks them (`en_AU`, `en_CA`, `en_GB`, `en_IE`, `en_IN`, `en_NZ`, `en_SG`, `en_ZA`):
-/// English's words, the region's own dates and numbers.
+/// The data of the 30 languages and of 8 English regions, by language code;
+/// `zh_TW` is Traditional Chinese.
 const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'en': RawLocaleData(
     plural: 'one',

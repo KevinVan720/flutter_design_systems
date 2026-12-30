@@ -7,8 +7,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A picture, a title and a line: a page with nothing on it yet, a search that
-/// found nothing, something that did not load.
+/// A picture, a title and a text for an empty page, such as a search without
+/// results or something that couldn't be loaded.
 ///
 /// ```dart
 /// SpectrumIllustratedMessage(
@@ -23,7 +23,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class SpectrumIllustratedMessage extends StatelessWidget {
-  /// A message that starts with [title].
+  /// A message with [title].
   const SpectrumIllustratedMessage({
     super.key,
     required this.title,
@@ -38,23 +38,27 @@ class SpectrumIllustratedMessage extends StatelessWidget {
   /// The title.
   final Widget title;
 
-  /// A line or two under it.
+  /// A short text under the title.
   final Widget? message;
 
-  /// The picture, a `SpectrumIllustration`: 96 wide, 48 in a small message.
+  /// The picture, usually a [SpectrumIllustration], which gets its size from
+  /// the message.
   final Widget? illustration;
 
-  /// Buttons under the words.
+  /// Buttons under the text.
   final List<Widget> actions;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// The picture over the words, or before them.
+  /// Whether the picture is above the texts or before them.
   final Axis direction;
 
-  /// Its look over [SpectrumThemeData.illustratedMessageStyle]: the title, the
-  /// picture ([SpectrumStyle.iconColor]) and the padding.
+  /// Its style, over [SpectrumThemeData.illustratedMessageStyle].
+  /// `foregroundColor` and `textStyle` change only the title.
+  ///
+  /// Uses only these, `iconColor` and `iconSize` for the picture, and
+  /// `padding`.
   final SpectrumStyle? style;
 
   @override

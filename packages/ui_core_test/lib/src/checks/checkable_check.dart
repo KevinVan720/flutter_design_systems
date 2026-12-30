@@ -1,24 +1,10 @@
 part of '../checks.dart';
 
-/// Whether each checkbox, radio and switch under a screen says what it is,
-/// as Flutter's `Checkbox`, `Radio` and `Switch` do.
+/// Finds checkboxes, radio buttons and switches that tell a screen reader they
+/// are a button, and radio buttons that don't say whether they are selected.
 ///
-/// A screen reader names a node by its role. A checkbox, a radio or a
-/// switch built on a pressable keeps the pressable's button flag unless it
-/// clears it, and a node with both is given a button's role beside its
-/// state, not the role of what it is.
-///
-/// - **No button beside a state**: a node that says it is checked or
-///   toggled (a checkbox, a radio, a switch, a check row) does not also say
-///   it is a button: `a radio "B": says it is a button beside its checked
-///   state, as Flutter's Radio does not`.
-/// - **A radio's state**: a node in a group of which one is chosen (a
-///   radio) says whether it is checked: `a radio "B": says no checked
-///   state`.
-///
-/// It reads the semantics tree, which a widget test has unless it turns it
-/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
-/// then:
+/// It finds them by their state in the semantics tree, so it can't find a
+/// checkbox that has no state there.
 ///
 /// ```dart
 /// const DesignCheckableCheck(label: 'Mine')
@@ -27,17 +13,16 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignCheckableCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignCheckableCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -45,7 +30,8 @@ class DesignCheckableCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks every checkbox, radio and switch shown under [context].
+  /// Checks the checkboxes, radio buttons and switches under [context]. Throws
+  /// a [StateError] if semantics are off.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {

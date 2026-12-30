@@ -1,5 +1,4 @@
-/// One line of words with no box of its own, for a part that draws its own
-/// well round it (a combobox, a tag input).
+/// A line of text to edit, for components that draw the field round it.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,9 +11,9 @@ import 'slot.dart';
 import 'field_text.dart';
 import '../text_selection.dart';
 
-/// A bare line of words in the look's print, its caret in the signal.
+/// A line of text to edit without a field round it.
 class ApplianceBareField extends StatelessWidget {
-  /// Words in [controller], focused by [focusNode].
+  /// A line with the text of [controller].
   const ApplianceBareField({
     super.key,
     required this.controller,
@@ -33,26 +32,25 @@ class ApplianceBareField extends StatelessWidget {
     this.textStyle,
   });
 
-  /// The text.
+  /// The controller for the text.
   final TextEditingController controller;
 
   /// The focus node.
   final FocusNode focusNode;
 
-  /// The height the line is centred in.
+  /// The height in which the line is centred.
   final double minHeight;
 
-  /// What it says while empty.
+  /// Shown while it is empty.
   final String? hint;
 
-  /// What it shows while empty, over [hint].
+  /// A widget in place of [hint].
   final Widget? hintWidget;
 
-  /// Its name for a screen reader (the part's label, shown above it).
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the list it opens is showing, said on its node; null for a
-  /// line that opens none.
+  /// Whether its list is open, for a screen reader; null when it has none.
   final bool? expanded;
 
   /// Whether it can be used.
@@ -61,20 +59,20 @@ class ApplianceBareField extends StatelessWidget {
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Takes Enter, keeping the focus (no `onSubmitted`: on the web a field
-  /// that keeps the focus after a submit loses its typing).
+  /// Called with Enter; the field keeps the focus. A `onSubmitted` would lose
+  /// what is typed next on the web.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard to show.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the Enter key of the keyboard does.
   final TextInputAction? textInputAction;
 
-  /// Formatters run on every change.
+  /// Formatters for the text, as in [TextField].
   final List<TextInputFormatter>? inputFormatters;
 
-  /// The text's style over the body's (a part's style's `textStyle`).
+  /// The text style, over that of running text.
   final TextStyle? textStyle;
 
   @override

@@ -1,11 +1,10 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A row or a column whose child with the focus is painted last: where the
-/// children stand close, the ring round it lies on those beside it and not under
-/// them. Not exported.
+/// A row or a column in which the child with the focus is painted over the
+/// others, so that its focus ring is whole.
 class SpectrumJoined extends StatefulWidget {
-  /// Lays out [children] as a [Flex] does.
+  /// A row or a column of [children].
   const SpectrumJoined({
     super.key,
     this.direction = Axis.horizontal,
@@ -15,19 +14,19 @@ class SpectrumJoined extends StatefulWidget {
     required this.children,
   });
 
-  /// Whether they stand beside or under each other.
+  /// Whether they are in a row or in a column.
   final Axis direction;
 
-  /// Whether it takes all the room along [direction].
+  /// Whether it takes all the space along [direction].
   final MainAxisSize mainAxisSize;
 
-  /// Where they stand across [direction].
+  /// How they are aligned across [direction].
   final CrossAxisAlignment crossAxisAlignment;
 
-  /// The room between two of them.
+  /// The space between two of them.
   final double spacing;
 
-  /// The pieces; one in a [Flexible] gives way or takes the room that is left.
+  /// The children; one in a [Flexible] takes the space that is left.
   final List<Widget> children;
 
   @override

@@ -19,10 +19,10 @@ A popover is a small panel beside the thing that opened it.
 - `Widget? title`: Names the popover, as its heading.
 - `String? semanticLabel`: Names it for a screen reader where there is no title.
 - `double width = 320`: Its width where there is room.
-- `MenuController? controller`: Opens and closes it from outside; null: its own.
-- `ValueChanged<bool>? onOpenChanged`: Told when it opens (true) and closes (false).
+- `MenuController? controller`: Opens and closes the panel; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 - `RawPopoverSide side = RawPopoverSide.below`: Which side of the anchor it opens on.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Which edge of the control it lines up with.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
 Used with it: [`CivicButton`](button.md).
 

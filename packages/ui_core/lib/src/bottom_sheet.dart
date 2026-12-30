@@ -1,10 +1,4 @@
-/// A bottom sheet, headless: a modal route whose panel rises from the
-/// bottom edge on a spring and rests at one of its sizes, or at its
-/// content's own height. A drag moves it with the finger, the scroll view
-/// inside handing the drag over at its top; let go, it settles on a size or
-/// slides away. Focus moves into it and back as it closes; Escape, Android's
-/// back and a barrier tap close it. On a wide window it can stand in the
-/// middle instead, as a dialog.
+/// Bottom sheets.
 library;
 
 import 'dart:async';
@@ -31,9 +25,8 @@ import 'motion.dart';
 import 'open_request.dart';
 import 'pressable.dart';
 import 'status_bar.dart' show SheetStatusBarScrollToTop;
-import 'toast.dart' show RawToaster, RawToasterKeepClear;
 
-/// Builds a bottom sheet's panel from [details].
+/// Builds the panel of a bottom sheet.
 ///
 /// {@category Overlays & routes}
 typedef RawBottomSheetBuilder = Widget Function(
@@ -41,12 +34,12 @@ typedef RawBottomSheetBuilder = Widget Function(
   RawBottomSheetDetails details,
 );
 
-/// What a [RawBottomSheetRoute]'s panel paints from.
+/// What the builder of a [RawBottomSheetRoute] gets.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawBottomSheetDetails {
-  /// The panel's details; the route makes them.
+  /// Made by the route.
   const RawBottomSheetDetails({
     required this.animation,
     required this.size,
@@ -57,67 +50,59 @@ class RawBottomSheetDetails {
     this.isDialog = false,
   });
 
-  /// The sheet's presence on the route's spring: 0 gone, 1 open, for the
-  /// builder's own fades. An underdamped token passes 1 before it rests; clamp
-  /// it before an `Opacity`. Under Reduce Motion it stays at 1.
+  /// How far the sheet is open: 0 is closed, 1 is open. A spring can go past 1,
+  /// so limit it to 1 for an `Opacity`. With Reduce Motion it stays at 1.
   final Animation<double> animation;
 
-  /// The panel's height as a share of the room it has (the screen less the
-  /// on-screen keyboard, and the top inset with `useSafeArea`), live through
-  /// drags and settles: a design system's corner that squares as it reaches the
-  /// top.
+  /// The panel's height as a share of the space it has, also while it is
+  /// dragged. Use it to make the corners square when the sheet reaches the top.
   final Animation<double> size;
 
-  /// The sizes it rests at ([RawBottomSheetRoute.snapSizes]); empty for
-  /// a sheet at its content's own height.
+  /// The sizes it can rest at ([RawBottomSheetRoute.snapSizes]); empty when it
+  /// is as high as its content.
   final List<double> snapSizes;
 
-  /// Whether a finger is moving it (its own drag, or its content's handed
-  /// over).
+  /// Whether the user is dragging it.
   final bool dragging;
 
-  /// Give it to the panel's scroll view: a drag up grows the sheet to its
-  /// largest size before the content scrolls, and a drag down with the
-  /// content at its top shrinks the sheet or slides it away.
+  /// Give this to the scroll view in the panel, so that a drag resizes the
+  /// sheet first and then scrolls the content.
   final ScrollController scrollController;
 
-  /// Closes it through `Navigator.maybePop`, so a `PopScope` may refuse,
-  /// and its `onOpenChangeRequested` hears [RawOpenChangeReason.close]: a
-  /// close button.
+  /// Closes the sheet, for a close button. A `PopScope` or
+  /// `onOpenChangeRequested` can refuse.
   final VoidCallback close;
 
-  /// Whether it stands in the middle of a wide window, as a dialog
-  /// ([RawBottomSheetRoute.dialogFrom]), rather than at the foot: every corner
-  /// of the panel shows, and nothing drags it. A widget deeper in the panel
-  /// asks [RawBottomSheetRoute.isDialogOf].
+  /// Whether it stands in the middle of a wide window as a dialog
+  /// ([RawBottomSheetRoute.dialogFrom]); round all its corners then. Deeper in
+  /// the panel, use [RawBottomSheetRoute.isDialogOf].
   final bool isDialog;
 }
 
-/// Drives an open [RawBottomSheetRoute]'s size from outside it, as
-/// `DraggableScrollableController` drives a sheet, on the route's spring.
-/// The caller makes it, gives it to one route at a time, and disposes it.
+/// Resizes an open [RawBottomSheetRoute] from outside. Use it with one route at
+/// a time, and dispose it yourself.
 ///
 /// {@category Overlays & routes}
 class RawBottomSheetController extends ChangeNotifier {
   _SheetHost? _host;
 
-  /// Whether a pushed route is using it.
+  /// Whether an open sheet uses it.
   bool get isAttached => _host != null;
 
-  /// The panel's height as a share of the room it has
-  /// ([RawBottomSheetDetails.size]). Only while [isAttached].
+  /// The panel's height as a share of the space it has. Read it only while
+  /// [isAttached].
   double get size {
     assert(isAttached, 'the controller is not attached to a sheet');
     return _host!.share;
   }
 
-  /// Moves the sheet on its spring to the snap size nearest [size].
+  /// Moves the sheet to the nearest of its snap sizes.
   Future<void> animateTo(double size) {
     assert(isAttached, 'the controller is not attached to a sheet');
     return _host!.animateToSize(size);
   }
 
-  /// Puts the sheet at the snap size nearest [size] at once.
+  /// Sets the sheet to the nearest of its snap sizes without moving.
   void jumpTo(double size) {
     assert(isAttached, 'the controller is not attached to a sheet');
     _host!.jumpToSize(size);
@@ -151,61 +136,17 @@ abstract interface class _SheetHost {
   void dragEnd(double velocity);
 }
 
-/// A modal bottom sheet. Push it with `Navigator.push`; its panel is
-/// [builder]'s, the screen's width, rising from the bottom edge.
+/// A bottom sheet. Push it with `Navigator.push` and draw its panel in
+/// [builder].
 ///
-/// It stands on `RawAdaptiveShell`'s navigation bar where the app's
-/// [RawToaster] keeps it clear, so a floating panel never leaves a strip of
-/// it showing under it: its room ends at the bar's top, the bar stays whole
-/// under the barrier (a tap there closes it, as on any of the barrier), and
-/// the bottom inset its content sees is what the screen's has left past the
-/// bar. A page's foot (a Save key kept clear with [RawToasterKeepClear],
-/// on the bar or at the screen's foot) belongs to the page under the
-/// barrier, and the panel covers it; so does a key floating over the bar.
-/// The keyboard, where taller, lifts it. Pushed where the bar is not under
-/// it (a place's own navigator, a pushed page with the bar gone, an app
-/// with no toaster) it stands on the screen's foot, and so does one that
-/// [coversNavigationBar], over the bar.
+/// It is as high as its content, or rests at one of the [snapSizes], between
+/// which the user drags it. It closes when it is dragged down, on Escape,
+/// Android's back button or a tap on the barrier; a `PopScope` or
+/// [onOpenChangeRequested] can refuse.
 ///
-/// With [snapSizes] it rests at one of them, each a share of the room it has
-/// (the screen less the on-screen keyboard or the bars it stands on, and the
-/// top inset with [useSafeArea]), opening at [initialSize], and is laid out
-/// at its size, so
-/// a footer at its bottom shows at every size. With none it rests at its
-/// content's own height, at most the room.
-///
-/// It opens, settles and closes on [motion], a spring by default, or
-/// closes on its own [closeMotion]; under Reduce Motion it fades instead
-/// of rising. A drag
-/// ([enableDrag]) moves it with the finger, from where it is drawn: past its
-/// largest size it gives a little and resists; below its smallest it slides
-/// away. Let go, it settles on the size nearest, or, flung, on the next one
-/// the fling points to; below half its smallest size, or flung down from
-/// there, it closes. Its content's scroll view hands drags over
-/// ([RawBottomSheetDetails.scrollController]).
-///
-/// It closes through `Navigator.maybePop` on Escape, Android's back, a
-/// barrier tap ([barrierDismissible]), a drag and
-/// [RawBottomSheetDetails.close], so a `PopScope` may refuse any of them,
-/// and [onOpenChangeRequested] is asked with what asked; refused, a dragged
-/// sheet springs back. Focus moves into it and stays
-/// there, and goes back to what held it as it closes. When opened from a
-/// focused control, keyboard focus starts at the first stop unless the
-/// content supplies its own autofocus. A screen reader hears
-/// it named by [semanticLabel], and can dismiss it.
-///
-/// In a window at least [dialogFrom] wide it stands in the middle as a dialog:
-/// there the foot of the window is far from what opened it, and a mouse has
-/// nothing to fling. It fades in where it stands, no drag moves it, its
-/// [RawBottomSheetDragHandle] draws nothing, and a screen reader hears a
-/// dialog. It is as tall as its content, or its largest of [snapSizes], and at
-/// most the window less 16 all round, the insets and the keyboard. The panel is
-/// told so by [RawBottomSheetDetails.isDialog]. It follows the window while it
-/// is open, its state kept: made narrower, the sheet goes to the foot.
-///
-/// The haptics table ([RawHaptics]) plays `thresholdCrossed` as a drag
-/// passes the point where letting go closes it, and `selectionChanged` as a
-/// drag settles it on another size.
+/// The barrier covers a `RawAdaptiveShell`'s navigation bar, but the panel
+/// stands above the bar unless [coversNavigationBar] is true. Set [dialogFrom]
+/// to show a dialog on wide windows.
 ///
 /// ```dart
 /// RawBottomSheetRoute<void>(
@@ -220,7 +161,7 @@ abstract interface class _SheetHost {
 /// {@category Overlays & routes}
 class RawBottomSheetRoute<T> extends PopupRoute<T>
     with RawRouteCloseRequests<T> {
-  /// A sheet whose panel [builder] paints.
+  /// A sheet with the panel that [builder] draws.
   RawBottomSheetRoute({
     required this.builder,
     List<double>? snapSizes,
@@ -286,9 +227,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
          closeStiffness: closeStiffness,
        );
 
-  /// Whether the sheet [context] is in stands in the middle of a wide window as
-  /// a dialog ([dialogFrom]), for a widget of its panel that has no
-  /// [RawBottomSheetDetails]. False outside a sheet.
+  /// Whether the sheet round [context] stands in the middle of the window as a
+  /// dialog ([dialogFrom]). False outside a sheet.
   static bool isDialogOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_SheetScope>()?.isDialog ??
       false;
@@ -300,99 +240,84 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     return true;
   }
 
-  /// Paints the panel.
+  /// Builds the panel.
   final RawBottomSheetBuilder builder;
 
-  /// The sizes it rests at, ascending, each a share of the room in (0, 1];
-  /// empty: one rest at its content's own height.
+  /// The sizes it can rest at, from small to large, each a share of the space
+  /// above 0 and up to 1. Empty: as high as its content.
   final List<double> snapSizes;
 
-  /// The size it opens at, one of [snapSizes]; null: the smallest (or its
-  /// content's height).
+  /// The size it opens at, one of [snapSizes]; null uses the smallest.
   final double? initialSize;
 
-  /// Moves it from outside; the caller's, never disposed by the route.
-  /// (Not `controller`: a route's `controller` is its own animation's.)
+  /// Resizes it from outside. You dispose it. A route's own `controller` is
+  /// something else, its animation.
   final RawBottomSheetController? sheetController;
 
-  /// Whether a drag moves it. Defaults to true.
+  /// Whether it can be dragged.
   final bool enableDrag;
 
-  /// Whether its room stops under the screen's top inset (a status bar, a
-  /// notch). Defaults to false.
+  /// Whether it stays below the status bar or notch.
   final bool useSafeArea;
 
-  /// Whether it stands on the screen's foot, over `RawAdaptiveShell`'s
-  /// navigation bar, for a design system whose sheets cover the bar. Defaults
-  /// to false: it stands on the bar.
+  /// Whether it covers the navigation bar of a `RawAdaptiveShell`. When false,
+  /// it stands above the bar.
   final bool coversNavigationBar;
 
-  /// The window's width from which it stands in the middle as a dialog, such as
-  /// 600: a computer's window and a tablet, not a phone. Null, the default: it
-  /// rises from the foot in every window.
+  /// The window width from which it opens in the middle as a dialog, such as
+  /// 600; null for never.
   final double? dialogFrom;
 
-  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
-  /// Under Reduce Motion it fades on the effects spring instead. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How it opens, settles and closes; with Reduce Motion it fades. Null is
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the old
+  /// [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration, unless it is
+  /// [RawTimedMotion.exact].
   final RawMotion? motion;
 
-  /// How it closes, for a design system whose page falls away on a motion of
-  /// its own; null: [motion], or the deprecated [closeDampingRatio] and
-  /// [closeStiffness] when given.
+  /// How it closes; null uses [motion], or the old [closeDampingRatio] and
+  /// [closeStiffness].
   final RawMotion? closeMotion;
 
-  /// The spring's damping ratio (ζ): it opens and settles on it, and
-  /// closes on it unless [closeDampingRatio] is given. Defaults to 1.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The spring's stiffness (k), and the close spring's unless
-  /// [closeStiffness] is given. Defaults to 700.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double stiffness;
 
-  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A design
-  /// system whose sheet falls away on a spring of its own sets it with
-  /// [closeStiffness].
-  /// Deprecated: [closeMotion] holds it.
+  /// The damping ratio of the closing spring; null uses [dampingRatio]. Use
+  /// [closeMotion].
   @Deprecated(
     'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double? closeDampingRatio;
 
-  /// The close spring's stiffness (k); null: [stiffness].
-  /// Deprecated: [closeMotion] holds it.
+  /// The stiffness of the closing spring; null uses [stiffness]. Use
+  /// [closeMotion].
   @Deprecated(
     'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double? closeStiffness;
 
-  /// Paints the barrier in place of the barrier colour (a design system's own
-  /// screen); null: the colour.
+  /// Draws the barrier in place of its colour; null uses the colour.
   final RawBarrierBuilder? barrierBuilder;
 
-  /// What a screen reader calls it; null:
-  /// [RawWidgetsLocalizations.bottomSheetLabel].
+  /// The sheet's name for a screen reader; null uses
+  /// [RawWidgetsLocalizations.bottomSheetLabel], or
+  /// [RawWidgetsLocalizations.dialogLabel] when it is a dialog.
   final String? semanticLabel;
 
-  /// Asked before a person closes it, with what asked: a drag or fling
-  /// away ([RawOpenChangeReason.drag]; refused, it springs back), Escape or
-  /// a screen reader's dismiss ([RawOpenChangeReason.escape]), a barrier
-  /// tap ([RawOpenChangeReason.outsidePress]), Android's back
-  /// ([RawOpenChangeReason.back]) and [RawBottomSheetDetails.close] or the
-  /// drag handle's press ([RawOpenChangeReason.close]). False refuses: it
-  /// stays open. Null, the default: nothing is asked. As
-  /// `RawModalRoute.onOpenChangeRequested`, a refusing `PopScope` answers
-  /// first.
+  /// Asked before the user closes it; return false to refuse, and a dragged
+  /// sheet springs back. Null allows everything. `Navigator.pop` doesn't ask.
+  ///
+  /// A `PopScope` in the sheet is asked first.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   @override
@@ -457,7 +382,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     return best;
   }
 
-  /// What a screen reader calls the barrier; null:
+  /// The barrier's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.modalBarrierDismissLabel].
   @override
   String? get barrierLabel {
@@ -468,20 +393,20 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
             : RawWidgetsLocalizations.of(context).modalBarrierDismissLabel);
   }
 
-  /// The barrier's colour; null while [barrierBuilder] paints it.
+  /// The barrier's colour; null when [barrierBuilder] draws it.
   @override
   Color? get barrierColor => barrierBuilder == null ? _scrim : null;
 
-  /// Whether a barrier tap closes it. Defaults to true.
+  /// Whether a tap on the barrier closes it.
   @override
   bool get barrierDismissible => _dismissOnBarrier;
 
-  /// Focus stays inside it: Tab from its last stop goes to its first.
+  /// Keeps Tab inside: from the last control it goes to the first.
   @override
   TraversalEdgeBehavior get traversalEdgeBehavior =>
       TraversalEdgeBehavior.closedLoop;
 
-  /// Nominal: the spring decides how long it takes ([createSimulation]).
+  /// Not the real duration, which [motion] decides.
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
 
@@ -535,8 +460,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     }
   }
 
-  /// The spring from where the sheet is to open or gone, carrying a drag's
-  /// speed.
+  /// The spring that opens or closes it.
   @override
   Simulation createSimulation({required bool forward}) =>
       _spring.simulation(navigator!.context, to: forward ? 1 : 0);
@@ -894,15 +818,12 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   }
 }
 
-/// A [RawBottomSheetRoute] as a page of a [Navigator]'s page list, so a
-/// sheet joins a router's pages: each parameter is the route's, and the
-/// route reads the page it holds now for [builder], [semanticLabel] and
-/// [barrierDismissible] (a router that gives the same key a new page
-/// rebuilds the panel in place). The sizes, the springs, the drag and the
-/// barrier's paint are the route's from when it was made.
+/// A [RawBottomSheetRoute] as a page for a [Navigator]'s list of pages, as
+/// routers use it.
 ///
-/// A sheet over a page, its pop leaving the page list as the navigator's
-/// `onDidRemovePage` says:
+/// A new page with the same key changes [builder], [semanticLabel],
+/// [barrierDismissible] and [onOpenChangeRequested] of the open sheet;
+/// everything else stays as it was when it opened.
 ///
 /// ```dart
 /// Navigator(
@@ -921,7 +842,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
 ///
 /// {@category Overlays & routes}
 class RawBottomSheetPage<T> extends Page<T> {
-  /// A sheet page whose panel [builder] paints.
+  /// A sheet page with the panel that [builder] draws.
   const RawBottomSheetPage({
     required this.builder,
     this.snapSizes,
@@ -963,69 +884,66 @@ class RawBottomSheetPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// Paints the panel ([RawBottomSheetRoute.builder]).
+  /// Builds the panel ([RawBottomSheetRoute.builder]).
   final RawBottomSheetBuilder builder;
 
-  /// The sizes it rests at ([RawBottomSheetRoute.snapSizes]); null: one
-  /// rest at its content's own height.
+  /// The sizes it can rest at ([RawBottomSheetRoute.snapSizes]); null makes it
+  /// as high as its content.
   final List<double>? snapSizes;
 
   /// The size it opens at ([RawBottomSheetRoute.initialSize]).
   final double? initialSize;
 
-  /// Moves it from outside ([RawBottomSheetRoute.sheetController]).
+  /// Resizes it from outside ([RawBottomSheetRoute.sheetController]).
   final RawBottomSheetController? sheetController;
 
-  /// Whether a drag moves it. Defaults to true.
+  /// Whether it can be dragged.
   final bool enableDrag;
 
-  /// Whether its room stops under the screen's top inset. Defaults to
-  /// false.
+  /// Whether it stays below the status bar or notch.
   final bool useSafeArea;
 
-  /// Whether it stands on the screen's foot, over the navigation bar
-  /// ([RawBottomSheetRoute.coversNavigationBar]). Defaults to false.
+  /// Whether it covers the navigation bar
+  /// ([RawBottomSheetRoute.coversNavigationBar]).
   final bool coversNavigationBar;
 
-  /// The window's width from which it stands in the middle as a dialog
-  /// ([RawBottomSheetRoute.dialogFrom]); null: never.
+  /// The window width from which it opens in the middle as a dialog
+  /// ([RawBottomSheetRoute.dialogFrom]); null for never.
   final double? dialogFrom;
 
-  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
-  /// Under Reduce Motion it fades on the effects spring instead. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How it opens, settles and closes; with Reduce Motion it fades. Null is
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the old
+  /// [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration, unless it is
+  /// [RawTimedMotion.exact].
   final RawMotion? motion;
 
-  /// How it closes, for a design system whose page falls away on a motion of
-  /// its own; null: [motion], or the deprecated [closeDampingRatio] and
-  /// [closeStiffness] when given.
+  /// How it closes; null uses [motion], or the old [closeDampingRatio] and
+  /// [closeStiffness].
   final RawMotion? closeMotion;
 
-  /// The spring's damping ratio (ζ). Defaults to 1.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The spring's stiffness (k). Defaults to 700.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double stiffness;
 
-  /// The close spring's damping ratio (ζ); null: [dampingRatio].
-  /// Deprecated: [closeMotion] holds it.
+  /// The damping ratio of the closing spring; null uses [dampingRatio]. Use
+  /// [closeMotion].
   @Deprecated(
     'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double? closeDampingRatio;
 
-  /// The close spring's stiffness (k); null: [stiffness].
-  /// Deprecated: [closeMotion] holds it.
+  /// The stiffness of the closing spring; null uses [stiffness]. Use
+  /// [closeMotion].
   @Deprecated(
     'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -1034,23 +952,23 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// The barrier's colour.
   final Color barrierColor;
 
-  /// Paints the barrier in place of [barrierColor].
+  /// Draws the barrier in place of [barrierColor].
   final RawBarrierBuilder? barrierBuilder;
 
-  /// What a screen reader calls the barrier; null:
+  /// The barrier's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.modalBarrierDismissLabel].
   final String? barrierLabel;
 
-  /// Whether a barrier tap closes it. Defaults to true.
+  /// Whether a tap on the barrier closes it.
   final bool barrierDismissible;
 
-  /// What a screen reader calls it; null:
+  /// The sheet's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.bottomSheetLabel].
   final String? semanticLabel;
 
-  /// Asked before a person closes it
-  /// ([RawBottomSheetRoute.onOpenChangeRequested]); [canPop] false refuses
-  /// first.
+  /// Asked before the user closes it
+  /// ([RawBottomSheetRoute.onOpenChangeRequested]). A [canPop] that is false
+  /// refuses first.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   @override
@@ -1101,10 +1019,11 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
       _page.onOpenChangeRequested;
 }
 
-/// A full-screen sheet presented as an opaque page of the navigator. The
-/// whole page rises on a spring and returns along the same path. With
-/// Reduce Motion it fades. Escape and Back respect the page's [PopScope],
-/// and [onOpenChangeRequested] is asked with what asked.
+/// A page that slides up over the whole screen. It can't be dragged; use a
+/// [RawBottomSheetRoute] for that. With Reduce Motion it fades.
+///
+/// Escape and Android's back button close it; a [PopScope] or
+/// [onOpenChangeRequested] can refuse.
 ///
 /// ```dart
 /// RawSheetRoute<void>(builder: (context) => const Text('Edit recording'))
@@ -1112,9 +1031,8 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
 ///
 /// {@category Overlays & routes}
 class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
-  /// A full-screen page drawn by [builder]. It opens on [motion] and closes
-  /// on [closeMotion] ([motion] unless given), as a [RawBottomSheetRoute]
-  /// does, with the same defaults.
+  /// A full-screen page that [builder] draws. [motion] and [closeMotion] work
+  /// as in a [RawBottomSheetRoute].
   RawSheetRoute({
     required this.builder,
     this.semanticLabel,
@@ -1150,17 +1068,15 @@ class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
        ),
        super(fullscreenDialog: true);
 
-  /// Paints the full page, including its surface.
+  /// Builds the page, with its background.
   final WidgetBuilder builder;
 
-  /// The name announced when the page opens. Defaults to the localized
-  /// bottom sheet label.
+  /// The page's name for a screen reader; null uses
+  /// [RawWidgetsLocalizations.bottomSheetLabel].
   final String? semanticLabel;
 
-  /// Asked before a person closes it, with what asked: Escape
-  /// ([RawOpenChangeReason.escape]) and Android's back or a
-  /// `Navigator.maybePop` ([RawOpenChangeReason.back]). False refuses: it
-  /// stays. Null, the default: nothing is asked.
+  /// Asked before the user closes it, with Escape or Android's back button;
+  /// return false to refuse. Null allows everything.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   @override
@@ -1463,14 +1379,12 @@ class _ShrinkIntent extends Intent {
   const _ShrinkIntent();
 }
 
-/// A bottom sheet's drag handle, painted by [builder]: a button that moves
-/// the sheet to its next size (from the largest back to the smallest; a
-/// sheet of one size closes), Up and Down to a larger or smaller size when
-/// focused, and a screen reader's increase and decrease. Put it in a
-/// [RawBottomSheetRoute]'s panel. Its states take
-/// [WidgetState.dragged] while a finger drags the sheet, as Material's
-/// sheet's drag handle does. In a sheet that stands in the middle of a wide
-/// window ([RawBottomSheetRoute.dialogFrom]) it draws nothing.
+/// The drag handle of a [RawBottomSheetRoute]. It can also be pressed: it moves
+/// the sheet to its next size, and closes a sheet that has only one. The up and
+/// down arrow keys resize it.
+///
+/// It is empty when the sheet stands in the middle as a dialog. Its states
+/// contain [WidgetState.dragged] while the sheet is dragged.
 ///
 /// ```dart
 /// RawBottomSheetDragHandle(
@@ -1480,7 +1394,7 @@ class _ShrinkIntent extends Intent {
 ///
 /// {@category Overlays & routes}
 class RawBottomSheetDragHandle extends StatelessWidget {
-  /// A drag handle [builder] paints.
+  /// A drag handle that [builder] draws.
   const RawBottomSheetDragHandle({
     super.key,
     required this.builder,
@@ -1488,15 +1402,14 @@ class RawBottomSheetDragHandle extends StatelessWidget {
     this.mouseCursor,
   });
 
-  /// Paints the handle in its pressable states, and dragged while the
-  /// sheet is dragged.
+  /// Draws the handle for its states.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
-  /// The cursor over the handle; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor; a [WidgetStateMouseCursor] can differ by state. Null
+  /// uses the click cursor.
   final MouseCursor? mouseCursor;
 
-  /// What a screen reader calls it; null:
+  /// The handle's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.dragHandleLabel].
   final String? semanticLabel;
 

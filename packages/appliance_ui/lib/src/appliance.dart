@@ -1,12 +1,11 @@
-/// Appliance: a calm household device. Matte warm-white moulded plastic (a
-/// warm grey in dark mode) in three depths under one light from the top, crisp
-/// parting lines, one signal orange, lamps that say what is on, and
-/// mechanical selectors: keys that latch, slide switches, a slide selector.
+/// Appliance: components that look like a household appliance, of warm white
+/// plastic (dark grey in dark mode), with buttons that go down, small lights
+/// and one orange accent colour.
 ///
-/// Install it once in the app's `builder:` ([ApplianceHost], or
-/// [ApplianceTheme] with [ApplianceToaster]); pages stand in
-/// [ApplianceScreen] or [ApplianceScaffold]; their content stands on
-/// faceplates ([AppliancePanel], [ApplianceListGroup]).
+/// Put [ApplianceHost] in the `builder:` of an app, or use [ApplianceApp]; both
+/// bring the theme and the toasts. A page is an [ApplianceScreen], or an
+/// [ApplianceScaffold] with navigation, with its content on an [AppliancePanel]
+/// or in an [ApplianceListGroup].
 library;
 
 // The glyphs Appliance draws with, so an app's own glyphs match them.

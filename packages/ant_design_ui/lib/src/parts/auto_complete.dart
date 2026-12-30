@@ -12,9 +12,9 @@ import 'field.dart';
 import 'input.dart';
 import 'options.dart';
 
-/// A field that is typed in and shows the choices that match under it.
+/// A text field that shows the options that match the typed text.
 ///
-/// For a few choices take an [AntSelect].
+/// For a few options use an [AntSelect].
 ///
 /// ```dart
 /// AntAutoComplete<City>(
@@ -58,33 +58,32 @@ class AntAutoComplete<T extends Object> extends StatelessWidget {
     this.popupStyle,
   });
 
-  /// Called with the choice made.
+  /// Called with the selected option.
   final ValueChanged<T>? onSelected;
 
-  /// The choices.
+  /// The options, in order.
   final Iterable<T> options;
 
-  /// Finds the choices for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long it waits after a key before it calls [search]; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// A choice's words.
+  /// The label of an option.
   final String Function(T option) displayStringForOption;
 
-  /// A line under a choice's words in the list.
+  /// A second line below an option; null for none.
   final String? Function(T option)? descriptionOf;
 
-  /// An icon before a choice's words in the list.
+  /// An icon before an option; null for none.
   final Widget? Function(T option)? iconOf;
 
-  /// The one chosen.
+  /// The selected option.
   final T? value;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -93,47 +92,48 @@ class AntAutoComplete<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What stands before the text: an icon.
+  /// What is before the text, such as an icon.
   final Widget? prefix;
 
-  /// Whether a cross empties it once there is something in it.
+  /// Whether a button that deletes the text is shown when there is some.
   final bool allowClear;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether words that are no choice go again as the field is left.
+  /// Whether the field goes back to the selected option when it loses the focus
+  /// and its text is no option.
   final bool requireSelection;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AntThemeData.inputStyle].
+  /// Its style, over [AntThemeData.inputStyle].
   final AntStyle? style;
 
-  /// The list's look over [AntThemeData.dropdownStyle].
+  /// The style of the list, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
   static String _words(Object? value) => value.toString();

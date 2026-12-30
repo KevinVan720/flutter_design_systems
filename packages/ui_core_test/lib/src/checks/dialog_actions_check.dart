@@ -1,32 +1,13 @@
 part of '../checks.dart';
 
-/// Whether a dialog's or a sheet's actions stand in one row, or else in one
-/// column of one width with the confirming action on top.
+/// Finds the actions of a dialog or a sheet that stand neither in one row nor
+/// in one column.
 ///
-/// Actions side by side read as a choice among equals; once they don't fit
-/// they stack, each on a line of its own and all of one width, the
-/// confirming action on top and the dismissive one at the foot, as Material
-/// and iOS stack them (and `RawActionBar` lays them out).
+/// In a column they must be equally wide, with the confirming action on top and
+/// the dismissing one at the bottom. Their order in a row isn't checked. An
+/// action that isn't on the screen is a problem.
 ///
-/// - **One row or one column**: never some side by side and one under them:
-///   `actions "Cancel", "Discard", "Save changes": "Cancel" and "Discard"
-///   stand side by side and "Save changes" on a line under them; they stand
-///   in one row, or each on a line of its own`.
-/// - **The confirming one on top**: stacked, the last given in [actions]
-///   (the confirming one) stands highest and the first (the dismissive one)
-///   lowest: `actions "Cancel", "Save" stacked: "Cancel" stands on top;
-///   the confirming "Save" goes on top and "Cancel" at the foot`.
-/// - **One width**: stacked, every action is as wide as the widest: `actions
-///   "Cancel", "Save changes" stacked: 96 px and 160 px wide; a stack is one
-///   column of one width`.
-///
-/// Give [actions] their labels as a screen reader reads them, in the order the
-/// dialog takes them: the dismissive one first, the confirming one last. Each
-/// is found as the control whose node says that label, the one drawn last where
-/// several do: the dialog's, over a page whose own controls say the same
-/// labels. Where side by side, their order is the design system's (some put the
-/// confirming one first). It reads layout boxes and the semantics labels on
-/// them. A test opens the dialog at the widths and text sizes it runs at, then:
+/// Open the dialog, then:
 ///
 /// ```dart
 /// const DesignDialogActionsCheck(
@@ -36,7 +17,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignDialogActionsCheck implements DesignCheck {
-  /// A check of [actions] for [label].
+  /// Creates the check.
   const DesignDialogActionsCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -44,11 +25,10 @@ class DesignDialogActionsCheck implements DesignCheck {
     this.tolerance = 0.5,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -56,16 +36,17 @@ class DesignDialogActionsCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// The actions' labels, the dismissive one first and the confirming one
-  /// last. Fewer than two have no layout to check.
+  /// The labels of the actions, as a screen reader reads them: the dismissing
+  /// one first and the confirming one last. With fewer than two, nothing is
+  /// checked.
   final List<String> actions;
 
-  /// How far, in logical pixels, two actions on one line may stand apart up
-  /// and down, and two stacked ones differ in width.
+  /// How much the widths of the actions in a column can differ, in logical
+  /// pixels.
   final double tolerance;
 
-  /// Checks the actions open in the app [context] is in (a dialog is in an
-  /// overlay over the screen).
+  /// Checks the actions anywhere in the app of [context], as a dialog isn't
+  /// below its page.
   DesignReport check(BuildContext context) {
     if (actions.length < 2) return DesignReport(label, const []);
     final boxes = <String, Rect>{};

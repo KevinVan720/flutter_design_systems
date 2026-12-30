@@ -16,18 +16,19 @@ import 'tone.dart';
 ///
 /// {@category Feedback}
 enum SpectrumAlertFill {
-  /// An edge.
+  /// With a border in the colour.
   border,
 
-  /// A pale ground.
+  /// On a pale background of the colour.
   subtle,
 
-  /// Filled, with white or black words.
+  /// Filled with the colour.
   bold,
 }
 
-/// Something the reader should know, in the page and there for as long as it is
-/// so. For something that just happened show a toast.
+/// A message in the page that stays there, such as a warning above a form.
+///
+/// For something that has just happened, show a toast.
 ///
 /// ```dart
 /// SpectrumInlineAlert(
@@ -42,7 +43,7 @@ enum SpectrumAlertFill {
 ///
 /// {@category Feedback}
 class SpectrumInlineAlert extends StatelessWidget {
-  /// A box that says [message].
+  /// An alert with [message].
   const SpectrumInlineAlert({
     super.key,
     required this.message,
@@ -55,29 +56,32 @@ class SpectrumInlineAlert extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The message.
   final Widget message;
 
-  /// A short line over it.
+  /// A title above the message.
   final Widget? title;
 
-  /// What its colour and its sign say.
+  /// The kind of message, which sets the colour and the icon. A screen reader
+  /// reads a negative one at once.
   final SpectrumTone tone;
 
   /// How it shows its colour.
   final SpectrumAlertFill fillStyle;
 
-  /// A sign of its own, in place of the tone's.
+  /// An icon instead of the one of its [tone].
   final Widget? icon;
 
-  /// Buttons under the words.
+  /// Buttons under the message.
   final List<Widget> actions;
 
-  /// Called by a cross at its end; no cross when null.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onDismiss;
 
-  /// Its look over [SpectrumThemeData.inlineAlertStyle]: the box, its edge, the
-  /// title, the sign, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.inlineAlertStyle]. `foregroundColor`
+  /// and `textStyle` change only the title.
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override

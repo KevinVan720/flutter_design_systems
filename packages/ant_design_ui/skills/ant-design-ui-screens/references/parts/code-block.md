@@ -20,10 +20,10 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `TextDirection? textDirection`: Which way the lines run; null: from left to right, as code does. Give the reader's direction to words that are no code, such as a changed text.
 - `bool copyable = true`: Whether it offers a copy.
 - `VoidCallback? onCopy`: Told after the code was copied.
-- `String? copyLabel`: The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.
-- `String? copiedLabel`: The copy button's word for a moment after a copy; null: `RawWidgetsLocalizations.copiedLabel`.
+- `String? copyLabel`: The label of the button; "Copy" in the app's language when null.
+- `String? copiedLabel`: The label for a moment after copying; "Copied" in the app's language when null.
 
-`AntCodeBlock.lines(…)`: `lines` one by one: a change, or lines in their colours. Also takes `List<RawCodeLine> lines`. Without `code`.
+`AntCodeBlock.lines(…)`: A block with `lines`, such as the changes to a file or lines with colours. Also takes `List<RawCodeLine> lines`. Without `code`.
 
 ## Review a change
 

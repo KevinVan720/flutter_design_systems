@@ -1,38 +1,14 @@
 part of '../checks.dart';
 
-/// Whether each part a mouse drags says so, and holds what it says from the
-/// first move of a drag to its drop, as ui_core's RawRangeSlider and
-/// RawReorderableList do.
+/// Finds sliders, drag handles and reorderable lists that don't show the right
+/// mouse cursor before or during a drag.
 ///
-/// - **A slider's track and thumb**: over a live slider's track a pointer
-///   shows the click cursor (a click there sets the value, as over
-///   Material's `Slider`), over its thumb a grab cursor: `the slider
-///   "Volume" shows no grab cursor over its thumb`, `... shows the grab
-///   cursor over its track`.
-/// - **One cursor for the whole drag**: a drag from the thumb or from the
-///   track shows grabbing after every move and every frame until the drop,
-///   whatever part of the slider the pointer crosses. A quick hand takes
-///   the pointer past the thumb before a frame brings the thumb under it,
-///   and a cursor that follows the parts under the pointer flickers:
-///   `a drag from the thumb of the slider "Volume" shows click, grabbing
-///   (it changes 6 times), not grabbing throughout`.
-/// - **A drag handle grabs**: a part dragged as a whole (a reorderable
-///   list's handle, a wheel, a knob, a `Draggable`) shows the grab cursor,
-///   and grabbing for the whole drag; one with a cursor of its own (a
-///   divider's resize, a colour area's crosshair) holds that one. Each
-///   reorderable list (an item with the list's move actions) is read at its
-///   first item: `the reorderable item "Milk" shows no grab cursor over it`.
-/// - **Off**: a slider that is off shows nothing that promises a drag (the
-///   arrow).
+/// The track of a slider shows the click cursor, its thumb the grab cursor. A
+/// handle or a [Draggable] shows the grab cursor, or one of its own such as a
+/// resize cursor. During a drag, the grabbing cursor or its own must stay.
 ///
-/// A drag moves along the part (a list's handle along the list, a divider
-/// across its split) in quick steps that stay on the part, and reads the
-/// cursor the mouse tracker shows after each move and after each frame,
-/// from the frame after the drag starts.
-///
-/// The check moves a mouse of its own over the screen and drags each part,
-/// so values change and lists reorder: show the screen afresh before
-/// another check. It takes the tester's `sendEventToBinding` and `pump`:
+/// It drags each of them, so show the screen again before another check. In a
+/// reorderable list, it checks only the first item.
 ///
 /// ```dart
 /// final report = await const DesignDragCursorCheck(label: 'Mine').check(
@@ -42,21 +18,18 @@ part of '../checks.dart';
 /// );
 /// report.verify();
 /// ```
-///
-/// It reads the mouse regions, the semantics and the layout, and no pixels.
 @immutable
 class DesignDragCursorCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignDragCursorCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -67,8 +40,9 @@ class DesignDragCursorCheck implements DesignCheck {
     pump: tester.pump,
   );
 
-  /// Drags each part under [context] that is laid out, painted and on the
-  /// screen.
+  /// Drags what can be dragged under [context]. In a widget test, give it
+  /// `tester.sendEventToBinding` and `tester.pump`, or use
+  /// [DesignChecks.runDesignCheck], which does so.
   Future<DesignReport> check(
     BuildContext context, {
     required Future<void> Function(PointerEvent event) sendEventToBinding,

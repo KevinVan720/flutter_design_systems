@@ -9,7 +9,7 @@ import '../theme/theme.dart';
 import 'action_button.dart';
 import 'popover.dart';
 
-/// A small sign beside a name, which opens a few words about it.
+/// A small button beside something that opens an explanation of it.
 ///
 /// ```dart
 /// const SpectrumContextualHelp(
@@ -20,7 +20,7 @@ import 'popover.dart';
 ///
 /// {@category Overlays}
 class SpectrumContextualHelp extends StatelessWidget {
-  /// Help that starts with [title].
+  /// A button that explains [title].
   const SpectrumContextualHelp({
     super.key,
     required this.title,
@@ -32,25 +32,27 @@ class SpectrumContextualHelp extends StatelessWidget {
     this.style,
   });
 
-  /// The title.
+  /// The title of the explanation.
   final Widget title;
 
-  /// The words under it.
+  /// The explanation.
   final Widget message;
 
-  /// What stands under them: a `SpectrumLink` that leads on.
+  /// Something below the explanation, such as a [SpectrumLink].
   final Widget? footer;
 
-  /// Whether the sign is an i, for something to know, and not a question mark.
+  /// Whether the icon is an "i" instead of a question mark.
   final bool isInfo;
 
-  /// How large the sign's button is.
+  /// The size of the button.
   final SpectrumSize size;
 
-  /// What a screen reader calls the button; "Help" in your words.
+  /// The name of the button for a screen reader; "Show more" in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.popoverStyle]: the piece and the corner.
+  /// The style of the box with the explanation, over
+  /// [SpectrumThemeData.popoverStyle].
   final SpectrumStyle? style;
 
   @override

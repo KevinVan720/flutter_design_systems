@@ -5,12 +5,8 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'content.dart';
 
-/// A heading's words at the reader's text size, at most [most] times their
-/// size, and never so large that its longest word is wider than the space:
-/// it wraps between words, never inside one. A word wider than the space at
-/// the heading's own size (a record's title on a page beside a list) sets
-/// the heading smaller, by what that word needs, down to [least] of its
-/// size; a word wider still stands on one line, cut with an ellipsis.
+/// A heading that wraps only between words. It gets smaller when its longest
+/// word doesn't fit.
 class CivicFitText extends StatelessWidget {
   /// [text] in [style].
   const CivicFitText(
@@ -24,21 +20,19 @@ class CivicFitText extends StatelessWidget {
   /// The text.
   final String text;
 
-  /// Their style.
+  /// The text style.
   final TextStyle style;
 
-  /// Their alignment.
+  /// The alignment.
   final TextAlign? textAlign;
 
-  /// The most the reader's text size grows them by.
+  /// How much the user's text size can enlarge it.
   final double most;
 
-  /// The least a heading sets at, of its own size, to keep a word whole.
+  /// The smallest scale it gets, to keep a word whole.
   static const double least = 0.75;
 
-  /// The text scaler [text] in [style] takes in [maxWidth]: the reader's,
-  /// at most [most] times, and no larger than fits its longest word, down to
-  /// [least] times.
+  /// The text scale with which [text] fits [maxWidth].
   static TextScaler scalerFor(
     BuildContext context,
     String text,
@@ -64,8 +58,7 @@ class CivicFitText extends StatelessWidget {
     return TextScaler.linear(fit);
   }
 
-  /// The width of the widest word of [text] in [style] at [scaler]: what
-  /// Flutter would break between two letters in a narrower space.
+  /// The width of the longest word.
   static double _longestWord(
     BuildContext context,
     String text,
@@ -104,9 +97,8 @@ class CivicFitText extends StatelessWidget {
   );
 }
 
-/// A heading's [slot] as [CivicFitText] sets its text: a [Text]'s words fit
-/// the space (its own style over [style]); any other widget is laid out as
-/// given under [style].
+/// [slot] as a [CivicFitText] when it is a [Text]; any other widget as it is,
+/// in [style].
 Widget civicFitSlot(
   Widget slot, {
   required TextStyle style,
