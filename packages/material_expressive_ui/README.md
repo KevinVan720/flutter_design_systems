@@ -118,7 +118,7 @@ Each of these is a theme value, set with `copyWith`.
   `RawTapTargetScope` raises them. For an in-app text size, put a `MediaQuery` text scaler in `ExpressiveApp(builder:)`.
 - **Languages.** Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`;
   `flutter_localizations` isn't needed. Roboto Flex covers Latin, Greek and Cyrillic; other scripts fall back to the
-  platform's fonts or to `ExpressiveTextTheme.fontFamilyFallback`.
+  platform's fonts, or to the `fallback` of the typefaces you give `ExpressiveTextTheme`.
 
 ## Platforms and requirements
 
