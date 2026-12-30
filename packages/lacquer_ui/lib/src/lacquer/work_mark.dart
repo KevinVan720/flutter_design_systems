@@ -114,7 +114,16 @@ class _SealPainter extends CustomPainter {
     final rect = (Offset.zero & Size.square(s)).deflate(s * .04 + weight / 2);
     final plate = lacquerCutPath(
       rect,
-      BorderRadius.circular(s * .24),
+      // Under Lacquer's own scale its cuts shrink as a card's do.
+      BorderRadius.circular(
+        s *
+            .24 *
+            math.min(
+              1,
+              theme.shapeScheme.corners.medium /
+                  LacquerThemeData.defaultShapeScheme.corners.medium,
+            ),
+      ),
       // Two corners cut square at a quarter of so small a plate leave a cross:
       // with that ornament the seal keeps the stepped cut.
       step: theme.ornament.step == LacquerStep.notch

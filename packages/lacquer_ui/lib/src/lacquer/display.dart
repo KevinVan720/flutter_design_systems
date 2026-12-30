@@ -1353,7 +1353,15 @@ class LacquerBadge extends StatelessWidget {
               ),
             null => BoxDecoration(
               color: fill,
-              borderRadius: layered.borderRadius ?? BorderRadius.circular(10),
+              borderRadius:
+                  layered.borderRadius ??
+                  BorderRadius.circular(
+                    math.min(
+                      10,
+                      theme.shapeScheme.corners.fullMaxRadius ??
+                          double.infinity,
+                    ),
+                  ),
               border: rim.style == BorderStyle.none || rim.width <= 0
                   ? null
                   : Border.all(color: rim.color, width: rim.width),
