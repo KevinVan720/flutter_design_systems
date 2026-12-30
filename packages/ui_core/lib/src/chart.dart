@@ -1632,7 +1632,7 @@ class RawPieChartDetails {
   final Set<WidgetState> states;
 
   /// The outline of [slice], one of [slices]: half of [gap] inside its edges all
-  /// round, so that two slices stand [gap] apart, on whatever ground; and [out]
+  /// round, so that two slices stand [gap] apart, on any background; and [out]
   /// further from the [centre], for the one that is picked.
   Path slicePath(RawPieSliceDetails slice, {double gap = 0, double out = 0}) {
     final half = gap / 2, sweep = slice.sweepAngle.abs();
