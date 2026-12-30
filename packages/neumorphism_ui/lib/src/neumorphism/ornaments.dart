@@ -29,7 +29,7 @@ class _Paint extends CustomPainter {
   bool shouldRepaint(_Paint o) => o.key != key;
 }
 
-/// A paint of a size of its own, keyed by what it draws. Internal to the look's parts.
+/// A widget that paints with [fn], and paints again when [key] changes.
 Widget neumorphicPaint(
   double? w,
   double? h,
@@ -42,22 +42,21 @@ Widget neumorphicPaint(
       : SizedBox(width: w, height: h, child: paint);
 }
 
-/// The LED: a small dome of the pigment. It means this thing is live, and nothing else. Off has no LED at all.
+/// A small light in the accent colour, for something that is on. If it is off, leave the light out.
 ///
 /// ```dart
 /// NeumorphicLed()
 /// ```
 class NeumorphicLed extends StatelessWidget {
-  /// Creates a [NeumorphicLed].
+  /// A light, [size] wide.
   const NeumorphicLed({super.key, this.style, this.size = 8})
     : assert(size > 0);
 
-  /// The indicator diameter in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
-  ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// The style; it overrides [NeumorphicThemeData.markStyle]. Uses only `backgroundColor`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -95,7 +94,7 @@ class NeumorphicLed extends StatelessWidget {
   }
 }
 
-/// An LED at [at], for a part that paints its own.
+/// Paints an LED at [at].
 void neumorphicPaintLed(
   Canvas canvas,
   Offset at,
@@ -126,14 +125,13 @@ void neumorphicPaintLed(
   );
 }
 
-/// Text in the pigment: this is on, now, running. The one way a page writes in it. Say what's live in the text themselves
-/// ('On, 30%', 'Since 19:45'), and only for what's live.
+/// A short text in the accent colour, for something that is on, such as "On, 30%".
 ///
 /// ```dart
 /// NeumorphicLiveText('On, 30%', icon: Icon(NeumorphicGlyphs.flame))
 /// ```
 class NeumorphicLiveText extends StatelessWidget {
-  /// Creates a [NeumorphicLiveText].
+  /// A text that says [text].
   const NeumorphicLiveText(
     this.text, {
     super.key,
@@ -144,24 +142,22 @@ class NeumorphicLiveText extends StatelessWidget {
     this.onTint = false,
   });
 
-  /// The text displayed by this indicator.
+  /// The text.
   final String text;
 
-  /// The glyph displayed with the content.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// A caption's size, not a micro's.
+  /// Whether the text is larger.
   final bool large;
 
-  /// An LED before the text.
+  /// Whether an LED is before the text.
   final bool led;
 
-  /// Standing on a tint of the pigment: a deeper text colour.
+  /// Whether it is on a tint of the accent colour. The text then has a stronger colour.
   final bool onTint;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
-  ///
-  /// Uses only `foreground`, `textStyle` and `iconSize`.
+  /// The style; it overrides [NeumorphicThemeData.labelStyle]. Uses only `foregroundColor`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -210,38 +206,36 @@ class NeumorphicLiveText extends StatelessWidget {
   }
 }
 
-/// Three shapes that tell things apart without a hue, so the pigment stays free for live: a solid dot, a ring, a half.
-/// Geometric category marks, distinguishable without colour.
+/// The shape of a [NeumorphicShapeMark].
 enum NeumorphicMarkShape {
-  /// A filled circular mark.
+  /// A filled circle.
   solid,
 
-  /// An outlined circular mark.
+  /// A ring.
   ring,
 
-  /// A half-filled circular mark.
+  /// A circle with one half filled.
   half,
 }
 
-/// A kind told apart by shape: a calendar, a category, a source. Never by colour.
+/// A small mark for a category, such as one of several calendars. Categories differ by the shape, not by a colour.
 ///
 /// ```dart
 /// NeumorphicShapeMark(NeumorphicMarkShape.ring)
 /// ```
 class NeumorphicShapeMark extends StatelessWidget {
-  /// Creates a [NeumorphicShapeMark].
+  /// A mark with [shape].
   const NeumorphicShapeMark(this.shape, {super.key, this.style, this.size = 10})
     : assert(size > 0);
 
-  /// The geometric mark used to distinguish this category.
+  /// The shape.
   final NeumorphicMarkShape shape;
 
-  /// The square mark size in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
-  ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// The style; it overrides [NeumorphicThemeData.markStyle]. Uses only `foregroundColor`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -288,13 +282,13 @@ class NeumorphicShapeMark extends StatelessWidget {
   }
 }
 
-/// Initials on a raised round cap: a person. [led]: they're here, or it's live.
+/// The initials of a person in a small raised circle. For a picture of a person, use a [NeumorphicAvatar].
 ///
 /// ```dart
 /// NeumorphicMonogram('MA', led: true)
 /// ```
 class NeumorphicMonogram extends StatelessWidget {
-  /// Creates a [NeumorphicMonogram].
+  /// A circle with [initials].
   const NeumorphicMonogram(
     this.initials, {
     super.key,
@@ -303,16 +297,16 @@ class NeumorphicMonogram extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Cap and initials before the avatar component theme.
+  /// The style; it overrides [NeumorphicThemeData.avatarStyle].
   final NeumorphicStyle? style;
 
-  /// The initials shown when no usable image is available.
+  /// The initials.
   final String initials;
 
-  /// The surface diameter in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// Whether to show the live indicator.
+  /// Whether it has an LED, such as for a person who is online.
   final bool led;
   @override
   Widget build(BuildContext context) {
@@ -408,14 +402,13 @@ class NeumorphicMonogram extends StatelessWidget {
   }
 }
 
-/// A glyph in a small pressed round well. [live] sets the pigment in it: this thing is on. Off, it's a text colour glyph.
-/// The glyph grows with the reader's text, and the well round it.
+/// An icon in a small recessed circle. With [live] it has the accent colour, for something that is on.
 ///
 /// ```dart
 /// NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), live: true)
 /// ```
 class NeumorphicIconWell extends StatelessWidget {
-  /// Creates a [NeumorphicIconWell].
+  /// A circle with [icon].
   const NeumorphicIconWell(
     this.icon, {
     super.key,
@@ -425,19 +418,19 @@ class NeumorphicIconWell extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Mark surface before the icon-button component theme.
+  /// The style; it overrides [NeumorphicThemeData.iconButtonStyle].
   final NeumorphicStyle? style;
 
-  /// The glyph displayed with the content.
+  /// The icon.
   final Widget icon;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether it is on, so that the icon has the accent colour.
   final bool live;
 
-  /// The square surface size in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// A square well on the control radius, for something like art: what's playing, a kind of file.
+  /// Whether it is a square with round corners, such as for music or a kind of file.
   final bool square;
   @override
   Widget build(BuildContext context) {
@@ -497,23 +490,21 @@ class NeumorphicIconWell extends StatelessWidget {
   }
 }
 
-/// The brand's mark: a raised round cap with a pressed material dimple.
-/// Accent colour is reserved for actions and explicit live state.
+/// Neumorphism's logo.
 ///
 /// ```dart
 /// NeumorphicBrandMark(size: 36)
 /// ```
 class NeumorphicBrandMark extends StatelessWidget {
-  /// Creates a [NeumorphicBrandMark].
+  /// The logo, [size] wide.
   const NeumorphicBrandMark({super.key, this.style, this.size = 36})
     : assert(size > 0);
 
-  /// The square dimple motif size in logical pixels.
+  /// Its width and height.
   final double size;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
-  ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// The style; it overrides [NeumorphicThemeData.markStyle]. Uses only `backgroundColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -572,23 +563,21 @@ class NeumorphicBrandMark extends StatelessWidget {
   }
 }
 
-/// The look's mark with no pigment: a small moat and dome in the wall. It stands in for a picture and waits with a
-/// page.
+/// A quiet mark in place of a picture, or while a page loads.
 ///
 /// ```dart
 /// NeumorphicMark(size: 44)
 /// ```
 class NeumorphicMark extends StatelessWidget {
-  /// Creates a [NeumorphicMark].
+  /// A mark, [size] wide.
   const NeumorphicMark({super.key, this.style, this.size = 44})
     : assert(size > 0);
 
-  /// The square inset mark size in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
-  ///
-  /// Uses only `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// The style; it overrides [NeumorphicThemeData.markStyle]. Uses only `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -626,7 +615,7 @@ class NeumorphicMark extends StatelessWidget {
   }
 }
 
-/// A moat and a dome at [at], in the wall's colours alone.
+/// Paints the mark of a [NeumorphicMark] at [at].
 void neumorphicPaintDimple(
   Canvas canvas,
   Offset at,
@@ -664,7 +653,7 @@ void neumorphicPaintDimple(
   );
 }
 
-/// A glossy dome in [box]: a knob's cap, a gauge's centre. Its shadow is small and soft, and doesn't need the wall's.
+/// Paints a raised round cap in [box], such as on a knob.
 void neumorphicPaintDome(
   Canvas canvas,
   Rect box,
@@ -694,18 +683,16 @@ void neumorphicPaintDome(
   if (flat) canvas.drawOval(box.deflate(.5), neumorphicStrokePaint(c.quiet, 1));
 }
 
-/// The only line in the look: a 1 px crease over a 1 px catch-light, cut into the wall. Rows draw it themselves.
+/// A thin line between two rows. For one with space round it, use a `NeumorphicDivider`.
 ///
 /// ```dart
 /// NeumorphicEngraved()
 /// ```
 class NeumorphicEngraved extends StatelessWidget {
-  /// Creates a [NeumorphicEngraved].
+  /// A thin line.
   const NeumorphicEngraved({super.key, this.style});
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dividerStyle].
-  ///
-  /// Reads only `side`.
+  /// The style; it overrides [NeumorphicThemeData.dividerStyle]. Uses only `side`.
   final NeumorphicStyle? style;
 
   @override
@@ -752,7 +739,7 @@ class NeumorphicEngraved extends StatelessWidget {
   }
 }
 
-/// An engraved line from [at], [width] long.
+/// Paints a thin line from [at], [width] long.
 void neumorphicPaintEngraved(
   Canvas canvas,
   Offset at,

@@ -8,8 +8,7 @@ import '../tell.dart' show NeumorphicCircularProgressIndicator;
 import '../theme.dart';
 import 'panel.dart';
 
-/// A search on its way, in the list's panel: the look's turning ring and its word. ui_core announces it as it
-/// appears. It stands [inset] in, as the list's rows do.
+/// The row that shows that a search is running, with [inset] at its sides.
 Widget neumorphicSearching(BuildContext context, {double inset = 12}) =>
     Padding(
       padding: EdgeInsets.symmetric(horizontal: inset, vertical: 10),
@@ -29,7 +28,7 @@ Widget neumorphicSearching(BuildContext context, {double inset = 12}) =>
       ),
     );
 
-/// A search that failed, in the list's panel, its row in at [list]'s insets.
+/// The row that shows that a search has failed, in a list with the spaces [list].
 Widget neumorphicSearchFailed(
   RawSearchError failure, {
   required ({double panel, double row}) list,
@@ -41,10 +40,10 @@ Widget neumorphicSearchFailed(
 class _SearchFailed extends StatefulWidget {
   const _SearchFailed({required this.failure, required this.list});
 
-  /// The search that failed.
+  /// The error of the search.
   final RawSearchError failure;
 
-  /// The insets of the list's panel and of its rows.
+  /// The spaces of the list and of its rows.
   final ({double panel, double row}) list;
 
   @override

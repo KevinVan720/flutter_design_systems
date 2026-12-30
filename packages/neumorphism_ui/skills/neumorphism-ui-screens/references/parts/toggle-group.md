@@ -18,18 +18,18 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<NeumorphicButtonSegment<T>> items`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `ValueChanged<Set<T>>? onChanged`: Receives the new selection.
-- `bool multiple = true`: Whether any number may be on.
-- `bool allowEmpty = true`: Whether a one-choice group may be left with none on.
+- `bool multiple = true`: Whether several can be on.
+- `bool allowEmpty = true`: Whether the last one that is on can be turned off, with `multiple` false.
 
 ## Its pieces
 
 `NeumorphicButtonSegment<T>(value, …)`
 
-- `T value`: The stable value represented by this segment.
-- `required Widget label`: The text identifying this item or control.
-- `Widget? icon`: The glyph displayed with the content.
-- `String? semanticLabel`: Spoken text when the visible abbreviation needs expansion.
-- `bool enabled = true`: Whether it can be used.
+- `T value`: Its value.
+- `required Widget label`: Its label.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a layout
 

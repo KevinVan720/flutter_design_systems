@@ -27,15 +27,14 @@ import '../helpers/relief.dart' show NeumorphicReliefDepth, neumorphicElevation;
 double _ang(double v, double lo, double hi) =>
     -135 + 270 * ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
 
-/// One tick of a dial's scale, in the 400 unit box.
+/// A line on the scale of a dial.
 typedef _Tick = ({double deg, int rank, bool on});
 
-/// How far an instrument surface's scale numerals grow with the text: they stand between ticks, and at twice the size they
-/// ran into them. Its readout grows in full (see [_instrument]).
+/// How far the numbers on a scale grow with the user's text size. Larger ones would touch each other.
 const double _faceTextScale = 1.3;
 
-/// An instrument surface: [build] runs with the text scale held at [_faceTextScale] for the scale's numerals, and is handed
-/// the reader's own scaler for the readout and supporting text.
+/// Builds a dial whose scale numbers grow only up to [_faceTextScale]. [build] also gets the user's text size, for all
+/// other texts.
 Widget _instrument(
   BuildContext context,
   Widget Function(BuildContext context, TextScaler reader) build,
@@ -47,7 +46,7 @@ Widget _instrument(
   );
 }
 
-/// [child] at the reader's own text scale, inside an instrument surface.
+/// The [child] in the user's text size, inside a dial.
 Widget _atReader(BuildContext context, TextScaler reader, Widget child) =>
     MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: reader),
@@ -260,8 +259,7 @@ class _DialPainter extends CustomPainter {
   }
 }
 
-/// A figure with a degree sign stands optically centred: the sign hangs out to the right by [hang], so the figure's
-/// digits, not the digits and the sign, sit on the centre.
+/// A number with a degree sign, centred without the sign, which is [hang] further out.
 Widget _hung(String figure, TextStyle style, double hang) {
   final text = Text(figure, textAlign: TextAlign.center, style: style);
   return figure.endsWith('°') && hang != 0
@@ -343,17 +341,17 @@ Widget _dialReadout({
   );
 }
 
-/// The hero of a page you set something on: a fluted dial on the wall, 340 on a phone, 530 on a desktop, not in a card. The pigment arc runs
-/// to the [value] you've set, a long text colour tick marks [now], the ticks between them are lit: what's still to come. Two round keys stand in the
-/// corners a circle leaves. [compact]: on a phone a small dial beside its text, about 130 tall, for a page where this isn't the job.
-/// At larger text sizes the setting has priority in the centre. Longer supporting
-/// text moves below the dial. A value wider than the surface appears above it.
+/// A large dial for the most important value of a page, such as the temperature of a room, with a button for less and
+/// one for more. A long line on its scale shows the current value, [now]. Put it directly on the page and not into a
+/// card.
+///
+/// With [compact] it is small on a phone, with its text beside it.
 ///
 /// ```dart
 /// NeumorphicDial(value: 21.5, min: 10, max: 30, now: 21, label: 'Rising to', labelIcon: Icon(NeumorphicGlyphs.flame), figure: '21.5°', sub: 'Now 21.0°', onDecrease: () {}, onIncrease: () {})
 /// ```
 class NeumorphicDial extends StatelessWidget {
-  /// Creates a [NeumorphicDial].
+  /// A dial at [value], with [figure] in its middle.
   const NeumorphicDial({
     super.key,
     this.style,
@@ -374,37 +372,37 @@ class NeumorphicDial extends StatelessWidget {
     this.compact = false,
   });
 
-  /// What's set, on [min]..[max].
+  /// The value that is set, and the ends of the scale.
   final double value, min, max;
 
-  /// Where it is now: the scale's long tick. None if it has no reading.
+  /// The current value, as a long line on the scale; null shows none.
   final double? now;
 
-  /// A tick every [step]; a heavy, labelled tick every [major]. By default forty ticks and four spans.
+  /// The distance between two lines of the scale, and between two of its numbers. Null takes a round number.
   final double? step, major;
 
-  /// One or two words over the figure, and its glyph. They go to the pigment: this is what's running.
+  /// A short text above the number, such as "Heating". It has the accent colour.
   final String? label;
 
-  /// The glyph displayed beside the dial label.
+  /// An icon beside the label.
   final Widget? labelIcon;
 
-  /// The big figure in the dome.
+  /// The number in the middle, as a text.
   final String figure;
 
-  /// A short line under it.
+  /// A short text below the number.
   final String? sub;
 
-  /// A line under the dial: what this will do, and when.
+  /// A text below the dial, such as what it will do and when, and a second one below that.
   final String? caption, captionDetail;
 
-  /// Called when the decrease key is activated; null disables that key.
+  /// Called when the button for less is pressed; null disables it.
   final VoidCallback? onDecrease;
 
-  /// Called when the increase key is activated; null disables that key.
+  /// Called when the button for more is pressed; null disables it.
   final VoidCallback? onIncrease;
 
-  /// Whether to use the compact arrangement.
+  /// Whether it is small on a phone, with its text beside it.
   final bool compact;
 
   List<_Tick> _ticks(double lo, double hi, double st, double mj, double? n) {
@@ -427,11 +425,8 @@ class NeumorphicDial extends StatelessWidget {
     return out;
   }
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `depth`, and its relief
-  /// ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.dialStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   // A picture with things placed on it (its keys at its foot): one item for ui_core's keyline check, at its box.
@@ -813,7 +808,8 @@ class NeumorphicDial extends StatelessWidget {
   }
 }
 
-/// A scale for a dial that wasn't given one: the smallest 1, 2 or 5 times a power of ten that makes at most six spans, so 40 to 90 reads 40, 50, 60 and never 52.5.
+/// The distance between two numbers on a scale that doesn't set one: 1, 2 or 5 times a power of ten, for at most six
+/// steps.
 double _roundSpan(double range) {
   final want = range / 6;
   final unit = math.pow(10, (math.log(want) / math.ln10).floor()).toDouble();
@@ -866,15 +862,15 @@ class _Say extends StatelessWidget {
   }
 }
 
-/// The same dial counting a span of time: what's on now. 240 on a phone, 300 on a desktop. A tick a minute; the arc to where you are; the
-/// minutes still to come lit in the pigment. The span's two ends stand in the corners a circle leaves. [compact]: on a phone a small
-/// dial beside its text, about 130 tall, so the page's own job shows on the first screen.
+/// A dial for a time that is going on, such as a meeting: how much of it is over and how much is left.
+///
+/// With [compact] it is small on a phone, with its text beside it.
 ///
 /// ```dart
 /// NeumorphicSpanDial(start: '12:30', end: '13:15', elapsed: 35, total: 45, tag: '13:05', figure: '10', unit: 'min left', title: 'A thing that is on now', note: 'A place')
 /// ```
 class NeumorphicSpanDial extends StatelessWidget {
-  /// Creates a [NeumorphicSpanDial].
+  /// A dial from [start] to [end].
   const NeumorphicSpanDial({
     super.key,
     this.style,
@@ -891,38 +887,35 @@ class NeumorphicSpanDial extends StatelessWidget {
     this.compact = false,
   });
 
-  /// The formatted start of the time span.
+  /// The start as a text, such as "09:00".
   final String start;
 
-  /// The formatted end of the time span.
+  /// The end as a text, such as "10:30".
   final String end;
 
-  /// How far along, of [total]: minutes, or any unit.
+  /// How much is over, and how much there is in all, in minutes or in another unit.
   final double elapsed, total;
 
-  /// A short line over the figure, in the pigment: the time now.
+  /// A short text above the number, such as the current time. It has the accent colour.
   final String? tag;
 
-  /// The formatted value to display.
+  /// The number in the middle, as a text.
   final String figure;
 
-  /// Under the figure: 'min left'.
+  /// The text below the number, such as "min left".
   final String? unit;
 
-  /// What the span is, under the dial.
+  /// What the time is for, and a second text, below the dial.
   final String? title, note;
 
-  /// A shape mark before [note].
+  /// A mark before [note].
   final Widget? noteMark;
 
-  /// Whether to use the compact arrangement.
+  /// Whether it is small on a phone, with its text beside it.
   final bool compact;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `depth`, and its relief
-  /// ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.dialStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => _instrument(context, _build);
@@ -1221,14 +1214,13 @@ class _MiniPainter extends CustomPainter {
       o.elevation != elevation;
 }
 
-/// The small dial, by itself: a moat, an arc in it to what's set, a text colour tick at the reading, a dome with the figure. 104 by default. [live]: the arc
-/// is in the pigment, for the one that's running. Off, it's colour.
+/// A small dial that shows a value.
 ///
 /// ```dart
 /// NeumorphicMiniDial(value: 21.5, min: 10, max: 30, now: 21, figure: '21.0°', live: true)
 /// ```
 class NeumorphicMiniDial extends StatelessWidget {
-  /// Creates a [NeumorphicMiniDial].
+  /// A dial from [min] to [max], at [value].
   const NeumorphicMiniDial({
     super.key,
     this.style,
@@ -1242,32 +1234,29 @@ class NeumorphicMiniDial extends StatelessWidget {
   }) : assert(min < max),
        assert(size > 0);
 
-  /// The current value on the dial scale.
+  /// The value.
   final double value;
 
-  /// The lower bound of the dial scale.
+  /// The smallest value of the scale.
   final double min;
 
-  /// The upper bound of the dial scale.
+  /// The largest value of the scale.
   final double max;
 
-  /// An optional reference marker on the dial scale.
+  /// A second value to mark on the scale, such as the current one; null marks none.
   final double? now;
 
-  /// The formatted value to display.
+  /// The text in the middle.
   final String figure;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether it has the accent colour, for something that is on.
   final bool live;
 
-  /// The diameter of the dial face in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `depth`, and its relief
-  /// ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.dialStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => _instrument(context, _build);
@@ -1377,13 +1366,14 @@ class NeumorphicMiniDial extends StatelessWidget {
   }
 }
 
-/// One reading of a few, on the wall: the small dial, a name and a state under it. Set three in a `NeumorphicGridOf` straight into the wall, no slab.
+/// A gauge: a small dial that shows a value, with a name and a second text below it. Put several into a
+/// `NeumorphicGridOf`, directly on the page.
 ///
 /// ```dart
 /// NeumorphicGauge(value: 21.5, min: 10, max: 30, now: 21, figure: '21.0°', name: 'A zone', note: 'Rising to 21.5°', noteIcon: Icon(NeumorphicGlyphs.flame), live: true)
 /// ```
 class NeumorphicGauge extends StatelessWidget {
-  /// Creates a [NeumorphicGauge].
+  /// A gauge from [min] to [max], at [value].
   const NeumorphicGauge({
     super.key,
     this.style,
@@ -1401,34 +1391,34 @@ class NeumorphicGauge extends StatelessWidget {
     this.onPressed,
   }) : assert(min < max);
 
-  /// The current value on the gauge scale.
+  /// The value.
   final double value;
 
-  /// The lower bound of the gauge scale.
+  /// The smallest value of the scale.
   final double min;
 
-  /// The upper bound of the gauge scale.
+  /// The largest value of the scale.
   final double max;
 
-  /// An optional reference marker on the gauge scale.
+  /// A second value to mark on the scale, such as the current one; null marks none.
   final double? now;
 
-  /// The formatted value to display.
+  /// The value as a text, in the middle.
   final String figure;
 
-  /// The name displayed for this item.
+  /// The name below the dial.
   final String name;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text below the name.
   final String? note;
 
-  /// The glyph displayed beside the supporting note.
+  /// An icon before the [note].
   final Widget? noteIcon;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether it has the accent colour, for something that is on.
   final bool live;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null for a gauge that can't be pressed.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -1437,11 +1427,8 @@ class NeumorphicGauge extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `depth`, and its relief
-  /// ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.dialStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   // Its name and note stand under its small dial and grow with the text in full; the dial holds its own face.
@@ -1620,12 +1607,8 @@ class _KnobPainter extends CustomPainter {
       o.elevation != elevation;
 }
 
-/// A round knob, 76: a level you turn, on a scale of ticks that light as it goes.
-///
-/// Without [onChanged] it shows a level. With it, it turns: a press or a drag
-/// points it at the pointer, the arrows step it (Page Up and Page Down a
-/// tenth, Home and End the ends), and a screen reader hears a slider. Focus
-/// lifts its cap, as a slider's thumb rises.
+/// A knob to choose a value from 0 to 1, such as the volume. The user turns it with a drag, a press on its edge or the
+/// arrow keys. Without [onChanged] it only shows the value.
 ///
 /// ```dart
 /// NeumorphicKnob(value: .38)
@@ -1639,7 +1622,7 @@ class _KnobPainter extends CustomPainter {
 /// )
 /// ```
 class NeumorphicKnob extends StatelessWidget {
-  /// Creates a [NeumorphicKnob].
+  /// A knob at [value].
   const NeumorphicKnob({
     super.key,
     this.style,
@@ -1655,25 +1638,25 @@ class NeumorphicKnob extends StatelessWidget {
   }) : assert(value >= 0 && value <= 1),
        assert(divisions == null || divisions > 0);
 
-  /// 0 to 1.
+  /// The value, from 0 to 1.
   final double value;
 
-  /// Called as it turns; null shows the level only.
+  /// Called when it is turned; null only shows the value.
   final ValueChanged<double>? onChanged;
 
-  /// Its stops; null turns it in hundredths.
+  /// The number of steps; null turns it in hundredths.
   final int? divisions;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a screen reader says a value; null: a percentage.
+  /// Writes a value for a screen reader; null reads a percentage.
   final String Function(double value)? semanticFormatter;
 
-  /// Called as a drag or a key starts turning it.
+  /// Called with the value when a drag or a key begins to turn it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends, or after a key turned it.
+  /// Called with the value when a drag or a key has turned it.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro design.focusNode}
@@ -1682,10 +1665,8 @@ class NeumorphicKnob extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
-  ///
-  /// Reads only `minimumSize`, `maximumSize`, `fixedSize` and `depth`, and its
-  /// relief ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.dialStyle]. Uses only `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1823,13 +1804,13 @@ class _KnobLift extends CustomPainter {
       o.c != c || o.elevation != elevation || o.pointer != pointer;
 }
 
-/// A knob with its name and its figure beside it.
+/// A knob that shows a value, with its label and the value as a text beside it.
 ///
 /// ```dart
 /// NeumorphicKnobRow(value: .38, label: 'Level', figure: '38%')
 /// ```
 class NeumorphicKnobRow extends StatelessWidget {
-  /// Creates a [NeumorphicKnobRow].
+  /// A row called [label].
   const NeumorphicKnobRow({
     super.key,
     this.style,
@@ -1838,20 +1819,17 @@ class NeumorphicKnobRow extends StatelessWidget {
     required this.figure,
   }) : assert(value >= 0 && value <= 1);
 
-  /// The normalized knob setting, from zero to one.
+  /// The value, from 0 to 1.
   final double value;
 
-  /// The text identifying this item or control.
+  /// The label.
   final String label;
 
-  /// The formatted value to display.
+  /// The value as a text.
   final String figure;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
-  ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `depth`, and its relief
-  /// ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.dialStyle]. Uses only `foregroundColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1901,13 +1879,13 @@ class NeumorphicKnobRow extends StatelessWidget {
   }
 }
 
-/// A signature's compact form: the object beside its text, straight into the wall, about 130 tall on a phone. The stars draw one with `compact: true`.
+/// A small dial or picture with a text beside it, for the top of a page on a phone.
 ///
 /// ```dart
 /// NeumorphicHeroBand(object: NeumorphicMiniDial(value: 40, figure: '40'), overline: 'Now', title: 'A title', body: 'A line about it')
 /// ```
 class NeumorphicHeroBand extends StatelessWidget {
-  /// Creates a [NeumorphicHeroBand].
+  /// A band with [object] and [title].
   const NeumorphicHeroBand({
     super.key,
     this.style,
@@ -1918,26 +1896,23 @@ class NeumorphicHeroBand extends StatelessWidget {
     this.trailing,
   });
 
-  /// The featured dial, illustration or other supplied widget.
+  /// The dial, the picture or another widget.
   final Widget object;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// Short text displayed above the main heading.
+  /// A small text above the title.
   final String? overline;
 
-  /// Supporting text below the title.
+  /// A text below the title.
   final String? body;
 
-  /// Optional content after the text block.
+  /// A widget below the text, such as a button.
   final Widget? trailing;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.heroStyle].
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `depth`, and its relief
-  /// ([NeumorphicReliefStyle.slot]).
+  /// The style; it overrides [NeumorphicThemeData.heroStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `depth` and a [NeumorphicReliefStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2006,9 +1981,7 @@ class NeumorphicHeroBand extends StatelessWidget {
   }
 }
 
-/// The space between a pair of round keys laid out in their boxes, the first's surface at its start and the second's
-/// at its end, so the surfaces stand ten apart: both boxes' space between the surfaces makes up the rest. A round key's box is
-/// its surface, never under the minimum touch target and as tall as the medium line ([NeumorphicChromeMetrics.lineOf]).
+/// The space between two round buttons, so that their surfaces are 10 apart.
 double _pairGap(BuildContext context) {
   final face = NeumorphicTheme.of(context).density.height(44);
   final box = math.max(
@@ -2018,7 +1991,7 @@ double _pairGap(BuildContext context) {
   return math.max(0, 10 - 2 * (box - face));
 }
 
-/// A surface on the left, or on the right, whichever way the text reads: a dial is not mirrored.
+/// The left or the right side, also in a right-to-left language, because a dial isn't mirrored.
 AlignmentDirectional _left(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
     ? AlignmentDirectional.centerEnd

@@ -26,53 +26,51 @@ import '../helpers/inner_shade.dart';
 import '../helpers/moulded.dart';
 import '../helpers/relief.dart';
 
-/// How a key's swatch is drawn.
-/// The visual key used by a chart legend.
+/// How the legend shows a series.
 enum NeumorphicLegendSwatch {
-  /// A solid mark in the neutral text colour.
+  /// A filled mark in the text colour.
   ink,
 
-  /// A solid mark in the active pigment.
+  /// A filled mark in the accent colour.
   live,
 
-  /// A line sample for a continuous trace.
+  /// A short line, for a line chart.
   line,
 }
 
-/// One line of a chart's key.
+/// An entry of a [NeumorphicLegend].
 class NeumorphicLegendItem {
-  /// Creates a [NeumorphicLegendItem].
+  /// An entry called [label].
   const NeumorphicLegendItem(
     this.label, {
     this.kind = NeumorphicLegendSwatch.ink,
   });
 
-  /// The text identifying this item or control.
+  /// The label.
   final String label;
 
-  /// The stroke or fill represented by this legend entry.
+  /// How its mark is drawn.
   final NeumorphicLegendSwatch kind;
 }
 
-/// A chart's key: a swatch and text per series. A note with no swatch needs [NeumorphicLegendItem.kind] text colour and a blank.
+/// The legend of a chart: a mark and a label for each series.
 ///
 /// ```dart
 /// NeumorphicLegend(const [NeumorphicLegendItem('Used'), NeumorphicLegendItem('Made', kind: NeumorphicLegendSwatch.live)])
 /// ```
 class NeumorphicLegend extends StatelessWidget {
-  /// Creates a [NeumorphicLegend].
+  /// A legend with [items].
   const NeumorphicLegend(this.items, {super.key, this.style, this.note});
 
-  /// The legend entries, in display order.
+  /// The entries, in order.
   final List<NeumorphicLegendItem> items;
 
-  /// Words with no swatch that say what the key is of ('Today'), at its head in bold. At its end, in the items' own
-  /// style, it would read as a series that had lost its swatch.
+  /// A text before the entries that says what the legend is for, such as "Today".
   final String? note;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  /// The style; it overrides [NeumorphicThemeData.chartStyle].
   ///
-  /// Doesn't use `fill`, `edge`, `padding`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `padding`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -184,12 +182,10 @@ class _LineSwatch extends CustomPainter {
   bool shouldRepaint(_LineSwatch old) => old.color != color;
 }
 
-/// The one text colour a chart's bars are printed in: the middle of the theme's bar pair, flat from top to foot, so a bar
-/// reads as a mark on the wall, never a lit, shaded tube.
+/// The colour of the bars in a chart.
 Color _barInk(NeumorphicColors c) => Color.lerp(c.barStart, c.barEnd, .5)!;
 
-/// The picked slot's values raised above the plot on the look's tooltip surface, over the slot [at] (0 to 1 from the
-/// reading start), kept inside the plot. The chart's node says them already, so the readout itself is not announced.
+/// The values of the picked column, shown above the chart at [at], from 0 to 1.
 Widget _readout(BuildContext context, double at, String text) {
   final x = Directionality.of(context) == TextDirection.rtl ? 1 - at : at;
   return Positioned.fill(
@@ -202,8 +198,7 @@ Widget _readout(BuildContext context, double at, String text) {
   );
 }
 
-/// A mark the chart picked (or the keys' place), raised out of the wall in its ink a step further from the ground; the
-/// keys' one risen higher, as keyboard focus raises any part. No stroke: the relief says it.
+/// Draws the picked mark of a chart as raised, and with the keyboard focus further.
 void _raisePicked(
   Canvas canvas,
   Path shape,
@@ -226,11 +221,11 @@ void _raisePicked(
 class _Xaxis extends StatelessWidget {
   const _Xaxis({required this.labels, this.now, this.words, this.ink});
 
-  /// Where to put each word, 0 to 1 across.
+  /// The labels by their place, from 0 to 1.
   final Map<double, String> labels;
   final (double, String)? now;
 
-  /// The chart's style's type and text colour for the text; null: the look's.
+  /// The text style from the chart's style; null uses the default.
   final TextStyle? words;
   final Color? ink;
   @override
@@ -302,19 +297,19 @@ class _TwoWayPainter extends CustomPainter {
   final NeumorphicColors c;
   final bool flat;
 
-  /// How much relief the raised marks keep.
+  /// How much relief the marks keep, from 0 to 1.
   final double relief;
 
-  /// Round-ended bars; false in the square corner family.
+  /// Whether the bars have round ends.
   final bool round;
 
-  /// Whether the slots run right to left, the first at the right.
+  /// Whether the first column is at the right, as in a right-to-left language.
   final bool rtl;
 
-  /// The slot picked, or the keys' place: its bars raised.
+  /// The picked column; null for none.
   final int? picked;
 
-  /// Whether the keys are on the chart: the picked slot risen higher.
+  /// Whether it has the focus.
   final bool focused;
   final List<double> above;
   final Map<int, double> below;
@@ -462,14 +457,16 @@ class _TwoWayPainter extends CustomPainter {
       o.focused != focused;
 }
 
-/// Two directions per slot across a day, mirrored over an engraved axis: what went one way above in the text colour, what came back below in the pigment.
-/// Slots still to come are dots. The dashed line and its bead are now. Bars mean a count in that slot.
+/// A chart with two values for each column, such as the power that a house used and the power that it gave back. One is
+/// a bar above a line, and the other a bar below it in the accent colour.
+///
+/// [now] marks the current time. Later columns are dots.
 ///
 /// ```dart
 /// NeumorphicTwoWayBars(above: const [.6, .5, 1.1], below: const {1: .3}, slots: 24, now: 2.5, labels: const {0: '00', 6: '06', 12: '12'}, nowLabel: '02:30', keys: const [NeumorphicLegendItem('Used'), NeumorphicLegendItem('Made', kind: NeumorphicLegendSwatch.live)])
 /// ```
 class NeumorphicTwoWayBars extends StatelessWidget {
-  /// Creates a [NeumorphicTwoWayBars].
+  /// A chart with the values in [above] and [below].
   const NeumorphicTwoWayBars({
     super.key,
     this.style,
@@ -489,53 +486,47 @@ class NeumorphicTwoWayBars extends StatelessWidget {
   }) : assert(slots >= 0),
        assert((now ?? 0) >= 0 && (now ?? 0) <= slots);
 
-  /// Values drawn above the baseline, one per slot.
+  /// The values above the line, one for each column.
   final List<double> above;
 
-  /// By slot.
+  /// The values below the line, by the index of their column.
   final Map<int, double> below;
 
-  /// The number of positions reserved on the horizontal axis.
+  /// The number of columns.
   final int slots;
 
-  /// Where now stands, in slots: 20.17 is a sixth of the way through slot 20.
+  /// The current time, in columns: 20.5 is in the middle of column 20. Null marks none.
   final double? now;
 
-  /// An axis word per slot.
+  /// The labels below the chart, by the index of their column.
   final Map<int, String> labels;
 
-  /// Each slot's whole name ("01:00"), as its readout shows it, a screen
-  /// reader says it and the table lists it; null, or short: its label, and a
-  /// slot with none is named by its number.
+  /// The full name of each column, such as "01:00", for a screen reader, the table and the values of a picked column.
+  /// Null uses its label, or its number.
   final List<String>? names;
 
-  /// The label attached to the current-position marker.
+  /// The label of the current time.
   final String? nowLabel;
 
-  /// A word over the tallest bar: its value.
+  /// A text above the highest bar, such as its value.
   final String? peak;
 
-  /// The legend entries for the plotted series: the first names what goes above, the second what comes back below,
-  /// as a screen reader and the table say each value.
+  /// The entries of the legend: the first for the values above the line, and the second for those below it.
   final List<NeumorphicLegendItem> keys;
 
-  /// The chart's name for a screen reader; null: its keys' words.
-  ///
-  /// The chart is one tab stop: a pointer over a slot, a finger, or the arrow keys pick a slot, whose bars rise and
-  /// whose values show over the plot; a screen reader hears each slot's values.
+  /// The name for a screen reader; null uses the labels of [keys].
   final String? semanticLabel;
 
   /// What a screen reader hears after the name: the chart's gist.
   final String? semanticSummary;
 
-  /// Whether a disclosure under the chart shows its values as a table. A
-  /// screen reader's "Show data table" opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column header (the slots); null leaves it blank.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  /// The style; it overrides [NeumorphicThemeData.chartStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -778,11 +769,10 @@ class NeumorphicTwoWayBars extends StatelessWidget {
   }
 }
 
-/// The column bars' plot: 280 by 150 units, the base at 146 and [_columnTop] at the top gridline. A plot taller than
-/// 150 units (a stretched card) keeps both margins and stretches the scale between them ([_columnFoot]).
+/// The bottom and the top of the columns in a chart that is 150 high. A higher one keeps the same margins.
 const double _columnBase = 146, _columnTop = 10;
 
-/// The base in a plot [height] units tall, 280 wide: as far over its foot as at 150 units.
+/// The bottom of the columns in a chart that is [height] high.
 double _columnFoot(double height) => height - (150 - _columnBase);
 
 class _ColumnPainter extends CustomPainter {
@@ -802,29 +792,29 @@ class _ColumnPainter extends CustomPainter {
   });
   final NeumorphicColors c;
 
-  /// Round-topped columns; false in the square corner family.
+  /// Whether the columns have a round top.
   final bool round;
 
-  /// The column picked, or the keys' place: raised higher.
+  /// The picked column; null for none.
   final int? picked;
 
-  /// Whether the keys are on the chart: the picked column risen higher.
+  /// Whether it has the focus.
   final bool focused;
 
-  /// Whether the columns run right to left, the first at the right.
+  /// Whether the first column is at the right, as in a right-to-left language.
   final bool rtl;
   final List<double> values;
   final int? now;
   final double? forecast;
 
-  /// The top gridline's value: the scale runs from zero to it.
+  /// The value at the top of the chart.
   final double high;
 
-  /// The gridlines' values, each a round step.
+  /// The values of the horizontal lines.
   final List<double> ticks;
   final bool flat;
 
-  /// How much relief the grooves and the columns keep.
+  /// How much relief the columns keep, from 0 to 1.
   final double relief;
   @override
   void paint(Canvas canvas, Size s) {
@@ -963,15 +953,14 @@ class _ColumnPainter extends CustomPainter {
       o.focused != focused;
 }
 
-/// A few periods side by side, in a well, each in the text colour; the one that's [now] goes to the pigment, with a dashed open cap for where it's heading.
-/// Gridlines stand on round steps from zero, each labelled beside the plot, and a key under it says what the pigment
-/// column is ([nowLabel]) and what its dashed cap is ([forecastLabel]). In a stretched card the plot fills the well.
+/// A column chart, such as for the days of a week. The column at [now] has the accent colour, and a dashed outline
+/// above it shows its [forecast].
 ///
 /// ```dart
 /// NeumorphicColumnBars(values: const [23.9, 22.1, 17.8], labels: const ['Mon', 'Tue', 'Wed'], now: 2, nowLabel: 'Today', forecast: 20.6)
 /// ```
 class NeumorphicColumnBars extends StatelessWidget {
-  /// Creates a [NeumorphicColumnBars].
+  /// A chart with a column for each of the [values].
   const NeumorphicColumnBars({
     super.key,
     this.style,
@@ -988,44 +977,41 @@ class NeumorphicColumnBars extends StatelessWidget {
     this.labelHeader,
   }) : assert((now ?? 0) >= 0);
 
-  /// The height of each column in data units.
+  /// The values, one for each column.
   final List<double> values;
 
-  /// Labels corresponding to the columns.
+  /// The labels of the columns.
   final List<String> labels;
 
-  /// The index of the column emphasized as current.
+  /// The index of the current column; null marks none.
   final int? now;
 
-  /// An optional forecast cap above the current column.
+  /// The value that the current column is expected to reach; null shows none.
   final double? forecast;
 
-  /// What the pigment column is, in the key: 'Today'. Null says the localized 'Now'.
+  /// The label of the current column in the legend; null says "Now".
   final String? nowLabel;
 
-  /// What the dashed cap is, in the key. Null says the localized 'Forecast'.
+  /// The label of the forecast in the legend; null says "Forecast".
   final String? forecastLabel;
 
-  /// A gridline's label and a value's words; null writes the number in the locale's digits.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double value)? format;
 
-  /// The chart's name for a screen reader, and what its values are of.
-  ///
-  /// The chart is one tab stop: a pointer over a column, a finger, or the arrow keys pick a column, which rises and
-  /// whose value shows over the plot; a screen reader hears each column's label and value.
+  /// The name for a screen reader, which also says what the values are.
   final String? semanticLabel;
 
-  /// What a screen reader hears after the name; null says which column is now and its forecast.
+  /// A sentence on what the data shows, for a screen reader; null says which column is the current one, with its
+  /// forecast.
   final String? semanticSummary;
 
-  /// Whether a disclosure under the chart shows its values as a table. A
-  /// screen reader's "Show data table" opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column header (the labels); null leaves it blank.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  /// The style; it overrides [NeumorphicThemeData.chartStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -1366,16 +1352,16 @@ class _StepPainter extends CustomPainter {
   final NeumorphicColors c;
   final bool flat;
 
-  /// How much relief the picked knob keeps.
+  /// How much relief the picked point keeps, from 0 to 1.
   final double relief;
 
-  /// Whether the day runs right to left, its start at the right.
+  /// Whether the chart begins at the right, as in a right-to-left language.
   final bool rtl;
 
-  /// The point picked, or the keys' place (x, y): a knob raised on the curve.
+  /// The picked point; null for none.
   final (double, double)? picked;
 
-  /// Whether the keys are on the chart: the picked knob risen higher.
+  /// Whether it has the focus.
   final bool focused;
   final List<(double, double)> readings, steps;
   final double? now;
@@ -1501,14 +1487,14 @@ class _StepPainter extends CustomPainter {
       o.focused != focused;
 }
 
-/// A reading over a day against what was set: the reading a curve in the text colour that never overshoots a point, the set point a stepped line in the
-/// pigment, solid to now and dashed after. Use it where a target moves in steps.
+/// A line chart of a measured value and of a target that changes in steps, such as the temperature of a room. The
+/// target has the accent colour, and is dashed after [now].
 ///
 /// ```dart
 /// NeumorphicStepLine(readings: const [(0, 18.6), (12, 17.6), (20, 21)], steps: const [(0, 17), (6.5, 20.5), (24, 17)], now: 20, xMax: 24, yMin: 16, yMax: 22, yTicks: const [17, 19, 21], yLabel: '°', xLabels: const [(0, '00'), (12, '12'), (24, '24')])
 /// ```
 class NeumorphicStepLine extends StatelessWidget {
-  /// Creates a [NeumorphicStepLine].
+  /// A chart with [readings] and their target, [steps].
   const NeumorphicStepLine({
     super.key,
     this.style,
@@ -1532,63 +1518,58 @@ class NeumorphicStepLine extends StatelessWidget {
   }) : assert(xMin <= xMax),
        assert(yMin <= yMax);
 
-  /// Ordered x/y observations drawn as the continuous trace.
+  /// The measured values as x and y, in the order of x.
   final List<(double, double)> readings;
 
-  /// Ordered x/y values drawn as a stepped target line.
+  /// The target as x and y, in the order of x. Each value is for the time until the next one.
   final List<(double, double)> steps;
 
-  /// The current x position, or null to omit its marker.
+  /// The current place on the x axis; null marks none.
   final double? now;
 
-  /// The lower bound of the horizontal scale.
+  /// The x value at the start.
   final double xMin;
 
-  /// The upper bound of the horizontal scale.
+  /// The x value at the end.
   final double xMax;
 
-  /// The lower bound of the vertical scale.
+  /// The y value at the bottom.
   final double yMin;
 
-  /// The upper bound of the vertical scale.
+  /// The y value at the top.
   final double yMax;
 
-  /// The values labelled on the vertical axis.
+  /// The y values with a label.
   final List<double> yTicks;
 
-  /// What follows each y figure: a unit, as written (`'°'`; a unit word brings its own space, `' kW'`).
+  /// The unit after each y value, such as "°". Give one that needs a space its space, as in " kW".
   final String yLabel;
 
-  /// Horizontal positions paired with their displayed labels.
+  /// The labels of the x axis, each with its x value.
   final List<(double, String)> xLabels;
 
-  /// A reading's time as its readout shows it, a screen reader says it and
-  /// the table lists it ("04:00"); null: its x label, or the number.
+  /// Writes an x value for a screen reader, the table and a picked reading; null uses its label, or the number.
   final String Function(double x)? formatX;
 
-  /// The legend entries for the plotted series.
+  /// The entries of the legend.
   final List<NeumorphicLegendItem> keys;
 
-  /// Supporting text displayed with the primary content.
+  /// A text beside the legend.
   final String? note;
 
-  /// The chart's name for a screen reader; null: its keys' words.
-  ///
-  /// The chart is one tab stop: a pointer along the plot, a finger, or the arrow keys pick a reading, raised as a knob
-  /// on the curve with its value and the set point's over the plot; a screen reader hears each.
+  /// The name for a screen reader; null uses the labels of [keys].
   final String? semanticLabel;
 
-  /// What a screen reader hears after the name; null: the [note].
+  /// A sentence on what the data shows, for a screen reader; null uses the [note].
   final String? semanticSummary;
 
-  /// Whether a disclosure under the chart shows its readings as a table. A
-  /// screen reader's "Show data table" opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column header (the x values); null leaves it blank.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  /// The style; it overrides [NeumorphicThemeData.chartStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1864,28 +1845,29 @@ class NeumorphicStepLine extends StatelessWidget {
   }
 }
 
-/// One line of a [NeumorphicShareBars].
+/// A row of a [NeumorphicShareBars].
 class NeumorphicShare {
-  /// Creates a [NeumorphicShare].
+  /// A row called [label].
   const NeumorphicShare(this.label, this.figure, this.share);
 
-  /// The text identifying this item or control.
+  /// The label.
   final String label;
 
-  /// The formatted value to display.
+  /// The value as a text.
   final String figure;
 
-  /// 0 to 1, of the whole.
+  /// Its share of the whole, from 0 to 1.
   final double share;
 }
 
-/// How a total splits: a word and its figure over a groove with a bar in the text colour. Longest first. No pigment: these are shares, not live.
+/// The shares of a whole as bars, each with a label and a value, such as the power that each room uses. Begin with the
+/// largest one.
 ///
 /// ```dart
 /// NeumorphicShareBars(rows: const [NeumorphicShare('A kind', '9.4', .53), NeumorphicShare('Another', '3.1', .17)])
 /// ```
 class NeumorphicShareBars extends StatelessWidget {
-  /// Creates a [NeumorphicShareBars].
+  /// A bar for each of the [rows].
   const NeumorphicShareBars({
     super.key,
     this.style,
@@ -1896,28 +1878,24 @@ class NeumorphicShareBars extends StatelessWidget {
     this.interaction = RawChartInteraction.tapOnly,
   });
 
-  /// The shares, in display order.
+  /// The rows, in order.
   final List<NeumorphicShare> rows;
 
-  /// A small head over them.
+  /// The title.
   final String? title;
 
-  /// The rows' name for a screen reader; null: the [title].
-  ///
-  /// The rows are one tab stop: a pointer over a row, a tap, or the Up and Down keys pick a row, whose bar rises; a
-  /// screen reader hears each row's word, figure and share.
+  /// The name for a screen reader; null uses the [title].
   final String? semanticLabel;
 
   /// What a screen reader hears after the name: the whole they split.
   final String? semanticSummary;
 
-  /// What a pointer does on the rows: by default a tap picks a row and a drag
-  /// scrolls the page they stand in.
+  /// What a press and a drag on the rows do. By default a press picks a row, and a drag scrolls the page.
   final RawChartInteraction interaction;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  /// The style; it overrides [NeumorphicThemeData.chartStyle].
   ///
-  /// Doesn't use `edge`, `padding` and `iconSize`.
+  /// Doesn't use `sideColor`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

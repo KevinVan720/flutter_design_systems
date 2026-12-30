@@ -8,10 +8,9 @@ import '../rows.dart' show NeumorphicRuled;
 import '../theme.dart';
 import 'part_layout.dart' show NeumorphicColumn, NeumorphicFill, NeumorphicGrow;
 
-/// A chart and, on request, its values as a table under it: a screen reader's "Show data table" opens it, and with
-/// [toggle] a disclosure under the chart opens and closes it for anyone. Once open, the disclosure stays to close it.
+/// A chart that can show its values as a table below it.
 class NeumorphicChartWithTable extends StatefulWidget {
-  /// A chart with its table under it on request.
+  /// A chart with its table.
   const NeumorphicChartWithTable({
     super.key,
     required this.chart,
@@ -20,17 +19,16 @@ class NeumorphicChartWithTable extends StatefulWidget {
     this.grow = false,
   });
 
-  /// The chart, given what opens the table (its `onShowTable`).
+  /// Builds the chart; it is given what opens the table.
   final Widget Function(VoidCallback showTable) chart;
 
-  /// The table, built while it is open.
+  /// Builds the table.
   final Widget Function() table;
 
-  /// Whether a disclosure under the chart opens the table for anyone.
+  /// Whether everyone gets a button that shows the table; a screen reader always has it.
   final bool toggle;
 
-  /// Whether the chart takes the slack of a stretched column, as a
-  /// `NeumorphicGrow` child does (a chart that stands at the well's foot).
+  /// Whether the chart takes the height that is left in its column.
   final bool grow;
 
   @override
@@ -90,8 +88,7 @@ class _NeumorphicChartWithTableState extends State<NeumorphicChartWithTable> {
   }
 }
 
-/// A cell of a chart's table, as `NeumorphicTable` sets one: the headings in the caption's type, the rows parted by
-/// the look's crease, figures at the end in tabular widths.
+/// A cell in the table of a chart.
 Widget neumorphicChartTableCell(
   BuildContext context,
   RawChartTableCellDetails cell,

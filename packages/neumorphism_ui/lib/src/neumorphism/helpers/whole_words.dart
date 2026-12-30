@@ -7,9 +7,8 @@ import 'package:flutter/widgets.dart';
 
 import 'part_layout.dart' show neumorphicWidestWord;
 
-/// The text scale for [text] in [style] across [width]: the reader's own, or less where its longest word would break in
-/// two at it (at twice the text a sheet's "Neumorphism gallery" would break into "Neumorphis" and "m"). Never under no
-/// scaling, so a word longer than the width at the size as set still breaks, as it would without this.
+/// The text scale for [text] in [width]: the user's own, or a smaller one if the longest word would be broken. It never
+/// gets smaller than the text without scaling.
 TextScaler neumorphicWholeWordScaler(
   BuildContext context,
   String text,
@@ -26,11 +25,10 @@ TextScaler neumorphicWholeWordScaler(
   return TextScaler.linear(math.max(1, reader * (width - 1) / widest));
 }
 
-/// [child], one text, laid out as given while its longest word fits the width;
-/// where that word is wider (large text on a small button) the whole text is set
-/// smaller, just enough for it, before the word breaks in two.
+/// Makes the text in [child] smaller when its longest word is wider than the space, such as large text on a small
+/// button.
 class NeumorphicWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps the words of [child] whole.
+  /// [child] with whole words.
   const NeumorphicWholeWords({super.key, required Widget super.child});
 
   @override

@@ -7,7 +7,7 @@ A text field that is checked in a form.
 `NeumorphicTextFormField(…)`
 
 - `required String labelText`
-- `TextEditingController? controller`: The text's controller, when the page keeps one; without it the field keeps its own, started at the initial value.
+- `TextEditingController? controller`: The text; null creates a controller with the initial value.
 - `String? initialValue`
 - `FocusNode? focusNode`
 - `String? hintText`
@@ -22,7 +22,7 @@ A text field that is checked in a form.
 - `List<TextInputFormatter>? inputFormatters`
 - `int? maxLength`
 - `int maxLines = 1`
-- `ValueChanged<String>? onChanged`: Called as the text changes, and with the initial text when the form resets.
+- `ValueChanged<String>? onChanged`: Called as the text changes, also when the form is reset.
 - `ValueChanged<String>? onFieldSubmitted`
 - `VoidCallback? onEditingComplete`
 - `FormFieldSetter<String>? onSaved`: An optional method to call with the final value when the form is saved via `FormState.save`.
@@ -37,9 +37,9 @@ Any control with its label over it and its help under it.
 
 `NeumorphicFormGroup(…)`
 
-- `required String labelText`: The text identifying this item or control.
-- `String? helperText`: Supporting instructions below the group label.
-- `required Widget child`: The content placed inside this component.
+- `required String labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `required Widget child`: The control.
 
 ## `NeumorphicFieldset`
 
@@ -51,9 +51,9 @@ Controls that answer one question together.
 - `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, shown instead of `helperText`.
-- `bool required = false`: Whether an answer is required: a mark after the legend, "required" spoken.
+- `bool required = false`: Whether an answer is needed.
 - `bool enabled = true`: Whether it can be used.
-- `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
+- `Axis direction = Axis.vertical`: Whether the controls are in a column or in a row that wraps.
 
 ## `NeumorphicSwitchRow`
 
@@ -62,14 +62,14 @@ A setting with its switch.
 `NeumorphicSwitchRow(…)`
 
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `required Widget label`: The text identifying this item or control.
-- `Widget? subtitle`: Supporting text displayed with the primary content.
-- `required bool value`: Whether the switch is on.
-- `ValueChanged<bool>? onChanged`: Reports a user-requested value change; update the supplied value to reflect it.
+- `required Widget label`: The label.
+- `Widget? subtitle`: The text below the label.
+- `required bool value`: Whether it is on.
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `Widget? leading`: A decorative mark inside the row's single activation target.
+- `Widget? leading`: A widget before the label, such as an icon.
 
-`NeumorphicSwitchRow.check(…)`: The switch row with the checkbox's box in the switch's place: its words in the title type, the box on the row's end edge where a switch stands, and the whole row one target heard as one checkbox.
+`NeumorphicSwitchRow.check(…)`: The same row with a checkbox at its end in place of the switch.
 
 ## `NeumorphicDateField`
 
@@ -77,14 +77,14 @@ A day in a form.
 
 `NeumorphicDateField(…)`
 
-- `required String labelText`: The text over the groove, the field's spoken name and the calendar's title.
-- `required DateTime? value`: The day shown; null shows the `hintText`.
-- `required ValueChanged<DateTime>? onChanged`: Hands over the day chosen in the calendar.
-- `DateTime? firstDate`: The first day that can be chosen; null sets no limit.
-- `DateTime? lastDate`: The last day that can be chosen; null sets no limit.
-- `String? hintText`: What the groove says before a day is chosen ("Choose a date", by default).
+- `required String labelText`: The label above it.
+- `required DateTime? value`: The chosen day; null shows `hintText`.
+- `required ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
+- `DateTime? firstDate`: The first day that can be chosen; null is 1 January 1900.
+- `DateTime? lastDate`: The last day that can be chosen; null is 31 December 2100.
+- `String? hintText`: Shown while no day is chosen; null says "Choose a date" in the user's language.
 - `String? helperText`: The help text under it.
-- `String? errorText`: A failure under the groove, with the look's error mark at its end.
+- `String? errorText`: The error text under it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
@@ -94,9 +94,9 @@ One of a few options as tiles.
 
 `NeumorphicChoices(…)`
 
-- `required List<NeumorphicChoice> options`: The available choices, in display order.
-- `String? value`: The value of the value option; none, if null.
-- `ValueChanged<String>? onChanged`: Reports a user-requested value change; update the supplied value to reflect it.
+- `required List<NeumorphicChoice> options`: The options, in order.
+- `String? value`: The value of the chosen option; null for none.
+- `ValueChanged<String>? onChanged`: Called with the new value; null disables it.
 
 ## `NeumorphicList`
 
@@ -104,7 +104,7 @@ Rows with a crease between them, on a slab or a card.
 
 `NeumorphicList(…)`
 
-- `required List<Widget> children`: The content widgets, in reading order.
+- `required List<Widget> children`: The rows.
 
 ## `NeumorphicKvRow`
 
@@ -112,10 +112,10 @@ A label and its value on one line.
 
 `NeumorphicKvRow(…)`
 
-- `required Widget label`: The text identifying this item or control.
-- `required Widget value`: The formatted value paired with the label.
-- `bool isFirst = false`: No rule above, whatever its list says.
-- `bool live = false`: The value is live: pigment text.
+- `required Widget label`: The label.
+- `required Widget value`: The value, usually a `Text`.
+- `bool isFirst = false`: Whether it has no line above it.
+- `bool live = false`: Whether the value is for something that is on, so that it has the accent colour.
 
 ## `NeumorphicTotalRow`
 
@@ -123,8 +123,8 @@ A list's last line: what it adds up to.
 
 `NeumorphicTotalRow(…)`
 
-- `required Widget label`: The text identifying this item or control.
-- `required Widget value`: The formatted total paired with the label.
+- `required Widget label`: The label.
+- `required Widget value`: The total, usually a `Text`.
 
 ## `NeumorphicTodoRow`
 
@@ -132,12 +132,12 @@ A thing to do: a round check and its text.
 
 `NeumorphicTodoRow(…)`
 
-- `required Widget title`: The primary heading.
-- `Widget? note`: Supporting text displayed with the primary content.
-- `bool value = false`: Whether the task is complete.
-- `bool live = false`: Whether to emphasize the active state with the pigment colour.
-- `ValueChanged<bool>? onChanged`: Reports a user-requested value change; update the supplied value to reflect it.
-- `bool isFirst = false`: No rule above, whatever its list says.
+- `required Widget title`: The title.
+- `Widget? note`: A second text below the title.
+- `bool value = false`: Whether the task is done.
+- `bool live = false`: Whether it is due now.
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `bool isFirst = false`: Whether it has no line above it.
 
 ## `NeumorphicStepRow`
 
@@ -145,11 +145,11 @@ One timed step of a list.
 
 `NeumorphicStepRow(…)`
 
-- `required Widget time`: The displayed time of this step.
-- `required Widget title`: The primary heading.
-- `Widget? value`: An optional formatted value at the end of the row.
-- `NeumorphicStepStatus state = NeumorphicStepStatus.past`: Whether this step is past, current or upcoming.
-- `bool isFirst = false`: No rule above, whatever its list says.
+- `required Widget time`: The time, usually a `Text`.
+- `required Widget title`: The title.
+- `Widget? value`: A value at the end, usually a `Text`.
+- `NeumorphicStepStatus state = NeumorphicStepStatus.past`: Whether the step is over, going on or still to come.
+- `bool isFirst = false`: Whether it has no line above it.
 
 ## `NeumorphicHoldToConfirm`
 
@@ -157,14 +157,14 @@ A key that goes in and fills while it is held, for what can't be undone.
 
 `NeumorphicHoldToConfirm(…)`
 
-- `required String label`: The words on the key: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The glyph before the words; null: none, or a warning where it deletes something.
-- `bool isDestructiveAction = false`: Whether it deletes something: its glyph and words are in the danger text colour, and so is what fills the key.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The text on the button, which says what it does.
+- `required RawConfirmCallback? onConfirm`: Called when it has been held long enough; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The text while the Future of `onConfirm` runs; null says "Working" in the user's language.
+- `String? doneLabel`: The text when it is done; null says "Done" in the user's language.
+- `Widget? icon`: An icon before the text; null shows none, or a warning with `isDestructiveAction`.
+- `bool isDestructiveAction = false`: Whether it destroys something.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
@@ -172,8 +172,8 @@ A key that goes in and fills while it is held, for what can't be undone.
 
 `NeumorphicChoice(…)`
 
-- `required Widget label`: The text identifying this item or control.
-- `Widget? note`: Supporting text displayed with the primary content.
-- `String? value`: The stable value returned when this choice is selected.
+- `required Widget label`: Its label.
+- `Widget? note`: A second text below the label.
+- `String? value`: The value; null uses the text of the label.
 
 `NeumorphicStepStatus`: `past`, `live`, `next`

@@ -17,16 +17,16 @@ Chips are small labels that each turn a filter on or off.
 - `required Widget label`: Condition applied by the chip.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `Widget? icon`: The glyph displayed with the content.
-- `Widget? leading`: Optional content before the main text.
-- `Widget? trailingIcon`: An optional glyph after the label.
+- `Widget? icon`: An icon before the label.
+- `Widget? leading`: A widget before the label, in place of `icon`.
+- `Widget? trailingIcon`: An icon after the label.
 - `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
-- `VoidCallback? onDeleted`: Called by the separate delete target when deletion is offered.
-- `String? deleteLabel`: The accessible label of the delete target; null uses localizations.
-- `bool isEnabled = true`: Whether the control accepts user interaction.
+- `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
+- `String? deleteLabel`: The name of the remove button for a screen reader; null uses a text in the user's language.
+- `bool isEnabled = true`: Whether it can be used.
 - `bool selected = false`: Whether the saved-items filter is active.
-- `bool live = false`: Whether to emphasize the active state with the pigment colour.
-- `bool dense = false`: Whether to use the compact chip surface.
+- `bool live = false`: Whether the icon has the accent colour, for a chip that isn't selected.
+- `bool dense = false`: Whether it is smaller.
 
 ## Filter saved items
 

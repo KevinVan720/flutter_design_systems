@@ -8,15 +8,13 @@ import 'package:flutter/widgets.dart';
 import '../shapes.dart';
 import '../theme.dart';
 
-/// A point on a circle, [deg] clockwise from 12 o'clock.
+/// The point on a circle at [deg], clockwise from the top.
 Offset neumorphicDialPoint(double cx, double cy, double r, double deg) {
   final a = deg * math.pi / 180;
   return Offset(cx + r * math.sin(a), cy - r * math.cos(a));
 }
 
-/// An arc from [d0] to [d1], clockwise from 12 o'clock.
-///
-/// Drawn as an arc, not as a path that holds one: the web's engine draws a picture of such a path in every frame.
+/// Draws an arc from [d0] to [d1], clockwise from the top. A path with an arc in it would be slower on the web.
 void neumorphicDialArc(
   Canvas canvas,
   Offset center,
@@ -32,8 +30,7 @@ void neumorphicDialArc(
   paint,
 );
 
-/// A linear gradient across [box] at [deg] degrees: 0 runs up, 90 to the
-/// right, and the line reaches the box's corners (CSS's `linear-gradient`).
+/// A linear gradient over [box] in the direction [deg]: 0 is up and 90 is to the right, as in CSS.
 ui.Gradient neumorphicLinearGradient(
   Rect box,
   double deg,
@@ -52,8 +49,7 @@ ui.Gradient neumorphicLinearGradient(
   );
 }
 
-/// A circular gradient from ([x], [y]), fractions of [box], out to its
-/// farthest corner (CSS's `radial-gradient(circle at x y)`).
+/// A round gradient from the point at [x] and [y], given from 0 to 1 of [box], to the corner that is furthest away.
 ui.Gradient neumorphicRadialGradient(
   Rect box,
   double x,
@@ -71,7 +67,7 @@ ui.Gradient neumorphicRadialGradient(
   return ui.Gradient.radial(c, far, colors, stops);
 }
 
-/// An antialiased stroke, with round joins and optionally round caps.
+/// A paint for a line, with round corners and, with [round], round ends.
 Paint neumorphicStrokePaint(Color color, double width, {bool round = true}) =>
     Paint()
       ..style = PaintingStyle.stroke
@@ -81,13 +77,13 @@ Paint neumorphicStrokePaint(Color color, double width, {bool round = true}) =>
       ..color = color
       ..isAntiAlias = true;
 
-/// An antialiased solid fill.
+/// A paint that fills with [color].
 Paint neumorphicFillPaint(Color color) => Paint()
   ..style = PaintingStyle.fill
   ..color = color
   ..isAntiAlias = true;
 
-/// Joins [pts] with straight segments, closing the last segment by default.
+/// A path of straight lines through [pts]. With [close] it goes back to the first one.
 Path neumorphicPolyPath(Iterable<Offset> pts, {bool close = true}) {
   final p = Path();
   var first = true;
@@ -99,7 +95,7 @@ Path neumorphicPolyPath(Iterable<Offset> pts, {bool close = true}) {
   return p;
 }
 
-/// A dashed copy of a straight-sided or curved [path].
+/// The [path] as dashes that are [on] long and [off] apart.
 Path neumorphicDashed(Path path, double on, double off) {
   final out = Path();
   for (final m in path.computeMetrics()) {
@@ -112,7 +108,7 @@ Path neumorphicDashed(Path path, double on, double off) {
   return out;
 }
 
-/// A monotone cubic through [pts], so a curve never overshoots a reading (Fritsch and Carlson).
+/// A smooth curve through [pts] that never goes higher or lower than they do.
 Path neumorphicMonotonePath(List<Offset> pts) {
   final p = Path();
   if (pts.isEmpty) return p;
@@ -161,8 +157,7 @@ Path neumorphicMonotonePath(List<Offset> pts) {
   return p;
 }
 
-/// A theme's pill becomes its rounded content frame when its text needs more
-/// than one line. Explicit widget styles remain the caller's shape choice.
+/// The shape for a text: a [shape] with round ends becomes a rounded rectangle if the text needs more than one line.
 OutlinedBorder? neumorphicInlineRoleShape(
   BuildContext context, {
   required OutlinedBorder? shape,
@@ -188,9 +183,7 @@ OutlinedBorder? neumorphicInlineRoleShape(
   return wraps ? const NeumorphicRoundedBorder() : shape;
 }
 
-/// [padding] less a one-line surface's [cut] (its shape's cut-in) at the top and bottom. The two are distances from the
-/// same edge, so the line clears the larger of them, not their sum: a 36 pill holds its 20 line instead of standing
-/// 50 high. Sideways they still add, as the cut-in is where a stadium's ends round off and the padding is the space after.
+/// The [padding] without the space that the corners, [cut], already take at the top and the bottom.
 EdgeInsets neumorphicClearOfCut(EdgeInsets padding, EdgeInsets cut) =>
     EdgeInsets.fromLTRB(
       padding.left,
@@ -199,8 +192,7 @@ EdgeInsets neumorphicClearOfCut(EdgeInsets padding, EdgeInsets cut) =>
       math.max(0.0, padding.bottom - cut.bottom),
     );
 
-/// The corner at [b] between [a] and [c], rounded by the look's least corner (law 8): where the round leaves the line
-/// from [a], its middle, where it meets the line to [c], and its radius (less where the lines are too short for it).
+/// The rounded corner at [b], between [a] and [c]: where its curve begins, its middle, where it ends, and its radius.
 ({Offset start, Offset mid, Offset end, double radius}) neumorphicCorner(
   Offset a,
   Offset b,
@@ -223,7 +215,7 @@ EdgeInsets neumorphicClearOfCut(EdgeInsets padding, EdgeInsets cut) =>
   );
 }
 
-/// A polygon (or with [close] false, a line) through [pts], every corner rounded as [neumorphicCorner] rounds it.
+/// A path through [pts] with rounded corners. With [close] it goes back to the first one.
 Path neumorphicRoundedPath(List<Offset> pts, {bool close = true}) {
   final n = pts.length;
   final path = Path();
@@ -256,15 +248,12 @@ Path neumorphicRoundedPath(List<Offset> pts, {bool close = true}) {
   return path;
 }
 
-/// A clip that cuts only at a box's start and end, or only at its top and bottom: open the other way by the box's
-/// own size, more than any cast the look throws. Where a box clips what slides or scrolls along one axis, the light
-/// and shadow of what it holds still reach past it across the other.
+/// A clip that cuts only along one axis, so that shadows stay whole along the other.
 class NeumorphicOneAxisClipper extends CustomClipper<Rect> {
-  /// Cuts at the box's [axis] ends only: [Axis.horizontal] cuts its start and end, [Axis.vertical] its top and
-  /// bottom.
+  /// Cuts at the ends of [axis].
   const NeumorphicOneAxisClipper(this.axis);
 
-  /// The axis along which the box clips.
+  /// The axis along which it cuts.
   final Axis axis;
 
   @override
@@ -287,8 +276,7 @@ class NeumorphicOneAxisClipper extends CustomClipper<Rect> {
       oldClipper.axis != axis;
 }
 
-/// A round step at least [raw], for a chart's gridlines: 1, 2, 2.5 or 5 times a power of ten. The look's grid, four
-/// intervals at most, takes quarters (0, 2.5, 5, 7.5, 10); ui_core's nice scales step by 1, 2 and 5 only.
+/// A round distance between the lines of a chart, at least [raw]: 1, 2, 2.5 or 5 times a power of ten.
 double neumorphicRoundStep(double raw) {
   if (!raw.isFinite || raw <= 0) return 1;
   final power = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();

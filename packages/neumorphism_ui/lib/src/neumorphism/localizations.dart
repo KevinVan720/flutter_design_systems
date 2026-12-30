@@ -9,21 +9,20 @@ import 'package:ui_core/ui_core.dart' show RawSortDirection;
 import 'package:ui_core/ui_core.dart'
     show RawWidgetsLocalizations, RawPickerWords, RawTimeOfDay;
 
-/// The strings Neumorphism's parts say when the caller gives none. English ships ([NeumorphicLocalizationsEn]); another language is a
-/// subclass and a delegate that loads it. The shipped [delegate] serves every locale: its dates and numbers are the
-/// locale's, and the strings every look shares (the time picker's among them) are ui_core's [RawWidgetsLocalizations] in the
-/// reader's language. With no delegate installed, the parts speak English.
+/// The texts of Neumorphism's components that ui_core doesn't have, such as "Drop files here". They are in English.
+///
+/// For another language, extend this class and load it with a `LocalizationsDelegate` of your own. Common texts, such
+/// as Cancel and Close, are those of `RawWidgetsLocalizations` and come in 30 languages. Numbers and dates are in the
+/// language of the app.
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [NeumorphicLocalizations.delegate], home: home)
 /// ```
 abstract class NeumorphicLocalizations {
-  /// Const constructor, for subclasses.
+  /// For a class that extends it.
   const NeumorphicLocalizations();
 
-  /// The strings in force at [context]. The strings every look shares (Cancel, Close, Today, "3 of 10" and the rest) come
-  /// from ui_core's [RawWidgetsLocalizations], which an app translates by extending `DefaultRawWidgetsLocalizations`; the
-  /// shipped delegate adds only the dates and numbers of its locale. An app's own subclass speaks for itself.
+  /// The texts at [context].
   static NeumorphicLocalizations of(BuildContext context) {
     final installed = Localizations.of<NeumorphicLocalizations>(
       context,
@@ -42,15 +41,14 @@ abstract class NeumorphicLocalizations {
     );
   }
 
-  /// The locale the dates and numbers are written in, as a locale name ('en_US', 'de').
+  /// The language and the country of the numbers and dates, such as "en_US" or "de".
   String get localeName => 'en_US';
 
   // The dates and numbers below are ui_core's, in [localeName].
   RawWidgetsLocalizations get _shared =>
       RawWidgetsLocalizations.forLocale(_localeFromName(localeName));
 
-  /// A number using this locale's digits, grouping and decimal separator; with the shipped delegate, ui_core's
-  /// `formatDecimal` in the reader's language (Arabic's in Arabic-Indic digits).
+  /// A number, such as "1,234.5" in English, with at most [maximumFractionDigits] digits after the point.
   String formatNumber(num value, {int maximumFractionDigits = 1}) {
     final scale = math.pow(10, maximumFractionDigits);
     final rounded = value is int ? value : (value * scale).round() / scale;
@@ -60,337 +58,328 @@ abstract class NeumorphicLocalizations {
     );
   }
 
-  /// A calendar day's visible number.
+  /// The number of a day in a calendar.
   String formatDay(DateTime date) =>
       _shared.formatDecimal(date.day, fractionDigits: 0);
 
-  /// A date's full spoken label, including its month and year.
+  /// A full date, such as "Thursday, November 26, 2026".
   String formatFullDate(DateTime date) => _shared.formatFullDate(date);
 
-  /// A date picker's month heading.
+  /// A month and its year, such as "November 2026".
   String formatMonthYear(DateTime date) => _shared.formatMonthYear(date);
 
-  /// A value from zero to one, spoken as a percentage.
+  /// A fraction as a percentage: 0.42 is "42%".
   String formatPercent(num value) => _shared.formatPercent(value.toDouble());
 
-  /// An hour and minute in the day tray's 24-hour scale.
+  /// A time with 24 hours, such as "16:05".
   String formatTime(DateTime time) => _shared.formatTimeOfDay(
     RawTimeOfDay(hour: time.hour, minute: time.minute),
     alwaysUse24HourFormat: true,
   );
 
-  /// A chart's empty-data message.
+  /// Shown in a chart without data.
   String get nothingToShow => 'Nothing to show yet';
 
-  /// A verification field with no caller-provided label.
+  /// The label of a field for a code that has none.
   String get verificationCode => 'Verification code';
 
-  /// Notice tone headings, when the caller supplies no title.
+  /// The title of a message that informs.
   String get information => 'Information';
 
-  /// A successful notice's heading when the caller supplies none.
+  /// The title of a message that something worked.
   String get success => 'Success';
 
-  /// A warning notice's heading when the caller supplies none.
+  /// The title of a warning.
   String get warning => 'Warning';
 
-  /// An error notice's heading when the caller supplies none.
+  /// The title of an error message.
   String get error => 'Error';
 
-  /// The current calendar day.
+  /// The current day.
   String get today => 'Today';
 
-  /// The toaster's region, for a screen reader.
+  /// The name of the area with the snack bars, for a screen reader.
   String get notifications => 'Notifications';
 
-  /// A menu bar's name, for a screen reader.
+  /// The name of a menu bar, for a screen reader.
   String get menu => 'Menu';
 
-  /// A page's spoken position.
+  /// The place of a page among all pages, for a screen reader.
   String pageOf(int page, int count) =>
       'Page ${formatNumber(page)} of ${formatNumber(count)}';
 
-  /// A step's spoken position.
+  /// The place in a series of steps, from 1: "Step 2 of 4".
   String stepOf(int step, int count) =>
       'Step ${formatNumber(step)} of ${formatNumber(count)}';
 
-  /// A date range's length after its dates: '1 night', '4 nights'. Concrete, so a delegate written before it still
-  /// builds. A translation gives each plural form its language has (Polish: one '1 noc', few '2 noce', many
-  /// '5 nocy').
+  /// How long a range of days is, such as "4 nights". Give every plural form that your language has.
   String nights(int count) => count == 1
       ? '${formatNumber(count)} night'
       : '${formatNumber(count)} nights';
 
-  /// Pagination's step back a page.
+  /// The button for the previous page.
   String get previousPage => 'Previous page';
 
-  /// Pagination's step on a page.
+  /// The button for the next page.
   String get nextPage => 'Next page';
 
-  /// A carousel's step back an item.
+  /// The button for the previous slide of a carousel.
   String get previous => 'Previous';
 
-  /// A carousel's step on an item.
+  /// The button for the next slide of a carousel.
   String get next => 'Next';
 
-  /// The breadcrumb trail's name.
+  /// The name of a breadcrumb for a screen reader.
   String get breadcrumbs => 'Breadcrumbs';
 
-  /// A rating's spoken value: '3 of 5'.
+  /// A rating for a screen reader, such as "3 of 5".
   String ratingOf(num value, int count) =>
       '${formatNumber(value)} of ${formatNumber(count)}';
 
-  /// A file drop's button.
+  /// The button of a file upload.
   String get chooseFiles => 'Choose files';
 
-  /// A file drop's title when the caller supplies none.
+  /// The title of a file upload.
   String get dropFiles => 'Drop files here';
 
-  /// A file drop's title while files are held over it.
+  /// The title of a file upload while a file is held over it.
   String get releaseToAdd => 'Release to add';
 
-  /// DateTime weekday of the locale's first day of the week, Monday 1 to Sunday 7.
+  /// The first day of the week, [DateTime.monday] to [DateTime.sunday], for a calendar that sets none.
   int get firstDayOfWeek => _shared.firstDayOfWeek;
 
   // The words of the action and overlay parts. Concrete, so a delegate written before them still builds.
 
-  /// A bar chart's key for its highlighted bar.
+  /// The marked bar in the legend of a bar chart.
   String get now => 'Now';
 
-  /// A bar chart's key for its dashed forecast cap.
+  /// The forecast in the legend of a bar chart.
   String get forecast => 'Forecast';
 
-  /// A tag's remove button: 'Remove Design'.
+  /// The action that removes a tag, for a screen reader.
   String remove(String label) => 'Remove $label';
 
-  /// A split button's second half, and an action sheet's or menu's opener.
+  /// The second half of a split button, and a button that opens a menu.
   String get moreOptions => 'More options';
 
-  /// A search or a filter field with no caller-provided hint.
+  /// The hint of a search field.
   String get search => 'Search';
 
-  /// A combobox's, command palette's or multi-select's list with nothing in it.
+  /// Shown in a list without results.
   String get noResults => 'No results';
 
-  /// A multi-select's offer to add the text typed: 'Add "Design"'.
+  /// The text for adding [text] to a list; no component shows it.
   String create(String text) => 'Add "$text"';
 
-  /// A pull-to-refresh while it is pulled, but not far enough.
+  /// The text "Pull to refresh"; no component shows it.
   String get pullToRefresh => 'Pull to refresh';
 
-  /// A pull-to-refresh pulled far enough.
+  /// The text "Release to refresh"; no component shows it.
   String get releaseToRefresh => 'Release to refresh';
 
-  /// A pull-to-refresh while the refresh runs.
+  /// The text "Refreshing"; no component shows it.
   String get refreshing => 'Refreshing';
 
-  /// A pull-to-refresh when the refresh has finished.
+  /// The text "Up to date"; no component shows it.
   String get refreshed => 'Up to date';
 
-  /// A tree row's or a disclosure's opener.
+  /// The button that opens a row of a tree, or a section.
   String get expand => 'Expand';
 
-  /// A tree row's or a disclosure's closer.
+  /// The button that closes a row of a tree, or a section.
   String get collapse => 'Collapse';
 
-  /// A reorderable row's grip.
+  /// The text "Drag to reorder"; no component shows it.
   String get reorder => 'Drag to reorder';
 
-  /// A reorderable row's step up.
+  /// The text "Move up"; no component shows it.
   String get moveUp => 'Move up';
 
-  /// A reorderable row's step down.
+  /// The text "Move down"; no component shows it.
   String get moveDown => 'Move down';
 
-  /// A split view's divider.
+  /// The name of the knob between two panes, for a screen reader.
   String get resize => 'Resize';
 
-  /// A carousel's autoplay, while it is stopped.
+  /// The text "Play"; no component shows it.
   String get play => 'Play';
 
-  /// A carousel's autoplay, while it runs.
+  /// The text "Pause"; no component shows it.
   String get pause => 'Pause';
 
-  /// A command palette's name and its field's hint.
+  /// The text "Type a command or search"; no component shows it.
   String get typeCommand => 'Type a command or search';
 
-  /// A form field's required mark, spoken.
+  /// Read for a field that must be filled in.
   String get requiredField => 'Required';
 
-  /// A date range's start.
+  /// The first day of a range.
   String get startDate => 'Start';
 
-  /// A date range's end.
+  /// The last day of a range.
   String get endDate => 'End';
 
-  /// A colour picker's name.
+  /// The text "Colour"; no component shows it.
   String get colour => 'Colour';
 
-  /// A colour picker's hue slider.
+  /// The text "Hue"; no component shows it.
   String get hue => 'Hue';
 
-  /// A colour picker's opacity slider.
+  /// The text "Opacity"; no component shows it.
   String get opacity => 'Opacity';
 
-  /// A colour picker's hex field.
+  /// The text "Hex"; no component shows it.
   String get hex => 'Hex';
 
-  /// A data table's selection of a row: 'Select Ana'.
+  /// The checkbox of a row in a table, for a screen reader.
   String select(String label) => 'Select $label';
 
-  /// A data table's selection of every row on the page.
+  /// The checkbox for all rows of a table's page.
   String get selectAllRows => 'Select all rows';
 
-  /// A data table's spoken sort: 'Sorted ascending'.
+  /// The text "Sorted ascending"; no component shows it.
   String get sortedAscending => 'Sorted ascending';
 
-  /// A data table's spoken sort, descending.
+  /// The text "Sorted descending"; no component shows it.
   String get sortedDescending => 'Sorted descending';
 
-  /// A status view's success heading when the caller supplies none.
+  /// The title of a success page.
   String get done => 'Done';
 
-  /// A range slider's lower handle, spoken.
+  /// The lower knob of a range slider, read after its label.
   String get minimum => 'Minimum';
 
-  /// A range slider's upper handle, spoken.
+  /// The upper knob of a range slider, read after its label.
   String get maximum => 'Maximum';
 
-  /// A timeline's spoken state of the stop it stands at.
+  /// The current step of a timeline, for a screen reader.
   String get current => 'Current';
 
-  /// A timeline's spoken state of a stop still ahead.
+  /// A step of a timeline that is still to come, for a screen reader.
   String get upcoming => 'Upcoming';
 
-  /// A meter's spoken note when its value is past the good range.
+  /// Read when the value of a meter is outside its usual range.
   String get outOfRange => 'Outside the usual range';
 
-  /// Loads Neumorphism's English strings, with dates and numbers in the app's
-  /// locale, for every locale: an app in any language installs it beside
-  /// `RawWidgetsLocalizations.delegate`, and the strings the two share come from
-  /// `RawWidgetsLocalizations` in the reader's language.
+  /// Loads the English texts for every language, with the numbers and dates of that language.
   static const LocalizationsDelegate<NeumorphicLocalizations> delegate =
       _NeumorphicLocalizationsDelegate();
 
-  /// What closes a raised surface, and what its scrim is called.
+  /// The button that closes a sheet or a dialog.
   String get close;
 
-  /// What goes back a page.
+  /// The back button.
   String get back;
 
-  /// What dismisses a notice or a toast.
+  /// The button that closes a message.
   String get dismiss;
 
-  /// What a screen reader hears while something loads.
+  /// Read while something is loading.
   String get loading;
 
-  /// The error state's way to try again.
+  /// The button that loads a page again after an error.
   String get tryAgain;
 
-  /// A message's send button.
+  /// The button that sends a message.
   String get send;
 
-  /// A dial's less key, the step down beside its value.
+  /// The button for a smaller value on a [NeumorphicDial].
   String get less => 'Less';
 
-  /// A dial's more key, the step up beside its value.
+  /// The button for a larger value on a [NeumorphicDial].
   String get more => 'More';
 
-  /// A search field's clear button.
+  /// The button that clears a search field.
   String get clearSearch;
 
-  /// A select's prompt and a picker's confirming button.
+  /// What a select shows while nothing is chosen, and the button that confirms a date or a time.
   String get choose;
 
-  /// A dialog's or picker's way out without a change.
+  /// The button that cancels a dialog or a picker.
   String get cancel;
 
-  /// A password field's eye, both ways.
+  /// The button that shows the password.
   String get showPassword;
 
-  /// A password field's eye, when the letters show.
+  /// The button that hides the password.
   String get hidePassword;
 
-  /// A date picker's title and its month steps; with the shipped delegate in another language, ui_core's
-  /// `datePickerHelpText` (`RawPickerWords`).
+  /// The title of a dialog for a date.
   String get chooseDate;
 
-  /// A date range picker's title; with the shipped delegate in another language, ui_core's `dateRangePickerHelpText`.
-  /// A language of your own says its [chooseDate] until it gives this one.
+  /// The title of a dialog for a range of days; [chooseDate] unless you set it.
   String get chooseDates => chooseDate;
 
-  /// A date picker's step back a month.
+  /// The button for the previous month.
   String get previousMonth;
 
-  /// A date picker's step on a month.
+  /// The button for the next month.
   String get nextMonth;
 
-  /// A time picker's title and its three wheels; with the shipped delegate in another language, ui_core's
-  /// `timePickerDialHelpText` (`RawPickerWords`).
+  /// The title of a dialog for a time.
   String get chooseTime;
 
-  /// A time picker's hours.
+  /// The hours of a time picker.
   String get hour;
 
-  /// A time picker's minutes.
+  /// The minutes of a time picker.
   String get minute;
 
-  /// A time picker's AM and PM.
+  /// The choice between AM and PM in a time picker.
   String get period;
 
-  /// The time picker's two halves of the day.
+  /// The time before noon.
   String get am;
 
-  /// The afternoon half: 'PM'.
+  /// The time after noon.
   String get pm;
 
-  /// The side navigation's and the tabs' names.
+  /// The name of the app's navigation for a screen reader.
   String get mainNavigation;
 
-  /// The tabs' name.
+  /// The name of a row of tabs for a screen reader.
   String get tabs;
 
-  /// A chart's average line.
+  /// The text "Average"; no component shows it.
   String get average;
 
-  /// The text menu's strings: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
+  /// "Cut" in the menu of selected text.
   String get cut;
 
-  /// The text menu's Copy.
+  /// "Copy" in the menu of selected text.
   String get copy;
 
-  /// The text menu's Paste.
+  /// "Paste" in the menu of selected text.
   String get paste;
 
-  /// The text menu's Select all.
+  /// "Select all" in the menu of selected text.
   String get selectAll;
 
-  /// The text menu's Delete.
+  /// "Delete" in the menu of selected text.
   String get delete;
 
-  /// The text menu's Look up.
+  /// "Look up" in the menu of selected text.
   String get lookUp;
 
-  /// The text menu's Search the web.
+  /// "Search the web" in the menu of selected text.
   String get searchWeb;
 
-  /// The text menu's Share.
+  /// "Share" in the menu of selected text.
   String get share;
 
-  /// The text menu's Scan text.
+  /// "Scan text" in the menu of a text field.
   String get scanText;
 
-  /// The twelve months, January first, and the week's days as two letters, Monday first.
+  /// The names of the months, January first.
   List<String> get months;
 
-  /// The week's days as two letters, Monday first.
+  /// The names of the days in two letters, Monday first.
   List<String> get weekdaysShort;
 }
 
-/// Neumorphism's English strings.
+/// The English texts.
 class NeumorphicLocalizationsEn extends NeumorphicLocalizations {
-  /// English, as the delegate loads it, with its dates and numbers written as in [localeName] (en_US unless given),
-  /// so the parts work without an installed delegate.
+  /// The English texts, with the numbers and dates of [localeName].
   const NeumorphicLocalizationsEn({this.localeName = 'en_US'});
   @override
   final String localeName;
@@ -505,8 +494,8 @@ class _NeumorphicLocalizationsDelegate
   bool shouldReload(_NeumorphicLocalizationsDelegate old) => false;
 }
 
-/// The shipped English, with the strings every look shares read from ui_core's [RawWidgetsLocalizations] (an app translates
-/// them by extending `DefaultRawWidgetsLocalizations`) and the editing strings from the app's [WidgetsLocalizations].
+/// The English texts, with the common ones from ui_core, and those of the text menu from the app's
+/// [WidgetsLocalizations].
 class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   const _FallbackLocalizations(
     this.widgets,
@@ -517,9 +506,7 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   final WidgetsLocalizations? widgets;
   final RawWidgetsLocalizations design;
 
-  /// Whether the app reads English: then the time picker and the strings below
-  /// it are Neumorphism's own ("Morning or evening" over the day's halves),
-  /// else [design]'s in the reader's language.
+  /// Whether the app is in English. In another language, more of the texts come from [design].
   final bool english;
   @override
   String get hour => english ? super.hour : design.timePickerHourLabel;

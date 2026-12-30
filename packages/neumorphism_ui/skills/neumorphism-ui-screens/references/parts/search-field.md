@@ -15,19 +15,19 @@ A search field narrows a list to what matches the words typed into it.
 `NeumorphicSearchField(…)`
 
 - `required String hintText`: Prompt shown before a query is entered.
-- `String? labelText`: The text identifying this item or control.
+- `String? labelText`: The label above it.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Called when the user submits the current text.
-- `String? clearLabel`: The accessible label of the clear action; null uses localizations.
-- `VoidCallback? onEditingComplete`: Called when the user finishes editing.
+- `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
+- `String? clearLabel`: The name of the button that clears it, for a screen reader; null uses a text in the user's language.
+- `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.
 - `String? errorText`: The error text under it.
-- `List<TextInputFormatter>? inputFormatters`: Formatters applied to user edits in order.
-- `Iterable<String>? autofillHints`: Autofill purposes supplied to the platform text input.
-- `TextInputType? keyboardType`: The keyboard layout requested from the platform.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `TextInputType? keyboardType`: The keyboard to show.
 
 ## Find a title
 

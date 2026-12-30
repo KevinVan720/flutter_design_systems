@@ -19,8 +19,8 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `int? divisions`: The stops it snaps to: 40, half a degree each.
 - `String? semanticLabel`: Its name for a screen reader: Thermostat.
 - `String Function(double)? semanticFormatter`: How a screen reader hears the value: 21.0 °C.
-- `ValueChanged<double>? onChangeStart`: Called as a drag or a key starts turning it.
-- `ValueChanged<double>? onChangeEnd`: Called as a drag ends, or after a key turned it.
+- `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key begins to turn it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key has turned it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

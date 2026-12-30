@@ -26,9 +26,9 @@ An avatar group shows several people in little room.
 
 `NeumorphicFace(initials, …)`
 
-- `String initials`: The initials shown when no usable image is available.
-- `String? name`: The full accessible name; null falls back to initials.
-- `ImageProvider<Object>? image`: The optional image provider; failed images fall back to initials.
+- `String initials`: The initials, shown without an image or if it can't be loaded.
+- `String? name`: The name for a screen reader; null reads the initials.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
 
 Used with it: [`NeumorphicButton`](button.md).
 

@@ -6,8 +6,7 @@ import 'dart:ui';
 import '../theme.dart';
 import 'inner_shade.dart';
 
-/// Presses [shape] into the ground: the wall on the light's side (the top start) in shadow, the far wall lit. Flat,
-/// or with no [relief] left, a faint wash of the quiet tone says where it is. [rtl] moves the light to the right.
+/// Draws [shape] as pressed in. If it is flat or has no [relief], it is only a light tint.
 void neumorphicChartGroove(
   Canvas canvas,
   Path shape,
@@ -37,9 +36,8 @@ void neumorphicChartGroove(
   canvas.restore();
 }
 
-/// Raises [shape] in [ink] out of the ground: lit at the top start, its shadow at the bottom end; [lifted] stands it
-/// higher (the picked mark), [risen] higher still, its paired shadows deeper and crisper (the mark the keys are on, as
-/// keyboard focus raises any part). Flat, it is the ink alone.
+/// Draws [shape] in [ink] as raised. With [lifted], for a picked mark, it is raised further, and with [risen], for the
+/// keyboard focus, further still.
 void neumorphicChartRaised(
   Canvas canvas,
   Path shape,
@@ -85,13 +83,12 @@ void neumorphicChartRaised(
   canvas.drawPath(shape, Paint()..color = ink);
 }
 
-/// The perceptual lightness (CIE L*, 0 to 100) of a colour of [luminance].
+/// The lightness, from 0 to 100, of a colour with [luminance].
 double neumorphicLightness(double luminance) => luminance > 216 / 24389
     ? 116 * math.pow(luminance, 1 / 3).toDouble() - 16
     : luminance * 24389 / 27;
 
-/// [ink] taken toward white or black until its lightness (CIE L*) is
-/// [lightness].
+/// The colour [ink], made lighter or darker until its lightness is [lightness].
 Color neumorphicAtLightness(Color ink, double lightness) {
   final target = lightness > 8
       ? math.pow((lightness + 16) / 116, 3).toDouble()
@@ -111,8 +108,7 @@ Color neumorphicAtLightness(Color ink, double lightness) {
   return Color.lerp(ink, end, (low + high) / 2)!;
 }
 
-/// A picked mark's ink: [ink] a step further from the ground, in dark mode
-/// lighter.
+/// The colour [ink] for a picked mark: a step further from the background.
 Color neumorphicPickedInk(NeumorphicColors c, Color ink) =>
     neumorphicAtLightness(
       ink,
