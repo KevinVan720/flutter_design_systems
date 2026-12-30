@@ -6,6 +6,8 @@
   width of a tap target round it, which moved them away. It is as high to press as before.
 - The figures of a time stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
 - On a phone a `PixelTimeField` is as high as a `PixelTextField`. It was two pixels higher.
+- An arrow key goes on from the value in the list of a `PixelSelect` that a click opened, as it does in one opened from the
+  keyboard. The first press landed on the value itself, as if it had done nothing.
 
 ## 5.7.2
 

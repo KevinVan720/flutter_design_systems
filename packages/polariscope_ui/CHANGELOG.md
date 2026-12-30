@@ -7,6 +7,8 @@
 - The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
   than from the minutes. A press beside them goes to the nearest.
 - A `PolariscopeTimeField` and a `PolariscopeDateField` are as high as a `PolariscopeTextField`. They were 2 px higher.
+- An arrow key goes on from the value in the list of a `PolariscopeSelect` that a click opened, as it does in one opened from the
+  keyboard. The first press landed on the value itself, as if it had done nothing.
 
 ## 5.8.0
 

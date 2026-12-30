@@ -2,8 +2,8 @@
 // one: the select, the property, the property pill and Minimal's menu button
 // the apps' bars carry. Opened from a key (Enter, Space, Down) the menu
 // starts on the chosen item, or the first enabled one when none is chosen;
-// opened by the pointer it starts on none, and still takes the arrows at
-// once. The arrows walk the enabled items round, Home and End go to the
+// opened by the pointer it starts on none, and the first arrow goes on from the
+// chosen item. The arrows walk the enabled items round, Home and End go to the
 // ends, a letter to the next item it starts, Enter takes the item and
 // closes, Escape closes, and either hands the keys back to the control. The
 // item with the keys is the one a screen reader hears focused, and the one
@@ -306,9 +306,9 @@ void main() {
         expect(_filled(tester, t), isEmpty, reason: 'nothing changes at rest');
 
         await _key(tester, LogicalKeyboardKey.arrowDown);
-        _expectPlace(tester, t, 'Weekdays', 'the first arrow');
+        _expectPlace(tester, t, 'Monthly', 'the first arrow, on from Weekdays');
         await _key(tester, LogicalKeyboardKey.arrowDown);
-        _expectPlace(tester, t, 'Monthly', 'down');
+        _expectPlace(tester, t, 'Custom…', 'down');
 
         // The pointer takes the place to its item, and the keys go on from
         // there; one item is ever on the fill.

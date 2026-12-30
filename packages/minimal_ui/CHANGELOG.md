@@ -6,6 +6,9 @@
   the width of a tap target round it, which moved them away. It is as high to press as before.
 - A page scrolls with a growing message until the whole `MinimalComposer` is in view. The assistant's, whose buttons stand
   under the words, had them out of sight near a window's foot.
+- An arrow key goes on from the value in the list of a `MinimalSelect` that a click opened, as it does in one opened from the
+  keyboard. The first press landed on the value itself, as if it had done nothing.
+- In a `MinimalMenu` with a chosen item the arrow keys go on from that item, too.
 
 ## 5.8.1
 

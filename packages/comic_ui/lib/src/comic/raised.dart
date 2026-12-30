@@ -1057,6 +1057,12 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     if (enabled.isEmpty) return KeyEventResult.ignored;
     // From here the keys move the active item, so it shows the keyboard's print.
     if (_pointer) setState(() => _pointer = false);
+    // The chosen item shows that it is chosen, so in a quiet menu too the arrows go on from it.
+    if ((key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.arrowUp) &&
+        widget.items[index].selected) {
+      _quiet = false;
+    }
     // A quiet menu's first key lights the item the keys stand on (the chosen one, or the first), or the last going
     // up (Up, End, Shift+Tab), and takes nothing: Enter, Space and Tab light it too, so nothing unseen is ever taken
     // and Tab never passes over a row it never showed. After that, Tab moves the focus as Flutter's traversal does.

@@ -98,12 +98,13 @@ enum MinimalMenuTrigger {
 ///
 /// Its keys are a menu button's. Opened from a key (Enter, Space or Down)
 /// it starts on the chosen item, else the first enabled one; opened by the
-/// pointer it starts on none, and the first arrow lands there. The arrows
-/// walk the enabled items round, Home and End go to the ends, a letter to
-/// the next item it starts, and Enter or Space takes the item. The item the
-/// pointer or the keyboard is on takes the muted fill: a place, never a
-/// second choice. The keyboard's item also wears the accent focus ring,
-/// inside its edge so it fits between its neighbours.
+/// pointer it starts on none, and the first arrow goes on from the chosen
+/// item, else to the first enabled one. The arrows walk the enabled items
+/// round, Home and End go to the ends, a letter to the next item it starts,
+/// and Enter or Space takes the item. The item the pointer or the keyboard is
+/// on takes the muted fill: a place, never a second choice. The keyboard's
+/// item also wears the accent focus ring, inside its edge so it fits between
+/// its neighbours.
 ///
 /// `trigger: longPress` adds a context menu to content while its ordinary
 /// tap stays the content's own: a long press of a finger or a right click
@@ -885,7 +886,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     // Once laid out, so the item can scroll into view.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final start = widget.fromKeys ? _start(1) : null;
+      final start = widget.fromKeys ? _chosen ?? _next(-1, 1) : null;
       if (start == null) {
         _card.requestFocus();
       } else {
@@ -914,13 +915,18 @@ class _MenuSurfaceState extends State<_MenuSurface> {
 
   bool _enabled(int i) => widget.items[i].onPressed != null;
 
-  /// Where the first arrow lands: the chosen item, else the first enabled
-  /// one going down, the last going up.
-  int? _start(int direction) {
+  /// The chosen item, if it is enabled.
+  int? get _chosen {
     final chosen = widget.items.indexWhere((item) => item.selected);
-    if (chosen >= 0 && _enabled(chosen)) return chosen;
-    return _next(direction > 0 ? -1 : widget.items.length, direction);
+    return chosen >= 0 && _enabled(chosen) ? chosen : null;
   }
+
+  /// Where an arrow goes: on from the item with the keys, else from the chosen
+  /// one, else to the first enabled one going down and the last going up.
+  int? _step(int direction) => _next(
+    _place ?? _chosen ?? (direction > 0 ? -1 : widget.items.length),
+    direction,
+  );
 
   /// The next enabled item from [from] in [direction], round the ends; null
   /// when none is enabled.
@@ -972,15 +978,14 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     if (_pointer) setState(() => _pointer = false);
     const end = ScrollPositionAlignmentPolicy.keepVisibleAtEnd;
     const start = ScrollPositionAlignmentPolicy.keepVisibleAtStart;
-    final place = _place;
     final key = event.logicalKey;
     final (
       int? to,
       ScrollPositionAlignmentPolicy policy,
     ) = key == LogicalKeyboardKey.arrowDown
-        ? (place == null ? _start(1) : _next(place, 1), end)
+        ? (_step(1), end)
         : key == LogicalKeyboardKey.arrowUp
-        ? (place == null ? _start(-1) : _next(place, -1), start)
+        ? (_step(-1), start)
         : key == LogicalKeyboardKey.home
         ? (_next(-1, 1), start)
         : key == LogicalKeyboardKey.end
