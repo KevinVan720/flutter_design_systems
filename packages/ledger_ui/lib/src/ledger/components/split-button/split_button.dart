@@ -298,8 +298,8 @@ class LedgerSplitButton extends StatelessWidget {
               minWidth: math.min(_menuWidth, room),
               maxWidth: room,
             ),
-            child: DecoratedBox(
-              decoration: menu.paper(
+            child: ledgerOnPaper(
+              menu.paper(
                 BoxDecoration(
                   color: t.surface,
                   borderRadius: corners,
@@ -307,32 +307,29 @@ class LedgerSplitButton extends StatelessWidget {
                   boxShadow: t.menuShadow,
                 ),
               ),
-              child: ClipRRect(
-                borderRadius: corners,
-                child: SingleChildScrollView(
-                  padding:
-                      menu.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(vertical: _menuPad),
-                  child: IntrinsicWidth(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, item) in items.indexed) ...[
-                          if (i > 0)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: _itemPad,
-                              ),
-                              child: SizedBox(
-                                height: _rule,
-                                child: ColoredBox(color: t.hairline),
-                              ),
+              SingleChildScrollView(
+                padding:
+                    menu.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: _menuPad),
+                child: IntrinsicWidth(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, item) in items.indexed) ...[
+                        if (i > 0)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: _itemPad,
                             ),
-                          item,
-                        ],
+                            child: SizedBox(
+                              height: _rule,
+                              child: ColoredBox(color: t.hairline),
+                            ),
+                          ),
+                        item,
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
