@@ -1374,68 +1374,74 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
             builder: (context, focused, shown) => MouseRegion(
               onEnter: (_) => setState(() => _hovered = true),
               onExit: (_) => setState(() => _hovered = false),
-              child: CarbonFieldBox(
-                style: RawStyleOf(layers, {
-                  if (!widget.enabled) WidgetState.disabled,
-                  if (focused) WidgetState.focused,
-                  if (_hovered) WidgetState.hovered,
-                  if (wrong) WidgetState.error,
-                }),
-                enabled: widget.enabled,
-                focused: focused,
-                focusShown: shown,
-                hovered: _hovered,
-                isError: wrong,
-                // The value 16 in, as a text field's (`.cds--list-box__field`):
-                // in a form the values stand on one line. The chevron's
-                // middle stands 24 from the end, a 16 glyph 16 in
-                // (`.cds--list-box__menu-icon`), on a date field's calendar.
-                padding: EdgeInsetsDirectional.only(
-                  start: CarbonSpacing.spacing05,
-                  end: math.max(0, 24 - (rest.iconSize ?? 18) / 2),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _keys.line(
-                        field,
-                        hasValue: widget.value != null,
-                        onMoved: () => setState(() {}),
-                        builder: (submit) => CarbonEditable(
-                          controller: field.controller,
-                          focusNode: field.focusNode,
-                          hintText: widget.hintText,
-                          hint: widget.hint,
-                          enabled: widget.enabled,
-                          onEditingComplete: submit,
-                          textStyle: rest.textStyle,
-                          color: rest.foregroundColor,
+              // A press on the chevron, or beside the words, is the field's.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.enabled ? field.focusNode.requestFocus : null,
+                child: CarbonFieldBox(
+                  style: RawStyleOf(layers, {
+                    if (!widget.enabled) WidgetState.disabled,
+                    if (focused) WidgetState.focused,
+                    if (_hovered) WidgetState.hovered,
+                    if (wrong) WidgetState.error,
+                  }),
+                  enabled: widget.enabled,
+                  focused: focused,
+                  focusShown: shown,
+                  hovered: _hovered,
+                  isError: wrong,
+                  // The value 16 in, as a text field's (`.cds--list-box__field`):
+                  // in a form the values stand on one line. The chevron's
+                  // middle stands 24 from the end, a 16 glyph 16 in
+                  // (`.cds--list-box__menu-icon`), on a date field's calendar.
+                  padding: EdgeInsetsDirectional.only(
+                    start: CarbonSpacing.spacing05,
+                    end: math.max(0, 24 - (rest.iconSize ?? 18) / 2),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _keys.line(
+                          field,
+                          hasValue: widget.value != null,
+                          onMoved: () => setState(() {}),
+                          builder: (submit) => CarbonEditable(
+                            controller: field.controller,
+                            focusNode: field.focusNode,
+                            hintText: widget.hintText,
+                            hint: widget.hint,
+                            enabled: widget.enabled,
+                            onEditingComplete: submit,
+                            textStyle: rest.textStyle,
+                            color: rest.foregroundColor,
+                          ),
                         ),
                       ),
-                    ),
-                    // Carbon's `.cds--list-box__invalid-icon`: WarningFilled
-                    // before the chevron.
-                    if (wrong) ...[
-                      CarbonIcon(
-                        CarbonIcons.warningFilled,
-                        size: 16,
-                        color: c.supportError,
-                      ),
-                      const SizedBox(width: CarbonSpacing.spacing03),
-                    ],
-                    carbonListArrow(
-                      context,
-                      open: field.isOpen,
-                      child: carbonGlyph(
+                      // Carbon's `.cds--list-box__invalid-icon`: WarningFilled
+                      // before the chevron.
+                      if (wrong) ...[
+                        CarbonIcon(
+                          CarbonIcons.warningFilled,
+                          size: 16,
+                          color: c.supportError,
+                        ),
+                        const SizedBox(width: CarbonSpacing.spacing03),
+                      ],
+                      carbonListArrow(
                         context,
-                        CarbonGlyph.combobox,
-                        size: rest.iconSize ?? 18,
-                        color: widget.enabled
-                            ? rest.iconColor ?? c.textSecondary
-                            : c.textDisabled,
+                        open: field.isOpen,
+                        child: carbonGlyph(
+                          context,
+                          CarbonGlyph.combobox,
+                          size: rest.iconSize ?? 18,
+                          color: widget.enabled
+                              ? rest.iconColor ?? c.textSecondary
+                              : c.textDisabled,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
