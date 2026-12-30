@@ -28,6 +28,8 @@
 - Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
   The texture's lines, up to a few thousand, were drawn one by one in every frame.
 - An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It was an error in Flutter.
+- A first visit in a phone's browser stands still for less long: the gradients of the gel are drawn with programs the
+  browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 5.8.1
 

@@ -491,7 +491,7 @@ class _StarPainter extends CustomPainter {
         ..drawPath(
           star,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [gel.top, gel.middle, gel.bottom],
@@ -517,7 +517,7 @@ class _StarPainter extends CustomPainter {
             bounds.top + bounds.height * 0.5,
           ),
           Paint()
-            ..shader = const LinearGradient(
+            ..shader = const RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)],
