@@ -177,6 +177,19 @@ class _GlassKit extends StudioKit {
   @override
   double atFoot(BuildContext context, {required bool footer}) => MediaQuery.paddingOf(context).bottom;
 
+  /// It ends at the keyboard, and is drawn on under it.
+  @override
+  Widget scroller(BuildContext context, {required EdgeInsets padding, required Widget child}) {
+    final keys = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keys),
+      child: _OnUnderKeyboard(
+        padding: padding.copyWith(bottom: padding.bottom - keys),
+        child: child,
+      ),
+    );
+  }
+
   /// What scrolls under a phone's stages fades out there rather than ends at a line.
   @override
   Widget under(BuildContext context, Widget list) => Stack(

@@ -249,7 +249,8 @@ class _TaskPageState extends State<TaskPage> {
   /// task, or the task.
   Widget _view(BuildContext context, TaskDraft d, bool commenting) {
     final said = c.thread(d.task.id);
-    return SingleChildScrollView(
+    return kit.scroller(
+      context,
       padding: kit
           .margins(context)
           .copyWith(
