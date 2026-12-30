@@ -11,7 +11,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showHologramCommandPalette(context, …)` gives `Future<void>`: Opens a `HologramCommandPalette` of `commands` over the page, on the dialog's scrim, materializing as a dialog does.
+`showHologramCommandPalette(context, …)` gives `Future<void>`: Opens a `HologramCommandPalette` with `commands` over the page.
 
 - `BuildContext context`: Where it opens.
 - `required List<HologramCommand> commands`: The commands: `HologramCommand`s, each a name, a press, and keywords and a group to find it by.
@@ -22,12 +22,12 @@ A command palette finds a command by its name and runs it.
 
 `HologramCommand(…)`
 
-- `required String label`: Its name, what the search matches first.
-- `VoidCallback? onPressed`: What it does; null disables it.
-- `String? group`: The heading it sits under.
-- `List<String> keywords = const []`: Other words the search matches.
-- `String? shortcut`: Its shortcut's label, at the row's end.
-- `Widget? icon`: A glyph before its name.
+- `required String label`: The name.
+- `VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `String? group`: The heading it is listed under.
+- `List<String> keywords = const []`: Other words that find it.
+- `String? shortcut`: The shortcut to show at the end of the row.
+- `Widget? icon`: An icon before the name.
 
 Used with it: [`HologramButton`](button.md).
 

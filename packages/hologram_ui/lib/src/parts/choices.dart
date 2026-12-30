@@ -12,7 +12,7 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A row's words beside a control: the whole row one target. Not exported.
+/// A control with a label beside it, which is part of the tap target. Not exported.
 Widget _beside(
   BuildContext context,
   Set<WidgetState> states,
@@ -50,10 +50,9 @@ Widget _beside(
   );
 }
 
-/// A checkbox: a small box of light, lit solid while checked, a dash while
-/// mixed ([tristate] and a null [value]).
+/// A checkbox: filled with a tick, empty, or with a dash when [value] is null and [tristate] is on.
 ///
-/// With a [label] the words stand beside it and the whole row is one target.
+/// A tap on the [label] changes it too.
 ///
 /// ```dart
 /// HologramCheckbox(value: done, onChanged: (v) => setState(() => done = v!), label: const Text('Done'))
@@ -61,7 +60,7 @@ Widget _beside(
 ///
 /// {@category Parts}
 class HologramCheckbox extends StatelessWidget {
-  /// A checkbox of [value].
+  /// A checkbox with this [value].
   const HologramCheckbox({
     super.key,
     required this.value,
@@ -75,26 +74,27 @@ class HologramCheckbox extends StatelessWidget {
     this.autofocus = false,
   }) : assert(tristate || value != null);
 
-  /// Checked, unchecked, or (when [tristate]) null for mixed.
+  /// Whether it is ticked; null shows a dash, only with [tristate].
   final bool? value;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null (mixed) is one of its values.
+  /// Whether null is one of its values. A tap goes from empty to ticked, to the dash and back to empty.
   final bool tristate;
 
-  /// Words beside it.
+  /// The label beside it.
   final Widget? label;
 
-  /// Whether it is in error: its light speaks in danger.
+  /// Whether it shows an error, in the danger colour.
   final bool isError;
 
-  /// What a screen reader says, when there are no [label] words.
+  /// The name for a screen reader, when there is no [label].
   final String? semanticLabel;
 
-  /// Its style over the theme's: `sideColor` (the light), `iconColor` (the
-  /// tick), `textStyle` (the label's words).
+  /// Its style, over [HologramThemeData.checkboxStyle].
+  ///
+  /// Uses `sideColor` for the box, `iconColor` for the tick, `textStyle` for the label, and `mouseCursor`.
   final RawStyle? style;
 
   /// The focus node; null creates one.
@@ -152,11 +152,11 @@ class HologramCheckbox extends StatelessWidget {
   }
 }
 
-/// A checkbox's box, drawn alone: for a part of an app's own that checks.
+/// The box of a checkbox alone, for a component of your own.
 ///
 /// {@category Parts}
 class HologramCheckIndicator extends StatelessWidget {
-  /// The box for [value] in [states].
+  /// The box for [value] in these [states].
   const HologramCheckIndicator({
     super.key,
     required this.value,
@@ -167,22 +167,22 @@ class HologramCheckIndicator extends StatelessWidget {
     this.size = 20,
   });
 
-  /// Checked, unchecked, or null for mixed.
+  /// Whether it is ticked; null shows a dash.
   final bool? value;
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
 
-  /// The light's colour.
+  /// The colour of the box; null uses the accent colour.
   final Color? color;
 
-  /// Its own effects, in place of the theme's.
+  /// Its effects, instead of the theme's.
   final HologramEffects? effects;
 
-  /// The tick's colour.
+  /// The colour of the tick.
   final Color? markColor;
 
-  /// The box's side.
+  /// The width and height of the box.
   final double size;
 
   @override
@@ -256,31 +256,31 @@ class _MarkPainter extends CustomPainter {
       old.t != t || old.mixed != mixed || old.color != color;
 }
 
-/// One option of a [HologramRadioGroup].
+/// An option of a [HologramRadioGroup].
 ///
 /// {@category Parts}
 @immutable
 class HologramRadioOption<T> {
-  /// An option of [value], said as [label].
+  /// An option for [value], with a [label].
   const HologramRadioOption({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// The value it chooses.
+  /// The value to choose.
   final T value;
 
-  /// Its words.
+  /// The text beside the radio button.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Radios for one question: one Tab stop, arrows move the choice, as
-/// Flutter's `RadioGroup` keeps them. A chosen radio is a ring of light with
-/// a bright point at its centre.
+/// A group of radio buttons, of which one is chosen.
+///
+/// Tab goes to the group, and the arrow keys choose, as in Flutter's `RadioGroup`.
 ///
 /// ```dart
 /// HologramRadioGroup<String>(
@@ -292,7 +292,7 @@ class HologramRadioOption<T> {
 ///
 /// {@category Parts}
 class HologramRadioGroup<T> extends StatelessWidget {
-  /// Radios of [options], [groupValue] chosen.
+  /// A group of [options], with [groupValue] chosen.
   const HologramRadioGroup({
     super.key,
     required this.options,
@@ -307,22 +307,24 @@ class HologramRadioGroup<T> extends StatelessWidget {
   /// The options.
   final List<HologramRadioOption<T>> options;
 
-  /// The chosen value.
+  /// The chosen value; null for none.
   final T? groupValue;
 
-  /// Called with the value chosen; null disables them all.
+  /// Called with the new value; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Down a column or along a row.
+  /// Whether the options are in a column or in a row.
   final Axis direction;
 
-  /// The question, for a screen reader.
+  /// The name of the group for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the group is in error.
+  /// Whether the group shows an error.
   final bool isError;
 
-  /// The radios' style over the theme's.
+  /// The style of the radio buttons, over [HologramThemeData.radioStyle].
+  ///
+  /// Uses `sideColor` for the ring, `iconColor` for the dot, `textStyle` for the label, and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -441,12 +443,11 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   }
 }
 
-/// A radio's ring, drawn alone: lit with a bright centre while [states]
-/// holds selected.
+/// The ring of a radio button alone, for a component of your own.
 ///
 /// {@category Parts}
 class HologramRadioIndicator extends StatelessWidget {
-  /// The ring in [states].
+  /// The ring in these [states].
   const HologramRadioIndicator({
     super.key,
     required this.states,
@@ -456,19 +457,19 @@ class HologramRadioIndicator extends StatelessWidget {
     this.size = 20,
   });
 
-  /// The states it is drawn in; selected is chosen.
+  /// The states it is drawn in; with [WidgetState.selected] it has a dot.
   final Set<WidgetState> states;
 
-  /// The light's colour.
+  /// The colour of the ring; null uses the accent colour.
   final Color? color;
 
-  /// Its own effects, in place of the theme's.
+  /// Its effects, instead of the theme's.
   final HologramEffects? effects;
 
-  /// The centre's colour.
+  /// The colour of the dot.
   final Color? markColor;
 
-  /// The ring's diameter.
+  /// The width of the ring.
   final double size;
 
   @override
@@ -506,8 +507,9 @@ class HologramRadioIndicator extends StatelessWidget {
   }
 }
 
-/// A switch: a capsule of light with a knob that slides to the end and
-/// lights the track while on.
+/// A switch, whose track lights up while it is on.
+///
+/// A tap on the [label] switches it too.
 ///
 /// ```dart
 /// HologramSwitch(value: reminders, onChanged: (v) => setState(() => reminders = v), label: const Text('Reminders'))
@@ -515,7 +517,7 @@ class HologramRadioIndicator extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramSwitch extends StatelessWidget {
-  /// A switch of [value].
+  /// A switch with this [value].
   const HologramSwitch({
     super.key,
     required this.value,
@@ -527,19 +529,21 @@ class HologramSwitch extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Words beside it.
+  /// The label beside it.
   final Widget? label;
 
-  /// What a screen reader says, when there are no [label] words.
+  /// The name for a screen reader, when there is no [label].
   final String? semanticLabel;
 
-  /// Its style over the theme's: `sideColor` (the light), `textStyle`.
+  /// Its style, over [HologramThemeData.switchStyle].
+  ///
+  /// Uses `sideColor` for the track and the knob, `textStyle` for the label, and `mouseCursor`.
   final RawStyle? style;
 
   /// The focus node; null creates one.
@@ -606,11 +610,11 @@ class HologramSwitch extends StatelessWidget {
   }
 }
 
-/// A switch's track and knob, drawn alone.
+/// The track and the knob of a switch alone, for a component of your own.
 ///
 /// {@category Parts}
 class HologramSwitchIndicator extends StatelessWidget {
-  /// The switch for [value] in [states].
+  /// The switch for [value] in these [states].
   const HologramSwitchIndicator({
     super.key,
     required this.value,
@@ -619,16 +623,16 @@ class HologramSwitchIndicator extends StatelessWidget {
     this.effects,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
 
-  /// The light's colour.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// Its own effects, in place of the theme's.
+  /// Its effects, instead of the theme's.
   final HologramEffects? effects;
 
   @override

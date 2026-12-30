@@ -4,31 +4,27 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 
-/// The package that bundles Sora.
+/// The package that contains the font Sora.
 const String hologramFontPackage = 'hologram_ui';
 
-/// Sora's family name.
+/// The name of the font Sora.
 const String hologramFontFamily = 'Sora';
 
-/// The typeface of code, monospaced: Azeret Mono (OFL), in one weight, with
-/// Latin letters and signs. A browser has none of its own to give.
+/// The font for code, Azeret Mono, in one weight and with Latin letters. A
+/// browser has no monospaced font of its own to offer.
 const String hologramCodeFontFamily = 'Azeret Mono';
 
-/// Loads Sora, the typeface Hologram bundles, under the family the text
-/// theme names, and the Lucide icon font its parts draw their glyphs from
-/// ([HologramThemeData.lucide]).
+/// Loads Hologram's fonts and the Lucide icons ([HologramThemeData.lucide]).
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them; nor does a host that leaves the package's fonts out of its font
-/// manifest to load them on demand.
+/// An app doesn't need it, as Flutter loads the fonts of a package when it
+/// starts. Tests need it, as `flutter_test` uses a test font otherwise, and so
+/// does an app that leaves the fonts out of its manifest to load them later.
 ///
 /// ```dart
 /// setUpAll(hologramLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// A font that can't be loaded is reported, and the others still load.
 Future<void> hologramLoadFonts() => rawLoadFonts({
   'packages/$hologramFontPackage/$hologramFontFamily': [
     'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
@@ -42,17 +38,12 @@ Future<void> hologramLoadFonts() => rawLoadFonts({
   ],
 });
 
-/// [hologramLoadFonts] under the name it had before 5.0.0.
-///
-/// `dart fix --apply` renames it.
+/// The old name of [hologramLoadFonts]. `dart fix --apply` renames it.
 @Deprecated('Use hologramLoadFonts. This was deprecated in hologram_ui 5.0.0.')
 Future<void> loadHologramFonts() => hologramLoadFonts();
 
-/// Hologram's type: Sora, a geometric sans drawn for screens, solid and
-/// crisp above the light in every preset.
-///
-/// Words are never part of the projection: they carry no raster, no bloom
-/// and no flicker, so they read at every size and in every effect.
+/// Hologram's text styles, in Sora. Text has no scan lines, glow or flicker,
+/// with any effects.
 ///
 /// ```dart
 /// Text('Today', style: HologramTheme.of(context).textTheme.title)
@@ -61,7 +52,7 @@ Future<void> loadHologramFonts() => hologramLoadFonts();
 /// {@category Text}
 @immutable
 class HologramTextTheme with Diagnosticable {
-  /// Every style given.
+  /// The text styles, each given.
   const HologramTextTheme({
     required this.display,
     required this.headline,
@@ -77,17 +68,17 @@ class HologramTextTheme with Diagnosticable {
     this.typeface = sora,
   });
 
-  /// Sora, bundled: its capitals 0.73 of its size (its OS/2 cap height, 730,
-  /// over its 1000 units per em).
+  /// Sora, which comes with the package.
   static const RawTypeface sora = RawTypeface(
     family: hologramFontFamily,
     package: hologramFontPackage,
     capHeight: 0.73,
   );
 
-  /// Hologram's type in [colors]' inks, set in [typeface] (Sora when null).
+  /// Hologram's text styles in the colours of [colors], and in [typeface]
+  /// instead of Sora when it is given.
   ///
-  /// An app's typeface gives its `capHeight` so labels centre on their
+  /// Give your font's `capHeight`, so that labels are centred by their
   /// capitals.
   factory HologramTextTheme.from(
     HologramColors colors, {
@@ -150,43 +141,43 @@ class HologramTextTheme with Diagnosticable {
     );
   }
 
-  /// The face every style is set in.
+  /// The font of all styles.
   final RawTypeface typeface;
 
-  /// The largest words: a launch screen, an empty state's figure.
+  /// The largest text, as on a launch screen: 34.
   final TextStyle display;
 
-  /// A page's name at the top of a large screen.
+  /// The title of a page on a large screen: 26.
   final TextStyle headline;
 
-  /// A page's, a dialog's or a card's title.
+  /// The title of a page, a dialog or a card: 20.
   final TextStyle title;
 
-  /// A section's name, a row's first line.
+  /// The heading of a section, or the first line of a row: 16.
   final TextStyle heading;
 
-  /// Reading text.
+  /// Text to read: 15.
   final TextStyle body;
 
-  /// Reading text, emphasised.
+  /// Text to read, in semibold: 15.
   final TextStyle bodyStrong;
 
-  /// A row's second line, a description.
+  /// The second line of a row, or a description: 13.5.
   final TextStyle secondary;
 
-  /// A control's words: a button, a tab, a field's label.
+  /// The label of a button, a tab or a field: 14.
   final TextStyle label;
 
-  /// A chip's, a badge's words.
+  /// The label of a chip or a badge: 12.5.
   final TextStyle labelSmall;
 
-  /// A hint, a timestamp, a counter.
+  /// A hint, a time or a counter: 12.
   final TextStyle caption;
 
-  /// A number shown large: a stat, a timer.
+  /// A large number, as in a statistic, with all digits of equal width: 32.
   final TextStyle figure;
 
-  /// Between [a] and [b].
+  /// Text styles between [a] and [b].
   static HologramTextTheme lerp(
     HologramTextTheme a,
     HologramTextTheme b,

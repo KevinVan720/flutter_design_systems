@@ -4,7 +4,7 @@
 
 Shows a dialog and gives back its answer.
 
-`showHologramDialog<T>(…)` gives `Future<T?>`: Shows `builder`'s dialog over the page: the page dims under the room's dark, and the dialog builds up from its emitter line (a short crossfade under Reduce Motion).
+`showHologramDialog<T>(…)` gives `Future<T?>`: Shows the dialog of `builder` over the page, and completes with the value it is closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -19,5 +19,5 @@ The question, its words and its buttons.
 `HologramDialog(…)`
 
 - `required Widget title`: The title.
-- `Widget? content`: The words under it.
-- `List<Widget> actions = const []`: The actions, the main one last.
+- `Widget? content`: The text or other content below the title.
+- `List<Widget> actions = const []`: The buttons, with the main one last.

@@ -21,15 +21,15 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `DateTime? time`: When it was sent, under the last of the run.
 - `HologramChatStatus? status`: How far it got: sent, delivered, read or failed.
 - `VoidCallback? onRetry`: Called by a failed message's try-again key.
-- `bool? alwaysUse24HourFormat`: Whether its time reads on the 24-hour clock; the platform's when null.
+- `bool? alwaysUse24HourFormat`: Whether the time has 24 hours; null follows the platform.
 
 ## Its pieces
 
 `HologramContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: Its rows, dividers and submenus.
-- `required Widget child`: The region that opens it.
-- `String? semanticLabel`: The name for a screen reader.
+- `required List<RawMenuEntry> entries`: The entries, dividers and submenus.
+- `required Widget child`: The widget that opens it.
+- `String? semanticLabel`: Its label for a screen reader.
 
 Used with it: [`HologramButton`](button.md), [`HologramIconButton`](icon-button.md).
 

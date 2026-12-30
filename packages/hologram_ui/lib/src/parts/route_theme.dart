@@ -1,15 +1,12 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme for a route over the page. Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives a route opened from [context] the theme: the app's, also when it changes while the route is open, or the one
+/// between the app and [context].
 Widget Function(Widget child) hologramRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,

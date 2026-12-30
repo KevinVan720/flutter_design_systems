@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showHologramSideSheet<T>(…)` gives `Future<T?>`: Opens a `HologramSideSheet` of `builder`'s content at the window's `edge`, `width` wide, over the dialog's scrim.
+`showHologramSideSheet<T>(…)` gives `Future<T?>`: Shows a `HologramSideSheet` with the content of `builder` at the `edge` of the window, over a darker page.
 
 - `required BuildContext context`: Where it opens.
 - `required WidgetBuilder builder`: Builds what the sheet holds.

@@ -18,18 +18,18 @@ A tour leads people through a screen, one part at a time.
 - `required ValueChanged<int?> onStepChanged`: Called with the step to show, or null to end the tour.
 - `required Widget child`: The page the tour walks.
 - `VoidCallback? onFinish`: Called when the last step's Done is pressed.
-- `VoidCallback? onSkip`: Called when Skip is pressed.
+- `VoidCallback? onSkip`: Called when the tour is skipped.
 
 ## Its pieces
 
 `HologramTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of what it is about; null centres the card on the window.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null puts the step in the middle of the window.
 - `required Widget title`: Its title.
-- `Widget? body`: Its words.
-- `String? semanticLabel`: What a screen reader says for the step.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card stands at.
-- `bool targetInteractive = false`: Whether the target takes presses while it is lit.
+- `Widget? body`: The text below the title.
+- `String? semanticLabel`: Its label for a screen reader.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the widget where the step is; it takes the other side when there is no room.
+- `bool targetInteractive = false`: Whether the widget can be used during the step.
 
 Used with it: [`HologramButton`](button.md).
 

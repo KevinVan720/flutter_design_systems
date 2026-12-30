@@ -7,9 +7,9 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Tabs along an emitter line: the chosen tab is a column of light open at
-/// its top, standing on the line, and it travels to the next one chosen.
-/// Arrow keys move between tabs, as ui_core's tab bar keeps them.
+/// Tabs on a line, with a light behind the selected one that moves to the next.
+///
+/// The arrow keys move between the tabs.
 ///
 /// ```dart
 /// HologramTabs(tabs: const [Text('Today'), Text('Week'), Text('Month')], selectedIndex: span, onChanged: (i) => setState(() => span = i))
@@ -17,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Parts}
 class HologramTabs extends StatefulWidget {
-  /// Tabs of [tabs], [selectedIndex] chosen.
+  /// The [tabs], with [selectedIndex] selected.
   const HologramTabs({
     super.key,
     required this.tabs,
@@ -28,23 +28,26 @@ class HologramTabs extends StatefulWidget {
     this.style,
   });
 
-  /// Each tab's words (a `Text`, whose words a screen reader says).
+  /// The labels. A screen reader reads those that are a `Text`.
   final List<Widget> tabs;
 
-  /// The chosen tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null disables them.
+  /// Called with the index of the new tab; null disables the tabs.
   final ValueChanged<int>? onChanged;
 
-  /// Whether the tabs take their own widths and scroll, rather than share
-  /// the width.
+  /// Whether the tabs are as wide as their labels and scroll, instead of
+  /// sharing the width.
   final bool isScrollable;
 
   /// What a screen reader calls the tabs.
   final String? semanticLabel;
 
-  /// Their style over the theme's: `sideColor`, `textStyle`, `padding`.
+  /// Their style, over [HologramThemeData.tabsStyle].
+  ///
+  /// Uses `sideColor` for the line and the light, `textStyle`, `padding` and
+  /// `mouseCursor`.
   final RawStyle? style;
 
   @override

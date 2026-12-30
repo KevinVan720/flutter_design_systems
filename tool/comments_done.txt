@@ -3,6 +3,7 @@ carbon_ui
 civic_ui
 fluent2_design_ui
 gloss_ui
+hologram_ui
 ledger_ui
 minimal_ui
 retro_desktop_ui
