@@ -1069,12 +1069,16 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // The surface's extent along its side's axis as last laid out, measured
   // in the larger room round its anchor: what its side must hold.
   double? _extent;
+  // Whether the next frame lays the surface out anew, on its other side or with
+  // more height.
+  bool _isPlacedAnew = false;
 
   // Told the surface's extent as it is laid out. On the wrong side for it,
   // the surface waits unpainted for the next frame, built with it; with too
   // little height it is built again too.
   void _onExtent(double extent, bool isWrong) {
     _extent = extent;
+    _isPlacedAnew = isWrong;
     if (!isWrong) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
@@ -1707,6 +1711,15 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // Keeps [node]'s widget wholly in view in the list that scrolls it inside
   // the surface ([position], when known).
   void _keepInView(FocusNode node, [ScrollPosition? position]) {
+    if (_isPlacedAnew) {
+      // The room it has now is not the room it stays in.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_controller.isOpen || !node.hasFocus) return;
+        _isPlacedAnew = false;
+        _keepInView(node);
+      }, debugLabel: 'RawPopover.keepInView');
+      return;
+    }
     final context = node.context;
     position ??= context == null ? null : _innerScroll(context);
     final row = context?.findRenderObject();
