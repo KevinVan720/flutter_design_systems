@@ -2533,10 +2533,13 @@ class HologramStat extends StatelessWidget {
                   ],
                   if (d.history.length > 1) ...[
                     const SizedBox(height: 10),
-                    LayoutBuilder(
-                      builder: (context, box) => HologramSparkline(
+                    // As wide as the tile, and no LayoutBuilder, which can't
+                    // tell an IntrinsicHeight how tall the tile is.
+                    LimitedBox(
+                      maxWidth: 160,
+                      child: HologramSparkline(
                         values: d.history,
-                        width: box.maxWidth.isFinite ? box.maxWidth : 160,
+                        width: double.infinity,
                         height: 28,
                         area: true,
                         color: look.sideColor,

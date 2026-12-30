@@ -9,6 +9,8 @@
 
 - With square panels a dialog, a sheet, an action sheet, a command palette, a board's cards and a toolbar are square too.
   They kept corners of 2 to 6.
+- A `HologramStat` with a `history` stands in an `IntrinsicHeight` or an `IntrinsicWidth`, as in a row of tiles that are
+  all as tall as the tallest. The layout failed there and nothing showed.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.7.0
