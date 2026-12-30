@@ -1093,18 +1093,27 @@ class RenderHyperSurface extends RenderProxyBox {
             : 0.5) *
         math.min(strength, 2) *
         light.strength;
-    Color white(double share) =>
-        Color.fromRGBO(255, 255, 255, math.min(most * share, 1));
-    canvas.drawPath(
-      outline.toPath(),
-      Paint()
-        ..shader = ui.Gradient.radial(
-          at,
-          HyperLight.reach,
-          [white(1), white(0.42), white(0.1), white(0)],
-          const [0, 0.3, 0.65, 1],
-        ),
-    );
+    // One gradient however it moves and however strong it is: a browser keeps each.
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..drawPath(
+        outline.toPath().shift(-at),
+        Paint()
+          ..color = Color.fromRGBO(0, 0, 0, math.min(most, 1))
+          ..shader = RawGradient.radial(
+            Offset.zero,
+            HyperLight.reach,
+            const [
+              Color(0xFFFFFFFF),
+              Color(0x6BFFFFFF),
+              Color(0x1AFFFFFF),
+              Color(0x00FFFFFF),
+            ],
+            const [0, 0.3, 0.65, 1],
+          ),
+      )
+      ..restore();
   }
 
   // A thin line of light just inside the edge. On a page with a look of its
@@ -1140,38 +1149,43 @@ class RenderHyperSurface extends RenderProxyBox {
     );
     final box = outline.rect;
     final middle = box.center;
-    canvas.drawPath(
-      outline.deflate(0.5).toPath(),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = ui.Gradient.sweep(
-          Offset.zero,
-          [
-            white(0.05),
-            white(0.8),
-            white(0.4),
-            white(0),
-            white(0.3),
-            white(1),
-            white(0.75),
-            white(0.1),
-            white(0.05),
-          ],
-          const [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
-          TileMode.clamp,
-          0,
-          2 * math.pi,
-          // Laid over the box, so that its corners stay where they are on a
-          // long bar too.
-          Float64List.fromList([
-            box.width / 2 * (_piece.mirrors ? -1 : 1), 0, 0, 0, //
-            0, box.height / 2, 0, 0, //
-            0, 0, 1, 0, //
-            middle.dx, middle.dy, 0, 1, //
-          ]),
-        ),
-    );
+    // The same gradient wherever the page has scrolled to.
+    canvas
+      ..save()
+      ..translate(middle.dx, middle.dy)
+      ..drawPath(
+        outline.deflate(0.5).toPath().shift(-middle),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..shader = RawGradient.sweep(
+            Offset.zero,
+            [
+              white(0.05),
+              white(0.8),
+              white(0.4),
+              white(0),
+              white(0.3),
+              white(1),
+              white(0.75),
+              white(0.1),
+              white(0.05),
+            ],
+            const [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+            TileMode.clamp,
+            0,
+            2 * math.pi,
+            // Laid over the box, so that its corners stay where they are on a
+            // long bar too.
+            Float64List.fromList([
+              box.width / 2 * (_piece.mirrors ? -1 : 1), 0, 0, 0, //
+              0, box.height / 2, 0, 0, //
+              0, 0, 1, 0, //
+              0, 0, 0, 1, //
+            ]),
+          ),
+      )
+      ..restore();
   }
 
   void _paintShadow(Canvas canvas, HyperOutline outline, double shown) {

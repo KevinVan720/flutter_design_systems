@@ -426,7 +426,7 @@ class HyperGroundSlice extends StatelessWidget {
     if (backdrop.picture == null) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             begin: fades.begin,
             end: fades.end,
             colors: [

@@ -106,7 +106,7 @@ class _Sky extends StatelessWidget {
 
   static BoxDecoration _from(Color top, Color foot, {BlendMode? blend}) =>
       BoxDecoration(
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [top, foot],
