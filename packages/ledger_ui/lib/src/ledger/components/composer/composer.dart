@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/corners.dart';
+import '../../parts/face.dart';
 import '../../parts/text_input.dart';
 import '../../theme.dart';
 import '../chip/chip.dart';
@@ -186,6 +187,13 @@ class LedgerComposer extends StatefulWidget {
 class _LedgerComposerState extends State<LedgerComposer> {
   TextEditingController? _own;
 
+  // Whether the text has the focus, not one of the actions beside it.
+  bool _focused = false;
+
+  void _onFocus(bool focused) {
+    if (mounted && focused != _focused) setState(() => _focused = focused);
+  }
+
   TextEditingController get _controller =>
       widget.controller ?? (_own ??= TextEditingController());
 
@@ -211,7 +219,10 @@ class _LedgerComposerState extends State<LedgerComposer> {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final so = LedgerStyleOf([widget.style, t.components.textField], const {});
+    final so = LedgerStyleOf(
+      [widget.style, t.components.textField],
+      {if (_focused) WidgetState.focused},
+    );
     final direction = Directionality.of(context);
     final assistant = widget.kind == LedgerComposerKind.assistant;
     // The message box's own round: one line's, kept as the box grows.
@@ -326,7 +337,13 @@ class _LedgerComposerState extends State<LedgerComposer> {
             controller: _controller,
             onSend: sendWords,
             sendOnEnter: oneLine || widget.sendOnEnter,
-            child: input,
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onFocusChange: _onFocus,
+              child: input,
+            ),
           );
           final ring = within(round, _padEnd);
           final end = _End(
@@ -344,15 +361,10 @@ class _LedgerComposerState extends State<LedgerComposer> {
           );
           if (assistant) {
             final toolRing = within(slip, _slipFoot);
-            return DecoratedBox(
-              decoration: so.paper(
-                BoxDecoration(
-                  color: t.surface,
-                  borderRadius: ledgerStep(t, RawCorner.medium),
-                  border: Border.all(color: t.border),
-                ),
-              ),
-              child: Padding(
+            return _paper(
+              so,
+              ledgerStep(t, RawCorner.medium),
+              Padding(
                 padding:
                     so.padding(direction) ??
                     const EdgeInsetsDirectional.fromSTEB(
@@ -411,17 +423,20 @@ class _LedgerComposerState extends State<LedgerComposer> {
               ),
             );
           }
-          return DecoratedBox(
-            decoration: so.paper(
-              BoxDecoration(
-                color: t.surface,
-                // The round of one line, kept as the box grows: its discs
-                // stay concentric with the corners.
-                borderRadius: round,
-                border: Border.all(color: t.border),
-              ),
-            ),
-            child: ConstrainedBox(
+          // Growing, the acts keep to the last line: on one line's middle, as the
+          // box is one line tall at first.
+          Widget onLastLine(Widget act) => inner != null
+              ? act
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: line + 2 * lift),
+                  child: Align(widthFactor: 1, heightFactor: 1, child: act),
+                );
+          return _paper(
+            so,
+            // The round of one line, kept as the box grows: its discs stay
+            // concentric with the corners.
+            round,
+            ConstrainedBox(
               constraints: box,
               child: Padding(
                 padding: pad,
@@ -432,11 +447,13 @@ class _LedgerComposerState extends State<LedgerComposer> {
                   spacing: _gap - room,
                   children: [
                     if (widget.onAttachPressed != null)
-                      _attach(
-                        side: act,
-                        corners: ring,
-                        glyph: so.iconSize,
-                        target: so.tapTargetSize,
+                      onLastLine(
+                        _attach(
+                          side: act,
+                          corners: ring,
+                          glyph: so.iconSize,
+                          target: so.tapTargetSize,
+                        ),
                       ),
                     Expanded(
                       child: Padding(
@@ -444,19 +461,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
                         child: field,
                       ),
                     ),
-                    // Growing, the acts keep to the last line: on one line's
-                    // middle, as the box is one line tall at first.
-                    if (inner == null)
-                      ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: line + 2 * lift),
-                        child: Align(
-                          widthFactor: 1,
-                          heightFactor: 1,
-                          child: end,
-                        ),
-                      )
-                    else
-                      end,
+                    onLastLine(end),
                   ],
                 ),
               ),
@@ -464,6 +469,31 @@ class _LedgerComposerState extends State<LedgerComposer> {
           );
         },
       ),
+    );
+  }
+
+  /// [child] on the raised paper in [corners]. While the text has the focus its
+  /// line is a field's rule, dark and as heavy as the two a field has then: it
+  /// grows inward, so nothing moves.
+  Widget _paper(LedgerStyleOf so, BorderRadiusGeometry corners, Widget child) {
+    final t = context.ledgerTheme;
+    return LedgerEase(
+      value: _focused ? 1 : 0,
+      duration: LedgerTheme.of(context).motion.baseDuration,
+      builder: (context, drawn, child) => DecoratedBox(
+        decoration: so.paper(
+          BoxDecoration(
+            color: t.surface,
+            borderRadius: corners,
+            border: Border.all(
+              color: Color.lerp(t.border, t.headRule, drawn)!,
+              width: 1 + drawn,
+            ),
+          ),
+        ),
+        child: child,
+      ),
+      child: child,
     );
   }
 
