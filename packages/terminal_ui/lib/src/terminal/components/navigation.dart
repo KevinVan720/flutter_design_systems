@@ -121,7 +121,7 @@ class _Inverse extends StatelessWidget {
           style: TextStyle(
             color: termCursorTextColor(
               theme,
-              Color.lerp(words, theme.background, amount)!,
+              termInverseTextColor(theme, words, amount, fill: ground),
               cursor,
               hollow: chosen,
             ),

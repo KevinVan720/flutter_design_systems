@@ -9,6 +9,8 @@
 
 - The slashes of a `TermBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as high to press as before.
+- The words of a row, a button, a chip and a menu's button can be read as they go to inverse video under a press, and
+  back. They faded with the bar and were gone for some 70 ms.
 
 ## 5.11.0
 
