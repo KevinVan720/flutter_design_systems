@@ -1,5 +1,5 @@
-// The shade under a raised part is one the renderer has a short way for: one
-// of half a pixel costs it passes of its own, for every frame.
+// The two shades under a raised part are drawn without a blur, which costs the web's
+// engine passes of its own, for every frame.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:appliance_ui/src/appliance/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +10,7 @@ void main() {
     ApplianceThemeData.dark().colors,
   ]) {
     test(
-      'no shade is as soft as half a pixel alone, ${colors.brightness.name}',
+      'a raised part casts two shades and blurs none, ${colors.brightness.name}',
       () {
         for (final face in [
           ApplianceSurfaceDecoration.key(colors),
@@ -25,26 +25,25 @@ void main() {
             face,
             colors,
           );
-          expect(shades.soft, hasLength(2));
-          // A blur's figure is its own secret, but it equals its like.
-          expect(shades.soft, isNot(contains(_long)));
+          expect(shades.nets, 2);
+          expect(shades.blurred, isEmpty);
         }
       },
     );
   }
 }
 
-const MaskFilter _long = MaskFilter.blur(BlurStyle.normal, 0.5);
-
-/// How each blurred shape drawn on it is blurred.
+/// What is blurred on it, and how many soft shades are drawn as nets of points.
 class _Shades implements Canvas {
-  final List<MaskFilter> soft = [];
+  final List<Paint> blurred = [];
+  int nets = 0;
 
   @override
   dynamic noSuchMethod(Invocation call) {
     for (final paint in call.positionalArguments.whereType<Paint>()) {
-      if (paint.maskFilter case final blur?) soft.add(blur);
+      if (paint.maskFilter != null) blurred.add(paint);
     }
+    if (call.memberName == #drawVertices) nets++;
     return null;
   }
 }

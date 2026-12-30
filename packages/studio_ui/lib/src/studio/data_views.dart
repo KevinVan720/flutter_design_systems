@@ -1433,14 +1433,13 @@ class _StudioDataInk {
       cell,
       Radius.circular(math.min(theme.radiusCap, cell.shortestSide / 4)),
     );
-    canvas
-      ..drawRRect(
-        lit.inflate(1.5),
-        Paint()
-          ..color = light.withValues(alpha: 0.6)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
-      )
-      ..drawRRect(lit, Paint()..color = light.withValues(alpha: 0.42));
+    paintSoftShadow(
+      canvas,
+      lit.inflate(1.5),
+      color: light.withValues(alpha: 0.6),
+      sigma: 3.5,
+    );
+    canvas.drawRRect(lit, Paint()..color = light.withValues(alpha: 0.42));
   }
 
   Widget readout(

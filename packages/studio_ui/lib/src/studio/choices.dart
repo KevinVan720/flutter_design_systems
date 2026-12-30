@@ -419,6 +419,54 @@ class _GlyphState extends State<_Glyph> with SingleTickerProviderStateMixin {
   );
 }
 
+// The marks of a checkbox, in shares of its cap.
+const _check = [Offset(0.27, 0.52), Offset(0.43, 0.67), Offset(0.74, 0.35)];
+const _dash = [Offset(0.3, 0.5), Offset(0.7, 0.5)];
+
+// A mark's line, 3 wide and round at its ends, as an outline: what glows.
+class _CheckLine extends ShapeBorder {
+  const _CheckLine({required this.mixed});
+
+  final bool mixed;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    const half = 1.5;
+    final path = Path();
+    final points = [
+      for (final p in mixed ? _dash : _check)
+        rect.topLeft + p * rect.shortestSide,
+    ];
+    for (final (i, p) in points.indexed) {
+      path.addOval(Rect.fromCircle(center: p, radius: half));
+      if (i == 0) continue;
+      final from = points[i - 1], along = p - from;
+      final side = Offset(-along.dy, along.dx) * (half / along.distance);
+      path.addPolygon([from - side, p - side, p + side, from + side], true);
+    }
+    return path;
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) => other is _CheckLine && other.mixed == mixed;
+
+  @override
+  int get hashCode => mixed.hashCode;
+}
+
 class _CheckPainter extends CustomPainter {
   _CheckPainter({
     required this.t,
@@ -438,14 +486,8 @@ class _CheckPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     final o = Offset((size.width - s) / 2, (size.height - s) / 2);
-    final path = mixed
-        ? (Path()
-            ..moveTo(o.dx + s * 0.3, o.dy + s * 0.5)
-            ..lineTo(o.dx + s * 0.7, o.dy + s * 0.5))
-        : (Path()
-            ..moveTo(o.dx + s * 0.27, o.dy + s * 0.52)
-            ..lineTo(o.dx + s * 0.43, o.dy + s * 0.67)
-            ..lineTo(o.dx + s * 0.74, o.dy + s * 0.35));
+    final path = Path()
+      ..addPolygon([for (final p in mixed ? _dash : _check) o + p * s], false);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
@@ -454,14 +496,12 @@ class _CheckPainter extends CustomPainter {
     // Unlit, the cap is blank; lit, the check glows.
     canvas.drawPath(path, stroke..color = Color.lerp(unlit, lit, t)!);
     if (t > 0) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round
-          ..color = lit.withValues(alpha: 0.28 * t)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(o & Size.square(s), 0, 0),
+        color: lit.withValues(alpha: 0.28 * t),
+        sigma: 2,
+        shape: _CheckLine(mixed: mixed),
       );
     }
   }
@@ -1298,11 +1338,11 @@ class _SwitchPainter extends CustomPainter {
             )
           : Rect.fromLTRB(lip, lip, capRect.center.dx, size.height - lip);
       final rr = _window(litRect);
-      canvas.drawRRect(
+      paintSoftShadow(
+        canvas,
         rr,
-        Paint()
-          ..color = lit.withValues(alpha: 0.45 * strength)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+        color: lit.withValues(alpha: 0.45 * strength),
+        sigma: 3,
       );
       canvas.drawRRect(
         rr.deflate(1),

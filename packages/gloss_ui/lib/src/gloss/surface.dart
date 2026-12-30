@@ -719,29 +719,37 @@ void paintGlossSurface(
       math.max(0.0, decoration.lift) * body * (1 - 0.7 * decoration.travel);
   if (decoration.shadows != null) {
     for (final shadow in decoration.shadows!) {
-      canvas.drawRRect(
-        outer.shift(shadow.offset).inflate(shadow.spreadRadius),
-        shadow.toPaint(),
-      );
+      if (shadow.blurStyle == BlurStyle.normal) {
+        paintSoftShadow(
+          canvas,
+          outer,
+          color: shadow.color,
+          sigma: shadow.blurSigma,
+          offset: shadow.offset,
+          spread: shadow.spreadRadius,
+        );
+      } else {
+        canvas.drawRRect(
+          outer.shift(shadow.offset).inflate(shadow.spreadRadius),
+          shadow.toPaint(),
+        );
+      }
     }
   } else if (cast > 0.01 && decoration.shade.a > 0) {
-    canvas
-      ..drawRRect(
-        outer.shift(Offset(0, 1 * cast)),
-        Paint()
-          ..color = decoration.shade.withValues(
-            alpha: (0.24 * cast).clamp(0, 1),
-          )
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.8 * model),
-      )
-      ..drawRRect(
-        outer.shift(Offset(0, 2.5 * cast)),
-        Paint()
-          ..color = decoration.shade.withValues(
-            alpha: (0.16 * cast).clamp(0, 1),
-          )
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * model),
-      );
+    paintSoftShadow(
+      canvas,
+      outer,
+      color: decoration.shade.withValues(alpha: (0.24 * cast).clamp(0, 1)),
+      sigma: 0.8 * model,
+      offset: Offset(0, 1 * cast),
+    );
+    paintSoftShadow(
+      canvas,
+      outer,
+      color: decoration.shade.withValues(alpha: (0.16 * cast).clamp(0, 1)),
+      sigma: 3 * model,
+      offset: Offset(0, 2.5 * cast),
+    );
   }
 
   // The light caught along a sunken face's lower rim.
@@ -1059,41 +1067,15 @@ void paintGlossSurface(
 }
 
 // The rim's shade on a sunken [face]: [color] all round [face] moved [drop]
-// down, its edge soft. [canvas] is clipped to the face. The shade is laid over
-// the face and a soft box taken out of it. Blurred as one outline with a hole,
-// the web's engine draws a picture of it for every place a scroll takes it to,
-// and keeps them all.
-void _paintRimShade(Canvas canvas, RRect face, double drop, Color color) {
-  const soft = MaskFilter.blur(BlurStyle.normal, 2.2);
-  final lit = face.shift(Offset(0, drop));
-  if (!_oneCorner(face)) {
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(face.outerRect.inflate(12))
-        ..addRRect(lit),
-      Paint()
-        ..color = color
-        ..maskFilter = soft,
+// down, its edge soft. [canvas] is clipped to the face.
+void _paintRimShade(Canvas canvas, RRect face, double drop, Color color) =>
+    paintInnerShadow(
+      canvas,
+      face,
+      color: color,
+      sigma: 2.2,
+      offset: Offset(0, drop),
     );
-    return;
-  }
-  // The colour is laid down opaque and thinned with the whole layer: thinned
-  // first, its soft edge would be rounded twice and step.
-  canvas
-    ..saveLayer(
-      face.outerRect,
-      Paint()..color = Color.from(alpha: color.a, red: 0, green: 0, blue: 0),
-    )
-    ..drawColor(color.withValues(alpha: 1), BlendMode.srcOver)
-    ..drawRRect(
-      lit,
-      Paint()
-        ..blendMode = BlendMode.dstOut
-        ..maskFilter = soft,
-    )
-    ..restore();
-}
 
 // Whether [box] has one round corner all four ways: the only kind whose soft
 // edge the engine works out without a picture.

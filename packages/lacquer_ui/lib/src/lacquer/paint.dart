@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
+import 'package:ui_core/ui_core.dart' show paintSoftShadow;
 
 import 'theme.dart';
 
@@ -149,11 +150,11 @@ void lacquerPaintOverlay(
       final r = shape == LacquerOverlayShape.capsule
           ? outer.shortestSide / 2
           : radius + pad;
-      canvas.drawRRect(
+      paintSoftShadow(
+        canvas,
         RRect.fromRectAndRadius(outer, Radius.circular(r)),
-        Paint()
-          ..color = color.withValues(alpha: a * 0.5)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.2 * grow),
+        color: color.withValues(alpha: a * 0.5),
+        sigma: 3.2 * grow,
       );
     case LacquerOverlayShape.disc:
       final r = (rect.shortestSide / 2 + 9) * grow;

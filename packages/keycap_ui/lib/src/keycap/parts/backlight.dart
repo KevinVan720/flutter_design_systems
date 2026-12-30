@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show paintSoftShadow;
 
 import '../foot_light.dart';
 import '../theme.dart';
@@ -117,19 +118,18 @@ class KeycapLegendLight extends CustomPainter {
       words.right,
       words.bottom + 2,
     );
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(bar.inflate(1), const Radius.circular(3)),
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.7)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(bar, const Radius.circular(2)),
-        Paint()
-          ..color = color
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
-      );
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectAndRadius(bar.inflate(1), const Radius.circular(3)),
+      color: color.withValues(alpha: color.a * 0.7),
+      sigma: 3,
+    );
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectAndRadius(bar, const Radius.circular(2)),
+      color: color,
+      sigma: 1.6,
+    );
   }
 
   @override

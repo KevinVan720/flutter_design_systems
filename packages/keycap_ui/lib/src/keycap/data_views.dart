@@ -1400,11 +1400,11 @@ class _KeycapDataInk {
     final radius = round
         ? rect.shortestSide / 2 + 3
         : theme.radius(RawCorner.extraSmall) + 3;
-    canvas.drawRRect(
+    paintSoftShadow(
+      canvas,
       RRect.fromRectAndRadius(rect.inflate(3), Radius.circular(radius)),
-      Paint()
-        ..color = color ?? c.backlight
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      color: color ?? c.backlight,
+      sigma: 3,
     );
   }
 
@@ -1475,16 +1475,15 @@ class _KeycapDataInk {
 
   // The picked cell lit from under: the light in the gap round its foot,
   // with no line round it.
-  void paintCellMark(Canvas canvas, Rect cell) => canvas.drawRRect(
+  void paintCellMark(Canvas canvas, Rect cell) => paintSoftBorder(
+    canvas,
     RRect.fromRectAndRadius(
       cell.inflate(2.5),
       Radius.circular(theme.radius(RawCorner.extraSmall) + 2.5),
     ),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
-      ..color = focusLight.withValues(alpha: 1)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+    color: focusLight.withValues(alpha: 1),
+    width: 3.5,
+    sigma: 1.8,
   );
 
   Widget readout(

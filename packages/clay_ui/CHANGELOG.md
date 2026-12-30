@@ -19,6 +19,9 @@
   corners rounder than Clay's own. It reached out of them at the corners.
 - The figure of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
   coloured.
+- The glow of what has the focus, the light along a glazed part and the shadow of a mention cost a phone's browser
+  less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
+  drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
 
 ## 5.9.1
 

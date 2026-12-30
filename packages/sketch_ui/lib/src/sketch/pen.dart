@@ -5,6 +5,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -176,6 +177,13 @@ class SketchPen with Diagnosticable {
       ..strokeWidth = w * (1 - taper)
       ..strokeCap = cap
       ..strokeJoin = StrokeJoin.round;
+    // The ragged edge that stays within the line, or a fifth of a pixel beside it, is
+    // not seen in a see-through ink: it has the line's own colour.
+    final ragged = opacity < 1 && jitter * 0.72 <= w / 4 + 0.2 ? 0.0 : jitter;
+    if (opacity < 1 && ragged <= 0) {
+      _drawThin(canvas, line, ink, w);
+      return;
+    }
     final faded = opacity < 1;
     if (faded) {
       canvas.saveLayer(
@@ -204,6 +212,57 @@ class SketchPen with Diagnosticable {
       );
     }
     if (faded) canvas.restore();
+  }
+
+  // [line] in see-through [ink], [w] wide at its middle: one drawing where its width is
+  // one, else a drawing for each width, of the pieces that have it, so that no two lie
+  // on each other. No layer: a phone's browser draws one in passes of its own, in every
+  // frame.
+  void _drawThin(Canvas canvas, Path line, Paint ink, double w) {
+    final color = ink.color;
+    if (taper <= 0) {
+      ink.color = color.withValues(alpha: color.a * opacity);
+      canvas.drawPath(line, ink);
+      return;
+    }
+    double wide(int k) => w * (1 - taper * (1 - k / 3));
+    // Where the pen went over a line again, a little wider, the edges it left before
+    // darken the pixel at the new one. Not with Impeller, which knows how much of a
+    // pixel is covered in all.
+    final again = ui.ImageFilter.isShaderFilterSupported
+        ? 0.0
+        : 0.07 /
+              (ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ??
+                  3);
+    final metrics = line.computeMetrics().toList();
+    for (var k = 0; k <= 3; k++) {
+      final pieces = Path();
+      for (final metric in metrics) {
+        final long = metric.length;
+        double from(int k) => long * 0.12 * k * taper;
+        if (k == 3) {
+          pieces.addPath(
+            metric.extractPath(from(3), long - from(3)),
+            Offset.zero,
+          );
+          continue;
+        }
+        // To where the round end of the next, wider piece begins.
+        final to = from(k + 1) - wide(k + 1) / 2;
+        if (to <= from(k)) continue;
+        pieces
+          ..addPath(metric.extractPath(from(k), to), Offset.zero)
+          ..addPath(metric.extractPath(long - to, long - from(k)), Offset.zero);
+      }
+      // A clear ink is stronger where the pen went over it again.
+      final strength = 1 - math.pow(1 - color.a, k + 1);
+      canvas.drawPath(
+        pieces,
+        ink
+          ..strokeWidth = wide(k) + again * k
+          ..color = color.withValues(alpha: strength * opacity),
+      );
+    }
   }
 
   /// [source] broken into [pattern]'s dashes and gaps in turn, along each

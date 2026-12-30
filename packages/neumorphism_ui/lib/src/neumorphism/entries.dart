@@ -39,6 +39,7 @@ import 'helpers/moulded.dart';
 import 'helpers/group_rows.dart' show NeumorphicGroupRowScope;
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 /// A search groove with its own clear action, keeping focus when cleared.
 ///
@@ -1414,7 +1415,7 @@ class _RoundCheck extends StatelessWidget {
                           neumorphicElevation(t, look),
                         ),
                         (canvas, s) {
-                          final shape = shapeBorder.getOuterPath(
+                          final shape = shapeBorder.neumorphicPath(
                             Offset.zero & s,
                           );
                           final mid = s.center(Offset.zero);
@@ -2108,7 +2109,7 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                           .state,
                                       width: selected ? 12 : 0,
                                       height: selected ? 12 : 0,
-                                      decoration: BoxDecoration(
+                                      decoration: RawBoxDecoration(
                                         shape: BoxShape.circle,
                                         color:
                                             look.foregroundColor ??
@@ -2986,7 +2987,7 @@ class _RatingRisePainter extends CustomPainter {
         .inflate(6);
     neumorphicPaintFocusLift(
       canvas,
-      border.getOuterPath(row),
+      border.neumorphicPath(row),
       c,
       elevation: elevation,
     );

@@ -932,18 +932,16 @@ class CyberdeckCutBorder extends OutlinedBorder {
         }
       case CyberdeckLineStyle.glow:
         if (glow > 0) {
-          canvas.drawPath(
-            along(centre),
-            Paint()
-              ..color = side.color.withValues(
-                alpha: side.color.a * math.min(1, 0.6 * glow),
-              )
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = w * (0.5 + glow)
-              ..maskFilter = MaskFilter.blur(
-                BlurStyle.normal,
-                glowSigma * glow,
-              ),
+          paintSoftBorder(
+            canvas,
+            RRect.fromRectXY(rect.deflate(centre), 0, 0),
+            color: side.color.withValues(
+              alpha: side.color.a * math.min(1, 0.6 * glow),
+            ),
+            width: w * (0.5 + glow),
+            sigma: glowSigma * glow,
+            shape: corner.inset(EdgeInsets.all(centre)),
+            textDirection: textDirection,
           );
         }
         corner.paint(canvas, rect, textDirection: textDirection);

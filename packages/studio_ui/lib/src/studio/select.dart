@@ -608,7 +608,7 @@ class StudioListBezel extends StatelessWidget {
     final c = StudioTheme.of(context).colors;
     final night = c.brightness == Brightness.dark;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         borderRadius: BorderRadius.circular(
           StudioTheme.of(context).radiusBank + _bezelRim,
         ),

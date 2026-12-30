@@ -11,6 +11,8 @@ import 'icon_slot.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import 'inner_shade.dart' show NeumorphicOutline;
+
 /// The warning glyph in the danger text colour on a bead of the material, [size] across.
 class NeumorphicErrorMark extends StatelessWidget {
   /// An error mark [size] across, its glyph [glyphSize].
@@ -91,7 +93,7 @@ class NeumorphicBeadPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final shape = border.getOuterPath(box);
+    final shape = border.neumorphicPath(box);
     final warm = Color.lerp(c.highlight, c.pigmentHi, .6 * fresh)!;
     neumorphicPaintRaised(
       canvas,

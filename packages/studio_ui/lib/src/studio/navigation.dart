@@ -1385,14 +1385,13 @@ class _TabLightPainter extends CustomPainter {
       size.height - 1,
       const Radius.circular(1.5),
     );
-    canvas
-      ..drawRRect(
-        r.inflate(1),
-        Paint()
-          ..color = color.withValues(alpha: 0.45)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      )
-      ..drawRRect(r, Paint()..color = color);
+    paintSoftShadow(
+      canvas,
+      r.inflate(1),
+      color: color.withValues(alpha: 0.45),
+      sigma: 3,
+    );
+    canvas.drawRRect(r, Paint()..color = color);
   }
 
   @override

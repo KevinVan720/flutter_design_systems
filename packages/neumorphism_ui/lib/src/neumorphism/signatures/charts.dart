@@ -1972,7 +1972,7 @@ class NeumorphicShareBars extends StatelessWidget {
         final track = Offset.zero & s;
         neumorphicPaintPressed(
           canvas,
-          border.getOuterPath(track),
+          border.neumorphicPath(track),
           c,
           light: (const Offset(-3, -3), 7),
           dark: (const Offset(3, 3), 7),
@@ -1985,7 +1985,7 @@ class NeumorphicShareBars extends StatelessWidget {
         final fill = fillOf(s, r.share);
         if (fill.width > 0) {
           canvas.drawPath(
-            border.getOuterPath(fill),
+            border.neumorphicPath(fill),
             Paint()
               ..isAntiAlias = true
               ..color = bar,
@@ -2092,7 +2092,7 @@ class NeumorphicShareBars extends StatelessWidget {
                             if (fill.width <= 0) return;
                             neumorphicChartRaised(
                               canvas,
-                              border.getOuterPath(fill),
+                              border.neumorphicPath(fill),
                               neumorphicPickedInk(c, bar),
                               c,
                               lifted: true,

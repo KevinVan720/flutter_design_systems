@@ -975,7 +975,8 @@ class _BarPainter extends _AxesPainter {
         if (picked) {
           // A lit gel glows round its edge: under the keys an Aqua-like halo
           // in the focus colour, under a pointer softly in its own.
-          canvas.drawRRect(
+          paintSoftShadow(
+            canvas,
             RRect.fromLTRBR(
               x,
               plot.bottom - h,
@@ -983,11 +984,10 @@ class _BarPainter extends _AxesPainter {
               plot.bottom,
               round,
             ).inflate(2),
-            Paint()
-              ..color = (pick!.keys ? c.focus : gel).withValues(
-                alpha: .4 * pick!.light,
-              )
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+            color: (pick!.keys ? c.focus : gel).withValues(
+              alpha: .4 * pick!.light,
+            ),
+            sigma: 5,
           );
         }
         paintGlossSurface(

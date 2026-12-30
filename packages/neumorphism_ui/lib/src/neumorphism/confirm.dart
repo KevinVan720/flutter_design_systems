@@ -23,6 +23,7 @@ import 'shapes.dart' show NeumorphicShapes;
 import 'styled.dart';
 import 'theme.dart';
 import 'work_mark.dart';
+import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
@@ -771,7 +772,7 @@ class _SlidePainter extends CustomPainter {
     final c = colors;
     final box = Offset.zero & size;
     final rtl = direction == TextDirection.rtl;
-    final outline = groove.getOuterPath(box, textDirection: direction);
+    final outline = groove.neumorphicPath(box, textDirection: direction);
     Rect placed(double from) => Rect.fromLTWH(
       rtl ? size.width - _rim - from - knob : _rim + from,
       (size.height - knob) / 2,
@@ -779,7 +780,7 @@ class _SlidePainter extends CustomPainter {
       knob,
     );
     final place = placed(at);
-    final body = round.getOuterPath(place, textDirection: direction);
+    final body = round.neumorphicPath(place, textDirection: direction);
     if (carries) {
       _knob(canvas, place, body);
       return;
@@ -797,7 +798,7 @@ class _SlidePainter extends CustomPainter {
     if (showsSeat) {
       neumorphicPaintPressed(
         canvas,
-        round.getOuterPath(
+        round.neumorphicPath(
           placed(size.width - knob - 2 * _rim).deflate(3),
           textDirection: direction,
         ),
@@ -817,7 +818,7 @@ class _SlidePainter extends CustomPainter {
           : Rect.fromLTRB(0, 0, reach, size.height);
       canvas
         ..save()
-        ..clipPath(groove.getOuterPath(filled, textDirection: direction));
+        ..clipPath(groove.neumorphicPath(filled, textDirection: direction));
       // The groove's own floor there, under the groove's shade in its colour's tones, as the slider's.
       neumorphicPaintPressed(
         canvas,
@@ -949,7 +950,7 @@ class _HeldPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final box = Offset.zero & size;
-    final outline = shape.getOuterPath(box, textDirection: direction);
+    final outline = shape.neumorphicPath(box, textDirection: direction);
     final (:swell, :lift, :down) = depths;
     final up = math.max(0.0, 1 - 2 * down);
     final sunk = math.max(0.0, 2 * down - 1);

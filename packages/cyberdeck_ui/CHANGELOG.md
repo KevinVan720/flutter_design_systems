@@ -11,6 +11,9 @@
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - What a pointer and a press bring on the header of a `CyberdeckDisclosure` keeps to the cut corners of its panel, in a
   `CyberdeckAccordion` too. It filled them.
+- The glow of `CyberdeckLineStyle.glow` costs a phone's browser less: the engine blurred each line in passes of its
+  own, again in every frame, 30 of them on a page of cards. It is drawn without a blur (`paintSoftBorder` of ui_core
+  3.22.0) and looks the same.
 
 ## 5.11.1
 

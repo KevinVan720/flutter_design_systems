@@ -1,5 +1,5 @@
-// The shade at the edge of a well is the well's own soft shape over a darker one. A
-// ring that is blurred a browser without WebAssembly draws again for every frame.
+// The shade at the edge of a well is drawn without a blur, which a browser would work
+// out again for every frame.
 import 'dart:ui' as ui;
 
 import 'package:appliance_ui/appliance_parts.dart';
@@ -11,16 +11,18 @@ void main() {
   const face = Color(0xFFD9DCC9);
   const well = ApplianceSurfaceDecoration(top: face, bottom: face, lift: -1);
 
-  test('no ring is blurred', () {
+  test('nothing is blurred', () {
     final canvas = TestRecordingCanvas();
     paintApplianceSurface(canvas, rect, well, colors);
-    final rings = [
-      for (final call in canvas.invocations)
-        if (call.invocation.memberName == #drawDRRect)
-          call.invocation.positionalArguments.last as Paint,
-    ];
-    expect(rings, isNotEmpty);
-    expect(rings.where((paint) => paint.maskFilter != null), isEmpty);
+    final calls = [for (final call in canvas.invocations) call.invocation];
+    expect(calls.map((call) => call.memberName), contains(#drawVertices));
+    expect(
+      calls
+          .expand((call) => call.positionalArguments)
+          .whereType<Paint>()
+          .where((paint) => paint.maskFilter != null),
+      isEmpty,
+    );
   });
 
   testWidgets('it is darkest along the top and gone at the middle', (

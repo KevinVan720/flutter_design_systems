@@ -751,7 +751,7 @@ void paintApplianceSurface(
   if (decoration.shape case final shape? when !decoration.circle) {
     return _paintShapedFace(
       canvas,
-      shape.getOuterPath(rect, textDirection: textDirection),
+      shape,
       rect,
       decoration,
       colors,
@@ -794,25 +794,10 @@ void paintApplianceSurface(
   // A raised part's shade on the panel under it, or the app's shadows.
   if (decoration.shadows case final shadows?) {
     for (final s in shadows) {
-      canvas.drawRRect(
-        RawCornerBorder.outsetRRect(r.shift(s.offset), s.spreadRadius),
-        s.toPaint(),
-      );
+      _paintGiven(canvas, RawCornerBorder.outsetRRect(r, s.spreadRadius), s);
     }
   } else if (raised > 0) {
-    canvas
-      ..drawRRect(
-        r.shift(const Offset(0, 1.5)),
-        Paint()
-          ..color = shade.withValues(alpha: (night ? 0.3 : 0.12) * raised)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
-      )
-      ..drawRRect(
-        r.shift(const Offset(0, 1)),
-        Paint()
-          ..color = shade.withValues(alpha: (night ? 0.35 : 0.16) * raised)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _crisp),
-      );
+    _paintRaisedShade(canvas, r, shade, raised, night: night);
   }
 
   // Focused, a raised key's lamp light leaks softly from under it onto the
@@ -848,23 +833,17 @@ void paintApplianceSurface(
   final wall = shade.withValues(
     alpha: ((night ? 0.6 : 0.22) * sunk).clamp(0.0, 1.0),
   );
-  final solid = decoration.top.a == 1 && decoration.bottom.a == 1;
-
-  // The plastic: a well's as deep in the shade as it is at its edge, and
-  // lighter from there on.
-  Paint plastic(Color Function(Color color) at) => Paint()
-    ..shader = decoration.top == decoration.bottom
-        ? null
-        : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-            at(decoration.top),
-            at(decoration.bottom),
-          ])
-    ..color = at(decoration.top);
+  // The plastic.
   canvas.drawRRect(
     r,
-    plastic(
-      (color) => sunk > 0 && solid ? Color.alphaBlend(wall, color) : color,
-    ),
+    Paint()
+      ..shader = decoration.top == decoration.bottom
+          ? null
+          : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+              decoration.top,
+              decoration.bottom,
+            ])
+      ..color = decoration.top,
   );
 
   canvas
@@ -884,22 +863,13 @@ void paintApplianceSurface(
         Paint()..color = shade.withValues(alpha: (night ? 0.2 : 0.08) * raised),
       );
   }
-  if (sunk > 0 && solid) {
-    // The well's own shape dropped a little, soft at its edge, in the light. It
-    // looks as the shade alone does, a ring round that shape, but a ring that is
-    // blurred is drawn on the processor for every frame.
-    canvas.drawRRect(
-      r.shift(const Offset(0, 1.2)),
-      plastic((color) => color)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
-    );
-  } else if (sunk > 0) {
-    canvas.drawDRRect(
-      r.inflate(8),
-      r.shift(const Offset(0, 1.2)),
-      Paint()
-        ..color = wall
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+  if (sunk > 0) {
+    paintInnerShadow(
+      canvas,
+      r,
+      color: wall,
+      sigma: 1.2,
+      offset: const Offset(0, 1.2),
     );
   }
   if (decoration.seam > 0) {
@@ -963,12 +933,68 @@ void paintApplianceSurface(
   }
 }
 
+// [box]'s shade on the panel under it, as a part [raised] so far casts it.
+void _paintRaisedShade(
+  Canvas canvas,
+  RRect box,
+  Color shade,
+  double raised, {
+  required bool night,
+  ShapeBorder? shape,
+  TextDirection? textDirection,
+}) {
+  for (final (drop, sigma, strength) in [
+    (1.5, 1.5, night ? 0.3 : 0.12),
+    (1.0, _crisp, night ? 0.35 : 0.16),
+  ]) {
+    paintSoftShadow(
+      canvas,
+      box,
+      color: shade.withValues(alpha: strength * raised),
+      sigma: sigma,
+      offset: Offset(0, drop),
+      shape: shape,
+      textDirection: textDirection,
+    );
+  }
+}
+
+// [box]'s shadow as an app gave it.
+void _paintGiven(
+  Canvas canvas,
+  RRect box,
+  BoxShadow shadow, {
+  ShapeBorder? shape,
+  TextDirection? textDirection,
+}) {
+  if (shadow.blurStyle == BlurStyle.normal) {
+    paintSoftShadow(
+      canvas,
+      box,
+      color: shadow.color,
+      sigma: shadow.blurSigma,
+      offset: shadow.offset,
+      shape: shape,
+      textDirection: textDirection,
+    );
+  } else {
+    canvas.drawPath(
+      shape?.getOuterPath(
+            box.outerRect.shift(shadow.offset),
+            textDirection: textDirection,
+          ) ??
+          (Path()..addRRect(box.shift(shadow.offset))),
+      shadow.toPaint(),
+    );
+  }
+}
+
 // [paintApplianceSurface] along [outline], an app's own border: the same
 // plastic, light, shade, parting line, rim, edge and focus light, each laid
 // along the border's path.
 void _paintShapedFace(
   Canvas canvas,
-  Path outline,
+  ShapeBorder shape,
   Rect rect,
   ApplianceSurfaceDecoration decoration,
   ApplianceColors colors,
@@ -976,6 +1002,8 @@ void _paintShapedFace(
   ApplianceMoulding moulding,
   TextDirection textDirection,
 ) {
+  final outline = shape.getOuterPath(rect, textDirection: textDirection);
+  final box = RRect.fromRectXY(rect, 0, 0);
   final night = colors.brightness == Brightness.dark;
   final shade = colors.shade;
   final raised = math.max(decoration.lift, 0.0) * moulding.light;
@@ -1009,22 +1037,18 @@ void _paintShapedFace(
   }
   if (decoration.shadows case final shadows?) {
     for (final s in shadows) {
-      canvas.drawPath(outline.shift(s.offset), s.toPaint());
+      _paintGiven(canvas, box, s, shape: shape, textDirection: textDirection);
     }
   } else if (raised > 0) {
-    canvas
-      ..drawPath(
-        shifted(1.5),
-        Paint()
-          ..color = shade.withValues(alpha: (night ? 0.3 : 0.12) * raised)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
-      )
-      ..drawPath(
-        shifted(1),
-        Paint()
-          ..color = shade.withValues(alpha: (night ? 0.35 : 0.16) * raised)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _crisp),
-      );
+    _paintRaisedShade(
+      canvas,
+      box,
+      shade,
+      raised,
+      night: night,
+      shape: shape,
+      textDirection: textDirection,
+    );
   }
   // Focused, a raised key's light leaks softly from under it onto the
   // housing, as on a rounded face.
@@ -1038,7 +1062,9 @@ void _paintShapedFace(
           color: decoration.foreground,
         );
   final leak = focusLight != null && raised > 0;
-  if (leak) paintApplianceLeakPath(canvas, outline, focusLight);
+  if (leak) {
+    paintApplianceLeakShape(canvas, shape, rect, focusLight, textDirection);
+  }
   if (sunk > 0) {
     canvas.drawPath(
       shifted(1),
@@ -1071,11 +1097,14 @@ void _paintShapedFace(
       );
   }
   if (sunk > 0) {
-    canvas.drawPath(
-      minus(Path()..addRect(rect.inflate(8)), shifted(1.2)),
-      Paint()
-        ..color = shade.withValues(alpha: (night ? 0.6 : 0.22) * sunk)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+    paintInnerShadow(
+      canvas,
+      box,
+      color: shade.withValues(alpha: (night ? 0.6 : 0.22) * sunk),
+      sigma: 1.2,
+      offset: const Offset(0, 1.2),
+      shape: shape,
+      textDirection: textDirection,
     );
   }
   if (decoration.seam > 0) {
@@ -1903,13 +1932,14 @@ class _LampPainter extends CustomPainter {
     final night = colors.brightness == Brightness.dark;
     final outline = applianceLampShape(form, h).getOuterPath(rect);
     if (lit > 0 && glow > 0) {
-      canvas.drawPath(
-        applianceLampShape(form, h).getOuterPath(rect.inflate(h * 0.2 * glow)),
-        Paint()
-          ..color = light.withValues(
-            alpha: math.min(1, (night ? 0.55 : 0.4) * lit * glow),
-          )
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, h * 0.45 * glow),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(rect.inflate(h * 0.2 * glow), 0, 0),
+        color: light.withValues(
+          alpha: math.min(1, (night ? 0.55 : 0.4) * lit * glow),
+        ),
+        sigma: h * 0.45 * glow,
+        shape: applianceLampShape(form, h),
       );
     }
     final hot = HSLColor.fromColor(light);

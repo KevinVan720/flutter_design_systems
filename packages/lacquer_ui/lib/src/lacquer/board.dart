@@ -206,7 +206,7 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
       builder: (context, child) {
         final lift = details.lift.value.clamp(0.0, 1.0);
         return DecoratedBox(
-          decoration: ShapeDecoration(
+          decoration: RawShapeDecoration(
             shape: shape,
             shadows: lift == 0
                 ? null

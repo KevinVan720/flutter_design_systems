@@ -11,6 +11,9 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `StudioBreadcrumb` stand in the middle of the words. They were 1 px over it.
 - The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
+- The shadows of keys and pills, the shade in a recess and the light round a lamp cost a phone's browser less: the
+  engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
+  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 
 ## 5.8.1
 

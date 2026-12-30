@@ -16,49 +16,43 @@ const double keycapFootSpillAlpha = 0.4;
 /// How far below the foot the light along the front reaches.
 const double keycapFootFront = 5.5;
 
-/// [outline] round [rect], which reaches past a part's [foot] as light does: its
-/// corners lie as far outside the part's, and a square one stays square.
-Path keycapLightOutline(
-  OutlinedBorder outline,
-  Rect foot,
-  Rect rect,
-  TextDirection direction,
-) {
-  final by = (rect.width - foot.width) / 2;
-  final around = RawCornerBorder.maybeFrom(outline)?.outset(EdgeInsets.all(by));
-  return (around ?? outline).getOuterPath(rect, textDirection: direction);
-}
-
 /// Paints the backlight spilling from under [foot] in [color]: faint all
 /// round and full along the front, where the part stands off the plate, so
 /// it never closes into a line round the part.
-/// [draw] draws a rounded rectangle in the part's own outline (a shaped
-/// cap's path); the canvas's own when null. What stands on the foot is
-/// painted after it.
+///
+/// A shaped part gives its [outline], laid out for [direction]: light that
+/// reaches past the foot keeps its corners' distance, and a square one stays
+/// square. What stands on the foot is painted after it.
 void paintKeycapFootLight(
   Canvas canvas,
   RRect foot,
   Color color, {
-  void Function(RRect rect, Paint paint)? draw,
+  OutlinedBorder? outline,
+  TextDirection? direction,
 }) {
   if (color.a == 0) return;
-  final put = draw ?? canvas.drawRRect;
-  put(
-    RawCornerBorder.outsetRRect(foot, keycapFootSpill),
-    Paint()
-      ..color = color.withValues(alpha: color.a * keycapFootSpillAlpha)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+  void put(RRect at, double by, Color color, double sigma) => paintSoftShadow(
+    canvas,
+    RawCornerBorder.outsetRRect(at, by),
+    color: color,
+    sigma: sigma,
+    shape: outline == null ? null : keycapAround(outline, by),
+    textDirection: direction,
   );
+
   put(
-    RawCornerBorder.outsetRRect(
-      foot.shift(const Offset(0, keycapFootFront)),
-      1.5,
-    ),
-    Paint()
-      ..color = color
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+    foot,
+    keycapFootSpill,
+    color.withValues(alpha: color.a * keycapFootSpillAlpha),
+    3,
   );
+  put(foot.shift(const Offset(0, keycapFootFront)), 1.5, color, 1.8);
 }
+
+/// [outline] for a box [by] larger on each side: its corners keep their distance,
+/// and a square one stays square.
+OutlinedBorder keycapAround(OutlinedBorder outline, double by) =>
+    RawCornerBorder.maybeFrom(outline)?.outset(EdgeInsets.all(by)) ?? outline;
 
 /// Paints the light from under a focused part of [outline]'s shape.
 class KeycapFootLight extends CustomPainter {
@@ -91,10 +85,8 @@ class KeycapFootLight extends CustomPainter {
       canvas,
       RRect.fromRectXY(foot, 0, 0),
       color,
-      draw: (rect, paint) => canvas.drawPath(
-        keycapLightOutline(outline, foot, rect.outerRect, direction),
-        paint,
-      ),
+      outline: outline,
+      direction: direction,
     );
   }
 

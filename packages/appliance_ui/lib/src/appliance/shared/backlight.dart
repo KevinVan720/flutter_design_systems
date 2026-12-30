@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show paintSoftShadow;
 
 import '../material.dart';
 import '../theme.dart';
@@ -50,43 +51,45 @@ void paintApplianceLeak(Canvas canvas, RRect r, Color light) {
     r.right - r.brRadiusX * 0.5,
     r.bottom + 6,
   );
-  canvas
-    ..drawRRect(
-      under,
-      Paint()
-        ..color = light.withValues(alpha: light.a * 0.95)
-        ..maskFilter = const MaskFilter.blur(
-          BlurStyle.normal,
-          applianceLeakBlur,
-        ),
-    )
-    ..drawRRect(
-      RRect.fromRectAndRadius(slit, const Radius.circular(2.5)),
-      Paint()
-        ..color = light
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
-    );
+  paintSoftShadow(
+    canvas,
+    under,
+    color: light.withValues(alpha: light.a * 0.95),
+    sigma: applianceLeakBlur,
+  );
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectAndRadius(slit, const Radius.circular(2.5)),
+    color: light,
+    sigma: 0.8,
+  );
 }
 
-/// The same leak under a part of any [outline].
-void paintApplianceLeakPath(Canvas canvas, Path outline, Color light) {
+/// The same leak under a part of any [shape] on [rect].
+void paintApplianceLeakShape(
+  Canvas canvas,
+  ShapeBorder shape,
+  Rect rect,
+  Color light,
+  TextDirection textDirection,
+) {
   if (light.a <= 0) return;
-  final b = outline.getBounds();
+  final b = shape.getOuterPath(rect, textDirection: textDirection).getBounds();
   canvas
     ..save()
     ..clipRect(
       Rect.fromLTRB(b.left - 12, b.center.dy, b.right + 12, b.bottom + 16),
-    )
-    ..drawPath(
-      outline.shift(const Offset(0, applianceLeakReach - 2)),
-      Paint()
-        ..color = light.withValues(alpha: light.a * 0.95)
-        ..maskFilter = const MaskFilter.blur(
-          BlurStyle.normal,
-          applianceLeakBlur,
-        ),
-    )
-    ..restore();
+    );
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectXY(rect, 0, 0),
+    color: light.withValues(alpha: light.a * 0.95),
+    sigma: applianceLeakBlur,
+    offset: const Offset(0, applianceLeakReach - 2),
+    shape: shape,
+    textDirection: textDirection,
+  );
+  canvas.restore();
 }
 
 /// A window's backlight inside [outline] (bounds [bounds]), in [light]: a

@@ -1230,7 +1230,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
           proxyDecorator: (child, index, animation) => AnimatedBuilder(
             animation: animation,
             builder: (context, _) => DecoratedBox(
-              decoration: ShapeDecoration(
+              decoration: RawShapeDecoration(
                 color: layered.backgroundColor ?? c.raised,
                 shape: lacquerShape(
                   theme,

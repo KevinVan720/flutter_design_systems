@@ -582,7 +582,7 @@ class _Readout extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 220),
         child: DecoratedBox(
           decoration: outlined
-              ? ShapeDecoration(
+              ? RawShapeDecoration(
                   color: c.raised,
                   shape: lacquerShape(
                     theme,

@@ -147,7 +147,7 @@ void main() {
           DesignFaceInsetCheck(label: label, faces: faces),
           DesignClipCheck(label: label, faces: faces),
           DesignShadowClipCheck(label: label),
-          DesignBlurCheck(label: label),
+          DesignBlurCheck(label: label, mostOnWeb: 0),
           DesignTooltipNodeCheck(label: label),
           if (const {
             'slider',

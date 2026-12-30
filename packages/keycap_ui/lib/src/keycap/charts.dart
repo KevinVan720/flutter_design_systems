@@ -865,11 +865,11 @@ class _SeriesPainter extends CustomPainter {
         );
         if (big) {
           // Lit from under in its own ink's light.
-          canvas.drawRRect(
+          paintSoftShadow(
+            canvas,
             RRect.fromRectAndRadius(foot.inflate(1), outer),
-            Paint()
-              ..color = keycapSeriesGlow(cap)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+            color: keycapSeriesGlow(cap),
+            sigma: 7,
           );
         }
         canvas
