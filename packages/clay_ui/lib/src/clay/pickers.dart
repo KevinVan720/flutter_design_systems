@@ -1710,7 +1710,12 @@ class ClayTimeField extends StatelessWidget {
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(horizontal: ClaySpacing.tight),
+                    // With the pill's own room the first figure stands where a
+                    // text field's words do.
+                    const EdgeInsetsDirectional.only(
+                      start: ClaySpacing.small,
+                      end: ClaySpacing.tight,
+                    ).resolve(Directionality.of(context)),
                 child: Row(
                   children: [
                     Expanded(
@@ -1741,56 +1746,51 @@ class ClayTimeField extends StatelessWidget {
         ),
         segmentBuilder: (context, segment) {
           final focused = segment.states.contains(WidgetState.focused);
-          // Each segment takes a finger's tap (the touch floor wide, the
-          // well's height) round a pill that fits its figures.
+          // Each segment takes a press over the well's height, round a pill that
+          // fits its figures.
           return MouseRegion(
             cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: RawTapTargets.of(context).touch.width,
-              ),
-              child: SizedBox(
-                height: height,
-                child: Center(
-                  widthFactor: 1,
-                  child: SizedBox(
-                    height: pill,
-                    child: AnimatedClaySurface(
-                      decoration: focused
-                          ? _pill(
-                              theme,
-                              const {},
-                            ).copyWith(radius: clayHeldCorner(theme, 10))
-                          : ClaySurfaceDecoration.flat(
-                              c,
-                              radius: clayHeldCorner(theme, 10),
-                            ).copyWith(
-                              color: c.clay.withValues(alpha: 0),
-                              shadowOpacity: 0,
-                              lightOpacity: 0,
-                              shadeOpacity: 0,
-                            ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: ClaySpacing.small,
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            segment.text,
-                            style: theme.textTheme.body
-                                .merge(words)
-                                .copyWith(
-                                  color: !enabled
-                                      ? c.textDisabled
-                                      : segment.isPlaceholder
-                                      ? c.textSecondary
-                                      : c.text,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
+            child: SizedBox(
+              height: height,
+              child: Center(
+                widthFactor: 1,
+                child: SizedBox(
+                  height: pill,
+                  child: AnimatedClaySurface(
+                    decoration: focused
+                        ? _pill(
+                            theme,
+                            const {},
+                          ).copyWith(radius: clayHeldCorner(theme, 10))
+                        : ClaySurfaceDecoration.flat(
+                            c,
+                            radius: clayHeldCorner(theme, 10),
+                          ).copyWith(
+                            color: c.clay.withValues(alpha: 0),
+                            shadowOpacity: 0,
+                            lightOpacity: 0,
+                            shadeOpacity: 0,
                           ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ClaySpacing.small,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          segment.text,
+                          style: theme.textTheme.body
+                              .merge(words)
+                              .copyWith(
+                                color: !enabled
+                                    ? c.textDisabled
+                                    : segment.isPlaceholder
+                                    ? c.textSecondary
+                                    : c.text,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                         ),
                       ),
                     ),

@@ -67,43 +67,53 @@ class ClayBreadcrumb extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: ClaySpacing.tight,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: clayGlyph(
-                  context,
-                  RawGlyph.chevronEnd,
-                  size: 16,
-                  color: c.textSecondary,
-                ),
-              ),
-            if (i < crumbs.length - 1 && crumb.onPressed != null)
-              ClayLink(crumb.label, onPressed: crumb.onPressed)
-            else
-              Semantics(
-                // The place the reader is: said as the current page.
-                selected: i == crumbs.length - 1,
-                child: claySlot(
-                  crumb.label,
-                  theme.textTheme.body
-                      .copyWith(
-                        color: layered.foregroundColor ?? c.text,
-                        fontWeight: FontWeight.w600,
-                        fontVariations: clayWeight(FontWeight.w600),
-                      )
-                      .merge(layered.textStyle),
-                  (w, s) => RawCapCenter(
-                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                    child: Text(w, style: s),
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: ClaySpacing.tight,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: clayGlyph(
+                    context,
+                    RawGlyph.chevronEnd,
+                    size: 16,
+                    color: c.textSecondary,
                   ),
                 ),
-              ),
+              if (i < crumbs.length - 1 && crumb.onPressed != null)
+                ClayLink(crumb.label, onPressed: crumb.onPressed)
+              else
+                Semantics(
+                  // The place the reader is: said as the current page.
+                  selected: i == crumbs.length - 1,
+                  child: Padding(
+                    // The room a link has beside its words.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ClaySpacing.tight,
+                    ),
+                    child: claySlot(
+                      crumb.label,
+                      theme.textTheme.body
+                          .copyWith(
+                            color: layered.foregroundColor ?? c.text,
+                            fontWeight: FontWeight.w600,
+                            fontVariations: clayWeight(FontWeight.w600),
+                          )
+                          .merge(layered.textStyle),
+                      (w, s) => RawCapCenter(
+                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                        child: Text(w, style: s),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

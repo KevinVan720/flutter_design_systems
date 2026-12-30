@@ -116,7 +116,7 @@ void main() {
       expect(tester.getSize(key), Size(floor, floor));
     });
 
-    testWidgets("a time field's figure takes the touch floor wide: $named", (
+    testWidgets("a time field's figure takes the touch floor high: $named", (
       tester,
     ) async {
       await _show(
@@ -131,7 +131,7 @@ void main() {
       final figure = find
           .ancestor(of: find.text('30'), matching: find.byType(MouseRegion))
           .first;
-      expect(tester.getSize(figure).width, floor);
+      expect(tester.getSize(figure).height, greaterThanOrEqualTo(floor));
     });
   }
 
