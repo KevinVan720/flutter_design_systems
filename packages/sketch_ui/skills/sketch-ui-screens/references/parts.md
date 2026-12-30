@@ -26,7 +26,7 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 All in [drawn-by-hand.md](parts/drawn-by-hand.md).
 
 - `SketchIcon`: An icon drawn in pencil. First `icon`, without its name. Takes `size`, `color`, `textDirection`, `applyTextScaling`.
-- `SketchFrame`: A pencil frame round something of your own. Needs `decoration`. Takes `child`, `seed`, `spring`.
+- `SketchFrame`: A pencil frame round something of your own. Needs `decoration`. Takes `child`, `foreground`, `builder`, `seed`, `spring`.
 - `SketchDecoration`: What a SketchFrame draws: its paper, its line, its hatching. Takes `fill`, `edge`, `stroke`, `emphasis`, `emphasisColor`, `overlay`, `hatch`, `hatchBand` and 7 more.
 - `SketchHatch`: How hatching fills a patch. Takes `pattern`, `spacing`, `angle`, `weight`.
 - `SketchRule`: One pencil line along a side. Needs `color`. Takes `side`, `width`, `seed`, `child`.

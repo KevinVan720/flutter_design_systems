@@ -21,6 +21,8 @@ A pencil frame round something of your own.
 
 - `required SketchDecoration decoration`: What to draw.
 - `Widget? child`: What stands inside.
+- `Color? foreground`: The colour of the words that `builder` builds.
+- `Widget Function(BuildContext, Color)? builder`: Builds what stands inside, in place of `child`, with the `foreground` of the moment: where the fill goes from light to dark it changes on the way, when both colours can be read, not before.
 - `int? seed`: The seed its lines are drawn from; its own when null.
 - `({double dampingRatio, double stiffness})? spring`: The spring a change of `decoration` runs on; `SketchMotion.state` when null.
 
