@@ -2,7 +2,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -146,7 +145,7 @@ class _Bar extends StatelessWidget {
             : null);
     final name = bar.title;
     final moves = RawMotionScope.of(context) == RawMotionMode.full;
-    return HyperBarScope(
+    final whole = HyperBarScope(
       isOver: face > 0,
       child: Stack(
         clipBehavior: Clip.none,
@@ -257,6 +256,9 @@ class _Bar extends StatelessWidget {
         ],
       ),
     );
+    // In a browser the glass of a bar would blur what the glass under it has
+    // blurred, and that again what is under that one, in every frame.
+    return RawBackdropScope.shares ? BackdropGroup(child: whole) : whole;
   }
 }
 
@@ -305,26 +307,30 @@ class HyperBarVeil extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        for (final (sigma, none, all) in const [
+        // In a browser the two don't see each other ([_Bar]): the second blurs
+        // as far as both.
+        for (final (sigma, none, all) in [
           (3.0, 0.97, 0.74),
-          (11.0, 0.8, 0.46),
+          (RawBackdropScope.shares ? 11.4 : 11.0, 0.8, 0.46),
         ])
-          ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: sigma * blur,
-                sigmaY: sigma * blur,
-                tileMode: TileMode.mirror,
-              ),
-              child: CustomPaint(
-                painter: _Melt(none, all, shown),
-                child: const SizedBox.expand(),
+          // Taken out again towards the foot, so that it has no edge there.
+          RawBackdropSurface(
+            child: RawBackdropBlur(
+              sigma: sigma * blur,
+              grouped: RawBackdropScope.shares,
+              mask: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.fromRGBO(0, 0, 0, shown),
+                  const Color(0x00000000),
+                ],
+                stops: [all, none],
               ),
             ),
           ),
-        ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (box) => LinearGradient(
+        HyperGroundSlice(
+          fades: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
@@ -332,38 +338,11 @@ class HyperBarVeil extends StatelessWidget {
                 Color.fromRGBO(0, 0, 0, alpha * shown),
             ],
             stops: const [0, 0.45, 0.64, 0.81, 1],
-          ).createShader(box),
-          child: const HyperGroundSlice(),
+          ),
         ),
       ],
     );
   }
-}
-
-// Inside a blurred layer: takes the blur out again towards the foot, so that
-// it has no edge there. [none] and [all] are shares of the height; [shown] is
-// how much of it is there over them.
-class _Melt extends CustomPainter {
-  const _Melt(this.none, this.all, this.shown);
-
-  final double none, all, shown;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Offset.zero & size,
-    Paint()
-      ..blendMode = BlendMode.dstIn
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color.fromRGBO(0, 0, 0, shown), const Color(0x00000000)],
-        stops: [all, none],
-      ).createShader(Offset.zero & size),
-  );
-
-  @override
-  bool shouldRepaint(_Melt old) =>
-      none != old.none || all != old.all || shown != old.shown;
 }
 
 // [child] over a page's content of at most [width], in the middle.
@@ -549,11 +528,15 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
     );
     final field = widget.searchField;
     final sliver = _PinnedTitle(
-      bar: _Bar(
-        bar: bar,
-        titleShows: !large || _small,
-        // A large title goes in full ink, not under a veil.
-        face: (large ? _small : _over) ? 1 : 0,
+      // In a layer of its own: the page scrolls under it, and a button pressed
+      // on it leaves the page as it was painted.
+      bar: RepaintBoundary(
+        child: _Bar(
+          bar: bar,
+          titleShows: !large || _small,
+          // A large title goes in full ink, not under a veil.
+          face: (large ? _small : _over) ? 1 : 0,
+        ),
       ),
       large: large ? _large(context) : null,
       field: field == null

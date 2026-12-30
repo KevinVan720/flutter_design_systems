@@ -34,6 +34,11 @@
 
 ### Fixed
 
+- A phone's bar that a `RawAdaptiveShell` has taken away leaves nothing behind. Its shadow, or a page's fade under it, still
+  lay over the foot of a page opened from a place, the message field of a chat say. In a browser it also cost as much in
+  every frame as a bar that is there.
+- The page of a `RawAdaptiveShell` and its navigation are painted apart: what changes on the one leaves the other as it was
+  painted.
 - The parts of a `RawDateField` and a `RawTimeField` share one tap target, the field: a press beside them goes to the
   nearest, or to the first empty one. It always went to the first. So the least size their builders read has no width
   any more (`RawTapTargets.inLine`), which had moved the figures of a time apart: 8 : 30.

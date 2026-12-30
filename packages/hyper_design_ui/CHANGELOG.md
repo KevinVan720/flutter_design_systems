@@ -9,6 +9,12 @@
 
 ### Fixed
 
+- A page opened from a place shows nothing of the bar of places, which has gone there. The bar's shadow, and in the
+  compact style the blue glow of the button beside it, still lay on the page's foot.
+- A page that scrolls takes far less of a phone's browser. Each bar, button and veil of glass blurred the page by itself, in
+  every frame, also while only a caret blinked, and the strips in which a page on a picture goes out under its bars were
+  worked out over the whole window. Now a page is blurred from a small drawing, and not at all while it stands still
+  (`RawBackdropScope` of ui_core 3.22.0).
 - On the black page of the dark look what is under a pointer is seen: the numbers of a `HyperPagination`, a place of a
   navigation drawer, a row that stands on no card. They were as good as black.
 - A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a

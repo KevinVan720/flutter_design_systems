@@ -1,3 +1,5 @@
+import 'dart:ui' as ui show Vertices;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -383,11 +385,15 @@ class HyperOffScene extends StatelessWidget {
   }
 }
 
-/// The piece of the scene's ground that lies behind it, painted again: what a
-/// page goes under at its bar. Not exported.
+/// The piece of the scene's ground that lies behind it, painted again and as
+/// strong as [fades] says: what a page goes under at its bar. Not exported.
 class HyperGroundSlice extends StatelessWidget {
   /// The piece behind it.
-  const HyperGroundSlice({super.key});
+  const HyperGroundSlice({super.key, required this.fades});
+
+  /// How much of it is there, by the alpha of its colours, from the top to the
+  /// foot.
+  final LinearGradient fades;
 
   @override
   Widget build(BuildContext context) {
@@ -396,16 +402,149 @@ class HyperGroundSlice extends StatelessWidget {
     if (ground == null || backdrop == null || !ground.size.isFinite) {
       return const SizedBox.expand();
     }
-    return _Slice(
-      scene: ground.scene,
-      extent: ground.size,
-      child: ExcludeSemantics(
-        child: ColoredBox(
-          color: backdrop.shade ?? HyperTheme.of(context).colors.page,
-          child: backdrop.picture ?? const SizedBox.expand(),
+    final shade = backdrop.shade ?? HyperTheme.of(context).colors.page;
+    // Cut round the mask too: a browser masks a drawing as large as the whole
+    // window otherwise, for this strip of it.
+    final masked = ClipRect(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: fades.createShader,
+        child: _Slice(
+          scene: ground.scene,
+          extent: ground.size,
+          child: ExcludeSemantics(
+            child: ColoredBox(
+              color: shade,
+              child: backdrop.picture ?? const SizedBox.expand(),
+            ),
+          ),
         ),
       ),
     );
+    if (!RawBackdropScope.shares) return masked;
+    if (backdrop.picture == null) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: fades.begin,
+            end: fades.end,
+            colors: [
+              for (final color in fades.colors)
+                shade.withValues(alpha: color.a),
+            ],
+            stops: fades.stops,
+          ),
+        ),
+        child: const SizedBox.expand(),
+      );
+    }
+    return _Fading(
+      fades: fades,
+      scene: ground.scene,
+      extent: ground.size,
+      picture: ground.picture,
+      child: masked,
+    );
+  }
+}
+
+// The slice drawn out of the ground's picture once that is there, and [child]
+// until then. In a browser a mask is a drawing of its own, made anew in every
+// frame, and once more for each pane of glass over it. This needs none.
+class _Fading extends SingleChildRenderObjectWidget {
+  const _Fading({
+    required this.fades,
+    required this.scene,
+    required this.extent,
+    required this.picture,
+    super.child,
+  });
+
+  final LinearGradient fades;
+  final RenderBox? Function() scene;
+  final Size extent;
+  final HyperPicture picture;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFading(this);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFading renderObject) =>
+      renderObject.of = this;
+}
+
+class _RenderFading extends RenderProxyBox {
+  _RenderFading(this._of);
+
+  _Fading _of;
+  set of(_Fading to) {
+    final from = _of;
+    _of = to;
+    if (attached && to.picture != from.picture) {
+      from.picture.removeListener(markNeedsPaint);
+      to.picture.addListener(markNeedsPaint);
+    }
+    if (to.fades != from.fades ||
+        to.extent != from.extent ||
+        to.picture != from.picture) {
+      markNeedsPaint();
+    }
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _of.picture.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _of.picture.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final image = _of.picture.image, ground = _of.scene();
+    if (image == null || ground == null || !ground.attached) {
+      super.paint(context, offset);
+      return;
+    }
+    final at =
+        offset -
+        MatrixUtils.transformPoint(getTransformTo(ground), Offset.zero);
+    final box = offset & size, fades = _of.fades;
+    final points = ui.Vertices(
+      VertexMode.triangleStrip,
+      [
+        for (final stop in fades.stops!)
+          for (final x in [box.left, box.right])
+            Offset(x, box.top + box.height * stop),
+      ],
+      colors: [
+        for (final color in fades.colors) ...[color, color],
+      ],
+    );
+    context.canvas.drawVertices(
+      points,
+      // The picture, as strong as the points are.
+      BlendMode.srcIn,
+      Paint()
+        ..shader = ImageShader(
+          image,
+          TileMode.clamp,
+          TileMode.clamp,
+          (Matrix4.translationValues(at.dx, at.dy, 0)..scaleByDouble(
+                _of.extent.width / image.width,
+                _of.extent.height / image.height,
+                1,
+                1,
+              ))
+              .storage,
+          filterQuality: FilterQuality.low,
+        ),
+    );
+    points.dispose();
   }
 }
 
