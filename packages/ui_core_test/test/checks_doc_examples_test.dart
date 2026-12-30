@@ -16,6 +16,7 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/message_in_view.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_time.dart';
@@ -1065,6 +1066,21 @@ void _fieldLine() {
   );
 }
 
+/// The message_in_view library's example.
+void _messageInView() {
+  testMessageInView(
+    app: (child) => PlannerApp(home: child),
+    messageFields: {
+      'message field': (words) => PlannerTextField(
+        controller: words,
+        minLines: 1,
+        maxLines: 6,
+        trailing: const Text('Send'),
+      ),
+    },
+  );
+}
+
 /// The states_read library's example.
 void _statesRead() {
   testStatesRead(
@@ -1435,6 +1451,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_fieldLine, isNotNull);
+    expect(_messageInView, isNotNull);
     expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);

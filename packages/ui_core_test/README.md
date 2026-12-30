@@ -147,6 +147,10 @@ distance from the field, and that a menu and a command palette mark one row at m
 stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
 lines it keeps to the last one, at 100 % and at 200 % text size, and at a finger's sizes as at a pointer's.
 
+`package:ui_core_test/message_in_view.dart` tests every part a message is written in: `testMessageInView` holds that a
+message growing at the foot of a page that scrolls stays whole in view with its send button, from one line to six, at
+100 % and at 200 % text size.
+
 `package:ui_core_test/states_read.dart` tests the parts whose drawing changes as they are used: `testStatesRead` holds
 that every word of a row, a select, a menu or a tab can be read at rest, with the keyboard's focus on it, chosen, under
 the pointer and held, in light, dark and high contrast, and so in the list it opens.

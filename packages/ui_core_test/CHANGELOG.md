@@ -1,3 +1,11 @@
+## 2.13.0
+
+### Added
+
+- `message_in_view.dart` with `testMessageInView`: a message that grows at the foot of a page stays whole in view, with
+  the button that sends it, from one line to six, on a phone and on a computer, at 200 % text size too. A field that fails
+  it wants a `RawWholeInView` round it, from ui_core 3.22.0.
+
 ## 2.12.0
 
 ### Added
