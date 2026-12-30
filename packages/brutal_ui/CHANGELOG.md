@@ -3,6 +3,7 @@
 ### Fixed
 
 - The value in the list of a `BrutalCombobox` and a `BrutalTagInput` is marked as in a `BrutalSelect`'s.
+- The arrow of a `BrutalCombobox` is as wide as a `BrutalSelect`'s on a phone. It was drawn 20 wide there, not 12.
 - An open list and a command palette mark one row, and the focus ring comes with the first arrow key. It was there as
   soon as they opened.
 - With several lines in a `BrutalTextField` the `suffix` keeps to the last one, and the words stand in the middle of the

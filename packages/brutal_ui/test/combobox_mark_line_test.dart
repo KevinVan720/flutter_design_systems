@@ -53,18 +53,16 @@ void main() {
         );
         await t.pump();
         final marks = find.byType(BrutalDropMark);
-        final combo = t.getCenter(
-          find.descendant(
-            of: find.byType(BrutalCombobox<String>),
-            matching: marks,
-          ),
+        final comboMark = find.descendant(
+          of: find.byType(BrutalCombobox<String>),
+          matching: marks,
         );
-        final select = t.getCenter(
-          find.descendant(
-            of: find.byType(BrutalSelect<String>),
-            matching: marks,
-          ),
+        final selectMark = find.descendant(
+          of: find.byType(BrutalSelect<String>),
+          matching: marks,
         );
+        final combo = t.getCenter(comboMark);
+        final select = t.getCenter(selectMark);
         final calendar = t.getCenter(
           find
               .descendant(
@@ -75,6 +73,8 @@ void main() {
         );
         expect(select.dx, closeTo(calendar.dx, 0.5));
         expect(combo.dx, closeTo(select.dx, 0.5));
+        // As wide as the select's, also in a phone's wider cell.
+        expect(t.getSize(comboMark), t.getSize(selectMark));
         await t.pumpWidget(const SizedBox());
       },
       variant: TargetPlatformVariant.all(),
