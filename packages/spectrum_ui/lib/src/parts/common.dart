@@ -16,9 +16,9 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// One part at its states: its size, its style and what its states say.
+/// Reads the theme, the style and the states for one component.
 class SpectrumPart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// Reads [layers] in [states]; the first style wins.
   SpectrumPart(
     BuildContext context,
     List<SpectrumStyle?> layers,
@@ -28,16 +28,16 @@ class SpectrumPart {
        look = RawStyleOf(layers, states),
        direction = Directionality.of(context);
 
-  /// Its states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// Its size.
+  /// The size.
   final SpectrumSize size;
 
-  /// The theme round it.
+  /// The theme.
   final SpectrumThemeData theme;
 
-  /// Its style read at [states].
+  /// The style for the current states.
   final RawStyleOf look;
 
   /// The reading direction.
@@ -50,115 +50,110 @@ class SpectrumPart {
       look = const RawStyleOf([], {}),
       direction = of.direction;
 
-  /// It without its style and its ring: for a box or a mark on it that is drawn
-  /// as itself.
+  /// The same without the style and the focus, for something inside that is
+  /// drawn as usual.
   SpectrumPart get still => SpectrumPart._still(this);
 
   /// The colours.
   SpectrumColors get colors => theme.colors;
 
-  /// The type.
+  /// The text styles.
   SpectrumTextTheme get type => theme.textTheme;
 
-  /// The corners.
+  /// The corners of the theme.
   SpectrumCorners get corners => theme.corners;
 
-  /// A pointer's or a finger's scale.
+  /// The scale of the device.
   SpectrumScale get scale => type.scale;
 
-  /// Whether a pointer uses it, and not a finger: all of it is a quarter
-  /// smaller.
+  /// Whether the sizes are those for a mouse, not for touch.
   bool get isMedium => scale == SpectrumScale.medium;
 
-  /// Under a pointer.
+  /// Whether the pointer is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the keyboard's focus.
   bool get isFocused => states.contains(WidgetState.focused);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// On.
+  /// Whether it is selected.
   bool get isSelected => states.contains(WidgetState.selected);
 
-  /// Under a pointer, a press or with the keyboard's focus: one step stronger,
-  /// the same for all three.
+  /// Whether it is hovered, pressed or focused; all three look the same.
   bool get isActive => !isDisabled && (isHovered || isPressed || isFocused);
 
-  /// [value] at the scale of this device.
+  /// [value] in the scale of the device.
   double px(double value) => value * scale.factor;
 
-  /// How high a button or a field of this size is.
+  /// The height of a button or a field of this size.
   double get height => px(size.height);
 
-  /// How high it is round words as large as the reader asked for at [context].
+  /// That height with the user's text size.
   double heightOf(BuildContext context) =>
       height + math.max(0, MediaQuery.textScalerOf(context).scale(line) - line);
 
-  /// How large the box of a check box of this size is.
+  /// The size of a checkbox of this size.
   double get box => px(size.box);
 
-  /// The room between an edge and the words of a tool or a field.
+  /// The space before the text of an action button or a field.
   double get edge => height * 3 / 8;
 
-  /// The words of a control of this size.
+  /// The text style for this size.
   TextStyle get words => type.ui.of(size);
 
-  /// The size of those words.
+  /// The font size.
   double get em => words.fontSize!;
 
-  /// How high a line of them is; an icon beside them is as large.
+  /// The height of a line of text, which is also the size of an icon.
   double get line => em * words.height!;
 
-  /// The room between an icon and the words after it.
+  /// The space between an icon and the text.
   double get gap => em * (scale == SpectrumScale.medium ? 6 / 14 : 8 / 17);
 
-  /// How much nearer to the edge an icon stands than words do.
+  /// How much closer to the border an icon is than a text.
   double get iconInset => em * 2 / 14;
 
-  /// The room between a box or a switch and its words.
+  /// The space between a checkbox or a switch and its label.
   double get boxGap => em * 10 / 14;
 
-  /// The corner of a tool or a field of this size.
+  /// The radius of an action button or a field of this size.
   double get radius => SpectrumCorners.at(corners.control, size);
 
-  /// The colour of [ramp] at [step], the next step while it [isActive].
+  /// The colour of [ramp] at [step], or the next one while it [isActive].
   Color step(SpectrumRamp ramp, int step) =>
       isActive ? ramp.after(step) : ramp[step];
 
-  /// The words' colour at these states.
+  /// The colour of the text for the current states.
   Color get inkOwn => isDisabled
       ? colors.disabled
       : isActive
       ? colors.heading
       : colors.body;
 
-  /// The colour of the line the style draws round the part: its side's, or its
-  /// side colour.
+  /// The colour of the border in the style: of `side`, or else `sideColor`.
   Color? get rimColor => look.side?.color ?? look.sideColor;
 
-  /// How wide that line is; null where the style has no side.
+  /// The width of the border in the style; null when it has no `side`.
   double? get rimWidth => switch (look.side) {
     null => null,
     BorderSide(style: BorderStyle.none) => 0,
     final side => side.width,
   };
 
-  /// The line round the part in a border: the style's, or one of [width] in
-  /// [own].
+  /// The border: the one of the style, or [own] with [width].
   BorderSide rimOr(Color own, {double width = 1}) => rimWidth == 0
       ? BorderSide.none
       : BorderSide(color: rimColor ?? own, width: rimWidth ?? width);
 
-  /// [own] with the side and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself.
+  /// [own] with only the `side` and the `shadows` of the style.
   SpectrumFace rimmed(SpectrumFace own) => own.copyWith(
     line: look.side?.color,
     lineWidth: rimWidth,
@@ -168,8 +163,8 @@ class SpectrumPart {
     shadows: look.shadows,
   );
 
-  /// [own] with what the style gives, with [rim] its side and shadows too, and
-  /// the ring of focus.
+  /// [own] with the values of the style and the focus ring. `side` and
+  /// `shadows` only with [rim].
   SpectrumFace face(SpectrumFace own, {bool rim = true}) {
     final face = own.copyWith(
       fill: look.backgroundColor,
@@ -180,22 +175,22 @@ class SpectrumPart {
     return rim ? rimmed(face) : face;
   }
 
-  /// The words' colour: the style's, or [own].
+  /// The colour of the text: the one of the style, or [own].
   Color ink(Color own) => look.foregroundColor ?? own;
 
-  /// An icon's colour: the style's, or [own].
+  /// The colour of an icon: the one of the style, or [own].
   Color iconInk(Color own) => look.iconColor ?? look.foregroundColor ?? own;
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the one of the style over it, in [ink].
   TextStyle text(TextStyle own, Color ink) =>
       own.merge(look.textStyle).copyWith(color: ink);
 
-  /// The room inside: the style's, or [own].
+  /// The padding: the one of the style, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it: an arrow, as over every control of
-  /// Spectrum's, and a hand over what [isLink], unless a style gives another.
+  /// The mouse cursor: the one of the style, or a hand for a link and an arrow
+  /// for everything else.
   static MouseCursor cursor(
     List<SpectrumStyle?> layers, {
     bool enabled = true,
@@ -204,9 +199,8 @@ class SpectrumPart {
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor ??
       (isLink && enabled ? SystemMouseCursors.click : SystemMouseCursors.basic);
 
-  /// A piece with [own] as this part's face, which sinks under a press unless
-  /// it does not [sinks], and changes at once unless it [fades]. Without the
-  /// [rim] on a piece of a box, and on one that has none.
+  /// The surface with the style. It gets smaller while pressed unless [sinks]
+  /// is false, and fades to a new look unless [fades] is false.
   Widget surface(
     SpectrumFace own, {
     bool sinks = true,
@@ -225,16 +219,16 @@ class SpectrumPart {
   }
 }
 
-/// Tells the button that opens a menu whether it is open: the button looks
-/// pointed at for as long.
+/// Tells the button that opens a menu whether the menu is open, so that it
+/// looks hovered.
 class SpectrumOpener extends InheritedWidget {
-  /// [child] opens what [isOpen].
+  /// Tells [child] whether its menu is open.
   const SpectrumOpener({super.key, required this.isOpen, required super.child});
 
   /// Whether the menu is open.
   final bool isOpen;
 
-  /// [states] of the button at [context].
+  /// [states] for the button at [context].
   static Set<WidgetState> statesOf(
     BuildContext context,
     Set<WidgetState> states,
@@ -251,7 +245,7 @@ class SpectrumOpener extends InheritedWidget {
   bool updateShouldNotify(SpectrumOpener old) => old.isOpen != isOpen;
 }
 
-/// [style] in the weight [weight]. Not exported.
+/// [style] with the font weight [weight].
 TextStyle spectrumWeight(TextStyle style, int weight) => style.copyWith(
   fontWeight: FontWeight.values[weight ~/ 100 - 1],
   fontVariations: style.fontVariations == null
@@ -259,16 +253,15 @@ TextStyle spectrumWeight(TextStyle style, int weight) => style.copyWith(
       : [FontVariation.weight(weight.toDouble())],
 );
 
-/// [child], which sinks by 2 under a press as if seen from close by: a small
-/// piece gets smaller by more than a wide one.
+/// Makes [child] a little smaller while it is pressed.
 class SpectrumSink extends StatefulWidget {
-  /// Sinks [child] while it is [pressed].
+  /// Makes [child] smaller while [pressed].
   const SpectrumSink({super.key, required this.pressed, required this.child});
 
-  /// Whether a finger or a pointer holds it.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// What sinks.
+  /// The widget that gets smaller.
   final Widget child;
 
   @override
@@ -372,7 +365,7 @@ class _RenderSink extends RenderProxyBox {
   }
 }
 
-/// Words that change colour quickly, never at once.
+/// A text whose colour fades to a new one.
 class SpectrumWords extends StatefulWidget {
   /// [child] in [style].
   const SpectrumWords({
@@ -385,22 +378,22 @@ class SpectrumWords extends StatefulWidget {
     required this.child,
   });
 
-  /// The words' style; its colour is the icons' too.
+  /// The text style, whose colour is also that of the icons.
   final TextStyle style;
 
-  /// The icons' colour, where it is another.
+  /// The colour of the icons, when it is another.
   final Color? icon;
 
-  /// The icons' size.
+  /// The size of the icons.
   final double? iconSize;
 
-  /// The most lines they take.
+  /// The most lines.
   final int? maxLines;
 
-  /// How they stand.
+  /// The alignment of the text.
   final TextAlign? textAlign;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -440,9 +433,9 @@ class _SpectrumWordsState extends State<SpectrumWords> {
   }
 }
 
-/// A pressable part: its target at least what a finger or a pointer needs.
+/// Gives a component the least area that can be pressed.
 class SpectrumPressable extends StatelessWidget {
-  /// A target round [child].
+  /// Gives [child] an area that is large enough to press.
   const SpectrumPressable({
     super.key,
     this.minSize,
@@ -450,13 +443,13 @@ class SpectrumPressable extends StatelessWidget {
     required this.child,
   });
 
-  /// The least target; the app's when null.
+  /// The least size of the area; the app's when null.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// The component.
   final Widget child;
 
   @override
@@ -464,13 +457,13 @@ class SpectrumPressable extends StatelessWidget {
       RawTapTargetPadding(minSize: minSize, alignment: alignment, child: child);
 }
 
-/// [layers] of a part as the one style of a part inside it, without the face
-/// and the corner: the nearest value wins.
+/// The styles [layers] as one, for something inside the component: without the
+/// values for its box.
 SpectrumStyle spectrumInnerStyle(List<SpectrumStyle?> layers) =>
     spectrumItemStyle(RawStyle.layered(layers))!;
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// [style] without the values for the box of a component, for the rows and
+/// items in it.
 SpectrumStyle? spectrumItemStyle(SpectrumStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   sideColor: const WidgetStatePropertyAll(null),

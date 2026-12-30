@@ -9,12 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
 
-/// Tools in a row on one grey piece: buttons, toggles, a select. The arrow
-/// keys go through them, and Tab leaves the row.
+/// A group of buttons for one thing, such as the text of a document.
 ///
-/// Where the row has no room for all, it scrolls; with an [overflowBuilder]
-/// the last tools leave it and that builds what holds them, such as an
-/// [SpectrumMenu].
+/// The Tab key reaches the group once, and the arrow keys move inside it.
+///
+/// Without space for all buttons it scrolls; with an [overflowBuilder] the last
+/// ones go into a menu that you build, such as a [SpectrumMenu].
 ///
 /// ```dart
 /// SpectrumToolbar(
@@ -37,7 +37,7 @@ import 'menu.dart';
 ///
 /// {@category Actions}
 class SpectrumToolbar extends StatelessWidget {
-  /// A bar of [children].
+  /// A toolbar with [children].
   const SpectrumToolbar({
     super.key,
     required this.children,
@@ -48,24 +48,27 @@ class SpectrumToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// The tools.
+  /// The buttons and other controls, in order.
   final List<Widget> children;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along the page, or down it.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
-  /// Builds what holds the tools that have left the row, given their places
-  /// in [children].
+  /// Builds the menu for the buttons without space, given their indexes in
+  /// [children].
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether it stands on a piece of its own, or on the page.
+  /// Whether it has a background and a border.
   final bool framed;
 
-  /// Its look over [SpectrumThemeData.toolbarStyle]: the face, the corner and
-  /// the padding.
+  /// Its style, over [SpectrumThemeData.toolbarStyle], for one that is
+  /// [framed].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
+  /// `shadows` and `padding`.
   final SpectrumStyle? style;
 
   @override
@@ -135,14 +138,14 @@ class SpectrumToolbar extends StatelessWidget {
   }
 }
 
-/// A line between two groups of a [SpectrumToolbar]'s tools.
+/// A line between two groups of buttons in a [SpectrumToolbar].
 ///
 /// {@category Actions}
 class SpectrumToolbarDivider extends StatelessWidget {
-  /// A line across a bar that runs along [direction].
+  /// A line for a toolbar in [direction].
   const SpectrumToolbarDivider({super.key, this.direction = Axis.horizontal});
 
-  /// The way the bar runs.
+  /// The direction of the toolbar, not that of the line.
   final Axis direction;
 
   @override

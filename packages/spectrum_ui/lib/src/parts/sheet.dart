@@ -132,14 +132,12 @@ Widget _body(
   child: DefaultTextStyle(style: part.type.body.s, child: child),
 );
 
-/// A sheet at the window's foot: a grip, a title, what the app puts on it and
-/// the buttons under that. [showSpectrumBottomSheet] shows one.
-///
-/// In the middle of a wide window it is a modal, with no grip.
+/// The content of a sheet at the bottom of the window, with a title and
+/// buttons. [showSpectrumBottomSheet] shows one already.
 ///
 /// {@category Overlays}
 class SpectrumSheet extends StatelessWidget {
-  /// A sheet that holds [child].
+  /// A sheet with [child].
   const SpectrumSheet({
     super.key,
     this.title,
@@ -150,24 +148,26 @@ class SpectrumSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, with the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// Scrolls [child], so that a drag moves the sheet once the content is at
-  /// its top.
+  /// The controller for scrolling [child]. With that of the route, a drag at
+  /// the top of the content moves the sheet.
   final ScrollController? scrollController;
 
-  /// Its look over [SpectrumThemeData.sheetStyle]: the face,
-  /// the title's words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.sheetStyle]. `foregroundColor` and
+  /// `textStyle` change only the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -241,13 +241,15 @@ class SpectrumSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [SpectrumSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it.
+/// Opens a sheet at the bottom of the window with a title, a content and
+/// buttons, and returns what it is closed with; null when the user closes it
+/// another way.
 ///
-/// Adobe keeps a tray for small screens: in a window [dialogFrom] wide it stands
-/// in the middle, as a modal; null keeps it at the foot there too.
+/// The user can drag it between the heights in [snapSizes], and down to close
+/// it.
 ///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// In a window of [dialogFrom] or wider it is a dialog in the middle; null
+/// keeps it at the bottom.
 ///
 /// ```dart
 /// showSpectrumBottomSheet<void>(
@@ -305,12 +307,12 @@ Future<T?> showSpectrumBottomSheet<T>({
   );
 }
 
-/// A sheet as tall as the window at one of its sides, for details beside a
-/// page or an app's places on a phone. [showSpectrumSideSheet] shows one.
+/// The content of a sheet at the side of the window, with a title and buttons.
+/// [showSpectrumSideSheet] shows one already.
 ///
 /// {@category Overlays}
 class SpectrumSideSheet extends StatelessWidget {
-  /// A sheet at [edge] that holds [child].
+  /// A sheet with [child].
   const SpectrumSideSheet({
     super.key,
     this.title,
@@ -321,23 +323,25 @@ class SpectrumSideSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, with the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The side it stands at.
+  /// The side of the window.
   final RawSheetEdge edge;
 
-  /// Its look over [SpectrumThemeData.sheetStyle]: the face, the title's words,
-  /// the corner and the padding.
+  /// Its style, over [SpectrumThemeData.sheetStyle]. `foregroundColor` and
+  /// `textStyle` change only the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -386,8 +390,11 @@ class SpectrumSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [SpectrumSideSheet] that comes in at
-/// [edge], [width] wide or the window less 56. A drag back out closes it.
+/// Opens a sheet at the side of the window and returns what it is closed with;
+/// null when the user closes it another way.
+///
+/// Use it for details beside a page. It is [width] wide, but always leaves 56
+/// of the window free. A drag to the side closes it.
 ///
 /// ```dart
 /// showSpectrumSideSheet<void>(

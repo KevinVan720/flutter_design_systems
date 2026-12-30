@@ -15,8 +15,8 @@ A divider is a line between two parts of a page.
 
 - `SpectrumDividerSize size = SpectrumDividerSize.m`: How thick it is: small, medium or large.
 - `Axis direction = Axis.horizontal`: Across, or upright between things in a row.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.
-- `Color? color`: Its own colour, in place of the look's grey.
+- `SpectrumStaticColor? staticColor`: White or black, for a line on a picture or a coloured background.
+- `Color? color`: The colour; the theme's grey when null.
 
 ## Its pieces
 

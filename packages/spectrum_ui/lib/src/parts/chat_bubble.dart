@@ -9,27 +9,25 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message a [SpectrumChatBubble] is.
+/// Whether the user or somebody else wrote a message.
 ///
 /// {@category Containers}
 typedef SpectrumChatSide = RawChatSide;
 
-/// Where a [SpectrumChatBubble] falls among the messages one person sent one
-/// after the other.
+/// The place of a message among those that one person wrote in a row.
 ///
 /// {@category Containers}
 typedef SpectrumChatRunPosition = RawChatRunPosition;
 
-/// What became of a message that was sent.
+/// Whether a message was sent, delivered or read, or has failed.
 ///
 /// {@category Containers}
 typedef SpectrumChatStatus = RawChatStatus;
 
-/// One message of a conversation: yours on a grey piece at the reading end, the
-/// others' on the page itself.
+/// A message in a chat, with its sender, time and status.
 ///
-/// While yours is on its way it is paler; one that was not sent says so in red,
-/// and how to send it again.
+/// Several messages of one person in a row are closer together, with the name
+/// above the first and the time below the last; set [position] for this.
 ///
 /// ```dart
 /// SpectrumChatBubble(
@@ -42,7 +40,7 @@ typedef SpectrumChatStatus = RawChatStatus;
 ///
 /// {@category Containers}
 class SpectrumChatBubble extends StatelessWidget {
-  /// A bubble that says [text], from [side].
+  /// A message with [text].
   const SpectrumChatBubble({
     super.key,
     required this.side,
@@ -56,32 +54,35 @@ class SpectrumChatBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is.
+  /// Whether the user or somebody else wrote it; [SpectrumChatSide.outgoing] is
+  /// the user.
   final SpectrumChatSide side;
 
-  /// The message.
+  /// The text.
   final String text;
 
-  /// Where it falls among those of its sender.
+  /// Its place among the messages of one person in a row.
+  /// [RawChatMessage.runPositionsOf] finds it for a whole list.
   final SpectrumChatRunPosition position;
 
-  /// Who sent it, over the first of theirs.
+  /// The name of the other person, above the first message in a row.
   final String? sender;
 
-  /// When, under the last of theirs.
+  /// The time, below the last message in a row.
   final DateTime? time;
 
-  /// What became of a message of yours.
+  /// Whether the user's message was sent, delivered or read, or has failed.
   final SpectrumChatStatus? status;
 
-  /// Sends it again, when it was not sent.
+  /// Called to send a failed message again; null shows no link for it.
   final VoidCallback? onRetry;
 
-  /// Whether the time counts 24 hours; as the device does when null.
+  /// Whether the time uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [SpectrumThemeData.chatBubbleStyle]: the face, the words,
-  /// the corner and the padding.
+  /// Its style, over [SpectrumThemeData.chatBubbleStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

@@ -10,29 +10,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a [SpectrumTimelineEntry] has come.
+/// The status of a [SpectrumTimelineEntry].
 ///
 /// {@category Containers}
 enum SpectrumTimelineStatus {
-  /// It is over: a tick.
+  /// It is done, with a check mark.
   done,
 
-  /// It goes on now, and has the accent.
+  /// It is happening now, in the accent colour.
   current,
 
-  /// It is still to come: an empty ring.
+  /// It is still to come, with an empty circle.
   upcoming,
 
-  /// It went wrong: a red line.
+  /// It went wrong, in red.
   error,
 }
 
-/// One thing that happens on a [SpectrumTimeline].
+/// An event in a [SpectrumTimeline].
 ///
 /// {@category Containers}
 @immutable
 class SpectrumTimelineEntry {
-  /// An entry that says [title].
+  /// An event with [title].
   const SpectrumTimelineEntry({
     required this.title,
     this.time,
@@ -42,29 +42,28 @@ class SpectrumTimelineEntry {
     this.semanticStatus,
   });
 
-  /// What happens.
+  /// The title.
   final Widget title;
 
-  /// When.
+  /// The time or the date.
   final Widget? time;
 
-  /// More about it.
+  /// A text below the time.
   final Widget? details;
 
-  /// How far it has come.
+  /// The status, which sets the mark.
   final SpectrumTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as a `SpectrumWorkMark`: the
-  /// line makes room for it.
+  /// Shown instead of the mark of its [status], such as a [SpectrumWorkMark].
   final Widget? mark;
 
-  /// How far it has come, in words for a screen reader; null: what goes on, is
-  /// still to come or went wrong is said in the app's language, and [mark]
-  /// speaks for itself; empty: nothing.
+  /// The status for a screen reader. When null, it is said in the app's
+  /// language, unless the event is done or has its own [mark]; an empty text
+  /// says nothing.
   final String? semanticStatus;
 }
 
-/// What happened and what is to come, from the top down along one line.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// ```dart
 /// const SpectrumTimeline(
@@ -85,14 +84,17 @@ class SpectrumTimelineEntry {
 ///
 /// {@category Containers}
 class SpectrumTimeline extends StatelessWidget {
-  /// A line of [entries].
+  /// A list of [entries].
   const SpectrumTimeline({super.key, required this.entries, this.style});
 
-  /// What happens, from the top.
+  /// The events, from top to bottom.
   final List<SpectrumTimelineEntry> entries;
 
-  /// Its look over [SpectrumThemeData.timelineStyle]: the face of the mark
-  /// that goes on now, and the titles' words.
+  /// Its style, over [SpectrumThemeData.timelineStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`, for the titles, and
+  /// `backgroundColor`, `sideColor`, `side`, `borderRadius` and `shadows`, for
+  /// the marks.
   final SpectrumStyle? style;
 
   @override

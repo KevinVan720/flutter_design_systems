@@ -16,7 +16,7 @@ An avatar group shows several people in little room.
 - `required List<Widget> children`: The avatars.
 - `int? max`: How many avatars show before a `+n`. Null shows them all.
 - `double size = 24`: The diameter of each avatar.
-- `String? labelText`: Words after them: how many there are.
+- `String? labelText`: A text after the avatars, such as the number of people.
 - `String? semanticLabel`: What a screen reader says for the group, such as "4 people".
 
 Used with it: [`SpectrumAvatar`](avatar.md), [`SpectrumButton`](button.md).

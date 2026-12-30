@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showSpectrumDialog<T>(…)` gives `Future<T?>`: Opens the `SpectrumDialog` that `builder` builds over a darkened page, and gives what it is closed with.
+`showSpectrumDialog<T>(…)` gives `Future<T?>`: Opens a dialog and returns what it is closed with; null when the user closes it another way.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the dialog, usually a `SpectrumDialog` with a title, content and actions.
@@ -25,14 +25,14 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `SpectrumDialog(…)`
 
-- `required Widget title`: What it is about.
-- `Widget? header`: Words at the end of the title's line.
-- `Widget? image`: A picture over the whole width at its top.
-- `Widget? content`: What it says, or the form.
-- `Widget? footer`: What stands before the buttons: a check box, a note.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
-- `SpectrumDialogSize size = SpectrumDialogSize.m`: How wide it is.
-- `bool isDismissible = false`: Whether a cross closes it, in place of the `actions`.
+- `required Widget title`: The title.
+- `Widget? header`: A text at the end of the title's line, below the title on a phone.
+- `Widget? image`: A picture at the top, as wide as the dialog.
+- `Widget? content`: The content, which scrolls when it is too long.
+- `Widget? footer`: Something before the buttons, such as a checkbox or a note.
+- `List<Widget> actions = const []`: The buttons, with the main one last.
+- `SpectrumDialogSize size = SpectrumDialogSize.m`: The width.
+- `bool isDismissible = false`: Whether it has a button to close it, instead of the `actions`.
 
 Used with it: [`SpectrumButton`](button.md).
 

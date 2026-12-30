@@ -14,27 +14,26 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'progress.dart';
 
-/// What a [SpectrumButton] is for.
+/// The kind of a [SpectrumButton].
 ///
 /// {@category Actions}
 enum SpectrumButtonVariant {
-  /// The usual button, black on a light page and white on a dark one.
+  /// The normal button, black in light mode and white in dark mode.
   primary,
 
-  /// One beside a more important one, grey.
+  /// A less important button beside another one, in grey.
   secondary,
 
-  /// The page's one main action, in the accent.
+  /// The main action of a page, in the accent colour.
   accent,
 
-  /// One that destroys something, red.
+  /// A destructive action, such as deleting, in red.
   negative,
 
-  /// One that opens a paid plan, in three colours.
+  /// Opens a paid plan, with a gradient.
   premium,
 
-  /// One that starts work done by an artificial intelligence, in three
-  /// colours.
+  /// Starts something that AI does, with a gradient.
   genai,
 }
 
@@ -45,18 +44,14 @@ enum SpectrumFillStyle {
   /// Filled.
   fill,
 
-  /// With an edge alone, for a button that stands back.
+  /// With only a border, for a less important button.
   outline,
 }
 
-/// A button that decides something: words in a pill, which sinks a little under
-/// a press.
+/// A button for an action, such as "Save". Its [variant] sets the colour; use
+/// the accent for one button of a page.
 ///
-/// Its [variant] says what it is for. One in the accent is enough on a page. A
-/// tool that works on what is on the page is a `SpectrumActionButton`.
-///
-/// While it is [pending] a press does nothing; after a second a ring takes the
-/// place of the words, and the button keeps its width and its focus.
+/// For the tools of an editor use a [SpectrumActionButton].
 ///
 /// ```dart
 /// SpectrumButton(
@@ -68,7 +63,7 @@ enum SpectrumFillStyle {
 ///
 /// {@category Actions}
 class SpectrumButton extends StatelessWidget {
-  /// A button with words, and an [icon] before them if it has one.
+  /// A button with a text and an optional [icon].
   const SpectrumButton({
     super.key,
     required this.onPressed,
@@ -87,7 +82,7 @@ class SpectrumButton extends StatelessWidget {
     this.style,
   });
 
-  /// A round button that holds one icon.
+  /// A button with only an icon.
   const SpectrumButton.icon({
     super.key,
     required this.onPressed,
@@ -105,33 +100,34 @@ class SpectrumButton extends StatelessWidget {
     this.style,
   }) : child = null;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words; null for one that holds an icon alone.
+  /// The label; null for a button with only an icon.
   final Widget? child;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What it is for.
+  /// The kind of button, which sets its colour.
   final SpectrumButtonVariant variant;
 
-  /// Whether it is filled or has an edge alone; when null, as
-  /// [SpectrumThemeData.outlinedButtons] says of its [variant]. One for a paid
-  /// plan or for an artificial intelligence is always filled.
+  /// Whether it is filled or has only a border; when null,
+  /// [SpectrumThemeData.outlinedButtons] decides. The variants with a gradient
+  /// are always filled.
   final SpectrumFillStyle? fillStyle;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for a button on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// Whether its work goes on.
+  /// Whether its action is running. It then can't be pressed, and shows a
+  /// spinner after a second.
   final bool pending;
 
   /// The focus node; null creates one.
@@ -140,14 +136,13 @@ class SpectrumButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.buttonStyle]: the face, its edge, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [SpectrumThemeData.buttonStyle].
   final SpectrumStyle? style;
 
   @override
@@ -335,8 +330,7 @@ class SpectrumButton extends StatelessWidget {
   }
 }
 
-/// The face and the ink of a [SpectrumButton] at [part]'s states, and whether it
-/// has an edge alone, for a button of several pieces. Not exported.
+/// How a [SpectrumButton] is drawn in the states of [part].
 ({SpectrumFace face, Color ink, bool isOutlined}) spectrumButtonFace(
   SpectrumPart part, {
   required SpectrumButtonVariant variant,
@@ -358,20 +352,20 @@ class SpectrumButton extends StatelessWidget {
   );
 }
 
-/// Tells its [builder] that work has gone on for a second: a shorter wait shows
-/// no ring. Not exported.
+/// Tells [builder] when something has taken more than a second, so that a short
+/// wait shows no spinner.
 class SpectrumPending extends StatefulWidget {
-  /// Counts from the moment it is [pending].
+  /// Counts from the moment when [pending] becomes true.
   const SpectrumPending({
     super.key,
     required this.pending,
     required this.builder,
   });
 
-  /// Whether the work goes on.
+  /// Whether something is running.
   final bool pending;
 
-  /// Builds the control; `waits` once the ring is due.
+  /// Builds the control; `waits` is true after a second.
   final Widget Function(BuildContext context, bool waits) builder;
 
   @override
@@ -412,10 +406,8 @@ class _SpectrumPendingState extends State<SpectrumPending> {
   Widget build(BuildContext context) => widget.builder(context, _waits);
 }
 
-/// The [icon] and the [words] of a control on its face: the icon as high as a
-/// line of the words and beside the first one, the words in the middle of the
-/// control's height, which is its size's or [high]. A [ring] covers them. Not
-/// exported.
+/// The [icon] and the [words] of a control, with an optional [ring] over them
+/// for a spinner. The height is that of its size, or [high].
 Widget spectrumLabel(
   SpectrumPart part, {
   required Widget? icon,

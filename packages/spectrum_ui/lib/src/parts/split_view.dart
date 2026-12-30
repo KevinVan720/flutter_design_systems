@@ -7,8 +7,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Two panes with a line between them that is dragged to give one more room.
-/// The grip on it is stronger while it is held; the arrow keys move it too.
+/// Two panes with a line between them that can be dragged to change their
+/// sizes.
+///
+/// The arrow keys move the line too.
 ///
 /// ```dart
 /// SpectrumSplitView(
@@ -23,8 +25,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class SpectrumSplitView extends StatelessWidget {
-  /// [first] and [second] side by side, or one over the other with a vertical
-  /// [axis].
+  /// Two panes, side by side or below each other.
   const SpectrumSplitView({
     super.key,
     required this.first,
@@ -39,34 +40,39 @@ class SpectrumSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The pane at the reading start, or at the top.
+  /// The pane at the start or at the top.
   final Widget first;
 
   /// The other pane.
   final Widget second;
 
-  /// Which way the panes lie.
+  /// Whether the panes are side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share, from 0 to 1; its own state when null.
+  /// The share of the first pane, from 0 to 1; when null, the widget keeps it
+  /// itself.
   final double? fraction;
 
-  /// The first pane's share at first, while it keeps its own state.
+  /// The share of the first pane at the beginning, when [fraction] is null.
   final double initialFraction;
 
-  /// Called with each new share.
+  /// Called with the new share while the line is moved.
   final ValueChanged<double>? onChanged;
 
-  /// The least room of the first pane.
+  /// The least width or height of the first pane.
   final double minFirst;
 
-  /// The least room of the second.
+  /// The least width or height of the second pane.
   final double minSecond;
 
-  /// What a screen reader calls the line between them.
+  /// The name of the line for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.splitViewStyle]: the grip's face.
+  /// The style of the handle on the line, over
+  /// [SpectrumThemeData.splitViewStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius` and
+  /// `shadows`.
   final SpectrumStyle? style;
 
   @override

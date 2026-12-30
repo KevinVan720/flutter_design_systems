@@ -4,7 +4,8 @@
 
 import 'package:flutter/foundation.dart';
 
-/// An icon: shapes in a box 20 by 20.
+/// The shape of an icon, for a [SpectrumIcon]. An own one is an SVG path in a
+/// square of 20 by 20:
 ///
 /// ```dart
 /// const plus = SpectrumIconData('M9 4h2v5h5v2h-5v5H9v-5H4V9h5Z');
@@ -13,14 +14,14 @@ import 'package:flutter/foundation.dart';
 /// {@category Icons}
 @immutable
 class SpectrumIconData {
-  /// The SVG path data [path] in a box 20 by 20, filled.
+  /// An icon with the SVG path [path], in a square of 20 by 20.
   const SpectrumIconData(this.path, {this.directional = false});
 
-  /// The SVG path data.
+  /// The SVG path.
   final String path;
 
-  /// Whether it points along the reading direction, and is mirrored from
-  /// right to left.
+  /// Whether it points in the reading direction. It is then mirrored in a
+  /// right-to-left language.
   final bool directional;
 
   @override
@@ -33,9 +34,9 @@ class SpectrumIconData {
   int get hashCode => Object.hash(path, directional);
 }
 
-/// Spectrum's workflow icons, under the names Spectrum gives them.
+/// The icons of Spectrum, with the names they have there.
 ///
-/// Only the ones an app names end up in it.
+/// An app contains only the ones that it uses.
 ///
 /// {@category Icons}
 abstract final class SpectrumIcons {

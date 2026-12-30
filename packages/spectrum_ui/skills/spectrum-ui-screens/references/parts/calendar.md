@@ -18,10 +18,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? selectedDate`: The chosen day.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
-- `int months = 1`: How many months stand side by side.
+- `int months = 1`: How many months are side by side.
 - `bool autofocus = false`: Whether the calendar takes the focus when it appears.
 
-`SpectrumCalendar.range(…)`: A month to choose a span of days from: one press on its first day, one on its last. Also takes `required ValueChanged<SpectrumDateRange>? onRangeChanged`, `SpectrumDateRange? selectedRange`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`SpectrumCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `required ValueChanged<SpectrumDateRange>? onRangeChanged`, `SpectrumDateRange? selectedRange`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

@@ -38,7 +38,7 @@ const List<(SpectrumHue, int)> _categorical = [
   (SpectrumHue.red, 1200),
 ];
 
-/// The colour of series [index].
+/// The colour of the series at [index].
 Color spectrumSeriesColor(SpectrumPart part, int index) {
   if (index == 0) {
     if (part.look.backgroundColor case final own?) return own;
@@ -47,13 +47,13 @@ Color spectrumSeriesColor(SpectrumPart part, int index) {
   return part.colors.palette[hue][step];
 }
 
-/// How strong a mark is while another one is picked.
+/// The opacity of the others while one point is picked.
 const double spectrumFaded = 0.2;
 
-/// How a chart draws itself in the first time it shows.
+/// The curve with which a chart appears.
 const Curve spectrumDrawIn = Cubic(0.45, 0, 0.4, 1);
 
-/// The small figures and names round a plot.
+/// The style of the texts around a chart.
 TextStyle spectrumChartLabels(SpectrumPart part) => part.text(
   part.type.ui.m.copyWith(
     fontSize: 14,
@@ -63,20 +63,20 @@ TextStyle spectrumChartLabels(SpectrumPart part) => part.text(
   part.ink(part.colors.subdued),
 );
 
-/// Counts from 0 to 1 once, as what it holds shows for the first time; there
-/// from the start under Reduce Motion.
+/// Counts from 0 to 1 once, to draw a chart when it first appears. With reduced
+/// motion it is 1 at once.
 class SpectrumDrawIn extends StatelessWidget {
-  /// Draws in what [builder] builds within [duration].
+  /// Draws what [builder] builds in [duration].
   const SpectrumDrawIn({
     super.key,
     required this.duration,
     required this.builder,
   });
 
-  /// How long it takes.
+  /// The duration.
   final Duration duration;
 
-  /// Builds it at a share of the way.
+  /// Builds the chart; `drawn` goes from 0 to 1.
   final Widget Function(BuildContext context, double drawn) builder;
 
   @override
@@ -88,32 +88,31 @@ class SpectrumDrawIn extends StatelessWidget {
   );
 }
 
-/// One line of a readout: a mark, a name and a value.
+/// A row of the box with the values.
 @immutable
 class SpectrumReadoutRow {
-  /// [value] of [label], with [mark] before it.
+  /// A row with [value].
   const SpectrumReadoutRow({this.mark, this.label, required this.value});
 
-  /// The mark of its series.
+  /// The colour sample of the series.
   final Widget? mark;
 
-  /// Its name.
+  /// The name of the series.
   final String? label;
 
-  /// Its value in words.
+  /// The value as text.
   final String value;
 }
 
-/// The ring round a plot that has the keyboard's focus, clear of the words
-/// round it.
+/// The focus ring around the area of a chart.
 class SpectrumPlotFocus extends StatelessWidget {
-  /// A ring round [plot] while [part] has the focus.
+  /// A focus ring around [plot].
   const SpectrumPlotFocus({super.key, required this.part, required this.plot});
 
   /// The chart, with its states.
   final SpectrumPart part;
 
-  /// Where the marks stand in the chart's stack.
+  /// The area of the chart without the texts.
   final Rect plot;
 
   @override
@@ -129,11 +128,10 @@ class SpectrumPlotFocus extends StatelessWidget {
   );
 }
 
-/// The words of a picked point on a small piece over the chart, which lets the
-/// pointer through.
+/// The box with the values of the picked point.
 class SpectrumReadout extends StatelessWidget {
-  /// [rows] under [title], over [anchor] in the chart's stack, or beside it
-  /// where there is no room over it.
+  /// A box with [title] and [rows], above [anchor], or beside it when there is
+  /// no space.
   const SpectrumReadout({
     super.key,
     required this.part,
@@ -146,16 +144,16 @@ class SpectrumReadout extends StatelessWidget {
   /// The chart.
   final SpectrumPart part;
 
-  /// The mark it speaks of.
+  /// Where the picked point is.
   final Rect anchor;
 
-  /// How far from [anchor] it stands.
+  /// The space between [anchor] and the box.
   final double gap;
 
-  /// The point's place along x.
+  /// The value of x as text.
   final String title;
 
-  /// Its values.
+  /// The values.
   final List<SpectrumReadoutRow> rows;
 
   @override
@@ -259,7 +257,7 @@ class _Over extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.direction != direction;
 }
 
-/// The names of a chart's series under it, each after its mark.
+/// The names of the series, below a chart.
 class SpectrumChartLegend extends StatelessWidget {
   /// The names in [entries].
   const SpectrumChartLegend({
@@ -271,7 +269,7 @@ class SpectrumChartLegend extends StatelessWidget {
   /// The chart.
   final SpectrumPart part;
 
-  /// A mark and a name for each series.
+  /// A colour sample and a name for each series.
   final List<(Widget, String)> entries;
 
   @override
@@ -294,15 +292,15 @@ class SpectrumChartLegend extends StatelessWidget {
   );
 }
 
-/// The mark of a series, a slice or a cell: a small square in its colour.
+/// A small square with the colour of a series.
 class SpectrumSwatch extends StatelessWidget {
-  /// A square of [color].
+  /// A square in [color].
   const SpectrumSwatch(this.color, {super.key, this.size = 16});
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
   @override
@@ -317,8 +315,8 @@ class SpectrumSwatch extends StatelessWidget {
   );
 }
 
-/// Writes [words] at [at]: [along] and [across] say which part of the words
-/// stands there, 0 their start and 1 their end.
+/// Draws [words] at the point [at]. [along] and [across] say which point of the
+/// text is there, from 0 for its start to 1 for its end.
 void spectrumDrawWords(
   Canvas canvas,
   TextPainter words,

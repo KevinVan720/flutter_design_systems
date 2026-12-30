@@ -11,8 +11,7 @@ import 'common.dart';
 import 'field.dart';
 import 'text_field.dart';
 
-/// A field to search in: a pill with a grey edge, a magnifier before the words
-/// and a cross that clears it once there are any. Escape clears it too.
+/// A text field for a search, with a button to clear it. Escape clears it too.
 ///
 /// ```dart
 /// SpectrumSearchField(
@@ -23,7 +22,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class SpectrumSearchField extends StatefulWidget {
-  /// A field to search in.
+  /// A field for a search.
   const SpectrumSearchField({
     super.key,
     this.controller,
@@ -41,13 +40,13 @@ class SpectrumSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -56,20 +55,21 @@ class SpectrumSearchField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader; [labelText] when null, or "Search" in the
+  /// app's language without one.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the text when it changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -78,8 +78,9 @@ class SpectrumSearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// words, the icon, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `mouseCursor`.
   final SpectrumStyle? style;
 
   @override

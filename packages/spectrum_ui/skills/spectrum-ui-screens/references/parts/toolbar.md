@@ -24,7 +24,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `SpectrumToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The way the bar runs.
+- `Axis direction = Axis.horizontal`: The direction of the toolbar, not that of the line.
 
 Used with it: [`SpectrumActionButton`](tools-and-work.md), [`SpectrumIcon`](page.md), [`SpectrumToggleButton`](tools-and-work.md).
 

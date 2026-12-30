@@ -3,22 +3,22 @@ import 'package:flutter/widgets.dart';
 import '../theme/static_color.dart';
 import '../theme/theme.dart';
 
-/// How strong a [SpectrumDivider] is.
+/// The width of a [SpectrumDivider].
 ///
 /// {@category Containers}
 enum SpectrumDividerSize {
-  /// 1 wide: between the rows of a list or the parts of a card.
+  /// 1 wide, for between the rows of a list or inside a card.
   s(1),
 
-  /// 2 wide: between the parts of a page.
+  /// 2 wide, for between the sections of a page.
   m(2),
 
-  /// 4 wide and black: under the title of a page.
+  /// 4 wide and much stronger, for below the title of a page.
   l(4);
 
   const SpectrumDividerSize(this.width);
 
-  /// How wide the line is.
+  /// The width.
   final double width;
 }
 
@@ -26,7 +26,7 @@ enum SpectrumDividerSize {
 ///
 /// {@category Containers}
 class SpectrumDivider extends StatelessWidget {
-  /// A line across the page.
+  /// A line.
   const SpectrumDivider({
     super.key,
     this.size = SpectrumDividerSize.m,
@@ -35,16 +35,17 @@ class SpectrumDivider extends StatelessWidget {
     this.color,
   });
 
-  /// How strong it is.
+  /// How wide and strong it is.
   final SpectrumDividerSize size;
 
-  /// Across the page, or down it between two things in a row.
+  /// Whether it is horizontal or vertical. A vertical one is as tall as its
+  /// parent allows, and needs a parent with a limited height.
   final Axis direction;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for a line on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// Its own colour, in place of the look's grey.
+  /// The colour; the theme's grey when null.
   final Color? color;
 
   @override

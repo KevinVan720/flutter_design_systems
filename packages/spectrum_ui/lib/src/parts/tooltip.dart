@@ -19,8 +19,10 @@ const AnimationStyle _motion = AnimationStyle(
   reverseCurve: FlippedCurve(spectrumEaseIn),
 );
 
-/// A word or two about a control, black, while a pointer rests on it or the
-/// keyboard's focus is on it. A finger sees it on a long press.
+/// A short text about a control, shown when the pointer stays on it, on a long
+/// press or when it gets the keyboard's focus.
+///
+/// Don't put anything important in it: not everybody gets to see it.
 ///
 /// ```dart
 /// SpectrumTooltip(
@@ -35,7 +37,7 @@ const AnimationStyle _motion = AnimationStyle(
 ///
 /// {@category Overlays}
 class SpectrumTooltip extends StatelessWidget {
-  /// Tells [message] about [child].
+  /// A tooltip for [child].
   const SpectrumTooltip({
     super.key,
     this.message,
@@ -49,20 +51,22 @@ class SpectrumTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader says them too.
+  /// The text, which a screen reader says too.
   final String? message;
 
-  /// Other content, in place of the words.
+  /// Shown instead of [message].
   final Widget? richMessage;
 
-  /// Where it stands; across the control where there is no room.
+  /// The side of the control where it opens, or the other side without space
+  /// there.
   final SpectrumPlacement placement;
 
-  /// How long a pointer has to rest on the control.
+  /// How long the pointer must stay on the control.
   final Duration wait;
 
-  /// Its look over [SpectrumThemeData.tooltipStyle]: the box, the words, the
-  /// corner and the padding.
+  /// Its style, over [SpectrumThemeData.tooltipStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   /// The control.

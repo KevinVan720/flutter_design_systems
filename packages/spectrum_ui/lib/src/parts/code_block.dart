@@ -14,29 +14,21 @@ import 'divider.dart';
 import 'edge_fade.dart';
 import 'swap.dart';
 
-/// One line of a [SpectrumCodeBlock]: its words, its number, and whether a change
-/// added it or took it away.
+/// A line of a [SpectrumCodeBlock], with its number and whether a change added
+/// or removed it.
 ///
 /// {@category Display}
 typedef SpectrumCodeLine = RawCodeLine;
 
-/// What a change did to a [SpectrumCodeLine].
+/// Whether a change added or removed a [SpectrumCodeLine].
 ///
 /// {@category Display}
 typedef SpectrumLineChange = RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([SpectrumCodeBlock.lines]). It stands on a grey piece, with its name and a
-/// button to copy it over a line.
+/// Code to read and copy.
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap]. A
-/// line a change adds or takes away stands on a faint band behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [SpectrumCodeLine.span].
-///
-/// The code is set in Frame Code, which comes with the package; a family
-/// named in [style] takes its place.
+/// To show what was added and removed, or to colour the code, use
+/// [SpectrumCodeBlock.lines].
 ///
 /// ```dart
 /// SpectrumCodeBlock('flutter pub add spectrum_ui', label: 'Terminal')
@@ -44,7 +36,7 @@ typedef SpectrumLineChange = RawLineChange;
 ///
 /// {@category Display}
 class SpectrumCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   SpectrumCodeBlock(
     String code, {
     super.key,
@@ -59,7 +51,7 @@ class SpectrumCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], such as the changes to a file or lines with colours.
   const SpectrumCodeBlock.lines(
     this.lines, {
     super.key,
@@ -77,37 +69,35 @@ class SpectrumCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<SpectrumCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// A title, such as the language or the name of the file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers. They aren't copied.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap; when false, they scroll sideways.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The reading direction; left to right when null. Set the app's direction
+  /// for a text that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button that copies the code. Removed lines aren't copied.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null:
-  /// [RawWidgetsLocalizations.copyButtonLabel], in the reader's language.
+  /// The label of the button; "Copy" in the app's language when null.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// [RawWidgetsLocalizations.copiedLabel].
+  /// The label for a moment after copying; "Copied" in the app's language when
+  /// null.
   final String? copiedLabel;
 
-  /// Its look over [SpectrumThemeData.codeBlockStyle]:
-  /// [RawStyle.backgroundColor] and [RawStyle.borderRadius] the
-  /// piece, [RawStyle.textStyle] and [RawStyle.foregroundColor] the code,
-  /// [RawStyle.padding] the room round it.
+  /// Its style, over [SpectrumThemeData.codeBlockStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

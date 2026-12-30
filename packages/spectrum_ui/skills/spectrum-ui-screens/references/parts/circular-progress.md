@@ -16,8 +16,8 @@ Circular progress shows in a small space that a task is running.
 
 - `double? value`: How much is done, from 0 to 1. Null while that is not known: the ring turns.
 - `SpectrumSize size = SpectrumSize.m`: Small, medium or large.
-- `double? dimension`: How wide it is, where `size` does not fit.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.
+- `double? dimension`: The width, instead of that of `size`.
+- `SpectrumStaticColor? staticColor`: White or black, for one on a picture or a coloured background.
 - `String? semanticLabel`: What is in progress, for a screen reader.
 
 ## Its pieces

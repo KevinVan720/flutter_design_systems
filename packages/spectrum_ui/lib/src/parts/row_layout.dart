@@ -6,12 +6,11 @@ import 'package:ui_core/ui_core.dart' show RawBesideOrUnder;
 
 enum _Slot { lead, words, end }
 
-/// A row of what leads it, its words and what stands at its end; where the
-/// words and the end have no room side by side (large text, a narrow list),
-/// the end goes under the words. Not exported.
+/// A row with something at the start, a text and something at the end, which
+/// goes below the text when there is no space.
 class SpectrumRowLayout
     extends SlottedMultiChildRenderObjectWidget<Enum, RenderBox> {
-  /// [words] between [lead] and [end].
+  /// A row with [words].
   const SpectrumRowLayout({
     super.key,
     this.lead,
@@ -20,16 +19,16 @@ class SpectrumRowLayout
     this.gap = 8,
   });
 
-  /// What leads the row.
+  /// Something at the start.
   final Widget? lead;
 
-  /// Its words.
+  /// The text.
   final Widget words;
 
-  /// What stands at its end.
+  /// Something at the end.
   final Widget? end;
 
-  /// The room between them.
+  /// The space between them.
   final double gap;
 
   @override

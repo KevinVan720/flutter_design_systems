@@ -15,10 +15,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'progress.dart';
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// The round piece that comes with the pull turns its arrow round once letting
-/// go refreshes the list, and dots run in it until that is done.
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// ```dart
 /// SpectrumRefreshIndicator(
@@ -29,7 +26,7 @@ import 'progress.dart';
 ///
 /// {@category Containers}
 class SpectrumRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// A list that calls [onRefresh].
   const SpectrumRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -38,17 +35,20 @@ class SpectrumRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The list.
   final Widget child;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the action for a screen reader; in the app's language when
+  /// null.
   final String? refreshLabel;
 
-  /// Its look over [SpectrumThemeData.refreshIndicatorStyle]: the round piece's
-  /// face and its icon.
+  /// Its style, over [SpectrumThemeData.refreshIndicatorStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
+  /// `shadows`, `iconColor` and `iconSize`.
   final SpectrumStyle? style;
 
   static const double _size = 36;

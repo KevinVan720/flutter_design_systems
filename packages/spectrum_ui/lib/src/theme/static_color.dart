@@ -4,22 +4,21 @@
 
 import 'package:flutter/painting.dart';
 
-/// The one colour a part takes on a picture or a coloured ground, where greys
-/// would not show.
+/// White or black, for a component on a picture or on a coloured background.
 ///
 /// {@category Theme}
 enum SpectrumStaticColor {
-  /// White, for a dark ground.
+  /// White, for a dark background.
   white,
 
-  /// Black, for a light one.
+  /// Black, for a light background.
   black;
 
-  /// The colour of the words on a piece filled with this one.
+  /// The other of the two, for text on a fill of this one.
   Color get opposite =>
       this == white ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
 
-  /// This colour at [step], from 25 (clear) to 1000 (solid).
+  /// This colour with less opacity, from step 25 (transparent) to 1000 (solid).
   Color operator [](int step) {
     final share = this == white
         ? switch (step) {

@@ -7,7 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small line without axes, beside a figure or in a row: which way it went.
+/// A small line chart without axes and names, beside a number or in a table.
 ///
 /// ```dart
 /// const SpectrumSparkline(
@@ -18,7 +18,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class SpectrumSparkline extends StatelessWidget {
-  /// A line through [values].
+  /// A line for [values].
   const SpectrumSparkline({
     super.key,
     required this.values,
@@ -28,21 +28,21 @@ class SpectrumSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The values, the oldest first.
+  /// The values, with the oldest first.
   final List<double> values;
 
-  /// What the line says, for a screen reader; null, nothing: where words
-  /// beside it say it already.
+  /// The name for a screen reader; null when a text beside it says the same.
   final String? semanticLabel;
 
-  /// How wide it is; null fills the room.
+  /// The width; all the available space when null.
   final double? width;
 
-  /// How high it is.
+  /// The height.
   final double height;
 
-  /// Its look over [SpectrumThemeData.sparklineStyle]: the line
-  /// ([SpectrumStyle.foregroundColor]).
+  /// Its style, over [SpectrumThemeData.sparklineStyle].
+  ///
+  /// Uses only `foregroundColor`.
   final SpectrumStyle? style;
 
   @override

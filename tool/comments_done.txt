@@ -3,6 +3,7 @@ civic_ui
 fluent2_design_ui
 gloss_ui
 minimal_ui
+spectrum_ui
 streamline_ui
 studio_ui
 ui_core
