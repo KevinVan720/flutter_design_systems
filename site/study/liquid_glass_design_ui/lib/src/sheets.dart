@@ -255,7 +255,9 @@ class _NewTask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final host = context.workspace, w = context.words, create = this.create, draft = host.c.draft;
+    final host = context.workspace, w = context.words, create = this.create;
+    // While the sheet goes, the one it was.
+    final draft = host.c.draftOf(context.findAncestorWidgetOfExactType<TaskPage>()!.id);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

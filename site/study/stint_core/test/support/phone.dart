@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_core/studio.dart' show UnderViews;
+import 'package:stint_core/studio.dart' show TaskPage, UnderViews;
 
 import 'ready.dart';
 import 'screen.dart' show letWork, settle;
@@ -247,6 +247,32 @@ void checkPhone({
     final foot = words.localToGlobal(caret.bottomLeft).dy;
     expect(foot, lessThanOrEqualTo(874 - keyboard));
     expect(foot, greaterThan(top));
+  }, variant: phone);
+
+  testWidgets('a new task that is made goes as it was written', (tester) async {
+    await open(tester, 'tasks');
+    await begin(tester, w.newTask, w.aTask);
+    final page = find.byType(TaskPage);
+    await tester.enterText(
+      find.descendant(of: page, matching: find.byType(EditableText)).first,
+      'Hang the guide proofs',
+    );
+    await tester.pumpAndSettle();
+    tester.semantics.tap(control(w.createTask).last);
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 30));
+      expect(
+        find.descendant(of: page, matching: find.byType(UnderViews)),
+        findsNothing,
+        reason: 'It turns into the page of a task that is there.',
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(page, findsNothing);
+    expect(
+      repository.snapshot.tasks.map((task) => w.text(task.title)),
+      contains('Hang the guide proofs'),
+    );
   }, variant: phone);
 
   testWidgets('Add entry keeps clear of the status bar over a keyboard', (
