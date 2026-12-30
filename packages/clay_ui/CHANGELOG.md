@@ -37,6 +37,8 @@
 - The space after such a button in a `ClayTextField` is the same as above it, 4 px, for a finger and for a mouse, right
   to left too. It was 16.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
+- A `ClayNumberField` is wider than its `width` where the number needs it. At 200 % text size it cut off a number of four
+  digits.
 - A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
 - An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It threw an error.
 - In a browser the page stands still for less time when a visit begins: the engine compiled a program for each kind of

@@ -37,6 +37,7 @@ import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_test/whole_numbers.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'doc_examples.dart';
@@ -1034,6 +1035,33 @@ class PlannerCombobox extends StatelessWidget {
   Widget build(BuildContext context) => Text(value ?? '');
 }
 
+/// A field for a number.
+class PlannerNumberField extends StatelessWidget {
+  /// A number field.
+  const PlannerNumberField({
+    super.key,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  });
+
+  /// The number.
+  final double value;
+
+  /// The smallest number.
+  final double min;
+
+  /// The largest number.
+  final double max;
+
+  /// Called with a new number.
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text(value.toStringAsFixed(0));
+}
+
 /// A field that holds several of its options.
 class PlannerTagInput extends StatelessWidget {
   /// A tag input.
@@ -1152,6 +1180,18 @@ void _evenGaps() {
         value: PlannerTime(hour: hour, minute: minute),
         onChanged: (_) {},
       ),
+    },
+  );
+}
+
+/// The whole_numbers library's example.
+void _wholeNumbers() {
+  testWholeNumbers(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    app: (child) => PlannerApp(home: child),
+    fields: {
+      'number field': (value, max) =>
+          PlannerNumberField(value: value, min: 0, max: max, onChanged: (_) {}),
     },
   );
 }
@@ -1624,6 +1664,7 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_evenGaps, isNotNull);
+    expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);
     expect(_fieldLine, isNotNull);
     expect(_shaderPixels, isNotNull);

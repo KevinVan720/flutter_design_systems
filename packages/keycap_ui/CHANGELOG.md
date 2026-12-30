@@ -31,6 +31,7 @@
   10 to 12.
 - At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
   `KeycapTextField`, 72 under a finger. They were 68 to 84.
+- A `KeycapStepper` is wider where its number needs it. At 200 % text size it cut off a number of four digits.
 - Scrolling keycaps with continuous or cut corners, or with the matte grain of `KeycapFinish.pbt`, is much less work for
   a phone's browser. Every outline and every speck was worked out anew in each frame. They look the same; the specks
   are as many, in other places.
