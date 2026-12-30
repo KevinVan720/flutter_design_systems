@@ -19,6 +19,8 @@
   seen.
 - At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
   56 to 76.
+- A field's name with a word that is a little too wide for the column of names is over the field. The word's last letter
+  was on a second line.
 
 ## 1.0.2
 
