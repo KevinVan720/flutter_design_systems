@@ -284,7 +284,12 @@ class ZoomedPage extends StatelessWidget {
                           shape,
                           motion.held ? at.width / size.width : 1,
                           motion.way,
-                          motion.fades ? motion.page : 1,
+                          // Round a page that covers the screen nothing of it shows, and it takes a layer as large to draw.
+                          size == screen && _covers(at, whole)
+                              ? 0
+                              : motion.fades
+                              ? motion.page
+                              : 1,
                         ),
                   child: ShapeCut(
                     shape: shape,
@@ -310,6 +315,15 @@ class ZoomedPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  // To a twentieth of a point.
+  static bool _covers(Rect page, Rect screen) {
+    final least = screen.deflate(.05);
+    return page.left <= least.left &&
+        page.top <= least.top &&
+        page.right >= least.right &&
+        page.bottom >= least.bottom;
   }
 
   // The screen's own, all the way to its place. Where they aren't known it is square there.

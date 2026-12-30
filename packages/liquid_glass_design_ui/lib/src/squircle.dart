@@ -599,6 +599,37 @@ class LayerCut {
 
   final _layer = LayerHandle<ColorFilterLayer>();
 
+  /// Has [draw] draw on [canvas] all but what lies in [hole], and nothing beyond [bounds]: a shadow, say, that shows round its box alone.
+  static void outside(
+    Canvas canvas,
+    Rect bounds,
+    Path hole,
+    VoidCallback draw,
+  ) {
+    if (Squircle.round) {
+      canvas
+        ..saveLayer(bounds, Paint())
+        ..save();
+      draw();
+      canvas
+        ..restore()
+        ..drawPath(hole, Paint()..blendMode = BlendMode.dstOut)
+        ..restore();
+      return;
+    }
+    // Both outlines in one path: round some outlines Path.combine leaves the hole filled.
+    canvas
+      ..save()
+      ..clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(bounds)
+          ..addPath(hole, Offset.zero),
+      );
+    draw();
+    canvas.restore();
+  }
+
   /// Has [painter] paint all but what lies in [hole].
   void around(
     PaintingContext context,

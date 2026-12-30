@@ -270,6 +270,16 @@ abstract final class WarmUp {
       ..drawPath(squircle(), ui.Paint()..blendMode = ui.BlendMode.dstOut)
       ..restore();
 
+    // The shadow of a page that comes out of a card: a picture in nine parts.
+    void stretched(ui.Canvas c) => c.drawImageNine(
+      image,
+      const ui.Rect.fromLTWH(20, 20, 1, 1),
+      it.inflate(8),
+      ui.Paint()
+        ..color = _half
+        ..filterQuality = ui.FilterQuality.low,
+    );
+
     // How far a blur reaches decides on its program, in pixels: these are all there are (see [Soft]), and beyond the last the picture is made
     // smaller, in which its size counts too.
     void blurred(ui.Canvas c, ui.Rect to, double sigma) => c
@@ -539,6 +549,7 @@ abstract final class WarmUp {
         beside(card(draw)),
       onPage(card(tonedWords)),
       for (final draw in [disc, row, box]) beside(round(draw)),
+      beside(stretched),
       for (final color in const [_black, _half])
         beside((c) => faintly(c, color)),
       for (final draw in [tinted, graph, wedge, track, frame]) beside(draw),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -547,6 +548,103 @@ void main() {
       expect(apartBy(app, page), lessThan(contrast * .75));
     },
   );
+
+  // Each of these casts a shadow round itself alone, as it may be see-through, and moves or grows meanwhile.
+  const orange = ColoredBox(color: Color(0xFFFF9500)),
+      green = SizedBox(
+        width: 180,
+        height: 120,
+        child: ColoredBox(color: Color(0xFF34C759)),
+      ),
+      from = ValueKey('from'),
+      phone = Size(402, 700);
+  final nav = GlobalKey<NavigatorState>(), open = ValueNotifier(false);
+  tearDownAll(open.dispose);
+  for (final (name, size, page, opens)
+      in <(String, Size, Widget, Future<void> Function(WidgetTester t))>[
+        (
+          'what a context menu lifts',
+          phone,
+          Center(
+            child: GlassContextMenu(
+              items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
+              preview: const SizedBox(width: 260, height: 200, child: orange),
+              child: const KeyedSubtree(key: from, child: green),
+            ),
+          ),
+          (t) async {
+            final finger = await t.startGesture(t.getCenter(find.byKey(from)));
+            await t.pump();
+            await t.pump(const Duration(milliseconds: 780));
+            await finger.up();
+          },
+        ),
+        (
+          'a page that comes out of a card',
+          phone,
+          const Align(
+            alignment: Alignment(-.6, .4),
+            child: GlassSource(
+              key: from,
+              shape: GlassShape.rounded(20),
+              child: green,
+            ),
+          ),
+          (t) async {
+            unawaited(
+              nav.currentState!.push(
+                GlassPageRoute<void>(from: from, builder: (_) => orange),
+              ),
+            );
+          },
+        ),
+        (
+          "a sheet's card on an iPad",
+          const Size(700, 760),
+          ValueListenableBuilder(
+            valueListenable: open,
+            builder: (context, open, _) => GlassSheet(
+              open: open,
+              onOpenChanged: (_) {},
+              heights: const [1],
+              content: (context) => const SizedBox.expand(),
+              child: orange,
+            ),
+          ),
+          (t) async => open.value = true,
+        ),
+      ]) {
+    testWidgets('cuts: $name looks the same in a browser', (t) async {
+      await ready(t, size: size);
+      final shown = <List<Seen>>[];
+      for (final web in const [false, true]) {
+        if (web) browser();
+        open.value = false;
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(GlassApp(navigatorKey: nav, home: page));
+        await t.pumpAndSettle();
+        await opens(t);
+        await t.pump();
+        final film = <Seen>[];
+        for (var i = 0; i < 12; i++) {
+          film.add(await see(t, const Duration(milliseconds: 33)));
+          if (web) expect(t.layers.whereType<ClipPathLayer>(), isEmpty);
+        }
+        shown.add(film);
+      }
+      final [app, web] = shown;
+      expect(app.first.changed(app.last), isNot(Rect.zero));
+      for (var i = 0; i < app.length; i++) {
+        final a = app[i].rgba, b = web[i].rgba;
+        var many = 0;
+        for (var k = 0; k < a.length; k++) {
+          if ((a[k] - b[k]).abs() > 24) many++;
+        }
+        // Round corners in place of Apple's, along the edge alone.
+        expect(many, lessThan(a.length / 1000), reason: 'frame $i');
+      }
+    });
+  }
 
   testWidgets('cuts: a button that is held fills from the start', (t) async {
     await ready(t);

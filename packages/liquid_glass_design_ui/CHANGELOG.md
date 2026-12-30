@@ -4,8 +4,9 @@
   when something is first drawn with it, and on an iPhone nothing moves while it does, for up to a fifth of a second each. Cards, sheets,
   gradients, shadows and what clears out of a blur take far fewer of them, and those are made in the first quiet moments.
 - **There a page scrolls and a sheet follows the finger with next to nothing painted on the processor.** The outline of a card, the corners of a
-  sheet and what a lens leaves of the word it crosses were, in every frame. What lies in a card or a sheet is cut with plain round corners
-  there, less than half a point off on a card.
+  sheet, what a lens leaves of the word it crosses, and the shadow round a sheet on an iPad, round a page that comes out of a card and round
+  what a context menu lifts were, in every frame. What lies in a card or a sheet is cut with plain round corners there, less than half a point
+  off on a card.
 - **A page with much on it no longer ends in "Maximum call stack size exceeded"** as it first appears on an iPhone. It is built in two steps.
 - **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
