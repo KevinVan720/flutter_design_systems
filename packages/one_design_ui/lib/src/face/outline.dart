@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCornerBorder;
+import 'package:ui_core/ui_core.dart' show RawCornerBorder, paintSoftShadow;
 
 import 'face.dart';
 import 'shadow.dart';
@@ -332,17 +332,77 @@ void onePaintStyleShadows(
       );
   }
   for (final shadow in shadows) {
-    final color = shadow.color;
-    canvas
-      ..save()
-      ..translate(shadow.offset.dx, shadow.offset.dy);
-    outline
-        .deflate(-shadow.spreadRadius)
-        .draw(
-          canvas,
-          shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
-        );
-    canvas.restore();
+    onePaintOwnShadow(canvas, outline, shadow, shown);
   }
   if (isClear) canvas.restore();
+}
+
+/// [outline] as a border, for the shadows that ui_core draws without a blur. Not
+/// exported.
+@immutable
+class OneOutlineShape extends ShapeBorder {
+  /// The outline round any box, as [outline] is round its own.
+  const OneOutlineShape(this.outline);
+
+  /// Its corners are the ones meant.
+  final OneOutline outline;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => OneOutline(
+    rect,
+    outline.radius,
+    smooth: outline.smooth,
+    corners: outline.corners,
+  ).toPath();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OneOutlineShape &&
+      other.outline.radius == outline.radius &&
+      other.outline.smooth == outline.smooth &&
+      other.outline.corners == outline.corners;
+
+  @override
+  int get hashCode =>
+      Object.hash(outline.radius, outline.smooth, outline.corners);
+}
+
+/// Paints [shadow], one a style gives [outline], [shown] as far. Not exported.
+void onePaintOwnShadow(
+  Canvas canvas,
+  OneOutline outline,
+  BoxShadow shadow,
+  double shown,
+) {
+  final color = shadow.color.withValues(alpha: shadow.color.a * shown);
+  final cast = outline.deflate(-shadow.spreadRadius);
+  if (shadow.blurStyle == BlurStyle.normal) {
+    paintSoftShadow(
+      canvas,
+      cast.circles,
+      color: color,
+      sigma: shadow.blurSigma,
+      offset: shadow.offset,
+      shape: cast.smooth < 0.01 ? null : OneOutlineShape(cast),
+    );
+    return;
+  }
+  canvas
+    ..save()
+    ..translate(shadow.offset.dx, shadow.offset.dy);
+  cast.draw(canvas, shadow.toPaint()..color = color);
+  canvas.restore();
 }
