@@ -411,31 +411,36 @@ class _FieldClipper extends CustomClipper<RRect> {
 }
 
 // A shadow of [box] outside it, as a style sheet draws one: moved down by
-// [down], as soft as [blur], larger by [grow].
+// [down], as soft as [blur], larger by [grow]. Under a box drawn in [over] it
+// is cut out only where those let it through.
 void _shadow(
   Canvas canvas,
   RRect box,
   Color color, {
+  required List<Color> over,
   required double down,
   required double blur,
   double grow = 0,
 }) {
   if (color.a <= 0) return;
-  canvas
-    ..save()
-    ..clipPath(
+  canvas.save();
+  if (over.any((color) => color.a < 1)) {
+    canvas.clipPath(
       Path()
         ..fillType = PathFillType.evenOdd
         ..addRect(box.outerRect.inflate(blur * 2 + down + 1))
         ..addRRect(box),
-    )
-    ..drawRRect(
-      box.inflate(grow).shift(Offset(0, down)),
-      Paint()
-        ..color = color
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2),
-    )
-    ..restore();
+    );
+  }
+  paintSoftShadow(
+    canvas,
+    box,
+    color: color,
+    sigma: blur / 2,
+    offset: Offset(0, down),
+    spread: grow,
+  );
+  canvas.restore();
 }
 
 // The same inside it, from its edges.
@@ -447,15 +452,13 @@ void _inset(
   required double blur,
   double grow = 0,
 }) {
-  if (color.a <= 0) return;
-  canvas.drawPath(
-    Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(box.outerRect.inflate(blur * 2 + down.abs() + 1))
-      ..addRRect(box.deflate(grow).shift(Offset(0, down))),
-    Paint()
-      ..color = color
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2),
+  paintInnerShadow(
+    canvas,
+    box,
+    color: color,
+    sigma: blur / 2,
+    offset: Offset(0, down),
+    spread: grow,
   );
 }
 
@@ -476,8 +479,18 @@ class _GroundPainter extends CustomPainter {
     final whole = Offset.zero & size;
     if (hasRing) {
       final ring = _rounded(whole, radius + 6);
-      _shadow(canvas, ring, light.ringGlow, down: 6, blur: 16, grow: -10);
-      _shadow(canvas, ring, light.ringShadow, down: 2, blur: 4);
+      void cast(Color color, double down, double blur, [double grow = 0]) =>
+          _shadow(
+            canvas,
+            ring,
+            color,
+            over: light.ring,
+            down: down,
+            blur: blur,
+            grow: grow,
+          );
+      cast(light.ringGlow, 6, 16, -10);
+      cast(light.ringShadow, 2, 4);
       canvas.drawRRect(
         ring,
         Paint()
@@ -489,10 +502,20 @@ class _GroundPainter extends CustomPainter {
     }
     final rect = whole.deflate(hasRing ? 6 : 0);
     final field = _rounded(rect, radius);
-    if (hasRing) _shadow(canvas, field, light.spread, down: 6, blur: 83);
-    _shadow(canvas, field, light.drop, down: 3, blur: 10, grow: 1);
-    _shadow(canvas, field, light.under, down: 20, blur: 20, grow: -24);
-    _shadow(canvas, field, light.lift, down: 8, blur: 32);
+    void cast(Color color, double down, double blur, [double grow = 0]) =>
+        _shadow(
+          canvas,
+          field,
+          color,
+          over: light.ground,
+          down: down,
+          blur: blur,
+          grow: grow,
+        );
+    if (hasRing) cast(light.spread, 6, 83);
+    cast(light.drop, 3, 10, 1);
+    cast(light.under, 20, 20, -24);
+    cast(light.lift, 8, 32);
     final reach = Offset(rect.width, rect.height).distance;
     canvas.drawRRect(
       field,
